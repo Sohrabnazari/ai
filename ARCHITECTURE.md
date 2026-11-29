@@ -75,3 +75,8 @@ Prefer a separate `ai-hub` server repository so the kit's release cadence remain
 ## Personal Visibility boundary
 
 Personal Visibility is a capability pack, not a sixth platform plane or a social-media runtime. It consumes approved Global/Project Brain knowledge and Engineering OS tasks/approvals. Account connections, raw exports, unpublished drafts, personal identifiers, credentials, and analytics remain in private/project storage. Publishing and engagement are human-approved external actions.
+
+
+### V10 local social-account evidence boundary
+
+`tools/personal_visibility_accounts.py` is an offline, operator-guided capture/report utility. It stores only opaque account references, normalized plan labels, per-feature entitlement evidence, access states, and fit ratings in local-private files. It does not connect to platforms, read browser profiles, store credentials, or perform external writes. Verified plan/entitlement claims require account Billing/Plan UI evidence and timestamps. The existing growth planner remains authoritative for deterministic scoring; plan tier is metadata and never a direct score factor. Actual account inventory and growth experiments remain blocked until separately authorized.
