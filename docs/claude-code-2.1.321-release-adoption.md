@@ -352,3 +352,22 @@ The report is advisory and fail-closed. It does not read credentials, call provi
 **Readiness artifacts: 4/5 (80%). Accepted: 0/5. Live account/runtime evidence: 0.**
 
 **Inventory integration boundary:** this evaluator currently accepts the provider-neutral P8 account snapshot defined by PR #93 plus one runtime-evidence file per account. It does not accept the Phase 11 PR #98 inventory or the Claude-specific installer/account.py snapshot directly. PR #109 is still reconciling the canonical private inventory and P8 contract ownership. Do not copy or convert a populated private inventory into another schema until that decision is reviewed; the adapter is a follow-up to that canonicalization, not a second inventory.
+
+### Private runtime-evidence template (R5.1)
+
+Create an unknown-only runtime-evidence file on the machine running Claude Code:
+
+~~~bash
+python3 tools/claude_code_release_readiness.py template-runtime-evidence \
+  --output "$HOME/.config/ai-dev-kit/accounts/claude-runtime-evidence.json"
+python3 tools/claude_code_release_readiness.py validate-runtime-evidence \
+  "$HOME/.config/ai-dev-kit/accounts/claude-runtime-evidence.json"
+~~~
+
+The command creates parent directories with restrictive permissions, writes the file with mode 0600, refuses overwrite, and refuses paths inside this repository. It does not run Claude, inspect browser sessions, or read account credentials.
+
+Fill the template only with facts you manually verify: CLI version, supported surfaces and commands, feature observations and timestamps, the exact claude-fable-5-2 alias, current usage, usage-credit opt-in, and Settings > Usage reset eligibility. Leave anything you cannot verify as unknown. Do not paste raw terminal transcripts, account emails, IDs, API keys, OAuth tokens, cookies, or billing screenshots.
+
+A valid template is not an eligible account: the evaluator remains fail-closed until real account and runtime observations replace the unknown values.
+
+R5 is split into three operator-facing steps: **R5.1 private template and schema validation** (staged), **R5.2 sanitized account evidence**, and **R5.3 live runtime feature probes plus owner sign-off**. R5.2 and R5.3 remain pending.
