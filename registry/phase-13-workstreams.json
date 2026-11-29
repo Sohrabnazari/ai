@@ -16,12 +16,12 @@
   },
   "audit_snapshot": {
     "observed_at": "2026-11-29",
-    "branches": 139,
-    "pull_requests": 106,
-    "open_pull_requests": 91,
-    "closed_pull_requests": 15,
+    "branches": 159,
+    "pull_requests": 126,
+    "open_pull_requests": 105,
+    "closed_pull_requests": 21,
     "merged_pull_requests": 0,
-    "scope": "All branch and pull-request API pages were enumerated before this reconciliation branch was created."
+    "scope": "Latest full branch and pull-request rescan after PR #129 was created; includes this reconciliation branch and PR."
   },
   "roadmap_snapshot": {
     "top_level_tracks": 9,
@@ -140,6 +140,14 @@
       "scope": "Seven AC capacity work items; currently has a parallel capacity snapshot schema that overlaps P8."
     },
     {
+      "number": 118,
+      "title": "Expose verified account tiers and capacity report",
+      "state": "open",
+      "head": "feat/phase-13-account-capacity-report-freshness-2026-11-29",
+      "base": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+      "scope": "AC7 all-account capacity report, future/stale evidence rejection, private 0600 output; stacked on PR #105."
+    },
+    {
       "number": 107,
       "title": "Phase 13 U6 local provider CLI and plan-tier discovery",
       "state": "open",
@@ -198,12 +206,6 @@
   ],
   "unsubmitted_branches": [
     {
-      "branch": "feat/phase-13-account-capacity-report-freshness-2026-11-29",
-      "workstream": "U5",
-      "unique_delta": "Multi-account report, stale/future evidence rejection, private 0600 report output, all-account capacity summary.",
-      "recommendation": "Port unique report/freshness changes into PR #105 after P8 schema ownership is agreed."
-    },
-    {
       "branch": "feat/phase-13-account-capacity-scaling-p8-stack-2026-11-29",
       "workstream": "U5",
       "unique_delta": "Synthetic capacity decision fixture bound to the canonical P8 entitlement snapshot.",
@@ -238,10 +240,10 @@
       ],
       "references": [
         "PR #105",
-        "feat/phase-13-account-capacity-report-freshness-2026-11-29",
+        "PR #118",
         "feat/phase-13-account-capacity-scaling-p8-stack-2026-11-29"
       ],
-      "decision": "PR #105 owns capacity calculation; port report/freshness and canonical-fixture deltas after schema alignment. AC1–AC7 are nested under U5."
+      "decision": "PR #105 owns capacity calculation; PR #118 adds report/freshness on top. Align both to P8 schema; port the remaining P8-compatible fixture from the unsubmitted scaling branch."
     },
     {
       "id": "provider-source-research",
@@ -290,7 +292,7 @@
     "accepted_complete": 0,
     "live_account_probes": 0,
     "runtime_capacity_verifications": 0,
-    "source": "PR #105 and unsubmitted capacity report/scaling branches",
+    "source": "PR #105 capacity engine, PR #118 report/freshness, and unsubmitted P8-compatible scaling fixture branch",
     "work_items": [
       "AC1 inventory",
       "AC2 tier provenance",
@@ -326,7 +328,7 @@
     {
       "id": "N2",
       "priority": 2,
-      "action": "Align PR #105 capacity snapshot with the P8 canonical schema; port the P8-compatible fixture and unique report/freshness changes from the unsubmitted branches.",
+      "action": "Align PR #105 and stacked PR #118 capacity snapshots with the P8 canonical schema; port the P8-compatible fixture from the unsubmitted scaling branch.",
       "owner": "PR #105 maintainers"
     },
     {
