@@ -54,7 +54,7 @@ The diagram is logical. The Hub owns scheduling and durable state; Hermes execut
 | Advisor | Separate read-only session or Hub-selected reviewer | Parent cannot independently approve its own plan |
 | Explorer | Read-only child / named teammate | No write permissions |
 | Implementer | Child or named teammate with scoped write access | One OS task owner and disjoint write scope |
-| Reviewer | Independent /review or named read-only teammate | Inspect final diff in a fresh context |
+| Reviewer | Hub-selected read-only reviewer or a named Teammates reviewer with restricted tools | Inspect final diff in a fresh context; stock /review is full-privilege and must not be assumed read-only |
 | Verifier | Hub verifier or constrained teammate | Hub captures command, exit code, duration, artifacts |
 | Integrator | Hub-owned integration run or designated parent | Reconcile branches; do not merge unreviewed work |
 
@@ -114,7 +114,7 @@ A Hermes summary is not sufficient evidence by itself. Preserve raw logs/artifac
 ### Important implementation caveats
 
 1. **Worktree fallback:** Hermes child worktree isolation is local-terminal and Git-only. It can degrade to shared workspace behavior on Docker, SSH, Modal, or unsupported environments. The Hub must create and enforce its own task worktree before starting Hermes. Never infer isolation from configuration alone.
-2. **Inherited tools:** Built-in children inherit parent toolsets. delegate_task does not accept a per-child toolset parameter. Start the parent with minimum necessary tools. Teammates can narrow named teammate toolsets, but inherited MCP access must also be reviewed.
+2. **Inherited tools:** Built-in children inherit parent toolsets. delegate_task does not accept a per-child toolset parameter. Start the parent with minimum necessary tools. Teammates can narrow named teammate toolsets, but inherited MCP access must also be reviewed. Hermes' stock /review launches a full-privilege reviewer; use a Hub-controlled read-only reviewer or a restricted Teammates role when independent read-only review is required.
 3. **Global default route:** Default delegation model/provider is global to the delegation batch, not a per-task model parameter. Per-task selection requires a supported routing plugin or separate parent/profile execution.
 4. **No autonomous scope expansion:** Hermes children cannot ask the user for clarification. Missing requirements return to Hub/operator as a blocked task.
 5. **No publication authority:** Push, PR publication, merge, release, deployment, secret access, and budget/scope expansion remain Hub approval-gated.
