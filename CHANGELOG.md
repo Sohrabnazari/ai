@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
+
+- Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.
+- Added Engineering OS ownership-lease schema with normalized path claims, expiry, and fencing tokens.
+- Added a ten-scenario provider/worker H0 experiment evidence schema and protocol; fixtures explicitly state that no live experiments have run.
+- Added contract fixtures and a standard-library validator for digest linkage, scope ownership, path safety, write conflicts, and H0 evidence gates.
+- Updated the roadmap to 7 active contract milestones, 17 planned milestones, and 1 merged + 6 stacked draft-PR milestones.
+- No live ingestion service, distributed scheduler, provider adapter runtime, or worker deployment is claimed.
+
+# Changelog
+
 ## Unreleased — Brain and Engineering OS contracts
 
 - Added the Global Brain knowledge taxonomy, scope/trust lifecycle, and source-of-truth policy (B1).
