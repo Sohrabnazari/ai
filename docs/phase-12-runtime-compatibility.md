@@ -95,7 +95,7 @@ python3 tools/claude_cli_compatibility.py report \\
   ~/.local/share/ai-dev-kit/runtime-evidence/claude-code-capabilities.json
 \`\`\`
 
-Allowed statuses are \`passed\`, \`failed\`, and \`unsupported\`. A record stores only the evidence file's SHA-256 digest and test timestamp; the file contents and path are not copied. Unrun capabilities remain \`not_run\`. Snapshot writes use mode 0600 and atomic replacement. Writing evidence inside this repository is refused unless \`--allow-repo-output\` is explicitly passed.
+Allowed statuses are \`passed\`, \`failed\`, and \`unsupported\`. A record stores only the evidence file's SHA-256 digest and test timestamp; the file contents and path are not copied. Unrun capabilities remain \`not_run\`. Snapshot writes use mode 0600 on POSIX systems where file-descriptor permissions are supported; Windows uses the current user's profile ACL. Writes use atomic replacement. Writing evidence inside this repository is refused unless \`--allow-repo-output\` is explicitly passed.
 
 ## Evidence semantics and exit gate
 

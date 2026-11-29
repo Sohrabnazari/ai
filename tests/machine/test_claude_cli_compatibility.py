@@ -30,6 +30,18 @@ class RuntimeMatrixTests(unittest.TestCase):
         self.assertEqual(matrix.report(data)["status_counts"]["not_run"], 5)
         self.assertFalse(matrix.report(data)["runtime_verified"])
 
+    def test_schema_file_is_valid_json(self):
+        schema = ROOT / "schemas" / "claude-cli-compatibility-evidence.schema.json"
+        data = json.loads(schema.read_text(encoding="utf-8"))
+        self.assertEqual(data["$schema"], "https://json-schema.org/draft/2020-12/schema")
+        self.assertIn("sessions", data["properties"]["capabilities"]["required"])
+
+    def test_naive_timestamp_is_rejected(self):
+        data = self.snapshot()
+        data["captured_at"] = "2026-11-29T12:00:00"
+        with self.assertRaises(matrix.MatrixError):
+            matrix.validate_snapshot(data)
+
     def test_missing_capability_is_rejected(self):
         data = self.snapshot()
         del data["capabilities"]["worktrees"]
