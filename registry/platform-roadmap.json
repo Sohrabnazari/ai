@@ -328,7 +328,7 @@
           "id": "V10",
           "title": "Account inventory, verified social plan entitlements, and account-aware growth planning",
           "state": "in_progress",
-          "evidence": "feat/phase-10-account-aware-growth-planning-rebased-2026-11-29",
+          "evidence": "feat/phase-10-v10-1-private-social-account-capture-rebased-2026-11-29 (stacked on V10 account-aware growth planning)",
           "depends_on": [
             "V9"
           ]
