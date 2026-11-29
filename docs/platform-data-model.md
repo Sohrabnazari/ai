@@ -143,3 +143,20 @@ These are logical contracts only; they do not require immediate AgentMemory or H
 | ResearchArtifact | Research intake | Source ID/revision, path/digest, license status, capture time, quarantine/review state; raw source remains untrusted |
 
 Context packages are reproducible manifests, not a new canonical memory store. Their source references resolve through existing Brain authorization. Evaluation and compatibility records are evidence, not promises of universal provider parity.
+
+
+## Phase 11 logical entities: routing and observability
+
+These entities are owned by the AI Coding Hub runtime. The schemas in this repository are contracts and fixtures, not a mandate for immediate migrations.
+
+| Entity | Owner | Required integrity rules |
+|---|---|---|
+| RoutingPolicy | Hub policy registry | Immutable version, approval/status, candidate constraints, safety overrides and bounded retries |
+| RoutingDecision | Hub | Task/project reference, policy/classifier versions, classification vector, candidate eligibility, selected route, reason and confidence |
+| SkillRoutingDecision | Hub consuming Brain registry | Authorized scopes before retrieval; candidate, selected and loaded skills are distinct; skill version/hash retained |
+| RunAttempt | Hub | Immutable attempt; retries create new attempts with parent reference and budget attribution |
+| ModelUsageEvent | Hub | Requested and actual provider/model, runtime/account alias, usage source, billing mode, duration and outcome |
+| TraceEvent | Hub observability | Correlation IDs, redaction, retention and project-level access control |
+| RoutingEvaluation | Evaluation subsystem | Fixture set, policy/model/runtime versions, stratified quality, latency and cost evidence |
+
+The task-to-model trace is task → routing decision → run attempt → agent invocation → model/tool calls and skill loads → verification → evaluation. Observability backends are analysis surfaces, not task or usage sources of truth. Subscription quota, provider API charges and estimated API-equivalent costs must remain separate measures.

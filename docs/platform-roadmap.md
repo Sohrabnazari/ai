@@ -246,3 +246,45 @@ This chart reports milestone state, not implementation effort. A1 is not complet
 | **Total** | **39** | **100%** |
 
 Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
+
+
+## Phase 11 — Model and Skill Routing Observability
+
+Phase 11 defines provider-neutral contracts for task classification, difficulty/risk-aware model selection, scope-aware skill retrieval, immutable routing decisions, usage attribution, evaluation and operator observability. The actual router, CLI adapters, telemetry ingestion, dashboard and persistent Hub services remain in the separate AI Coding Hub runtime.
+
+| ID | Deliverable | State | Evidence / next gate |
+|---|---|---|---|
+| R1 | Routing architecture and policy contract | In progress | Architecture, policy schema/example and validation fixture |
+| R2 | Model capability and route registry | In progress | Model/runtime/auth/billing capability fields; no credentials or fixed provider model IDs |
+| R3 | Scope-aware skill discovery and selection | In progress | Candidate/selected/loaded distinction, scope and content-version evidence |
+| R4 | Routing decision and usage telemetry | In progress | Immutable decision and model-usage event schemas/fixtures |
+| R5 | Golden evaluation and benchmark protocol | Planned | Sanitized task dataset and repeatable stratified comparisons |
+| R6 | Operator observability specification | Planned | Trace hierarchy, dashboards, metrics, alerts and retention |
+| R7 | Shadow, canary and adaptive policy governance | Planned | Offline/shadow evaluation, approval-gated promotion and rollback |
+
+### Phase 11 progress
+
+- Milestones: **4 of 7 in progress; 3 planned; 0 complete**.
+- Contract foundation: architecture, four schemas, example policy, fixtures and validator are included in the review branch.
+- Runtime implementation: **0 of 7**; no live router, provider dispatch, telemetry backend or dashboard is claimed by this repository change.
+- CI validation: pending the branch workflow run and review.
+
+~~~mermaid
+xychart-beta
+  title "Phase 11 milestone state"
+  x-axis ["In progress", "Planned", "Complete"]
+  y-axis "Milestones" 0 --> 7
+  bar [4, 3, 0]
+~~~
+
+### Integrated roadmap after Phase 11 planning
+
+| State | Count | Share |
+|---|---:|---:|
+| Merged | 1 | 2.2% |
+| Open stacked draft PR | 6 | 13.0% |
+| In progress | 12 | 26.1% |
+| Planned | 27 | 58.7% |
+| **Total** | **46** | **100%** |
+
+These are milestone counts, not effort-weighted completion. Phase 11's 4 in-progress items are contract foundations, not completed runtime capabilities. The machine-readable source remains [registry/platform-roadmap.json](../registry/platform-roadmap.json).
