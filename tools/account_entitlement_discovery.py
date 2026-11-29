@@ -118,6 +118,7 @@ def probe_claude_auth(
     run: Callable = subprocess.run,
     environ: dict[str, str] | None = None,
     timeout_seconds: int = 8,
+    now: datetime | None = None,
 ) -> dict:
     """Run only the documented Claude auth-status command and retain allowlisted fields."""
     if not 1 <= timeout_seconds <= 20:
@@ -156,16 +157,26 @@ def probe_claude_auth(
         return _auth_probe_result(reason_code="unsupported_auth_method", command_executed=True)
 
     login_expires_at = None
+    expiry_dt = None
     expiry = payload.get("loginExpiresAt")
     if isinstance(expiry, str):
         try:
             parsed = datetime.fromisoformat(expiry.replace("Z", "+00:00"))
             if parsed.tzinfo is not None:
-                login_expires_at = parsed.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+                expiry_dt = parsed.astimezone(timezone.utc)
+                login_expires_at = expiry_dt.isoformat(timespec="seconds").replace("+00:00", "Z")
         except ValueError:
             login_expires_at = None
 
     if result.returncode == 0 and auth_method != "none":
+        if expiry_dt is not None and expiry_dt <= (now or datetime.now(timezone.utc)):
+            return _auth_probe_result(
+                status="expired",
+                auth_method=auth_method,
+                login_expires_at=login_expires_at,
+                reason_code="login_expiry_elapsed",
+                command_executed=True,
+            )
         return _auth_probe_result(
             status="authenticated",
             auth_method=auth_method,
@@ -371,6 +382,9 @@ def prompt_capture(
         elif auth_probe["status"] == "unauthenticated":
             auth_status = "unavailable"
             auth_method = "unknown"
+        elif auth_probe["status"] == "expired":
+            auth_status = "expired"
+            auth_method = "api_key" if detail in {"api_key", "api_key_helper"} else "provider_cli" if detail in {"claude.ai", "oauth_token"} else "unknown"
         else:
             auth_status = "unknown"
             auth_method = "unknown"
