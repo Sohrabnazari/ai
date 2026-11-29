@@ -61,4 +61,37 @@ class InstallerTests(unittest.TestCase):
   outside=self.root/"outside";outside.mkdir()
   vendor=self.target/".ai/vendor";vendor.parent.mkdir();vendor.symlink_to(outside,target_is_directory=True)
   r=self.runcli("plan",self.target,"base",ok=False);self.assertIn("Refusing symlink",r.stderr)
+class ProductionEngineeringPackTests(unittest.TestCase):
+ def test_real_pack_plan_install_status_and_rollback(self):
+  repo_root=SCRIPT.parents[1]
+  manifest=json.loads((repo_root/"packs/production-engineering/manifest.json").read_text())
+  with tempfile.TemporaryDirectory() as td:
+   target=Path(td)
+   env=dict(os.environ,AI_TEMPLATE_ROOT=str(repo_root))
+   def run(*args):
+    result=subprocess.run(["python3",str(SCRIPT),*map(str,args)],env=env,text=True,capture_output=True)
+    if result.returncode:
+     self.fail(result.stdout+result.stderr)
+    return result
+   plan=run("plan",target,"production-engineering")
+   self.assertIn("Resolved packs: production-engineering",plan.stdout)
+   self.assertFalse((target/".ai").exists())
+   dry=run("install",target,"production-engineering")
+   self.assertIn("Dry run only",dry.stdout)
+   self.assertFalse((target/".ai").exists())
+   applied=run("install",target,"production-engineering","--apply")
+   self.assertIn(f"Applied {len(manifest['files'])} file changes",applied.stdout)
+   installed=target/".ai/vendor/packs/production-engineering"
+   self.assertTrue((installed/"START-HERE.md").is_file())
+   self.assertTrue((installed/"agents/backend-developer.md").is_file())
+   self.assertTrue((installed/"workflows/incident-response.md").is_file())
+   lock=json.loads((target/".ai/lock.json").read_text())
+   self.assertEqual(lock["packs"]["production-engineering"]["version"],manifest["version"])
+   self.assertEqual(len(lock["files"]),len(manifest["files"]))
+   status=run("status",target)
+   self.assertIn('"production-engineering"',status.stdout)
+   run("rollback",target)
+   self.assertFalse((target/".ai/lock.json").exists())
+   self.assertFalse((installed/"START-HERE.md").exists())
+
 if __name__=="__main__":unittest.main()
