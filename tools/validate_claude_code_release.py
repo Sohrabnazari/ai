@@ -20,6 +20,7 @@ EXPECTED_CONTROLS = {
     "fable_5_2_model": {"require_exact_model_alias_in_model_list", "require_separate_fable_usage_signal", "do_not_infer_from_plan_tier", "team_and_enterprise_require_organization_enablement", "enterprise_seat_must_include_fable"},
     "ide_extension_manual_install": {"do_not_auto_install_ide_extension_from_ide_terminal", "install_or_update_via_ide_or_slash_ide_from_external_terminal"},
     "idle_compaction": {"compact_idle_200k_plus_conversations_after_prompt_cache_expiry", "show_compaction_notice", "do_not_treat_compaction_as_usage_entitlement"},
+    "fable_reset_for_eligible_legacy_subscribers": {"paid_billing_before_2026_11_09T10_00_00-08_00_required", "resets_expire_2027_03_08T23_59_00-08_00", "verify_reset_in_settings_usage"},
 }
 ALLOWED_PLANS = {"pro", "max", "ultra", "team_standard", "team_premium", "enterprise", "unknown"}
 ALLOWED_AREAS = {"cloud_sessions", "storage", "usage", "model_effort", "trust", "permissions", "session_efficiency", "desktop"}
@@ -92,7 +93,7 @@ def main() -> None:
     catalog = load(CATALOG)
     schema = load(SCHEMA)
     validate(catalog, schema)
-    print("PASS: Claude Code release capability catalog is internally consistent (source remains unverified).")
+    print("PASS: Claude Code release catalog is internally consistent; per-capability source evidence gates account eligibility.")
 
 
 if __name__ == "__main__":
