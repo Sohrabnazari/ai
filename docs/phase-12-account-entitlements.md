@@ -20,7 +20,9 @@ This is a contract-first extension of Phase 12 P7. It does not add a competing u
 | Area | Deliverable | Purpose |
 |---|---|---|
 | Contract | `schemas/account-entitlement-snapshot.schema.json` | Strict account, plan, billing, authentication and capability evidence |
-| Policy | `registry/account-entitlement-routing-policy.json` | Prefer existing eligible accounts; deny quota evasion and silent paid fallback |
+| Policy | `registry/account-entitlement-routing-policy.json` | Provider-neutral eligibility policy; prefer existing eligible accounts |
+| `installer/account.py` + `registry/claude-plan-entitlements.json` | Claude Code local doctor/template/validate/recommend flow and dated plan entitlement catalog |
+| `schemas/claude-account-entitlement.schema.json` | Strict Claude-specific snapshot contract; no real account identity |
 | Fixture | `tests/platform/fixtures/account-entitlement-snapshot.example.json` | Synthetic example only |
 | Validator | `tools/account_entitlements.py` | Standard-library policy and fixture invariants |
 | Tests | `tests/machine/test_account_entitlements.py` | Privacy, freshness/eligibility and no-rotation regressions |
@@ -59,12 +61,12 @@ The local inventory path and provider adapters are runtime implementation work. 
 |---:|---|---|
 | 1 | Provider-neutral account/plan/entitlement schema | Staged in this PR |
 | 2 | Local-private account inventory and opaque alias store | Planned |
-| 3 | Provider-specific plan/auth/model capability discovery adapters | Planned |
+| 3 | Provider-specific plan catalog and guided local evidence capture | Claude Code profile staged; other provider adapters planned |
 | 4 | Entitlement-aware eligibility and subscription-first selection policy | Staged in this PR |
 | 5 | Synthetic fixtures, validator, regression tests and CI | Staged in this PR; CI pending |
 | 6 | Real account onboarding, freshness refresh and live Hub routing integration | Planned |
 
-**P8: 0/6 accepted complete; 3/6 sub-phases have artifacts staged (50%).** The contract work becomes accepted only after CI and review. Runtime account discovery is 0%; no provider account was queried by this PR.
+**P8: 0/6 accepted complete; 4/6 sub-phases have artifacts staged (66.7%).** The Claude-specific tier catalog and guided local evidence workflow are included, but they do not automatically inspect account state. Other provider adapters, managed local inventory, and live routing remain unimplemented. No provider account was queried by this PR.
 
 ```mermaid
 xychart-beta
@@ -73,6 +75,28 @@ xychart-beta
   y-axis "Sub-phases" 0 --> 3
   bar [3, 3]
 ```
+
+## First provider-specific profile: Claude Code
+
+The Claude-specific profile adds:
+- `installer/account.py doctor`: checks whether the Claude CLI exists and whether the `ANTHROPIC_API_KEY` environment variable is present; it does not inspect authentication or read the key value.
+- `installer/account.py template --output <local-file>`: creates a blank, local-only account snapshot.
+- `installer/account.py validate <snapshot>`: validates the snapshot and rejects credential-like or personal identity fields.
+- `installer/account.py recommend <snapshot>`: recommends a workload band only when plan evidence, current authoritative usage, and runtime model availability are present.
+- `registry/claude-plan-entitlements.json`: dated published-plan baseline for Free, Pro, Max, Ultra, Team seats, Enterprise seat-based/usage-based, and API pay-as-you-go.
+
+Example local commands:
+
+```bash
+python3 installer/account.py doctor
+python3 installer/account.py template --output ~/.config/ai-dev-kit/accounts/claude-primary.json
+# Fill the template using only sanitized facts from Claude Settings > Billing,
+# /usage, and /model. Never paste raw output or identity/credential fields.
+python3 installer/account.py validate ~/.config/ai-dev-kit/accounts/claude-primary.json
+python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-primary.json
+```
+
+The profile never raises P7's two-session concurrency cap based on plan tier. Verified Ultra may remove the five-hour session gate only after explicit account verification; weekly limits and the P7 authoritative usage gate still apply. Monthly API credits and usage credits remain separate from included Claude Code subscription allowance.
 
 ## Account visibility and review boundary
 
