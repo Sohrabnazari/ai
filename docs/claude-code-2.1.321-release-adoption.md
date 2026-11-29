@@ -241,3 +241,22 @@ Those items remain supplied-note claims and must stay `documented_unverified` un
 | Enterprise | Only when the organization/seat plan includes Fable | Admin/seat entitlement plus exact model and usage evidence required |
 
 The release newsletter's Pro/Team Standard promotion and legacy reset deadlines are not promoted to verified plan policy by the Fable announcement. Use the individual account's Settings > Usage and organization policy as the deciding evidence.
+
+
+## Local account inventory hand-off (Phase 12 P8)
+
+This release workstream consumes the existing P8 account snapshot and P9 eligibility policy. It does not create another account-discovery mechanism. The current P8 Claude profile is operator-curated: `doctor` checks local CLI/API-key presence only; it does not log in, read OAuth/session files, query Anthropic, or verify a plan automatically.
+
+Use the P8 flow on the machine where Claude Code is already configured:
+
+```bash
+python3 installer/account.py doctor
+python3 installer/account.py template --output ~/.config/ai-dev-kit/accounts/claude-primary.json
+# Fill only sanitized facts from Settings > Billing, /status, /usage, and /model.
+python3 installer/account.py validate ~/.config/ai-dev-kit/accounts/claude-primary.json
+python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-primary.json
+```
+
+For multiple accounts, create one opaque snapshot per account and compare the resulting recommendations. Do not place snapshots in this repository or paste account emails, IDs, credentials, cookies, API keys, or raw command output into GitHub.
+
+P8 dispatch freshness gates remain authoritative: authentication within 60 minutes, usage within 15 minutes, model capability within 24 hours, and plan evidence within 30 days. Unknown or stale values require human review. The plan label is not a numerical growth score or model capability proxy; select the account that has the exact capability required by the task and verified current allowance. If multiple subscription accounts qualify, the operator selects one; do not rotate or pool them.
