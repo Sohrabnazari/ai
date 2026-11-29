@@ -100,12 +100,12 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **39 milestones** across five delivery tracks, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **46 milestones** across the integrated delivery tracks, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A1).
-- 24 planned milestones.
+- 13 active milestones across Phase 9, Phase 10, and Phase 11 implementation branches (B1–B3, E1–E3, H0, A1, R1–R5).
+- 26 planned milestones.
 
 ~~~mermaid
 xychart-beta
@@ -258,15 +258,17 @@ Phase 11 defines provider-neutral contracts for task classification, difficulty/
 | R2 | Model capability and route registry | In progress | Model/runtime/auth/billing capability fields; no credentials or fixed provider model IDs |
 | R3 | Scope-aware skill discovery and selection | In progress | Candidate/selected/loaded distinction, scope and content-version evidence |
 | R4 | Routing decision and usage telemetry | In progress | Immutable decision and model-usage event schemas/fixtures |
-| R5 | Golden evaluation and benchmark protocol | Planned | Sanitized task dataset and repeatable stratified comparisons |
+| R5 | Golden evaluation and benchmark protocol | In progress | Synthetic corpus, run schemas, stratified protocol and CI validator; benchmark execution remains 0 |
 | R6 | Operator observability specification | Planned | Trace hierarchy, dashboards, metrics, alerts and retention |
 | R7 | Shadow, canary and adaptive policy governance | Planned | Offline/shadow evaluation, approval-gated promotion and rollback |
 
 ### Phase 11 progress
 
-- Milestones: **4 of 7 in progress; 3 planned; 0 complete**.
-- Contract foundation: architecture, four schemas, example policy, fixtures and validator are included in the review branch.
-- Runtime implementation: **0 of 7**; no live router, provider dispatch, telemetry backend or dashboard is claimed by this repository change.
+- Milestones: **5 of 7 in progress; 2 planned; 0 complete**.
+- Contract foundation: architecture, routing schemas, synthetic evaluation corpus, run schema, fixtures and validators are included in the stacked review branches.
+- R5 corpus: 8 synthetic cases across 6 domains; no private project prompts or production traces.
+- Executed benchmark runs: **0**; no quality, latency, token-usage or cost result is claimed.
+- Runtime implementation: **0 of 7**; no live router, provider dispatch, telemetry backend, evaluator service or dashboard is claimed by this repository change.
 - CI validation: pending the branch workflow run and review.
 
 ~~~mermaid
@@ -274,7 +276,7 @@ xychart-beta
   title "Phase 11 milestone state"
   x-axis ["In progress", "Planned", "Complete"]
   y-axis "Milestones" 0 --> 7
-  bar [4, 3, 0]
+  bar [5, 2, 0]
 ~~~
 
 ### Integrated roadmap after Phase 11 planning
@@ -283,8 +285,8 @@ xychart-beta
 |---|---:|---:|
 | Merged | 1 | 2.2% |
 | Open stacked draft PR | 6 | 13.0% |
-| In progress | 12 | 26.1% |
-| Planned | 27 | 58.7% |
+| In progress | 13 | 28.3% |
+| Planned | 26 | 56.5% |
 | **Total** | **46** | **100%** |
 
-These are milestone counts, not effort-weighted completion. Phase 11's 4 in-progress items are contract foundations, not completed runtime capabilities. The machine-readable source remains [registry/platform-roadmap.json](../registry/platform-roadmap.json).
+These are milestone counts, not effort-weighted completion. Phase 11's 5 in-progress items are contract foundations, not completed runtime capabilities. The machine-readable source remains [registry/platform-roadmap.json](../registry/platform-roadmap.json).

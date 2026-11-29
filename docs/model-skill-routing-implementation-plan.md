@@ -12,7 +12,7 @@ Define and validate a provider-neutral routing foundation that selects skills an
 | R2 | Model capability and route registry | Versioned model/runtime capability, auth/billing mode, compatibility and price-source metadata | Model candidates can be filtered without conflating role, account and model identity |
 | R3 | Skill discovery and selection contract | Scope-first retrieval, metadata shortlist, content reranking, load/version evidence | Selected/loaded skills are distinct; scope and budget invariants validate |
 | R4 | Routing decision and usage telemetry contracts | Immutable decision and usage event schemas with correlation fields | Fixtures prove requested-vs-actual model and measured-vs-estimated usage separation |
-| R5 | Golden evaluation and benchmark protocol | Sanitized task set, stratified comparisons, scorecard and regression harness contract | Repeatable baseline evidence by domain/difficulty/risk |
+| R5 | Golden evaluation and benchmark protocol | Versioned synthetic/sanitized task corpus, baseline/routed comparisons, result schema, scorecard and regression harness contract | Repeatable paired baseline evidence by domain/difficulty/risk; at least five valid repetitions per task/configuration |
 | R6 | Operator observability specification | Trace hierarchy, dashboard views, metrics, alerts, privacy and retention requirements | Task-to-model trace can be reconstructed from contract fixtures |
 | R7 | Shadow, canary and adaptive policy governance | Policy promotion, confidence gates, rollback and human approval workflow | Candidate policy cannot affect production before evaluation and approval |
 
@@ -28,22 +28,23 @@ Define and validate a provider-neutral routing foundation that selects skills an
 
 ## Delivery sequence
 
-1. R1–R4: contract foundation and fixtures; no runtime routing claims.
-2. R5: evaluation datasets and repeatable comparisons after the contract foundation is stable.
+1. R1–R4: routing and telemetry contract foundation.
+2. R5: publish a synthetic starter corpus, evaluation schemas, stratification rules and a not-run fixture; integrate with the generic Agent Intelligence evaluator (A7) when available.
 3. R6: operator requirements consumed by the Hub UI/observability implementation.
 4. R7: shadow/canary and adaptive governance after baseline quality and trace coverage exist.
 
-R1–R4 may be designed in parallel, but R5 is a gate before live policy optimization. R7 must not be implemented as an unbounded self-modifying router.
+R1–R4 may be designed in parallel. R5 contract design can proceed before A7, but benchmark execution is blocked until the generic evaluator and runtime evidence path exist. R5 remains a gate before live policy optimization. R7 must not be implemented as an unbounded self-modifying router.
 
 ## Current phase status for this branch
 
 - 7 milestones total.
-- 4 milestones (R1–R4) have initial architecture/schema/fixture/validator artifacts and are in progress.
-- 3 milestones (R5–R7) remain planned.
+- 5 milestones (R1–R5) have initial architecture/schema/fixture/validator artifacts and are in progress.
+- 2 milestones (R6–R7) remain planned.
 - 0 milestones are complete pending review and CI evidence.
-- Runtime router, provider dispatch, telemetry ingestion, evaluation execution and dashboard are not implemented here.
+- R5 contains 8 synthetic task cases; benchmark runs are **0** and no quality, latency, usage or cost result is claimed.
+- Runtime router, provider dispatch, telemetry ingestion, evaluator execution and dashboard are not implemented here.
 
-The branch therefore reports **4/7 milestones in progress**, not 4/7 complete. Runtime/evidence delivery is **0/7**. Update the roadmap registry and this section together when milestone state changes.
+The branch therefore reports **5/7 milestones in progress**, not 5/7 complete. Runtime benchmark execution is **0**. A7 integration remains a dependency for repeatable execution. Update the roadmap registry and this section together when milestone state changes.
 
 ## Implementation boundaries
 

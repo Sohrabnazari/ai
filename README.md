@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The integrated roadmap tracks 39 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, and 24 planned across the template, Brain, Engineering OS, Hub, and Agent Intelligence tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, `python3 tests/platform/validate_agent_intelligence.py`, and `python3 tests/platform/validate_routing.py`.
+The integrated roadmap tracks 46 milestones: 1 merged, 6 represented by open stacked draft PRs, 13 in progress, and 26 planned across the template, Brain, Engineering OS, Hub, Agent Intelligence, and routing tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, `python3 tests/platform/validate_agent_intelligence.py`, and `python3 tests/platform/validate_routing.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -192,4 +192,4 @@ Phase 11 adds provider-neutral routing policy, model capability, skill-selection
 - [Phase 11 implementation plan](docs/model-skill-routing-implementation-plan.md)
 - [Example routing policy](registry/routing-policy.example.json)
 
-Phase 11 has 7 milestones: R1–R4 are in progress as contract foundations; R5–R7 are planned. Runtime routing and dashboard delivery are tracked separately.
+Phase 11 has 7 milestones: R1–R5 are in progress as contract foundations; R6–R7 are planned. R5 adds a synthetic, versioned benchmark corpus and evaluation-run contracts; no live benchmark has been executed. Runtime routing and dashboard delivery are tracked separately. See [routing evaluation protocol](docs/model-skill-routing-evaluation.md).

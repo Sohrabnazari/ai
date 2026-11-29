@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 defines routing contracts for the separate AI Coding Hub; runtime delivery is tracked separately.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 defines routing and evaluation contracts for the separate AI Coding Hub; runtime delivery is tracked separately.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -346,14 +346,15 @@
         {
           "id": "R5",
           "title": "Golden evaluation and benchmark protocol",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "R1",
             "R2",
             "R3",
             "R4",
             "A7"
-          ]
+          ],
+          "evidence": "feat/model-skill-routing-evaluation-phase-11-2026-11-29"
         },
         {
           "id": "R6",
@@ -381,7 +382,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 12,
-    "planned": 27
+    "in_progress": 13,
+    "planned": 26
   }
 }
