@@ -2,7 +2,7 @@
 
 Phase 10 adds a reusable personal-brand/content/community capability to the AI engineering kit. It is separate from the Remote AI Hub runtime and does not store live account data in this repository.
 
-## Nine implementation phases
+## Ten implementation subphases
 
 | Subphase | Scope | Exit evidence | Branch status |
 |---|---|---|---|
@@ -15,18 +15,21 @@ Phase 10 adds a reusable personal-brand/content/community capability to the AI e
 | V7 | Register/install pack, skill, and CI validation | Manifest validation, installer test, CI pass | Existing artifacts; CI must pass on this stack |
 | V8 | Audit real profiles and run a 30-day improvement cycle | Authorized baseline, approved strategy, published experiments, measured outcomes | Planned; requires separate account authorization |
 | V9 | Evaluate employee runtimes and publishing adapters | Source-linked capability/license matrix, provider-neutral adapter and exact-action approval contracts, fixtures and validator | Added in this review branch; CI pending |
+| **V10** | **Account inventory, verified social plan entitlements, and account-aware growth planning** | **Private account schema, separate tier/entitlement/API-access evidence, deterministic planner, synthetic tests** | **Artifacts added in this review branch; CI pending** |
 
-V1–V7 artifacts exist on the parent review branch; V9 extends the research and adapter contracts. V8 is not started: no social account has been accessed and no baseline is fabricated.
+V1–V7 artifacts exist on the parent review branch; V9 adds employee/publisher integration contracts and V10 adds social-account-aware growth planning. V8 remains live-account work and is not complete. PR #83 contains the separate V8A synthetic rehearsal; it is a sibling draft based on PR #54, not live account evidence and not part of this V9 stack. AI coding-provider subscription discovery is a separate Phase 11/12 workstream (PRs #91, #93, #97, #98, #100, #101); PR #92 was closed as a duplicate. This V10 does not duplicate those provider-account contracts.
 
 ## Progress snapshot
 
-- Phase 10 artifact subphases: 8 / 9 = 88.9% (V1–V7 and V9 have artifacts).
+- Phase 10 repository-artifact coverage: **9 / 10 subphases = 90%** (V1–V7, V9, and V10 have artifacts).
+- V10 contract/planner delivery: **4 / 5 steps = 80%**; live social-account inventory remains blocked.
+- Actual social accounts inspected: **0**; real plan tiers/entitlements verified: **0**.
 - Real social-media improvement: 0 / 1 profile-audit cycle verified.
 - Adapter runtime tests: 0 / 1; no provider connected.
 - CI: pending until GitHub Actions runs on this branch.
 - Merge/release: not merged.
 
-The 88.9% figure counts subphases with repository artifacts; it is not effort-weighted, production readiness, or evidence of account growth.
+The 90% figure counts subphases with repository artifacts; it is not effort-weighted, production readiness, or evidence of account growth. Live social account audit and measured growth remain 0/1.
 
 ## OpenCompany employee-runtime subtrack within V9
 
@@ -61,3 +64,15 @@ xychart-beta
 5. Record idempotency, rate-limit, failure, and analytics-provenance behavior.
 6. Only after a separate user authorization may an account be connected for read-only baseline collection.
 7. Publishing remains disabled until a human approves the exact final payload and destination.
+
+
+## Phase 10.10 — account-aware social growth gates
+
+1. Inventory only social accounts the user explicitly identifies or authorizes; use opaque references.
+2. Verify the exact platform subscription label and source/time from account settings.
+3. Verify individual plan entitlements separately; never infer an enabled feature from a tier name.
+4. Verify API scopes and operational access independently from subscription status.
+5. Rank existing channels using objective (30%), audience (25%), content (20%), measurement readiness (15%), and effort (10%) fit. Plan tier is not a direct score factor.
+6. Treat unknown/unverified features as conditional, never available; block unconnected accounts.
+7. Prefer growth experiments on already available accounts. Do not recommend buying a subscription upgrade to improve a score.
+8. Define baseline, target, reporting window, and stop condition before any experiment. External writes remain human-approved and exact-payload-bound.
