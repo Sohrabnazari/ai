@@ -301,7 +301,9 @@ Use the offline readiness evaluator to join the existing private P8 account snap
 
 ```bash
 python3 tools/claude_code_release_readiness.py validate-runtime-evidence /path/to/claude-runtime-evidence.json
-python3 tools/claude_code_release_readiness.py report --account-snapshot /path/to/private-claude-account.json --runtime-evidence /path/to/private-claude-runtime-evidence.json
+python3 tools/claude_code_release_readiness.py report \
+  --account-snapshot /path/to/claude-primary.json --runtime-evidence /path/to/claude-primary-runtime.json \
+  --account-snapshot /path/to/claude-secondary.json --runtime-evidence /path/to/claude-secondary-runtime.json
 ```
 
 The report evaluates cloud setup eligibility, Fable 5.2 billing/model access, and release features by installed CLI version and runtime surface. It never logs in, reads credentials, enables usage credits, starts sessions, changes settings, deletes worktrees, or selects between multiple accounts. Keep both populated evidence files outside Git.
