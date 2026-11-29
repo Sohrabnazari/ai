@@ -204,6 +204,8 @@ Phase 12 makes the Claude Code setup reusable across machines without transferri
 - Implementation plan and progress: docs/phase-12-portable-claude-runtime.md
 - Machine profile schema: schemas/machine-profile.schema.json
 - Portable Claude Max profile: profiles/claude-max.json
+- Account entitlement and premium-tier discovery: docs/phase-12-account-entitlements.md
+- Local-only decision evaluator: tools/account_entitlement_decision.py
 
 ```bash
 python3 installer/machine.py detect
