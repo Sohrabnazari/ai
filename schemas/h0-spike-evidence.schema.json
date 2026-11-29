@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/h0-spike-evidence.schema.json",
+  "title": "Remote AI Hub H0 technical spike evidence",
+  "type": "object",
+  "required": [
+    "provider",
+    "provider_version",
+    "environment",
+    "scenario",
+    "status",
+    "observed_at"
+  ],
+  "properties": {
+    "provider": {
+      "enum": [
+        "claude",
+        "codex",
+        "cursor",
+        "gemini",
+        "grok",
+        "docker-worker"
+      ]
+    },
+    "provider_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "os",
+        "architecture"
+      ],
+      "properties": {
+        "os": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtime_version": {
+          "type": "string"
+        },
+        "worker_image_digest": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "scenario": {
+      "enum": [
+        "read_only_exploration",
+        "bounded_file_edit",
+        "denied_action",
+        "structured_output",
+        "session_resume",
+        "cancellation",
+        "timeout",
+        "nonzero_exit",
+        "credential_isolation",
+        "usage_accounting",
+        "network_egress",
+        "non_root_identity",
+        "no_docker_socket",
+        "no_host_home",
+        "workspace_boundary",
+        "read_only_base",
+        "resource_limits",
+        "worktree_lifecycle",
+        "artifact_capture",
+        "crash_recovery"
+      ]
+    },
+    "status": {
+      "enum": [
+        "not_run",
+        "passed",
+        "failed",
+        "blocked",
+        "not_supported"
+      ]
+    },
+    "command": {
+      "type": "string"
+    },
+    "exit_code": {
+      "type": "integer"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "notes": {
+      "type": "string"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "operator": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
