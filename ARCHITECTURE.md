@@ -106,3 +106,16 @@ The machine profile and export/import utility are distribution tooling, not a re
 ### Usage-aware run recovery (Phase 12 P7)
 
 The recovery contracts define checkpoints, authoritative subscription-usage decisions, and append-only run events. The AI Coding Hub runtime owns checkpoint persistence and execution. Raw prompts, model outputs, credentials, session IDs, and private paths are excluded. Unknown usage pauses for human review; token/API-equivalent estimates are never treated as subscription allowance. Same-session resume requires P6 runtime evidence, and all resume operations require explicit human approval.
+
+
+## Phase 12 P8 canonical account entitlement projection
+
+The P8 account evidence chain has one owner per concern:
+
+- PR #98 owns the private provider-account inventory and opaque account aliases.
+- PR #93 owns the provider-neutral entitlement snapshot, freshness policy and eligibility evaluator.
+- PR #97 contributes Claude-specific feature evidence through an explicit mapping.
+- PR #81 remains the only usage/recovery authority.
+- The P8 projection is a one-way adapter. It reads private inventory/evidence and writes a private normalized snapshot; it does not create another account store or copy usage.
+
+Billing mode and authentication method are separate evidence. Free billing is not represented as a paid subscription. Unknown authentication methods, unknown plan status, unverified model access and unknown usage fail closed. Plan tier alone never proves model access or concurrency. The Phase 13 capacity layer remains the only authority for approved parallelism.
