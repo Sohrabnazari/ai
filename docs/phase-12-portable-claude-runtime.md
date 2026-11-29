@@ -125,7 +125,7 @@ P7 contract artifacts: phases 1–4 complete (4/6, 66.7%); phase 5 validation pe
 
 P8 extends Phase 12 beyond the portable Claude machine profile. It does not assume that every provider account is connected or that a paid plan exposes every model.
 
-### Eight milestones
+### Nine milestones
 
 | ID | Milestone | State | Exit evidence |
 |---|---|---|---|
