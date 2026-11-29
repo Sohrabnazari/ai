@@ -17,6 +17,11 @@ def sample():
 
 
 class OfflineReadinessTests(unittest.TestCase):
+    def test_policy_registry_is_validated(self):
+        policy = offline.load_policy()
+        self.assertEqual(policy["policy_id"], "offline-first-claude-subscription-v1")
+        self.assertIn("git_status", policy["offline_allowed_operations"])
+
     def test_example_profile_validates(self):
         self.assertEqual(offline.validate_profile(sample())["profile_id"], "offline-first-claude")
 
