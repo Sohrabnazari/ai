@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "schemas/account-entitlement-snapshot.schema.json"
 POLICY_PATH = ROOT / "registry/account-entitlement-policy.json"
-PROVIDER_POLICY_PATH = ROOT / "registry/provider-routing.json"
+PROVIDER_POLICY_PATH = ROOT / "registry/claude-routing-policy.json"
 ACCOUNT_REF = re.compile(r"^acct_[a-z0-9]{8,32}$")
 EMAIL_VALUE = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 FORBIDDEN_KEYS = {
@@ -137,7 +137,7 @@ def validate_snapshot(snapshot: dict) -> bool:
     return True
 
 
-def eligible_capabilities(snapshot: dict, policy: dict, provider_policy: dict, now: datetime | None = None) -> list[str]:
+def eligible_capabilities(snapshot: dict, policy: dict, claude_policy: dict, now: datetime | None = None) -> list[str]:
     validate_snapshot(snapshot)
     now = now or datetime.now(timezone.utc)
     _require(now.tzinfo is not None, "Evaluation time must include a timezone.")
@@ -178,7 +178,7 @@ def eligible_capabilities(snapshot: dict, policy: dict, provider_policy: dict, n
 
 
 def evaluate(snapshot: dict, capability_id: str, policy: dict, provider_policy: dict, now: datetime | None = None) -> dict:
-    available = eligible_capabilities(snapshot, policy, provider_policy, now)
+    available = eligible_capabilities(snapshot, policy, claude_policy, now)
     allowed = capability_id in available
     return {
         "provider_id": snapshot["provider_id"],
@@ -199,11 +199,11 @@ def main() -> int:
     try:
         snapshot = json.loads(args.snapshot.read_text(encoding="utf-8"))
         policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
-        provider_policy = json.loads(PROVIDER_POLICY_PATH.read_text(encoding="utf-8"))
+        claude_policy = json.loads(PROVIDER_POLICY_PATH.read_text(encoding="utf-8"))
         validate_snapshot(snapshot)
         now = _timestamp(args.now) if args.now else None
         if args.capability:
-            result = evaluate(snapshot, args.capability, policy, provider_policy, now)
+            result = evaluate(snapshot, args.capability, policy, claude_policy, now)
         else:
             result = {"provider_id": snapshot["provider_id"], "account_ref": snapshot["account_ref"], "eligible_capabilities": eligible_capabilities(snapshot, policy, provider_policy, now)}
         print(json.dumps(result, indent=2))
