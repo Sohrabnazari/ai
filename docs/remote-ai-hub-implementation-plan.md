@@ -6,6 +6,18 @@ Status: proposed execution plan. The architecture contract is in remote-ai-hub-a
 
 Build a thin vertical slice first: one user, one project, one persistent worker, one provider adapter, one bounded task, and one approval-gated branch result. Do not start with a broad dashboard, multi-tenant platform, Kubernetes, or a large agent framework.
 
+## Focused four-module implementation sequence
+
+The coding-agent foundation is decomposed into four independently testable modules. Follow [the six-phase implementation plan](ai-development-orchestrator-plan.md):
+
+1. Workspace Manager — isolated Git worktrees and safe cleanup.
+2. Agent Runtime — first Claude Code adapter and structured run results.
+3. Agent Router — Opus advisor / Haiku worker routing.
+4. DAG Scheduler — dependency-aware bounded parallel dispatch.
+5. End-to-end integration — tests, evidence, and reviewable task branches.
+
+This is a decomposition of the existing Hub H2–H4 work, not a second platform roadmap. Keep task status in Engineering OS and run/session data in the Hub.
+
 ## H0 — Technical spikes and deployment decisions
 
 - Use provider-execution-matrix.md as the starting point; verify every claim against exact pinned CLI versions.
