@@ -1,4 +1,8 @@
 {
   "frontend-workflow": "skills/frontend-workflow",
-  "review-loop": "skills/review-loop"
+  "review-loop": "skills/review-loop",
+  "supervised-feature-development": "skills/supervised-feature-development",
+  "supervised-bug-investigation": "skills/supervised-bug-investigation",
+  "supervised-code-review": "skills/supervised-code-review",
+  "supervised-release-readiness": "skills/supervised-release-readiness"
 }
