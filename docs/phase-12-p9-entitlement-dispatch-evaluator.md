@@ -55,10 +55,10 @@ Create and verify a private P8 snapshot first, using the P8 local helper. Then e
 ```bash
 python3 tools/account_entitlement_decision.py \
   --snapshot "$HOME/.config/ai-dev-kit/accounts/claude-primary.json" \
-  --model sonnet
+  --model opus \\\n  --role advisor
 ```
 
-The tool prints a machine-readable decision and exits 0 only for `eligible`; it never starts a Claude Code session or calls a provider API.
+The tool prints a machine-readable decision and exits 0 only for `eligible`; it never starts a Claude Code session or calls a provider API. The decision includes the requested role and continues to require the separate Phase 13 capacity decision.
 
 ## P9 progress
 
@@ -71,7 +71,7 @@ The tool prints a machine-readable decision and exits 0 only for `eligible`; it 
 | 5 | Documentation and Phase 12 roadmap registration | Added in this branch |
 | 6 | AI Hub runtime integration with P7 and Phase 13 capacity | Planned; separate runtime work |
 
-**P9 artifact coverage: 5/6 (83.3%). Accepted-complete: 0/6. Runtime integration: 0/1.**
+**P9 artifact coverage: 5/6 (83.3%), including the advisor/worker model constraints ported from PR #125 without its fixed concurrency override. Accepted-complete: 0/6. Runtime integration: 0/1.**
 
 ```mermaid
 xychart-beta
