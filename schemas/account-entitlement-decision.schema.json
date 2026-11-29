@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/account-entitlement-decision.schema.json",
+  "title": "Account entitlement evaluation decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "decision",
+    "provider",
+    "plan_tier",
+    "requested_model",
+    "requested_role",
+    "workload_band",
+    "effective_usage_window",
+    "reason_codes",
+    "max_concurrent_sessions",
+    "subscription_only",
+    "api_fallback_allowed",
+    "external_provider_fallback_allowed"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "decision": {
+      "enum": [
+        "eligible",
+        "needs_human",
+        "paused",
+        "blocked"
+      ]
+    },
+    "provider": {
+      "const": "claude-code"
+    },
+    "plan_tier": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requested_model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workload_band": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "effective_usage_window": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "max_concurrent_sessions": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "subscription_only": {
+      "const": true
+    },
+    "api_fallback_allowed": {
+      "const": false
+    },
+    "external_provider_fallback_allowed": {
+      "const": false
+    },
+    "requested_role": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "advisor",
+        "worker",
+        null
+      ],
+      "description": "Advisor must use Opus; worker must use Haiku."
+    }
+  }
+}
