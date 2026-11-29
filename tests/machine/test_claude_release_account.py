@@ -77,6 +77,11 @@ class ClaudeReleaseAccountTests(unittest.TestCase):
         result = self.evaluate(snapshot())
         self.assertEqual(result["status"], "eligible")
 
+    def test_operator_asserted_feature_evidence_cannot_authorize(self):
+        data = snapshot()
+        data["capabilities"][0]["source"] = "operator_assertion"
+        self.assertEqual(self.evaluate(data)["reason"], "exact_feature_entitlement_not_available")
+
     def test_stale_feature_evidence_is_conditional(self):
         data = snapshot()
         data["capabilities"][0]["verified_at"] = "2026-11-27T11:00:00Z"
@@ -126,6 +131,14 @@ class ClaudeReleaseAccountTests(unittest.TestCase):
             "reset_at": "2026-11-16T23:59:00-08:00"
         })
         self.assertEqual(self.evaluate(data, "fable_reset_for_eligible_legacy_subscribers")["reason"], "fable_reset_expired_or_outside_offer_window")
+
+    def test_operator_asserted_fable_credit_opt_in_cannot_authorize(self):
+        data = snapshot()
+        data["capabilities"].append({
+            "key": "tool_access", "value": "fable_usage_credits_opted_in", "state": "available",
+            "source": "operator_assertion", "confidence": "authoritative", "verified_at": STAMP
+        })
+        self.assertEqual(self.evaluate(data, "fable_5_2_model")["reason"], "fable_usage_credit_opt_in_not_verified")
 
     def test_fable_requires_exact_model_alias(self):
         data = snapshot()
