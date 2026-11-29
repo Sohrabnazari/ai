@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 DEFAULT_PROFILE=ROOT/"profiles"/"claude-max.json"
 MAX_MEMBER_SIZE=256*1024
-SECRET_KEY=re.compile(r"(token|secret|password|credential|api.?key|private.?key|cookie|session)",re.I)
+SENSITIVE_FIELDS={"token","access_token","refresh_token","secret","secrets","password","credential","credentials","api_key","apikey","private_key","cookie","cookies","session","session_token","session_data","oauth_token","oauth_state"}
 SECRET_VALUE=re.compile(r"(sk-ant-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{12,})")
 
 class MachineError(Exception): pass
@@ -21,7 +21,7 @@ def sha(data): return hashlib.sha256(data).hexdigest()
 def reject_secrets(value,path="$"):
     if isinstance(value,dict):
         for key,item in value.items():
-            if SECRET_KEY.search(str(key)): raise MachineError(f"Secret-like field is not portable: {path}.{key}")
+            normalized=re.sub(r"([a-z0-9])([A-Z])",r"\\1_\\2",str(key)).lower().replace("-","_")\n            if normalized in SENSITIVE_FIELDS: raise MachineError(f"Secret-like field is not portable: {path}.{key}")
             reject_secrets(item,f"{path}.{key}")
     elif isinstance(value,list):
         for i,item in enumerate(value): reject_secrets(item,f"{path}[{i}]")
