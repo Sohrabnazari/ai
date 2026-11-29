@@ -22,7 +22,7 @@ V1–V7 artifacts exist on the parent review branch; V9 adds employee/publisher 
 ## Progress snapshot
 
 - Phase 10 repository-artifact coverage: **9 / 10 subphases = 90%** (V1–V7, V9, and V10 have artifacts).
-- V10 contract/planner delivery: **4 / 5 steps = 80%**; live social-account inventory remains blocked.
+- V10 contract/planner delivery: **5 / 5 artifact steps = 100%** after adding the private inventory bootstrap/report CLI; live social-account inventory remains blocked.
 - Actual social accounts inspected: **0**; real plan tiers/entitlements verified: **0**.
 - Real social-media improvement: 0 / 1 profile-audit cycle verified.
 - Adapter runtime tests: 0 / 1; no provider connected.
@@ -68,7 +68,7 @@ xychart-beta
 
 ## Phase 10.10 — account-aware social growth gates
 
-1. Inventory only social accounts the user explicitly identifies or authorizes; use opaque references.
+1. Create the local private inventory with `tools/personal_visibility_inventory.py`; inventory only social accounts the user explicitly identifies or authorizes, using opaque references.
 2. Verify the exact platform subscription label and source/time from account settings.
 3. Verify individual plan entitlements separately; never infer an enabled feature from a tier name.
 4. Verify API scopes and operational access independently from subscription status.
