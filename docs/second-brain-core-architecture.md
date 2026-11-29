@@ -272,7 +272,9 @@ Batch embedding and extraction work. Keep expensive LLM processing off the read 
 
 ## Acceptance
 
-The optional personal workspace extension is specified in [Second Brain Life OS](second-brain-life-os-extension.md). It shares identity, authorization, provenance, and infrastructure primitives but keeps finance, journal, contacts, travel, and personal documents out of default engineering retrieval.\n\nThe architecture is ready for implementation when:
+The optional personal workspace extension is specified in [Second Brain Life OS](second-brain-life-os-extension.md). It shares identity, authorization, provenance, and infrastructure primitives but keeps finance, journal, contacts, travel, and personal documents out of default engineering retrieval.\n\nThe optional personal workspace extension is specified in [Second Brain Life OS](second-brain-life-os-extension.md). It shares identity, authorization, provenance, and infrastructure primitives but keeps finance, journal, contacts, travel, and personal documents out of default engineering retrieval.
+
+The architecture is ready for implementation when:
 
 - Repository ownership is consistent with the platform boundary documents.
 - Existing B1/B2/B3 schemas remain canonical and are referenced rather than duplicated.
