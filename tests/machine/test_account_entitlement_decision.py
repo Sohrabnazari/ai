@@ -32,10 +32,10 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         cls.max_snapshot = fixture("claude-account-entitlement-max.example.json")
         cls.ultra_snapshot = fixture("claude-account-entitlement-ultra.example.json")
 
-    def evaluate(self, snapshot=None, model="sonnet", policy=None):
+    def evaluate(self, snapshot=None, model="sonnet", policy=None, role=None):
         return module.evaluate(
             copy.deepcopy(snapshot if snapshot is not None else self.max_snapshot),
-            model, NOW, self.catalog, copy.deepcopy(policy if policy is not None else self.policy),
+            model, NOW, self.catalog, copy.deepcopy(policy if policy is not None else self.policy), role=role,
         )
 
     def test_verified_max_subscription_and_model_is_eligible(self):
@@ -163,6 +163,49 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         policy = copy.deepcopy(self.policy)
         del policy["freshness"]["usage_max_age_minutes"]
         self.assertEqual(self.evaluate(policy=policy)["decision"], "needs_human")
+
+    def test_advisor_role_requires_opus(self):
+        result = self.evaluate(model="opus", role="advisor")
+        self.assertEqual(result["decision"], "eligible")
+        self.assertEqual(result["requested_role"], "advisor")
+
+    def test_advisor_role_does_not_downgrade_to_sonnet(self):
+        result = self.evaluate(model="sonnet", role="advisor")
+        self.assertEqual(result["decision"], "blocked")
+        self.assertEqual(result["reason_codes"], ["role_model_mismatch"])
+
+    def test_worker_role_requires_haiku(self):
+        result = self.evaluate(model="haiku", role="worker")
+        self.assertEqual(result["decision"], "eligible")
+        self.assertEqual(result["requested_role"], "worker")
+
+    def test_worker_role_does_not_downgrade_to_sonnet(self):
+        result = self.evaluate(model="sonnet", role="worker")
+        self.assertEqual(result["decision"], "blocked")
+        self.assertEqual(result["reason_codes"], ["role_model_mismatch"])
+
+    def test_unknown_agent_role_is_blocked(self):
+        result = self.evaluate(model="sonnet", role="reviewer")
+        self.assertEqual(result["decision"], "blocked")
+        self.assertEqual(result["reason_codes"], ["unsupported_agent_role"])
+
+    def test_role_policy_must_explicitly_forbid_downgrade(self):
+        policy = copy.deepcopy(self.policy)
+        policy["allow_role_model_downgrade"] = True
+        result = self.evaluate(model="opus", policy=policy, role="advisor")
+        self.assertEqual(result["decision"], "needs_human")
+        self.assertEqual(result["reason_codes"], ["role_policy_invalid"])
+
+    def test_generic_request_has_no_role_constraint(self):
+        result = self.evaluate(model="sonnet")
+        self.assertEqual(result["decision"], "eligible")
+        self.assertIsNone(result["requested_role"])
+
+    def test_decision_schema_declares_roles_without_concurrency(self):
+        schema = load_repo_json("schemas/account-entitlement-decision.schema.json")
+        self.assertIn("requested_role", schema["required"])
+        self.assertEqual(schema["properties"]["requested_role"]["enum"], ["advisor", "worker", None])
+        self.assertNotIn("max_concurrent_sessions", schema["properties"])
 
     def test_decision_has_no_identity_and_never_authorizes_dispatch(self):
         result = self.evaluate()
