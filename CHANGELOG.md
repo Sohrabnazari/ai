@@ -89,3 +89,12 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+## Unreleased — Phase 12 P8 account entitlement discovery
+
+- Added a provider-neutral, privacy-safe account entitlement snapshot schema and a synthetic fixture.
+- Added a tier-aware eligibility policy that prefers already connected eligible accounts but requires fresh authentication and runtime model/tool capability evidence.
+- Explicitly disabled quota pooling, account identity switching, automatic account rotation, automatic plan upgrades, and unapproved API fallback.
+- Added a standard-library contract validator, safety regression tests, and a dedicated GitHub Actions workflow.
+- Real account inventory and provider entitlement adapters remain local-runtime work; no live account was queried and no real account details are committed.
