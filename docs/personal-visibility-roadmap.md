@@ -28,6 +28,30 @@ V1–V7 artifacts exist on the parent review branch; V9 extends the research and
 
 The 88.9% figure counts subphases with repository artifacts; it is not effort-weighted, production readiness, or evidence of account growth.
 
+## OpenCompany employee-runtime subtrack within V9
+
+This is a focused subtrack of V9, not a new top-level platform phase or a second orchestrator. OpenCompany is an optional executor; BrainSystem and Engineering OS remain authoritative.
+
+| Stage | Deliverable | State |
+|---|---|---|
+| E1 | Source-based OpenCompany architecture, license and maturity assessment | Complete |
+| E2 | Six-role mapping, task lifecycle, memory, schedule and browser boundaries | Complete |
+| E3 | Versioned runtime capability and fail-closed approval contract | Complete |
+| E4 | Validator, CI and roadmap integration | In progress; CI pending |
+| E5 | Mock-only adapter conformance test with no network writes | Planned |
+| E6 | Separately authorized read-only account/metrics baseline | Blocked pending explicit authorization |
+| E7 | Human-approved publishing pilot with exact-revision approval | Planned after E5 and E6 |
+
+**OpenCompany subtrack: 3/7 stages complete (42.9%); E4 in progress; E5/E7 planned; E6 blocked.** This is phase-count progress, not effort or production readiness. Evidence to date is source review and synthetic contracts: zero live runtime tests, zero connected accounts, and zero external writes.
+
+```mermaid
+xychart-beta
+  title "OpenCompany Personal Visibility subtrack"
+  x-axis ["Complete", "In progress", "Planned", "Blocked"]
+  y-axis "Stages" 0 --> 7
+  bar [3, 1, 2, 1]
+```
+
 ## Phase 10.9 implementation gates
 
 1. Re-check upstream release and license metadata before adoption.
