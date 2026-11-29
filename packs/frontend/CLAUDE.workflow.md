@@ -1,7 +1,7 @@
 <!-- parallel-dev:start -->
 ## Standard development workflow
 
-The main Claude Code session is the **Opus engineering lead**. Every spawned subagent is **Haiku**. Start with `claude --model opus`; project settings also set `model: opus` and force subagents to Haiku. Verify with `/model` and `/tasks`.
+The main Claude Code session is the **Opus engineering lead**. Every standard spawned subagent is **Haiku**; this workflow does not use forked or `model: inherit` subagents. Start with `claude --model opus`; project settings also set `model: opus` and force subagents to Haiku. Verify with `/model` and `/tasks`.
 
 Follow this for every ticket under `tickets/`. The board is `tickets/BOARD.md`. Commands, base branch, max parallel workers, and PR host are in `tickets/PROJECT.md`. The project lifecycle is `.ai/vendor/packs/production-engineering/workflows/software-engineering-lifecycle.md` when that pack is installed.
 
