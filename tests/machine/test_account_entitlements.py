@@ -68,6 +68,12 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertIsNone(result["selected_account_ref"])
         self.assertFalse(result["automatic_rotation"])
 
+    def test_operator_assertion_cannot_be_marked_authoritative(self):
+        snapshot = self.eligible_snapshot()
+        snapshot["usage"]["source"] = "operator_assertion"
+        with self.assertRaises(SystemExit):
+            MODULE.validate_snapshot(snapshot)
+
     def test_api_candidate_is_reported_but_never_selected(self):
         snapshot = self.eligible_snapshot()
         snapshot["billing_mode"] = "api"
