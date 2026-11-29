@@ -153,3 +153,15 @@ The target system connects five independently owned planes: Global Brain, per-pr
 The roadmap records the foundation as merged, Phases 2–7 as open draft PR milestones, and Global Brain / Engineering OS / hub runtime milestones as planned. CI validates it with `python3 tests/platform/validate_roadmap.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
+
+
+## Dify workflow orchestration
+
+Dify is an optional workflow runtime for bounded AI workflows, RAG retrieval, and MCP-published tools. It does not replace the AI Coding Hub, LiteLLM/model gateway, native coding-agent workers, Engineering OS, or the Brain source of truth.
+
+- [Dify integration architecture and boundaries](docs/dify-workflow-orchestration.md)
+- [Five-phase implementation plan and progress](docs/dify-implementation-plan.md)
+- [Installable Dify workflow pack](packs/dify-workflows/README.md)
+- [Dify workflow design skill](skills/dify-workflow-design/SKILL.md)
+
+**Dify workstream:** 1/5 phases complete (20%). Phase 1 is architecture/contracts/pack only; no Dify service is deployed and no workflow is production-tested. The overall roadmap registry tracks 36 milestones: 1 merged, 7 represented by open draft PRs, and 28 planned.
