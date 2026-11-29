@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Test portable machine profile and export/import
+        run: python3 tests/machine/test_machine.py
       - name: Validate provider manifests
         run: python3 tests/providers/validate.py
       - name: Validate capability pack manifests

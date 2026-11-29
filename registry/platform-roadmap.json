@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is Agent Intelligence; Phase 11 is Claude subscription orchestration and usage efficiency. Contract delivery and runtime evidence are reported separately.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -362,12 +362,72 @@
           "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
         }
       ]
+    },
+    {
+      "id": "portable-claude-runtime",
+      "name": "Portable Claude Max machine kit (Phase 12)",
+      "items": [
+        {
+          "id": "P1",
+          "title": "Versioned machine profile contract and Claude Max preset",
+          "state": "in_progress",
+          "evidence": "feat/portable-claude-max-machine-kit-2026-11-29"
+        },
+        {
+          "id": "P2",
+          "title": "Machine detection and prerequisite doctor",
+          "state": "in_progress",
+          "evidence": "feat/portable-claude-max-machine-kit-2026-11-29"
+        },
+        {
+          "id": "P3",
+          "title": "Credential-safe profile export/import with integrity checks",
+          "state": "in_progress",
+          "evidence": "feat/portable-claude-max-machine-kit-2026-11-29"
+        },
+        {
+          "id": "P4",
+          "title": "Cross-platform dependency bootstrap and upgrade",
+          "state": "planned",
+          "depends_on": [
+            "P1",
+            "P2"
+          ]
+        },
+        {
+          "id": "P5",
+          "title": "Safe project attachment and native configuration projection",
+          "state": "planned",
+          "depends_on": [
+            "P1",
+            "P4"
+          ]
+        },
+        {
+          "id": "P6",
+          "title": "Claude Code runtime compatibility and session evidence",
+          "state": "planned",
+          "depends_on": [
+            "P2",
+            "P3"
+          ]
+        },
+        {
+          "id": "P7",
+          "title": "Usage-aware orchestration, pause/resume and recovery",
+          "state": "planned",
+          "depends_on": [
+            "P5",
+            "P6"
+          ]
+        }
+      ]
     }
   ],
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 15,
-    "planned": 24
+    "in_progress": 18,
+    "planned": 28
   }
 }

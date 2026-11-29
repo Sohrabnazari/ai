@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "claude-max-portable",
+  "name": "Portable Claude Max development workstation",
+  "provider": {
+    "runtime": "claude-code",
+    "planFamily": "max"
+  },
+  "authentication": {
+    "mode": "local-interactive",
+    "transfer": "never"
+  },
+  "execution": {
+    "defaultAutonomy": "semi-autonomous",
+    "maxConcurrentSessions": 2,
+    "subagents": true,
+    "agentTeams": false,
+    "worktrees": true,
+    "humanApprovalFor": [
+      "plan-scope-expansion",
+      "git-push",
+      "pull-request-publication",
+      "merge",
+      "release",
+      "deployment",
+      "destructive-operations",
+      "secret-access",
+      "database-migrations"
+    ]
+  },
+  "roles": {
+    "orchestrator": "inherit",
+    "planner": "inherit",
+    "explorer": "inherit",
+    "developer": "inherit",
+    "tester": "inherit",
+    "reviewer": "inherit"
+  },
+  "integrations": {
+    "skills": "discover-from-kit-and-project",
+    "mcp": "project-scoped-allowlist",
+    "instructions": "shared-core-with-claude-bridge"
+  }
+}

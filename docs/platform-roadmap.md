@@ -289,3 +289,48 @@ xychart-beta
 The chart distinguishes artifacts present in this branch from working runtime behavior. It is not a release-readiness or overall platform-completion percentage.
 
 The integrated roadmap now tracks **46 milestones across Phases 1–11**: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Counts describe milestone states, not effort-weighted completion.
+
+
+## Phase 12 — Portable Claude Max machine kit
+
+Phase 12 adds a portable machine profile and credential-safe migration path for Claude Code users. It follows Phase 11's Claude-only subscription orchestration policy; it does not transfer a subscription login, create an API entitlement, or implement the separate AI Coding Hub runtime.
+
+| ID | Deliverable | State | Evidence / next gate |
+|---|---|---|---|
+| P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI validation pending |
+| P2 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
+| P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI tests pending |
+| P4 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
+| P5 | Safe project attachment and native configuration projection | Planned | Reuse existing safe installer; preserve project-owned files and native settings |
+| P6 | Claude Code runtime compatibility and session evidence | Planned | Pinned CLI matrix and live smoke tests for sessions, subagents, worktrees and cancellation |
+| P7 | Usage-aware orchestration, pause/resume and recovery | Planned | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
+
+### Phase 12 progress
+
+- Milestones: 3 of 7 in progress; 4 planned.
+- Profile schema and preset: added in this branch; CI result pending.
+- Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
+- Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
+- Cross-platform installer, automated project attachment, live Claude Code runtime tests and quota-aware scheduler: not implemented.
+
+```mermaid
+xychart-beta
+  title "Phase 12 milestone state"
+  x-axis ["In progress", "Planned"]
+  y-axis "Milestones" 0 --> 7
+  bar [3, 4]
+```
+
+This chart reports milestone state, not effort-weighted completion. The three in-progress milestones remain open until CI and review pass. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+
+### Integrated roadmap snapshot after Phase 12
+
+| State | Count | Share |
+|---|---:|---:|
+| Merged | 1 | 1.9% |
+| Open stacked draft PR | 6 | 11.3% |
+| In progress | 18 | 34.0% |
+| Planned | 28 | 52.8% |
+| **Total** | **53** | **100%** |
+
+Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
