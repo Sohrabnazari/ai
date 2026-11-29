@@ -1,3 +1,13 @@
+## Unreleased — Phase 11 R3 Codex account authentication preflight
+
+- Added a bounded Codex CLI preflight using codex --version and codex login status.
+- Added sanitized account-record output with symbolic aliases, observed auth evidence, and explicit unknown plan/capability/usage fields.
+- Added conservative status parsing, timeout/missing-CLI handling, private mode-0600 output, and no-overwrite behavior.
+- Updated the provider inventory validator to accept provider_cli/observed authentication without treating it as verified plan, capability, or quota evidence.
+- Added synthetic regression coverage and CI commands.
+- Fixed an escaped-newline syntax defect in the inherited provider account report discovered during the branch test review.
+- No real Codex login, ChatGPT plan, account identity, or usage quota was inspected.
+
 # Changelog
 
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
