@@ -59,7 +59,12 @@ def walk_private_data(value, path="$"):
 
 
 def validate_snapshot(snapshot):
+    required = {"schema_version", "snapshot_id", "account_ref", "provider", "captured_at", "account_state", "authentication", "billing_mode", "plan", "capabilities", "source"}
+    require(set(snapshot) == required | ({"usage"} if "usage" in snapshot else set()), "snapshot fields do not match the contract")
     require(snapshot.get("schema_version") == "1.0.0", "unsupported snapshot version")
+    require(isinstance(snapshot.get("snapshot_id"), str) and snapshot["snapshot_id"], "snapshot_id is required")
+    parse_time(snapshot.get("captured_at"), "captured_at")
+    require(isinstance(snapshot.get("source"), str) and 1 <= len(snapshot["source"]) <= 160, "source provenance is required")
     require(re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", snapshot.get("account_ref", "")) is not None,
             "account_ref must be an opaque local alias")
     require(snapshot.get("provider") in {"claude_code", "openai", "openai_codex", "xai", "google", "cursor", "other"},
@@ -74,6 +79,7 @@ def validate_snapshot(snapshot):
             "invalid authentication method")
     require(auth.get("confidence") in {"authoritative", "observed", "operator_asserted", "unknown"},
             "invalid authentication confidence")
+    require(set(auth) <= {"state", "method", "confidence", "verified_at"}, "unexpected authentication fields")
     if auth.get("verified_at"):
         parse_time(auth["verified_at"], "authentication.verified_at")
     plan = snapshot.get("plan", {})
@@ -85,8 +91,17 @@ def validate_snapshot(snapshot):
             "invalid plan evidence source")
     require(plan.get("confidence") in {"authoritative", "observed", "operator_asserted", "unknown"},
             "invalid plan confidence")
+    require(set(plan) <= {"tier", "label", "status", "evidence_source", "confidence", "verified_at", "expires_at"},
+            "unexpected plan fields")
     if plan.get("verified_at"):
         parse_time(plan["verified_at"], "plan.verified_at")
+    if plan.get("expires_at"):
+        parse_time(plan["expires_at"], "plan.expires_at")
+    expected_auth_method = {"subscription": "native_subscription", "api": "provider_api",
+                            "managed_workspace": "managed_workspace", "local": "local_runtime"}
+    if snapshot.get("billing_mode") in expected_auth_method:
+        require(auth.get("method") == expected_auth_method[snapshot["billing_mode"]],
+                "authentication method does not match billing mode")
     if snapshot.get("billing_mode") == "subscription":
         require(plan.get("status") in {"active", "trial", "unknown"},
                 "inactive subscription cannot be considered eligible")
@@ -103,6 +118,13 @@ def validate_snapshot(snapshot):
         if capability.get("verified_at"):
             parse_time(capability["verified_at"], "capability.verified_at")
     usage = snapshot.get("usage", {})
+    require(set(usage) <= {"state", "source", "confidence", "remaining_units", "reset_at", "verified_at"},
+            "unexpected usage fields")
+    if "remaining_units" in usage:
+        require(isinstance(usage["remaining_units"], (int, float)) and usage["remaining_units"] >= 0,
+                "remaining_units must be non-negative")
+    if usage.get("reset_at"):
+        parse_time(usage["reset_at"], "usage.reset_at")
     require(usage.get("state") in {"available", "near_limit", "limit_reached", "unknown", "unavailable"},
             "invalid usage state")
     require(usage.get("source") in {"provider_account_api", "provider_cli", "runtime_signal",
