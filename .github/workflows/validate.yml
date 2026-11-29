@@ -33,5 +33,9 @@ jobs:
         run: python3 tests/platform/validate_roadmap.py
       - name: Validate Personal Visibility contracts
         run: python3 tests/platform/validate_personal_visibility.py
+      - name: Compile private social-account capture CLI
+        run: python3 -m py_compile tools/personal_visibility_accounts.py tests/platform/test_personal_visibility_account_capture.py
+      - name: Test private social-account capture and reporting
+        run: python3 -m unittest discover -s tests/platform -p 'test_personal_visibility_account_capture.py'
       - name: Test account-aware Personal Visibility growth planner
         run: python3 -m unittest discover -s tests/platform -p 'test_personal_visibility_growth.py'
