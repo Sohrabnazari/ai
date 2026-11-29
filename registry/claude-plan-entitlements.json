@@ -9,7 +9,9 @@
     "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
     "https://support.claude.com/en/articles/9266767-what-is-the-team-plan",
     "https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan",
-    "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-and-team-plans"
+    "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-and-team-plans",
+    "https://support.claude.com/en/articles/9266767-what-is-the-team-plan",
+    "https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan"
   ],
   "important": [
     "Plan facts describe published baseline entitlements, not guaranteed remaining quota or concurrency.",
@@ -19,7 +21,9 @@
     "Monthly API credits included with Max or Ultra are separate from Claude Code subscription usage and cannot be treated as Claude Code allowance.",
     "Team Standard seats have 1.25x Pro per-session usage; Team Premium seats have 6.25x Pro per-session usage. Weekly limits are separate and must be read from current account usage rather than inferred from the per-session multiplier.",
     "Usage-based Enterprise is consumption-billed at API rates; do not model it as a prepaid subscription allowance.",
-    "Monthly API credits (where included) are separate from Claude Code subscription usage and from usage credits."
+    "Monthly API credits (where included) are separate from Claude Code subscription usage and from usage credits.",
+    "Team Standard has 1.25x Pro per-session usage; Team Premium has 6.25x Pro per-session usage. Both have a per-member weekly limit across all models; no weekly multiplier is published.",
+    "Seat-based Enterprise is priced as a seat plus usage at API rates; it is not treated as an included subscription allowance in the Claude subscription-only profile."
   ],
   "tiers": {
     "free": {
@@ -56,34 +60,36 @@
     },
     "team_standard": {
       "claude_code_included": true,
-      "usage_window": "organization_managed",
-      "weekly_relative_allowance": "team_weekly_limit_account_specific",
+      "usage_window": "five_hour_and_weekly",
+      "weekly_relative_allowance": "weekly_limit_per_member_across_all_models_unspecified",
       "fable_entitlement": "organization_managed",
       "workload_band": "organization_bounded",
       "session_relative_allowance": "1.25x_pro_per_session",
-      "monthly_api_credit_usd": "20_per_seat_subject_to_500_usd_team_pool_cap"
+      "monthly_api_credit_usd": "20_per_seat_subject_to_500_usd_team_pool_cap",
+      "per_session_relative_allowance": "1.25x_pro_baseline"
     },
     "team_premium": {
       "claude_code_included": true,
-      "usage_window": "organization_managed",
-      "weekly_relative_allowance": "team_weekly_limit_account_specific",
+      "usage_window": "five_hour_and_weekly",
+      "weekly_relative_allowance": "weekly_limit_per_member_across_all_models_unspecified",
       "fable_entitlement": "organization_managed",
       "workload_band": "organization_balanced",
       "session_relative_allowance": "6.25x_pro_per_session",
-      "monthly_api_credit_usd": "100_per_seat_subject_to_500_usd_team_pool_cap"
+      "monthly_api_credit_usd": "100_per_seat_subject_to_500_usd_team_pool_cap",
+      "per_session_relative_allowance": "6.25x_pro_baseline"
     },
     "enterprise_seat": {
       "claude_code_included": true,
-      "usage_window": "organization_managed",
-      "weekly_relative_allowance": "seat_type_and_contract_specific",
+      "usage_window": "consumption_billed",
+      "weekly_relative_allowance": "not_a_subscription_allowance",
       "fable_entitlement": "organization_managed",
-      "workload_band": "organization_bounded",
+      "workload_band": "separately_budgeted",
       "session_relative_allowance": "seat_type_and_contract_specific"
     },
     "enterprise_usage_based": {
       "claude_code_included": true,
       "usage_window": "consumption_billed",
-      "weekly_relative_allowance": "consumption_billed_no_included_allowance",
+      "weekly_relative_allowance": "not_a_subscription_allowance",
       "fable_entitlement": "organization_defined",
       "workload_band": "separately_budgeted",
       "session_relative_allowance": "consumption_billed_no_included_allowance"
