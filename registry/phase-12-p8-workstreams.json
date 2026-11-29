@@ -312,7 +312,8 @@
         "disposition": "preferred_broader_probe_candidate"
       }
     ],
-    "runtime_verified": false
+    "runtime_verified": false,
+    "preferred_pr": 120
   },
   "p8_hardening_followups": [
     {
