@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/account-entitlements-registry.schema.json",
+  "title": "Sanitized provider account entitlement registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "description", "accounts", "policy_defaults"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "1.0.0"},
+    "description": {"type": "string", "minLength": 1},
+    "accounts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["provider", "plan_tier", "plan_verified", "plan_source", "auth_method", "auth_status"],
+        "properties": {
+          "provider": {"enum": ["claude-code", "chatgpt", "codex", "grok", "cursor"]},
+          "plan_tier": {"enum": ["free", "pro", "max", "ultra", "team_standard", "team_premium", "enterprise", "supergrok", "business", "unknown"]},
+          "plan_verified": {"type": "boolean"},
+          "plan_source": {"enum": ["provider-account-settings", "provider-usage-settings", "provider-admin-settings", "operator-attestation", "not-verified"]},
+          "auth_method": {"enum": ["claude.ai", "api_key", "api_key_helper", "third_party", "oauth_token", "subscription", "api_billing", "none", "unknown"]},
+          "auth_status": {"enum": ["authenticated", "unauthenticated", "unknown", "not_probed"]}
+        }
+      }
+    },
+    "policy_defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unknown_plan_disables_paid_capabilities", "api_billing_enabled", "account_rotation_allowed", "quota_pooling_allowed", "automatic_fallback_allowed"],
+      "properties": {
+        "unknown_plan_disables_paid_capabilities": {"const": true},
+        "api_billing_enabled": {"const": false},
+        "account_rotation_allowed": {"const": false},
+        "quota_pooling_allowed": {"const": false},
+        "automatic_fallback_allowed": {"const": false}
+      }
+    }
+  }
+}
