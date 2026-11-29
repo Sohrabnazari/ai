@@ -269,6 +269,18 @@ Phase 13 adds account-level discovery on top of Phase 11 routing and Phase 12 us
 
 The initial rollout starts at one global session and allows growth only up to two global sessions/two per account. The effective cap is the minimum of verified tier limits, tested runtime concurrency, operator limits, policy limits and authoritative usage headroom. A higher premium tier alone does not increase concurrency; scale-up also needs two fresh authoritative observations, three successful canary tasks and explicit operator approval.
 
+Inspect all configured subscription accounts and their plan/capacity evidence:
+
+```bash
+python3 tools/subscription_account_capacity.py --report \
+  --snapshot ~/.config/ai-dev-kit/accounts/subscriptions.json \
+  --policy registry/subscription-account-capacity-policy.example.json
+```
+
+The report shows the verified plan label, authentication/subscription/usage state, runtime-tested concurrency, per-account effective cap, and aggregate cap. It never treats a premium tier alone as permission to scale. Future-dated or stale observations fail closed. Use `--output <private-path>` to save a new report outside this repository with mode `0600`; existing files are not overwritten.
+
+
+
 Unknown plan/usage, stale observations or unverified runtime evidence block automatic growth. Account rotation, quota failover, API fallback and mid-task account switching are prohibited. The committed examples are synthetic; no real account was queried or exported.
 
 Phase 13 has **7 subphases (AC1–AC7)**. Contract artifacts are represented **7/7**; live account and concurrency verification is **0/7**. The integrated roadmap now tracks **60 milestones across 13 numbered phases/workstreams** (1 merged, 6 draft PR, 29 in progress, 24 planned).
