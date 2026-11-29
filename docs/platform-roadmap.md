@@ -282,8 +282,8 @@ Phase 11 adds a Claude Code subscription-only execution policy. It does not add 
 xychart-beta
   title "Phase 11 delivery evidence"
   x-axis ["Contracts on branch", "Runtime verified"]
-  y-axis "Milestones" 0 --> 8
-  bar [8, 0]
+  y-axis "Milestones" 0 --> 9
+  bar [9, 0]
 ```
 
 The chart distinguishes artifacts present in this branch from working runtime behavior. It is not a release-readiness or overall platform-completion percentage.
@@ -304,15 +304,16 @@ Phase 12 adds portable workstation setup, usage-aware recovery and provider-acco
 | P5 | Safe project attachment and native configuration projection | In progress | PRs #76/#78/#79: competing project attachment approaches; select one canonical implementation before merge |
 | P6 | Claude Code runtime compatibility and session evidence | In progress | PRs #77/#80: competing compatibility-evidence approaches; this P7 stack uses #77 |
 | P7 | Usage-aware orchestration, pause/resume and recovery | In progress | PR #81: authoritative usage gate and human-approved recovery contracts |
-| P8 | Account entitlement and premium-tier discovery | In progress | This PR: provider-neutral account snapshot, plan/capability evidence, eligibility policy and CI |
+| P8 | Account entitlement and premium-tier discovery | In progress | PR #93: provider-neutral account snapshot, plan/capability evidence and eligibility policy |
+| P9 | Tier-aware dispatch decision evaluator | In progress | This PR: exact-model, freshness, usage and Opus/Haiku role gates; Hub runtime pending |
 
 ### Phase 12 progress
 
-- Milestones: 8 of 8 in progress; 0 planned; 0 accepted complete.
+- Milestones: 9 of 9 in progress; 0 planned; 0 accepted complete.
 - Profile schema and preset: added in this branch; CI result pending.
 - Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
 - Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
-- P4 cross-platform bootstrap is in PR #60; P5 has competing drafts #76/#78/#79; P6 has competing drafts #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement contracts and a Claude-specific local evidence helper are in this branch. Real-host installation, live CLI scenarios, provider account adapters, and the runtime scheduler remain unverified.
+- P4 cross-platform bootstrap is in PR #60; P5 has competing drafts #76/#78/#79; P6 has competing drafts #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement contracts are in PR #93; P9 role-aware dispatch evaluation is in this branch. Real-host installation, live CLI scenarios, provider account adapters, and the runtime scheduler remain unverified.
 
 ```mermaid
 xychart-beta
@@ -322,7 +323,7 @@ xychart-beta
   bar [7, 0]
 ```
 
-This chart reports milestone state, not effort-weighted completion. All eight milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. All nine milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 
@@ -330,19 +331,19 @@ This chart reports milestone state, not effort-weighted completion. All eight mi
 |---|---:|---:|
 | Merged | 1 | 1.9% |
 | Open stacked draft PR | 6 | 11.1% |
-| In progress | 23 | 42.6% |
-| Planned | 24 | 44.4% |
-| **Total** | **54** | **100%** |
+| In progress | 24 | 43.6% |
+| Planned | 24 | 43.7% |
+| **Total** | **55** | **100%** |
 
 Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
 
 
 ~~~mermaid
 xychart-beta
-  title "Integrated roadmap milestones after P8"
+  title "Integrated roadmap milestones after P9"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 24
-  bar [1, 6, 23, 24]
+  bar [1, 6, 24, 24]
 ~~~
 
 
@@ -368,3 +369,10 @@ xychart-beta
 ```
 
 P8 has 6 sub-phases: 4 are staged in this draft PR and 2 are planned. No live provider account has been inspected. A plan tier is not treated as proof of model access. See [P8 implementation plan](phase-12-account-entitlements.md).
+
+
+## Phase 12 P9 — tier-aware dispatch decision evaluator
+
+P9 consumes the P8 local-private account snapshot and P7 authoritative usage gate. It is a decision-only layer: it does not create workers, rotate accounts, change plans, or dispatch tasks. The role contract is fixed: advisor=Opus, worker=Haiku. Model mismatch, stale authentication, stale plan/usage/model evidence, inactive subscription, Enterprise usage-billed seats, or unknown usage fails closed.
+
+P9 has 6 implementation phases: 5/6 artifact phases are staged (83.3%); CI and live runtime integration remain pending. The Hub must enforce the decision before worker creation. See [P9 account entitlement evaluator](phase-12-account-entitlements.md).
