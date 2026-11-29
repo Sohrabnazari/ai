@@ -30,7 +30,10 @@
             "properties": {
               "method": { "enum": ["provider_cli", "browser_sso", "organization_sso", "api_key", "local", "unknown"] },
               "status": { "enum": ["verified", "unverified", "expired", "unavailable", "unknown"] },
-              "verified_at": { "type": ["string", "null"], "format": "date-time" }
+              "verified_at": { "type": ["string", "null"], "format": "date-time" },
+              "source": { "enum": ["operator_self_report", "claude_auth_status", "unknown"] },
+              "auth_method_detail": { "enum": ["none", "claude.ai", "oauth_token", "api_key", "api_key_helper", "third_party", "unknown"] },
+              "login_expires_at": { "type": ["string", "null"], "format": "date-time" }
             }
           },
           "tier_evidence": {
