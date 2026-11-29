@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,6 +48,10 @@ def validate_snapshot(snapshot):
     observed, expires = parse_time(snapshot["observed_at"]), parse_time(snapshot["expires_at"])
     if expires <= observed:
         raise EntitlementError("Snapshot expiry must be later than its observation.")
+    if expires > observed + timedelta(hours=24):
+        raise EntitlementError("Snapshot validity cannot exceed the 24-hour offline cache policy.")
+    if snapshot["plan_tier"] == "unknown" and snapshot["status"] != "unknown":
+        raise EntitlementError("Unknown plan tier cannot be marked active or expired.")
     ent = snapshot["entitlements"]
     ent_keys = {"claude_code_access","subagents_access","agent_teams_access","declared_model_tiers"}
     if not isinstance(ent, dict) or set(ent) != ent_keys:
