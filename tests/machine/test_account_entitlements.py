@@ -51,6 +51,47 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertEqual(MODULE.evaluate_subscription_eligibility(snapshot, "opus", now),
                          "pause_usage_limit_reached")
 
+    def test_plan_evidence_must_be_fresh_before_dispatch(self):
+        snapshot = self.eligible_snapshot()
+        snapshot["plan"]["verified_at"] = "2026-11-01T12:00:00Z"
+        now = datetime(2026, 11, 29, 12, 1, tzinfo=timezone.utc)
+        self.assertEqual(MODULE.evaluate_subscription_eligibility(snapshot, "opus", now),
+                         "needs_human_plan_stale")
+
+    def test_multiple_eligible_subscriptions_require_operator_selection(self):
+        first = self.eligible_snapshot()
+        second = copy.deepcopy(first)
+        second["account_ref"] = "fixture-second-claude"
+        now = datetime(2026, 11, 29, 12, 1, tzinfo=timezone.utc)
+        result = MODULE.select_accounts([first, second], "opus", now)
+        self.assertEqual(result["state"], "human_select_between_subscriptions")
+        self.assertIsNone(result["selected_account_ref"])
+        self.assertFalse(result["automatic_rotation"])
+
+    def test_operator_assertion_cannot_be_marked_authoritative(self):
+        snapshot = self.eligible_snapshot()
+        snapshot["usage"]["source"] = "operator_assertion"
+        with self.assertRaises(SystemExit):
+            MODULE.validate_snapshot(snapshot)
+
+    def test_api_candidate_is_reported_but_never_selected(self):
+        snapshot = self.eligible_snapshot()
+        snapshot["billing_mode"] = "api"
+        snapshot["authentication"]["method"] = "provider_api"
+        snapshot["usage"]["source"] = "provider_account_api"
+        now = datetime(2026, 11, 29, 12, 1, tzinfo=timezone.utc)
+        result = MODULE.select_accounts([snapshot], "opus", now)
+        self.assertEqual(result["state"], "no_eligible_subscription")
+        self.assertIsNone(result["selected_account_ref"])
+        self.assertEqual(result["api_candidates_requiring_approval"], [snapshot["account_ref"]])
+        self.assertFalse(result["api_fallback_authorized"])
+
+    def test_api_authentication_cannot_be_mislabeled_as_subscription(self):
+        snapshot = self.eligible_snapshot()
+        snapshot["authentication"]["method"] = "provider_api"
+        with self.assertRaises(SystemExit):
+            MODULE.validate_snapshot(snapshot)
+
     def test_synthetic_snapshot_is_valid(self):
         MODULE.validate_snapshot(self.snapshot)
 
@@ -77,12 +118,15 @@ class AccountEntitlementTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(SystemExit):
                 MODULE.validate_policy(policy)
 
-    def test_estimated_usage_cannot_be_authoritative_quota(self):
-        snapshot = copy.deepcopy(self.snapshot)
-        snapshot["usage"] = {"state": "available", "source": "runtime_signal",
-                             "confidence": "observed"}
-        with self.assertRaises(SystemExit):
-            MODULE.validate_snapshot(snapshot)
+    def test_observed_usage_is_recorded_but_cannot_authorize_dispatch(self):
+        snapshot = self.eligible_snapshot()
+        snapshot["usage"]["confidence"] = "observed"
+        snapshot["usage"]["source"] = "operator_assertion"
+        now = datetime(2026, 11, 29, 12, 1, tzinfo=timezone.utc)
+        MODULE.validate_snapshot(snapshot)
+        self.assertEqual(MODULE.evaluate_subscription_eligibility(snapshot, "opus", now),
+                         "needs_human_usage_unknown")
+
 
     def test_expired_subscription_is_not_eligible(self):
         snapshot = copy.deepcopy(self.snapshot)
