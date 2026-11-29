@@ -37,6 +37,9 @@ AUTH_METHODS = ["provider_cli", "browser_sso", "organization_sso", "api_key", "l
 AUTH_STATUSES = ["verified", "unverified", "expired", "unavailable", "unknown"]
 ALIAS_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
 EMAIL_RE = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
+AUTH_SOURCES = {"operator_self_report", "claude_auth_status", "unknown"}
+AUTH_METHOD_DETAILS = {"none", "claude.ai", "oauth_token", "api_key", "api_key_helper", "third_party", "unknown"}
+AUTH_ENV_ALLOWLIST = {"PATH", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "CLAUDE_CONFIG_DIR", "LANG", "LC_ALL", "SYSTEMROOT", "WINDIR"}
 
 
 def utc_now() -> str:
@@ -146,7 +149,7 @@ def probe_claude_auth(
         return _auth_probe_result(reason_code="invalid_output")
 
     auth_method = payload.get("authMethod")
-    if auth_method not in AUTH_METHOD_DETAILS - {"unknown"}:
+    if not isinstance(auth_method, str) or auth_method not in AUTH_METHOD_DETAILS - {"unknown"}:
         return _auth_probe_result(reason_code="unsupported_auth_method")
 
     login_expires_at = None
