@@ -24,7 +24,27 @@ Status: proposal prepared; not approved. Server-specific values remain unknown u
 
 Allowed states: `verified`, `assumed`, `unknown`, `not_applicable`. Assumptions must be verified before they become deployment inputs.
 
-## Proposed operating baseline (owner approval required)\n\nThe recommendations below are not verified facts or authorization to deploy. They are captured in [ADR-H0-004](adr/ADR-H0-004-initial-deployment-identity-secrets.md) and the machine-readable [deployment profile](../registry/hub-deployment-profile.json).\n\n| Decision | Proposed recommendation | State | Owner input |\n|---|---|---|---|\n| User model | Single-user initial release | proposed | Confirm whether additional users are required |\n| Exposure | VPN-only; no public ingress | proposed | Confirm VPN availability |\n| Identity | Existing OIDC IdP; no provider selected | owner input required | Name the IdP or defer deployment |\n| Secret store | Root-owned host secret files on encrypted storage, mounted only to required services | proposed | Approve host secret handling or select a manager |\n| Workload trust | Trusted private repositories only | proposed | Confirm accepted repository trust level |\n| Isolation | Hardened non-root containers for trusted code; no hostile multi-tenant claim | proposed | Review H0-02 evidence |\n| Egress | Deny by default with host-enforced allowlist | proposed | Approve Git/package/provider endpoints |\n| Workspace | Per-project encrypted local volumes | owner input required | Confirm host encryption and capacity |\n| Artifacts | Separate encrypted local artifact storage | owner input required | Confirm backup and access model |\n| Retention/deletion | Explicit per data class; no default period | owner input required | Set retention and deletion policy |\n| Concurrency | One active worker until capacity is measured | owner input required | Confirm after inventory/benchmark |\n| Resource envelope | Set after server inventory and workload benchmark | owner input required | Supply host capacity |\n| Recovery | Encrypted off-host backup; RPO/RTO pending | owner input required | Set and test RPO/RTO |\n\n## Operating requirements
+## Proposed operating baseline (owner approval required)
+
+The recommendations below are not verified facts or authorization to deploy. They are captured in [ADR-H0-004](adr/ADR-H0-004-initial-deployment-identity-secrets.md) and the machine-readable [deployment profile](../registry/hub-deployment-profile.json).
+
+| Decision | Proposed recommendation | State | Owner input |
+|---|---|---|---|
+| User model | Single-user initial release | proposed | Confirm whether additional users are required |
+| Exposure | VPN-only; no public ingress | proposed | Confirm VPN availability |
+| Identity | Existing OIDC IdP; no provider selected | owner input required | Name the IdP or defer deployment |
+| Secret store | Root-owned host secret files on encrypted storage, mounted only to required services | proposed | Approve host secret handling or select a manager |
+| Workload trust | Trusted private repositories only | proposed | Confirm accepted repository trust level |
+| Isolation | Hardened non-root containers for trusted code; no hostile multi-tenant claim | proposed | Review H0-02 evidence |
+| Egress | Deny by default with host-enforced allowlist | proposed | Approve Git/package/provider endpoints |
+| Workspace | Per-project encrypted local volumes | owner input required | Confirm host encryption and capacity |
+| Artifacts | Separate encrypted local artifact storage | owner input required | Confirm backup and access model |
+| Retention/deletion | Explicit per data class; no default period | owner input required | Set retention and deletion policy |
+| Concurrency | One active worker until capacity is measured | owner input required | Confirm after inventory/benchmark |
+| Resource envelope | Set after server inventory and workload benchmark | owner input required | Supply host capacity |
+| Recovery | Encrypted off-host backup; RPO/RTO pending | owner input required | Set and test RPO/RTO |
+
+## Operating requirements
 
 | Decision | Options to evaluate | Decision | Evidence / rationale |
 |---|---|---|---|
@@ -57,13 +77,10 @@ Do not store API keys, OAuth tokens, account IDs, private billing details, or cr
 ## Architecture decision records
 
 ### ADR-H0-001 — Initial deployment boundary
-- Status: proposed
-- Context:
-- Options:
-- Decision:
-- Consequences:
-- Evidence:
-- Revisit trigger:
+- Status: superseded by proposed ADR-H0-004
+- Context: Initial deployment topology, trust boundary, and exposure are consolidated in ADR-H0-004.
+- Decision: No approved deployment boundary yet.
+- Revisit trigger: Owner review and target-host inventory.
 
 ### ADR-H0-002 — First provider execution mode
 - Status: proposed
@@ -75,15 +92,20 @@ Do not store API keys, OAuth tokens, account IDs, private billing details, or cr
 - Revisit trigger:
 
 ### ADR-H0-003 — Worker isolation level
-- Status: proposed
-- Context:
-- Options:
-- Decision:
-- Consequences:
-- Evidence:
-- Revisit trigger:
+- Status: proposed; owner approval and H0-02 evidence required
+- Context: Plain Docker isolation is not a hostile multi-tenant boundary.
+- Decision: Hardened non-root containers for trusted repositories only; block multi-tenant/untrusted workloads pending gVisor or Firecracker evaluation.
+- Consequences: First release is deliberately single-user and trusted-repository only.
+- Evidence: No worker isolation experiment has passed.
+- Revisit trigger: H0-02 adversarial evidence and owner review.
 
-### ADR-H0-004 — Initial deployment, identity, and secrets boundary\n- Status: proposed; owner approval required\n- Decision: See [the complete ADR](adr/ADR-H0-004-initial-deployment-identity-secrets.md) and [machine-readable profile](../registry/hub-deployment-profile.json).\n- Evidence: Architecture-based proposal only; no target host, identity provider, provider account, or secret manager was inspected.\n- Revisit trigger: Owner supplies server inventory and confirms identity, secret, retention, recovery, and workload trust choices.\n\n## Approval
+### ADR-H0-004 — Initial deployment, identity, and secrets boundary
+- Status: proposed; owner approval required
+- Decision: See [the complete ADR](adr/ADR-H0-004-initial-deployment-identity-secrets.md) and [machine-readable profile](../registry/hub-deployment-profile.json).
+- Evidence: Architecture-based proposal only; no target host, identity provider, provider account, or secret manager was inspected.
+- Revisit trigger: Owner supplies server inventory and confirms identity, secret, retention, recovery, and workload trust choices.
+
+## Approval
 
 - Prepared by:
 - Reviewed by:
