@@ -37,8 +37,8 @@ def validate_dataset(data: dict[str, Any]) -> None:
     actions = data.get("external_actions", {})
     if set(actions) != ACTION_KEYS:
         raise ValueError("external_actions must enumerate every prohibited write category")
-    if any(value != 0 for value in actions.values()):
-        raise ValueError("dry-run fixture must record zero external actions")
+    if any(type(value) is not int or value != 0 for value in actions.values()):
+        raise ValueError("dry-run fixture must record integer zero for every external action")
     platforms = data.get("platforms")
     if not isinstance(platforms, list):
         raise ValueError("platforms must be a list")
@@ -60,6 +60,28 @@ def validate_dataset(data: dict[str, Any]) -> None:
                 raise ValueError(f"{item['platform']}/{metric['key']}: exactly four weekly buckets are required")
             if any(type(value) is not int or value < 0 for value in values):
                 raise ValueError(f"{item['platform']}/{metric['key']}: values must be non-negative integers")
+
+def verify_guardrail_rejections(data: dict[str, Any]) -> None:
+    """Prove the validator rejects representative unsafe fixture mutations."""
+    import copy
+
+    mutations = (
+        lambda candidate: candidate["external_actions"].update(published=1),
+        lambda candidate: candidate.update({"access_token": "synthetic-secret"}),
+        lambda candidate: candidate["platforms"][0]["metrics"][0].update(
+            weekly_values=[220, -1, 310, 410]
+        ),
+        lambda candidate: candidate.update({"fixture_kind": "account_export"}),
+    )
+    for mutate in mutations:
+        candidate = copy.deepcopy(data)
+        mutate(candidate)
+        try:
+            validate_dataset(candidate)
+        except (ValueError, TypeError, KeyError):
+            continue
+        raise ValueError("guardrail self-test failed: an unsafe fixture mutation was accepted")
+
 
 def render_report(data: dict[str, Any]) -> str:
     lines = [
@@ -85,6 +107,7 @@ def main() -> None:
     try:
         data = json.loads(FIXTURE.read_text(encoding="utf-8"))
         validate_dataset(data)
+        verify_guardrail_rejections(data)
     except (OSError, json.JSONDecodeError, ValueError, TypeError, KeyError) as error:
         raise SystemExit("personal visibility cycle validation failed: " + str(error))
     report = render_report(data)
@@ -93,6 +116,7 @@ def main() -> None:
         args.report.write_text(report, encoding="utf-8")
     print("Validated synthetic 30-day cycle: 4 platforms, 12 platform-native metric series, 0 external actions.")
     print("No real account data or credentials are present.")
+    print("Guardrail self-tests passed: nonzero writes, credential fields, negative metrics, and non-synthetic fixtures are rejected.")
 
 if __name__ == "__main__":
     main()
