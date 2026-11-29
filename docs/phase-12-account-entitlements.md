@@ -122,3 +122,28 @@ No real account status is included in the committed fixtures or public registry.
 4. Confirm that no real account inventory or account identity should ever be committed to this public repository.
 
 Keep this PR draft and unmerged pending review.
+
+## Implementation added in the P8 branch
+
+The generic contract and policy are now backed by:
+- `schemas/account-entitlement-snapshot.schema.json`: provider-neutral snapshot contract.
+- `registry/account-entitlement-routing-policy.json`: freshness, eligibility, subscription-first policy and explicit no-rotation/no-quota-pooling constraints.
+- `tools/account_entitlements.py`: standard-library validator, freshness checks, exact-model eligibility, and subscription-first candidate evaluation. Multiple eligible subscription accounts require operator selection; API accounts are listed as approval-gated candidates and are never selected automatically.
+- `tests/machine/test_account_entitlements.py`: synthetic eligibility, stale evidence, unknown usage, no-model-inference, no-rotation and API approval tests.
+- `.github/workflows/phase-12-account-entitlements.yml`: P7 recovery regression plus generic and Claude-specific entitlement validation.
+- `registry/claude-plan-entitlements.json`, `schemas/claude-account-entitlement.schema.json`, and `installer/account.py`: an initial Anthropic/Claude plan evidence helper. It records no real account data and does not inspect provider credentials or private account endpoints.
+
+The Claude helper asks the operator to collect only coarse facts from `/status`, `/usage`, `/model`, and Settings > Billing. The local doctor checks only whether the Claude CLI exists and whether the `ANTHROPIC_API_KEY` environment variable is present; it never prints the variable value. Unknown, stale, near-limit, and limit-reached signals fail closed.
+
+### Claude tier facts represented by the catalog
+
+- Pro: Claude Code included; five-hour and weekly usage limits.
+- Max: five times Pro usage every five hours and weekly.
+- Ultra: ten times Pro weekly usage; no five-hour limit only for verified Ultra accounts.
+- Team Standard/Premium and Enterprise seats: organization-admin evidence is required; organization configuration controls actual capabilities.
+- Free: Claude Code is not included in the published individual plan comparison.
+- API PAYG and Enterprise usage-based billing remain separate from subscription execution.
+
+The catalog deliberately does not translate plan tiers into fixed token quotas or automatic concurrency. Runtime `/model` evidence determines actual model access; P7's authoritative usage gate must be rechecked before each dispatch.
+
+Official sources and their capture date are recorded in `registry/claude-plan-entitlements.json`. See also [Claude pricing](https://claude.com/pricing), [Claude Code plan access](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [Claude Code usage and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code), and [usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work).
