@@ -27,7 +27,9 @@
     "Plan limits can change; live account usage remains authoritative.",
     "Legacy Max 20x is now named Ultra; preserve the operator-observed plan label but normalize the entitlement tier to ultra using the official rename notice.",
     "Official Fable launch-offer terms: Pro and Team Standard received a one-week inclusion through 2026-11-16 23:59 PT, up to 50% of weekly usage, plus one reset for accounts meeting the 2026-11-09 10:00 PT paid-billing cutoff; after the week, Fable requires usage credits enabled.",
-    "Official Fable launch-offer terms: Max, Ultra, Team Premium, and premium seats on legacy seat-based Enterprise receive one to three resets based on subscription duration; resets expire 2027-03-08 23:59 PT. Standard legacy Enterprise seats, self-serve Enterprise, usage-based Enterprise, and HIPAA-ready Enterprise are excluded."
+    "Official Fable launch-offer terms: Max, Ultra, Team Premium, and premium seats on legacy seat-based Enterprise receive one to three resets based on subscription duration; resets expire 2027-03-08 23:59 PT. Standard legacy Enterprise seats, self-serve Enterprise, usage-based Enterprise, and HIPAA-ready Enterprise are excluded.",
+    "Fable launch offer: Pro plans and Team Standard seats received one week of included Fable usage through 2026-11-16 23:59 PT, capped at 50% of weekly usage, plus one reset for eligible paid accounts; after the week, usage credits are required and must be enabled.",
+    "Fable launch offer: Max, Ultra, Team Premium, and premium seats on legacy seat-based Enterprise receive one to three resets based on subscription length; resets expire 2027-03-08 23:59 PT. Standard legacy Enterprise seats, self-serve Enterprise, usage-based Enterprise, and HIPAA-ready Enterprise are excluded."
   ],
   "tiers": {
     "free": {
