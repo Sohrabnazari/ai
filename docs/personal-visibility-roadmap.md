@@ -74,7 +74,7 @@ xychart-beta
 | V10.2 | Separate plan tier, individual entitlements, and operational/API access | Artifacts present |
 | V10.3 | Deterministic account-aware growth ranking | Artifacts present |
 | V10.4 | Synthetic fixture, validator, regression tests, and CI | Artifacts present; CI pending |
-| V10.5 | Local-private guided capture, validation, and plan-aware report | Added in this follow-up |
+| V10.5 | Local-private guided capture, validation, plan/entitlement provenance, 30-day freshness, and report | Added in this follow-up |
 | V10.6 | Authorized real-account verification and first measurable experiment | Blocked pending account scope and evidence |
 
 ## Phase 10.10 — account-aware social growth gates
