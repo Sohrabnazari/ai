@@ -173,6 +173,6 @@ A reusable, human-governed capability for professional profile audits, evidence-
 - [Employee and publisher integration evaluation](docs/personal-visibility-integration-evaluation.md)
 - [Data model](docs/personal-visibility-data-model.md)
 - [Ten-subphase delivery plan and progress](docs/personal-visibility-roadmap.md)
-- [Account-aware growth and verified plan entitlements](docs/personal-visibility-account-aware-growth.md)
+- [Account-aware growth and verified plan entitlements](docs/personal-visibility-account-aware-growth.md) — includes the private local inventory CLI (`tools/personal_visibility_inventory.py`).
 - [Installable pack](packs/personal-visibility/README.md)
 - [Distributable skill](skills/personal-visibility-agency/SKILL.md)
