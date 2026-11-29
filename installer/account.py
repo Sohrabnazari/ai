@@ -12,6 +12,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -250,16 +251,29 @@ def make_template() -> dict:
 
 def write_template(path: Path) -> Path:
     """Write an unknown-only account template outside the public repository."""
-    output = path.expanduser().resolve()
+    requested = path.expanduser()
+    require(not requested.is_symlink(),
+            "Account snapshot destination must not be a symbolic link.")
+    output = requested.resolve()
     repository_root = ROOT.resolve()
     require(not output.is_relative_to(repository_root),
             "Account snapshots must be stored outside the public repository.")
     output.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-        handle.write(json.dumps(make_template(), indent=2) + "\\n")
+    if os.name == "posix":
+        directory_mode = stat.S_IMODE(output.parent.stat().st_mode)
+        require(directory_mode & 0o077 == 0,
+                "Account snapshot directory must be private (chmod 700).")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    descriptor = os.open(output, flags, 0o600)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(make_template(), indent=2) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+    except Exception:
+        output.unlink(missing_ok=True)
+        raise
     return output
-
 
 def doctor() -> dict:
     return {
@@ -281,7 +295,7 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor")
     template = sub.add_parser("template")
-    template.add_argument("--output", type=Path, required=True)
+    template.add_argument("--output", type=Path, required=True,\n                          help="Create a private snapshot outside the repository; existing files are never overwritten.")
     for command in ("validate", "recommend"):
         item = sub.add_parser(command)
         item.add_argument("snapshot", type=Path)
@@ -292,9 +306,8 @@ def main(argv=None) -> int:
             print(json.dumps(doctor(), indent=2))
             return 0
         if args.command == "template":
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(json.dumps(make_template(), indent=2) + "\n", encoding="utf-8")
-            print(json.dumps({"template": str(args.output), "account_inspected": False}, indent=2))
+            output = write_template(args.output)
+            print(json.dumps({"template": str(output), "account_inspected": False}, indent=2))
             return 0
         snapshot = load_json(args.snapshot.expanduser())
         catalog = load_json(CATALOG)
