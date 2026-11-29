@@ -174,3 +174,8 @@ The synthetic example in `tests/platform/fixtures/account-entitlement-snapshot.e
 - [ ] Pause or request human review on unknown/stale usage; no estimated quota.
 - [ ] Verify no identity switching, quota pooling, automatic rotation, or silent API fallback.
 - [ ] Run account-selection tests against synthetic and operator-approved local profiles.
+
+
+### P8.1 — guided capture and freshness enforcement
+
+The follow-up utility adds `installer/account.py capture`, a local prompt flow for a single opaque account alias. It stores no raw provider output and refuses output paths inside the public checkout. New snapshots require timestamped authentication evidence (maximum age 60 minutes); plan evidence expires after 7 days, usage after 15 minutes, and model aliases after 24 hours. Task eligibility is derived from the aliases observed through `/model`; plan tier selects only a workload band. The CLI writes snapshots with mode 0600 and refuses overwrite by default. Automated provider account enumeration and live routing remain unimplemented.
