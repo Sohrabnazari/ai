@@ -169,3 +169,16 @@ The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
 The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Phase 11 — Agent orchestration integrations
+
+Evaluates four replaceable orchestration candidates: Loop Engineering (continuous operations), Open SWE / Robin (coding execution), Agent Squad (intent routing), and Ruflo (agent harness). The workstream adds a reusable capability pack, integration matrix, platform contract, machine-readable registry, and CI validation.
+
+- [Integration architecture, ownership, and phase progress](docs/agent-orchestration-integration.md)
+- [Candidate research assessment](packs/multi-agent-orchestration/research-assessment.md)
+- [Integration matrix](packs/multi-agent-orchestration/integration-matrix.md)
+- [Five-phase roadmap](packs/multi-agent-orchestration/roadmap.md)
+- [Machine-readable candidate registry](registry/agent-orchestration-integrations.json)
+
+Progress: **2/5 phases complete (40% by phase count)**. Research and integration contracts are complete. Runtime adapter spikes, controlled benchmark runs, and adoption/hardening remain planned. No external runtime is claimed as integrated.
