@@ -8,9 +8,9 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) for ownership and installation boundarie
 
 - [Core](core/README.md): provider-neutral instructions, engineering standards, workflows, and contracts.
 - [Providers](providers/): Claude, Codex, Cursor, Gemini, and Grok-specific loading and configuration.
-- [Packs](packs/README.md): independently selectable capabilities and their dependency contracts.
+- [Packs](packs/README.md): independently selectable capabilities and dependency contracts.
 - [Skills](skills/): distributable skills for `npx skills add`.
-- [Installer](installer/): target-project installation entrypoints.
+- [Installer](installer/): compatibility installer and safe pack manager.
 
 The canonical shared instruction file is [core/instructions/AGENTS.md](core/instructions/AGENTS.md). Provider files should point to it rather than maintain competing copies. Role contracts are separate from provider/model configuration.
 
@@ -20,28 +20,36 @@ For non-trivial engineering tasks, use:
 
 `brainstorm → plan → implement → TDD → review → verify → document → branch completion`
 
-The detailed, provider-neutral workflows live in [core/workflows](core/workflows/README.md). Security, coding, testing, Git, and engineering principles are in [core/instructions](core/README.md). Packs can add domain-specific workflows without weakening core safety or evidence requirements.
+The detailed, provider-neutral workflows live in [core/workflows](core/workflows/README.md). Security, coding, testing, Git, and engineering principles are in [core/instructions](core/README.md).
 
 ## Capability packs
 
-The current registered packs are:
-
 - `frontend`: frontend workflow, agents, prompts, and ticket templates.
-- `review-loop`: independent review, verification, and evidence workflow; currently depends on frontend pack files.
-- `production-engineering`: planned only; not installable and not in the registry.
+- `review-loop`: independent review, verification, and evidence workflow; depends on frontend.
+- `production-engineering`: planned only; not installable and not registered.
 
-See [the pack catalog](packs/README.md) and [the pack authoring contract](docs/pack-authoring.md). Validate the registry and dependency graph with `python3 tests/packs/validate.py`.
+See [the pack catalog](packs/README.md) and [the pack authoring contract](docs/pack-authoring.md). Validate with `python3 tests/packs/validate.py`.
 
-## Install
+## Safe pack installation
 
-The root script remains the supported compatibility entrypoint:
+The new safe installer stages reusable content under `.ai/vendor/packs/`. It resolves pack dependencies, records versions and hashes in `.ai/lock.json`, refuses unowned or locally modified file conflicts, and creates backups for rollback.
 
 ```bash
-./copy-into.sh /absolute/path/to/the/project
-./copy-into.sh /absolute/path/to/the/project review-loop
+# Preview
+python3 installer/manage.py plan /absolute/path/to/project review-loop
+
+# Dry run (no writes)
+python3 installer/manage.py install /absolute/path/to/project review-loop
+
+# Apply after reviewing the plan
+python3 installer/manage.py install /absolute/path/to/project review-loop --apply
+
+# Inspect ownership or roll back the latest transaction
+python3 installer/manage.py status /absolute/path/to/project
+python3 installer/manage.py rollback /absolute/path/to/project
 ```
 
-The first command installs the default frontend pack. The second selects review-loop. Review [the architecture](ARCHITECTURE.md) and inspect the target project's existing files before installation. The installer does not make the target project part of this repository.
+This new manager deliberately stages content instead of editing root instructions or native provider settings. The legacy `./copy-into.sh /path` and `./copy-into.sh /path review-loop` commands remain available during migration; they retain their existing behavior and do not yet use the lockfile manager.
 
 ## Skills
 
@@ -50,8 +58,4 @@ npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
 ```
 
-Skill installation and pack installation are separate operations. Installing a skill does not automatically install agents, tickets, or provider settings.
-
-## Current limitations
-
-The installer currently uses create-if-missing, managed-block, and pack-owned replacement behaviors documented in [ARCHITECTURE.md](ARCHITECTURE.md). A complete lockfile, per-file hashes, preview/diff, backup, conflict resolution, and rollback flow are not yet implemented. Dependency resolution is documented and validated but is not yet automated by the installer; install frontend before review-loop. Do not assume those capabilities exist until the installer phase ships and is tested.
+Skill installation and pack installation are separate operations.
