@@ -263,7 +263,8 @@ Phase 12 adds portable workstation setup, usage-aware recovery and provider-acco
 | P5 | Safe project attachment and native configuration projection | In progress | PRs #76/#78/#79: competing project attachment approaches; select one canonical implementation before merge |
 | P6 | Claude Code runtime compatibility and session evidence | In progress | PRs #77/#80: competing compatibility-evidence approaches; this P7 stack uses #77 |
 | P7 | Usage-aware orchestration, pause/resume and recovery | In progress | PR #81: authoritative usage gate and human-approved recovery contracts |
-| P8 | Account entitlement and premium-tier discovery | In progress | This PR: provider-neutral account snapshot, plan/capability evidence, eligibility policy and CI |
+| P8 | Account entitlement and premium-tier discovery | In progress | PR #93: provider-neutral account snapshot, plan/capability evidence, eligibility policy and CI |
+| P9 | Tier-aware entitlement decision evaluator | In progress | PR #128: deterministic local decision evaluator, freshness gates, 26 tests and CI |
 
 ### Phase 12 progress
 
@@ -271,7 +272,7 @@ Phase 12 adds portable workstation setup, usage-aware recovery and provider-acco
 - Profile schema and preset: added in this branch; CI result pending.
 - Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
 - Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
-- P4 cross-platform bootstrap is in PR #60; P5 has competing drafts #76/#78/#79; P6 has competing drafts #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement contracts and a Claude-specific local evidence helper are in this branch. Real-host installation, live CLI scenarios, provider account adapters, and the runtime scheduler remain unverified.
+- P4 cross-platform bootstrap is in PR #60; P5 has competing drafts #76/#78/#79; P6 has competing drafts #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement contracts are in PR #93; P9's local evaluator is in PR #128. Real-host installation, live CLI scenarios, provider account adapters, and the runtime scheduler remain unverified.
 
 ```mermaid
 xychart-beta
