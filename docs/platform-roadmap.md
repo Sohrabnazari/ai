@@ -297,9 +297,9 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 
 | ID | Deliverable | State | Evidence / next gate |
 |---|---|---|---|
-| P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI validation pending |
+| P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
 | P2 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
-| P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI tests pending |
+| P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
 | P4 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
 | P5 | Safe project attachment and native configuration projection | Planned | Reuse existing safe installer; preserve project-owned files and native settings |
 | P6 | Claude Code runtime compatibility and session evidence | Planned | Pinned CLI matrix and live smoke tests for sessions, subagents, worktrees and cancellation |
@@ -321,7 +321,7 @@ xychart-beta
   bar [3, 4]
 ```
 
-This chart reports milestone state, not effort-weighted completion. The three in-progress milestones remain open until CI and review pass. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. The three in-progress milestones remain open pending review and live-machine evidence; CI run #434 passed. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 
