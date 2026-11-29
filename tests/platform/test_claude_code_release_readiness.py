@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Tests for Claude Code 2.1.321 release readiness policy."""
 import json
-import os
 import stat
 import sys
 import tempfile
@@ -185,7 +184,7 @@ class ReleaseReadinessTests(unittest.TestCase):
             readiness.validate_runtime_evidence(data)
 
     def test_cli_version_probe_uses_only_version_command_and_sanitized_environment(self):
-        completed = CompletedProcess(args=["claude", "--version"], returncode=0, stdout="2.1.321\\n", stderr="")
+        completed = CompletedProcess(args=["claude", "--version"], returncode=0, stdout="Claude Code 2.1.321", stderr="")
         with patch.object(readiness.shutil, "which", return_value="/usr/bin/claude"), \\
              patch.object(readiness.subprocess, "run", return_value=completed) as run:
             self.assertEqual(readiness.probe_cli_version(), ("2.1.321", "claude_cli_version"))
@@ -213,13 +212,15 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertEqual(target.read_text(encoding="utf-8"), "keep")
 
     def test_unknown_usage_and_billing_may_have_null_verification_times(self):
-        data = readiness.runtime_evidence_template()
+        with patch.object(readiness, "probe_cli_version", return_value=("0.0.0", "unknown")):
+            data = readiness.runtime_evidence_template()
         readiness.validate_runtime_evidence(data)
         data["usage"].update(state="available", source="claude_usage_command", confidence="authoritative")
         with self.assertRaisesRegex(ValueError, "usage.verified_at may be null"):
             readiness.validate_runtime_evidence(data)
 
-        data = readiness.runtime_evidence_template()
+        with patch.object(readiness, "probe_cli_version", return_value=("0.0.0", "unknown")):
+            data = readiness.runtime_evidence_template()
         data["billing"].update(usage_credits="disabled")
         with self.assertRaisesRegex(ValueError, "billing.verified_at may be null"):
             readiness.validate_runtime_evidence(data)
