@@ -37,3 +37,5 @@ Completed means repository research/contracts exist, not that a live account was
 | PV-29 | Select first growth experiment from verified available accounts | PV-28, PV-07 | blocked | Strategist + Analyst | Approved channel, baseline, target, time window, and stop condition |
 
 PV-24 through PV-27 are repository artifacts and synthetic validation only. PV-28 and PV-29 remain blocked: no real social account, subscription tier, paid entitlement, or account permission has been inspected in this work. A paid tier is never treated as proof of API access, and a higher-tier purchase is not a planner recommendation.
+
+| PV-30 | Build private local social-account inventory bootstrap, validation, and redacted report CLI | PV-24, PV-25, PV-26, PV-27 | in_progress | Engineer + Verifier | 0600 local template, no-overwrite behavior, private-path guard, redacted report, deterministic growth-plan command, passing tests |
