@@ -15,9 +15,9 @@ The reusable template foundation is on main. Six follow-on phases exist as open 
 | Safe installer | 1 | Draft PR | #4, depends on #3 |
 | Installer regression/release | 1 | Draft PR | #5, depends on #4 |
 | Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
-| Global Brain | 8 | 2 in progress, 6 planned | B1–B2 in this branch; B3–B8 planned |
-| Engineering OS | 9 | 2 in progress, 7 planned | E1–E2 in this branch; E3–E9 planned |
-| Remote hub runtime | 7 | Planned | H0–H6 in remote-hub implementation plan |
+| Global Brain | 8 | 3 in progress, 5 planned | B1–B3 active; B4–B8 planned |
+| Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 active; E4–E9 planned |
+| Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 planned |
 
 ## Delivery dependency graph
 
@@ -100,19 +100,19 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **31 milestones**, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **39 milestones** across five delivery tracks, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 4 active milestones in this branch (B1, B2, E1, E2).
-- 20 planned milestones.
+- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A1).
+- 24 planned milestones.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 20
-  bar [1, 6, 4, 20]
+  y-axis "Milestones" 0 --> 24
+  bar [1, 6, 8, 24]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
@@ -198,3 +198,51 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 | **Total** | **31** | **100%** |
 
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
+
+
+## Phase 10 — Agent Intelligence & Compatibility
+
+Phase 10 adds a cross-cutting Agent Intelligence subsystem while preserving AgentMemory as the canonical memory foundation and keeping provider execution in the separate AI Hub runtime.
+
+| ID | Deliverable | State | Evidence / next gate |
+|---|---|---|---|
+| A1 | Research source catalog and governance | In progress | Seven-source metadata registry, provenance schema, quarantine/promotion policy, CI validator |
+| A2 | Versioned provider-independent agent profiles | Planned | Role/capability/policy schema and validated profiles |
+| A3 | Instruction and prompt-pattern registry | Planned | Canonical patterns with provenance, license and review state |
+| A4 | Scope-safe context compiler contract | Planned | Reproducible packages, authorization-before-retrieval, budget/conflict/omission evidence |
+| A5 | Provider-neutral workflow catalog | Planned | Shared workflows consumed by multiple provider adapters |
+| A6 | Provider compatibility and version registry | Planned | Version-pinned capability matrix backed by direct evidence |
+| A7 | Agent evaluation and regression harness | Planned | Repeatable golden tasks and safety/retrieval/workflow metrics |
+| A8 | Research ingestion and reviewed promotion pipeline | Planned | Idempotent metadata intake; human approval before canonical promotion |
+
+### Phase 10 progress
+
+- Milestones: 1 of 8 active; 7 planned.
+- Initial contract/documentation slice: source catalog, governance, schemas, architecture, and validator added in this branch.
+- Research sources catalogued: 7 of 7.
+- License reviews: 0 of 7 completed; all are explicitly marked unknown.
+- Runtime context compiler: not implemented.
+- Provider compatibility tests: not executed by this contract slice.
+- Evaluation baselines: not implemented.
+
+```mermaid
+xychart-beta
+  title "Phase 10 milestone state"
+  x-axis ["In progress", "Planned"]
+  y-axis "Milestones" 0 --> 8
+  bar [1, 7]
+```
+
+This chart reports milestone state, not implementation effort. A1 is not complete until its registry/policy validation passes in CI and its provenance/review rules are accepted. No runtime completion is claimed.
+
+### Integrated roadmap state after Phase 10 planning
+
+| State | Count | Share |
+|---|---:|---:|
+| Merged | 1 | 2.6% |
+| Open stacked draft PR | 6 | 15.4% |
+| In progress | 8 | 20.5% |
+| Planned | 24 | 61.5% |
+| **Total** | **39** | **100%** |
+
+Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
