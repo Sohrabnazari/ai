@@ -324,6 +324,23 @@ def build_report(inventory: dict, objective: str, capabilities: list[str], entit
             f"({tier.get('verified_at', 'no timestamp')}) | {item['eligibility']} | {item['score']:.1f} | "
             f"{item['premium_dependency']} |"
         )
+    lines.extend([
+        "",
+        "## Verified premium entitlements",
+        "",
+        "| Platform | Feature | State | Evidence | Verified at |",
+        "|---|---|---|---|---|",
+    ])
+    entitlement_rows = 0
+    for item in rankings:
+        for entitlement in item["verified_entitlements"]:
+            lines.append(
+                f"| {item['platform']} | {entitlement['feature_id']} | {entitlement['state']} | "
+                f"{entitlement['source']} | {entitlement['verified_at']} |"
+            )
+            entitlement_rows += 1
+    if entitlement_rows == 0:
+        lines.append("| — | None currently verified | — | — | — |")
     labels = [item["platform"] for item in rankings]
     scores = [round(item["score"]) for item in rankings]
     lines.extend([
