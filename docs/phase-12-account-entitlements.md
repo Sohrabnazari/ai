@@ -149,3 +149,63 @@ Team usage is per member: Standard seats have 1.25x Pro per-session allowance; P
 The catalog deliberately does not translate plan tiers into fixed token quotas or automatic concurrency. Runtime `/model` evidence determines actual model access; P7's authoritative usage gate must be rechecked before each dispatch.
 
 Official sources and their capture date are recorded in `registry/claude-plan-entitlements.json`. See also [Claude pricing](https://claude.com/pricing), [Claude Code plan access](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [Claude Code usage and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code), and [usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work).
+
+
+## P9 — Tier-aware dispatch evaluator
+
+The evaluator is a separate deterministic layer over the P8 Claude account snapshot, catalog and routing policy. It returns a decision; it does not launch work, switch accounts, or change billing.
+
+Run it against a private local snapshot:
+
+```bash
+python3 tools/account_entitlement_decision.py \
+  --snapshot ~/.local/share/ai-dev-kit/private/claude-entitlement.json \
+  --model sonnet
+python3 tests/machine/test_account_entitlement_decision.py
+```
+
+### Eligibility gates
+
+A Claude subscription dispatch is eligible only when all of the following are true:
+
+1. `auth_method=claude_subscription`, authentication state is `verified`, and authentication evidence is at most 60 minutes old.
+2. Subscription status is `active` or `trial`; expired/suspended subscriptions are blocked.
+3. Plan evidence is verified, sourced from Claude Settings > Billing or a Team admin, and at most 7 days old. Manual/unknown sources require human review.
+4. The installed Claude Code `/model` output contains the exact requested alias and is at most 24 hours old.
+5. Usage evidence is authoritative, comes from a supported usage surface, and is at most 15 minutes old.
+6. Usage near limit requires human review; limit reached pauses dispatch.
+7. Fable is not authorized by the main Claude Code usage state; a separate Fable usage signal is required.
+
+The evaluator distinguishes `eligible`, `needs_human`, `paused`, and `blocked`. It never treats token counts or API-equivalent cost as subscription allowance.
+
+### Premium-tier workload growth
+
+| Account tier | Workload band | Dispatch behavior |
+|---|---|---|
+| Pro | Bounded | Standard workload; requested model still requires runtime evidence |
+| Max | Balanced | Broader workload band; exact model still requires runtime evidence |
+| Ultra, verified | Sustained | Weekly-only usage window when verified; exact model and current usage still required |
+| Ultra, unverified | Sustained with conservative guard | Retain five-hour and weekly usage window |
+| Free / expired / separately billed | Not eligible for subscription dispatch | Block or require a separately approved billing workflow |
+
+P9's dispatch result always caps the initial session at **one**. The tier does not increase concurrency. Phase 13 PR #105 owns account/global capacity calculation; scale-up requires tested runtime capacity, two fresh authoritative usage observations, successful canaries and explicit operator approval.
+
+### P9 delivery status
+
+| Measure | Status |
+|---|---:|
+| Contract sub-phases with artifacts | 5/6 (83.3%) |
+| Accepted sub-phases | 0/6 |
+| Live account verification | 0 |
+| Hub dispatch integration | 0/1 |
+| P9 dispatch concurrency | 1 session maximum |
+
+~~~mermaid
+xychart-beta
+  title "P9 delivery evidence"
+  x-axis ["Contract/tool", "Tests + CI", "Hub runtime"]
+  y-axis "Steps" 0 --> 2
+  bar [1, 1, 0]
+~~~
+
+The synthetic decision fixture is test data only. It does not represent the user's account or remaining usage.

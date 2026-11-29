@@ -18,7 +18,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 6. Existing skills, MCP definitions, AGENTS.md, CLAUDE.md, provider settings, project templates and worktree conventions retain their current ownership layers.
 7. Machine profiles are portable preferences, not a backup of a developer home directory or runtime state.
 
-## Eight milestones
+## Nine milestones
 
 | ID | Milestone | State | Deliverable / exit gate |
 |---|---|---|---|
@@ -29,7 +29,8 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P5 | Project attachment and config projection | In progress — PRs #76/#78/#79 | Competing attachment/config-projection drafts; select one canonical implementation before merge |
 | P6 | Claude runtime adapter evidence | In progress — PRs #77/#80 | Competing compatibility-evidence drafts; this P7 branch stacks on #77; live runs pending |
 | P7 | Usage-aware orchestration and recovery | In progress — PR #81 / parent branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
-| P8 | Account entitlement and premium-tier discovery | In progress — this branch | Local account evidence, plan/capability eligibility, privacy policy and CI; live discovery pending |
+| P8 | Account entitlement and premium-tier discovery | In progress — PR #93 / reconciliation #109 | Provider-neutral plan/auth/capability contract; inventory ownership under review |
+| P9 | Tier-aware entitlement dispatch evaluator | In progress — this branch | Deterministic eligibility/paused/blocked decisions from P8 account evidence and P7 usage gates; Hub integration pending |
 
 ## Implemented in this branch
 
@@ -93,7 +94,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 8 milestones: all 8 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement and tier-aware eligibility are in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5. P8 account discovery/runtime integration remains unimplemented.
+Phase 12 has 9 milestones: all 9 are in progress/draft and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing drafts #76/#78/#79; P6 has competing drafts #77/#80; P7 recovery contracts are in PR #81; P8's canonical contract is proposed in PR #93 and reconciliation #109; P9 adds the deterministic dispatch evaluator in this branch. P7 runtime verification remains 0/5; P8 live account discovery and P9 Hub dispatch integration remain unimplemented.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
@@ -180,3 +181,27 @@ The synthetic example in `tests/platform/fixtures/account-entitlement-snapshot.e
 
 
 The first provider-specific P8 implementation is a Claude Code local profile: `installer/account.py`, `schemas/claude-account-entitlement.schema.json`, `registry/claude-plan-entitlements.json`, and synthetic Max/Ultra/unknown fixtures. It supports local doctor, template, validate and recommend commands. It does not automatically log in or query account state. Other provider adapters remain planned.
+
+
+## P9 — Tier-aware entitlement dispatch evaluator
+
+P9 is the deterministic decision layer between P8 account evidence and a future Hub dispatch. It does not replace P8 inventory, P7 usage gating, Phase 11 model routing, or Phase 13 capacity control.
+
+| Sub-phase | Deliverable | State |
+|---|---|---|
+| 1 | Reuse P8 snapshot, catalog and routing policy | Implemented |
+| 2 | Authentication and active-subscription freshness gates | Implemented |
+| 3 | Exact model capability and tier workload-band evaluation | Implemented |
+| 4 | Authoritative usage pause, near-limit review and separate Fable usage gate | Implemented |
+| 5 | Decision schema, synthetic fixture, regression tests and CI | Implemented; CI pending |
+| 6 | AI Coding Hub dispatch integration and live account verification | Planned |
+
+**P9: 0/6 accepted complete; 5/6 contract sub-phases have artifacts (83.3% staged); live dispatch integration 0/1.** The evaluator's maximum dispatch concurrency is one. A premium tier may select a broader workload band, but cannot increase concurrency. Phase 13's capacity policy is the sole scale-up authority.
+
+~~~mermaid
+xychart-beta
+  title "P9 sub-phase delivery"
+  x-axis ["P8 reuse", "Auth/plan gates", "Model/tier", "Usage/Fable", "Tests + CI", "Hub runtime"]
+  y-axis "Sub-phases" 0 --> 1
+  bar [1, 1, 1, 1, 1, 0]
+~~~

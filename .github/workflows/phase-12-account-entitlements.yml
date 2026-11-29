@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - "feat/phase-12-p8-*"
+      - "feat/phase-12-p9-*"
 
 permissions:
   contents: read
@@ -33,3 +34,7 @@ jobs:
         run: python3 tests/machine/test_claude_account_entitlements.py
       - name: Run account entitlement safety tests
         run: python3 tests/machine/test_account_entitlements.py
+      - name: Compile tier-aware dispatch evaluator
+        run: python3 -m py_compile tools/account_entitlement_decision.py tests/machine/test_account_entitlement_decision.py
+      - name: Run tier-aware dispatch decision tests
+        run: python3 tests/machine/test_account_entitlement_decision.py

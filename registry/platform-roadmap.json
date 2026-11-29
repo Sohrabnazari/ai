@@ -434,13 +434,23 @@
             "P7"
           ],
           "evidence": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29"
+        },
+        {
+          "id": "P9",
+          "title": "Tier-aware entitlement dispatch evaluator",
+          "state": "draft_pr",
+          "depends_on": [
+            "P8",
+            "P7"
+          ],
+          "evidence": "feat/phase-12-p9-canonical-entitlement-dispatch-evaluator-2026-11-29"
         }
       ]
     }
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 6,
+    "draft_pr": 7,
     "in_progress": 23,
     "planned": 24
   }

@@ -129,3 +129,10 @@ A plan label is not proof of model, tool, context-window, parallelism, or remain
 The policy prefers an already connected eligible subscription. It prohibits quota pooling, identity switching to evade limits, automatic account rotation, automatic upgrades, and silent API fallback. Multiple eligible subscription accounts require operator selection; API candidates are only surfaced for explicit human approval. Credentials, account IDs, emails, billing data and real account snapshots never belong in this repository.
 
 See [P8 account entitlement plan](docs/phase-12-account-entitlements.md), [snapshot schema](schemas/account-entitlement-snapshot.schema.json), and [routing policy](registry/account-entitlement-routing-policy.json).
+
+
+### Tier-aware dispatch evaluator (Phase 12 P9)
+
+`tools/account_entitlement_decision.py` consumes an explicitly supplied local Claude snapshot, P8's plan catalog/routing policy, P6 runtime model evidence and P7's authoritative usage state. It emits a privacy-safe decision only; it does not dispatch, rotate identities, or perform billing. Unknown/stale authentication, subscription, plan, model or usage evidence fails closed. Fable requires its own usage evidence and cannot reuse Claude Code allowance.
+
+P9 fixes the dispatch concurrency ceiling at one. A higher tier changes only the workload band; controlled scale-up belongs to Phase 13's account-capacity evaluator and requires tested runtime capacity, repeated authoritative usage observations, canaries and explicit approval.
