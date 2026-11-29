@@ -85,13 +85,7 @@ def _system_action(manager, packages, facts):
     if manager in {"apt-get", "dnf", "apk", "pacman", "zypper"}:
         if os.name != "nt" and hasattr(os, "geteuid") and os.geteuid() != 0:
             return None
-        "apt-get": ["apt-get", "install", "-y"] + packages,
-        "dnf": ["dnf", "install", "-y"] + packages,
-        "apk": ["apk", "add"] + packages,
-        "pacman": ["pacman", "-S", "--needed", "--noconfirm"] + packages,
-        "zypper": ["zypper", "--non-interactive", "install"] + packages,
-    }
-    return {"id": "system-prerequisites", "manager": manager, "argv": prefix + commands[manager]}
+    return {"id": "system-prerequisites", "manager": manager, "argv": _system_action_command(manager, packages)}
 
 
 def build_plan(facts):
