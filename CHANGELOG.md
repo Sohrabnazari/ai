@@ -114,3 +114,12 @@
 - Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
 - Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
 - Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
+
+
+## Unreleased — Claude Code 2.1.321 release adoption
+
+- Added a versioned capability catalog and schema for cloud environment setup, storage cleanup, usage diagnostics, one-turn ultrathink, auto-mode trust setup, filesystem write boundaries, idle compaction, incremental prompt updates, queued-message restoration, and Fable 5.2.
+- Added a release adoption plan with eight work packages, explicit CLI/Desktop/Cloud/Hub ownership, safety gates, runtime acceptance evidence, and progress reporting.
+- Marked supplied release notes as unverified pending official-source cross-check and local runtime probes; no provider account was queried.
+- Marked the Pro/Team Standard Fable promotion as expired after November 16, 2026; Fable access and reset eligibility still require account-specific evidence.
+- Added standard-library catalog validation and regression tests; no live provider integration or account data is included.
