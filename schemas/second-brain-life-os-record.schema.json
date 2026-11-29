@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/second-brain-life-os-record.schema.json",
+  "title": "Second Brain Life OS record",
+  "description": "Synthetic contract for private PARA and personal-life records. Never place real personal data in this repository.",
+  "oneOf": [
+    { "$ref": "#/$defs/paraRecord" },
+    { "$ref": "#/$defs/lifeTask" },
+    { "$ref": "#/$defs/goal" },
+    { "$ref": "#/$defs/habit" },
+    { "$ref": "#/$defs/habitLog" },
+    { "$ref": "#/$defs/journalEntry" },
+    { "$ref": "#/$defs/financialAccount" },
+    { "$ref": "#/$defs/financialTransaction" },
+    { "$ref": "#/$defs/budget" },
+    { "$ref": "#/$defs/trip" },
+    { "$ref": "#/$defs/document" },
+    { "$ref": "#/$defs/contact" },
+    { "$ref": "#/$defs/inboxCapture" }
+  ],
+  "$defs": {
+    "base": {
+      "type": "object",
+      "required": ["id", "record_type", "scope", "created_at", "updated_at"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{2,63}$" },
+        "record_type": { "type": "string" },
+        "scope": { "enum": ["private", "project", "global"] },
+        "project_id": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "source_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "sensitivity": { "enum": ["normal", "sensitive", "restricted"] }
+      }
+    },
+    "paraRecord": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "required": ["record_type", "title", "para_class", "status"],
+          "properties": {
+            "record_type": { "const": "para_record" },
+            "title": { "type": "string", "minLength": 1 },
+            "para_class": { "enum": ["project", "area", "resource", "archive"] },
+            "status": { "enum": ["inbox", "active", "on_hold", "completed", "archived"] },
+            "description": { "type": "string" },
+            "outcome": { "type": "string" },
+            "success_criteria": { "type": "array", "items": { "type": "string" } },
+            "start_date": { "type": "string", "format": "date" },
+            "target_date": { "type": "string", "format": "date" },
+            "parent_area_id": { "type": "string" },
+            "related_record_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+            "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "lifeTask": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "required": ["record_type", "title", "task_state", "priority"],
+          "properties": {
+            "record_type": { "const": "life_task" },
+            "title": { "type": "string", "minLength": 1 },
+            "task_state": { "enum": ["queued", "preparing", "exploring", "awaiting_plan_approval", "implementing", "verifying", "awaiting_review", "awaiting_action_approval", "completed", "blocked", "failed", "cancelled"] },
+            "priority": { "enum": ["urgent", "high", "medium", "low"] },
+            "eisenhower_quadrant": { "enum": ["do", "schedule", "delegate", "eliminate"] },
+            "due_at": { "type": "string", "format": "date-time" },
+            "scheduled_start": { "type": "string", "format": "date-time" },
+            "scheduled_end": { "type": "string", "format": "date-time" },
+            "estimated_minutes": { "type": "integer", "minimum": 1 },
+            "actual_minutes": { "type": "integer", "minimum": 0 },
+            "recurrence_rule": { "type": "string" },
+            "para_record_id": { "type": "string" },
+            "goal_id": { "type": "string" },
+            "depends_on": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "goal": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "required": ["record_type", "title", "status"],
+          "properties": {
+            "record_type": { "const": "goal" },
+            "title": { "type": "string", "minLength": 1 },
+            "status": { "enum": ["draft", "active", "paused", "achieved", "abandoned"] },
+            "horizon": { "enum": ["short_term", "mid_term", "long_term"] },
+            "target_date": { "type": "string", "format": "date" },
+            "measure": { "type": "string" },
+            "target_value": { "type": ["number", "string"] },
+            "current_value": { "type": ["number", "string"] },
+            "para_record_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+            "milestone_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "habit": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "required": ["record_type", "title", "cadence", "active"],
+          "properties": {
+            "record_type": { "const": "habit" },
+            "title": { "type": "string", "minLength": 1 },
+            "cadence": { "enum": ["daily", "weekly", "custom"] },
+            "schedule_days": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 7 }, "uniqueItems": true },
+            "target_per_period": { "type": "integer", "minimum": 1 },
+            "unit": { "type": "string" },
+            "active": { "type": "boolean" },
+            "start_date": { "type": "string", "format": "date" },
+            "end_date": { "type": "string", "format": "date" },
+            "goal_id": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "habitLog": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "required": ["record_type", "habit_id", "occurred_on", "outcome"],
+          "properties": {
+            "record_type": { "const": "habit_log" },
+            "habit_id": { "type": "string" },
+            "occurred_on": { "type": "string", "format": "date" },
+            "outcome": { "enum": ["completed", "partial", "skipped", "missed"] },
+            "quantity": { "type": "number", "minimum": 0 },
+            "note": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "journalEntry": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "required": ["record_type", "entry_date", "body"],
+          "properties": {
+            "record_type": { "const": "journal_entry" },
+            "entry_date": { "type": "string", "format": "date" },
+            "morning_intention": { "type": "string" },
+            "evening_reflection": { "type": "string" },
+            "body": { "type": "string" },
+            "attachment_refs": { "type": "array", "items": { "type": "string" } },
+            "para_record_ids": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "financialAccount": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "required": ["record_type", "title", "currency", "opening_balance_minor"],
+          "properties": {
+            "record_type": { "const": "financial_account" },
+            "title": { "type": "string", "minLength": 1 },
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "opening_balance_minor": { "type": "integer" },
+            "opened_on": { "type": "string", "format": "date" },
+            "archived": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "financialTransaction": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "required": ["record_type", "account_id", "occurred_on", "amount_minor", "currency", "direction", "category"],
+          "properties": {
+            "record_type": { "const": "financial_transaction" },
+            "account_id": { "type": "string" },
+            "occurred_on": { "type": "string", "format": "date" },
+            "amount_minor": { "type": "integer", "minimum": 0 },
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "direction": { "enum": ["income", "expense", "transfer", "reversal"] },
+            "category": { "type": "string", "minLength": 1 },
+            "description": { "type": "string" },
+            "recurrence_rule": { "type": "string" },
+            "reverses_transaction_id": { "type": "string" },
+            "trip_id": { "type": "string" },
+            "budget_id": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "budget": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "required": ["record_type", "title", "period", "limit_minor", "currency"],
+          "properties": {
+            "record_type": { "const": "budget" },
+            "title": { "type": "string", "minLength": 1 },
+            "period": { "enum": ["weekly", "monthly", "quarterly", "yearly", "custom"] },
+            "limit_minor": { "type": "integer", "minimum": 0 },
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "category": { "type": "string" },
+            "start_date": { "type": "string", "format": "date" },
+            "end_date": { "type": "string", "format": "date" },
+            "savings_goal_id": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "trip": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "required": ["record_type", "title", "destination", "start_date", "end_date", "time_zone"],
+          "properties": {
+            "record_type": { "const": "trip" },
+            "title": { "type": "string", "minLength": 1 },
+            "destination": { "type": "string", "minLength": 1 },
+            "start_date": { "type": "string", "format": "date" },
+            "end_date": { "type": "string", "format": "date" },
+            "time_zone": { "type": "string" },
+            "budget_minor": { "type": "integer", "minimum": 0 },
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "checklist_ids": { "type": "array", "items": { "type": "string" } },
+            "itinerary_refs": { "type": "array", "items": { "type": "string" } },
+            "contact_ids": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "document": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "required": ["record_type", "title", "document_type", "object_ref"],
+          "properties": {
+            "record_type": { "const": "document" },
+            "title": { "type": "string", "minLength": 1 },
+            "document_type": { "enum": ["file", "link", "note", "receipt", "contract", "identity", "other"] },
+            "object_ref": { "type": "string", "minLength": 1 },
+            "canonical_url": { "type": "string", "format": "uri" },
+            "para_record_ids": { "type": "array", "items": { "type": "string" } },
+            "contact_ids": { "type": "array", "items": { "type": "string" } },
+            "retention_until": { "type": "string", "format": "date" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contact": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "required": ["record_type", "display_name"],
+          "properties": {
+            "record_type": { "const": "contact" },
+            "display_name": { "type": "string", "minLength": 1 },
+            "organization": { "type": "string" },
+            "relationship": { "type": "string" },
+            "email_ref": { "type": "string" },
+            "phone_ref": { "type": "string" },
+            "notes_ref": { "type": "string" },
+            "para_record_ids": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "inboxCapture": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "required": ["record_type", "title", "capture_kind", "triage_state", "captured_at"],
+          "properties": {
+            "record_type": { "const": "inbox_capture" },
+            "title": { "type": "string", "minLength": 1 },
+            "capture_kind": { "enum": ["thought", "link", "task", "document", "meeting_note", "conversation", "other"] },
+            "triage_state": { "enum": ["unprocessed", "clarified", "linked", "actioned", "archived", "discarded"] },
+            "captured_at": { "type": "string", "format": "date-time" },
+            "canonical_url": { "type": "string", "format": "uri" },
+            "content_ref": { "type": "string" },
+            "triaged_record_id": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}
