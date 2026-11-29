@@ -3,9 +3,11 @@
 Status: architecture specification only. This document does not claim that a server or worker runtime has been implemented.
 
 ## Goals
+
 Provide one self-hosted control plane for AI-assisted software engineering across multiple repositories and providers. It must keep project workspaces persistent across workstation sessions, centralize model/provider routing and usage policy, orchestrate bounded tasks across specialized agents, reuse this repository's generic contracts and capability packs, and pause for human approval at consequential boundaries.
 
 ## Non-goals for the first release
+
 - Fully autonomous engineering organization.
 - Replacing provider-native IDEs or CLIs.
 - Running untrusted repository code on the control-plane host.
@@ -13,13 +15,14 @@ Provide one self-hosted control plane for AI-assisted software engineering acros
 - A universal proxy for every provider's interactive OAuth/session protocol.
 
 ## System architecture
+
 | Component | Responsibility |
 |---|---|
 | Web/API control plane | Users, projects, tasks, approvals, session lifecycle, audit views |
 | Orchestrator | Durable task state machine, dependencies, retries, policy checks |
 | Model gateway | Provider routing, model aliases, credentials, budgets, rate limits, usage |
 | Provider adapters | Translate normalized jobs into provider API or CLI execution |
-| Worker manager | Provision, resume, stop, and destroy isolated workers |
+| Worker manager | Provision, resume, stop, and destroy isolated workspaces |
 | Worker runtime | Run coding agents and project commands inside a sandbox |
 | Workspace storage | Persistent project checkout, task worktrees, bounded caches |
 | PostgreSQL | Durable users, projects, tasks, runs, approvals, policies, audit metadata |
@@ -29,6 +32,7 @@ Provide one self-hosted control plane for AI-assisted software engineering acros
 The control plane and worker plane are separate trust boundaries. Workers must not receive database credentials, host Docker access, or unrestricted provider secrets.
 
 ## Deployment topology
+
 Start with a self-hosted Docker Compose deployment of separately restartable services. Keep service boundaries so workers can later move to multiple hosts.
 
 Developer/browser/CLI connects over HTTPS and OIDC to the API. The API persists state in PostgreSQL and dispatches work through a queue to the orchestrator. The orchestrator requests model calls through a gateway and asks the worker manager to provision an isolated worker. The worker uses a persistent project checkout plus a task-specific Git worktree, runs one provider adapter, and returns logs, patches, test results, and evidence to artifact storage.
@@ -36,6 +40,7 @@ Developer/browser/CLI connects over HTTPS and OIDC to the API. The API persists 
 Do not run agent processes inside the API container. Workers are disposable compute instances with persistent workspace volumes, not privileged long-lived pets.
 
 ## Domain model
+
 - User: authenticated principal and roles.
 - Project: repository URL, default branch, policy profile, allowed providers, workspace template.
 - Workspace: isolated checkout and persistent volume for one project.
@@ -50,6 +55,7 @@ Do not run agent processes inside the API container. Workers are disposable comp
 Task and project data belongs in the hub database and/or target project checkout, never in this template repository.
 
 ## Task lifecycle
+
 queued → preparing → exploring → awaiting_plan_approval → implementing → verifying → awaiting_review → awaiting_action_approval → completed.
 
 Any active state may become blocked, failed, or cancelled.
@@ -64,7 +70,9 @@ Any active state may become blocked, failed, or cancelled.
 8. Retries create new immutable run attempts; prior logs and decisions remain available.
 
 ## Semi-autonomous approval policy
+
 The default mode is semi-autonomous. The hub may explore, plan, edit within an approved scope, run allowlisted checks, and prepare a branch/PR. It must pause before:
+
 - Expanding write scope or changing protected paths.
 - Installing dependencies or running commands outside the project's allowlist.
 - Accessing secrets or external systems not explicitly granted to the task.
@@ -75,29 +83,34 @@ The default mode is semi-autonomous. The hub may explore, plan, edit within an a
 Approval is bound to the exact action payload and expires if that payload changes.
 
 ## Model gateway and provider access
+
 The gateway is the central policy/accounting point, not a claim that every coding agent can use one identical API.
+
 - Expose an OpenAI-compatible endpoint for supported API-backed model calls where feasible.
 - Maintain provider adapters for provider-specific APIs and model capabilities.
 - Use policy-defined aliases such as fast, balanced, and reasoning; persist the resolved provider/model on every run.
 - Enforce per-user, per-project, and per-task budgets, concurrency, rate limits, and provider allowlists.
 - Normalize usage, latency, errors, and request IDs.
 - Keep provider keys in a server-side secret store; never commit keys or copy them into project repositories.
-- Treat interactive CLI authentication separately. If a CLI requires user OAuth/session state, use a documented credential broker or explicit worker-local login.
+- Treat interactive CLI authentication separately. If a CLI requires user OAuth/session state, use a documented credential broker or explicit worker-local login. Do not imply an API proxy transparently supports it.
 - Do not log prompts or source contents by default; content logging requires explicit policy and retention controls.
 
 A routing layer such as LiteLLM may sit behind a narrow internal gateway interface. Keep orchestration independent of that vendor.
 
 ## Provider adapter contract
-Each adapter declares provider/version, execution modes (API, headless CLI, interactive CLI), capabilities, credential mode/scopes, input/output contract, cancellation/timeout/heartbeat/resume behavior, and support for read-only mode, tool restrictions, and structured output.
 
-An adapter must never silently weaken policy when a provider lacks a control; unsupported controls are explicit capability gaps.
+Each adapter declares provider/version, execution modes (API, headless CLI, interactive CLI), capabilities, credential mode/scopes, input contract, output contract, cancellation/timeout/heartbeat/resume behavior, and whether it supports read-only mode, tool restrictions, and structured output.
+
+Inputs include task, role, instructions, repository/worktree, allowed tools, budget, and timeout. Outputs include structured status, patch/artifact references, tool events, usage, and exit reason. An adapter must never silently weaken policy when a provider lacks a control; unsupported controls are explicit capability gaps.
 
 ## Worker isolation
+
 Each job runs as a non-root identity with a task-scoped checkout/worktree, CPU/memory/disk/process/time limits, controlled network egress, and captured stdout/stderr, exit codes, changed files, patch, and test artifacts. Workers receive no host Docker socket, host home directory, or control-plane secrets. Shared templates are read-only; only the task workspace and bounded caches are writable.
 
 Persistent workspaces retain checkouts and caches. Task worktrees and run containers are separately disposable. Preserve artifacts before deleting a failed worker.
 
 ## Security baseline
+
 - OIDC authentication and project-scoped authorization.
 - TLS at external boundaries; encrypted database, volume, and backup storage.
 - Secret manager integration and short-lived scoped credentials.
@@ -111,6 +124,7 @@ Persistent workspaces retain checkouts and caches. Task worktrees and run contai
 This is not a security certification. Public multi-tenant hosting requires a separate threat model and penetration testing.
 
 ## Initial technology defaults
+
 | Concern | Initial choice |
 |---|---|
 | API/control plane | TypeScript service, Fastify or NestJS |
@@ -127,11 +141,11 @@ This is not a security certification. Public multi-tenant hosting requires a sep
 These are defaults, not irreversible contracts. Validate provider CLI licensing, headless support, authentication, and resource use before finalizing adapters.
 
 ## Integration with this repository
-This repository remains the generic source of templates and contracts. The hub pins kit versions/commits per project, installs selected packs into target checkouts, and snapshots instruction versions, pack versions, provider adapter versions, and project policy for each run. Runtime tickets, tasks, workspaces, and artifacts remain in the target repository or hub data store.
 
-The Phase 8 `production-engineering` capability pack now provides the reusable project-local engineering organization, role guidance, delivery/operations workflows, policies, and templates. It is not the hub server implementation. The hub may consume a pinned version of this pack; server runtime code, secrets, databases, and worker images remain outside this template repository.
+This repository remains the generic source of templates and contracts. The hub pins a kit version/commit per project, installs selected packs into the target checkout, and snapshots instruction versions, pack versions, provider adapter versions, and project policy for each run. Runtime tickets, tasks, workspaces, and artifacts remain in the target repository or hub data store. The Phase 8 production-engineering pack provides reusable project-local team roles, workflows, policies, and templates. It is a client-side capability pack, not the hub server implementation; the hub may consume a pinned version.
 
 ## First usable release acceptance criteria
+
 1. Authenticated user can register a Git repository and create a project.
 2. Hub provisions a persistent isolated workspace and clones the repository.
 3. User submits a bounded task with acceptance criteria and budget.
@@ -144,6 +158,7 @@ The Phase 8 `production-engineering` capability pack now provides the reusable p
 10. Clean deployment can be installed, backed up, restored, and upgraded.
 
 ## Decisions requiring a technical spike
+
 - First provider execution mode (API vs headless CLI) and licensing constraints.
 - Single-user vs multi-user deployment; authorization design depends on this.
 - Host OS, worker capacity, GPU needs, and concurrency target.

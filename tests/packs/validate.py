@@ -30,29 +30,29 @@ def main():
   dep=d["dependencies"]
   if not isinstance(dep,dict) or set(dep)-{"core","packs","skills"} or not SEMVER.fullmatch(dep.get("core","")):fail(pid+": invalid dependencies")
   if any(x not in reg for x in dep.get("packs",[])):fail(pid+": unknown pack dependency")
-  for skill in dep.get("skills",[]):
-   if skill not in skills or not (ROOT/skills[skill]/"SKILL.md").is_file():fail(pid+": unknown skill "+skill)
+  for s in dep.get("skills",[]):
+   if s not in skills or not (ROOT/skills[s]/"SKILL.md").is_file():fail(pid+": unknown skill "+s)
   if not isinstance(d["providers"],list) or not d["providers"] or not set(d["providers"])<=providers:fail(pid+": invalid providers")
   seen=set()
-  for item in d["files"]:
-   if set(item)!={"source","destination","strategy"}:fail(pid+": invalid file mapping")
-   src,dst=item["source"],item["destination"]
+  for f in d["files"]:
+   if set(f)!={"source","destination","strategy"}:fail(pid+": invalid file mapping")
+   src,dst=f["source"],f["destination"]
    if not safe(src) or not (folder/src).is_file():fail(pid+": invalid source "+src)
    if not safe(dst) or not dst.startswith(".ai/vendor/"):fail(pid+": destination outside .ai/vendor")
-   if item["strategy"] not in ("create-if-missing","replace-if-unmodified"):fail(pid+": invalid strategy")
+   if f["strategy"] not in ("create-if-missing","replace-if-unmodified"):fail(pid+": invalid strategy")
    if dst in seen:fail(pid+": duplicate destination")
    seen.add(dst)
   if "readsFromFrontend" in d:
    if "frontend" not in dep.get("packs",[]):fail(pid+": missing frontend dependency")
-   for pattern in d["readsFromFrontend"]:
-    if not list((ROOT/reg["frontend"]).glob(pattern)):fail(pid+": missing frontend file contract "+pattern)
+   for pat in d["readsFromFrontend"]:
+    if not list((ROOT/reg["frontend"]).glob(pat)):fail(pid+": missing frontend file contract "+pat)
   manifests[pid]=d
  visiting=set();visited=set()
  def visit(pid):
   if pid in visiting:fail("dependency cycle at "+pid)
   if pid in visited:return
   visiting.add(pid)
-  for depid in manifests[pid]["dependencies"].get("packs",[]):visit(depid)
+  for x in manifests[pid]["dependencies"].get("packs",[]):visit(x)
   visiting.remove(pid);visited.add(pid)
  for pid in manifests:visit(pid)
  if "production-engineering" in manifests:

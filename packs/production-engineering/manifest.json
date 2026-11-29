@@ -222,8 +222,8 @@
       "strategy": "replace-if-unmodified"
     },
     {
-      "source": "manifest.json",
-      "destination": ".ai/vendor/packs/production-engineering/manifest.json",
+      "source": "START-HERE.md",
+      "destination": ".ai/vendor/packs/production-engineering/START-HERE.md",
       "strategy": "replace-if-unmodified"
     }
   ]
