@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/agent-profile.schema.json",
+  "title": "Provider-independent agent profile",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "agent_id",
+    "version",
+    "role",
+    "description",
+    "capabilities",
+    "default_access",
+    "provider_adapters"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "agent_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\\\.[0-9]+\\\\.[0-9]+$"
+    },
+    "role": {
+      "enum": [
+        "advisor",
+        "coordinator",
+        "explorer",
+        "implementer",
+        "reviewer",
+        "verifier",
+        "knowledge-curator"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "default_access": {
+      "enum": [
+        "read-only",
+        "scoped-write",
+        "verification-only",
+        "orchestration-only"
+      ]
+    },
+    "provider_adapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "provider",
+          "status"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "partial",
+              "experimental",
+              "unsupported"
+            ]
+          },
+          "minimum_version": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "model_route": {
+      "type": "string",
+      "description": "Optional logical route alias; never a provider credential or stable role identifier."
+    },
+    "policy_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": false
+}
