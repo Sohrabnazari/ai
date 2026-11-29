@@ -23,3 +23,5 @@ jobs:
         run: python3 tools/account_entitlements.py validate registry/account-entitlements.example.json
       - name: Run entitlement eligibility and privacy regression tests
         run: python3 tests/machine/test_account_entitlements.py
+      - name: Render synthetic plan and quota report
+        run: python3 tools/account_entitlements.py report tests/platform/fixtures/account-entitlements.synthetic.json
