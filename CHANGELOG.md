@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Phase 12 P8 account plan entitlement gating
+
+- Added a strict account plan/entitlement snapshot schema and conservative policy.
+- Added an offline validator/evaluator with stale/unknown fallback and evidence requirements for optional/model capabilities.
+- Added a synthetic Max 20x fixture, regression tests and CI checks.
+- Explicitly separated account plan from model availability, concurrency, and remaining subscription usage; P7 remains the usage source of truth.
+- No live account was accessed and no credentials or account identifiers are stored.
+
+
 ## Unreleased — Phase 12 P7 usage-aware recovery
 
 - Added versioned checkpoint, authoritative subscription-usage gate, and append-only recovery-event schemas.
