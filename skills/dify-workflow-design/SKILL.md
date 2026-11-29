@@ -9,7 +9,7 @@ Use when planning/changing a Dify workflow, publishing a Dify app as an MCP tool
 
 ## Before designing
 
-1. Read docs/dify-workflow-orchestration.md and the installed pack's workflow catalog.
+1. Read the installed pack's workflow catalog and MCP tool contract. For platform-wide ownership and architecture, consult https://github.com/Sohrabnazari/ai/blob/main/docs/dify-workflow-orchestration.md.
 2. Identify canonical owners: Engineering OS owns task state/dependencies/approvals/evidence; Hub owns sessions/runs/budgets/routing policy/MCP grants/audit; Brain owns source knowledge/provenance/scope; Dify owns workflow definitions and executions only.
 3. Classify the workflow as read-only, recommendation-only, or side-effecting. Default to read-only.
 4. Define versioned input/output schemas, timeout, budget, retry behavior, allowed model/provider set, and evaluation fixtures.
