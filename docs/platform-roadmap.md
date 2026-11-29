@@ -112,7 +112,7 @@ xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 22
-  bar [1, 7, 7, 22]
+  bar [1, 7, 8, 21]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
@@ -152,8 +152,8 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 |---|---:|---:|
 | Merged foundation | 1 | 3.2% |
 | Open stacked draft PR milestones | 7 | 18.9% |
-| Active implementation milestones | 7 | 18.9% |
-| Planned milestones | 22 | 59.5% |
+| Active implementation milestones | 8 | 21.6% |
+| Planned milestones | 21 | 56.8% |
 | **Total** | **37** | **100%** |
 
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
@@ -166,7 +166,7 @@ Career Intelligence is a private Global Brain capability. This repository contai
 | Phase | Scope | State |
 |---|---|---|
 | C1 | Domain foundation, privacy policy, schemas, pack, skill, and blank templates | Draft PR |
-| C2 | Private career Brain, source ingestion, achievement bank, resume variants | Planned |
+| C2 | Private career Brain, source ingestion, achievement bank, resume variants | In progress (contracts) |
 | C3 | Job discovery, deduplication, AIHawk adapter | Planned |
 | C4 | LinkedIn profile, interview story bank, and content workflows | Planned |
 | C5 | Job-fit evaluation, gap analysis, tailored CV and cover letters | Planned |
@@ -175,11 +175,11 @@ Career Intelligence is a private Global Brain capability. This repository contai
 ~~~mermaid
 xychart-beta
   title "Career Intelligence phases by delivery state"
-  x-axis ["Draft PR", "Planned"]
+  x-axis ["Draft PR", "In progress", "Planned"]
   y-axis "Phases" 0 --> 6
-  bar [1, 5]
+  bar [1, 1, 4]
 ~~~
 
-**Career progress: 1/6 phases (16.7%) has implementation in the review branch.** C1 awaits review and merge; C2-C6 are planned. This is a phase-count indicator, not effort-weighted progress or production readiness.
+**Career progress: 2/6 phases (33.3%) have implementation work in review branches.** C1 awaits review and merge; C2 contract work is in progress; C3-C6 are planned. Runtime completion remains 0/6. This is a phase-activity count, not effort-weighted progress or production readiness.
 
 Detailed plan: docs/career-intelligence-roadmap.md. Domain and privacy boundaries: docs/career-intelligence-architecture.md.
