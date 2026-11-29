@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is an additional Agent Intelligence track; runtime implementation is tracked separately from contract delivery.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is the Agent Intelligence track; Phase 11 is the provider-routing and handoff extension mapped to Hub H3/H4.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -314,12 +314,106 @@
           ]
         }
       ]
+    },
+    {
+      "id": "provider-routing",
+      "name": "Adaptive Provider Routing & Cross-Provider Handoff (Phase 11)",
+      "items": [
+        {
+          "id": "R1",
+          "title": "Provider adapter, routing policy, usage, and handoff contracts",
+          "state": "in_progress",
+          "evidence": "feat/phase-11-adaptive-provider-routing-2026-11-29",
+          "depends_on": [
+            "H0",
+            "A6",
+            "F3"
+          ]
+        },
+        {
+          "id": "R2",
+          "title": "Task classification and intelligent provider/model routing",
+          "state": "planned",
+          "depends_on": [
+            "R1",
+            "A2",
+            "A6"
+          ]
+        },
+        {
+          "id": "R3",
+          "title": "Subscription-aware authentication, usage, and budget controls",
+          "state": "planned",
+          "depends_on": [
+            "R1",
+            "H1",
+            "H3"
+          ]
+        },
+        {
+          "id": "R4",
+          "title": "Skill retrieval and scope-safe context routing",
+          "state": "planned",
+          "depends_on": [
+            "R2",
+            "A4",
+            "A5"
+          ]
+        },
+        {
+          "id": "R5",
+          "title": "Provider-neutral execution orchestration and escalation",
+          "state": "planned",
+          "depends_on": [
+            "R2",
+            "R3",
+            "R4",
+            "H2",
+            "H3",
+            "H4"
+          ]
+        },
+        {
+          "id": "R6",
+          "title": "Checkpointed cross-provider handoff and exclusive worktree transfer",
+          "state": "planned",
+          "depends_on": [
+            "R1",
+            "R5",
+            "H2"
+          ]
+        },
+        {
+          "id": "R7",
+          "title": "Evaluation, telemetry, and evidence-based adaptive optimization",
+          "state": "planned",
+          "depends_on": [
+            "R2",
+            "R3",
+            "R4",
+            "R5",
+            "R6",
+            "A7"
+          ]
+        },
+        {
+          "id": "R8",
+          "title": "Dynamic provider onboarding and operator controls",
+          "state": "planned",
+          "depends_on": [
+            "R1",
+            "R7",
+            "H5",
+            "H6"
+          ]
+        }
+      ]
     }
   ],
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 8,
-    "planned": 24
+    "in_progress": 9,
+    "planned": 31
   }
 }
