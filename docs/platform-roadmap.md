@@ -329,8 +329,8 @@ This chart reports milestone state, not effort-weighted completion. The five in-
 |---|---:|---:|
 | Merged | 1 | 1.9% |
 | Open stacked draft PR | 6 | 11.3% |
-| In progress | 18 | 34.0% |
-| Planned | 28 | 52.8% |
+| In progress | 20 | 37.7% |
+| Planned | 26 | 49.1% |
 | **Total** | **53** | **100%** |
 
 Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
