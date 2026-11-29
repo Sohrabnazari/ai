@@ -106,3 +106,8 @@ The machine profile and export/import utility are distribution tooling, not a re
 ### Usage-aware run recovery (Phase 12 P7)
 
 The recovery contracts define checkpoints, authoritative subscription-usage decisions, and append-only run events. The AI Coding Hub runtime owns checkpoint persistence and execution. Raw prompts, model outputs, credentials, session IDs, and private paths are excluded. Unknown usage pauses for human review; token/API-equivalent estimates are never treated as subscription allowance. Same-session resume requires P6 runtime evidence, and all resume operations require explicit human approval.
+
+
+### Offline-first Claude account entitlements (Phase 12 P8)
+
+P8 defines a local entitlement snapshot and policy projection. The plan tier, P6 runtime capability evidence, and P7 remaining-usage gate are separate sources of truth. This repository stores only schemas, policies, synthetic examples, and validators; real account snapshots and credentials stay in private runtime storage. Manual plan confirmation is not authoritative usage evidence.
