@@ -172,5 +172,6 @@ A reusable, human-governed capability for professional profile audits, evidence-
 - [Research evaluation](docs/personal-visibility-research.md)
 - [Data model](docs/personal-visibility-data-model.md)
 - [Eight-phase delivery plan and progress](docs/personal-visibility-roadmap.md)
+- [Synthetic 30-day rehearsal and reporting charts](docs/personal-visibility-dry-run.md)
 - [Installable pack](packs/personal-visibility/README.md)
 - [Distributable skill](skills/personal-visibility-agency/SKILL.md)
