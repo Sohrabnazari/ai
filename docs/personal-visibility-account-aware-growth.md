@@ -65,12 +65,12 @@ Use the local-only CLI to create a private inventory, add opaque account slots, 
 ```bash
 # Create a 0600 inventory with an unknown-by-default LinkedIn slot.
 python3 tools/personal_visibility_inventory.py template \\
-  --platform linkedin --account-ref acct_linkedin_primary
+  --platform linkedin --account-ref acct_linkedin-primary
 
 # Add other account slots without overwriting existing records.
 python3 tools/personal_visibility_inventory.py add-account \\
   ~/.config/ai-native/personal-visibility/accounts.json \\
-  --platform github --account-ref acct_github_personal
+  --platform github --account-ref acct_github-personal
 
 # After checking each account's own settings, fill the local JSON and validate it.
 python3 tools/personal_visibility_inventory.py validate \\
