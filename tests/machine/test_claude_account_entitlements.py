@@ -133,6 +133,27 @@ class AccountEntitlementTests(unittest.TestCase):
         result = account.recommend(snapshot, catalog(), self.NOW)
         self.assertEqual(result["status"], "blocked")
 
+    def test_schema_and_all_synthetic_fixtures_are_valid_json(self):
+        schema = json.loads((ROOT / "schemas/claude-account-entitlement.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
+        self.assertFalse(schema["additionalProperties"])
+        for name in (
+            "claude-account-entitlement-max.example.json",
+            "claude-account-entitlement-ultra.example.json",
+            "claude-account-entitlement-unknown.example.json",
+        ):
+            snapshot = load_fixture(name)
+            account.validate_snapshot(snapshot, catalog())
+
+    def test_email_and_token_values_are_rejected_even_inside_notes(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["notes"] = "contact user@example.invalid"
+        with self.assertRaisesRegex(account.AccountError, "Personal email"):
+            account.validate_snapshot(snapshot, catalog())
+        snapshot["notes"] = "token sk-ant-abcdefghijklmnopqrstuvwxyz"
+        with self.assertRaisesRegex(account.AccountError, "Credential-like"):
+            account.validate_snapshot(snapshot, catalog())
+
     def test_catalog_has_sources_and_does_not_claim_fixed_quota(self):
         data = catalog()
         self.assertGreaterEqual(len(data["source_urls"]), 3)
