@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests" / "platform"))
+from validate_contracts import validate as validate_json_schema
+
 PROFILE = ROOT / "registry" / "hub-deployment-profile.json"
 SCHEMA = ROOT / "schemas" / "hub-deployment-profile.schema.json"
 
@@ -104,6 +107,7 @@ def main() -> None:
     if schema.get("additionalProperties") is not False:
         fail("schema must reject undeclared top-level fields")
     try:
+        validate_json_schema(profile, schema, "$")
         validate_profile(profile, schema)
     except (KeyError, TypeError, ValueError) as error:
         fail(str(error))
