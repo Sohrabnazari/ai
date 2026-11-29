@@ -81,7 +81,13 @@ xychart-beta
   bar [2, 3]
 ```
 
-## Updated audit counts\n\nThe initial scan recorded 138 branches and 106 PR records. A later follow-up scan found P8 open draft PRs **#90, #91, #93, #96, #97, #101, #104, #111 and #112 (9 total)**, plus the separate Phase 11 R3 inventory PR #98. P13 follow-ons are #105, #107 and #110; #103 and #106 are closed.\n\n## CI and verification status
+## Updated audit counts\n\nThe initial scan recorded 138 branches and 106 PR records. A later follow-up scan found P8 open draft PRs **#90, #91, #93, #96, #97, #101, #104, #111 and #112 (9 total)**, plus the separate Phase 11 R3 inventory PR #98. P13 follow-ons are #105, #107 and #110; #103 and #106 are closed.\n\n## Phase 13 roadmap dependency drift
+
+The Phase 13 account-entitlement base branch `feat/phase-13-account-entitlement-discovery-routing-2026-11-29` has its own README and roadmap, but that snapshot still counts Phase 12 as **P1–P7 (7 milestones)** and reports **59 total milestones**. The canonical P8 branch updates Phase 12 to **P1–P8 (8 milestones)** and reports **54 milestones before Phase 13 is added**.
+
+Therefore, after the P8 baseline and the six U1–U6 Phase 13 milestones are combined, the expected integrated total is **60**, not 59. PRs #105, #107 and #110 are still based on P7/Phase 13 branches with the older P12 count. They should be rebased/stacked on the reviewed P8 baseline and their README, registry, charts and CI references reconciled before merge. Do not treat the 59-milestone Phase 13 snapshot as current after P8 is accepted.
+
+## CI and verification status
 
 The P8/P7 draft workflows inspected during this audit repeatedly ended in `startup_failure` with zero jobs created. This means no test steps ran; it is neither a code-level failure nor a passing test result. The consolidation gate must rerun CI successfully after the canonical branch is selected.
 
