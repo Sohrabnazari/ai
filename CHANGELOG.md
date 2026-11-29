@@ -2,8 +2,6 @@
 
 ## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
 
-- Added the official legacy `Max 20x` → `Ultra` tier alias, preserving the observed label while normalizing entitlement checks to Ultra.
-
 - Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
 - Added fail-closed eligibility checks for account state, authentication freshness, plan evidence, exact model capability, and authoritative usage freshness.
 - Added account selection rules: one eligible subscription may be recommended; multiple eligible subscriptions require operator choice; API candidates are approval-gated and never selected automatically.
@@ -116,3 +114,15 @@
 - Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
 - Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
 - Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
+
+
+## Unreleased — Claude Code 2.1.321 release adoption
+
+- Added a versioned capability catalog and schema for cloud environment setup, storage cleanup, usage diagnostics, one-turn ultrathink, auto-mode trust setup, filesystem write boundaries, idle compaction, incremental prompt updates, queued-message restoration, and Fable 5.2.
+- Added a release adoption plan with eight work packages, explicit CLI/Desktop/Cloud/Hub ownership, safety gates, runtime acceptance evidence, and progress reporting.
+- Marked supplied release notes as unverified pending official-source cross-check and local runtime probes; no provider account was queried.
+- Marked the Pro/Team Standard Fable promotion as expired after November 16, 2026; Fable access and reset eligibility still require account-specific evidence.
+- Added standard-library catalog validation and regression tests; no live provider integration or account data is included.
+
+- Expanded the 2.1.321 adoption contract with the exact `/storage` inactive-task and dirty-worktree behavior, `/usage` repair prompt/diff flow, configurable idle compaction, summarize-before-model-switch, Fable performance caveat, and 2.1.318 IDE extension behavior.
+- Added an explicit account-by-account entitlement checklist: plan tier, billing mode, cloud setup access, exact model alias, current usage/reset evidence, and operational connectivity are independent checks.
