@@ -61,3 +61,18 @@ python3 installer/bootstrap.py upgrade
 - No authentication, OAuth/session files, API keys, shell environment, MCP secrets, project settings, or private data are read or transferred.
 
 Linux package actions are planned for root sessions only. When not root, the tool prints a manual administrator command; it never invokes `sudo` or elevates privileges. Real-machine smoke tests are still required for each supported platform.
+
+
+## Local-private account entitlement inventory (Phase 12 P8.2)
+
+The account inventory is separate from machine-profile export and project pack installation. It stores only sanitized operator-supplied account snapshots outside the repository:
+
+~~~bash
+python3 installer/accounts.py template --output ~/.local/share/ai-dev-kit/account-template.json
+python3 installer/accounts.py add ~/.local/share/ai-dev-kit/account-template.json
+python3 installer/accounts.py list
+python3 installer/accounts.py show claude-primary
+python3 installer/accounts.py doctor
+~~~
+
+The default inventory is under `$XDG_DATA_HOME/ai-dev-kit/accounts` or `~/.local/share/ai-dev-kit/accounts`. On POSIX, directories are `0700` and files are `0600`; existing aliases are never overwritten. Provider login, credential inspection, network requests, and live plan discovery are intentionally out of scope. See [P8 account inventory](../docs/phase-12-account-inventory.md).
