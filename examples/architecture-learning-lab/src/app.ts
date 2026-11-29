@@ -12,7 +12,7 @@ const createOrderSchema = z.object({
   lines: z.array(z.object({ productId: uuid, quantity: z.number().int().positive() }).strict()).min(1)
 }).strict();
 
-type OrderRow = { id:string; customer_id:string; status:string; currency:string; total_minor:string; created_at:Date };
+type OrderRow = { id:string; customer_id:string; status:string; currency:string; total_minor:string; reservation_released_at:Date|null; created_at:Date };
 type LineRow = { product_id:string; sku_snapshot:string; name_snapshot:string; unit_price_minor:string; quantity:number; line_total_minor:string };
 
 function orderDto(order: OrderRow, lines: LineRow[]) {
