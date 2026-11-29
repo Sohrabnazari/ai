@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P3 are in progress; P4–P7 remain planned. Cross-platform bootstrap, project attachment, live Claude CLI compatibility and usage-aware orchestration remain future work.
+Phase 12 tracks 7 milestones: P1–P5 are in progress; P6–P7 remain planned. Real-host bootstrap verification, project attachment review, live Claude CLI compatibility and usage-aware orchestration remain open gates.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
