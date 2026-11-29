@@ -21,7 +21,7 @@ CATALOG = ROOT / "registry" / "claude-plan-entitlements.json"
 TIERS = {"free", "pro", "max", "ultra", "team_standard", "team_premium", "enterprise_seat", "enterprise_usage_based", "api_payg", "unknown"}
 AUTH = {"claude_subscription", "api_key", "bedrock", "vertex", "foundry", "unknown"}
 SECRET_VALUE = re.compile(r"(sk-ant-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{12,})")
-EMAIL_VALUE = re.compile(r"(?i)\\b[^\\s@]+@[^\\s@]+\\.[^\\s@]+\\b")
+EMAIL_VALUE = re.compile(r"(?i)\b[^\s@]+@[^\s@]+\.[^\s@]+\b")
 FORBIDDEN = {"email", "account_id", "organization_id", "org_id", "session_id", "oauth_token", "access_token", "refresh_token", "api_key", "anthropic_api_key", "credentials", "password", "cookie", "raw_status", "raw_output", "raw_usage", "billing_address", "payment_method"}
 MAX_PLAN_AGE = timedelta(days=30)
 MAX_USAGE_AGE = timedelta(minutes=15)
@@ -49,7 +49,7 @@ def parse_time(value: str) -> datetime:
 def reject_private_fields(value, path="$") -> None:
     if isinstance(value, dict):
         for key, child in value.items():
-            normalized = re.sub(r"([a-z0-9])([A-Z])", r"\\1_\\2", str(key)).lower().replace("-", "_")
+            normalized = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", str(key)).lower().replace("-", "_")
             require(normalized not in FORBIDDEN, f"Private or credential field is not allowed: {path}.{key}")
             reject_private_fields(child, f"{path}.{key}")
     elif isinstance(value, str):
