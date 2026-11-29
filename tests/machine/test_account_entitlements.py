@@ -86,6 +86,18 @@ class AccountEntitlementTests(unittest.TestCase):
         snapshot["selected_for_execution"] = False
         self.assertEqual(contracts.eligible_capabilities(snapshot, policy(), provider_policy(), NOW), [])
 
+    def test_api_billing_cannot_replace_claude_subscription(self):
+        snapshot = observed_fixture()
+        snapshot["auth_mode"] = "api_key"
+        snapshot["billing_mode"] = "api_metered"
+        self.assertEqual(contracts.eligible_capabilities(snapshot, policy(), provider_policy(), NOW), [])
+
+    def test_future_snapshot_is_not_eligible(self):
+        snapshot = observed_fixture()
+        snapshot["observed_at"] = "2026-11-30T00:00:00Z"
+        snapshot["expires_at"] = "2026-12-01T00:00:00Z"
+        self.assertEqual(contracts.eligible_capabilities(snapshot, policy(), provider_policy(), NOW), [])
+
     def test_unknown_account_and_plan_fail_closed(self):
         snapshot = load_fixture("account-entitlement-unknown.example.json")
         self.assertEqual(contracts.eligible_capabilities(snapshot, policy(), provider_policy(), NOW), [])
