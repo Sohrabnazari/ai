@@ -417,11 +417,11 @@ def write_runtime_template(path: Path) -> Path:
         "commands": [],
         "effort_levels": [],
         "features": {
-            name: {"state": "unknown", "verified_at": stamp}
+            name: {"state": "unknown", "verified_at": stamp, "source": "unknown", "confidence": "unknown"}
             for name in sorted(FEATURES)
         },
         "model_aliases": [
-            {"alias": FABLE_ALIAS, "state": "unknown", "verified_at": stamp}
+            {"alias": FABLE_ALIAS, "state": "unknown", "verified_at": stamp, "source": "unknown", "confidence": "unknown"}
         ],
         "usage": {
             "state": "unknown", "source": "unknown", "confidence": "unknown",
@@ -429,7 +429,7 @@ def write_runtime_template(path: Path) -> Path:
         },
         "billing": {
             "usage_credits": "unknown", "fable_reset_eligibility": "unknown",
-            "verified_at": stamp
+            "verified_at": stamp, "source": "unknown", "confidence": "unknown"
         }
     }
     validate_runtime_evidence(template)
