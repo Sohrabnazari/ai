@@ -24,8 +24,8 @@ This is a contract-first extension of Phase 12 P7. It does not add a competing u
 | Fixture | `tests/platform/fixtures/account-entitlement-snapshot.example.json` | Synthetic example only |
 | Validator | `tools/account_entitlements.py` | Standard-library policy and fixture invariants |
 | Tests | `tests/machine/test_account_entitlements.py` | Privacy, freshness/eligibility and no-rotation regressions |
-| CI | `.github/workflows/phase-12-account-entitlements.yml` | Compile, validate and run regression checks |
-| Docs | README, architecture, Phase 12 plan, roadmap, changelog | Ownership, phase tracking and operator behavior |
+| Local inventory | `installer/accounts.py`, `tests/machine/test_account_inventory.py` | Owner-only local store, opaque aliases, no-overwrite add/list/show/doctor, privacy tests |
+| CI | `.github/workflows/phase-12-account-entitlements.yml` | Compile, validate, and run contract and inventory regression checks |
 
 ## Entitlement model
 
@@ -58,20 +58,20 @@ The local inventory path and provider adapters are runtime implementation work. 
 | # | Sub-phase | State |
 |---:|---|---|
 | 1 | Provider-neutral account/plan/entitlement schema | Staged in this PR |
-| 2 | Local-private account inventory and opaque alias store | Planned |
+| 2 | Local-private account inventory and opaque alias store | Added in this PR — P8.2 |
 | 3 | Provider-specific plan/auth/model capability discovery adapters | Planned |
 | 4 | Entitlement-aware eligibility and subscription-first selection policy | Staged in this PR |
 | 5 | Synthetic fixtures, validator, regression tests and CI | Staged in this PR; CI pending |
 | 6 | Real account onboarding, freshness refresh and live Hub routing integration | Planned |
 
-**P8: 0/6 accepted complete; 3/6 sub-phases have artifacts staged (50%).** The contract work becomes accepted only after CI and review. Runtime account discovery is 0%; no provider account was queried by this PR.
+**P8: 0/6 accepted complete; 4/6 sub-phases have artifacts staged (66.7%).** Sub-phases 1, 2, 4 and 5 have repository artifacts; acceptance remains gated on CI and review. Live provider discovery and Hub routing remain 0%; the inventory stores only sanitized operator-supplied snapshots and no provider account was queried.
 
 ```mermaid
 xychart-beta
   title "P8 account entitlement sub-phase state"
   x-axis ["Staged in PR", "Planned"]
-  y-axis "Sub-phases" 0 --> 3
-  bar [3, 3]
+  y-axis "Sub-phases" 0 --> 4
+  bar [4, 2]
 ```
 
 ## Account visibility and review boundary
