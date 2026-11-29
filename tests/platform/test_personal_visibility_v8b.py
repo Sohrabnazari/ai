@@ -137,11 +137,12 @@ class PersonalVisibilityV8BTests(unittest.TestCase):
         with self.assertRaises(V8BError):
             self.plan(session=session)
 
-    def test_audit_profile_urls_are_rejected_instead_of_exported(self):
-        session = copy.deepcopy(self.session)
-        session["audit"]["profile_url"] = "https://example.invalid/private-profile"
-        with self.assertRaises(Exception):
-            self.plan(session=session)
+    def test_audit_profile_urls_and_account_labels_are_rejected(self):
+        for field, value in (("profile_url", "https://example.invalid/private-profile"), ("account_label", "My private LinkedIn account")):
+            session = copy.deepcopy(self.session)
+            session["audit"][field] = value
+            with self.subTest(field=field), self.assertRaises(V8BError):
+                self.plan(session=session)
 
     def test_template_is_private_and_refuses_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:

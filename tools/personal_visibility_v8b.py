@@ -68,16 +68,27 @@ def load_private_json(path: Path, allow_synthetic_fixture: bool = True) -> dict[
     expanded = path.expanduser()
     if expanded.is_symlink():
         raise V8BError(f"refusing symlinked private file: {expanded}")
-    value = read_json(expanded)
-    if not isinstance(value, dict):
-        raise V8BError(f"{expanded} must contain a JSON object")
-    synthetic = allow_synthetic_fixture and is_synthetic_fixture(expanded, value)
-    if not synthetic:
+    resolved = expanded.resolve()
+    try:
+        resolved.relative_to(FIXTURES.resolve())
+        fixture_path = True
+    except ValueError:
+        fixture_path = False
+    if fixture_path:
+        if not allow_synthetic_fixture:
+            raise V8BError("repository-local inputs are allowed only for synthetic fixtures")
+        value = read_json(resolved)
+        if not is_synthetic_fixture(resolved, value):
+            raise V8BError("repository-local input is not a marked synthetic fixture")
+    else:
         resolved = require_private_path(expanded)
+        value = read_json(resolved)
         if os.name == "posix":
             mode = stat.S_IMODE(resolved.stat().st_mode)
             if mode & 0o077:
                 raise V8BError(f"private file {resolved} has unsafe permissions {mode:04o}; chmod 600 it")
+    if not isinstance(value, dict):
+        raise V8BError(f"{resolved} must contain a JSON object")
     return value
 
 
@@ -125,6 +136,8 @@ def validate_session(session: dict[str, Any]) -> None:
         raise V8BError("unconfirmed attestation must have null confirmed_at and no scopes")
 
     validate_schema(session["audit"], read_json(AUDIT_SCHEMA), "$.audit")
+    if "profile_url" in session["audit"] or "account_label" in session["audit"]:
+        raise V8BError("profile_url and account_label are forbidden; use the opaque account_ref")
     reject_sensitive(session["audit"])
     if session["audit"]["platform"] != session["platform"]:
         raise V8BError("audit platform must match inventory account platform")
