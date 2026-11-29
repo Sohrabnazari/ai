@@ -287,6 +287,14 @@ class ReleaseReadinessTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 readiness.write_runtime_template(output)
 
+    def test_runtime_template_refuses_group_or_world_readable_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory) / "shared"
+            parent.mkdir()
+            parent.chmod(0o755)
+            with self.assertRaises(PermissionError):
+                readiness.write_runtime_template(parent / "runtime.json")
+
     def test_runtime_template_refuses_repository_storage(self):
         with self.assertRaises(ValueError):
             readiness.write_runtime_template(ROOT / "private-runtime-evidence.json")
