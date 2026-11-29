@@ -3,10 +3,23 @@
   "schema_version": "1.0.0",
   "audit_snapshot": {
     "date": "2026-11-29",
-    "branch_count_before_reconciliation_branch": 126,
-    "pull_request_count": 94,
-    "p8_open_draft_prs": [90, 91, 93, 96, 97, 100, 101],
-    "closed_duplicate_prs": [88, 89, 92]
+    "branch_count_at_latest_audit": 138,
+    "pull_request_count": 106,
+    "p8_open_draft_prs": [
+      90,
+      91,
+      93,
+      96,
+      97,
+      101,
+      104
+    ],
+    "closed_duplicate_prs": [
+      88,
+      89,
+      92,
+      100
+    ]
   },
   "ownership": {
     "inventory_source": "phase11-r3-provider-account-inventory",
@@ -81,10 +94,10 @@
       "id": "phase12-p8-routing-variant",
       "pr": 100,
       "branch": "feat/phase-12-p8-entitlement-aware-routing-2026-11-29",
-      "state": "open_draft",
+      "state": "closed",
       "scope": "Offline-first entitlement snapshot, policy and capability routing",
       "role": "duplicate_entitlement_variant",
-      "disposition": "compare_then_consolidate",
+      "disposition": "closed_as_superseded",
       "runtime_verified": false
     },
     {
@@ -106,44 +119,85 @@
       "role": "duplicate_preflight",
       "disposition": "closed_without_merge",
       "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-provider-neutral-entitlement-v2",
+      "pr": 104,
+      "branch": "feat/phase-12-p8-account-entitlement-discovery-v2-2026-11-29",
+      "state": "open_draft",
+      "scope": "Provider-neutral account snapshot, explicit capability evidence, freshness and fail-closed evaluator",
+      "role": "duplicate_entitlement_variant",
+      "disposition": "compare_then_consolidate_against_pr_93",
+      "runtime_verified": false
     }
   ],
   "existing_follow_on_branches": [
     {
       "id": "phase12-p9-entitlement-dispatch",
       "branch": "feat/phase-12-p9-entitlement-dispatch-evaluator-2026-11-29",
-      "scope": "Deterministic eligibility/dispatch decision evaluator and tests; branch diverges from P8 PR #93 by 14 commits and is 45 commits behind that PR head",
+      "scope": "Deterministic eligibility/dispatch decision evaluator and tests; diverges from P8 PR #93 by 14 commits ahead and 45 behind",
       "state": "branch_exists_pr_not_found",
       "runtime_verified": false
     },
     {
       "id": "phase13-local-account-discovery",
       "branch": "feat/phase-13-local-account-entitlement-discovery-2026-11-29",
-      "scope": "Local account entitlement discovery CLI and synthetic tests",
-      "state": "branch_exists_pr_not_found",
+      "scope": "Local CLI presence discovery and guided operator plan-tier capture",
+      "state": "open_pr",
+      "related_pr": 107,
       "runtime_verified": false
     },
     {
       "id": "phase13-account-entitlement-report-ci",
       "branch": "feat/phase-13-account-entitlement-report-ci-2026-11-29",
-      "scope": "Account entitlement report and CI",
-      "state": "branch_exists_pr_not_found",
+      "scope": "Initial account entitlement report/CI; superseded by report-v2 follow-up",
+      "state": "closed_pr",
+      "related_pr": 103,
       "runtime_verified": false
     },
     {
       "id": "phase13-subscription-account-capacity",
       "branch": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
-      "scope": "Subscription account capacity and scheduling constraints",
-      "state": "branch_exists_pr_not_found",
+      "scope": "Subscription account capacity, concurrency constraints and canary-gated scale-up",
+      "state": "open_pr",
+      "related_pr": 105,
+      "runtime_verified": false
+    },
+    {
+      "id": "phase13-account-entitlement-report-v2",
+      "branch": "feat/phase-13-account-entitlement-report-v2-2026-11-29",
+      "scope": "Plan-aware report and Free-tier account eligibility; quota remains authoritative and separate",
+      "state": "open_pr",
+      "related_pr": 106,
       "runtime_verified": false
     }
   ],
   "phase_plan": [
-    {"id": 1, "name": "Branch and PR audit", "state": "complete"},
-    {"id": 2, "name": "Ownership and canonical-stack proposal", "state": "complete"},
-    {"id": 3, "name": "Consolidate inventory, entitlement and provider mapping", "state": "planned"},
-    {"id": 4, "name": "Validate consolidated CI and regression suite", "state": "planned"},
-    {"id": 5, "name": "Private account verification and supervised runtime tests", "state": "planned"}
+    {
+      "id": 1,
+      "name": "Branch and PR audit",
+      "state": "complete"
+    },
+    {
+      "id": 2,
+      "name": "Ownership and canonical-stack proposal",
+      "state": "complete"
+    },
+    {
+      "id": 3,
+      "name": "Consolidate inventory, entitlement and provider mapping",
+      "state": "planned"
+    },
+    {
+      "id": 4,
+      "name": "Validate consolidated CI and regression suite",
+      "state": "planned"
+    },
+    {
+      "id": 5,
+      "name": "Private account verification and supervised runtime tests",
+      "state": "planned"
+    }
   ],
   "safety": {
     "usage_authority": "phase12-p7-only",
