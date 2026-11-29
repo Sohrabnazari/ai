@@ -1,5 +1,16 @@
 ## Unreleased
 
+### Claude Opus-led parallel engineering workflow
+
+- Makes Opus the actual Claude Code main-session model; removes reliance on the non-native `advisorModel` setting.
+- Forces all Claude Code subagents to Haiku and adds an isolated `ticket-worker` subagent for one approved task per worktree.
+- Adds dependency-aware scheduling, bounded default concurrency, locked file ownership, and shared-side-effect conflict checks.
+- Adds independent verification/review against the exact task worktree and commit, evidence-backed completion, and one PR per task under Opus coordination.
+- Adds the configurable 15-stage software engineering lifecycle and expands Jira-like task/board templates.
+- Updates pack manifests, legacy installer model merging, documentation, and pack validation.
+
+## Unreleased
+
 ### Phase 8 — Production Engineering capability pack
 
 - Promotes the reserved production-engineering directory into a registered capability pack.
