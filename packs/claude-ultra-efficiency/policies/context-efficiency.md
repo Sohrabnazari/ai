@@ -20,6 +20,14 @@ A handoff must contain task ID and objective, current branch and base SHA, compl
 
 Do not carry unrelated conversation history into the next task.
 
+## Desktop storage and session continuity
+
+- Use `/storage` only as a local cleanup workflow. Preview worktree age, disk use, and dirty state before removal.
+- Uncommitted changes are lost with a removed worktree; require commit/backup or explicit discard approval.
+- Preserve sessions, conversations, and branches when removing local worktrees.
+- Preserve idle-compaction and model-switch summaries as concise handoff context; do not carry unrelated transcript history.
+- Restore queued local-session messages with stable IDs and idempotent acknowledgement to prevent duplicate execution.
+
 ## Measurement
 
 Report fresh input, output, cache creation, and cache reads separately. Track duplicate exploration, repeated tool calls, compaction, task success, rework, and human intervention.
