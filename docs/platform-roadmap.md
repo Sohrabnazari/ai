@@ -343,3 +343,27 @@ xychart-beta
   y-axis "Milestones" 0 --> 24
   bar [1, 6, 22, 24]
 ~~~
+
+
+## Phase 12 P8 — account entitlement and premium-tier discovery
+
+P8 adds provider-neutral account/plan/capability evidence to the portable machine workstream. It does not duplicate P7 usage gating or create another usage ledger. P7 remains the authoritative pause/recovery contract; P8 supplies the account entitlement evidence used by route eligibility.
+
+| P8 sub-phase | Scope | State |
+|---|---|---|
+| 1 | Account entitlement snapshot schema | In PR |
+| 2 | Local-private account inventory | Planned |
+| 3 | Provider plan/capability discovery adapters | Planned |
+| 4 | Entitlement-aware eligibility policy | In PR |
+| 5 | Validator, fixtures, regression tests and CI | In PR |
+| 6 | Live onboarding and runtime route integration | Planned |
+
+```mermaid
+xychart-beta
+  title "Phase 12 P8 sub-phase delivery"
+  x-axis ["In PR", "Planned"]
+  y-axis "Sub-phases" 0 --> 3
+  bar [3, 3]
+```
+
+P8 has 6 sub-phases: 3 are staged in this draft PR and 3 are planned. No live provider account has been inspected. A plan tier is not treated as proof of model access. See [P8 implementation plan](phase-12-account-entitlements.md).
