@@ -3,7 +3,7 @@
 - Added a deterministic local evaluator that combines P8 account authentication, active subscription, plan provenance, exact runtime model aliases and P7 authoritative usage evidence.
 - Added `eligible`, `needs_human`, `paused`, and `blocked` decisions with explicit reason codes; stale/unknown evidence fails closed.
 - Kept API and external-provider fallback disabled; Fable requires a separate usage signal and cannot reuse Claude Code quota.
-- Capped P9 dispatch at one session regardless of plan tier. Phase 13 owns controlled scale-up after runtime evidence, fresh usage observations, canaries and operator approval.
+- Made the P9 output explicitly decision-only: `dispatch_authorized=false`, `capacity_check_required=true`, and Phase 13 is named as the capacity authority. P9 does not set concurrency or scale up.
 - Added a strict decision schema, synthetic decision fixture, regression tests and CI steps. Hub runtime dispatch and live account verification remain pending.
 
 # Changelog

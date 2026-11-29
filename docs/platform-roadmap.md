@@ -392,4 +392,4 @@ xychart-beta
   bar [5, 1]
 ~~~
 
-P9 has 6 sub-phases: 5 have artifacts staged (83.3%), 0 accepted complete, and 1 runtime phase planned. Dispatch concurrency remains one; Phase 13 is the only owner of controlled capacity growth.
+P9 has 6 sub-phases: 5 have artifacts staged (83.3%), 0 accepted complete, and 1 runtime phase planned. P9 never authorizes dispatch or sets concurrency; Phase 13 is the sole capacity authority.

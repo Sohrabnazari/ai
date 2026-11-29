@@ -1,15 +1,20 @@
 {
   "schema_version": "1.0.0",
+  "snapshot_id": "synthetic-max-account",
   "decision": "eligible",
   "provider": "claude-code",
   "plan_tier": "max",
   "requested_model": "sonnet",
   "workload_band": "balanced",
   "effective_usage_window": "five_hour_and_weekly",
-  "reason_codes": [],
-  "max_concurrent_sessions": 1,
+  "reason_codes": [
+    "eligible"
+  ],
+  "decision_scope": "account_model_entitlement_only",
+  "capacity_check_required": true,
+  "capacity_authority": "phase13_subscription_account_capacity",
+  "dispatch_authorized": false,
   "subscription_only": true,
   "api_fallback_allowed": false,
-  "external_provider_fallback_allowed": false,
-  "capacity_owner": "phase-13-account-capacity"
+  "external_provider_fallback_allowed": false
 }

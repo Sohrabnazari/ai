@@ -188,7 +188,7 @@ The evaluator distinguishes `eligible`, `needs_human`, `paused`, and `blocked`. 
 | Ultra, unverified | Sustained with conservative guard | Retain five-hour and weekly usage window |
 | Free / expired / separately billed | Not eligible for subscription dispatch | Block or require a separately approved billing workflow |
 
-P9's dispatch result always caps the initial session at **one**. The tier does not increase concurrency. Phase 13 PR #105 owns account/global capacity calculation; scale-up requires tested runtime capacity, two fresh authoritative usage observations, successful canaries and explicit operator approval.
+P9 does not set a concurrency value and never authorizes dispatch. Its output requires a separate Phase 13 capacity decision. PR #105 owns account/global capacity calculation; scale-up requires tested runtime capacity, two fresh authoritative usage observations, successful canaries and explicit operator approval.
 
 ### P9 delivery status
 
@@ -198,7 +198,9 @@ P9's dispatch result always caps the initial session at **one**. The tier does n
 | Accepted sub-phases | 0/6 |
 | Live account verification | 0 |
 | Hub dispatch integration | 0/1 |
-| P9 dispatch concurrency | 1 session maximum |
+| Dispatch authorized by P9 | No — always false |
+| Capacity check required | Yes |
+| Capacity authority | Phase 13 subscription-account capacity engine |
 
 ~~~mermaid
 xychart-beta

@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 9 milestones (P1–P9); none is accepted complete. P8 provides account/plan/capability evidence; P9 adds a deterministic dispatch evaluator requiring current authentication, active subscription, fresh plan/usage evidence and exact runtime model availability. P9 keeps dispatch concurrency at one; Phase 13 PR #105 owns any scale-up after runtime/canary/approval gates. P5 and P6 still have competing drafts (#76/#78/#79 and #77/#80); PR #109 proposes canonical P8 ownership before P9 is merged.
+Phase 12 tracks 9 milestones (P1–P9); none is accepted complete. P8 provides account/plan/capability evidence; P9 adds a deterministic dispatch evaluator requiring current authentication, active subscription, fresh plan/usage evidence and exact runtime model availability. P9 does not set concurrency or authorize dispatch; it requires the Phase 13 PR #105 capacity decision, which owns any controlled scale-up after runtime/canary/approval gates. P5 and P6 still have competing drafts (#76/#78/#79 and #77/#80); PR #109 proposes canonical P8 ownership before P9 is merged.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -294,4 +294,4 @@ python3 tools/account_entitlement_decision.py \
 python3 tests/machine/test_account_entitlement_decision.py
 ```
 
-The evaluator requires verified authentication, active subscription, fresh plan evidence, authoritative usage, and the exact model alias in the current Claude Code `/model` observation. It denies API/external-provider fallback and keeps the P9 dispatch cap at one session. Phase 13 owns any controlled scale-up and requires runtime evidence, canaries, fresh usage observations, and explicit operator approval. See [P9 evaluator and progress](docs/phase-12-account-entitlements.md#p9-tier-aware-dispatch-evaluator).
+The evaluator validates the P8 snapshot, then requires verified authentication, active subscription, fresh plan evidence, authoritative usage, and the exact model alias in the current Claude Code `/model` observation. It denies API/external-provider fallback and returns `dispatch_authorized=false` plus `capacity_check_required=true`; Phase 13 owns capacity. See [P9 evaluator design](docs/phase-12-p9-entitlement-dispatch-evaluator.md) and [P9 progress](docs/phase-12-account-entitlements.md#p9-tier-aware-dispatch-evaluator).

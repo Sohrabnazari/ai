@@ -196,7 +196,7 @@ P9 is the deterministic decision layer between P8 account evidence and a future 
 | 5 | Decision schema, synthetic fixture, regression tests and CI | Implemented; CI pending |
 | 6 | AI Coding Hub dispatch integration and live account verification | Planned |
 
-**P9: 0/6 accepted complete; 5/6 contract sub-phases have artifacts (83.3% staged); live dispatch integration 0/1.** The evaluator's maximum dispatch concurrency is one. A premium tier may select a broader workload band, but cannot increase concurrency. Phase 13's capacity policy is the sole scale-up authority.
+**P9: 0/6 accepted complete; 5/6 contract sub-phases have artifacts (83.3% staged); live dispatch integration 0/1.** The evaluator emits an account/model eligibility decision only; `dispatch_authorized=false` and `capacity_check_required=true`. Phase 13's capacity policy is the sole authority for concurrency and scale-up.
 
 ~~~mermaid
 xychart-beta
