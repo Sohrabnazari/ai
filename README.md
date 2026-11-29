@@ -255,3 +255,18 @@ python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
 Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+
+
+## Phase 13 — Account entitlement-aware routing
+
+The provider-neutral account inventory records verified plan tier, authentication, model/feature access, billing mode, and quota evidence without storing account IDs or credentials. Unknown or stale entitlement data fails closed. The tool is local/offline; it does not inspect provider credential stores or call account APIs.
+
+See [account entitlement discovery](docs/account-entitlement-discovery.md). Create a local inventory with:
+
+```bash
+python3 tools/account_entitlements.py init --output ~/.config/ai-dev-kit/account-entitlements.json
+python3 tools/account_entitlements.py validate ~/.config/ai-dev-kit/account-entitlements.json
+python3 tools/account_entitlements.py report ~/.config/ai-dev-kit/account-entitlements.json
+```
+
+Never commit a populated account inventory. Phase 13 has six subphases: five contract/tooling work packages are represented (83.3%); official account/quota adapters and live verification remain pending.
