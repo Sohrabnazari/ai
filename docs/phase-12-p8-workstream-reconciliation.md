@@ -10,11 +10,11 @@ The audit was performed against the P7 base branch `feat/phase-12-p7-usage-aware
 
 At the audit snapshot:
 - Latest scan: 138 branches and 106 pull-request records.
-- P8 has seven open draft PR variants (#90, #91, #93, #96, #97, #101 and #104). PR #100 has since been closed.
+- P8 had seven open draft variants in the first scan (#90, #91, #93, #96, #97, #101 and #104). A follow-up scan found #111 (offline-first routing variant) and #112 (native Claude auth probe), bringing the open P8 count to nine.
 - PR #98 separately implements the Phase 11 R3 private provider-account inventory.
 - PR #92 was created during the audit, then closed without merging after the competing P8 work was discovered.
-- The P9 entitlement dispatch evaluator already exists as branch `feat/phase-12-p9-entitlement-dispatch-evaluator-2026-11-29`; its tool, decision schema, policy and regression tests are present.
-- Phase 13 now has follow-on PRs: #105 (subscription capacity), #106 (plan-aware report/Free-tier semantics), and #107 (local CLI and guided plan-tier capture). PR #103 was closed as superseded.
+- The P9 entitlement dispatch evaluator already exists as branch `feat/phase-12-p9-entitlement-dispatch-evaluator-2026-11-29`; its tool, decision schema, policy and regression tests are present. Its branch must be checked against the selected P8 contract before it is opened as a PR.
+- Phase 13 now has follow-on PRs: #105 (subscription capacity), #107 (local CLI and guided plan-tier capture), and #110 (official provider source matrix). PRs #103 and #106 were closed as superseded.
 
 ## Existing work and proposed ownership
 
@@ -28,7 +28,7 @@ At the audit snapshot:
 | Offline account entitlement discovery | [PR #90](https://github.com/Sohrabnazari/ai/pull/90) | Another offline-first account snapshot/evaluator variant | Compare against #93; do not merge as a second evaluator |
 | Entitlement-aware routing variant | [PR #100](https://github.com/Sohrabnazari/ai/pull/100) | Snapshot/policy/evaluator and P8 routing evidence | Closed; do not revive without a unique delta |\n| Provider-neutral entitlement v2 | [PR #104](https://github.com/Sohrabnazari/ai/pull/104) | Snapshot, explicit capability evidence, freshness and fail-closed evaluator | Compare against #93; consolidate, do not keep parallel contracts |
 | Claude Ultra-specific preflight | [PR #101](https://github.com/Sohrabnazari/ai/pull/101) | Local Ultra plan/usage observation and conservative thresholds | Treat as an optional Claude profile, not a generic default; do not assume the user's plan is Ultra |
-| Earlier account preflight draft | [PR #92](https://github.com/Sohrabnazari/ai/pull/92) | Generic local preflight and a Claude auth-method probe | Closed without merge as duplicate; its auth probe is a candidate enhancement only |
+| Earlier account preflight draft | [PR #92](https://github.com/Sohrabnazari/ai/pull/92) | Generic local preflight and a Claude auth-method probe | Closed without merge as duplicate; its auth probe is a candidate enhancement only |\n| Offline-first tier-routing variant | [PR #111](https://github.com/Sohrabnazari/ai/pull/111) | Alternative account snapshot and task-class routing using plan tiers | Compare against #93; do not keep a parallel entitlement evaluator |\n| Native Claude auth probe | [PR #112](https://github.com/Sohrabnazari/ai/pull/112) | Read-only `claude auth status`, env override presence check, local private capture of plan/usage/model observations | Unique provider-specific delta; stack on #93 or port only the probe/capture behavior |
 | Earlier plan-gating draft | [PR #88](https://github.com/Sohrabnazari/ai/pull/88) | Claude plan-aware gating | Closed; do not revive without a unique delta |
 | Earlier R3 routing draft | [PR #89](https://github.com/Sohrabnazari/ai/pull/89) | Provider-neutral account entitlement routing | Closed related Phase 11 draft; reuse useful policy ideas through the canonical stack |\n
 
@@ -55,9 +55,9 @@ Keep one owner per responsibility:
 
 ## Account-specific boundary
 
-The ChatGPT account available to this ChatGPT session is Free. This does not reveal the user's Claude, Grok, Cursor or other provider plan. No provider account was queried as part of this audit. The repository must remain generic: do not commit personal plan values or assume premium entitlements. The local operator should verify each provider's account settings and usage surface before populating the private inventory.
+No provider account was queried as part of this audit. The GitHub integration does not expose local Claude, Codex, Grok, Gemini or Cursor account tiers; the current ChatGPT session plan is not a linked provider-account inventory. The repository must remain generic: do not commit personal plan values or assume premium entitlements. The local operator should verify each provider's account settings and usage surface before populating the private inventory.
 
-Claude's documented `claude auth status --json` command reports authentication status and an `authMethod`; it does not report the plan tier or remaining usage. Any future auth probe must retain only allowlisted status fields, detect environment overrides by presence only, and leave plan/usage evidence as operator-confirmed or unknown. The separate Claude Usage page remains the source for account allowance.
+PR #112 implements Claude's documented read-only `claude auth status` probe. It reports authentication status and an `authMethod`; it does not report the plan tier or remaining usage. The probe retains only allowlisted status fields, detects environment overrides by presence only, and leaves plan/usage evidence as operator-observed or unknown. Manually transcribed `/usage` must not be labelled authoritative or authorize unattended dispatch. The separate Claude Usage page remains the source for account allowance.
 
 ## Five-phase consolidation plan
 
@@ -79,7 +79,7 @@ xychart-beta
   bar [2, 3]
 ```
 
-## Updated audit counts\n\nThe latest scan after the additional draft PRs appeared found **138 branches and 106 PR records**. P8 currently has **7 open draft variants**, plus the separate Phase 11 R3 inventory PR #98. The P13 follow-ons now have open PRs #105, #106 and #107; the first report draft #103 is closed.\n\n## CI and verification status
+## Updated audit counts\n\nThe initial scan recorded 138 branches and 106 PR records. A later follow-up scan found P8 open draft PRs **#90, #91, #93, #96, #97, #101, #104, #111 and #112 (9 total)**, plus the separate Phase 11 R3 inventory PR #98. P13 follow-ons are #105, #107 and #110; #103 and #106 are closed.\n\n## CI and verification status
 
 The P8/P7 draft workflows inspected during this audit repeatedly ended in `startup_failure` with zero jobs created. This means no test steps ran; it is neither a code-level failure nor a passing test result. The consolidation gate must rerun CI successfully after the canonical branch is selected.
 
@@ -90,3 +90,10 @@ This reconciliation adds a registry validator only. It does not run account prob
 Select the canonical P8 baseline and confirm the ownership table. Then consolidate the inventory/evidence/evaluator into one dependency chain. Only after that should the account owner run a local, private account verification and authorize supervised runtime capability tests.
 
 No other open PR is closed or merged by this proposal.
+
+
+## Additional Phase 13 review gate
+
+PR #105 is the existing premium-aware capacity implementation, so no duplicate capacity branch is needed. However, its `provider_tier_max_sessions` input must be backed by an explicit provider-published concurrency entitlement. Claude Max's 5x and Ultra's 10x multipliers describe usage allowance, **not concurrent session limits**. If no provider concurrency limit is published, tier must not raise parallelism; use tier only to inform sequential workload budget/batching while runtime-tested, operator and P7 usage caps govern concurrency.
+
+PR #105 also introduces a second `subscription-account-snapshot` contract. It should consume the Phase 11 R3 inventory from #98 and the P8 entitlement evidence from #93, or provide a documented adapter, rather than create another canonical account store. PR #107's local CLI inventory should follow the same source-of-truth boundary. PR #110's provider source matrix is useful evidence: no undocumented consumer account API should be assumed.
