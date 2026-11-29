@@ -93,15 +93,15 @@ def validate_inventory(data: object) -> dict:
         auth_required = {"method", "status", "verified_at"}
         auth_allowed = auth_required | {"source", "auth_method_detail", "login_expires_at"}
         require(isinstance(auth, dict) and auth_required <= set(auth) and set(auth) <= auth_allowed, f"{prefix}.authentication is invalid.")
-        require(auth["method"] in {"provider_cli", "browser_sso", "organization_sso", "api_key", "local", "unknown"}, f"{prefix}.authentication.method is invalid.")
-        require(auth["status"] in {"verified", "unverified", "expired", "unavailable", "unknown"}, f"{prefix}.authentication.status is invalid.")
+        require(isinstance(auth["method"], str) and auth["method"] in {"provider_cli", "browser_sso", "organization_sso", "api_key", "local", "unknown"}, f"{prefix}.authentication.method is invalid.")
+        require(isinstance(auth["status"], str) and auth["status"] in {"verified", "unverified", "expired", "unavailable", "unknown"}, f"{prefix}.authentication.status is invalid.")
         require(auth["verified_at"] is None or isinstance(auth["verified_at"], str), f"{prefix}.authentication.verified_at is invalid.")
         if auth["verified_at"] is not None:
             parse_time(auth["verified_at"])
         if "source" in auth:
-            require(auth["source"] in {"operator_self_report", "claude_auth_status", "unknown"}, f"{prefix}.authentication.source is invalid.")
+            require(isinstance(auth["source"], str) and auth["source"] in {"operator_self_report", "claude_auth_status", "unknown"}, f"{prefix}.authentication.source is invalid.")
         if "auth_method_detail" in auth:
-            require(auth["auth_method_detail"] in {"none", "claude.ai", "oauth_token", "api_key", "api_key_helper", "third_party", "unknown"}, f"{prefix}.authentication.auth_method_detail is invalid.")
+            require(isinstance(auth["auth_method_detail"], str) and auth["auth_method_detail"] in {"none", "claude.ai", "oauth_token", "api_key", "api_key_helper", "third_party", "unknown"}, f"{prefix}.authentication.auth_method_detail is invalid.")
         if "login_expires_at" in auth and auth["login_expires_at"] is not None:
             parse_time(auth["login_expires_at"])
 
