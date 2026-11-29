@@ -59,7 +59,7 @@ Keep one owner per responsibility:
 
 No provider account was queried as part of this audit. The GitHub integration does not expose local Claude, Codex, Grok, Gemini or Cursor account tiers; the current ChatGPT session plan is not a linked provider-account inventory. The repository must remain generic: do not commit personal plan values or assume premium entitlements. The local operator should verify each provider's account settings and usage surface before populating the private inventory.
 
-PR #112 implements Claude's documented read-only `claude auth status` probe. It reports authentication status and an `authMethod`; it does not report the plan tier or remaining usage. The probe retains only allowlisted status fields, detects environment overrides by presence only, and leaves plan/usage evidence as operator-observed or unknown. Manually transcribed `/usage` must not be labelled authoritative or authorize unattended dispatch. The separate Claude Usage page remains the source for account allowance.
+PR #112 implements Claude's documented read-only `claude auth status` probe. It reports authentication status and an `authMethod`; it does not report the plan tier or remaining usage. The probe retains only allowlisted status fields, detects environment overrides by presence only, and leaves plan/usage evidence as operator-observed or unknown. Only `authMethod=claude.ai` is classified as subscription authentication; `oauth_token` is ambiguous because the CLI also supports Console/API billing. Manually transcribed `/usage` must not be labelled authoritative or authorize unattended dispatch. The separate Claude Usage page remains the source for account allowance.
 
 ## Five-phase consolidation plan
 
