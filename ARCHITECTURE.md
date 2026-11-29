@@ -136,3 +136,8 @@ See [P8 account entitlement plan](docs/phase-12-account-entitlements.md), [snaps
 `tools/account_entitlement_decision.py` consumes an explicitly supplied local Claude snapshot, P8's plan catalog/routing policy, P6 runtime model evidence and P7's authoritative usage state. It emits a privacy-safe decision only; it does not dispatch, rotate identities, or perform billing. Unknown/stale authentication, subscription, plan, model or usage evidence fails closed. Fable requires its own usage evidence and cannot reuse Claude Code allowance.
 
 P9 does not set concurrency and never authorizes dispatch by itself. It returns `capacity_check_required=true` and identifies Phase 13 as the capacity authority. A higher tier changes only the catalog workload band; Phase 13's minimum-of-caps evaluator controls any scale-up using tested runtime capacity, authoritative usage observations, canaries and explicit approval.
+
+
+## Phase 12 P9 agent-role model constraints
+
+The canonical P9 entitlement evaluator can apply explicit role-to-model requirements: advisor requests require Opus and worker requests require Haiku. A role/model mismatch is blocked; no silent downgrade is allowed. These constraints do not grant dispatch permission or concurrency. The P7 usage gate and Phase 13 capacity decision remain mandatory.
