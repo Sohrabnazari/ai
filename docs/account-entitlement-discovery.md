@@ -83,7 +83,7 @@ The report shows plan tier/name, account eligibility, dispatch eligibility, and 
 
 The evaluator returns two distinct decisions:
 
-1. Account eligibility: known plan tier with evidence, verified authentication, active/trial account state, an allowed billing mode, and explicit enabled-model evidence.
+1. Account eligibility: known plan tier with evidence, verified authentication, an active/trial subscription or a Free tier with `not_applicable` subscription state and `included` billing, and explicit enabled-model evidence.
 2. Dispatch eligibility: account eligibility plus a fresh (maximum 24 hours by default), authoritative, available quota signal from an official account API or provider account UI.
 
 Unknown, estimated, stale, or unavailable quota never becomes an available allowance. API-metered credentials are never re-labelled as subscription access. Unknown tier, auth, or model access is ineligible. No automatic account switching, quota pooling, or plan upgrades are allowed.
