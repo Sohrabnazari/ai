@@ -180,8 +180,13 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
     if runtime["probe_state"] != "passed" or runtime["tested_max_concurrent_sessions"] < 1 or not runtime_fresh:
         reasons.append("runtime_not_verified")
 
+    account_state_cap = policy["capacity"]["max_per_account_sessions_until_live_validation"]
+    if (not account["enabled"] or not auth_fresh or auth["state"] != "authenticated"
+            or not subscription_fresh or subscription["state"] != "active"
+            or not is_fresh(snapshot["observed_at"], now, stale_seconds)):
+        account_state_cap = 0
     tier_cap = account["limits"]["provider_tier_max_sessions"] if tier_verified else 0
-    runtime_cap = runtime["tested_max_concurrent_sessions"] if runtime["probe_state"] == "passed" else 0
+    runtime_cap = runtime["tested_max_concurrent_sessions"] if runtime["probe_state"] == "passed" and runtime_fresh else 0
     operator_cap = account["limits"]["operator_max_sessions"]
     policy_cap = min(policy["capacity"]["max_per_account_sessions_until_live_validation"],
                      policy["capacity"]["max_policy_ceiling"])
@@ -190,7 +195,7 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
         usage_cap = min(usage_cap, 1)
     if not authoritative_usage:
         usage_cap = 0
-    effective = min(tier_cap, runtime_cap, operator_cap, policy_cap, usage_cap)
+    effective = min(account_state_cap, tier_cap, runtime_cap, operator_cap, policy_cap, usage_cap)
     if not tier_verified:
         reasons.append("tier_limit_unknown")
     if operator_cap < policy_cap:
@@ -245,6 +250,7 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
         },
         "reason_codes": sorted(set(reasons)) or ["eligible"],
         "capacity": {
+            "account_state_cap": account_state_cap,
             "provider_tier_cap": tier_cap,
             "runtime_tested_cap": runtime_cap,
             "operator_cap": operator_cap,
@@ -331,7 +337,8 @@ def validate_report(report, policy):
 def validate_decision(decision):
     capacity = decision["capacity"]
     expected = min(capacity[k] for k in (
-        "provider_tier_cap", "runtime_tested_cap", "operator_cap", "policy_cap", "usage_cap"
+        "account_state_cap", "provider_tier_cap", "runtime_tested_cap",
+        "operator_cap", "policy_cap", "usage_cap"
     ))
     require(capacity["effective_cap"] == expected, "effective cap must equal the minimum eligible constraint")
     scaling = decision["scaling"]
