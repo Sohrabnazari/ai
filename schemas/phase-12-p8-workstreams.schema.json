@@ -211,6 +211,7 @@
           "state": {
             "enum": [
               "complete",
+              "in_progress",
               "planned"
             ]
           }
