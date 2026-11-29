@@ -253,7 +253,7 @@
           "depends_on": [
             "D1"
           ],
-          "evidence": "feat/dify-workflow-prototypes-phase-2-2026-11-29"
+          "evidence": "PR #67"
         },
         {
           "id": "D3",
