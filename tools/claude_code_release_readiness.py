@@ -24,6 +24,7 @@ MAX_RUNTIME_AGE = timedelta(hours=24)
 MAX_USAGE_AGE = timedelta(minutes=15)
 MIN_RELEASE = (2, 1, 321)
 FABLE_ALIAS = "claude-fable-5-2"
+FABLE_RESET_DEADLINE = datetime(2027, 3, 9, 7, 59, tzinfo=timezone.utc)
 FEATURES = {
     "cloud_environment_setup", "storage_dialog", "usage_insights",
     "idle_compaction", "queued_message_restore", "ultrathink",
@@ -110,13 +111,21 @@ def validate_runtime_evidence(data: dict) -> None:
     if usage.get("reset_at"):
         parse_time(usage["reset_at"], "usage.reset_at")
     billing = data["billing"]
-    if set(billing) != {"usage_credits", "fable_reset_eligibility", "verified_at"}:
+    required_billing = {"usage_credits", "fable_reset_eligibility", "verified_at", "source", "confidence"}
+    allowed_billing = required_billing | {"fable_reset_expires_at"}
+    if not required_billing <= set(billing) or not set(billing) <= allowed_billing:
         raise ValueError("billing fields do not match schema")
     if billing["usage_credits"] not in {"enabled", "disabled", "unknown"}:
         raise ValueError("invalid usage-credit state")
     if billing["fable_reset_eligibility"] not in {"eligible", "ineligible", "unknown"}:
         raise ValueError("invalid Fable reset eligibility")
+    if billing["source"] not in {"provider_usage_ui", "team_admin", "operator_assertion", "unknown"}:
+        raise ValueError("invalid billing evidence source")
+    if billing["confidence"] not in {"authoritative", "observed", "operator_asserted", "unknown"}:
+        raise ValueError("invalid billing evidence confidence")
     parse_time(billing["verified_at"], "billing.verified_at")
+    if billing.get("fable_reset_expires_at"):
+        parse_time(billing["fable_reset_expires_at"], "billing.fable_reset_expires_at")
 
 
 def account_gate(snapshot: dict, now: datetime) -> tuple[bool, list[str], str]:
@@ -133,7 +142,7 @@ def account_gate(snapshot: dict, now: datetime) -> tuple[bool, list[str], str]:
     if plan.get("status") not in {"active", "trial"} or plan.get("tier") in {None, "unknown", "other", "free"}:
         reasons.append("active_paid_known_plan_required")
     if (plan.get("confidence") not in {"authoritative", "observed"}
-            or plan.get("evidence_source") not in {"provider_account_api", "provider_cli", "manual_import"}
+            or plan.get("evidence_source") not in {"provider_account_api", "provider_cli", "manual_import", "team_admin"}
             or not fresh(plan.get("verified_at"), MAX_PLAN_AGE, now)):
         reasons.append("plan_evidence_missing_stale_or_unverified")
     if snapshot.get("billing_mode") != "subscription":
@@ -196,22 +205,57 @@ def evaluate(snapshot: dict, evidence: dict, now: datetime | None = None) -> dic
         fable_reasons.append("runtime_version_or_evidence_not_current")
     if not model or model["state"] != "available" or not fresh(model.get("verified_at"), MAX_RUNTIME_AGE, now):
         fable_reasons.append("fable_model_alias_not_verified_in_model_picker")
+
+    plan_label = str(snapshot.get("plan", {}).get("label", "")).strip().casefold()
+    team_premium = tier == "team" and plan_label == "team premium"
+    team_standard = tier == "team" and plan_label == "team standard"
+    if tier == "team" and not (team_premium or team_standard):
+        fable_reasons.append("exact_team_standard_or_premium_label_required")
+    if tier == "enterprise":
+        fable_reasons.append("enterprise_billing_requires_separate_organization_review")
+
     billing = evidence["billing"]
-    if not fresh(billing.get("verified_at"), MAX_PLAN_AGE, now):
-        fable_reasons.append("fable_billing_evidence_missing_or_stale")
-    else:
-        team_premium = tier == "team" and str(snapshot.get("plan", {}).get("label", "")).strip().casefold() == "team premium"
-        reset_tier_eligible = tier in {"max", "ultra"} or team_premium
-        reset_is_valid = reset_tier_eligible and billing["fable_reset_eligibility"] == "eligible"
-        credits_are_opted_in = billing["usage_credits"] == "enabled"
-        if not reset_is_valid and not credits_are_opted_in:
-            fable_reasons.append("fable_requires_verified_max_ultra_team_premium_reset_or_opted_in_usage_credits")
+    billing_verified = (
+        fresh(billing.get("verified_at"), MAX_PLAN_AGE, now)
+        and billing.get("source") in {"provider_usage_ui", "team_admin"}
+        and billing.get("confidence") in {"authoritative", "observed"}
+    )
+    if not billing_verified:
+        fable_reasons.append("fable_billing_evidence_missing_stale_or_unverified")
+    elif tier in {"pro"} or team_standard:
+        if billing["usage_credits"] != "enabled":
+            fable_reasons.append("pro_and_team_standard_require_usage_credits_after_promotion")
+    elif tier not in {"max", "ultra"} and not team_premium:
+        fable_reasons.append("fable_included_allowance_not_confirmed_for_plan")
+
     fable_dispatch = not fable_reasons and usage_ok
     if not usage_ok:
         fable_reasons.append(usage_reason)
     features["fable_5_2"] = result(
         "available" if not fable_reasons else "needs_human_or_blocked", fable_reasons, fable_dispatch
     )
+
+    reset_tier_eligible = tier in {"max", "ultra"} or team_premium
+    reset_reasons = []
+    reset_state = "unknown"
+    if not reset_tier_eligible:
+        reset_state = "not_eligible"
+        reset_reasons.append("fable_reset_offer_not_available_for_this_plan_tier")
+    elif not billing_verified:
+        reset_reasons.append("fable_reset_billing_evidence_missing_stale_or_unverified")
+    elif billing["fable_reset_eligibility"] != "eligible":
+        reset_state = "not_eligible" if billing["fable_reset_eligibility"] == "ineligible" else "unknown"
+        reset_reasons.append("fable_reset_eligibility_not_confirmed")
+    elif not billing.get("fable_reset_expires_at"):
+        reset_reasons.append("fable_reset_expiry_not_verified")
+    else:
+        reset_expiry = parse_time(billing["fable_reset_expires_at"], "billing.fable_reset_expires_at")
+        if now > reset_expiry or reset_expiry > FABLE_RESET_DEADLINE:
+            reset_state = "expired"
+            reset_reasons.append("fable_reset_expired_or_outside_offer_window")
+        else:
+            reset_state = "available"
+    features["fable_reset"] = result(reset_state, reset_reasons)
 
     release_surface = runtime_ok and runtime_fresh and runtime_source_verified
     local_checks = {
