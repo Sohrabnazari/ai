@@ -65,20 +65,27 @@ def main():
     if roadmap.get("phase13_branch_reported_milestones") != 59 or roadmap.get("phase13_branch_phase12_count") != 7:
         fail("Phase 13 branch drift snapshot changed; refresh reconciliation")
     if roadmap.get("expected_combined_milestones_after_p8_p9_stack") != 61:
-        fail("P8 + P9 stack should reconcile the Phase 13 branch snapshot from 59 to 61 milestones")
+        fail("P8+P9 stack should reconcile the Phase 13 branch snapshot from 59 to 61 milestones")
     p9 = registry.get("p9_evaluator_candidates", {})
     if p9.get("canonical_pr") != 128:
         fail("PR #128 must remain the selected P9 evaluator candidate")
-    if p9.get("canonical_branch") != "feat/phase-12-p9-dispatch-evaluator-on-canonical-p8-2026-11-29":
+    if p9.get("canonical_branch") != "feat/phase-12-p9-dispatch-evaluator-canonical-2026-11-29":
         fail("PR #128 canonical P9 branch reference changed")
     if p9.get("runtime_verified") is not False:
         fail("P9 evaluator cannot claim live runtime verification")
     if registry.get("roadmap_reconciliation", {}).get("canonical_p8_p9_total") != 55:
         fail("canonical P8+P9 milestone total must remain 55 before Phase 13")
+    if registry.get("p11_provider_probe_candidates", {}).get("preferred_pr") != 120:
+        fail("PR #120 must remain the preferred broader Phase 11 provider probe")
+    if not any(item.get("pr") == 115 for item in registry.get("p8_hardening_followups", [])):
+        fail("PR #115 private snapshot hardening must remain stacked on P8")
+    scan = registry.get("follow_up_scan", {})
+    if scan.get("branch_count") != 164 or scan.get("latest_pr_number_seen") != 132:
+        fail("latest follow-up scan snapshot changed; refresh reconciliation")
+    if registry["audit_snapshot"]["branch_count_at_latest_audit"] != 164 or registry["audit_snapshot"]["pull_request_count"] != 129 or registry["audit_snapshot"]["latest_pr_number_seen"] != 132:
+        fail("audit snapshot counts are stale")
     if any(item.get("runtime_verified") for item in streams):
         fail("no candidate PR is allowed to claim runtime verification from this audit")
-    if registry["audit_snapshot"]["branch_count_at_latest_audit"] != 161 or registry["audit_snapshot"]["pull_request_count"] != 127:
-        fail("audit snapshot counts are stale")
     print("Validated P8/P9 reconciliation: 17 tracked PRs, 5 phases, 2 complete, 1 in progress, P7 remains usage authority.")
 
 
