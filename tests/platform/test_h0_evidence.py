@@ -2,6 +2,7 @@
 """Offline regression tests for the H0 evidence bundle validator."""
 import copy
 import importlib.util
+import hashlib
 import json
 import tempfile
 import unittest
@@ -19,9 +20,12 @@ WORKER_FIXTURE = MODULE.load_json(ROOT / "tests/platform/fixtures/h0-worker-spik
 
 def passed(provider, version, scenario):
     environment = {"os": "linux", "architecture": "x86_64"}
+    evidence_refs = ["sha256:" + ("a" * 64)]
     if provider == "docker-worker":
         environment["runtime_version"] = "docker-27.0"
         environment["worker_image_digest"] = "registry.example/worker@sha256:" + ("b" * 64)
+        artifact = (json.dumps({"synthetic": True}, indent=2, sort_keys=True) + "\\n").encode("utf-8")
+        evidence_refs = ["artifact:worker-artifact.json", "sha256:" + hashlib.sha256(artifact).hexdigest()]
     return {
         "provider": provider,
         "provider_version": version,
@@ -30,7 +34,7 @@ def passed(provider, version, scenario):
         "status": "passed",
         "command": "provider-cli [prompt redacted]",
         "exit_code": 0,
-        "evidence_refs": ["sha256:" + ("a" * 64)],
+        "evidence_refs": evidence_refs,
         "observed_at": "2026-11-29T10:00:00Z",
         "notes": "Synthetic test evidence only.",
     }
@@ -132,6 +136,7 @@ class H0EvidenceTests(unittest.TestCase):
         for record in records[len(records) // 2:]:
             record["environment"]["worker_image_digest"] = "registry.example/worker@sha256:" + ("c" * 64)
         with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "worker-artifact.json").write_text(json.dumps({"synthetic": True}, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
             paths = []
             for index, record in enumerate(records):
                 path = Path(tmp) / f"worker-{index}.json"
@@ -147,6 +152,48 @@ class H0EvidenceTests(unittest.TestCase):
             path.write_text(json.dumps(record), encoding="utf-8")
             with self.assertRaisesRegex(MODULE.EvidenceError, "no docker-worker version"):
                 MODULE.validate_bundle([path], require_worker_gate=True)
+
+    def test_artifact_reference_must_exist(self):
+        record = passed("claude", "2.1.0", "read_only_exploration")
+        record["evidence_refs"] = ["artifact:missing.txt", "sha256:" + ("a" * 64)]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "record.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            with self.assertRaisesRegex(MODULE.EvidenceError, "referenced artifact is missing"):
+                MODULE.validate_bundle([path])
+
+    def test_artifact_hash_must_match_file_contents(self):
+        record = passed("claude", "2.1.0", "read_only_exploration")
+        record["evidence_refs"] = ["artifact:artifact.txt", "sha256:" + ("a" * 64)]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "artifact.txt").write_text("actual evidence", encoding="utf-8")
+            path = root / "record.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            with self.assertRaisesRegex(MODULE.EvidenceError, "does not match"):
+                MODULE.validate_bundle([path])
+
+    def test_artifact_path_traversal_is_rejected(self):
+        record = passed("claude", "2.1.0", "read_only_exploration")
+        record["evidence_refs"] = ["artifact:../outside.txt", "sha256:" + ("a" * 64)]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "record.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            with self.assertRaisesRegex(MODULE.EvidenceError, "stay inside"):
+                MODULE.validate_bundle([path])
+
+    def test_artifact_content_is_scanned_for_secrets(self):
+        record = passed("claude", "2.1.0", "read_only_exploration")
+        artifact = "api_key=sk-123456789012345678901234567890"
+        digest = hashlib.sha256(artifact.encode()).hexdigest()
+        record["evidence_refs"] = ["artifact:artifact.txt", "sha256:" + digest]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "artifact.txt").write_text(artifact, encoding="utf-8")
+            path = root / "record.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            with self.assertRaisesRegex(MODULE.EvidenceError, "possible secret"):
+                MODULE.validate_bundle([path])
 
     def test_directory_input_rejects_symlinked_file(self):
         with tempfile.TemporaryDirectory() as tmp:
