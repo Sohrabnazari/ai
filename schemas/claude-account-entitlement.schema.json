@@ -11,6 +11,7 @@
     "plan_tier",
     "auth_method",
     "api_key_env_present",
+    "auth_evidence",
     "plan_evidence",
     "usage_evidence",
     "usage_state",
@@ -105,6 +106,7 @@
         },
         "source": {
           "enum": [
+            "claude_code_status",
             "claude_code_usage",
             "claude_settings_usage",
             "team_admin",
@@ -160,6 +162,35 @@
         "claude_code_model",
         "unknown"
       ]
+    },
+    "auth_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "source",
+        "observed_at"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "authenticated",
+            "not_authenticated",
+            "unknown"
+          ]
+        },
+        "source": {
+          "enum": [
+            "claude_code_status",
+            "operator_confirmation",
+            "unknown"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
     }
   }
 }
