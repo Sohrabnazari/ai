@@ -19,6 +19,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Test Claude account plan and entitlement gating
+        run: python3 tests/machine/test_claude_entitlements.py
+      - name: Validate synthetic Claude account entitlement fixture
+        run: python3 tools/claude_entitlements.py validate registry/claude-account-entitlement.example.json
       - name: Test portable machine profile and export/import
         run: python3 tests/machine/test_machine.py
       - name: Test cross-platform machine bootstrap planning and safety
