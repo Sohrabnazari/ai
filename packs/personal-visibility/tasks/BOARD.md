@@ -23,5 +23,9 @@
 | PV-19 | Evaluate one provider against official platform APIs | PV-18 | planned | Engineer | Version-pinned capability evidence and scope matrix |
 | PV-20 | Connect an account for read-only baseline | PV-19, PV-06 | blocked | Strategist | Separate explicit authorization and provenance-backed baseline |
 | PV-21 | Run human-approved publishing pilot | PV-20, PV-11 | planned | Analyst | Exact-payload approvals, provider receipts and measured outcomes |
+| PV-22 | Define account plan and capability entitlement contract | PV-14 | completed | Architect | Entitlement schema and synthetic unknown-account fixture |
+| PV-23 | Validate evidence-gated, entitlement-aware growth rules | PV-22, PV-17 | in_progress | Verifier | Unknown/expired evidence cannot unlock capabilities; tier and API scopes remain separate |
+| PV-24 | Discover account plan, scopes, and capabilities through an authorized read-only source | PV-19, PV-22 | blocked | Strategist | User-authorized account source, official evidence, and private provenance |
+| PV-25 | Produce an account-specific growth plan and measured experiment | PV-23, PV-24, PV-12 | blocked | Analyst | Verified entitlement matrix, approved baseline, cost-aware experiment and results |
 
-Completed means repository research/contracts exist, not that a live account was operated. PV-06 and PV-20 are blocked until separately authorized account data is available. PV-17 is not complete until CI passes. Task state in a deployment remains owned by Engineering OS.
+Completed means repository research/contracts exist, not that a live account was operated. PV-06, PV-20, and PV-24 are blocked until separately authorized account data is available. PV-17 and PV-23 are not complete until CI passes. Task state in a deployment remains owned by Engineering OS.
