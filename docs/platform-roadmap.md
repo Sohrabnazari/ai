@@ -320,7 +320,7 @@ xychart-beta
   title "Phase 12 milestone state"
   x-axis ["In progress", "Planned"]
   y-axis "Milestones" 0 --> 7
-  bar [7, 0]
+  bar [9, 0]
 ```
 
 This chart reports milestone state, not effort-weighted completion. All nine milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
