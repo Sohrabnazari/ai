@@ -5,7 +5,7 @@ description: Maintain a private, evidence-backed career profile and achievement 
 
 # Career Intelligence
 
-Use this skill when the user is managing their professional profile, evaluating roles, preparing international job applications, improving LinkedIn positioning, or reviewing application outcomes.
+Use this skill when the user is managing their professional profile, evaluating roles, preparing international job applications, improving LinkedIn positioning, planning professional development, or reviewing application outcomes.
 
 ## Read first
 
@@ -22,6 +22,25 @@ Use this skill when the user is managing their professional profile, evaluating 
 - Convert work into achievement records with scope, action, result, metric context, and evidence reference.
 - Distinguish verified facts, user-reported facts, estimates, and unknowns.
 - Keep confidential employer/customer information private; sanitize before sharing externally.
+
+### Private Career Brain and provenance
+
+- Use the existing Global Brain source, ingestion, receipt, and knowledge contracts; do not create a parallel ingestion store.
+- Require private scope and private owner binding for every career record and imported source.
+- Keep original files immutable and encrypted; derived facts must link to source refs and review state.
+- Never mark AI-extracted facts as verified without user approval.
+- Pin each resume variant to a profile version and evidence refs; every factual claim must cite evidence.
+- Keep completed personal records and plans in the private Brain, not this public repository.
+- Read docs/career-private-brain-c2.md for the import, update, export, and deletion lifecycle.
+
+### Career development planning
+
+- Read docs/engineering-career-growth-path.md for the reusable engineering role progression and six-month learning sequence.
+- Start from verified skills and actual job advertisements; do not treat a generic pathway as a mandatory curriculum.
+- Keep role exclusions and preferences user-confirmed.
+- Prioritize one primary backend framework and one complementary framework based on evidence and target ads.
+- Convert each gap into a deliverable with tests, evidence, and a review date.
+- Do not upgrade a skill to production-level proficiency based only on tutorials or an unshipped prototype.
 
 ### Job evaluation
 
