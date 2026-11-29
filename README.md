@@ -254,7 +254,7 @@ python3 tools/claude_recovery_contracts.py
 python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
-Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified. Phase 12 now tracks 8 milestones including P8.
 
 
 ### Phase 12 P8 — verified account entitlements and adaptive capability routing
