@@ -14,11 +14,12 @@ Resolve aliases against the installed Claude Code version and current official m
 | Work | Route | Guardrail |
 |---|---|---|
 | Mechanical discovery and simple bounded work | Haiku | Read-only or narrow scope |
-| Routine implementation and tests | Sonnet | Default implementation route |
-| Complex debugging, architecture, high-impact review | Opus | Require a concrete complexity/risk reason |
+| Most coding and complex implementation | Opus (resolve current Opus release at runtime) | Preferred coding route when exact alias and usage are verified; preserve P9 advisor/worker role constraints |
+| Large, open-ended exploration and synthesis | Fable 5.2 (`claude-fable-5-2`) | Requires CLI v2.1.321+, exact `/model` evidence, and a separate Fable usage signal |
+| Routine work where policy selects a lower-cost tier | Sonnet | Use only when explicitly selected by task policy and observed in `/model` |
 | Exceptional unresolved work | Manual escalation | Record failed attempts and obtain advisor approval |
 
-If a route is unavailable, fail closed and request a valid alias mapping. Do not switch providers or billing modes.
+If a route is unavailable, fail closed and request a valid alias mapping. Do not switch providers or billing modes. Pro Fable promotion ended 2026-11-16; later Pro use requires explicitly enabled/approved usage credits. Max/Ultra use a separate weekly Fable limit, and any reset through 2027-03-08 must be visible in the selected account's Usage UI. Team tiers require explicit organization/admin evidence.
 
 ## Routing inputs
 
