@@ -162,3 +162,16 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
 The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Unified conversation archive
+
+The Conversation Archive track defines provider-neutral contracts for preserving complete AI conversations separately from reviewed Global Brain knowledge. It remains a reusable specification and template in this repository; personal transcripts and archive runtime services belong in the separately deployed Brain/runtime environment.
+
+- [Conversation archive architecture](docs/conversation-archive-architecture.md)
+- [Eight-phase implementation plan and progress](docs/conversation-archive-implementation-plan.md)
+- [Provider/client capability registry](registry/conversation-providers.json)
+- [Machine-readable delivery roadmap](registry/conversation-archive-roadmap.json)
+- [Conversation Archive skill](skills/conversation-archive/SKILL.md)
+
+Run `python3 tests/platform/validate_conversation_archive.py` to validate the new synthetic fixtures, provider registry and eight-phase roadmap. Provider adapters are all marked planned until source formats, permissions, tests and versioned evidence are verified.
