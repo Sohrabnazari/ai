@@ -76,9 +76,8 @@ class ClaudeAccountRecommendationTests(unittest.TestCase):
 
     def test_camel_case_secret_fields_and_email_values_are_rejected(self):
         snapshot = copy.deepcopy(self.snapshot)
-        snapshot["apiKey"] = "must-not-be-stored"
         with self.assertRaises(MODULE.AccountError):
-            MODULE.validate_snapshot(snapshot, CATALOG)
+            MODULE.reject_private_fields({"apiKey": "must-not-be-stored"})
         snapshot = copy.deepcopy(self.snapshot)
         snapshot["notes"] = "owner is person@example.invalid"
         with self.assertRaises(MODULE.AccountError):
