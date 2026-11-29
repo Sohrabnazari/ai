@@ -37,6 +37,14 @@ class PersonalVisibilityInventoryCliTests(unittest.TestCase):
             self.assertEqual(duplicate.returncode, 2)
             self.assertEqual(path.read_bytes(), before)
 
+    def test_template_refuses_to_write_private_account_data_inside_repository(self):
+        path = ROOT / ".personal-visibility-private-inventory-test.json"
+        self.assertFalse(path.exists())
+        result = self.run_cli("template", "--output", str(path), "--account-ref", "acct_repo-test")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("outside the Git repository", result.stderr)
+        self.assertFalse(path.exists())
+
     def test_add_account_preserves_existing_inventory_and_rejects_duplicate_alias(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "accounts.json"
