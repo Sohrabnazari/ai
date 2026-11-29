@@ -154,8 +154,8 @@ def probe_cli_version() -> tuple[str, str]:
         return "0.0.0", "unknown"
     if completed.returncode != 0:
         return "0.0.0", "unknown"
-    output = (completed.stdout + "\\n" + completed.stderr)[:1000]
-    match = re.search(r"(?<![0-9])([0-9]+\\.[0-9]+\\.[0-9]+)(?![0-9])", output)
+    output = (completed.stdout + chr(10) + completed.stderr)[:1000]
+    match = re.search(r"(?<![0-9])([0-9]+[.][0-9]+[.][0-9]+)(?![0-9])", output)
     if not match:
         return "0.0.0", "unknown"
     return match.group(1), "claude_cli_version"
@@ -210,7 +210,7 @@ def write_runtime_evidence_template(path: Path) -> Path:
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
             json.dump(runtime_evidence_template(), handle, indent=2)
-            handle.write("\\n")
+            handle.write(chr(10))
             handle.flush()
             os.fsync(handle.fileno())
     except Exception:
