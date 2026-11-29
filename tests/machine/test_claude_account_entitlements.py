@@ -228,6 +228,22 @@ class AccountEntitlementTests(unittest.TestCase):
             check=False,
         )
 
+    def test_native_auth_probe_uses_documented_exit_code_without_login_flag(self):
+        runner = Mock(return_value=type("Completed", (), {
+            "returncode": 0,
+            "stdout": json.dumps({"authMethod": "claude.ai"}),
+            "stderr": "",
+        })())
+        result = account.probe_claude_auth(
+            runner=runner,
+            which=lambda name: "/usr/bin/claude",
+            environ={},
+            now=self.NOW,
+        )
+        self.assertTrue(result["logged_in"])
+        self.assertEqual(result["auth_kind"], "claude_account")
+        self.assertEqual(result["authentication_state"], "verified")
+
     def test_api_key_environment_presence_overrides_subscription_auth_kind(self):
         runner = Mock(return_value=type("Completed", (), {
             "returncode": 0,
