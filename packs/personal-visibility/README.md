@@ -7,12 +7,23 @@ Brand Strategist; Content Researcher; Content Creator; Editor and Fact Checker; 
 
 Role files are specifications, not running agents. The host runtime must instantiate them and provide authorized tools.
 
+## Operating schedule
+See SCHEDULE.md for the recommended solo-professional cadence, local-time requirements, budgets, dependencies, pause behavior, and read-only limits. These are schedule contracts, not active jobs.
+
 ## Workflows
 - Profile audit: read-only baseline, evidence-linked findings, prioritized improvements.
 - Strategy: positioning, audience, content pillars, voice, and success metrics.
 - Weekly content cycle: research, brief, draft, review, approval, scheduling, measurement.
 - Community engagement: discover relevant public conversations and prepare replies for human review.
-- Performance review: compare equivalent reporting windows and propose experiments.
+- Performance review: compare equivalent reporting windows and propose experiments using workflows/performance-review.md.
+
+## Learning and reporting
+- policies/learning-and-corrections.md defines append-only corrections, precedence, review, and protected guardrails.
+- templates/voice-profile.md stores user-confirmed voice traits and representative writing evidence.
+- templates/correction-record.md records dated, reviewable changes.
+- templates/weekly-report.md provides platform-separated metrics, uncertainty, decisions, and experiments.
+
+Performance observations may suggest changes; they never silently rewrite the user's voice guide or safety policy.
 
 ## Install
     python3 installer/manage.py plan /path/to/project personal-visibility
