@@ -150,9 +150,13 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Implementation boundaries](docs/platform-implementation-boundaries.md)
 - [Machine-readable roadmap](registry/platform-roadmap.json)
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
+- [Second Brain Core architecture](docs/second-brain-core-architecture.md)
+- [Second Brain Core API and adapter contracts](docs/second-brain-core-api-contract.md)
+- [Second Brain Core implementation plan and progress](docs/second-brain-core-implementation-plan.md)
+- [Second Brain Core machine-readable roadmap](registry/second-brain-core-roadmap.json)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
+The platform roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 7 active contract milestones (B1, B2, B3, E1, E2, E3, H0), and 17 planned milestones. The Second Brain Core sub-plan has 7 delivery phases: its design baseline is delivered in the linked documents, while all 6 private-runtime phases remain planned (0% runtime completion). CI validates the platform and Second Brain roadmap contracts.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
