@@ -240,19 +240,19 @@ This chart reports milestone state, not implementation effort. A1 is not complet
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged | 1 | 2.17% |
-| Open stacked draft PR | 6 | 13.04% |
-| In progress | 8 | 17.39% |
-| Planned | 30 | 65.22% |
-| Contract complete (C1; runtime pending) | 1 | 2.17% |
-| **Total** | **46** | **100%** |
+| Merged | 1 | 2.13% |
+| Open stacked draft PR | 6 | 12.77% |
+| In progress | 9 | 19.15% |
+| Planned | 30 | 63.83% |
+| Contract complete (C1; runtime pending) | 1 | 2.13% |
+| **Total** | **47** | **100%** |
 
 Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
 
 
 ## Claude Ultra Engineering Efficiency track
 
-This is a seven-phase, single-subscription optimization workstream under Agent Intelligence. It is scoped to one Claude Ultra subscription and Claude Code; it does not introduce other providers or API-billed agents.
+This is an eight-phase, single-selected-account optimization workstream under Agent Intelligence. C1-C7 retain the Ultra-oriented baseline; C8 adds release capabilities gated by the selected account's verified plan/model/usage evidence. It does not introduce other providers or API-billed agents.
 
 | ID | Deliverable | State | Exit evidence |
 |---|---|---|---|
@@ -263,20 +263,27 @@ This is a seven-phase, single-subscription optimization workstream under Agent I
 | C5 | Bounded Claude subagents, dependency scheduling, isolated worktrees | Planned | Two-worker baseline; third worker only after benchmark evidence |
 | C6 | Controlled benchmark runner, quality metrics, usage analytics and chart data | Planned | Repeatable same-task baseline/optimized comparisons with sample size |
 | C7 | Allowance guardrails, runbooks, dashboard integration and continuous calibration | Planned | Subscription-only execution and human approval gates verified |
+| C8 | Claude Code 2.1.321+ release capability integration | In progress | Nine feature contracts, tier-aware Fable gates, cloud/storage/usage/session/effort/auto-mode safety; runtime verification remains pending |
 
-### C1 progress and implementation boundary
+### C1 and C8 progress and implementation boundary
 
-- Contract/documentation delivery: 1 of 7 phases complete (14.3%).
-- Runtime/evidence delivery: 0 of 7 phases complete (0%).
+- Contract/documentation delivery: C1 is complete and C8 artifacts are staged; 2 of 8 phases have artifacts (25%), with 1 of 8 fully complete (12.5%).
+- Runtime/evidence delivery: 0 of 8 phases complete (0%).
+- C8 subphase contract coverage: 9/9 (100%); runtime feature verification: 0/9.
 - C1 does not claim a live collector, subscription quota API, router, scheduler, or dashboard.
+- C8 adds nine release-feature contracts, but no Anthropic desktop/CLI feature is implemented by this repository.
+- Fable 5.2 requires v2.1.321+, exact `claude-fable-5-2` visibility, and separate Fable usage. Pro/Team Standard promo expiry is 2026-11-16; Max/Ultra/Team Premium reset window is no later than 2027-03-08 and remains account-verified.
+- Cloud API keys are collected only by a host-managed form that the model cannot read; storage deletion, settings writes, and trust-scope expansion remain approval-gated.
 - Historical workload proportions are normalized and redacted; absolute token counts and spend are not committed.
 - The 25% per-task reduction / 33.3% throughput improvement is a benchmark hypothesis, not a measured result.
 
 ~~~mermaid
 xychart-beta
   title "Claude Ultra efficiency phase status"
-  x-axis ["Contract complete", "Runtime planned"]
-  y-axis "Phases" 0 --> 7
-  bar [1, 6]
+  x-axis ["Contract complete", "In progress", "Runtime planned"]
+  y-axis "Phases" 0 --> 8
+  bar [1, 1, 6]
 ~~~
+
+C8 details and the release feature matrix are in [claude-code-2.1.321-release-integration.md](claude-code-2.1.321-release-integration.md).
 
