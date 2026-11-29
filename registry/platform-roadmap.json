@@ -434,6 +434,16 @@
             "P7"
           ],
           "evidence": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29"
+        },
+        {
+          "id": "P9",
+          "title": "Request-level account/model entitlement decision",
+          "state": "in_progress",
+          "depends_on": [
+            "P8",
+            "P7"
+          ],
+          "evidence": "feat/phase-12-p9-capacity-boundary-entitlement-evaluator-2026-11-29"
         }
       ]
     }
@@ -441,7 +451,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 23,
+    "in_progress": 24,
     "planned": 24
   }
 }
