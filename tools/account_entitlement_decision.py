@@ -247,8 +247,8 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy):
         model_alias,
         "eligible",
         workload_band=recommendation["workload_band"],
-        task_classes=recommendation["task_classes"],
-        long_running_tasks_allowed=recommendation["long_running_tasks_allowed"],
+        task_classes=recommendation["eligible_task_classes"],
+        long_running_tasks_allowed="long_running" in recommendation["eligible_task_classes"],
         usage_window=usage_window,
         max_concurrent_sessions=max_sessions,
     )
