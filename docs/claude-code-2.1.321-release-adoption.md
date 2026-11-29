@@ -270,12 +270,15 @@ The release adoption plan is now paired with an offline evaluator that consumes 
 
 A plan label is not proof of a feature. Cloud environment setup is limited to a verified active Pro, Max, or Ultra subscription and still requires an observed runtime feature plus fresh authoritative usage. Fable 5.2 requires the exact claude-fable-5-2 model alias and a separate current billing gate. The Pro/Team Standard promotion is expired; Max/Ultra/Team Premium reset eligibility must be confirmed in Settings > Usage. Explicitly enabled usage credits are a separate approved billing path. Team Premium is recognized only from the exact verified Team Premium label, never a generic Team label or a substring match.
 
-Run the evaluator locally with private evidence files:
+Create a private, unknown-by-default runtime evidence file, then populate it from the local Claude Code UI and the account's own Usage/Billing screens:
 
 ```bash
-python3 tools/claude_code_release_readiness.py validate-runtime-evidence /path/to/runtime-evidence.json
-python3 tools/claude_code_release_readiness.py report --account-snapshot /path/to/private-account-snapshot.json --runtime-evidence /path/to/private-runtime-evidence.json
+python3 tools/claude_code_release_readiness.py template --output ~/.local/share/ai-dev-kit/runtime-evidence/claude-code.json
+python3 tools/claude_code_release_readiness.py validate-runtime-evidence ~/.local/share/ai-dev-kit/runtime-evidence/claude-code.json
+python3 tools/claude_code_release_readiness.py report --account-snapshot /path/to/private-account-snapshot.json --runtime-evidence ~/.local/share/ai-dev-kit/runtime-evidence/claude-code.json
 ```
+
+The template probes only `claude --version`, using a restricted environment and storing only the parsed semantic version. If the CLI is missing or the version cannot be parsed, it records `0.0.0` with source `unknown`. Surfaces, commands, effort levels, features, model aliases, usage and billing start unknown/empty; null usage/billing timestamps mean no observation exists, not zero usage. The file is created outside the repository with mode `0600` in a mode-`0700` directory, refuses symlinks and overwrites, and never reads account credentials or raw command output. The existing P8 account snapshot remains a separate required input.
 
 The report is advisory and fail-closed. It does not read credentials, call provider APIs, launch Claude, enable credits, start cloud sessions, change settings, or delete worktrees. Unknown/stale evidence remains blocked or conditional. Multiple eligible subscriptions require operator choice.
 
@@ -284,7 +287,7 @@ The report is advisory and fail-closed. It does not read credentials, call provi
 | Subphase | Deliverable | State |
 |---|---|---|
 | R2.1 | Reuse P8 account snapshot and plan evidence | Staged |
-| R2.2 | Runtime evidence schema and freshness validation | Staged |
+| R2.2 | Runtime evidence schema, private unknown-only template and freshness validation | Staged |
 | R2.3 | Per-feature readiness for cloud setup, Fable, and desktop/CLI features | Staged |
 | R2.4 | Synthetic regression coverage and CI | Staged |
 | R2.5 | Real account/runtime verification and operator sign-off | Planned |
