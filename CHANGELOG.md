@@ -1,3 +1,11 @@
+## Unreleased — Phase 13 local provider CLI and plan-tier discovery
+
+- Added an executable-presence-only doctor for OpenAI Codex, Claude Code, Grok, Cursor Agent, and Gemini CLI candidates; no provider command is executed.
+- Added a guided capture flow for plan tier, exact plan label, subscription state, billing mode, self-reported authentication, and explicitly observed model access.
+- Stores the inventory only under the local XDG config directory by default, with owner-only file permissions; repository paths, symlink destinations, and duplicate aliases are rejected unless explicitly replaced.
+- Reports plan/account eligibility separately from dispatch eligibility; quota remains unknown and cannot be inferred from a paid tier or installed CLI.
+- Added offline regression coverage and CI wiring. No real account, plan, credential, or quota was inspected.
+
 ## Unreleased — Phase 13 provider account entitlement discovery
 
 - Added a provider-neutral, strict account entitlement inventory schema and empty local-private template.
