@@ -50,6 +50,7 @@ class PersonalVisibilityAccountCaptureTests(unittest.TestCase):
         self.assertEqual(account["plan"]["verification_source"], "account_billing_ui")
         self.assertEqual(account["plan"]["verified_at"], NOW.isoformat())
         self.assertEqual(account["entitlements"][0]["verification_state"], "verified")
+        self.assertEqual(account["entitlements"][0]["source"], "account_billing_ui")
         self.assertEqual(account["access"]["publish"], "unknown")
 
     def test_verified_plan_requires_account_ui_evidence(self):
@@ -116,6 +117,7 @@ class PersonalVisibilityAccountCaptureTests(unittest.TestCase):
         )
         self.assertIn("Synthetic Premium Example", report)
         self.assertIn("account_billing_ui", report)
+        self.assertIn("advanced_audience_insights", report)
         self.assertIn("Account fit score", report)
         self.assertIn("mermaid", report)
         self.assertIn("manual_workflow", report)
