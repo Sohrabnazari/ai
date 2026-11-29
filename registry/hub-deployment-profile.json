@@ -1,0 +1,141 @@
+{
+  "$schema": "../schemas/hub-deployment-profile.schema.json",
+  "schema_version": "1.0.0",
+  "id": "remote-ai-hub-initial-deployment",
+  "status": "proposed",
+  "approval": {
+    "owner_approved": false,
+    "h1_authorized": false
+  },
+  "host_inventory": {
+    "state": "unknown",
+    "evidence": [],
+    "note": "No server was inspected for this proposal; do not infer host facts from developer workstation information."
+  },
+  "decisions": {
+    "deployment_topology": {
+      "status": "proposed",
+      "recommendation": "single_host_docker_compose",
+      "rationale": "Start with separately restartable services on one dedicated Linux host; preserve service boundaries for later worker hosts.",
+      "owner_confirmation_required": true
+    },
+    "user_model": {
+      "status": "proposed",
+      "recommendation": "single_user_initial_release",
+      "rationale": "Avoid multi-tenant authorization and isolation complexity until a concrete multi-user requirement exists.",
+      "owner_confirmation_required": true
+    },
+    "network_exposure": {
+      "status": "proposed",
+      "recommendation": "vpn_only_no_public_ingress",
+      "rationale": "Keep the control plane private for the first release; do not expose an unauthenticated public endpoint.",
+      "owner_confirmation_required": true
+    },
+    "identity": {
+      "status": "owner_input_required",
+      "recommendation": "oidc_with_existing_identity_provider;_provider_not_selected",
+      "rationale": "Use an existing OIDC identity provider with project-scoped roles. If none is available, defer remote deployment rather than inventing custom password authentication.",
+      "owner_confirmation_required": true
+    },
+    "authorization": {
+      "status": "proposed",
+      "recommendation": "project_scoped_role_based_access",
+      "rationale": "Enforce project membership and action-level approval in the control plane even for the initial single-user deployment.",
+      "owner_confirmation_required": true
+    },
+    "secret_storage": {
+      "status": "proposed",
+      "recommendation": "host_root_owned_secret_files_mounted_as_compose_secrets",
+      "rationale": "Keep secret files outside Git and project workspaces, root-owned with restrictive permissions on encrypted host storage. Reassess for an external secret manager before multi-host or multi-user operation.",
+      "owner_confirmation_required": true
+    },
+    "worker_secret_access": {
+      "status": "proposed",
+      "recommendation": "no_control_plane_database_or_host_credentials_in_workers",
+      "rationale": "Workers receive only task-scoped short-lived credentials through a separately reviewed broker; never mount host home, SSH, cloud credentials, or Docker socket.",
+      "owner_confirmation_required": true
+    },
+    "workload_trust": {
+      "status": "proposed",
+      "recommendation": "trusted_private_repositories_only",
+      "rationale": "Do not accept arbitrary public/untrusted repositories in the first release.",
+      "owner_confirmation_required": true
+    },
+    "worker_isolation": {
+      "status": "proposed",
+      "recommendation": "non_root_hardened_container_for_trusted_code_only",
+      "rationale": "Drop capabilities, read-only root filesystem, no-new-privileges, bounded resources, task-scoped mounts and host-enforced egress. This is not a hostile multi-tenant sandbox.",
+      "owner_confirmation_required": true
+    },
+    "multi_tenant_execution": {
+      "status": "proposed",
+      "recommendation": "blocked_until_gvisor_or_firecracker_evaluated",
+      "rationale": "Do not run mutually untrusted tenants or hostile repositories under plain Docker isolation without additional isolation evidence.",
+      "owner_confirmation_required": true
+    },
+    "network_egress": {
+      "status": "proposed",
+      "recommendation": "deny_by_default_host_firewall_or_egress_proxy_allowlist",
+      "rationale": "Allow only explicitly required Git, package registry and provider endpoints. Docker Compose network declarations alone are not an egress security boundary.",
+      "owner_confirmation_required": true
+    },
+    "workspace_storage": {
+      "status": "owner_input_required",
+      "recommendation": "encrypted_per_project_local_volumes_on_dedicated_host",
+      "rationale": "Requires host storage inventory, encryption/key-management confirmation, capacity and backup checks.",
+      "owner_confirmation_required": true
+    },
+    "artifact_storage": {
+      "status": "owner_input_required",
+      "recommendation": "separate_encrypted_local_artifact_store",
+      "rationale": "Separate artifacts from workspace mounts and database; do not retain prompt/source contents by default.",
+      "owner_confirmation_required": true
+    },
+    "retention_and_deletion": {
+      "status": "owner_input_required",
+      "recommendation": "explicit_retention_by_data_class_before_h1",
+      "rationale": "Retention periods, deletion guarantees and legal requirements need owner approval; no default duration is invented here.",
+      "owner_confirmation_required": true
+    },
+    "concurrency": {
+      "status": "owner_input_required",
+      "recommendation": "one_active_worker_until_host_capacity_verified",
+      "rationale": "Raise concurrency only after real CPU, RAM, disk and workload measurements.",
+      "owner_confirmation_required": true
+    },
+    "resource_envelope": {
+      "status": "owner_input_required",
+      "recommendation": "set_per_worker_and_host_reserve_limits_after_inventory",
+      "rationale": "Do not guess CPU, memory, disk, process or wall-clock budgets without server measurements.",
+      "owner_confirmation_required": true
+    },
+    "backup_and_recovery": {
+      "status": "owner_input_required",
+      "recommendation": "encrypted_off_host_backups_and_restore_rehearsal_before_h1",
+      "rationale": "RPO, RTO, backup location, retention and restore ownership require explicit approval and a tested restore.",
+      "owner_confirmation_required": true
+    },
+    "provider_eligibility": {
+      "status": "owner_input_required",
+      "recommendation": "no_provider_approved_until_h0_01_runtime_evidence",
+      "rationale": "Provider account eligibility, execution mode, billing owner, geographic controls and credential lifecycle remain unverified.",
+      "owner_confirmation_required": true
+    }
+  },
+  "owner_inputs_required": [
+    "Confirm single-user initial scope and whether any additional operator accounts are required.",
+    "Identify the dedicated server provider/region, OS image, CPU, RAM, disks, existing workloads, firewall and SSH access path.",
+    "Confirm whether a private VPN already exists and which OIDC identity provider is available.",
+    "Choose the secret manager or approve host-managed encrypted secret files for the first single-host deployment.",
+    "Confirm storage encryption, backup destination, retention periods, RPO and RTO.",
+    "Approve allowed repository trust level, provider endpoints, Git hosts and package registries for egress.",
+    "Run H0-01 provider execution and H0-02 worker isolation experiments before authorizing H1."
+  ],
+  "explicit_non_goals": [
+    "public_multi_tenant_service",
+    "untrusted_repository_execution",
+    "provider_subscription_session_transfer",
+    "automatic_api_billing_fallback",
+    "production_deployment_or_host_mutation"
+  ]
+}
