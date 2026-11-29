@@ -215,9 +215,11 @@ class ReleaseReadinessTests(unittest.TestCase):
             [self.evidence, self.evidence],
             self.now,
         )
-        self.assertEqual(report["state"], "operator_must_choose")
-        self.assertEqual(report["eligible_account_refs"], ["claude-primary", "claude-secondary"])
-        self.assertIsNone(report["recommended_account_ref"])
+        self.assertEqual(report["state"], "evaluated")
+        self.assertEqual(report["eligible_account_refs_by_feature"]["cloud_environment_setup"],
+                         ["claude-primary", "claude-secondary"])
+        self.assertIsNone(report["recommended_account_ref_by_feature"]["cloud_environment_setup"])
+        self.assertTrue(report["operator_choice_required_by_feature"]["cloud_environment_setup"])
         self.assertFalse(report["automatic_account_selection"])
         self.assertFalse(report["automatic_rotation"])
 
@@ -227,8 +229,9 @@ class ReleaseReadinessTests(unittest.TestCase):
             [self.evidence, self.evidence],
             self.now,
         )
-        self.assertEqual(report["state"], "one_eligible_account")
-        self.assertEqual(report["recommended_account_ref"], "claude-primary")
+        self.assertEqual(report["state"], "evaluated")
+        self.assertEqual(report["recommended_account_ref_by_feature"]["cloud_environment_setup"], "claude-primary")
+        self.assertFalse(report["operator_choice_required_by_feature"]["cloud_environment_setup"])
         self.assertFalse(report["automatic_account_selection"])
 
     def test_account_and_runtime_evidence_files_must_be_paired(self):
