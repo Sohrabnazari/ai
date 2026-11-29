@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/h0-deployment-decisions.schema.json",
+  "title": "Remote AI Hub H0 deployment decision snapshot",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "status",
+    "updated_at",
+    "approved_user_constraints",
+    "proposed_defaults",
+    "host_inventory",
+    "unresolved_decisions",
+    "h1_authorized",
+    "scope_note"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "status": { "enum": ["proposed", "partially_decided", "approved", "blocked"] },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "approved_user_constraints": {
+      "type": "object",
+      "required": ["deployment_model", "autonomy_mode", "integration_model", "runtime_repository"],
+      "properties": {
+        "deployment_model": { "const": "self_hosted" },
+        "autonomy_mode": { "const": "semi_autonomous" },
+        "integration_model": { "const": "unified_orchestration_separate_boundaries" },
+        "runtime_repository": { "const": "separate_ai_hub" }
+      },
+      "additionalProperties": false
+    },
+    "proposed_defaults": {
+      "type": "object",
+      "required": [
+        "initial_user_model",
+        "network_access",
+        "vpn_provider",
+        "edge_proxy",
+        "worker_runtime",
+        "max_concurrent_code_writers",
+        "network_egress",
+        "model_gateway",
+        "provider_execution_mode",
+        "secret_store"
+      ],
+      "properties": {
+        "initial_user_model": { "const": "single_user_first" },
+        "network_access": { "const": "private_vpn_only" },
+        "vpn_provider": { "const": "unresolved" },
+        "edge_proxy": { "const": "caddy_tls_proposed" },
+        "worker_runtime": { "const": "docker_hardened_prototype_only" },
+        "max_concurrent_code_writers": { "const": 2 },
+        "network_egress": { "const": "default_deny_allowlist" },
+        "model_gateway": { "const": "litellm_candidate_unverified" },
+        "provider_execution_mode": { "const": "unresolved_until_h0_01_evidence" },
+        "secret_store": { "const": "runtime_injected_scoped_secrets_choice_unresolved" }
+      },
+      "additionalProperties": false
+    },
+    "host_inventory": {
+      "type": "object",
+      "required": ["state", "evidence"],
+      "properties": {
+        "state": { "enum": ["verified", "assumed", "unknown", "not_applicable"] },
+        "evidence": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "unresolved_decisions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "h1_authorized": { "const": false },
+    "scope_note": { "type": "string", "minLength": 1 }
+  },
+  "additionalProperties": false
+}
