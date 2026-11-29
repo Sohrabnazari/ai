@@ -1,0 +1,31 @@
+{
+  "entitlement_id": "sae_synthetic-linkedin-unknown",
+  "platform": "linkedin",
+  "account_ref": "synthetic-private-account-ref",
+  "account_state": "unknown",
+  "plan": {
+    "tier": "unknown",
+    "billing_period": "unknown"
+  },
+  "verification": {
+    "state": "unverified",
+    "source": "unknown"
+  },
+  "access": {
+    "mode": "not_connected",
+    "scopes": []
+  },
+  "capabilities": [
+    {"capability_id": "analytics_read", "availability": "unknown"},
+    {"capability_id": "audience_insights", "availability": "unknown"},
+    {"capability_id": "content_schedule", "availability": "unknown"},
+    {"capability_id": "content_publish", "availability": "unknown"},
+    {"capability_id": "profile_cta", "availability": "unknown"}
+  ],
+  "limits": [
+    {"limit_id": "analytics_history_days", "state": "unknown", "unit": "days"},
+    {"limit_id": "monthly_search_quota", "state": "unknown", "unit": "requests"}
+  ],
+  "captured_at": "2026-11-29T12:00:00Z",
+  "notes": "Synthetic fixture only. No LinkedIn account was accessed; plan, capabilities, and limits are intentionally unknown."
+}
