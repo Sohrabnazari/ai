@@ -281,6 +281,3 @@ python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-prim
 
 The template starts with unknown values and does not inspect or connect an account. Populate it only from sanitized facts in `/status`, `/usage`, `/model`, and account Settings. Keep the resulting snapshot outside Git.
 
-
-
-The first provider-specific helper is Anthropic/Claude: `installer/account.py` uses the source-backed `registry/claude-plan-entitlements.json` catalog and asks the operator to record only sanitized facts from `/status`, `/usage`, `/model`, and Settings > Billing. It does not query account endpoints or read credentials. See [P8 account entitlement plan](docs/phase-12-account-entitlements.md).
