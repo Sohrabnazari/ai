@@ -214,3 +214,15 @@ Phase 11 R3 follow-up: a private, evidence-backed inventory for available provid
 - [Offline inventory CLI](tools/provider_account_inventory.py)
 
 The populated inventory belongs in the operator's private config directory, not this repository. The initial CLI does not log in, inspect credentials, scrape provider websites, or claim real account tiers. Provider-specific read-only probes remain a later phase.
+
+
+### Phase 11 R3 — Codex account preflight
+
+The provider account inventory now has an opt-in, read-only Codex CLI authentication probe. It checks the documented Codex login-status command but never infers ChatGPT plan tier, model access, or quota from a successful login.
+
+~~~bash
+python3 tools/codex_account_preflight.py
+python3 tools/codex_account_preflight.py --output ~/.config/ai-native/codex-auth-observation.json
+~~~
+
+The output is redacted and local-private (0600). Unknown CLI output stays unknown. Copy the sanitized account record into the private provider inventory only after review. See [R3 account inventory](docs/provider-account-entitlement-inventory.md).
