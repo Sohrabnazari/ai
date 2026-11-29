@@ -67,7 +67,11 @@ Idle compaction is intended to preserve prompt-cache efficiency. The release not
 ### Other compatibility notes
 
 - Queued messages are restored after desktop app restart/update/crash for local sessions.
+- Most requests now send only new messages instead of retransmitting the full conversation.
 - Model switching may summarize a long conversation before the switch.
+- Cloud routines expose an effort-level selector when creating or editing a routine.
+- IDE extensions are no longer installed automatically from an IDE terminal; use /ide from an outside terminal or the editor's extension view to install/update.
+- Fork subagents inherit the full conversation and are the default in desktop and VS Code; terminal already used this default.
 - permissions.blockWritesOutsideWorkingDirectories blocks Write/Edit/NotebookEdit outside working directories, but does not constrain shell commands, MCP tools or hooks. Those need independent permission boundaries.
 - Background subagent efficiency and all speed/usage claims remain vendor-reported until measured in a controlled benchmark.
 
