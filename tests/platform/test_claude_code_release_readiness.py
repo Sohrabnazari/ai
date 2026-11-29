@@ -258,12 +258,19 @@ class ReleaseReadinessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = readiness.write_runtime_template(Path(directory) / "runtime.json")
             self.assertEqual(os.stat(output).st_mode & 0o777, 0o600)
+            self.assertEqual(os.stat(output.parent).st_mode & 0o777, 0o700)
             data = json.loads(output.read_text(encoding="utf-8"))
             readiness.validate_runtime_evidence(data)
             self.assertTrue(all(item["state"] == "unknown" for item in data["features"].values()))
+            self.assertTrue(all(item["verified_at"] is None for item in data["features"].values()))
             self.assertEqual(data["model_aliases"][0]["state"], "unknown")
+            self.assertIsNone(data["model_aliases"][0]["verified_at"])
             self.assertEqual(data["usage"]["state"], "unknown")
+            self.assertIsNone(data["usage"]["verified_at"])
             self.assertEqual(data["billing"]["usage_credits"], "unknown")
+            self.assertEqual(data["billing"]["source"], "unknown")
+            self.assertEqual(data["billing"]["confidence"], "unknown")
+            self.assertIsNone(data["billing"]["verified_at"])
 
     def test_runtime_template_refuses_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -271,6 +278,54 @@ class ReleaseReadinessTests(unittest.TestCase):
             output.write_text("keep", encoding="utf-8")
             with self.assertRaises(FileExistsError):
                 readiness.write_runtime_template(output)
+
+    def test_runtime_template_refuses_shared_parent_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory) / "shared"
+            parent.mkdir(mode=0o755)
+            parent.chmod(0o755)
+            with self.assertRaisesRegex(ValueError, "directory must be private"):
+                readiness.write_runtime_template(parent / "runtime.json")
+            self.assertFalse((parent / "runtime.json").exists())
+
+    def test_runtime_template_refuses_symlink_destinations_and_parents(self):
+        with tempfile.TemporaryDirectory() as directory:
+            actual_parent = Path(directory) / "actual"
+            actual_parent.mkdir(mode=0o700)
+            file_target = actual_parent / "target.json"
+            file_target.write_text("keep", encoding="utf-8")
+            file_link = Path(directory) / "file-link.json"
+            file_link.symlink_to(file_target)
+            with self.assertRaises(FileExistsError):
+                readiness.write_runtime_template(file_link)
+
+            parent_link = Path(directory) / "parent-link"
+            parent_link.symlink_to(actual_parent, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, "symbolic links"):
+                readiness.write_runtime_template(parent_link / "runtime.json")
+
+    def test_non_unknown_runtime_observations_require_verification_timestamps(self):
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["features"]["storage_dialog"]["state"] = "available"
+        evidence["features"]["storage_dialog"]["verified_at"] = None
+        with self.assertRaisesRegex(ValueError, "feature.*verified_at may be null"):
+            readiness.validate_runtime_evidence(evidence)
+
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["model_aliases"][0]["state"] = "available"
+        evidence["model_aliases"][0]["verified_at"] = None
+        with self.assertRaisesRegex(ValueError, "model_aliases.verified_at may be null"):
+            readiness.validate_runtime_evidence(evidence)
+
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["usage"].update(state="available", verified_at=None)
+        with self.assertRaisesRegex(ValueError, "usage.verified_at may be null"):
+            readiness.validate_runtime_evidence(evidence)
+
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["billing"].update(usage_credits="disabled", verified_at=None)
+        with self.assertRaisesRegex(ValueError, "billing.verified_at may be null"):
+            readiness.validate_runtime_evidence(evidence)
 
     def test_runtime_template_refuses_repository_storage(self):
         with self.assertRaises(ValueError):
