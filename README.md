@@ -170,6 +170,7 @@ A reusable, human-governed capability for professional profile audits, evidence-
 
 - [Personal Visibility Agency](docs/personal-visibility-agency.md)
 - [Research evaluation](docs/personal-visibility-research.md)
+- [Employee and publisher integration evaluation](docs/personal-visibility-integration-evaluation.md)
 - [Data model](docs/personal-visibility-data-model.md)
 - [Eight-phase delivery plan and progress](docs/personal-visibility-roadmap.md)
 - [Installable pack](packs/personal-visibility/README.md)
