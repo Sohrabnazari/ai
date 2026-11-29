@@ -170,6 +170,76 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         snapshot["available_model_aliases"].append("fable")
         self.assertEqual(self.evaluate(snapshot, "fable")["decision"], "needs_human")
 
+    def fable_snapshot(self, tier="max"):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["plan_tier"] = tier
+        snapshot["available_model_aliases"].append("claude-fable-5-2")
+        snapshot["fable_usage"] = {
+            "state": "available",
+            "observed_at": "2026-11-29T10:05:00Z",
+            "evidence": {
+                "confidence": "authoritative",
+                "source": "claude_settings_usage",
+                "capture_mode": "provider_native"
+            }
+        }
+        if tier in {"team_standard", "team_premium"}:
+            snapshot["plan_evidence"]["source"] = "team_admin"
+        return snapshot
+
+    def test_fable_5_2_max_requires_and_accepts_separate_usage_evidence(self):
+        snapshot = self.fable_snapshot("max")
+        snapshot.pop("fable_usage")
+        result = self.evaluate(snapshot, "claude-fable-5-2")
+        self.assertEqual(result["decision"], "needs_human")
+        self.assertEqual(result["reason_codes"], ["fable_usage_evidence_missing"])
+
+        snapshot = self.fable_snapshot("max")
+        result = self.evaluate(snapshot, "claude-fable-5-2")
+        self.assertEqual(result["decision"], "eligible")
+        self.assertEqual(result["workload_band"], "balanced")
+        self.assertEqual(result["max_concurrent_sessions"], 2)
+
+    def test_fable_5_2_pro_is_not_granted_by_expired_promotion_or_usage_credits(self):
+        result = self.evaluate(self.fable_snapshot("pro"), "claude-fable-5-2")
+        self.assertEqual(result["decision"], "needs_human")
+        self.assertEqual(result["reason_codes"], ["separate_feature_entitlement_unverified"])
+
+    def test_fable_5_2_team_standard_is_not_included(self):
+        result = self.evaluate(self.fable_snapshot("team_standard"), "claude-fable-5-2")
+        self.assertEqual(result["decision"], "blocked")
+        self.assertEqual(result["reason_codes"], ["feature_not_included_in_plan"])
+
+    def test_fable_5_2_team_premium_requires_admin_and_separate_usage(self):
+        snapshot = self.fable_snapshot("team_premium")
+        result = self.evaluate(snapshot, "claude-fable-5-2")
+        self.assertEqual(result["decision"], "eligible")
+        self.assertEqual(result["workload_band"], "organization_balanced")
+
+        snapshot["plan_evidence"]["source"] = "manual_confirmation"
+        result = self.evaluate(snapshot, "claude-fable-5-2")
+        self.assertEqual(result["decision"], "needs_human")
+        self.assertEqual(result["reason_codes"], ["team_plan_requires_admin_evidence"])
+
+    def test_fable_5_2_limit_reached_pauses_only_with_fresh_authoritative_usage(self):
+        snapshot = self.fable_snapshot("max")
+        snapshot["fable_usage"]["state"] = "limit_reached"
+        result = self.evaluate(snapshot, "claude-fable-5-2")
+        self.assertEqual(result["decision"], "paused")
+        self.assertEqual(result["reason_codes"], ["authoritative_fable_usage_limit_reached"])
+
+        snapshot["fable_usage"]["evidence"]["confidence"] = "estimated"
+        result = self.evaluate(snapshot, "claude-fable-5-2")
+        self.assertEqual(result["decision"], "needs_human")
+        self.assertEqual(result["reason_codes"], ["fable_usage_not_authoritative"])
+
+    def test_stale_fable_usage_requires_human_review(self):
+        snapshot = self.fable_snapshot("max")
+        snapshot["fable_usage"]["observed_at"] = "2026-11-29T09:00:00Z"
+        result = self.evaluate(snapshot, "claude-fable-5-2")
+        self.assertEqual(result["decision"], "needs_human")
+        self.assertEqual(result["reason_codes"], ["fable_usage_stale_or_missing"])
+
     def test_decision_contains_no_account_identity_or_credentials(self):
         result = self.evaluate()
         serialized = json.dumps(result).lower()
