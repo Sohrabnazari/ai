@@ -8,6 +8,8 @@ Build a thin vertical slice first: one user, one project, one persistent worker,
 
 ## H0 — Technical spikes and deployment decisions
 
+Execution runbook: [hub-h0-spike-runbook.md](hub-h0-spike-runbook.md). Infrastructure decision template: [hub-h0-decision-record.md](hub-h0-decision-record.md). Evidence contract: [hub-spike-evidence.schema.json](../schemas/hub-spike-evidence.schema.json). Validate evidence records with `python3 tests/hub/validate_h0_evidence.py`. The current H0 branch adds the test contract and templates only; actual provider CLI and worker isolation results remain uncollected.
+
 - Use provider-execution-matrix.md as the starting point; verify every claim against exact pinned CLI versions.
 - Run one disposable fixture task for each candidate provider: read-only exploration, bounded file edit, denied action, structured output, session resume, cancellation, and credential isolation.
 - Validate Docker worker isolation and persistent Git worktree lifecycle.
