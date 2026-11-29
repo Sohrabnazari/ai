@@ -1,15 +1,13 @@
 # Changelog
 
-## Unreleased — Phase 10 Agent Intelligence & Compatibility
+## Unreleased — Agent orchestration integrations
 
-- Added provider-independent Agent Intelligence architecture, keeping AgentMemory canonical and separating roles from provider/model routing.
-- Catalogued the seven supplied prompt/agent research repositories as untrusted, metadata-only research inputs; no prompt corpus is vendored.
-- Added research provenance, license-review, quarantine, and human-promotion governance.
-- Added JSON Schema contracts for research sources, agent profiles, and compiled context packages.
-- Added a standard-library validator and synthetic research-source fixture.
-- Added an eight-milestone Phase 10 roadmap track and progress charts; A1 is in progress and A2–A8 remain planned.
-- Reconciled Phase 9 roadmap registry states for B3, E3, and H0 with the Phase 9 documentation.
-- No live context compiler, AgentMemory schema migration, provider adapter runtime, prompt ingestion service, or evaluation engine is claimed.
+- Added a reusable multi-agent orchestration pack covering Loop Engineering, Open SWE/Robin, Agent Squad, and Ruflo.
+- Added candidate capability/ownership matrix, adapter contract, five-phase adoption plan, and benchmark protocol.
+- Added machine-readable integration registry and standard-library CI validation.
+- Registered the pack with the safe installer; no upstream runtime is vendored or deployed.
+- Marked research and contract phases complete; adapter spikes and live benchmark runs remain planned.
+
 
 ## Unreleased — Brain and Engineering OS contracts
 
