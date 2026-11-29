@@ -1,6 +1,6 @@
 # Phase 12 P8 — account entitlement workstream reconciliation
 
-**Status:** audit and consolidation proposal. No provider account is queried and no competing PR is merged or closed by this reconciliation.
+**Status:** audit and consolidation proposal. No provider account is queried. Only our own duplicate PR #92 was closed; no other competing PR is merged or closed by this reconciliation.
 
 ## Why reconciliation is required
 
@@ -30,7 +30,7 @@ At the audit snapshot:
 | Claude Ultra-specific preflight | [PR #101](https://github.com/Sohrabnazari/ai/pull/101) | Local Ultra plan/usage observation and conservative thresholds | Treat as an optional Claude profile, not a generic default; do not assume the user's plan is Ultra |
 | Earlier account preflight draft | [PR #92](https://github.com/Sohrabnazari/ai/pull/92) | Generic local preflight and a Claude auth-method probe | Closed without merge as duplicate; its auth probe is a candidate enhancement only |
 | Earlier plan-gating draft | [PR #88](https://github.com/Sohrabnazari/ai/pull/88) | Claude plan-aware gating | Closed; do not revive without a unique delta |
-| Earlier R3 routing draft | [PR #89](https://github.com/Sohrabnazari/ai/pull/89) | Provider-neutral account entitlement routing | Closed; reuse its useful policy ideas through the canonical stack |\n
+| Earlier R3 routing draft | [PR #89](https://github.com/Sohrabnazari/ai/pull/89) | Provider-neutral account entitlement routing | Closed related Phase 11 draft; reuse useful policy ideas through the canonical stack |\n
 
 ## Recommended canonical stack
 
