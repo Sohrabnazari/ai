@@ -180,3 +180,13 @@ The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by 
 - [Content brief schema](schemas/content-brief.schema.json)
 
 Phase 10 adds reusable contracts for specialist agent roles, research-to-knowledge ingestion, goal-to-learning journeys, and knowledge-to-content production. These are validated definitions and fixtures, not a deployed Brain runtime or automatic publishing service. See the Phase 10 section in [the platform roadmap](docs/platform-roadmap.md) and the [machine-readable roadmap](registry/platform-roadmap.json).
+
+## Phase 11 — Personal AI Toolchain Integration
+
+- [Integration architecture and rollout](docs/personal-ai-toolchain-integration.md)
+- [Sanitized example profile](registry/personal-ai-toolchain-profile.example.json)
+- [Profile schema](schemas/personal-ai-toolchain-profile.schema.json)
+
+Phase 11 connects existing local provider settings, skills, MCP servers, instructions, agent definitions, and worktrees to the platform through a normalized, auditable profile. The example is limited to Claude Code and Grok, with two isolated Claude account slots and one Grok slot. Cursor remains an IDE; Codex configuration is preserved as inactive legacy input. The profile contains no credentials and marks provider authentication/concurrency as unprobed.
+
+The Phase 11 plan has six contract milestones (T11–T16). The profile/schema, configuration precedence, skill selection, MCP policy, provider-slot routing, and autonomy/worktree policies are represented in this branch. Live CLI probes, adapter execution, remote scheduling, and dashboard/runtime integration remain future work.
