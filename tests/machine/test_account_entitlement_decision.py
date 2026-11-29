@@ -233,6 +233,13 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         self.assertEqual(result["decision"], "needs_human")
         self.assertEqual(result["reason_codes"], ["fable_usage_not_authoritative"])
 
+    def test_malformed_fable_usage_requires_human_review(self):
+        snapshot = self.fable_snapshot("max")
+        del snapshot["fable_usage"]["evidence"]["capture_mode"]
+        result = self.evaluate(snapshot, "claude-fable-5-2")
+        self.assertEqual(result["decision"], "needs_human")
+        self.assertEqual(result["reason_codes"], ["fable_usage_evidence_invalid"])
+
     def test_stale_fable_usage_requires_human_review(self):
         snapshot = self.fable_snapshot("max")
         snapshot["fable_usage"]["observed_at"] = "2026-11-29T09:00:00Z"
