@@ -18,6 +18,12 @@ Provider/model selection must never change the approved task scope, agent role, 
 
 Do not add credentials, private Brain exports, project source code, database migrations, live server code, or worker images here.
 
+## Account entitlement and plan discovery
+
+Account slots are symbolic local aliases, not provider identities. The Hub must consume a fresh, sanitized entitlement snapshot with plan-tier provenance, authentication state, model-access evidence, and provider-reported usage windows. Plan tier, model availability, and remaining allowance are independent facts: a premium subscription label never implies a model entitlement or available quota. Unknown, stale, manual-only, or unsupported evidence fails closed to human review. The initial policy remains Claude Code native-subscription only; optional providers remain disabled until explicit enablement and compatibility/budget review. Accounts are selected explicitly before a run; allowances are never pooled and an exhausted account is never silently replaced mid-run.
+
+The reusable snapshot contract and offline local tooling are defined in [account-entitlement-discovery.md](account-entitlement-discovery.md). The tooling never authenticates, calls provider APIs, reads credential stores, or dispatches model work; live capture and enforcement belong to the AI Coding Hub runtime.
+
 ## Logical architecture
 
 ~~~mermaid

@@ -91,14 +91,14 @@ For the provider-routing workstream in PR #50:
 | R7 | Evaluation and adaptive optimization | Planned; related evaluation contracts exist in #43/#51 |
 | R8 | Dynamic provider onboarding and operator controls | Planned; related profile/registry work exists in #29 |
 
-**PR #50 Phase 11: 0/8 complete, 1/8 in progress, 7/8 planned.** These are stage states, not effort-weighted completion.
+**PR #50 Phase 11: 0/8 complete, 2/8 in progress, 6/8 planned.** These are stage states, not effort-weighted completion.
 
 ~~~mermaid
 xychart-beta
   title "Provider-routing stages (PR #50)"
   x-axis ["Complete", "In progress", "Planned"]
   y-axis "Stages" 0 --> 8
-  bar [0, 1, 7]
+  bar [0, 2, 6]
 ~~~
 
 ### Overlap inventory
@@ -110,6 +110,10 @@ xychart-beta
   y-axis "Workstreams" 0 --> 3
   bar [3, 3, 1, 2]
 ~~~
+
+## R3 account entitlement progress
+
+R3 now has a provider-neutral snapshot schema, explicit-slot policy, offline-first local template/inspect/validate/evaluate tool, synthetic fixtures, and CI regression tests. The tool requires current provider-reported plan-tier evidence, model access and authoritative usage before an account preflight can return eligible. Manual tier labels and API-equivalent token estimates cannot unlock a route. It does not perform authentication, live discovery, dispatch, quota pooling or account switching. Actual account-level verification remains a local operator/runtime task.
 
 ## Next tasks
 

@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_id": "synthetic-unknown-001",
+  "data_classification": "synthetic",
+  "provider_id": "claude-code",
+  "account_slot_id": "claude-primary",
+  "captured_at": "2026-11-29T15:00:00Z",
+  "account_status": "unknown",
+  "authentication": {
+    "state": "unknown",
+    "method": "unknown",
+    "source": "unknown",
+    "observed_at": "2026-11-29T15:00:00Z"
+  },
+  "plan": {
+    "billing_mode": "unknown",
+    "normalized_tier": "unknown",
+    "tier_confidence": "unknown",
+    "source": "unknown",
+    "observed_at": "2026-11-29T15:00:00Z"
+  },
+  "model_access": [],
+  "usage_windows": [],
+  "evidence": {
+    "redacted": true,
+    "raw_evidence_retained": false
+  }
+}

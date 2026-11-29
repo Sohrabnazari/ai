@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/account-entitlement-snapshot.schema.json",
+  "title": "Provider account entitlement snapshot",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "data_classification",
+    "provider_id",
+    "account_slot_id",
+    "captured_at",
+    "account_status",
+    "authentication",
+    "plan",
+    "model_access",
+    "usage_windows",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data_classification": {
+      "enum": [
+        "synthetic",
+        "sanitized_local"
+      ]
+    },
+    "provider_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "account_slot_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "account_status": {
+      "enum": [
+        "active",
+        "expired",
+        "suspended",
+        "unknown"
+      ]
+    },
+    "authentication": {
+      "type": "object",
+      "required": [
+        "state",
+        "method",
+        "source",
+        "observed_at"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "authenticated",
+            "unauthenticated",
+            "expired",
+            "unknown"
+          ]
+        },
+        "method": {
+          "enum": [
+            "native_subscription",
+            "oauth",
+            "api_key",
+            "enterprise_sso",
+            "unknown"
+          ]
+        },
+        "source": {
+          "enum": [
+            "provider_cli_status",
+            "provider_account_portal",
+            "official_api",
+            "manual_operator",
+            "unknown"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "billing_mode",
+        "normalized_tier",
+        "tier_confidence",
+        "source",
+        "observed_at"
+      ],
+      "properties": {
+        "billing_mode": {
+          "enum": [
+            "consumer_subscription",
+            "enterprise_subscription",
+            "api_billing",
+            "unknown"
+          ]
+        },
+        "provider_plan_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_plan_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normalized_tier": {
+          "enum": [
+            "free",
+            "standard",
+            "premium",
+            "pro",
+            "max",
+            "enterprise",
+            "unknown"
+          ]
+        },
+        "tier_confidence": {
+          "enum": [
+            "authoritative",
+            "observed",
+            "manual",
+            "unknown"
+          ]
+        },
+        "source": {
+          "enum": [
+            "provider_cli_status",
+            "provider_account_portal",
+            "official_api",
+            "manual_operator",
+            "config",
+            "unknown"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "model_access": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "model_tier",
+          "status",
+          "confidence",
+          "source",
+          "observed_at"
+        ],
+        "properties": {
+          "model_tier": {
+            "enum": [
+              "lightweight",
+              "standard",
+              "advanced",
+              "unknown"
+            ]
+          },
+          "status": {
+            "enum": [
+              "available",
+              "unavailable",
+              "unverified"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "authoritative",
+              "observed",
+              "manual",
+              "unknown"
+            ]
+          },
+          "source": {
+            "enum": [
+              "provider_cli_status",
+              "provider_account_portal",
+              "official_api",
+              "manual_operator",
+              "unknown"
+            ]
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "usage_windows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "window_id",
+          "kind",
+          "state",
+          "unit",
+          "authority",
+          "source",
+          "observed_at"
+        ],
+        "properties": {
+          "window_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "session",
+              "daily",
+              "weekly",
+              "monthly",
+              "credits",
+              "other"
+            ]
+          },
+          "state": {
+            "enum": [
+              "available",
+              "near_limit",
+              "limit_reached",
+              "unknown",
+              "unavailable"
+            ]
+          },
+          "unit": {
+            "enum": [
+              "requests",
+              "tokens",
+              "credits",
+              "currency_units",
+              "other"
+            ]
+          },
+          "used_units": {
+            "type": "number",
+            "minimum": 0
+          },
+          "limit_units": {
+            "type": "number",
+            "minimum": 0
+          },
+          "remaining_units": {
+            "type": "number",
+            "minimum": 0
+          },
+          "authority": {
+            "enum": [
+              "authoritative",
+              "observed",
+              "estimated",
+              "unknown"
+            ]
+          },
+          "source": {
+            "enum": [
+              "provider_cli_status",
+              "provider_account_portal",
+              "official_api",
+              "manual_operator",
+              "unknown"
+            ]
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resets_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "feature_grants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "feature_id",
+          "enabled",
+          "confidence",
+          "source"
+        ],
+        "properties": {
+          "feature_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "confidence": {
+            "enum": [
+              "authoritative",
+              "observed",
+              "manual",
+              "unknown"
+            ]
+          },
+          "source": {
+            "enum": [
+              "provider_cli_status",
+              "provider_account_portal",
+              "official_api",
+              "manual_operator",
+              "unknown"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "redacted",
+        "raw_evidence_retained"
+      ],
+      "properties": {
+        "redacted": {
+          "const": true
+        },
+        "raw_evidence_retained": {
+          "const": false
+        },
+        "evidence_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

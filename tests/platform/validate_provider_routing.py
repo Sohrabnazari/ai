@@ -75,6 +75,25 @@ def validate_policy(policy: dict) -> None:
         fail("provider switching must require a checkpoint")
     if fallback.get("require_user_approval_for_paid_provider") is not True:
         fail("paid provider fallback must require user approval")
+    required_account_gates = {
+        "account_slot_explicitly_selected",
+        "account_entitlement_snapshot_fresh",
+        "plan_tier_authoritatively_verified",
+        "required_model_access_verified",
+        "authoritative_subscription_usage_available",
+        "provider_billing_mode_allowed",
+    }
+    if not required_account_gates.issubset(set(policy.get("eligibility_gates", []))):
+        fail("routing policy is missing account-entitlement eligibility gates")
+    selection = policy.get("account_selection", {})
+    if selection.get("mode") != "explicit_slot_only":
+        fail("account selection must use an explicitly assigned slot")
+    if selection.get("automatic_account_switching") is not False:
+        fail("automatic account switching must remain disabled")
+    if selection.get("quota_pooling") is not False:
+        fail("subscription quota pooling must remain disabled")
+    if selection.get("select_before_run_only") is not True:
+        fail("account slot selection must happen before a run starts")
     if not policy.get("eligibility_gates") or not policy.get("ranking_signals"):
         fail("routing policy must define eligibility gates and ranking signals")
 

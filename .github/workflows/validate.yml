@@ -34,5 +34,9 @@ jobs:
       - name: Validate provider routing contracts
         run: python3 tests/platform/validate_provider_routing.py
 
+      - name: Validate account entitlement contracts
+        run: python3 tests/platform/validate_account_entitlements.py
+      - name: Test account entitlement preflight
+        run: python3 tests/platform/test_account_entitlements.py
       - name: Validate Phase 11 workstream reconciliation
         run: python3 tests/platform/validate_phase11_workstreams.py

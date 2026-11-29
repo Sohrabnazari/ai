@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is the Agent Intelligence track; Phase 11 is the provider-routing and handoff extension mapped to Hub H3/H4.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. R3 account entitlement contracts/tooling are not live account verification or runtime routing.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -343,12 +343,13 @@
         {
           "id": "R3",
           "title": "Subscription-aware authentication, usage, and budget controls",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "R1",
             "H1",
             "H3"
-          ]
+          ],
+          "evidence": "feat/r3-account-entitlement-discovery-2026-11-29"
         },
         {
           "id": "R4",
@@ -413,7 +414,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 9,
-    "planned": 31
+    "in_progress": 10,
+    "planned": 30
   }
 }

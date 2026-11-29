@@ -19,7 +19,7 @@ The reusable template foundation is on main. Six follow-on phases exist as open 
 | Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 active; E4–E9 planned |
 | Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 planned |
 | Agent Intelligence | 8 | 1 in progress, 7 planned | A1 source governance active; A2–A8 planned |
-| Provider routing and handoff | 8 | 1 in progress, 7 planned | R1 contracts active; R2–R8 planned |
+| Provider routing and handoff | 8 | 2 in progress, 6 planned | R1 contracts and R3 entitlement discovery active; R2, R4–R8 planned |
 
 ## Delivery dependency graph
 
@@ -106,15 +106,15 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 9 active milestones across Phase 9, Phase 10, and Phase 11 (B1–B3, E1–E3, H0, A1, R1).
-- 31 planned milestones.
+- 10 active milestones across Phase 9, Phase 10, and Phase 11 (B1–B3, E1–E3, H0, A1, R1, R3).
+- 30 planned milestones.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 31
-  bar [1, 6, 9, 31]
+  bar [1, 6, 10, 30]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
@@ -258,7 +258,7 @@ Phase 11 extends Agent Intelligence and the Remote AI Hub without creating a sec
 |---|---|---|---|
 | R1 | Provider adapter, routing policy, usage, and handoff contracts | In progress | Four JSON Schemas, Claude-only initial policy, fixtures, validator; CI/review pending |
 | R2 | Task classification and intelligent provider/model routing | Planned | Golden routing cases and explainable eligible-candidate decisions |
-| R3 | Subscription-aware authentication, usage, and budget controls | Planned | No silent billing switch; budget exhaustion safely stops |
+| R3 | Subscription-aware authentication, usage, and budget controls | In progress | Offline entitlement snapshot and fail-closed eligibility preflight; live account evidence pending |
 | R4 | Skill retrieval and scope-safe context routing | Planned | Reproducible scoped context and token-budget evidence |
 | R5 | Provider-neutral execution orchestration and escalation | Planned | Verified task lifecycle with immutable run attempts |
 | R6 | Checkpointed cross-provider handoff | Planned | Verified checkpoint and exclusive worktree ownership transfer |
@@ -267,7 +267,7 @@ Phase 11 extends Agent Intelligence and the Remote AI Hub without creating a sec
 
 ### Phase 11 progress
 
-- Stages: 0 of 8 complete; R1 in progress; R2–R8 planned.
+- Stages: 0 of 8 complete; R1 and R3 in progress; R2, R4–R8 planned.
 - Contract artifacts in this PR: adapter, routing-policy, usage-event, and handoff schemas; provider registry; fixtures; validator.
 - Enabled provider: Claude Code native subscription only.
 - Optional providers: Codex, Gemini, Grok, and Cursor registered but disabled.
@@ -280,12 +280,12 @@ xychart-beta
   title "Phase 11 stage status"
   x-axis ["Complete", "In progress", "Planned"]
   y-axis "Stages" 0 --> 8
-  bar [0, 1, 7]
+  bar [0, 2, 6]
 ~~~
 
 The stage chart is not effort-weighted. R1 is not complete until CI and review pass. Runtime progress is zero until provider/worker behavior is exercised in the separate AI Coding Hub.
 
-See [provider routing architecture](provider-routing-architecture.md) and [Phase 11 implementation plan](provider-routing-implementation-plan.md). The machine-readable state is in [platform-roadmap.json](../registry/platform-roadmap.json).
+R3 account-tier discovery is specified in [account-entitlement-discovery.md](account-entitlement-discovery.md). See [provider routing architecture](provider-routing-architecture.md) and [Phase 11 implementation plan](provider-routing-implementation-plan.md). The machine-readable state is in [platform-roadmap.json](../registry/platform-roadmap.json).
 
 
 ## Phase 11 cross-PR coordination

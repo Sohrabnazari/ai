@@ -79,7 +79,13 @@
     "project_scope_authorized",
     "worker_policy_satisfied",
     "budget_available",
-    "approval_present_when_required"
+    "approval_present_when_required",
+    "account_slot_explicitly_selected",
+    "account_entitlement_snapshot_fresh",
+    "plan_tier_authoritatively_verified",
+    "required_model_access_verified",
+    "authoritative_subscription_usage_available",
+    "provider_billing_mode_allowed"
   ],
   "ranking_signals": [
     "capability_match",
@@ -96,5 +102,12 @@
     "allow_provider_switch": true,
     "require_checkpoint": true,
     "require_user_approval_for_paid_provider": true
+  },
+  "account_entitlement_policy_ref": "registry/account-entitlement-policy.json",
+  "account_selection": {
+    "mode": "explicit_slot_only",
+    "automatic_account_switching": false,
+    "quota_pooling": false,
+    "select_before_run_only": true
   }
 }

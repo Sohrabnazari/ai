@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The integrated roadmap tracks 47 milestones across the template, Brain, Engineering OS, Remote Hub, Agent Intelligence, and provider-routing tracks: 1 merged, 6 in open draft PRs, 9 in progress, and 31 planned. Counts describe milestone state, not effort-weighted completion.
+The integrated roadmap tracks 47 milestones across the template, Brain, Engineering OS, Remote Hub, Agent Intelligence, and provider-routing tracks: 1 merged, 6 in open draft PRs, 10 in progress, and 30 planned. Counts describe milestone state, not effort-weighted completion.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -161,14 +161,14 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap tracks 47 milestones: 1 merged, 6 represented by open stacked draft PRs, 9 in progress, and 31 planned. Phase 11 adds the provider-routing workstream; counts are milestone states, not effort-weighted progress.
+The platform roadmap tracks 47 milestones: 1 merged, 6 represented by open stacked draft PRs, 10 in progress, and 30 planned. Phase 11 adds the provider-routing workstream; counts are milestone states, not effort-weighted progress.
 
 
 ## Phase 9 — Brain ingestion, concurrency, and Hub preflight
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap tracks 47 milestones: 1 merged, 6 represented by open stacked draft PRs, 9 in progress, and 31 planned. Phase 11 adds the provider-routing workstream; counts are milestone states, not effort-weighted progress.
+The platform roadmap tracks 47 milestones: 1 merged, 6 represented by open stacked draft PRs, 10 in progress, and 30 planned. Phase 11 adds the provider-routing workstream; counts are milestone states, not effort-weighted progress.
 
 
 ## Phase 10 — Agent Intelligence & Compatibility
@@ -192,7 +192,7 @@ Phase 11 adds provider-independent task routing, subscription-aware budgets, pro
 - [Provider adapter schema](schemas/provider-adapter.schema.json)
 - [Routing policy registry](registry/provider-routing.json)
 
-Phase 11 has 8 stages: 0 complete, 1 in progress (R1 contract foundation), and 7 planned. Runtime provider routing and handoff execution remain unimplemented; this repository change supplies contracts and CI validation only.
+Phase 11 has 8 stages: 0 complete, 2 in progress (R1 contract foundation and R3 account-entitlement discovery), and 6 planned. R3 adds an offline-first local snapshot tool; it does not inspect credentials, call provider APIs, or claim live account verification. See [R3 account-entitlement discovery](docs/account-entitlement-discovery.md). Runtime provider routing and handoff execution remain unimplemented.
 
 
 ## Phase 11 workstream reconciliation

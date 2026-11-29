@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_id": "synthetic-verified-001",
+  "data_classification": "synthetic",
+  "provider_id": "claude-code",
+  "account_slot_id": "claude-primary",
+  "captured_at": "2026-11-29T15:00:00Z",
+  "account_status": "active",
+  "authentication": {
+    "state": "authenticated",
+    "method": "native_subscription",
+    "source": "provider_cli_status",
+    "observed_at": "2026-11-29T15:00:00Z"
+  },
+  "plan": {
+    "billing_mode": "consumer_subscription",
+    "provider_plan_label": "Synthetic Premium Plan",
+    "normalized_tier": "premium",
+    "tier_confidence": "authoritative",
+    "source": "provider_account_portal",
+    "observed_at": "2026-11-29T15:00:00Z"
+  },
+  "model_access": [
+    {
+      "model_tier": "standard",
+      "status": "available",
+      "confidence": "authoritative",
+      "source": "provider_cli_status",
+      "observed_at": "2026-11-29T15:00:00Z"
+    }
+  ],
+  "usage_windows": [
+    {
+      "window_id": "synthetic-weekly",
+      "kind": "weekly",
+      "state": "available",
+      "unit": "requests",
+      "used_units": 40,
+      "limit_units": 100,
+      "remaining_units": 60,
+      "authority": "authoritative",
+      "source": "provider_account_portal",
+      "observed_at": "2026-11-29T15:00:00Z",
+      "resets_at": "2026-12-01T00:00:00Z"
+    }
+  ],
+  "evidence": {
+    "redacted": true,
+    "raw_evidence_retained": false,
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "source_version": "synthetic-fixture-1"
+  }
+}

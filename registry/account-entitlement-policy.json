@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "subscription-entitlement-first-v1",
+  "account_selection": {
+    "mode": "explicit_slot_only",
+    "automatic_account_switching": false,
+    "quota_pooling": false,
+    "select_before_run_only": true
+  },
+  "eligibility": {
+    "max_snapshot_age_hours": 24,
+    "require_authoritative_plan_tier": true,
+    "require_verified_model_access": true,
+    "require_authoritative_usage": true,
+    "unknown_or_stale_action": "needs_human"
+  },
+  "billing": {
+    "api_billing_allowed": false,
+    "api_fallback_allowed": false,
+    "external_provider_fallback_allowed": false,
+    "subscription_to_api_conversion_allowed": false
+  },
+  "privacy": {
+    "store_credentials": false,
+    "store_account_identifiers": false,
+    "store_raw_provider_output": false,
+    "store_raw_session_ids": false
+  },
+  "providers": [
+    {
+      "provider_id": "claude-code",
+      "enabled": true,
+      "allowed_billing_modes": [
+        "consumer_subscription",
+        "enterprise_subscription"
+      ]
+    },
+    {
+      "provider_id": "grok-build",
+      "enabled": false,
+      "allowed_billing_modes": [
+        "consumer_subscription"
+      ]
+    },
+    {
+      "provider_id": "codex-cli",
+      "enabled": false,
+      "allowed_billing_modes": [
+        "consumer_subscription",
+        "api_billing"
+      ]
+    },
+    {
+      "provider_id": "gemini-cli",
+      "enabled": false,
+      "allowed_billing_modes": [
+        "consumer_subscription",
+        "api_billing"
+      ]
+    },
+    {
+      "provider_id": "cursor-agent",
+      "enabled": false,
+      "allowed_billing_modes": [
+        "consumer_subscription"
+      ]
+    }
+  ]
+}
