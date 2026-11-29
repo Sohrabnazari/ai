@@ -6,6 +6,7 @@
   "auth_method": "claude.ai",
   "login_expires_at": "2026-12-01T12:00:00Z",
   "reason_code": "status_reported",
+  "command_executed": true,
   "plan_tier": "not_inspected",
   "model_entitlements": "not_inspected",
   "quota": "not_inspected",
