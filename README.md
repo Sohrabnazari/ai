@@ -194,7 +194,7 @@ The Claude-only execution profile routes tasks across runtime-verified Haiku, So
 
 Phase 11 contains 7 milestones (C1–C7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
 
-The integrated roadmap tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Contract delivery and runtime evidence are reported separately.
+The integrated roadmap tracks 53 milestones across Phases 1–12: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, 7 Phase 11 Claude orchestration milestones, and 7 Phase 12 machine-portability milestones. Contract delivery and runtime evidence are reported separately.
 
 
 ## Phase 12 — Portable Claude Max machine kit

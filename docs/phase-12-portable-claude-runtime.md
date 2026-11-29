@@ -92,7 +92,7 @@ python3 installer/attach.py status /path/to/project
 
 P5 projects only `.claude/skills/<skill>/SKILL.md`, top-level pack agents into `.claude/agents/`, pack instructions into `.claude/rules/`, and the selected packs' JSON settings into `.claude/settings.json`. The settings merge preserves unrelated keys, appends unique array entries, and refuses conflicting scalar values. `--no-settings` skips the JSON projection. Existing unowned files with different content and previously managed files whose hashes drifted are conflicts, not overwrite targets.
 
-The ownership ledger is `.ai/project-attachments.json`; file backups are stored under `.ai/backups/project-attachments/`. `installer/attach.py status` reports drift. Pack staging and project projection are separate explicit operations so the existing safe installer remains the source of truth for pack ownership.
+The ownership ledger is `.ai/project-attachments.json`; file backups are stored under `.ai/backups/project-attachments/`. `installer/attach.py status` reports drift. Pack staging and project projection are separate explicit operations so the existing safe installer remains the source of truth for pack ownership. For safety, any post-attachment edit to the managed `.claude/settings.json` currently blocks a subsequent re-attach until reviewed; unrelated keys are preserved during the initial merge, but the tool does not try to infer ownership of later manual edits.
 
 The tool does not write user-scope `~/.claude` settings, MCP credentials, root `CLAUDE.md` or `AGENTS.md`, project source, `.env`, or private Brain content. It does not scan or attach a private project automatically.
 
@@ -109,6 +109,6 @@ The tool does not write user-scope `~/.claude` settings, MCP credentials, root `
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: 5 are in progress and 2 are planned. The initial implementation slices are present but remain open until CI and review pass. The bootstrap plan and allowlisted package-manager actions are implemented; update commands are printed for operator review and never executed automatically. Real-machine installation verification remains pending. Project attachment tooling is staged for review; no private project was attached. Live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
+Phase 12 has 7 milestones: 5 are in progress and 2 are planned. The initial implementation slices are present but remain open until CI and review pass. The bootstrap plan and allowlisted package-manager actions are implemented in the stacked P4 PR; update commands are printed for operator review and never executed automatically. P5 project-local projection is implemented on this branch. Real-machine and real-project verification remain pending. Project attachment tooling is staged for review; no private project was attached. Live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
