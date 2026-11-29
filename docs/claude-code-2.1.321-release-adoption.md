@@ -363,9 +363,12 @@ python3 tools/claude_code_release_readiness.py template-runtime-evidence \
   --output "$HOME/.config/ai-dev-kit/accounts/claude-runtime-evidence.json"
 ```
 
-The command creates parent directories with restrictive permissions, writes the file
-with mode `0600`, refuses overwrite, and refuses paths inside this repository. It
-does not run Claude, inspect browser sessions, or read account credentials.
+The command creates a private parent directory (mode `0700`), writes the file with
+mode `0600`, refuses overwrite and symlink paths, and refuses paths inside this
+repository. All unknown feature/model/usage/billing observations keep a null
+`verified_at`; the timestamp is populated only after an actual observation. The
+template itself does not run Claude, inspect browser sessions, or read account
+credentials.
 
 Fill the template only with facts you manually verify: CLI version, supported surfaces
 and commands, feature observations and timestamps, the exact `claude-fable-5-2` alias,
