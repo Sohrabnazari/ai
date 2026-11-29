@@ -13,10 +13,11 @@ Phase 8 turns the reserved `packs/production-engineering/` directory into a reus
 20 specialist roles across eight departments, seven workflows, five policy documents, role/task/release evidence contracts, and project/task/runbook/incident/release templates.
 
 ## Phase 8 progress
-Three of six subphases are complete (50%). Installer/registry implementation is in progress; automated validation and release review remain pending. See [the subphase tracker](../packs/production-engineering/PHASES.md).
-
-## Exclusions
-No runtime server, dashboard, API, database, queue, worker image, secrets, infrastructure provisioning, monitoring installation, provider login, or production deployment implementation.
+**5 of 6 subphases complete (83.3%).** Manifest/registry integration and automated CI/real-pack installation tests passed. Only owner review and release readiness remain. See [the subphase tracker](../packs/production-engineering/PHASES.md).
 
 ## Validation
-Run `python3 tests/packs/validate.py` and `python3 -m unittest discover -s tests/installer -v`. Provider runtime claims require separate provider-specific smoke tests. Test installation against a temporary target before release.
+- Provider manifest validation: passed.
+- Pack manifest and source mapping validation: passed.
+- Production-engineering temporary-target plan, dry-run, apply, status, and rollback: passed in GitHub Actions.
+- [CI run](https://github.com/Sohrabnazari/ai/actions/runs/46270734532).
+- Provider-specific live runtime smoke tests remain separate and are not claimed by this pack.
