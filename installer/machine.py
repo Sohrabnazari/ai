@@ -21,7 +21,8 @@ def sha(data): return hashlib.sha256(data).hexdigest()
 def reject_secrets(value,path="$"):
     if isinstance(value,dict):
         for key,item in value.items():
-            normalized=re.sub(r"([a-z0-9])([A-Z])",r"\\1_\\2",str(key)).lower().replace("-","_")\n            if normalized in SENSITIVE_FIELDS: raise MachineError(f"Secret-like field is not portable: {path}.{key}")
+            normalized=re.sub(r"([a-z0-9])([A-Z])",r"\1_\2",str(key)).lower().replace("-","_")
+            if normalized in SENSITIVE_FIELDS: raise MachineError(f"Secret-like field is not portable: {path}.{key}")
             reject_secrets(item,f"{path}.{key}")
     elif isinstance(value,list):
         for i,item in enumerate(value): reject_secrets(item,f"{path}[{i}]")
