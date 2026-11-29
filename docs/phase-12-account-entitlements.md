@@ -80,7 +80,7 @@ xychart-beta
 
 The Claude-specific profile adds:
 - `installer/account.py doctor`: checks whether the Claude CLI exists and whether the `ANTHROPIC_API_KEY` environment variable is present; it does not inspect authentication or read the key value.
-- `installer/account.py template --output <local-file>`: creates a blank, local-only account snapshot. The CLI uses exclusive creation, stores the file with mode `0600` inside a private `0700` directory, refuses repository paths and symbolic-link destinations, and never overwrites an existing snapshot.
+- `installer/account.py template --output <local-file>`: creates a blank, local-only account snapshot.
 - `installer/account.py validate <snapshot>`: validates the snapshot and rejects credential-like or personal identity fields.
 - `installer/account.py recommend <snapshot>`: recommends a workload band only when plan evidence, current authoritative usage, and runtime model availability are present.
 - `registry/claude-plan-entitlements.json`: dated published-plan baseline for Free, Pro, Max, Ultra, Team seats, Enterprise seat-based/usage-based, and API pay-as-you-go.
@@ -149,3 +149,8 @@ Team usage is per member: Standard seats have 1.25x Pro per-session allowance; P
 The catalog deliberately does not translate plan tiers into fixed token quotas or automatic concurrency. Runtime `/model` evidence determines actual model access; P7's authoritative usage gate must be rechecked before each dispatch.
 
 Official sources and their capture date are recorded in `registry/claude-plan-entitlements.json`. See also [Claude pricing](https://claude.com/pricing), [Claude Code plan access](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [Claude Code usage and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code), and [usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work).
+
+
+## Private snapshot writer hardening (P8 follow-up)
+
+The `template --output` command writes only an unknown-only synthetic template. It refuses symlink destinations and paths inside this repository, creates private parent directories (mode 0700), creates files exclusively with mode 0600 and `O_NOFOLLOW` where available, flushes and fsyncs the file, and never overwrites an existing snapshot. The CLI does not read account credentials or contact provider endpoints.
