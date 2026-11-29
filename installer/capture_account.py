@@ -70,7 +70,7 @@ def capture_snapshot(input_fn=input, now: datetime | None = None, environ=None) 
     print("Do not paste raw command output, email addresses, account IDs, or credentials.\n")
     snapshot["plan_tier"] = ask_choice("Plan tier", TIERS, "unknown", input_fn)
     snapshot["auth_method"] = ask_choice("Authentication method", AUTH_METHODS, "unknown", input_fn)
-    snapshot["api_key_env_present"] = bool(env.get("ANTHROPIC_API_KEY"))
+    snapshot["api_key_env_present"] = "ANTHROPIC_API_KEY" in env
 
     plan_source_default = "manual_confirmation" if snapshot["plan_tier"] != "unknown" else "unknown"
     plan_source = ask_choice("Plan evidence source", PLAN_SOURCES, plan_source_default, input_fn)
@@ -127,7 +127,10 @@ def write_private_snapshot(snapshot: dict, output: Path) -> Path:
 
     parent = resolved.parent
     parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    os.chmod(parent, 0o700)
+    if parent.is_symlink() or not parent.is_dir():
+        raise account.AccountError("Snapshot parent must be a real private directory.")
+    if parent.stat().st_mode & 0o077:
+        raise account.AccountError("Snapshot parent is accessible by group/others; choose a directory with mode 0700.")
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
