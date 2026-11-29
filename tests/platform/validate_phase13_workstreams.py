@@ -74,9 +74,9 @@ def main():
             "nested AC work items must not inflate global milestone counts")
 
     audit = data["audit_snapshot"]
-    require(audit["branches"] == 159 and audit["pull_requests"] == 126,
+    require(audit["branches"] == 160 and audit["pull_requests"] == 126,
             "audit snapshot counts changed; refresh the documented snapshot")
-    require(audit["open_pull_requests"] == 105 and audit["closed_pull_requests"] == 21,
+    require(audit["open_pull_requests"] == 104 and audit["closed_pull_requests"] == 22,
             "audit PR state counts changed; refresh the documented snapshot")
     require(audit["open_pull_requests"] + audit["closed_pull_requests"] == audit["pull_requests"],
             "PR state counts do not sum to total")
