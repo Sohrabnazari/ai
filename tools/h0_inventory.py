@@ -81,13 +81,13 @@ def storage_inventory() -> list[dict[str, Any]]:
 
 def docker_inventory() -> dict[str, Any]:
     if not shutil.which("docker"):
-        return {"available": False, "cli_version": None, "server_version": None, "status": "not_installed"}
+        return {"available": False, "cli_version": None, "status": "not_installed"}
     code, cli = run_probe(["docker", "--version"])
     if code != 0 or not cli:
-        return {"available": True, "cli_version": None, "server_version": None, "status": "cli_unavailable"}
+        return {"available": True, "cli_version": None, "status": "cli_unavailable"}
     # Do not call "docker info": Docker may read the user's Docker context/config.
     # The collector reports CLI presence only; daemon health is a manual H0 check.
-    return {"available": True, "cli_version": cli, "server_version": None, "status": "cli_available"}
+    return {"available": True, "cli_version": cli, "status": "cli_available"}
 
 def provider_inventory() -> dict[str, dict[str, Any]]:
     result = {}
