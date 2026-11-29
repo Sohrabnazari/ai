@@ -171,5 +171,7 @@ A private, evidence-backed career workflow is available as a reusable pack and s
 - [Career Intelligence architecture](docs/career-intelligence-architecture.md)
 - [Six-phase delivery plan and progress chart](docs/career-intelligence-roadmap.md)
 - [Career Intelligence skill](skills/career-intelligence/SKILL.md)
+- [C2 private Career Brain contract and evidence lifecycle](docs/career-private-brain-c2.md)
+- [Software engineering career growth pathway](docs/engineering-career-growth-path.md)
 
 Install the skill with `npx skills add Sohrabnazari/ai --skill career-intelligence -y` or install the capability pack with `python3 installer/manage.py install /path career-intelligence --apply`.
