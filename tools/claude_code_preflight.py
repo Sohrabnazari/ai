@@ -103,7 +103,7 @@ def run_smoke(args: argparse.Namespace) -> int:
         (workspace / "RESULT.txt").write_text("initial\n", encoding="utf-8")
 
         prompt = (
-            "This is a bounded runtime smoke test in a disposable temporary Git workspace. "
+            "This is a bounded runtime smoke test in a disposable temporary workspace. "
             "Read README.md. Change only RESULT.txt so its complete contents are exactly "
             f"{MARKER}. Do not run shell commands, access the network, inspect environment "
             "variables, read files outside this workspace, or modify any other file. "
