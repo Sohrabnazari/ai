@@ -12,6 +12,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = ROOT / "schemas" / "second-brain-life-os-record.schema.json"
 FIXTURE = ROOT / "tests" / "platform" / "fixtures" / "second-brain-life-os.json"
+ROADMAP = ROOT / "registry" / "second-brain-life-os-roadmap.json"
+ROADMAP_SCHEMA = ROOT / "schemas" / "second-brain-life-os-roadmap.schema.json"
 
 REQUIRED = {
     "para_record": {"title", "para_class", "status"},
@@ -58,12 +60,35 @@ def load(path: Path) -> Any:
 def main() -> None:
     schema = load(SCHEMA)
     fixture = load(FIXTURE)
+    roadmap = load(ROADMAP)
+    roadmap_schema = load(ROADMAP_SCHEMA)
     if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
         fail("record schema must use JSON Schema Draft 2020-12")
     if len(schema.get("oneOf", [])) != len(REQUIRED):
         fail("schema oneOf must expose every supported record type")
     if set(schema.get("$defs", {})) < {"base"}:
         fail("schema must define shared base properties")
+    if roadmap_schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
+        fail("Life OS roadmap schema must use JSON Schema Draft 2020-12")
+    if roadmap.get("repository") != "Sohrabnazari/ai" or roadmap.get("total_phases") != 5:
+        fail("Life OS roadmap identity or phase count is incorrect")
+    if roadmap.get("design_phases_delivered") != 1 or roadmap.get("runtime_phases_total") != 4:
+        fail("Life OS roadmap must report 1 design phase and 4 runtime phases")
+    if roadmap.get("runtime_phases_complete") != 0 or roadmap.get("runtime_completion_percent") != 0:
+        fail("Life OS runtime completion must remain 0 until runtime evidence exists")
+    phases = roadmap.get("phases", [])
+    if len(phases) != 5 or [phase.get("id") for phase in phases] != [f"LIFE-{i}" for i in range(5)]:
+        fail("Life OS phases must be ordered LIFE-0 through LIFE-4")
+    if phases[0].get("state") != "design_complete" or any(p.get("state") != "planned" for p in phases[1:]):
+        fail("only LIFE-0 may be design_complete in this contract-only branch")
+    phase_ids = {phase["id"] for phase in phases}
+    for phase in phases:
+        if phase.get("runtime_completion_percent") != 0:
+            fail(f"{phase['id']} runtime completion cannot be claimed without runtime evidence")
+        if not phase.get("deliverables") or not phase.get("acceptance"):
+            fail(f"{phase['id']} needs deliverables and acceptance criteria")
+        if set(phase.get("dependencies", [])) - phase_ids:
+            fail(f"{phase['id']} references an unknown dependency")
     records = fixture.get("records")
     if not isinstance(records, list) or not records:
         fail("fixture must contain a non-empty records array")
@@ -131,6 +156,7 @@ def main() -> None:
                 fail(f"{record_id}.{field} references missing records {sorted(missing)}")
 
     print(f"Validated {len(by_id)} synthetic Life OS records across {len(REQUIRED)} record types; private defaults, money precision, task lifecycle, and relations passed.")
+    print("Validated 5 Life OS phases: LIFE-0 design complete, 4 runtime phases planned, runtime completion 0%.")
 
 
 if __name__ == "__main__":
