@@ -4,7 +4,7 @@ This repository is a generic, reusable AI engineering kit. It is not a project c
 
 ## Architecture
 
-Read [ARCHITECTURE.md](ARCHITECTURE.md) for ownership and installation boundaries.
+Read [ARCHITECTURE.md](ARCHITECTURE.md) for ownership and installation boundaries. Before a stable release, complete the [provider runtime smoke-test matrix](docs/provider-smoke-tests.md).
 
 - [Core](core/README.md): provider-neutral instructions, engineering standards, workflows, and contracts.
 - [Providers](providers/): Claude, Codex, Cursor, Gemini, and Grok-specific loading and configuration.
