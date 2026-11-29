@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0.0",
+  "product": "claude_code",
+  "release": {
+    "version": "2.1.321",
+    "model_alias": "claude-fable-5-2"
+  },
+  "captured_at": "2026-11-29T00:00:00Z",
+  "source": {
+    "kind": "operator_supplied_release_note",
+    "reference": "Release notes supplied for this repository task; verify against the official Claude Code changelog before enabling production policy.",
+    "verified": false
+  },
+  "capabilities": [
+    {
+      "id": "cloud_environment_setup",
+      "area": "cloud_sessions",
+      "availability": ["pro", "max", "ultra"],
+      "minimum_cli_version": "2.1.321",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "claude_cloud",
+      "safety_controls": ["show_environment_diff_before_apply", "explicit_domain_approval", "collect_secrets_in_provider_form", "never_expose_secret_to_model", "persist_approved_environment_only"]
+    },
+    {
+      "id": "cloud_session_without_repository",
+      "area": "cloud_sessions",
+      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "minimum_cli_version": "2.1.318",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "claude_cloud",
+      "safety_controls": ["explicit_no_repository_mode", "no_implicit_checkout"]
+    },
+    {
+      "id": "cloud_setup_script_failure_is_nonfatal",
+      "area": "cloud_sessions",
+      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "minimum_cli_version": "2.1.314",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "claude_cloud",
+      "safety_controls": ["surface_setup_failure", "do_not_claim_environment_ready", "allow_manual_recovery"]
+    },
+    {
+      "id": "storage_worktree_inventory_and_cleanup",
+      "area": "storage",
+      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "minimum_cli_version": "2.1.321",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "claude_code_desktop",
+      "safety_controls": ["preview_disk_usage_and_age", "warn_uncommitted_changes", "require_explicit_removal", "preserve_sessions_conversations_and_branches", "refresh_totals_after_removal"]
+    },
+    {
+      "id": "usage_diagnostics_and_fix_suggestions",
+      "area": "usage",
+      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "minimum_cli_version": "2.1.321",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "claude_code_cli",
+      "safety_controls": ["show_usage_contributors", "preview_recommended_changes", "require_confirmation_before_file_edits", "never_edit_credentials"]
+    },
+    {
+      "id": "one_turn_ultrathink_effort",
+      "area": "model_effort",
+      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "minimum_cli_version": "2.1.321",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "claude_code_cli",
+      "safety_controls": ["scope_xhigh_to_current_turn", "do_not_change_session_default_effort", "require_model_effort_support"]
+    },
+    {
+      "id": "auto_mode_trust_setup",
+      "area": "trust",
+      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "minimum_cli_version": "2.1.321",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "local_operator",
+      "safety_controls": ["generate_trust_proposal_only", "show_repositories_domains_and_storage", "operator_approval_before_settings_write", "never_expand_trust_silently"]
+    },
+    {
+      "id": "block_writes_outside_working_directories",
+      "area": "permissions",
+      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "minimum_cli_version": "2.1.314",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "claude_code_cli",
+      "safety_controls": ["apply_to_write_edit_notebookedit", "document_shell_mcp_hook_scope_exceptions", "test_all_permission_modes"]
+    },
+    {
+      "id": "idle_compaction_and_incremental_prompt_updates",
+      "area": "session_efficiency",
+      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "minimum_cli_version": "2.1.314",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "claude_code_cli",
+      "safety_controls": ["compact_only_after_idle_cache_expiry", "preserve_user_visible_compaction_notice", "compare_context_hashes", "never_drop_unacknowledged_user_messages"]
+    },
+    {
+      "id": "queued_local_messages_restore_after_restart",
+      "area": "desktop",
+      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "minimum_cli_version": "2.1.321",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "claude_code_desktop",
+      "safety_controls": ["restore_only_local_queued_messages", "preserve_order", "deduplicate_replayed_submission"]
+    },
+    {
+      "id": "fable_5_2_model",
+      "area": "model_effort",
+      "availability": ["pro", "max", "ultra", "team_standard", "team_premium"],
+      "minimum_cli_version": "2.1.321",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "claude_code_cli",
+      "safety_controls": ["require_exact_model_alias_in_model_list", "require_separate_fable_usage_signal", "do_not_infer_from_plan_tier"]
+    },
+    {
+      "id": "fable_pro_team_standard_promotion",
+      "area": "usage",
+      "availability": ["pro", "team_standard"],
+      "minimum_cli_version": "2.1.321",
+      "evidence_state": "expired_promotion",
+      "runtime_owner": "claude_code_cli",
+      "safety_controls": ["promotion_ended_2026_11_16", "do_not_count_as_current_allowance", "usage_credits_require_opt_in"]
+    },
+    {
+      "id": "fable_reset_for_eligible_legacy_subscribers",
+      "area": "usage",
+      "availability": ["max", "ultra", "team_premium"],
+      "minimum_cli_version": "2.1.321",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "claude_code_desktop",
+      "safety_controls": ["eligibility_requires_paid_before_2026_11_09T10_00_00-08_00", "max_ultra_team_premium_deadline_2027_03_08", "verify_reset_in_settings_usage", "do_not_assume_reset_exists"]
+    },
+    {
+      "id": "background_subagent_usage_optimization",
+      "area": "session_efficiency",
+      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "minimum_cli_version": "2.1.316",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "claude_code_cli",
+      "safety_controls": ["treat_reported_five_percent_as_vendor_test_not_user_guarantee", "measure_before_and_after", "preserve_subagent_context_integrity"]
+    },
+    {
+      "id": "cloud_routine_effort_selector",
+      "area": "cloud_sessions",
+      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "minimum_cli_version": "2.1.312",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "claude_cloud",
+      "safety_controls": ["pin_effort_per_routine_revision", "record_model_and_effort_evidence"]
+    }
+  ],
+  "account_policy": {
+    "plan_label_is_not_capability_proof": true,
+    "require_exact_model_evidence": true,
+    "require_current_usage_evidence": true,
+    "allow_account_rotation": false,
+    "allow_quota_pooling": false,
+    "allow_api_fallback_without_approval": false
+  }
+}
