@@ -408,6 +408,8 @@ def write_runtime_template(path: Path) -> Path:
     if resolved == ROOT or ROOT in resolved.parents:
         raise ValueError("Private runtime evidence must be stored outside this repository.")
     resolved.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if resolved.parent.stat().st_mode & 0o077:
+        raise PermissionError("Private runtime evidence directory must be owner-only (0700).")
     stamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     template = {
         "schema_version": "1.0.0",
