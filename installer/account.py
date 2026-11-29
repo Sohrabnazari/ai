@@ -149,7 +149,7 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
     if tier == "free":
         result.update(status="blocked", reason="Claude Code is not included with the Free plan; do not attempt subscription execution.")
         return result
-    if tier in {"api_payg", "enterprise_usage_based"} or snapshot["auth_method"] != "claude_subscription":
+    if tier in {"api_payg", "enterprise_seat", "enterprise_usage_based"} or snapshot["auth_method"] != "claude_subscription":
         result.update(status="blocked", reason="This Phase 12 profile is subscription-only; API/cloud/usage-billed authentication is a separate billing mode.")
         return result
     if snapshot["api_key_env_present"]:
@@ -389,7 +389,7 @@ def capture_account_snapshot(probe: dict, snapshot_id: str, *, input_fn=input, n
             "unknown",
         )
         usage_evidence = {
-            "confidence": "authoritative" if usage_state in {"available", "near_limit", "limit_reached"} else "unknown",
+            "confidence": "observed" if usage_state in {"available", "near_limit", "limit_reached"} else "unknown",
             "source": "claude_code_usage",
         }
         usage_observed_at = timestamp
@@ -431,6 +431,8 @@ def capture_account_snapshot(probe: dict, snapshot_id: str, *, input_fn=input, n
 def write_private_snapshot(path: Path, snapshot: dict) -> Path:
     """Create a mode-0600 snapshot outside this repository; never overwrite."""
     candidate = Path(os.path.abspath(path.expanduser()))
+    if candidate.is_symlink():
+        raise AccountError("Refusing to write through a symlink destination.")
     resolved = candidate.resolve(strict=False)
     repository = ROOT.resolve()
     if candidate == repository or repository in candidate.parents or resolved == repository or repository in resolved.parents:
@@ -478,7 +480,7 @@ def discover_account(output: Path, snapshot_id: str, *, runner=None, which=None,
 def doctor() -> dict:
     return {
         "claude_cli_available": bool(shutil.which("claude")),
-        "anthropic_api_key_env_present": bool(os.environ.get("ANTHROPIC_API_KEY")),
+        "anthropic_api_or_auth_token_env_present": any(bool(os.environ.get(name)) for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")),
         "account_or_authentication_inspected": False,
         "instructions": [
             "Inside Claude Code run /status and record only the auth method, whether authentication is verified, and the observation time.",
