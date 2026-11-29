@@ -5,6 +5,9 @@
 - Added publishing/engagement approval policy, task board, ticket template, content brief, and profile audit templates.
 - Added social content and account-audit schemas with synthetic fixtures and validation gates.
 - Added AI Employees, OpenCompany, GitHub Squad, YouTube Agency, and GitHub topic research evaluation.
+- Added an optional OpenCompany employee-runtime assessment and adapter contract covering delegation, scoped memory, Temporal schedules, browser/tool boundaries, social connector gaps, exact-payload approvals, self-hosting, and maturity.
+- Added a versioned OpenCompany capability fixture and extended Personal Visibility validation with runtime-specific system-of-record, approval, browser and connector safety assertions.
+- Added optional runtime adapter instructions to the Personal Visibility installer manifest; OpenCompany remains optional and is not installed by the pack.
 - Added Phase 10 roadmap, data model, and platform integration documentation. No live account access or publication is claimed.
 
 # Changelog
