@@ -35,3 +35,7 @@ jobs:
         run: python3 tests/platform/validate_personal_visibility.py
       - name: Test account-aware Personal Visibility growth planner
         run: python3 -m unittest discover -s tests/platform -p 'test_personal_visibility_growth.py'
+      - name: Test private Personal Visibility account inventory CLI
+        run: python3 -m unittest discover -s tests/platform -p 'test_personal_visibility_inventory.py'
+      - name: Validate synthetic account inventory with local CLI
+        run: python3 tools/personal_visibility_inventory.py validate tests/platform/fixtures/social-account-inventory.synthetic.json
