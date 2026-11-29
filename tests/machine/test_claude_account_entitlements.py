@@ -260,6 +260,21 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertEqual(result["auth_kind"], "api_key")
         self.assertNotIn("must-never-be-returned", json.dumps(result))
 
+    def test_oauth_token_is_ambiguous_between_subscription_and_console_billing(self):
+        runner = Mock(return_value=type("Completed", (), {
+            "returncode": 0,
+            "stdout": json.dumps({"loggedIn": True, "authMethod": "oauth_token"}),
+            "stderr": "",
+        })())
+        result = account.probe_claude_auth(
+            runner=runner,
+            which=lambda name: "/usr/bin/claude",
+            environ={},
+            now=self.NOW,
+        )
+        self.assertTrue(result["logged_in"])
+        self.assertEqual(result["auth_kind"], "unknown")
+
     def test_auth_token_environment_presence_also_blocks_subscription_auth(self):
         runner = Mock(return_value=type("Completed", (), {
             "returncode": 0,
