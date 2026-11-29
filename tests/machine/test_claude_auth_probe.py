@@ -37,6 +37,7 @@ class ClaudeAuthProbeTests(unittest.TestCase):
             environ={"PATH": "/usr/bin", "HOME": "/home/private-user", "ANTHROPIC_API_KEY": "do-not-forward"},
         )
         self.assertEqual(result["status"], "authenticated")
+        self.assertTrue(result["command_executed"])
         self.assertEqual(result["auth_method"], "claude.ai")
         self.assertEqual(result["login_expires_at"], "2026-12-01T12:00:00Z")
         self.assertFalse(result["config_directory_retained"])
@@ -92,6 +93,7 @@ class ClaudeAuthProbeTests(unittest.TestCase):
 
         result = discovery.probe_claude_auth(which=lambda _name: None, run=unexpected_run, environ={})
         self.assertEqual(result["reason_code"], "cli_not_installed")
+        self.assertFalse(result["command_executed"])
         self.assertEqual(result["status"], "unknown")
 
     def test_timeout_returns_unknown_without_exposing_output(self):
@@ -102,8 +104,23 @@ class ClaudeAuthProbeTests(unittest.TestCase):
             which=lambda _name: "/usr/bin/claude", run=timeout, environ={}
         )
         self.assertEqual(result["reason_code"], "timeout")
+        self.assertTrue(result["command_executed"])
         self.assertEqual(result["status"], "unknown")
         self.assertNotIn("private", json.dumps(result))
+
+    def test_elapsed_login_expiry_is_reported_as_expired(self):
+        result = discovery.probe_claude_auth(
+            which=lambda _name: "/usr/bin/claude",
+            run=lambda *_args, **_kwargs: SimpleNamespace(
+                returncode=0,
+                stdout='{"authMethod":"claude.ai","loginExpiresAt":"2020-01-01T00:00:00Z"}',
+                stderr="",
+            ),
+            environ={},
+            now=discovery.datetime(2026, 11, 29, 0, 0, tzinfo=discovery.timezone.utc),
+        )
+        self.assertEqual(result["status"], "expired")
+        self.assertEqual(result["reason_code"], "login_expiry_elapsed")
 
     def test_invalid_json_and_unknown_methods_fail_closed(self):
         invalid = discovery.probe_claude_auth(
@@ -162,7 +179,10 @@ class ClaudeAuthProbeTests(unittest.TestCase):
 
     def test_probe_fixture_is_synthetic_and_schema_aligned(self):
         fixture = json.loads((ROOT / "tests/platform/fixtures/claude-auth-status-probe.example.json").read_text(encoding="utf-8"))
+        schema = json.loads((ROOT / "schemas" / "claude-auth-status-probe.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(fixture), set(schema["required"]))
         self.assertEqual(fixture["provider"], "anthropic")
+        self.assertTrue(fixture["command_executed"])
         self.assertEqual(fixture["plan_tier"], "not_inspected")
         self.assertEqual(fixture["quota"], "not_inspected")
         self.assertFalse(fixture["credential_values_retained"])
