@@ -71,3 +71,11 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+## Unreleased — Phase 10 Personal Visibility OS
+
+- Add a reusable privacy-first capability pack for personal brand, proof-of-work content, international career discovery, relationship intelligence, community discovery, and weekly visibility review.
+- Add profile, content, opportunity, relationship, and event schemas plus provider-neutral agents and workflows.
+- Add a six-phase, 18-milestone Phase 10 roadmap and validation.
+- No personal records, credentials, runtime services, or automatic publishing are included.
