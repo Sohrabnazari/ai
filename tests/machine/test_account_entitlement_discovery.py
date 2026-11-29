@@ -54,10 +54,12 @@ class AccountEntitlementDiscoveryTests(unittest.TestCase):
     def test_api_key_authentication_cannot_claim_subscription_entitlement(self):
         record = discovery.build_account_record(
             provider="openai", account_ref="openai-primary", plan_tier="paid_individual",
-            plan_name="Plus", subscription_status="active", billing_mode="subscription",
+            plan_name="API billing", subscription_status="active", billing_mode="api_metered",
             auth_method="api_key", auth_status="verified", models=["gpt-example"],
             captured_at="2026-11-29T17:00:00Z",
         )
+        # Exercise the evaluator's defense-in-depth if a caller bypasses capture validation.
+        record["billing_mode"] = "subscription"
         result = inventory_tools.evaluate_account(record, "gpt-example")
         self.assertFalse(result["account_eligible"])
         self.assertIn("api_key_is_not_subscription_auth", result["reasons"])
