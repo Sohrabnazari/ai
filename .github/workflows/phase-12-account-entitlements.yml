@@ -21,5 +21,9 @@ jobs:
         run: python3 -m py_compile tools/account_entitlements.py tests/machine/test_account_entitlements.py
       - name: Validate policy and synthetic account snapshot
         run: python3 tools/account_entitlements.py
+      - name: Compile Claude plan entitlement tool and tests
+        run: python3 -m py_compile installer/account.py tests/machine/test_claude_account_entitlements.py
+      - name: Run Claude plan entitlement recommendation tests
+        run: python3 tests/machine/test_claude_account_entitlements.py
       - name: Run account entitlement safety tests
         run: python3 tests/machine/test_account_entitlements.py
