@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Claude Code 2.1.321 private runtime evidence template
+
+- Added a private, unknown-by-default runtime evidence template command to the account-aware readiness tool.
+- The template probes only `claude --version` with a restricted environment, stores only the parsed version, and leaves feature/model/usage/billing evidence unknown.
+- Writes only outside the repository with mode 0600 in a private mode-0700 directory; refuses symlinks and overwrites.
+- Allows null usage/billing verification timestamps only while those evidence records remain unknown; readiness remains conditional until fresh observations are entered.
+- CI triggers for the affected validation workflows are limited to PR open/reopen/ready-for-review and manual dispatch, not every commit.
+
 ## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
 
 - Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
