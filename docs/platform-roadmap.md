@@ -319,11 +319,11 @@ Phase 12 adds portable workstation setup, usage-aware recovery and provider-acco
 xychart-beta
   title "Phase 12 milestone state"
   x-axis ["In progress", "Planned"]
-  y-axis "Milestones" 0 --> 7
-  bar [7, 0]
+  y-axis "Milestones" 0 --> 9
+  bar [9, 0]
 ```
 
-This chart reports milestone state, not effort-weighted completion. All eight milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. All nine milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. P9 adds a request-level entitlement decision but does not dispatch or authorize concurrency. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 
@@ -340,7 +340,7 @@ Counts are roadmap milestone counts, not effort-weighted progress. The machine-r
 
 ~~~mermaid
 xychart-beta
-  title "Integrated roadmap milestones after P8"
+  title "Integrated roadmap milestones after P9"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 24
   bar [1, 6, 24, 24]
