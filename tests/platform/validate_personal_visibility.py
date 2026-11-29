@@ -99,6 +99,7 @@ def main() -> None:
     audit = fixture("social-account-audit.json", "social-account-audit.schema.json")
     approval = fixture("social-action-approval.json", "social-action-approval.schema.json")
     adapter = fixture("social-publishing-adapter.json", "social-publishing-adapter.schema.json")
+    runtime = fixture("personal-visibility-employee-runtime.json", "personal-visibility-employee-runtime.schema.json")
 
     if content["status"] in {"approved", "scheduled", "published"} and content["review"]["state"] != "approved":
         fail("approved/scheduled/published content requires approved review")
@@ -116,11 +117,32 @@ def main() -> None:
         required = adapter["approval"]
         if not all(required.get(key) is True for key in ("approval_required", "payload_bound", "fail_closed")):
             fail("publishing adapter must require fail-closed, payload-bound human approval")
+    if approval["state"] == "approved":
+        approved_at = datetime.fromisoformat(approval["approved_at"].replace("Z", "+00:00"))
+        expires_at = datetime.fromisoformat(approval["expires_at"].replace("Z", "+00:00"))
+        if expires_at <= approved_at:
+            fail("approval expiry must be later than approval time")
+    if runtime["runtime_id"] == "opencompany":
+        if runtime["memory"]["canonical_system_of_record"] != "brainsystem":
+            fail("OpenCompany memory must not replace BrainSystem")
+        if runtime["scheduling"]["schedule_owner"] != "engineering_os":
+            fail("Engineering OS must own schedule intent")
+        boundary = runtime["approval_boundary"]
+        if not all(boundary.get(key) is True for key in ("human_approval_required_for_external_writes", "exact_payload_binding_required", "fail_closed")):
+            fail("OpenCompany external writes require fail-closed exact-payload human approval")
+        if boundary["direct_publishing_tool_enabled"]:
+            fail("initial OpenCompany pilot must not expose direct publishing")
+        if runtime["browser"]["approved_for_social_publishing"]:
+            fail("browser automation must not be a social publishing path")
+        if runtime["social_connectors"]["linkedin_publish"] or runtime["social_connectors"]["instagram_publish"]:
+            fail("fixture must not claim native LinkedIn or Instagram publishing")
+        if any(runtime["operational_state"][key] for key in ("installed", "account_connected", "published")):
+            fail("source-review fixture must not claim installation, account connection, or publication")
     forbidden = {"token", "access_token", "password", "cookie", "secret"}
-    for name, value in (("content", content), ("audit", audit), ("approval", approval), ("adapter", adapter)):
+    for name, value in (("content", content), ("audit", audit), ("approval", approval), ("adapter", adapter), ("runtime", runtime)):
         if forbidden.intersection(key.lower() for key in value):
             fail(f"{name} fixture must not contain credentials")
-    print("Validated Personal Visibility content, account audit, publisher adapter, exact-action approval, provenance, and safety gates.")
+    print("Validated Personal Visibility content, account audit, publisher adapter, exact-action approval, OpenCompany runtime boundaries, provenance, and safety gates.")
 
 
 if __name__ == "__main__":
