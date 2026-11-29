@@ -51,6 +51,17 @@ class AccountEntitlementDiscoveryTests(unittest.TestCase):
         self.assertFalse(result["dispatch_eligible"])
         self.assertIn("authoritative_available_quota_missing", result["reasons"])
 
+    def test_api_key_authentication_cannot_claim_subscription_entitlement(self):
+        record = discovery.build_account_record(
+            provider="openai", account_ref="openai-primary", plan_tier="paid_individual",
+            plan_name="Plus", subscription_status="active", billing_mode="subscription",
+            auth_method="api_key", auth_status="verified", models=["gpt-example"],
+            captured_at="2026-11-29T17:00:00Z",
+        )
+        result = inventory_tools.evaluate_account(record, "gpt-example")
+        self.assertFalse(result["account_eligible"])
+        self.assertIn("api_key_is_not_subscription_auth", result["reasons"])
+
     def test_unknown_plan_never_becomes_eligible(self):
         record = discovery.build_account_record(
             provider="anthropic", account_ref="claude-primary", plan_tier="unknown",
