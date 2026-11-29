@@ -8,14 +8,14 @@ The canonical Phase 13 structure remains **six work packages (U1–U6)**. Capaci
 
 ## Repository audit snapshot
 
-The latest full rescan after PR #129 was created enumerated **159 branches and 126 pull requests** (including this branch and PR):
+The latest full rescan after PR #129 was created enumerated **160 branches and 126 pull requests** (including this branch and PR):
 
 | Repository item | Count |
 |---|---:|
-| Branches | 159 |
+| Branches | 160 |
 | Pull requests | 126 |
-| Open PRs | 105 |
-| Closed PRs | 21 |
+| Open PRs | 104 |
+| Closed PRs | 22 |
 | Merged PRs | 0 |
 | Phase 13 canonical work packages | 6 |
 | Phase 13 packages with artifacts | 6/6 |
