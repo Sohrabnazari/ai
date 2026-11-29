@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -49,6 +50,11 @@ def timestamp(value: str) -> datetime:
         raise ContractError(f"invalid timestamp: {value!r}") from exc
     require(parsed.tzinfo is not None, "timestamps must include a timezone")
     return parsed.astimezone(timezone.utc)
+
+
+def is_fresh(value, now, max_age_seconds):
+    age = (now - timestamp(value)).total_seconds()
+    return 0 <= age <= max_age_seconds
 
 
 def validate_snapshot(snapshot):
@@ -127,29 +133,34 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
     now = now or datetime.now(timezone.utc)
     if isinstance(now, str):
         now = timestamp(now)
+    require(now.tzinfo is not None, "evaluation time must include a timezone")
+    now = now.astimezone(timezone.utc)
+    stale_seconds = policy["discovery"]["stale_observation_minutes"] * 60
     reasons = []
+    if not is_fresh(snapshot["observed_at"], now, stale_seconds):
+        reasons.append("snapshot_stale")
     if not account["enabled"]:
         reasons.append("disabled")
     auth = account["authentication"]
-    auth_fresh = (now - timestamp(auth["observed_at"])).total_seconds() <= policy["discovery"]["stale_observation_minutes"] * 60
+    auth_fresh = is_fresh(auth["observed_at"], now, stale_seconds)
     if auth["state"] != "authenticated" or auth["source"] not in {"native_cli_status", "official_account_source"} or not auth_fresh:
         reasons.append("authentication_unverified")
     subscription = account["subscription"]
-    subscription_fresh = (now - timestamp(subscription["observed_at"])).total_seconds() <= policy["discovery"]["stale_observation_minutes"] * 60
+    subscription_fresh = is_fresh(subscription["observed_at"], now, stale_seconds)
     if subscription["state"] != "active" or not subscription_fresh:
         reasons.append("subscription_inactive")
 
     plan = account["plan"]
-    plan_fresh = (now - timestamp(plan["observed_at"])).total_seconds() <= policy["discovery"]["stale_observation_minutes"] * 60
+    plan_fresh = is_fresh(plan["observed_at"], now, stale_seconds)
     tier_verified = plan["verification"] == "verified" and plan["source"] in {"official_entitlement_source", "provider_cli"} and plan_fresh
     if not tier_verified:
         reasons.append("plan_unverified")
 
     usage = account["usage"]
-    usage_fresh = (now - timestamp(usage["observed_at"])).total_seconds() <= policy["discovery"]["stale_observation_minutes"] * 60
+    usage_fresh = is_fresh(usage["observed_at"], now, stale_seconds)
     authoritative_usage = (
         usage["state"] in {"available", "near_limit", "limit_reached"}
-        and usage["source"] == "account_usage_source"
+        and usage["source"] in {"account_usage_source", "provider_cli"}
         and usage["confidence"] == "authoritative"
         and usage["availability"] == "available"
         and usage_fresh
@@ -165,7 +176,8 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
         reasons.append("usage_limit_reached")
 
     runtime = account["runtime"]
-    if runtime["probe_state"] != "passed" or runtime["tested_max_concurrent_sessions"] < 1:
+    runtime_fresh = is_fresh(runtime["observed_at"], now, stale_seconds)
+    if runtime["probe_state"] != "passed" or runtime["tested_max_concurrent_sessions"] < 1 or not runtime_fresh:
         reasons.append("runtime_not_verified")
 
     tier_cap = account["limits"]["provider_tier_max_sessions"] if tier_verified else 0
@@ -186,7 +198,7 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
     if effective < policy_cap:
         reasons.append("policy_limit")
 
-    hard_blockers = {"disabled", "authentication_unverified", "subscription_inactive",
+    hard_blockers = {"snapshot_stale", "disabled", "authentication_unverified", "subscription_inactive",
                      "plan_unverified", "usage_not_authoritative", "usage_limit_reached",
                      "runtime_not_verified"}
     eligible = effective > 0 and not (hard_blockers & set(reasons))
@@ -217,6 +229,20 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
         "account_ref": account_ref,
         "evaluated_at": now.isoformat().replace("+00:00", "Z"),
         "eligible": eligible,
+        "account_summary": {
+            "provider": account["provider"],
+            "plan": {
+                "tier_id": plan["tier_id"],
+                "tier_label": plan["tier_label"],
+                "verification": plan["verification"],
+                "source": plan["source"],
+            },
+            "subscription_state": subscription["state"],
+            "authentication_state": auth["state"],
+            "usage_state": usage_state,
+            "usage_confidence": usage["confidence"],
+            "runtime_probe_state": runtime["probe_state"],
+        },
         "reason_codes": sorted(set(reasons)) or ["eligible"],
         "capacity": {
             "provider_tier_cap": tier_cap,
@@ -242,6 +268,66 @@ def aggregate_effective_capacity(decisions, policy):
     return min(total, policy["capacity"]["max_global_sessions_until_live_validation"])
 
 
+def build_report(snapshot, policy, *, now=None):
+    """Return a sanitized account/tier/capacity report without changing runtime state."""
+    now = now or datetime.now(timezone.utc)
+    decisions = []
+    for account in snapshot["accounts"]:
+        decision = evaluate_account(
+            snapshot,
+            account["account_ref"],
+            policy,
+            now=now,
+            previous_cap=policy["capacity"]["initial_global_sessions"],
+        )
+        validate_decision(decision)
+        decisions.append(decision)
+    effective_cap = aggregate_effective_capacity(decisions, policy)
+    current_cap = policy["capacity"]["initial_global_sessions"]
+    if effective_cap == 0:
+        growth_status = "blocked"
+    elif effective_cap > current_cap:
+        growth_status = "operator_review_required"
+    else:
+        growth_status = "hold_at_current_cap"
+    report = {
+        "schema_version": "1.0.0",
+        "snapshot_id": snapshot["snapshot_id"],
+        "observed_at": now.isoformat().replace("+00:00", "Z"),
+        "discovery_status": snapshot["discovery_status"],
+        "accounts": decisions,
+        "global_capacity": {
+            "effective_cap": effective_cap,
+            "current_cap": current_cap,
+            "maximum_cap": policy["capacity"]["max_global_sessions_until_live_validation"],
+            "growth_status": growth_status,
+            "scale_up_ready": False,
+            "scale_up_requires_operator_approval": True,
+            "consecutive_observations_required": policy["capacity"]["scale_up_requires_consecutive_authoritative_observations"],
+            "canary_successes_required": policy["capacity"]["scale_up_requires_canary_successes"],
+        },
+    }
+    validate_report(report, policy)
+    return report
+
+
+def validate_report(report, policy):
+    require(report.get("schema_version") == "1.0.0", "unsupported report schema")
+    require(isinstance(report.get("accounts"), list), "report accounts must be a list")
+    refs = [item.get("account_ref") for item in report["accounts"]]
+    require(len(refs) == len(set(refs)), "report account refs must be unique")
+    for decision in report["accounts"]:
+        validate_decision(decision)
+    global_capacity = report["global_capacity"]
+    expected = aggregate_effective_capacity(report["accounts"], policy)
+    require(global_capacity["effective_cap"] == expected, "reported global cap does not match account decisions")
+    require(global_capacity["current_cap"] == policy["capacity"]["initial_global_sessions"], "current cap does not match policy")
+    require(global_capacity["maximum_cap"] == policy["capacity"]["max_global_sessions_until_live_validation"], "maximum cap does not match policy")
+    require(global_capacity["scale_up_ready"] is False, "a report cannot self-authorize scale-up")
+    require(global_capacity["scale_up_requires_operator_approval"] is True, "scale-up approval must remain required")
+    return True
+
+
 def validate_decision(decision):
     capacity = decision["capacity"]
     expected = min(capacity[k] for k in (
@@ -259,27 +345,45 @@ def validate_decision(decision):
     return True
 
 
+def write_private_json(path: Path, document: dict) -> Path:
+    output = path.expanduser().resolve()
+    require(not output.is_relative_to(ROOT.resolve()),
+            "account capacity reports must be written outside the public repository")
+    output.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(document, indent=2) + "\\n")
+    return output
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", type=Path, default=ROOT / "tests/platform/fixtures/subscription-account-snapshot.example.json")
     parser.add_argument("--policy", type=Path, default=ROOT / "registry/subscription-account-capacity-policy.example.json")
     parser.add_argument("--account", default="claude-slot-a")
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--report", action="store_true", help="report all account tiers and effective capacity")
+    parser.add_argument("--now", help="ISO-8601 evaluation time; defaults to current UTC time")
+    parser.add_argument("--output", type=Path, help="write a private report outside this repository")
     args = parser.parse_args(argv)
     try:
-        snapshot, policy = load(args.snapshot), load(args.policy)
+        snapshot, policy = load(args.snapshot.expanduser()), load(args.policy.expanduser())
         validate_policy(policy)
-        decision = evaluate_account(snapshot, args.account, policy, now=snapshot["observed_at"], previous_cap=policy["capacity"]["initial_global_sessions"])
-        validate_decision(decision)
-        rendered = json.dumps(decision, indent=2) + "\n"
+        now = timestamp(args.now) if args.now else datetime.now(timezone.utc)
+        if args.report:
+            result = build_report(snapshot, policy, now=now)
+        else:
+            result = evaluate_account(snapshot, args.account, policy, now=now,
+                                      previous_cap=policy["capacity"]["initial_global_sessions"])
+            validate_decision(result)
+        rendered = json.dumps(result, indent=2) + "\\n"
         if args.output:
-            args.output.write_text(rendered, encoding="utf-8")
+            output = write_private_json(args.output, result)
+            print(json.dumps({"private_report_path": str(output)}, indent=2), file=sys.stderr)
         print(rendered, end="")
         return 0
-    except (ContractError, KeyError, TypeError, ValueError) as exc:
+    except (ContractError, KeyError, TypeError, ValueError, OSError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
