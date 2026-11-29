@@ -1,7 +1,7 @@
 {
   "id": "personal-visibility",
   "name": "Personal Visibility Agency",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Human-governed workflows for professional profile audits, evidence-based content, community discovery, and measured social-media improvement.",
   "dependencies": {
     "core": "0.3.0",
@@ -96,6 +96,11 @@
     {
       "source": "tasks/TICKET.template.md",
       "destination": ".ai/vendor/packs/personal-visibility/tasks/TICKET.template.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "runtime/opencompany-adapter.md",
+      "destination": ".ai/vendor/packs/personal-visibility/runtime/opencompany-adapter.md",
       "strategy": "replace-if-unmodified"
     }
   ]
