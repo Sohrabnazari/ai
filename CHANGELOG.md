@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Phase 10 Agent Intelligence & Compatibility
+
+- Added provider-independent Agent Intelligence architecture, keeping AgentMemory canonical and separating roles from provider/model routing.
+- Catalogued the seven supplied prompt/agent research repositories as untrusted, metadata-only research inputs; no prompt corpus is vendored.
+- Added research provenance, license-review, quarantine, and human-promotion governance.
+- Added JSON Schema contracts for research sources, agent profiles, and compiled context packages.
+- Added a standard-library validator and synthetic research-source fixtures.
+- Added an eight-milestone Phase 10 roadmap track and progress charts; A1 is in progress and A2–A8 remain planned.
+- Reconciled Phase 9 roadmap registry states for B3, E3, and H0 with the Phase 9 documentation.
+- No live context compiler, AgentMemory schema migration, provider adapter runtime, prompt ingestion service, or evaluation engine is claimed.
+
 ## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
 
 - Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.
