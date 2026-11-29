@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Offline regression tests for the H0 evidence bundle validator."""
+import copy
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location("h0_evidence", ROOT / "tools/h0_evidence.py")
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+SPEC.loader.exec_module(MODULE)
+SCHEMA = MODULE.load_json(ROOT / "schemas/h0-spike-evidence.schema.json")
+PROVIDER_FIXTURE = MODULE.load_json(ROOT / "tests/platform/fixtures/h0-spike-evidence.example.json")
+WORKER_FIXTURE = MODULE.load_json(ROOT / "tests/platform/fixtures/h0-worker-spike.example.json")
+
+
+def passed(provider, version, scenario):
+    return {
+        "provider": provider,
+        "provider_version": version,
+        "environment": {"os": "linux", "architecture": "x86_64"},
+        "scenario": scenario,
+        "status": "passed",
+        "command": "provider-cli [prompt redacted]",
+        "exit_code": 0,
+        "evidence_refs": ["sha256:" + ("a" * 64)],
+        "observed_at": "2026-11-29T10:00:00Z",
+        "notes": "Synthetic test evidence only.",
+    }
+
+
+class H0EvidenceTests(unittest.TestCase):
+    def test_not_run_templates_are_valid_but_do_not_pass_gates(self):
+        report = MODULE.validate_bundle([
+            ROOT / "tests/platform/fixtures/h0-spike-evidence.example.json",
+            ROOT / "tests/platform/fixtures/h0-worker-spike.example.json",
+        ])
+        self.assertEqual(report["record_count"], 2)
+        self.assertFalse(report["gates"]["at_least_one_provider_minimum_gate"])
+        self.assertFalse(report["gates"]["complete_worker_isolation_gate"])
+
+    def test_passed_record_requires_zero_exit_and_evidence_reference(self):
+        record = passed("claude", "2.1.0", "read_only_exploration")
+        record["evidence_refs"] = []
+        with self.assertRaisesRegex(MODULE.EvidenceError, "exit_code 0 and at least one"):
+            MODULE.validate_record(record, SCHEMA, "test.json")
+
+    def test_passed_record_requires_observed_version_and_environment(self):
+        record = passed("claude", "NOT_RUN", "read_only_exploration")
+        with self.assertRaisesRegex(MODULE.EvidenceError, "observed provider/runtime version"):
+            MODULE.validate_record(record, SCHEMA, "test.json")
+
+    def test_secret_like_value_is_rejected(self):
+        record = passed("claude", "2.1.0", "read_only_exploration")
+        record["notes"] = "api_key=sk-123456789012345678901234567890"
+        with self.assertRaisesRegex(MODULE.EvidenceError, "possible secret"):
+            MODULE.validate_record(record, SCHEMA, "test.json")
+
+    def test_email_and_private_path_are_rejected(self):
+        record = passed("claude", "2.1.0", "read_only_exploration")
+        record["operator"] = "operator@example.com"
+        with self.assertRaisesRegex(MODULE.EvidenceError, "possible secret"):
+            MODULE.validate_record(record, SCHEMA, "test.json")
+        record["operator"] = "operator"
+        record["notes"] = "Evidence at /home/sohrab/private/log.txt"
+        with self.assertRaisesRegex(MODULE.EvidenceError, "possible secret"):
+            MODULE.validate_record(record, SCHEMA, "test.json")
+
+    def test_duplicate_provider_version_scenario_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = Path(tmp) / "one.json"
+            second = Path(tmp) / "two.json"
+            record = passed("claude", "2.1.0", "read_only_exploration")
+            first.write_text(json.dumps(record), encoding="utf-8")
+            second.write_text(json.dumps(record), encoding="utf-8")
+            with self.assertRaisesRegex(MODULE.EvidenceError, "duplicate scenario"):
+                MODULE.validate_bundle([first, second])
+
+    def test_provider_gate_requires_all_minimum_scenarios_for_one_version(self):
+        records = [
+            passed("claude", "2.1.0", scenario)
+            for scenario in sorted(MODULE.PROVIDER_GATE)
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = []
+            for index, record in enumerate(records):
+                path = Path(tmp) / f"{index}.json"
+                path.write_text(json.dumps(record), encoding="utf-8")
+                paths.append(path)
+            report = MODULE.validate_bundle(paths, require_provider_gate=True)
+        self.assertTrue(report["gates"]["at_least_one_provider_minimum_gate"])
+
+    def test_provider_gate_does_not_combine_versions(self):
+        records = [
+            passed("claude", "2.1.0", scenario)
+            for scenario in sorted(MODULE.PROVIDER_GATE)[:3]
+        ] + [
+            passed("claude", "2.2.0", scenario)
+            for scenario in sorted(MODULE.PROVIDER_GATE)[3:]
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = []
+            for index, record in enumerate(records):
+                path = Path(tmp) / f"{index}.json"
+                path.write_text(json.dumps(record), encoding="utf-8")
+                paths.append(path)
+            with self.assertRaisesRegex(MODULE.EvidenceError, "no provider/version"):
+                MODULE.validate_bundle(paths, require_provider_gate=True)
+
+    def test_worker_gate_requires_every_scenario(self):
+        record = copy.deepcopy(WORKER_FIXTURE)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "worker.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            with self.assertRaisesRegex(MODULE.EvidenceError, "no docker-worker version"):
+                MODULE.validate_bundle([path], require_worker_gate=True)
+
+    def test_directory_input_rejects_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "target.json"
+            target.write_text(json.dumps(PROVIDER_FIXTURE), encoding="utf-8")
+            link = root / "link.json"
+            link.symlink_to(target)
+            with self.assertRaisesRegex(MODULE.EvidenceError, "non-symlink"):
+                MODULE.collect_files(None, tmp)
+
+    def test_blocked_record_requires_reason(self):
+        record = passed("codex", "1.0.0", "read_only_exploration")
+        record["status"] = "blocked"
+        record.pop("exit_code")
+        record.pop("evidence_refs")
+        record["notes"] = ""
+        with self.assertRaisesRegex(MODULE.EvidenceError, "requires a reason"):
+            MODULE.validate_record(record, SCHEMA, "test.json")
+
+
+if __name__ == "__main__":
+    unittest.main()
