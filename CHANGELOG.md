@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Phase 12 P9 Fable 5.2 entitlement integration
+
+- Recognized the exact `claude-fable-5-2` runtime alias while retaining the legacy `fable` alias for compatibility.
+- Required a separate, fresh, authoritative Fable usage observation in addition to general subscription usage and exact `/model` evidence.
+- Applied plan-specific rules: Pro usage credits remain approval-gated after the expired promotion; Team Standard is not included; Max, Ultra, and Team Premium require separate Fable usage evidence.
+- Required Team Standard/Premium plan evidence to come from an organization admin.
+- Aligned the account snapshot validator and JSON Schema on `usage_evidence.capture_mode`, fixing a pre-existing contract mismatch that made valid snapshots fail validation.
+- Kept premium tiers from increasing the two-session concurrency ceiling.
+
 ## Unreleased — Phase 12 P9 entitlement decision evaluator
 
 - Ported the existing P9 deterministic Claude subscription evaluator onto the canonical P8 entitlement branch without importing its 54-commit divergent history.
