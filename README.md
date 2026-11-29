@@ -177,6 +177,6 @@ A reusable, human-governed capability for professional profile audits, evidence-
 - [Account-aware social growth and verified plan entitlements](docs/personal-visibility-account-aware-growth.md)
 - [Private local social-account inventory CLI](docs/personal-visibility-account-aware-growth.md#private-local-social-account-inventory-utility) — mode-0600 local inventory, plan/entitlement verification, redacted reporting and offline growth planning.
 
-Phase 10 has 10 subphases; 9/10 have repository artifacts (90%). V10's account-aware growth and private inventory tooling have 5/5 artifacts staged across PRs #116 and #121. Real social accounts inspected, real plan tiers verified, and external writes remain 0 pending explicit authorization. — includes the private local inventory CLI (`tools/personal_visibility_inventory.py`).
+Phase 10 has 10 subphases; 9/10 have repository artifacts (90%). V10's account-aware growth and private inventory tooling have 5/5 artifacts staged across PRs #116 and #121. Real social accounts inspected, real plan tiers verified, and external writes remain 0 pending explicit authorization.
 - [Installable pack](packs/personal-visibility/README.md)
 - [Distributable skill](skills/personal-visibility-agency/SKILL.md)
