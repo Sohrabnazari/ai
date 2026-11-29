@@ -11,7 +11,7 @@
 - Added credential-safe profile export/import with SHA-256 verification, strict archive-member checks, overwrite protection and timestamped backups.
 - Added regression tests for profile validation, secret rejection, archive integrity, unsafe archive entries and overwrite behavior.
 - Kept project pack installation, provider-native settings and the remote AI Hub runtime within their existing ownership boundaries.
-- No subscription credential transfer, API entitlement, quota pooling, cross-platform dependency bootstrap or live orchestration runtime is claimed.
+- No subscription credential transfer, API entitlement, quota pooling, full platform provisioning or live orchestration runtime is claimed.
 
 
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility

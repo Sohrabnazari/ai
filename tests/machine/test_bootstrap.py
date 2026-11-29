@@ -61,7 +61,7 @@ class BootstrapTests(unittest.TestCase):
     def test_apply_invokes_argument_array_without_shell_and_verifies_git(self):
         plan = bootstrap.build_plan("Darwin", lambda name: "/brew" if name == "brew" else None, False)
         runner = Mock(return_value=subprocess.CompletedProcess(["brew", "install", "git"], 0))
-        calls = iter([None, "/usr/bin/git"])
+        calls = iter(["/brew", "/usr/bin/git"])
         result = bootstrap.apply_plan(plan, True, False, runner=runner, which=lambda name: next(calls))
         self.assertEqual(result["status"], "installed")
         self.assertEqual(runner.call_args.kwargs["shell"], False)
@@ -71,7 +71,7 @@ class BootstrapTests(unittest.TestCase):
         plan = bootstrap.build_plan("Darwin", lambda name: "/brew" if name == "brew" else None, False)
         runner = Mock(return_value=subprocess.CompletedProcess(["brew", "install", "git"], 0))
         with self.assertRaisesRegex(bootstrap.BootstrapError, "still not discoverable"):
-            bootstrap.apply_plan(plan, True, False, runner=runner, which=lambda name: "/brew")
+            bootstrap.apply_plan(plan, True, False, runner=runner, which=lambda name: "/brew" if name == "brew" else None)
 
 
 if __name__ == "__main__":
