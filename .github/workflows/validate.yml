@@ -36,6 +36,8 @@ jobs:
         run: python3 tests/platform/validate_second_brain_storage.py
       - name: Test P1.1 storage discovery helper
         run: python3 tests/platform/test_second_brain_storage_discovery.py
+      - name: Test P1.7 offline outbox reference
+        run: python3 tests/platform/test_second_brain_offline_outbox.py
       - name: Check workstation storage script syntax
         run: bash -n examples/second-brain-storage-check.sh && bash -n examples/second-brain-storage-discover.sh
       - name: Validate integrated platform roadmap
