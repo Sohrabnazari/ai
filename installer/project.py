@@ -342,6 +342,7 @@ def main() -> int:
     projection_files = apply_provider_projections(target, projection_operations)
     record = render_project_record(target, template, providers, projection_files)
     record_path.parent.mkdir(parents=True, exist_ok=True)
+    assert_no_symlink(target, record_path)
     try:
         with record_path.open("x", encoding="utf-8") as handle:
             json.dump(record, handle, indent=2)
