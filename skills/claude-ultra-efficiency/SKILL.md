@@ -47,6 +47,12 @@ Use this skill when planning or executing work intended to maximize verified eng
 - Restore queued local messages idempotently after restart.
 - `ultrathink` is a one-turn xhigh override; do not persist it as session effort.
 - `/auto-mode-setup` drafts narrow trust scopes and requires approval before writing `~/.claude/settings.json`; reject wildcards and secrets.
+- Cloud sessions may run without a repository and may continue in degraded mode after setup-script failure; review dependencies and domains before approval.
+- Cloud routines expose effort selection on create/edit; avoid silently changing existing routines.
+- `permissions.blockWritesOutsideWorkingDirectories` blocks file-write tools only, not shell commands, MCP tools, or hooks.
+- Fork subagents inherit full conversation context; background status updates use shorter notes, but reported usage savings are not guaranteed.
+- Send only new conversation messages where supported; preserve context and do not infer quota savings from payload reduction.
+- IDE extension install/update is explicit through `/ide` outside the IDE terminal or the editor's extension manager.
 
 ## Parallel execution
 
