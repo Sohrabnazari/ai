@@ -238,6 +238,15 @@ class ReleaseReadinessTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside this repository"):
             readiness.write_runtime_evidence_template(ROOT / "runtime-evidence.json")
 
+    def test_runtime_template_refuses_shared_parent_directory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            parent = Path(temporary) / "shared"
+            parent.mkdir(mode=0o755)
+            parent.chmod(0o755)
+            with self.assertRaisesRegex(ValueError, "directory must be private"):
+                readiness.write_runtime_evidence_template(parent / "runtime.json")
+            self.assertFalse((parent / "runtime.json").exists())
+
     def test_runtime_template_refuses_overwrite_and_symlink_destinations(self):
         with tempfile.TemporaryDirectory() as temporary:
             existing = Path(temporary) / "existing.json"
