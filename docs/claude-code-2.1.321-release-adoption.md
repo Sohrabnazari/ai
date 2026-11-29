@@ -332,7 +332,9 @@ Run the evaluator locally with private evidence files:
 
 ```bash
 python3 tools/claude_code_release_readiness.py validate-runtime-evidence /path/to/runtime-evidence.json
-python3 tools/claude_code_release_readiness.py report --account-snapshot /path/to/private-account-snapshot.json --runtime-evidence /path/to/private-runtime-evidence.json
+python3 tools/claude_code_release_readiness.py report \
+  --account-snapshot /path/to/claude-primary.json --runtime-evidence /path/to/claude-primary-runtime.json \
+  --account-snapshot /path/to/claude-secondary.json --runtime-evidence /path/to/claude-secondary-runtime.json
 ```
 
 The report is advisory and fail-closed. It does not read credentials, call provider APIs, launch Claude, enable credits, start cloud sessions, change settings, or delete worktrees. Unknown/stale evidence remains blocked or conditional. Multiple eligible subscriptions require operator choice.
