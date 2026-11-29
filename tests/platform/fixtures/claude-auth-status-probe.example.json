@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "provider": "anthropic",
+  "source": "claude_auth_status",
+  "status": "authenticated",
+  "auth_method": "claude.ai",
+  "login_expires_at": "2026-12-01T12:00:00Z",
+  "reason_code": "status_reported",
+  "plan_tier": "not_inspected",
+  "model_entitlements": "not_inspected",
+  "quota": "not_inspected",
+  "raw_output_retained": false,
+  "config_directory_retained": false,
+  "credential_values_retained": false,
+  "account_enumeration": false
+}
