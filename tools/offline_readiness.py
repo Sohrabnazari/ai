@@ -11,34 +11,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PROFILE = ROOT / "profiles" / "offline-first-claude.json"
+DEFAULT_POLICY = ROOT / "registry" / "offline-first-policy.json"
 PLAN_TIERS = {"unknown", "free", "pro", "max", "team", "enterprise"}
 SENSITIVE_KEYS = {
     "token", "access_token", "refresh_token", "secret", "password",
     "credential", "credentials", "api_key", "apikey", "cookie",
     "session", "session_id", "session_token", "oauth_token",
 }
-OPERATIONS = {
-    "inspect_repository": "offline",
-    "search_local_files": "offline",
-    "git_status": "offline",
-    "git_diff": "offline",
-    "git_log": "offline",
-    "run_local_tests": "offline",
-    "validate_local_manifests": "offline",
-    "plan_from_local_registry": "offline",
-    "install_from_local_checkout": "offline",
-    "read_local_brain": "offline",
-    "claude_subscription_inference": "network_required",
-    "provider_login": "network_required",
-    "git_fetch": "network_required",
-    "git_push": "network_required",
-    "create_pull_request": "network_required",
-    "remote_web_search": "network_required",
-    "remote_mcp_call": "network_required",
-    "sync_remote_brain": "network_required",
-}
-
-
 class OfflineError(ValueError):
     pass
 
@@ -136,12 +115,49 @@ def detect_local_runtimes(home=None, path=None):
     }
 
 
+def load_policy(path=DEFAULT_POLICY):
+    try:
+        policy = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise OfflineError(f"Cannot read offline policy {path}: {exc}") from exc
+    required = {"schema_version", "policy_id", "provider", "default_mode", "network_loss", "offline_allowed_operations", "network_required_operations", "local_inference", "entitlement_rules", "billing_boundary", "privacy"}
+    if not isinstance(policy, dict) or set(policy) != required:
+        raise OfflineError("Offline policy fields do not match the contract")
+    if policy["schema_version"] != "1.0.0" or policy["provider"] != "claude-code":
+        raise OfflineError("Unsupported offline policy schema or provider")
+    if policy["default_mode"] not in {"offline_preferred", "offline_only", "online"}:
+        raise OfflineError("Invalid default offline mode")
+    offline_ops, network_ops = policy["offline_allowed_operations"], policy["network_required_operations"]
+    if not isinstance(offline_ops, list) or not isinstance(network_ops, list):
+        raise OfflineError("Policy operation lists must be arrays")
+    if not all(isinstance(item, str) and item for item in offline_ops + network_ops):
+        raise OfflineError("Policy operation identifiers must be non-empty strings")
+    if len(set(offline_ops)) != len(offline_ops) or len(set(network_ops)) != len(network_ops) or set(offline_ops) & set(network_ops):
+        raise OfflineError("Policy operations must be unique and belong to exactly one network class")
+    if policy["billing_boundary"] != {"api_billing_fallback_allowed": False, "external_provider_fallback_allowed": False, "subscription_identity_switching_allowed": False}:
+        raise OfflineError("Offline policy weakens the no-fallback billing boundary")
+    if policy["entitlement_rules"].get("plan_name_implies_model_access") is not False or policy["entitlement_rules"].get("plan_name_implies_quota") is not False:
+        raise OfflineError("Plan labels cannot imply model access or quota")
+    if policy["local_inference"].get("account_plan_grants_local_inference") is not False:
+        raise OfflineError("Account plan cannot grant local inference")
+    return policy
+
+
+def known_operations():
+    policy = load_policy()
+    return set(policy["offline_allowed_operations"]) | set(policy["network_required_operations"])
+
+
 def classify_operation(operation, mode="offline_preferred", network_available=False):
-    if operation not in OPERATIONS:
-        raise OfflineError(f"Unknown operation: {operation}")
+    policy = load_policy()
     if mode not in {"offline_preferred", "offline_only", "online"}:
         raise OfflineError(f"Unknown mode: {mode}")
-    classification = OPERATIONS[operation]
+    if operation in policy["offline_allowed_operations"]:
+        classification = "offline"
+    elif operation in policy["network_required_operations"]:
+        classification = "network_required"
+    else:
+        raise OfflineError(f"Unknown operation: {operation}")
     allowed = classification == "offline" or (classification == "network_required" and (mode == "online" or (mode == "offline_preferred" and network_available)))
     if mode == "offline_only" and classification == "network_required":
         allowed = False
@@ -207,7 +223,7 @@ def main(argv=None):
     status.add_argument("--profile", type=Path, default=DEFAULT_PROFILE)
     status.add_argument("--home", type=Path, default=None)
     classify = sub.add_parser("classify", help="Classify one operation for offline execution")
-    classify.add_argument("operation", choices=sorted(OPERATIONS))
+    classify.add_argument("operation", choices=sorted(known_operations()))
     classify.add_argument("--mode", choices=["offline_preferred", "offline_only", "online"], default="offline_preferred")
     classify.add_argument("--network-available", action="store_true", help="Operator-confirmed network availability; no connectivity probe is performed")
     validate = sub.add_parser("validate", help="Validate an offline-first profile")
