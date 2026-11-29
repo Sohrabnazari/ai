@@ -65,7 +65,7 @@ class WorkerIsolationProbeTests(unittest.TestCase):
                     "Memory": 256 * 1024 * 1024, "NanoCpus": 1_000_000_000,
                 },
                 "Mounts": [{"Type": "bind", "Source": str(workspace),
-                            "Destination": "/workspace", "RW": True}],
+                            "Destination": "/workspace", "RW": True},\n                            {"Type": "tmpfs", "Source": "", "Destination": "/tmp", "RW": True}],
             }]
             result = type("R", (), {"stdout": json.dumps(payload)})()
             with patch.object(MODULE, "run_docker", return_value=result):
