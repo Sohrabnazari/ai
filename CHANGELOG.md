@@ -8,6 +8,13 @@
 
 # Changelog
 
+## Unreleased — P9 advisor/worker model constraints
+
+- Ported strict advisor-to-Opus and worker-to-Haiku requirements into the canonical P9 evaluator policy.
+- Added optional role-aware decisions and regression coverage for mismatches, unknown roles, and disabled downgrade behavior.
+- Kept P9 free of concurrency fields and dispatch authorization; Phase 13 remains the capacity authority.
+
+
 ## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
 
 - Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
