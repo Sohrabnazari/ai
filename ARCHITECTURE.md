@@ -84,3 +84,14 @@ Its responsibilities are:
 - quarantined research intake with human-reviewed promotion.
 
 The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.
+
+
+## Claude Ultra Engineering Efficiency
+
+Claude Ultra Engineering Efficiency is a provider-specific policy and measurement extension under Agent Intelligence. It does not create a new data plane or runtime inside this repository.
+
+- Shared schemas, fixtures, skill, and Claude-only capability pack live here.
+- AI Coding Hub owns actual Claude Code session ingestion, task/run correlation, usage ledger, allowance observations, routing execution, orchestration, and dashboard.
+- Engineering OS owns task state and approvals.
+- Token telemetry is not subscription quota telemetry. Quota observations require supported source, timestamp, and provenance.
+- API billing and Claude Code subscription usage remain separate; no silent fallback is permitted.

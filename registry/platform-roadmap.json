@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is an additional Agent Intelligence track; runtime implementation is tracked separately from contract delivery.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is an additional Agent Intelligence track; runtime implementation is tracked separately from contract delivery. Claude Ultra efficiency is tracked separately from runtime delivery; C1 complete means repository contracts only.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -314,12 +314,87 @@
           ]
         }
       ]
+    },
+    {
+      "id": "claude-ultra-efficiency",
+      "name": "Claude Ultra Engineering Efficiency",
+      "items": [
+        {
+          "id": "C1",
+          "title": "Usage intelligence and baseline contracts",
+          "state": "complete",
+          "evidence": "feat/claude-ultra-efficiency-2026-11-29"
+        },
+        {
+          "id": "C2",
+          "title": "Usage ingestion and subscription allowance reconciliation",
+          "state": "planned",
+          "depends_on": [
+            "C1"
+          ]
+        },
+        {
+          "id": "C3",
+          "title": "Explainable Claude model routing",
+          "state": "planned",
+          "depends_on": [
+            "C1",
+            "A2",
+            "A6"
+          ]
+        },
+        {
+          "id": "C4",
+          "title": "Context and prompt-cache optimization",
+          "state": "planned",
+          "depends_on": [
+            "C1",
+            "A4"
+          ]
+        },
+        {
+          "id": "C5",
+          "title": "Claude subagent orchestration and worktree concurrency",
+          "state": "planned",
+          "depends_on": [
+            "C1",
+            "E3",
+            "H0"
+          ]
+        },
+        {
+          "id": "C6",
+          "title": "Controlled efficiency benchmarking and analytics",
+          "state": "planned",
+          "depends_on": [
+            "C2",
+            "C3",
+            "C4",
+            "C5",
+            "A7"
+          ]
+        },
+        {
+          "id": "C7",
+          "title": "Operational rollout, allowance guardrails, and calibration",
+          "state": "planned",
+          "depends_on": [
+            "C6",
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "H5",
+            "H6"
+          ]
+        }
+      ]
     }
   ],
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
     "in_progress": 8,
-    "planned": 24
+    "planned": 30
   }
 }

@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The integrated roadmap tracks 39 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, and 24 planned across the template, Brain, Engineering OS, Hub, and Agent Intelligence tracks. These are milestone counts, not effort-weighted completion percentages.ndation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
+The integrated roadmap tracks 46 milestones: 1 merged foundation, 6 open stacked draft-PR milestones, 8 in-progress milestones, 30 planned milestones, and 1 complete C1 contract milestone. Counts represent delivery states, not effort-weighted completion. CI validates roadmap, contracts, Agent Intelligence, and Claude Ultra efficiency with python3 tests/platform/validate_roadmap.py, python3 tests/platform/validate_contracts.py, python3 tests/platform/validate_agent_intelligence.py, and python3 tests/platform/validate_claude_efficiency.py.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -161,7 +161,7 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+The Phase 9 snapshot tracked 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
 
 
 ## Phase 9 — Brain ingestion, concurrency, and Hub preflight
@@ -181,3 +181,15 @@ Phase 10 adds a provider-independent agent registry, instruction/pattern governa
 - [Research source registry](registry/agent-research-sources.json)
 
 Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source catalog, governance policy, schemas, and CI validator. A2–A8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
+
+
+## Claude Ultra Engineering Efficiency
+
+The Claude Ultra efficiency workstream extends Agent Intelligence with subscription-only Claude Code usage measurement, explainable model routing, context/cache optimization, bounded subagent orchestration, and evidence-based benchmarking.
+
+- [Architecture and operating invariants](docs/claude-ultra-efficiency-architecture.md)
+- [Seven-phase implementation plan](docs/claude-ultra-efficiency-implementation-plan.md)
+- [Claude-only efficiency capability pack](packs/claude-ultra-efficiency/README.md)
+- [Installable skill](skills/claude-ultra-efficiency/SKILL.md)
+
+The workstream uses one Claude Ultra account only. It does not add Grok/Codex execution or separately billed API agents. This repository contains contracts and reusable policies; runtime collectors, allowance observations, orchestration, and dashboards belong in the separate AI Coding Hub.

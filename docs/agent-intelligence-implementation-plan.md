@@ -54,3 +54,13 @@ Phase progress is reported in two separate dimensions:
 - **Runtime/evidence delivery:** actual provider, retrieval, and orchestration behavior tested.
 
 Do not average these into one percentage. A completed schema does not imply a working service.
+
+
+## Claude Ultra efficiency integration
+
+The Claude Ultra Engineering Efficiency workstream is tracked as C1–C7 in the integrated platform roadmap. It specializes execution for one Claude Code subscription without changing the provider-neutral Agent Intelligence role model.
+
+- C1 defines usage and benchmark contracts plus Claude-only policy distribution.
+- C2–C7 depend on Hub runtime implementation and Agent Intelligence/Engineering OS contracts.
+- This repository does not implement the collector, router runtime, scheduler, or dashboard.
+- Report C1 contract progress separately from runtime/evidence progress; do not claim runtime completion from schemas or documentation.

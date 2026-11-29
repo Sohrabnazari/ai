@@ -100,19 +100,20 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **39 milestones** across five delivery tracks, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **46 milestones** across the platform and Claude Ultra efficiency tracks. Counts are delivery states, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A1).
-- 24 planned milestones.
+- 8 in-progress milestones across Brain, Engineering OS, Hub preflight, and Agent Intelligence.
+- 30 planned milestones.
+- 1 complete C1 contract milestone; its runtime remains unimplemented.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
-  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 24
-  bar [1, 6, 8, 24]
+  x-axis ["Merged", "Draft PR", "In progress", "Planned", "Contract complete"]
+  y-axis "Milestones" 0 --> 30
+  bar [1, 6, 8, 30, 1]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
@@ -239,10 +240,43 @@ This chart reports milestone state, not implementation effort. A1 is not complet
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged | 1 | 2.6% |
-| Open stacked draft PR | 6 | 15.4% |
-| In progress | 8 | 20.5% |
-| Planned | 24 | 61.5% |
-| **Total** | **39** | **100%** |
+| Merged | 1 | 2.17% |
+| Open stacked draft PR | 6 | 13.04% |
+| In progress | 8 | 17.39% |
+| Planned | 30 | 65.22% |
+| Contract complete (C1; runtime pending) | 1 | 2.17% |
+| **Total** | **46** | **100%** |
 
 Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
+
+
+## Claude Ultra Engineering Efficiency track
+
+This is a seven-phase, single-subscription optimization workstream under Agent Intelligence. It is scoped to one Claude Ultra subscription and Claude Code; it does not introduce other providers or API-billed agents.
+
+| ID | Deliverable | State | Exit evidence |
+|---|---|---|---|
+| C1 | Usage event and benchmark contracts, redacted baseline definition, Claude-only policy pack and skill | Complete (contract only) | Schemas, synthetic fixtures, validator, pack, skill, and CI step |
+| C2 | Local session/hook ingestion and subscription-mode reconciliation | Planned | Append-only normalized events; no prompt/response content; billing mode explicit |
+| C3 | Explainable task classifier and Claude model routing | Planned | Version-verified aliases, route reasons, fail-closed behavior |
+| C4 | Context retrieval, session handoff, duplicate-work reduction, cache-aware prompts | Planned | Equivalent golden tasks show reduced redundant context without quality regression |
+| C5 | Bounded Claude subagents, dependency scheduling, isolated worktrees | Planned | Two-worker baseline; third worker only after benchmark evidence |
+| C6 | Controlled benchmark runner, quality metrics, usage analytics and chart data | Planned | Repeatable same-task baseline/optimized comparisons with sample size |
+| C7 | Allowance guardrails, runbooks, dashboard integration and continuous calibration | Planned | Subscription-only execution and human approval gates verified |
+
+### C1 progress and implementation boundary
+
+- Contract/documentation delivery: 1 of 7 phases complete (14.3%).
+- Runtime/evidence delivery: 0 of 7 phases complete (0%).
+- C1 does not claim a live collector, subscription quota API, router, scheduler, or dashboard.
+- Historical workload proportions are normalized and redacted; absolute token counts and spend are not committed.
+- The 25% per-task reduction / 33.3% throughput improvement is a benchmark hypothesis, not a measured result.
+
+~~~mermaid
+xychart-beta
+  title "Claude Ultra efficiency phase status"
+  x-axis ["Contract complete", "Runtime planned"]
+  y-axis "Phases" 0 --> 7
+  bar [1, 6]
+~~~
+
