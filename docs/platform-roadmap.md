@@ -177,3 +177,23 @@ The Personal Visibility Agency is a capability pack, not a separate runtime or s
 ### Updated roadmap counts
 
 The machine-readable registry contains 39 milestones across five tracks: 1 merged, 6 draft PR, 14 in progress, and 18 planned. Counts represent milestone states, not effort-weighted completion. Phase 10 kit milestones are on a review branch; V8 requires authorized real account data.
+
+
+## Top-level phase map
+
+The repository's current program is organized into **10 top-level phases**. Phase 8 contains two parallel reusable-capability workstreams; they are separate review branches and are not silently merged into this Phase 10 branch.
+
+| Phase | Scope | Repository evidence |
+|---|---|---|
+| 1 | Initial template foundation | Main |
+| 2 | Shared engineering core | Draft PR #1 |
+| 3 | Provider integrations | Draft PR #2 |
+| 4 | Capability pack contracts | Draft PR #3 |
+| 5 | Safe dependency-aware installer | Draft PR #4 |
+| 6 | Installer regression and release safety | Draft PR #5 |
+| 7 | Remote AI Hub architecture | Draft PR #6 and integration follow-ups |
+| 8 | Reusable capability expansions | Architecture Learning Lab PR #11; Production Engineering PR #12 |
+| 9 | Brain ingestion, Engineering OS ownership, and H0 validation contracts | Phase 9 parent branch; runtime H0 experiments remain not run |
+| 10 | Personal Visibility Agency | This review branch / PR |
+
+The Phase 10 workstream has eight subphases (V1–V8), detailed in [the dedicated roadmap](personal-visibility-roadmap.md).
