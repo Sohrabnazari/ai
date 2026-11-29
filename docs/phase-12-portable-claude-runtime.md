@@ -18,7 +18,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 6. Existing skills, MCP definitions, AGENTS.md, CLAUDE.md, provider settings, project templates and worktree conventions retain their current ownership layers.
 7. Machine profiles are portable preferences, not a backup of a developer home directory or runtime state.
 
-## Eight milestones
+## Nine milestones
 
 | ID | Milestone | State | Deliverable / exit gate |
 |---|---|---|---|
@@ -29,8 +29,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P5 | Project attachment and config projection | In progress — PRs #76/#78/#79 | Competing attachment/config-projection drafts; select one canonical implementation before merge |
 | P6 | Claude runtime adapter evidence | In progress — PRs #77/#80 | Competing compatibility-evidence drafts; this P7 branch stacks on #77; live runs pending |
 | P7 | Usage-aware orchestration and recovery | In progress — PR #81 / parent branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
-| P8 | Account entitlement and premium-tier discovery | In progress — PR #93 | Local account evidence, plan/capability eligibility, privacy policy and CI; live discovery pending |
-| P9 | Tier-aware entitlement decision evaluator | In progress — this branch | Deterministic local decision schema/evaluator, freshness gates, 22 tests and CI; Hub dispatch pending |
+| P8 | Account entitlement and premium-tier discovery | In progress — this branch | Local account evidence, plan/capability eligibility, privacy policy and CI; live discovery pending |
 
 ## Implemented in this branch
 
@@ -94,7 +93,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 9 milestones: all 9 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement and tier-aware eligibility are in PR #93; P9 entitlement decision evaluation is in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5. P8 live account discovery/runtime integration remains unimplemented; P9 dispatch evaluation is local-only and Hub integration remains unimplemented.
+Phase 12 has 9 milestones: all 9 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement and tier-aware eligibility are in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5. P8 account discovery/runtime integration remains unimplemented.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
