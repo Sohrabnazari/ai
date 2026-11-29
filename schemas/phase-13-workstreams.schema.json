@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/phase-13-workstreams.schema.json",
+  "title": "Phase 13 workstream reconciliation registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "phase",
+    "audit_snapshot",
+    "roadmap_snapshot",
+    "workstreams",
+    "pull_requests",
+    "unsubmitted_branches",
+    "overlap_groups",
+    "capacity_subtrack",
+    "provider_source_status",
+    "next_actions",
+    "safety_boundary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "phase": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "canonical_work_package_count",
+        "work_package_ids",
+        "accepted_complete"
+      ],
+      "properties": {
+        "id": {
+          "const": "13"
+        },
+        "name": {
+          "type": "string"
+        },
+        "canonical_work_package_count": {
+          "const": 6
+        },
+        "work_package_ids": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "U1",
+              "U2",
+              "U3",
+              "U4",
+              "U5",
+              "U6"
+            ]
+          }
+        },
+        "accepted_complete": {
+          "const": 0
+        }
+      }
+    },
+    "audit_snapshot": {
+      "type": "object",
+      "required": [
+        "observed_at",
+        "branches",
+        "pull_requests",
+        "open_pull_requests",
+        "closed_pull_requests",
+        "merged_pull_requests"
+      ],
+      "properties": {
+        "observed_at": {
+          "type": "string"
+        },
+        "branches": {
+          "type": "integer"
+        },
+        "pull_requests": {
+          "type": "integer"
+        },
+        "open_pull_requests": {
+          "type": "integer"
+        },
+        "closed_pull_requests": {
+          "type": "integer"
+        },
+        "merged_pull_requests": {
+          "type": "integer"
+        },
+        "scope": {
+          "type": "string"
+        }
+      }
+    },
+    "roadmap_snapshot": {
+      "type": "object",
+      "required": [
+        "top_level_tracks",
+        "total_milestones",
+        "state_counts"
+      ],
+      "properties": {
+        "top_level_tracks": {
+          "type": "integer"
+        },
+        "total_milestones": {
+          "type": "integer"
+        },
+        "state_counts": {
+          "type": "object"
+        }
+      }
+    },
+    "workstreams": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "state",
+          "artifact_present",
+          "primary_refs",
+          "canonical_owner",
+          "acceptance"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "U1",
+              "U2",
+              "U3",
+              "U4",
+              "U5",
+              "U6"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "planned",
+              "in_progress",
+              "complete"
+            ]
+          },
+          "artifact_present": {
+            "type": "boolean"
+          },
+          "primary_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "canonical_owner": {
+            "type": "string"
+          },
+          "acceptance": {
+            "type": "string"
+          },
+          "source_reviewed_providers": {
+            "type": "integer"
+          },
+          "supported_machine_adapters": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "pull_requests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "number",
+          "title",
+          "state",
+          "head",
+          "base",
+          "scope"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "closed"
+            ]
+          },
+          "head": {
+            "type": "string"
+          },
+          "base": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "unsubmitted_branches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "branch",
+          "workstream",
+          "unique_delta",
+          "recommendation"
+        ],
+        "properties": {
+          "branch": {
+            "type": "string"
+          },
+          "workstream": {
+            "enum": [
+              "U1",
+              "U2",
+              "U3",
+              "U4",
+              "U5",
+              "U6"
+            ]
+          },
+          "unique_delta": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "overlap_groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "workstreams",
+          "references",
+          "decision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "workstreams": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "decision": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "capacity_subtrack": {
+      "type": "object",
+      "required": [
+        "id",
+        "parent_workstream",
+        "work_item_count",
+        "artifact_coverage",
+        "accepted_complete",
+        "live_account_probes",
+        "runtime_capacity_verifications",
+        "work_items",
+        "global_milestone_counted"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "parent_workstream": {
+          "const": "U5"
+        },
+        "work_item_count": {
+          "const": 7
+        },
+        "artifact_coverage": {
+          "type": "integer"
+        },
+        "accepted_complete": {
+          "type": "integer"
+        },
+        "live_account_probes": {
+          "type": "integer"
+        },
+        "runtime_capacity_verifications": {
+          "type": "integer"
+        },
+        "work_items": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": {
+            "type": "string"
+          }
+        },
+        "global_milestone_counted": {
+          "const": false
+        }
+      }
+    },
+    "provider_source_status": {
+      "type": "object",
+      "required": [
+        "providers",
+        "official_source_reviews",
+        "supported_machine_adapters",
+        "live_account_verifications",
+        "default_mode",
+        "unknown_quota_blocks_dispatch"
+      ],
+      "properties": {
+        "providers": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "official_source_reviews": {
+          "const": 5
+        },
+        "supported_machine_adapters": {
+          "const": 0
+        },
+        "live_account_verifications": {
+          "const": 0
+        },
+        "default_mode": {
+          "type": "string"
+        },
+        "unknown_quota_blocks_dispatch": {
+          "const": true
+        }
+      }
+    },
+    "next_actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "priority",
+          "action",
+          "owner"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "integer"
+          },
+          "action": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "safety_boundary": {
+      "type": "object",
+      "required": [
+        "real_account_records_committed",
+        "credentials_committed",
+        "provider_account_api_calls_from_ci",
+        "live_dispatches",
+        "automatic_identity_rotation_allowed",
+        "quota_pooling_allowed",
+        "api_fallback_allowed",
+        "external_provider_fallback_allowed",
+        "private_account_scraping_allowed"
+      ],
+      "properties": {
+        "real_account_records_committed": {
+          "const": 0
+        },
+        "credentials_committed": {
+          "const": 0
+        },
+        "provider_account_api_calls_from_ci": {
+          "const": 0
+        },
+        "live_dispatches": {
+          "const": 0
+        },
+        "automatic_identity_rotation_allowed": {
+          "const": false
+        },
+        "quota_pooling_allowed": {
+          "const": false
+        },
+        "api_fallback_allowed": {
+          "const": false
+        },
+        "external_provider_fallback_allowed": {
+          "const": false
+        },
+        "private_account_scraping_allowed": {
+          "const": false
+        }
+      }
+    }
+  }
+}
