@@ -155,6 +155,19 @@
                   "unknown",
                   "not_applicable"
                 ]
+              },
+              "verification_source": {
+                "enum": [
+                  "account_billing_ui",
+                  "platform_account_ui",
+                  "user_confirmed",
+                  "official_documentation",
+                  "unknown"
+                ]
+              },
+              "verified_at": {
+                "type": "string",
+                "format": "date-time"
               }
             },
             "additionalProperties": false
