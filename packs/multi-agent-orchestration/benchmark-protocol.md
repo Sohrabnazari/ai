@@ -114,3 +114,9 @@ worktree_isolation_verified
 ~~~
 
 For the first Hermes comparison, run configuration A (single agent) against configuration D (Hermes parent/child team) at least five times each from the same immutable base commit. Do not claim productivity gains before those runs complete.
+
+## Executable harness
+
+A standard-library-only runner lives under tools/multi-agent-benchmark/. It creates a fresh detached Git worktree per run, executes configured argv adapters without a shell, captures raw logs and patches, records allowlisted adapter metadata, supports separate human evaluations, and emits Markdown/CSV summaries.
+
+See the harness README, example plan, and JSON Schema. The harness does not bundle an agent runtime, start paid runs automatically, or claim measured improvements. Use at least five valid repetitions per configuration for the initial pilot. CI uses a local fake adapter only; those tests are not benchmark evidence.
