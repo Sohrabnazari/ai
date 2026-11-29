@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately. Phase 13 adds provider-neutral account entitlement discovery; private account inventories remain local-only.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude workstation and account-entitlement work; Phase 13 adds provider-neutral account entitlement discovery. Contract/code delivery and live runtime evidence are reported separately. Provider account inventories remain local-private.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -452,7 +452,8 @@
         {
           "id": "U4",
           "title": "Official provider account and quota source adapters",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "PR #110: official UI source matrix reviewed for five provider products; supported automatic adapters remain 0/5."
         },
         {
           "id": "U5",
@@ -472,7 +473,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 27,
-    "planned": 25
+    "in_progress": 28,
+    "planned": 24
   }
 }
