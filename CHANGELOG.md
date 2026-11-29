@@ -1,3 +1,13 @@
+## Unreleased — Phase 13 provider account entitlement discovery
+
+- Added a provider-neutral, strict account entitlement inventory schema and empty local-private template.
+- Separated observed plan tier, authentication status, explicit model/feature access, billing mode, and quota evidence.
+- Added fail-closed account eligibility and dispatch eligibility checks; unknown, estimated, stale, or unavailable quota cannot authorize dispatch.
+- Added an offline standard-library CLI for init, validate, and report; initialization refuses overwrite and writes owner-only files.
+- Added synthetic fixtures, regression tests, and an isolated GitHub Actions workflow.
+- Added six Phase 13 subphases to the machine-readable roadmap; five contract/tooling work packages have artifacts, while official provider account/quota adapters remain planned.
+- No real user account, premium tier, credential, quota, or provider account API was inspected; no populated account inventory is committed.
+
 # Changelog
 
 ## Unreleased — Phase 12 P7 usage-aware recovery
