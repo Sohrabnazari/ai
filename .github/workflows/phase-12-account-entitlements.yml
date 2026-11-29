@@ -24,7 +24,9 @@ jobs:
       - name: Test inherited P7 pause/resume and usage gates
         run: python3 tests/machine/test_claude_recovery_contracts.py
       - name: Compile canonical inventory, entitlement and projection tools
-        run: python3 -m py_compile tools/provider_account_inventory.py tools/account_entitlements.py tools/claude_entitlements.py tools/p8_entitlement_projection.py tests/platform/test_provider_account_inventory.py tests/machine/test_account_entitlements.py tests/machine/test_claude_entitlements.py tests/machine/test_p8_entitlement_projection.py
+        run: python3 -m py_compile tools/provider_account_inventory.py tools/account_entitlements.py tools/claude_entitlements.py tools/p8_entitlement_projection.py tests/platform/test_provider_account_inventory.py tests/platform/validate_provider_account_inventory.py tests/platform/validate_phase12_p8_workstreams.py tests/machine/test_account_entitlements.py tests/machine/test_claude_entitlements.py tests/machine/test_p8_entitlement_projection.py
+      - name: Validate Phase 12 P8 reconciliation registry
+        run: python3 tests/platform/validate_phase12_p8_workstreams.py
       - name: Validate synthetic provider inventory
         run: python3 tests/platform/validate_provider_account_inventory.py
       - name: Run provider inventory privacy tests
