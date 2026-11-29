@@ -2,6 +2,18 @@
 
 Shared rules for every coding agent. Claude, Codex, Cursor, Gemini, and Grok read this file. Tool mechanics stay in `CLAUDE.md`, `.cursor/rules/`, `GEMINI.md`, and `GROK.md`.
 
+## Shared engineering standards
+
+Apply the provider-neutral standards in this order:
+
+1. `core/instructions/engineering-principles.md`
+2. `core/instructions/coding-standards.md`
+3. `core/instructions/security.md`
+4. `core/instructions/testing.md`
+5. `core/instructions/git-workflow.md`
+
+Follow the workflow documents in `core/workflows/` for non-trivial work: brainstorm, planning, implementation, TDD, code review, verification, and branch completion. The active pack may add steps, but may not weaken security, ownership, or evidence requirements.
+
 ## Commands
 
 Read `package.json` `scripts` and `packageManager` in this checkout before running a command.
