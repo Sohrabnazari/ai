@@ -235,11 +235,59 @@
           ]
         }
       ]
+    },
+    {
+      "id": "dify-workflow-orchestration",
+      "name": "Dify workflow orchestration integration",
+      "items": [
+        {
+          "id": "D1",
+          "title": "Dify fit assessment and integration contracts",
+          "state": "draft_pr",
+          "evidence": "feat/dify-workflow-orchestration-2026-11-29"
+        },
+        {
+          "id": "D2",
+          "title": "Version-pinned Dify workflow prototypes",
+          "state": "planned",
+          "depends_on": [
+            "D1"
+          ]
+        },
+        {
+          "id": "D3",
+          "title": "AI Coding Hub adapter, MCP grants, and run correlation",
+          "state": "planned",
+          "depends_on": [
+            "D2",
+            "H1",
+            "H4"
+          ]
+        },
+        {
+          "id": "D4",
+          "title": "Workflow evaluation, tracing, and cost governance",
+          "state": "planned",
+          "depends_on": [
+            "D2",
+            "D3"
+          ]
+        },
+        {
+          "id": "D5",
+          "title": "Private pilot, security/license review, and adoption decision",
+          "state": "planned",
+          "depends_on": [
+            "D4",
+            "H6"
+          ]
+        }
+      ]
     }
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 6,
-    "planned": 24
+    "draft_pr": 7,
+    "planned": 28
   }
 }
