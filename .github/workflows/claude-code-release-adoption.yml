@@ -2,6 +2,7 @@ name: Claude Code release adoption validation
 
 on:
   pull_request:
+    types: [opened, reopened, ready_for_review]
     paths:
       - "schemas/claude-code-release-capability.schema.json"
       - "registry/claude-code-release-capabilities.json"
