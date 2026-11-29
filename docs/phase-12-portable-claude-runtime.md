@@ -18,7 +18,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 6. Existing skills, MCP definitions, AGENTS.md, CLAUDE.md, provider settings, project templates and worktree conventions retain their current ownership layers.
 7. Machine profiles are portable preferences, not a backup of a developer home directory or runtime state.
 
-## Seven milestones
+## Eight milestones
 
 | ID | Milestone | State | Deliverable / exit gate |
 |---|---|---|---|
@@ -28,7 +28,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P4 | Cross-platform bootstrap | In progress | OS/package-manager detection, dry-run plan, allowlisted argv-only package installs, and explicit manual native-installer steps |
 | P5 | Project attachment and config projection | In progress — PRs #76/#78/#79 | Competing attachment/config-projection drafts; select one canonical implementation before merge |
 | P6 | Claude runtime adapter evidence | In progress — PRs #77/#80 | Competing compatibility-evidence drafts; this P7 branch stacks on #77; live runs pending |
-| P7 | Usage-aware orchestration and recovery | In progress — this branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
+| P7 | Usage-aware orchestration and recovery | In progress — PR #81 | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |\n| P8 | Account entitlement and premium-tier discovery | In progress — this PR | Privacy-safe account snapshots, verified plan/capability evidence, account pinning, and fail-closed evaluation; live adapter pending |
 
 ## Implemented in this branch
 
@@ -92,7 +92,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: all 7 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
+Phase 12 has 8 milestones: P1–P8 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5. P8 live account discovery remains 0 providers verified; synthetic fixtures do not count as real account evidence.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
@@ -117,3 +117,4 @@ See [P7 pause/resume and recovery contracts](phase-12-recovery-and-pause-resume.
 - Every resume requires human approval and checkpoint/workspace revalidation.
 
 P7 contract artifacts: phases 1–4 complete (4/6, 66.7%); phase 5 validation pending CI; phase 6 runtime planned. Runtime verification: 0/5 scenarios. The runtime scheduler, encrypted checkpoint store, and live pause/resume tests remain future work.
+\n\n## P8 — Account entitlement and premium-tier discovery\n\nSee [P8 account entitlement discovery](phase-12-account-entitlement-discovery.md). P8 adds a provider-neutral snapshot schema, explicit plan and per-capability evidence, opaque local account references, account selection pinning, freshness checks, a fail-closed evaluator, synthetic fixtures, and regression tests. It does not inspect provider credentials or account pages.\n\nA verified premium tier is descriptive evidence only; it does not automatically unlock every model or feature. Each capability must be independently verified and the runtime adapter must pass compatibility checks. Unknown plan or capability data stays unknown. Real account snapshots belong in private local runtime storage, never the public repository.\n\nP8 contract delivery: 4/6 sub-phases complete (66.7%), 1/6 in progress pending CI, 1/6 planned for live runtime adapter and private storage. Real account discovery: 0 providers verified.\n
