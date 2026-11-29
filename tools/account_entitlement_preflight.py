@@ -56,12 +56,9 @@ def apply_claude_environment_overrides(method: str, status: str, environ: dict[s
 def probe_claude_auth(executable: str = "claude") -> tuple[str, str]:
     # A non-empty API-key override takes precedence over a saved Claude
     # subscription login. Detect presence only; never pass or print its value.
-    if os.environ.get("ANTHROPIC_API_KEY"):
-        return "api_key", "authenticated"
-    if os.environ.get("ANTHROPIC_AUTH_TOKEN") or os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
-        return "oauth_token", "authenticated"
-    if os.environ.get("ANTHROPIC_BASE_URL"):
-        return "third_party", "authenticated"
+    overridden = apply_claude_environment_overrides("unknown", "unknown")
+    if overridden != ("unknown", "unknown"):
+        return overridden
     resolved = shutil.which(executable)
     if not resolved:
         return "unknown", "unknown"
@@ -109,7 +106,7 @@ def resolve_capabilities(provider: str, plan_tier: str, plan_verified: bool,
             capabilities["subscription_coding_cli"] = "unavailable"
         elif plan_tier in paid_tiers and auth_status == "authenticated" and auth_method == "claude.ai":
             capabilities["subscription_coding_cli"] = "available"
-        elif plan_tier in paid_tiers:
+        elif plan_tier in paid_tiers and auth_status == "authenticated":
             capabilities["subscription_coding_cli"] = "unavailable"
         return capabilities
 
@@ -127,6 +124,10 @@ def build_report(provider: str, plan_tier: str, plan_verified: bool,
         raise ValueError("cannot verify an unknown plan tier")
     if plan_verified and plan_source == "not-verified":
         raise ValueError("a verified plan requires a provider source")
+    if provider not in PROVIDERS or plan_tier not in PLAN_TIERS or plan_source not in PLAN_SOURCES:
+        raise ValueError("unsupported provider, plan tier, or plan source")
+    if auth_method not in AUTH_METHODS or auth_status not in {"authenticated", "unauthenticated", "unknown", "not_probed"}:
+        raise ValueError("unsupported authentication evidence")
     if api_billing_enabled:
         raise ValueError("API billing enablement is intentionally not supported by this preflight")
 
