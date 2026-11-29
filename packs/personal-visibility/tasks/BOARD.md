@@ -33,7 +33,8 @@ Completed means repository research/contracts exist, not that a live account was
 | PV-25 | Separate subscription tier, plan entitlements, and operational/API access | PV-24 | completed | Architect | Independent verification states and capability fields |
 | PV-26 | Implement deterministic account-aware social growth ranking | PV-24, PV-25 | completed | Engineer | Weighted fit scoring and fail-closed eligibility |
 | PV-27 | Validate synthetic account inventory and growth-plan output | PV-26 | in_progress | Verifier | Schema, fixture, regression tests, and passing CI |
-| PV-28 | Inventory actual social accounts and verify plan entitlements | PV-27, PV-06 | blocked | Strategist | Explicit account authorization and account-UI evidence |
-| PV-29 | Select first growth experiment from verified available accounts | PV-28, PV-07 | blocked | Strategist + Analyst | Approved channel, baseline, target, time window, and stop condition |
+| PV-28 | Build local-private account capture, validation, and plan-aware report CLI | PV-27 | in_progress | Engineer | 0600 inventory, verified tier/entitlement provenance, report chart, and regression tests |
+| PV-29 | Inventory actual social accounts and verify plan entitlements | PV-28, PV-06 | blocked | Strategist | Explicit account authorization and account-UI evidence |
+| PV-30 | Select first growth experiment from verified available accounts | PV-29, PV-07 | blocked | Strategist + Analyst | Approved channel, baseline, target, time window, and stop condition |
 
-PV-24 through PV-27 are repository artifacts and synthetic validation only. PV-28 and PV-29 remain blocked: no real social account, subscription tier, paid entitlement, or account permission has been inspected in this work. A paid tier is never treated as proof of API access, and a higher-tier purchase is not a planner recommendation.
+PV-24 through PV-28 are repository artifacts and synthetic validation only. PV-29 and PV-30 remain blocked: no real social account, subscription tier, paid entitlement, or account permission has been inspected in this work. The V10.1 CLI is offline operator entry, not account discovery. A paid tier is never treated as proof of API access, and a higher-tier purchase is not a planner recommendation.
