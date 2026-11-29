@@ -83,3 +83,9 @@ Prefer a separate `ai-hub` server repository so the kit's release cadence remain
 6. Placeholder packs are not registered.
 7. Skills CLI installation remains separate from pack installation.
 8. Runtime secrets, private Brain data, and project source do not belong here.
+
+## Routing and telemetry boundaries
+
+The routing policy is provider-neutral and capability-based. Claude Code subscription execution is the default; external providers require explicit per-task opt-in, a declared budget, and approval for billable API usage. The registry must not imply that a provider/model is available until the actual runtime verifies it.
+
+Usage events separate measured token/latency data, billable charges, API-equivalent estimates, and subscription allowance observations. Events exclude raw prompts, source contents, secrets, and private Brain material by default. Live collectors, model adapters, orchestration, persistent event storage, and dashboards belong in the separate AI Coding Hub runtime.
