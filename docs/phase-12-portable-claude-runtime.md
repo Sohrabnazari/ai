@@ -18,7 +18,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 6. Existing skills, MCP definitions, AGENTS.md, CLAUDE.md, provider settings, project templates and worktree conventions retain their current ownership layers.
 7. Machine profiles are portable preferences, not a backup of a developer home directory or runtime state.
 
-## Seven milestones
+## Eight milestones
 
 | ID | Milestone | State | Deliverable / exit gate |
 |---|---|---|---|
@@ -92,7 +92,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: all 7 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
+Phase 12 has 8 milestones: all 8 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
@@ -141,7 +141,7 @@ P8 extends Phase 12 beyond the portable Claude machine profile. It does not assu
 | Sub-phase | Deliverable | State |
 |---|---|---|
 | 1 | Provider-neutral account/plan/entitlement schema | Added in this PR |
-| 2 | Local-private account inventory and opaque aliases | Planned for Hub runtime |
+| 2 | Local-private account inventory and opaque aliases | Added in this P8.2 follow-up |
 | 3 | Provider-specific account/plan/capability discovery adapters | Planned; provider support must be verified |
 | 4 | Entitlement-aware route eligibility and existing-subscription preference | Policy added in this PR |
 | 5 | Synthetic fixtures, safety validator, regression tests and CI | Added; inventory tests added in P8.2, CI pending |
@@ -161,7 +161,7 @@ P8 extends Phase 12 beyond the portable Claude machine profile. It does not assu
 
 ### Current account visibility
 
-The current ChatGPT account context available to this session is **Free**. The GitHub integration does not expose the user's Claude or Grok subscription tier, and no provider login/account inspection was performed. This status is not written into the public repository. P8 is designed to discover those facts locally after the operator explicitly connects each account.
+The current ChatGPT session is on the Free plan. The GitHub integration does not expose Claude or Grok subscription tiers, and no provider login/account inspection was performed. Real account tiers are not written into the public repository; P8 is designed to store operator-sanitized facts locally.
 
 The synthetic example in `tests/platform/fixtures/account-entitlement-snapshot.example.json` is test data only; it is not evidence that any real account has a Max plan or model entitlement.
 
