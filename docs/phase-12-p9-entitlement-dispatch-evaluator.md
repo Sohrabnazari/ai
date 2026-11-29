@@ -33,6 +33,18 @@ The evaluator reads one private P8 Claude snapshot and requires:
 
 Unknown, stale, estimated, future-dated, or unsupported evidence fails closed. A plan tier never implies access to a model alias. A requested model not present in the latest /model observation is blocked.
 
+## Agent-role model requirements
+
+The canonical P9 policy defines two strict role mappings:
+
+| Agent role | Required model alias | Mismatch behavior |
+|---|---|---|
+| advisor | opus | Block; no downgrade |
+| worker | haiku | Block; no downgrade |
+
+The role constraint is checked in addition to current account and model evidence. If Opus is not listed by /model for the selected account, an advisor request is blocked rather than silently changed to Sonnet. The same rule applies to a worker request without Haiku. Omitting --role keeps the generic request path.
+
+
 Fable has a separate weekly allowance. The current P8 snapshot does not contain a separate Fable usage observation, so the evaluator requests human review rather than reusing general Claude Code usage.
 
 ## Capacity and dispatch boundary
@@ -55,10 +67,11 @@ Create and verify a private P8 snapshot first, using the P8 local helper. Then e
 ```bash
 python3 tools/account_entitlement_decision.py \
   --snapshot "$HOME/.config/ai-dev-kit/accounts/claude-primary.json" \
-  --model opus \\\n  --role advisor
+  --model opus \
+  --role advisor
 ```
 
-The tool prints a machine-readable decision and exits 0 only for `eligible`; it never starts a Claude Code session or calls a provider API. The decision includes the requested role and continues to require the separate Phase 13 capacity decision.
+The tool prints a machine-readable decision and exits 0 only for `eligible`; it never starts a Claude Code session or calls a provider API. The output includes the requested role and still requires the separate Phase 13 capacity decision. The decision includes the requested role and continues to require the separate Phase 13 capacity decision.
 
 ## P9 progress
 
