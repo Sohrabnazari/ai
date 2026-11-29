@@ -89,7 +89,7 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy):
     if facts.get("claude_code_included") is not True:
         return decision(snapshot, model_alias, "needs_human", "plan_entitlement_unknown", tier=tier)
 
-    if tier in {"api_payg", "enterprise_usage_based"}:
+    if tier in {"api_payg", "enterprise_seat", "enterprise_usage_based"}:
         return decision(snapshot, model_alias, "blocked", "separately_billed_plan_not_allowed", tier=tier)
     if snapshot["auth_method"] != "claude_subscription":
         return decision(snapshot, model_alias, "blocked", "non_subscription_authentication", tier=tier)
