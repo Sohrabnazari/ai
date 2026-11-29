@@ -71,7 +71,7 @@ python3 tools/account_entitlement_decision.py \
   --role advisor
 ```
 
-The tool prints a machine-readable decision and exits 0 only for `eligible`; it never starts a Claude Code session or calls a provider API. The output includes the requested role and still requires the separate Phase 13 capacity decision. The decision includes the requested role and continues to require the separate Phase 13 capacity decision.
+The tool prints a machine-readable decision and exits 0 only for `eligible`; it never starts a Claude Code session or calls a provider API. The output includes the requested role and still requires the separate Phase 13 capacity decision.
 
 ## P9 progress
 
