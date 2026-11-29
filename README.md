@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P3 are in progress; P4–P7 remain planned. Cross-platform bootstrap, project attachment, live Claude CLI compatibility and usage-aware orchestration remain future work.
+Phase 12 tracks 7 milestones: P1–P5 are in progress; P6–P7 remain planned. P5 adds explicit project-local projection of selected skills, agents, rules, and non-conflicting Claude settings after pack staging.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -230,4 +230,21 @@ python3 installer/bootstrap.py upgrade
 
 The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#seven-milestones).
 
-P4 is now **in progress**; Phase 12 has 4/7 milestones in progress and 3/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
+P4 is **in progress**; Phase 12 now has 5/7 milestones in progress and 2/7 planned. Package-manager success on real hosts remains a separate smoke-test requirement.
+
+
+### Phase 12 P5 — safe project attachment and configuration projection
+
+Stage the selected packs first, then project their Claude-specific assets into a target project:
+
+```bash
+python3 installer/manage.py plan /path/to/project frontend review-loop
+python3 installer/manage.py install /path/to/project frontend review-loop --apply
+python3 installer/attach.py plan /path/to/project frontend review-loop
+python3 installer/attach.py apply /path/to/project frontend review-loop --yes
+python3 installer/attach.py status /path/to/project
+```
+
+The attachment step installs only project-local `.claude/skills/`, `.claude/agents/`, `.claude/rules/`, and a conflict-checked merge into `.claude/settings.json`. Existing scalar settings are never overwritten; array entries are unioned without duplicates. Unowned files with different content and locally modified managed files stop the plan. Backups and an ownership/hash ledger are written under `.ai/`. Use `--no-settings` to project assets without merging Claude settings. User-level Claude configuration, MCP credentials, project root `CLAUDE.md`/`AGENTS.md`, and private Brain data are untouched.
+
+P5 is **in progress**; Phase 12 has 5/7 milestones in progress and 2/7 planned. No private project was scanned or modified; real-project smoke testing remains a separate gate.

@@ -26,7 +26,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P2 | Machine detection and doctor | In progress | OS/architecture/runtime discovery; missing-prerequisite report; no credential inspection |
 | P3 | Portable profile export/import | In progress | Integrity-checked archive; safe import; no secrets; overwrite refused unless explicit |
 | P4 | Cross-platform bootstrap | In progress | OS/package-manager detection, dry-run plan, allowlisted argv-only package installs, and explicit manual native-installer steps |
-| P5 | Project attachment and config projection | Planned | Attach selected packs/skills and project-local config without overwriting native settings |
+| P5 | Project attachment and config projection | In progress | Explicit project-local skill/agent/rule projection, conflict-checked JSON merge, ownership hashes and backups |
 | P6 | Claude runtime adapter evidence | Planned | Pinned CLI capability matrix for sessions, subagents, worktrees, cancellation and structured output |
 | P7 | Usage-aware orchestration and recovery | Planned | Bounded concurrency, resumable attempts, usage-limit pause behavior and audit evidence |
 
@@ -78,6 +78,24 @@ python3 installer/manage.py install /absolute/path/to/project frontend review-lo
 
 Review dry-run output first. The machine profile does not install MCP servers, change global Claude settings, or grant agent permissions.
 
+## P5 — project attachment and Claude configuration projection
+
+The existing safe installer remains the only pack stager. First stage the selected pack dependencies with `installer/manage.py`; then use `installer/attach.py` to project the Claude-specific subset into a project checkout:
+
+```bash
+python3 installer/manage.py plan /path/to/project frontend review-loop
+python3 installer/manage.py install /path/to/project frontend review-loop --apply
+python3 installer/attach.py plan /path/to/project frontend review-loop
+python3 installer/attach.py apply /path/to/project frontend review-loop --yes
+python3 installer/attach.py status /path/to/project
+```
+
+P5 projects only `.claude/skills/<skill>/SKILL.md`, top-level pack agents into `.claude/agents/`, pack instructions into `.claude/rules/`, and the selected packs' JSON settings into `.claude/settings.json`. The settings merge preserves unrelated keys, appends unique array entries, and refuses conflicting scalar values. `--no-settings` skips the JSON projection. Existing unowned files with different content and previously managed files whose hashes drifted are conflicts, not overwrite targets.
+
+The ownership ledger is `.ai/project-attachments.json`; file backups are stored under `.ai/backups/project-attachments/`. `installer/attach.py status` reports drift. Pack staging and project projection are separate explicit operations so the existing safe installer remains the source of truth for pack ownership.
+
+The tool does not write user-scope `~/.claude` settings, MCP credentials, root `CLAUDE.md` or `AGENTS.md`, project source, `.env`, or private Brain content. It does not scan or attach a private project automatically.
+
 ## Security boundaries
 
 - Never export Claude OAuth/session state, API keys, browser cookies, environment variables, .env files, SSH keys, MCP credentials, or private Brain data.
@@ -91,6 +109,6 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: 4 are in progress and 3 are planned. The initial implementation slices are present but remain open until CI and review pass. The bootstrap plan and allowlisted package-manager actions are implemented; update commands are printed for operator review and never executed automatically. Real-machine installation verification remains pending. Project attachment, live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
+Phase 12 has 7 milestones: 5 are in progress and 2 are planned. The initial implementation slices are present but remain open until CI and review pass. The bootstrap plan and allowlisted package-manager actions are implemented; update commands are printed for operator review and never executed automatically. Real-machine installation verification remains pending. Project attachment tooling is staged for review; no private project was attached. Live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.

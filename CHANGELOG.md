@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — Phase 12 P5 Project attachment
+
+- Added `installer/attach.py` to project selected, already-staged packs into Claude Code project scope.
+- Projects registered skills, top-level pack agents, and pack instructions into `.claude/skills`, `.claude/agents`, and `.claude/rules`.
+- Added a conflict-checked structured merge for `.claude/settings.json`; unrelated keys are preserved, arrays are deduplicated, and conflicting scalar values are rejected.
+- Added a SHA-256 ownership ledger, drift reporting, atomic writes, and timestamped backups under `.ai/`.
+- Added project attachment lock schema and offline tests for idempotency, conflicts, symlinks, drift, and preservation of existing settings.
+- No user-scope settings, MCP secrets, root instructions, project source, or private Brain content are modified.
+- Real-project smoke testing remains pending.
+
 ## Unreleased — Phase 12 Portable Claude Max machine kit
 
 - Added a cross-platform prerequisite bootstrap planner for Linux package managers, Homebrew, and WinGet.

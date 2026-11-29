@@ -101,3 +101,8 @@ The machine profile and export/import utility are distribution tooling, not a re
 ### Cross-platform bootstrap (Phase 12 P4)
 
 `installer/bootstrap.py` is a separate, explicit machine prerequisite bootstrap. `plan` is read-only; `apply` executes only fixed argument vectors for detected OS package managers. It does not invoke a shell, run remote installer scripts, inspect authentication, transfer credentials, change project files, or edit native Claude settings. Linux native Claude Code installation remains a manual command for the operator to review and run. The machine bootstrap does not replace `installer/manage.py` or `installer/machine.py`.
+
+
+## Project attachment and native Claude configuration (Phase 12 P5)
+
+`installer/attach.py` composes the existing safe pack stager with an explicit project-local Claude projection. It owns only `.claude/skills/`, `.claude/agents/`, `.claude/rules/`, and conflict-checked `.claude/settings.json` keys. The tool records SHA-256 ownership in `.ai/project-attachments.json`, backs up prior files under `.ai/backups/project-attachments/`, and refuses unowned destination conflicts or managed-file drift. User-scope settings, MCP credentials, root `CLAUDE.md`/`AGENTS.md`, project source, and private Brain data remain outside its write scope.
