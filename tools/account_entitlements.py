@@ -165,7 +165,13 @@ def evaluate_account(account: dict, capability_name: str, *, now: datetime | Non
     if auth["status"] != "verified":
         account_ok = False
         reasons.append("authentication_unverified")
-    if account["subscription_status"] not in {"active", "trial"}:
+    subscription_active = account["subscription_status"] in {"active", "trial"}
+    free_plan_without_subscription = (
+        account["plan_tier"] == "free"
+        and account["subscription_status"] == "not_applicable"
+        and account["billing_mode"] == "included"
+    )
+    if not (subscription_active or free_plan_without_subscription):
         account_ok = False
         reasons.append("subscription_not_active")
     if account["billing_mode"] not in {"subscription", "included", "local"}:
