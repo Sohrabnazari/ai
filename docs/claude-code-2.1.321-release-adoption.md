@@ -213,14 +213,15 @@ A plan tier alone must never promote an account to eligible. Eligibility require
 
 ## Official-source cross-check and claim status
 
-Cross-checked against the [official Claude Code changelog](https://code.claude.com/docs/en/changelog) and Anthropic's [Fable 5.2 announcement](https://www.anthropic.com/claude-fable-and-mythos-5-2).
+Cross-checked against the [official Claude Code changelog](https://code.claude.com/docs/en/changelog), Anthropic's [Fable 5.2 announcement](https://www.anthropic.com/claude-fable-and-mythos-5-2), and the [official Fable launch-offer terms](https://support.claude.com/en/articles/17506494-claude-fable-5-2-launch-offers).
 
 **Confirmed by official public sources**
 - CLI 2.1.321 adds Fable 5.2 as the default Fable model and the `claude-fable-5-2` alias. Saved Fable 5.1 picks move to Fable on Pro and Max; Team and Enterprise depend on organization enablement. The changelog also describes the Enterprise-seat usage-credit display correction.
 - CLI 2.1.321 adds a no-repository option for cloud sessions on Anthropic-hosted environments; CLI 2.1.318 adds it for self-hosted environments.
 - CLI 2.1.318 stops automatically installing/updating the IDE extension when launched from an IDE terminal; use `/ide` from an external terminal or the editor's extension view.
 - CLI 2.1.314 documents `permissions.blockWritesOutsideWorkingDirectories` and idle compaction for idle 200K+ conversations after prompt-cache expiry.
-- Anthropic's November 9 Fable announcement reports up to 30% faster output than Fable 5.1. This is a vendor comparison, not a guaranteed speedup for a specific workload or account.
+- Anthropic's November 9 Fable announcement reports outputs up to 30% faster than Fable 5.1 and recommends Opus 5.5 as the daily starting point for most coding/knowledge tasks. This is a vendor comparison, not a guaranteed speedup for a specific workload or account.
+- The official Fable launch-offer article confirms the November 9, 2026 10:00 PT paid-billing cutoff, Pro/Team Standard inclusion through November 16 at 23:59 PT, one reset for qualifying Pro/Standard Team accounts, and March 8, 2027 at 23:59 PT expiry for Max/Ultra/Team Premium and premium legacy Enterprise resets.
 
 **Not independently matched to an official public changelog entry in this review**
 - Guided cloud-environment setup wizard, per-domain approval and protected API-key form.
@@ -240,7 +241,7 @@ Those items remain supplied-note claims and must stay `documented_unverified` un
 | Team Standard / Team Premium | Organization must allow Fable | Promotion/reset is a separate, dated usage entitlement |
 | Enterprise | Only when the organization/seat plan includes Fable | Admin/seat entitlement plus exact model and usage evidence required |
 
-The release newsletter's Pro/Team Standard promotion and legacy reset deadlines are not promoted to verified plan policy by the Fable announcement. Use the individual account's Settings > Usage and organization policy as the deciding evidence.
+The launch-offer article confirms: Pro and Team Standard received Fable inclusion up to 50% of weekly usage from November 9 through November 16, 2026, plus one reset for accounts paid before November 9 at 10:00 PT; after November 16, these tiers require usage credits to be enabled. Max, Ultra and Team Premium receive one to three resets based on subscription duration, expiring March 8, 2027 at 23:59 PT. Team/Enterprise eligibility uses organization billing and seat-join dates. Legacy Enterprise resets are limited to premium seat-based plans; standard legacy seats, self-serve Enterprise, usage-based Enterprise and HIPAA-ready Enterprise are excluded. A reset restores previously used allowance; it does not raise plan limits. The individual account's Settings > Usage remains the deciding evidence.
 
 
 ## Local account inventory hand-off (Phase 12 P8)
@@ -260,3 +261,17 @@ python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-prim
 For multiple accounts, create one opaque snapshot per account and compare the resulting recommendations. Do not place snapshots in this repository or paste account emails, IDs, credentials, cookies, API keys, or raw command output into GitHub.
 
 P8 dispatch freshness gates remain authoritative: authentication within 60 minutes, usage within 15 minutes, model capability within 24 hours, and plan evidence within 30 days. Unknown or stale values require human review. The plan label is not a numerical growth score or model capability proxy; select the account that has the exact capability required by the task and verified current allowance. If multiple subscription accounts qualify, the operator selects one; do not rotate or pool them.
+
+
+### Verified Fable tier/usage matrix (captured 2026-11-29)
+
+| Account tier | Fable 5.2 model entitlement | Current usage gate |
+|---|---|---|
+| Pro | Model may be visible; not included after promotion | Explicit usage-credit opt-in plus fresh authoritative usage |
+| Max | Included with a separate Fable weekly limit | Exact model alias plus current authoritative usage; eligible legacy reset is an optional bonus |
+| Ultra | Included with a separate Fable weekly limit | Exact model alias plus current authoritative usage; verified Ultra status affects five-hour limits, not Fable model visibility |
+| Team Standard | Model may be visible; promotion expired | Exact Team Standard label, admin/organization evidence, usage-credit opt-in and fresh usage |
+| Team Premium | Included with a separate Fable weekly limit | Exact Team Premium label, admin/organization evidence and fresh usage; eligible legacy reset is an optional bonus |
+| Enterprise | Organization/seat-contract specific | Subscription evaluator does not dispatch Enterprise billing; premium legacy seat reset must be verified separately |
+
+The launch offer is time-limited and does not increase plan limits. Pro/Team Standard inclusion ended November 16, 2026; their reset also expired then. Max/Ultra/Team Premium eligible resets expire March 8, 2027 at 23:59 PT. Reset eligibility requires paid billing before November 9, 2026 at 10:00 PT; Team and Enterprise also require the organization billing cutoff and seat membership cutoff. A model appearing in `/model` proves visibility only, not included allowance or current capacity.
