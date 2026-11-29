@@ -8,14 +8,14 @@ The canonical Phase 13 structure remains **six work packages (U1–U6)**. Capaci
 
 ## Repository audit snapshot
 
-The audit enumerated **139 branches and 106 pull requests** before this reconciliation branch was created:
+The latest full rescan after PR #129 was created enumerated **159 branches and 126 pull requests** (including this branch and PR):
 
 | Repository item | Count |
 |---|---:|
-| Branches | 139 |
-| Pull requests | 106 |
-| Open PRs | 91 |
-| Closed PRs | 15 |
+| Branches | 159 |
+| Pull requests | 126 |
+| Open PRs | 105 |
+| Closed PRs | 21 |
 | Merged PRs | 0 |
 | Phase 13 canonical work packages | 6 |
 | Phase 13 packages with artifacts | 6/6 |
@@ -43,6 +43,7 @@ All six packages now have at least one artifact. That is **artifact coverage**, 
 | PR #93 | Canonical provider-neutral P8 account/plan/auth snapshot | Open | Review as the shared entitlement source |
 | PR #97 | Claude-specific per-feature evidence | Open | Port unique evidence mapping into the canonical schema |
 | PR #105 | Seven AC capacity work items and calculator | Open | Align its parallel snapshot with P8 #93 before merge |
+| PR #118 | AC7 all-account capacity report and freshness gates | Open; stacked on #105 | Keep as the report/freshness extension; align to P8 schema |
 | PR #107 | Generic provider CLI doctor and guided plan/model capture | Open | Keep as U6 baseline; quota remains unknown |
 | PR #109 | P8 ownership reconciliation | Open | Use its P8/P7 ownership boundary |
 | PR #110 | Official source matrix for five providers | Open | Keep as U4 source-research baseline |
@@ -55,6 +56,8 @@ All six packages now have at least one artifact. That is **artifact coverage**, 
 - feat/phase-13-account-capacity-report-freshness-2026-11-29 adds multi-account reporting, future/stale evidence rejection, and private 0600 report output. Port its unique changes into #105 after schema ownership is settled.
 - feat/phase-13-account-capacity-scaling-p8-stack-2026-11-29 binds a synthetic capacity decision fixture to the canonical P8 snapshot. Port the fixture/test into #105 rather than maintaining a second snapshot.
 - feat/provider-account-evidence-source-catalog-2026-11-29 contains an alternative five-provider source catalog and provider-adapter schema. Compare for unique source facts, then fold those into #110; do not create another source registry.
+
+The former capacity-report-freshness branch is now submitted as PR #118, stacked on PR #105.
 
 The P13 capacity branch uses AC1–AC7 labels. Treat them as nested U5 work items, not a competing seven-subphase Phase 13 taxonomy. This resolves the 59-versus-60 milestone discrepancy across the draft descriptions.
 
