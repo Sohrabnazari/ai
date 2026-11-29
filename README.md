@@ -1,36 +1,40 @@
-# Frontend template
+# AI kit
 
-Generic files for a frontend repo. Nothing here names a product or a remote.
+Two templates for a frontend repo. The session model is Sonnet. The advisor is Opus. Sub-agents are Haiku. `applications` in the agent configs is `deposit-portal` and `loc-portal` until a project changes that list.
 
-The session model is Sonnet. The advisor is Opus. Sub-agents are Haiku.
+`review-loop` is the second template. It adds Cursor agents, ChatGPT and Grok provider roles, a software-engineering plan, and an evidence file. The board stays `tickets/BOARD.md`.
 
 ## Apply the files
 
 ```bash
 ./copy-into.sh /absolute/path/to/the/project
+./copy-into.sh /absolute/path/to/the/project review-loop
 ```
 
-The script copies agents, prompts, tickets, and both agent configs. It writes `ai.config.json` from the review config only when the project has none. It writes `.mcp.json` only when the project has none. It merges the model settings into `.claude/settings.json` and adds the workflow blocks to `CLAUDE.md`.
+The first command copies the frontend kit. It writes `ai.config.json` from the checks-on example only when the project has none, and it always writes the checks-off file as `ai.config.quiet.json`. It writes `.mcp.json` only when the project has none. It merges the model settings into `.claude/settings.json` and adds the workflow blocks to `CLAUDE.md`.
+
+The second command copies the review-loop agents, rules, providers, engineering plan, and evidence template. It does not replace an existing `ai.config.json` or `.mcp.json`.
 
 | File | Role |
 | --- | --- |
-| `template/ai.config.example.json` | Checks on. Also saved as `ai.config.no-storybook.example.json`. |
-| `template/ai.config.json` | Checks off. Also saved as `ai.config.no-storybook.json`. |
-| `template/mcp.json` | Docs, graphify, Playwright, Chrome DevTools, Next DevTools, Ant Design, Context7, and breaking-changes. The same file is `template/mcp/mcp.json`. |
+| `skills/frontend-workflow/template/ai.config.example.json` | Checks on. Also saved as `ai.config.no-storybook.example.json`. |
+| `skills/frontend-workflow/template/ai.config.json` | Checks off. Copied to the project as `ai.config.quiet.json`. |
+| `skills/frontend-workflow/template/mcp.json` | Docs, graphify, Playwright, Chrome DevTools, Next DevTools, Ant Design, Context7, and breaking-changes. |
 | `template/claude.settings.json` | Nx plugin and the `/tmp/.nx` sandbox. Applied only when the project has `nx.json`. |
 | `template/worktrees.md` | One checkout per ticket. |
 | `template/settings.json` | Sonnet, Opus advisor, Haiku sub-agents. |
-| `skills/frontend-workflow/SKILL.md` | The workflow an agent follows. |
+| `skills/frontend-workflow/SKILL.md` | The frontend workflow an agent follows. |
+| `templates/review-loop/` | Cursor and Claude review loop, evidence file, and engineering steps. |
+| `projects/` | Engineering plans for the checkouts this kit already knows. |
 
-`applications` is `deposit-portal` and `loc-portal`. Change that list for a repo that uses other app names.
-
-## Install the skill alone
+## Install a skill alone
 
 ```bash
 npx skills add Sohrabnazari/ai -y -a claude-code
+npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
 ```
 
-`Sohrabnazari/ai` is the short GitHub form of https://github.com/Sohrabnazari/ai. The repo has one skill, so `--skill frontend-workflow` is optional. Add `--copy` to copy the files instead of symlinking them.
+`Sohrabnazari/ai` is the short GitHub form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy the files instead of symlinking them. `copy-into.sh` still plants agents, tickets, and `CLAUDE.md`.
 
 Commands for other skills, kept for later, are in `install-later.md`.
 

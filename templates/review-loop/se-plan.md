@@ -1,0 +1,21 @@
+# Software engineering plan
+
+Fill the command fields in `tickets/PROJECT.md` from this checkout before starting tickets. Tick each step by linking the ticket ids that carried it.
+
+- [ ] 1. Requirements. Write the outcome and the constraints from this repo's docs and the current code.
+- [ ] 2. Explore. The read-only explorer names the files.
+- [ ] 3. Plan. Break the work into tickets with acceptance criteria, size, priority, category, dependencies, and `owner_files`. The advisor reviews the plan before implement.
+- [ ] 4. Implement. One ticket, one branch, only `owner_files`. Write a failing test first when the repo already has a test runner.
+- [ ] 5. Verify. Run lint, typecheck, test, and build using the commands in `tickets/PROJECT.md`.
+- [ ] 6. Review. A read-only reviewer inspects the diff. The parent fixes items at confidence 75 or above.
+- [ ] 7. Evidence. Write `tickets/<id>.evidence.json` from the verifier's exit codes and the commit.
+- [ ] 8. Document. Update the docs this behavior makes wrong, or record that behavior did not change.
+- [ ] 9. Pull request. Commit on the ticket branch and open the pull request. The advisor sees the evidence before `done`.
+
+A ticket cannot move from `implement` to `done`. The path is evidence, then review, then the advisor, then `done`.
+
+Two tickets run together only when their `owner_files` lists do not overlap.
+
+Progress is size-weighted, from the status weights on `tickets/BOARD.md`:
+
+`sum(size × weight) / sum(size)`.

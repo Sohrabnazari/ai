@@ -1,0 +1,20 @@
+{
+  "task_id": "",
+  "agent": "",
+  "provider": "",
+  "model": "",
+  "summary": "",
+  "changes": [],
+  "git": {
+    "branch": "",
+    "commit": ""
+  },
+  "verification": {
+    "lint": { "status": "not_run", "exit_code": null },
+    "typecheck": { "status": "not_run", "exit_code": null },
+    "test": { "status": "not_run", "exit_code": null },
+    "build": { "status": "not_run", "exit_code": null }
+  },
+  "acceptance_criteria": [],
+  "remaining_issues": []
+}

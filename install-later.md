@@ -10,15 +10,16 @@ npx skills add mattpocock/skills --skill grill-with-docs --skill grilling --skil
 npx skills add mattpocock/skills --skill improve-codebase-architecture
 ```
 
-Install this repository's workflow skill on its own. The short GitHub form is enough. The repo has one skill, so the skill name is optional:
+Install a skill from this repository. The short GitHub form is `Sohrabnazari/ai`.
 
 ```bash
-npx skills add Sohrabnazari/ai -y -a claude-code
+npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
+npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
 ```
 
-These do the same install:
+The full URL works the same way:
 
 ```bash
-npx skills add Sohrabnazari/ai --skill frontend-workflow
 npx skills add https://github.com/Sohrabnazari/ai --skill frontend-workflow
+npx skills add https://github.com/Sohrabnazari/ai --skill review-loop
 ```

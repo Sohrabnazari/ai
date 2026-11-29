@@ -9,7 +9,7 @@ Read `tickets/PROJECT.md`, `tickets/BOARD.md`, and the Standard development work
 
 When a command field or the pull-request host in `tickets/PROJECT.md` is empty, fill it from `package.json` and `git remote get-url origin` using the rules in that file.
 
-Config files live in the `template/` directory of this skill's source repository. `ai.config.example.json` runs quality checks and asks the review agent. `ai.config.json` keeps skills and MCP on and leaves checks off. `ai.config.no-storybook.example.json` and `ai.config.no-storybook.json` are the same two files. Active work starts from the example file unless the user asks for the quiet file. Copy `template/mcp.json` to `.mcp.json` when the project has none. `nx-mcp` is enabled in the agent config and is installed later with the Nx skills command. It is not a server entry in `mcp.json`.
+Config files live in `template/` next to this skill. `ai.config.example.json` is checks on. Copied into a project, that file becomes `ai.config.json`. `ai.config.quiet.json` is the checks-off file from `template/ai.config.json`. The no-storybook names are those same two files. Use the checks-on file for review, test, and the pull request. Use the quiet file while exploring or implementing. Copy `template/mcp.json` to `.mcp.json` when the project has none. Agents, tickets, and the `CLAUDE.md` blocks still come from `copy-into.sh`. `nx-mcp` is enabled in the agent config and is installed later with the Nx skills command. It is not a server entry in `mcp.json`.
 
 ## Plan
 

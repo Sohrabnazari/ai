@@ -1,0 +1,15 @@
+---
+description: After coding, review, verify, and record evidence
+alwaysApply: true
+---
+
+After a non-trivial edit on a ticket:
+
+1. Read `tickets/SE-PLAN.md` and the ticket note.
+2. Invoke the `code-reviewer` subagent on the diff.
+3. Apply every finding with confidence 75 or above.
+4. Invoke the `verifier` subagent. Copy its exit codes into `tickets/<id>.evidence.json`.
+5. Move the ticket to `review` only after that file exists.
+6. Move the ticket to `done` only after the advisor has seen the evidence and the required commands exited 0.
+
+Do this without waiting to be asked. Code edits stay in this checkout, on this ticket's branch, inside `owner_files`.

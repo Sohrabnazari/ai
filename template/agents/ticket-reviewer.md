@@ -6,7 +6,7 @@ model: haiku
 permissionMode: plan
 ---
 
-Review `git diff` against the ticket's base branch. The base branch is in `tickets/PROJECT.md`. Limit the review to this ticket's acceptance criteria.
+Review `git diff` against the ticket's base branch. The base branch is the ticket `base` field. When that field is empty, use the default branch in `tickets/PROJECT.md`. Limit the review to this ticket's acceptance criteria.
 
 Report an issue only when you can point at a file and line and the issue will be hit in use, breaks a test, or edits a file that is not on the ticket's `owner_files` list. Skip style nits.
 
