@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Discover local provider CLI availability and capture account plan evidence safely.
 
-This tool does not log in, inspect credential stores, call provider APIs, read browser
-profiles, or infer subscription tier/quota from installed commands. Plan details are
-entered by the operator from the provider's own account UI and stored outside the repo.
+The default doctor checks executable presence only. The opt-in Claude probe runs the
+provider-documented auth-status command and retains only an allowlisted auth summary;
+it never returns credential values or configuration paths. Plan details are entered
+by the operator from the provider account UI and stored outside the repository.
 """
 from __future__ import annotations
 
@@ -90,6 +91,7 @@ def _auth_probe_result(
     auth_method: str = "unknown",
     login_expires_at: str | None = None,
     reason_code: str,
+    command_executed: bool = False,
 ) -> dict:
     return {
         "schema_version": "1.0.0",
@@ -99,6 +101,7 @@ def _auth_probe_result(
         "auth_method": auth_method,
         "login_expires_at": login_expires_at,
         "reason_code": reason_code,
+        "command_executed": command_executed,
         "plan_tier": "not_inspected",
         "model_entitlements": "not_inspected",
         "quota": "not_inspected",
@@ -134,13 +137,13 @@ def probe_claude_auth(
             env=safe_env,
         )
     except subprocess.TimeoutExpired:
-        return _auth_probe_result(reason_code="timeout")
+        return _auth_probe_result(reason_code="timeout", command_executed=True)
     except (OSError, subprocess.SubprocessError):
-        return _auth_probe_result(reason_code="execution_error")
+        return _auth_probe_result(reason_code="execution_error", command_executed=True)
 
     stdout = result.stdout if isinstance(result.stdout, str) else ""
     if len(stdout) > 32 * 1024:
-        return _auth_probe_result(reason_code="invalid_output")
+        return _auth_probe_result(reason_code="invalid_output", command_executed=True)
     try:
         payload = json.loads(stdout)
     except json.JSONDecodeError:
@@ -150,7 +153,7 @@ def probe_claude_auth(
 
     auth_method = payload.get("authMethod")
     if not isinstance(auth_method, str) or auth_method not in AUTH_METHOD_DETAILS - {"unknown"}:
-        return _auth_probe_result(reason_code="unsupported_auth_method")
+        return _auth_probe_result(reason_code="unsupported_auth_method", command_executed=True)
 
     login_expires_at = None
     expiry = payload.get("loginExpiresAt")
@@ -168,14 +171,16 @@ def probe_claude_auth(
             auth_method=auth_method,
             login_expires_at=login_expires_at,
             reason_code="status_reported",
+            command_executed=True,
         )
     if result.returncode == 1 and auth_method == "none":
         return _auth_probe_result(
             status="unauthenticated",
             auth_method="none",
             reason_code="not_authenticated",
+            command_executed=True,
         )
-    return _auth_probe_result(reason_code="exit_status_inconsistent")
+    return _auth_probe_result(reason_code="exit_status_inconsistent", command_executed=True)
 
 def _safe_text(value: str, field: str, *, allow_empty: bool = False) -> str | None:
     value = value.strip()
