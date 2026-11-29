@@ -7,6 +7,7 @@ on:
       - main
       - "feat/phase-*"
       - "feat/ai-native-*"
+      - "feat/remote-hub-*"
 
 permissions:
   contents: read
@@ -29,3 +30,5 @@ jobs:
         run: python3 tests/platform/validate_contracts.py
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
+      - name: Validate Remote AI Hub H0 evidence contracts
+        run: python3 tests/hub/validate_h0_evidence.py
