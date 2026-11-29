@@ -24,6 +24,7 @@ SECRET_VALUE = re.compile(r"(sk-ant-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{20,
 EMAIL_VALUE = re.compile(r"(?i)\b[^\s@]+@[^\s@]+\.[^\s@]+\b")
 FORBIDDEN = {"email", "account_id", "organization_id", "org_id", "session_id", "oauth_token", "access_token", "refresh_token", "api_key", "anthropic_api_key", "credentials", "password", "cookie", "raw_status", "raw_output", "raw_usage", "billing_address", "payment_method"}
 MAX_PLAN_AGE = timedelta(days=30)
+MAX_AUTH_AGE = timedelta(minutes=60)
 MAX_USAGE_AGE = timedelta(minutes=15)
 MAX_MODEL_AGE = timedelta(hours=24)
 
@@ -70,7 +71,7 @@ def load_json(path: Path):
 def validate_snapshot(snapshot: dict, catalog: dict) -> None:
     required = {
         "schema_version", "snapshot_id", "provider", "plan_tier", "auth_method",
-        "api_key_env_present", "plan_evidence", "usage_evidence", "usage_state",
+        "api_key_env_present", "subscription_status", "authentication_state", "authentication_observed_at", "plan_evidence", "usage_evidence", "usage_state",
         "usage_observed_at", "available_model_aliases", "models_observed_at",
         "models_source", "ultra_verification"
     }
@@ -83,6 +84,11 @@ def validate_snapshot(snapshot: dict, catalog: dict) -> None:
     require(snapshot["plan_tier"] in TIERS and snapshot["auth_method"] in AUTH,
             "Unknown plan tier or authentication method.")
     require(isinstance(snapshot["api_key_env_present"], bool), "api_key_env_present must be boolean.")
+    require(snapshot["subscription_status"] in {"active", "trial", "expired", "suspended", "unknown"}, "Invalid subscription_status.")
+    require(snapshot["authentication_state"] in {"verified", "unverified", "expired", "unknown"}, "Invalid authentication_state.")
+    require(snapshot["authentication_observed_at"] is None or isinstance(snapshot["authentication_observed_at"], str), "authentication_observed_at must be a timestamp or null.")
+    if snapshot["authentication_observed_at"] is not None:
+        parse_time(snapshot["authentication_observed_at"])
     plan = snapshot["plan_evidence"]
     require(set(plan) == {"state", "source", "observed_at"}, "Invalid plan_evidence fields.")
     require(plan["state"] in {"verified", "unverified"} and plan["source"] in {
@@ -148,6 +154,19 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
     if snapshot["api_key_env_present"]:
         result.update(status="blocked", reason="ANTHROPIC_API_KEY is present in the environment and can override subscription authentication. Remove it from the Claude Code process environment, then re-check /status.")
         return result
+    if snapshot["subscription_status"] in {"expired", "suspended"}:
+        result.update(status="blocked", reason="The subscription is expired or suspended; do not dispatch against it.")
+        return result
+    if snapshot["subscription_status"] == "unknown":
+        result.update(reason="Subscription status is unknown; verify that the plan is currently active in account Settings.")
+        return result
+    if snapshot["authentication_state"] != "verified" or not snapshot["authentication_observed_at"]:
+        result.update(reason="Current subscription authentication is not verified; refresh /status before dispatch.")
+        return result
+    auth_age = now - parse_time(snapshot["authentication_observed_at"])
+    if auth_age < timedelta(minutes=-5) or auth_age > MAX_AUTH_AGE:
+        result.update(reason="Authentication evidence is stale; refresh /status immediately before dispatch.")
+        return result
     if tier == "unknown" or snapshot["plan_evidence"]["state"] != "verified":
         result.update(reason="Plan tier is unknown or unverified; confirm it in Claude Settings > Billing or with the organization admin.")
         return result
@@ -194,7 +213,7 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
             result.update(reason="Organization seat entitlement requires confirmation from the Team/Enterprise admin.")
             return result
     result["eligible_task_classes"] = task_classes
-    if "opus" in aliases and tier in {"max", "ultra", "team_premium", "enterprise_seat"}:
+    if "opus" in aliases:
         result["advanced_model_available"] = True
     else:
         result["advanced_model_available"] = False
@@ -214,6 +233,9 @@ def make_template() -> dict:
         "plan_tier": "unknown",
         "auth_method": "unknown",
         "api_key_env_present": False,
+        "subscription_status": "unknown",
+        "authentication_state": "unknown",
+        "authentication_observed_at": None,
         "plan_evidence": {"state": "unverified", "source": "unknown", "observed_at": datetime.now(timezone.utc).isoformat()},
         "usage_evidence": {"confidence": "unknown", "source": "unknown"},
         "usage_state": "unknown",
@@ -232,7 +254,7 @@ def doctor() -> dict:
         "anthropic_api_key_env_present": bool(os.environ.get("ANTHROPIC_API_KEY")),
         "account_or_authentication_inspected": False,
         "instructions": [
-            "Inside Claude Code run /status and record only the auth method.",
+            "Inside Claude Code run /status and record only the auth method, whether authentication is verified, and the observation time.",
             "Run /usage and record the current status (available, near_limit, limit_reached, or unknown).",
             "Run /model and record only model aliases actually listed for this account.",
             "Confirm plan/seat tier in Claude Settings > Billing or with the organization admin.",
