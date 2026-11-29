@@ -135,7 +135,7 @@ P8 extends Phase 12 beyond the portable Claude machine profile. It does not assu
 | P5 | Safe project attachment/config projection | In progress — competing PRs #76/#78/#79 | One canonical implementation selected and tested |
 | P6 | Claude runtime compatibility evidence | In progress — competing PRs #77/#80 | Runtime capability evidence |
 | P7 | Usage-aware pause/resume and recovery | In progress — PR #81 | Authoritative usage gate and recovery contracts |
-| **P8** | **Account entitlement and premium-tier discovery** | **Draft PR #112** | Native Claude auth probe, local-private snapshot capture, tier/usage/model evidence and eligibility rules |
+| **P8** | **Account entitlement and premium-tier discovery** | **In progress — this branch** | Account snapshot, privacy policy, eligibility rules, validator and CI |
 
 ### P8 delivery phases
 
