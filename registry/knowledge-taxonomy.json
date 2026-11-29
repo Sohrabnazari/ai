@@ -1,0 +1,53 @@
+{
+  "$schema": "../schemas/knowledge-taxonomy.schema.json",
+  "schema_version": "1.0.0",
+  "scopes": [
+    {
+      "id": "global",
+      "description": "Approved reusable knowledge available to authorized projects."
+    },
+    {
+      "id": "project",
+      "description": "Knowledge owned by one project; cross-project access requires an explicit grant."
+    },
+    {
+      "id": "private",
+      "description": "Individually restricted information; never promoted or copied automatically."
+    }
+  ],
+  "types": [
+    "engineering_principle",
+    "architecture_pattern",
+    "decision_record",
+    "research",
+    "skill",
+    "agent_definition",
+    "policy",
+    "template",
+    "evaluation",
+    "project_context",
+    "project_learning",
+    "source_record",
+    "raw_import"
+  ],
+  "trust_states": [
+    "raw",
+    "unreviewed",
+    "under_review",
+    "verified",
+    "rejected",
+    "superseded"
+  ],
+  "sensitivity_levels": [
+    "public",
+    "internal",
+    "confidential",
+    "restricted"
+  ],
+  "promotion_policy": {
+    "from_project_to_global": "reviewed_copy_only",
+    "requires_human_approval": true,
+    "requires_provenance": true,
+    "automatic_promotion": false
+  }
+}
