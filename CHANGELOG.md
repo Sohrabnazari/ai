@@ -146,3 +146,5 @@
 - Tightened account/runtime provenance so operator-asserted-only authentication, plan, and runtime-version observations cannot authorize dispatch.
 
 - Corrected runtime Fable gating: Pro/Team Standard require opted-in usage credits after the promotion, while Max/Ultra/Team Premium retain included Fable allowance; legacy resets are evaluated separately and expire by the official deadline.
+
+- Added a secure local-only runtime evidence template command; generated values start unknown and remain ineligible until verified.
