@@ -13,7 +13,7 @@ import account_entitlements as contracts
 def main() -> None:
     schema = json.loads((ROOT / "schemas/account-entitlement-snapshot.schema.json").read_text(encoding="utf-8"))
     policy = json.loads((ROOT / "registry/account-entitlement-policy.json").read_text(encoding="utf-8"))
-    provider_policy = json.loads((ROOT / "registry/provider-routing.json").read_text(encoding="utf-8"))
+    provider_policy = json.loads((ROOT / "registry/claude-routing-policy.json").read_text(encoding="utf-8"))
     if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema" or schema.get("additionalProperties") is not False:
         raise SystemExit("account entitlement schema must be strict JSON Schema Draft 2020-12")
     if policy["eligibility"]["plan_tier_alone_grants_capabilities"] is not False:
