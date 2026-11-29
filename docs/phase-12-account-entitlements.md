@@ -164,6 +164,23 @@ P9 consumes the P8 Claude account evidence and returns a deterministic dispatch 
 - Usage must be authoritative and no older than 15 minutes. Unknown/estimated usage requires human review; an authoritative limit pauses.
 - API billing and external-provider fallback are disabled. The plan catalog's maximum concurrency remains two; premium tier does not raise it.
 
+### Fable 5.2 feature-specific entitlement
+
+The release alias is exactly `claude-fable-5-2` (the older `fable` alias remains accepted for compatibility). Fable eligibility is stricter than ordinary Claude model eligibility because it has a separate allowance:
+
+| Verified plan | Published Fable treatment | P9 behavior |
+|---|---|---|
+| Pro | Usage credits only; the temporary Pro promotion ended November 16, 2026 | `needs_human`; no automatic usage-credit opt-in |
+| Max | Included with a separate weekly limit | Requires exact alias plus fresh authoritative Fable usage |
+| Ultra | Included with a separate weekly limit | Requires exact alias, verified Ultra status for the weekly-only window, and fresh authoritative Fable usage |
+| Team Standard | Not included in the published comparison | `blocked` |
+| Team Premium | Included with a separate weekly limit (up to 50% of weekly allowance in the supplied release note) | Requires Team-admin plan evidence, exact alias, and fresh authoritative Fable usage |
+| Free / Enterprise / API PAYG | Not an included subscription entitlement or separately billed | Blocked or human review under the subscription-only policy |
+
+The P8 snapshot accepts an optional `fable_usage` object containing its own state, timestamp, confidence, source, and capture mode. General account usage cannot be reused as Fable usage. Missing, manually transcribed, estimated, stale, near-limit, or unknown Fable evidence requires human review; a fresh authoritative Fable limit signal pauses the request. This is an evidence contract only: it does not scrape provider internals or opt into usage credits.
+
+The account snapshot schema and validator now both require `usage_evidence.capture_mode`; this corrects a prior mismatch between the schema, synthetic fixtures, and validator. Team Standard/Premium plan evidence must come from an organization admin. Premium tiers continue to select workload bands only; the concurrency ceiling remains two sessions.
+
 ### Decision states
 
 | Decision | Meaning |
@@ -177,7 +194,7 @@ P9 consumes the P8 Claude account evidence and returns a deterministic dispatch 
 
 - Decision contract: schemas/account-entitlement-decision.schema.json
 - Local evaluator: tools/account_entitlement_decision.py
-- Regression suite: tests/machine/test_account_entitlement_decision.py (26 tests)
+- Regression suite: tests/machine/test_account_entitlement_decision.py (32 tests)
 - CI: the existing Phase 12 entitlement workflow now compiles and runs P9 in addition to P7/P8 checks.
 
 Run the local evaluator with a private snapshot outside Git:
