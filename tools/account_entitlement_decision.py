@@ -64,10 +64,10 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy, role=None):
     """Return eligible, needs_human, paused, or blocked; never dispatch."""
     def decide(*args, **kwargs):
         kwargs["role"] = role
-        return decide(*args, **kwargs)
+        return decision(*args, **kwargs)
 
     if not isinstance(snapshot, dict) or not model_alias:
-        return decision(snapshot if isinstance(snapshot, dict) else {}, model_alias,
+        return decide(snapshot if isinstance(snapshot, dict) else {}, model_alias,
                         "needs_human", "snapshot_or_model_missing")
 
     required = {
@@ -78,31 +78,49 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy, role=None):
         "models_observed_at", "models_source", "ultra_verification",
     }
     if not required.issubset(snapshot):
-        return decision(snapshot, model_alias, "needs_human", "snapshot_incomplete")
+        return decide(snapshot, model_alias, "needs_human", "snapshot_incomplete")
 
     if snapshot["provider"] != "claude-code":
-        return decision(snapshot, model_alias, "blocked", "provider_not_supported")
+        return decide(snapshot, model_alias, "blocked", "provider_not_supported")
+
+    role_models = {"advisor": "opus", "worker": "haiku"}
+    if role is not None and role not in role_models:
+        return decide(snapshot, model_alias, "blocked", "unsupported_agent_role")
+    if role is not None and model_alias != role_models[role]:
+        return decide(snapshot, model_alias, "blocked", "role_model_mismatch")
 
     tier = snapshot["plan_tier"]
     tier_facts = plan_catalog.get("tiers", {}).get(tier)
     if tier == "unknown" or tier_facts is None:
-        return decision(snapshot, model_alias, "needs_human", "plan_tier_unknown", tier=tier)
+        return decide(snapshot, model_alias, "needs_human", "plan_tier_unknown", tier=tier)
 
     if snapshot["auth_method"] == "unknown":
-        return decision(snapshot, model_alias, "needs_human", "authentication_unknown", tier=tier)
+        return decide(snapshot, model_alias, "needs_human", "authentication_unknown", tier=tier)
     if snapshot["auth_method"] != "claude_subscription":
-        return decision(snapshot, model_alias, "blocked", "non_subscription_authentication", tier=tier)
+        return decide(snapshot, model_alias, "blocked", "non_subscription_authentication", tier=tier)
     if snapshot["api_key_env_present"] is True:
-        return decision(snapshot, model_alias, "blocked", "api_key_environment_present", tier=tier)
+        return decide(snapshot, model_alias, "blocked", "api_key_environment_present", tier=tier)
     if snapshot["api_key_env_present"] is not False:
-        return decision(snapshot, model_alias, "needs_human", "api_key_environment_state_unknown", tier=tier)
+        return decide(snapshot, model_alias, "needs_human", "api_key_environment_state_unknown", tier=tier)
 
-    if tier in {"enterprise_usage_based", "api_payg"}:
-        return decision(snapshot, model_alias, "blocked", "separately_billed_plan_not_allowed", tier=tier)
+    if tier in {"enterprise_seat", "enterprise_usage_based", "api_payg"}:
+        return decide(snapshot, model_alias, "blocked", "separately_billed_plan_not_allowed", tier=tier)
     if tier_facts.get("claude_code_included") is False:
-        return decision(snapshot, model_alias, "blocked", "plan_does_not_include_claude_code", tier=tier)
+        return decide(snapshot, model_alias, "blocked", "plan_does_not_include_claude_code", tier=tier)
     if tier_facts.get("claude_code_included") is not True:
-        return decision(snapshot, model_alias, "needs_human", "plan_entitlement_unknown", tier=tier)
+        return decide(snapshot, model_alias, "needs_human", "plan_entitlement_unknown", tier=tier)
+
+    try:
+        claude_account.validate_snapshot(snapshot, plan_catalog)
+    except (claude_account.AccountError, KeyError, TypeError, ValueError):
+        return decide(snapshot, model_alias, "needs_human", "snapshot_invalid", tier=tier)
+
+    if snapshot["subscription_status"] in {"expired", "suspended"}:
+        return decide(snapshot, model_alias, "blocked", "subscription_inactive", tier=tier)
+    if snapshot["subscription_status"] == "unknown":
+        return decide(snapshot, model_alias, "needs_human", "subscription_status_unknown", tier=tier)
+    if snapshot["authentication_state"] != "verified":
+        return decide(snapshot, model_alias, "needs_human", "authentication_state_unverified", tier=tier)
 
     freshness = policy["freshness"]
     auth_age = timedelta(minutes=freshness["authentication_max_age_minutes"])
@@ -111,51 +129,51 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy, role=None):
     usage_age = timedelta(minutes=freshness["usage_max_age_minutes"])
 
     if not is_fresh(snapshot["authentication_observed_at"], now, auth_age):
-        return decision(snapshot, model_alias, "needs_human", "authentication_evidence_stale_or_missing", tier=tier)
+        return decide(snapshot, model_alias, "needs_human", "authentication_evidence_stale_or_missing", tier=tier)
     plan_evidence = snapshot["plan_evidence"]
     if not isinstance(plan_evidence, dict) or plan_evidence.get("state") != "verified":
-        return decision(snapshot, model_alias, "needs_human", "plan_evidence_unverified", tier=tier)
+        return decide(snapshot, model_alias, "needs_human", "plan_evidence_unverified", tier=tier)
     if not is_fresh(plan_evidence.get("observed_at"), now, plan_age):
-        return decision(snapshot, model_alias, "needs_human", "plan_evidence_stale", tier=tier)
+        return decide(snapshot, model_alias, "needs_human", "plan_evidence_stale", tier=tier)
 
     # Validate provenance and freshness before trusting any usage state.
     # Estimates and token counts are never quota evidence.
     usage_state = snapshot["usage_state"]
     usage_evidence = snapshot["usage_evidence"]
     if not isinstance(usage_evidence, dict) or usage_evidence.get("confidence") != "authoritative":
-        return decision(snapshot, model_alias, "needs_human", "usage_not_authoritative", tier=tier)
+        return decide(snapshot, model_alias, "needs_human", "usage_not_authoritative", tier=tier)
     if usage_evidence.get("source") not in {"claude_code_usage", "claude_settings_usage", "team_admin"}:
-        return decision(snapshot, model_alias, "needs_human", "usage_source_not_authoritative", tier=tier)
+        return decide(snapshot, model_alias, "needs_human", "usage_source_not_authoritative", tier=tier)
     if not is_fresh(snapshot["usage_observed_at"], now, usage_age):
-        return decision(snapshot, model_alias, "needs_human", "usage_evidence_stale_or_missing", tier=tier)
+        return decide(snapshot, model_alias, "needs_human", "usage_evidence_stale_or_missing", tier=tier)
     if usage_state == "limit_reached":
-        return decision(snapshot, model_alias, "paused", "authoritative_usage_limit_reached", tier=tier)
+        return decide(snapshot, model_alias, "paused", "authoritative_usage_limit_reached", tier=tier)
     if usage_state == "near_limit":
-        return decision(snapshot, model_alias, "needs_human", "usage_near_limit", tier=tier)
+        return decide(snapshot, model_alias, "needs_human", "usage_near_limit", tier=tier)
     if usage_state != "available":
-        return decision(snapshot, model_alias, "needs_human", "usage_unknown_or_unavailable", tier=tier)
+        return decide(snapshot, model_alias, "needs_human", "usage_unknown_or_unavailable", tier=tier)
 
     # Plan tier never proves access to a specific model. The installed runtime does.
     if snapshot["models_source"] != "claude_code_model":
-        return decision(snapshot, model_alias, "needs_human", "model_evidence_source_unknown", tier=tier)
+        return decide(snapshot, model_alias, "needs_human", "model_evidence_source_unknown", tier=tier)
     if not is_fresh(snapshot["models_observed_at"], now, model_age):
-        return decision(snapshot, model_alias, "needs_human", "model_evidence_stale_or_missing", tier=tier)
+        return decide(snapshot, model_alias, "needs_human", "model_evidence_stale_or_missing", tier=tier)
     aliases = snapshot["available_model_aliases"]
     if not isinstance(aliases, list) or model_alias not in aliases:
-        return decision(snapshot, model_alias, "blocked", "requested_model_not_available", tier=tier)
+        return decide(snapshot, model_alias, "blocked", "requested_model_not_available", tier=tier)
 
     if model_alias == "fable":
         fable = tier_facts.get("fable_entitlement", "unknown")
         if fable == "not_included":
-            return decision(snapshot, model_alias, "blocked", "feature_not_included_in_plan", tier=tier)
+            return decide(snapshot, model_alias, "blocked", "feature_not_included_in_plan", tier=tier)
         if fable in {"usage_credits_only", "unknown"}:
-            return decision(snapshot, model_alias, "needs_human", "separate_feature_entitlement_unverified", tier=tier)
+            return decide(snapshot, model_alias, "needs_human", "separate_feature_entitlement_unverified", tier=tier)
 
     usage_window = tier_facts.get("usage_window")
     if tier == "ultra" and snapshot["ultra_verification"] != "verified":
         usage_window = "five_hour_and_weekly"
 
-    return decision(
+    return decide(
         snapshot, model_alias, "eligible", None, tier=tier,
         workload_band=tier_facts.get("workload_band"),
         usage_window=usage_window,
