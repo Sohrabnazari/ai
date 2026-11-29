@@ -254,7 +254,7 @@ python3 tools/claude_recovery_contracts.py
 python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
-Phase 12 now has 8/8 milestones in progress and 0/8 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+Phase 12 now has 9/9 milestones in progress and 0/8 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
 
 
 ## Phase 12 P8 — account entitlement and premium-tier discovery
@@ -280,4 +280,14 @@ python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-prim
 ```
 
 The template starts with unknown values and does not inspect or connect an account. Populate it only from sanitized facts in `/status`, `/usage`, `/model`, and account Settings. Keep the resulting snapshot outside Git.
+
+
+
+## Phase 12 P9 — tier-aware dispatch evaluator
+
+P9 adds a deterministic decision-only gate on top of P8 account evidence and P7 usage recovery. It requires Opus for the advisor and Haiku for task workers, verifies fresh model/authentication/usage evidence, and blocks API or separately billed fallbacks. It does not dispatch work itself.
+
+- [P9 account entitlement and dispatch evaluator](docs/phase-12-account-entitlements.md)
+- [Decision output schema](schemas/account-entitlement-decision.schema.json)
+- [Evaluator](tools/account_entitlement_decision.py)
 
