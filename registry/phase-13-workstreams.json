@@ -16,10 +16,10 @@
   },
   "audit_snapshot": {
     "observed_at": "2026-11-29",
-    "branches": 159,
+    "branches": 160,
     "pull_requests": 126,
-    "open_pull_requests": 105,
-    "closed_pull_requests": 21,
+    "open_pull_requests": 104,
+    "closed_pull_requests": 22,
     "merged_pull_requests": 0,
     "scope": "Latest full branch and pull-request rescan after PR #129 was created; includes this reconciliation branch and PR."
   },
