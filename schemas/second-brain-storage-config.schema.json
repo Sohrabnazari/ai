@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/second-brain-storage-config.schema.json",
+  "title": "Second Brain Core workstation storage configuration",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "workspace",
+    "storage",
+    "policies",
+    "cloud_ai"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "workspace": {
+      "type": "object",
+      "required": [
+        "root"
+      ],
+      "properties": {
+        "root": {
+          "$ref": "#/$defs/absolutePath"
+        }
+      },
+      "additionalProperties": false
+    },
+    "storage": {
+      "type": "object",
+      "required": [
+        "mount",
+        "hdd",
+        "ssd"
+      ],
+      "properties": {
+        "mount": {
+          "type": "object",
+          "required": [
+            "point",
+            "filesystem",
+            "uuid",
+            "require_exact_mount",
+            "verify_source_uuid"
+          ],
+          "properties": {
+            "point": {
+              "$ref": "#/$defs/absolutePath"
+            },
+            "filesystem": {
+              "type": "string",
+              "const": "ext4"
+            },
+            "uuid": {
+              "type": "string",
+              "minLength": 8
+            },
+            "require_exact_mount": {
+              "type": "boolean",
+              "const": true
+            },
+            "verify_source_uuid": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "hdd": {
+          "type": "object",
+          "required": [
+            "root",
+            "originals",
+            "staging",
+            "quarantine"
+          ],
+          "properties": {
+            "root": {
+              "$ref": "#/$defs/absolutePath"
+            },
+            "originals": {
+              "$ref": "#/$defs/absolutePath"
+            },
+            "staging": {
+              "$ref": "#/$defs/absolutePath"
+            },
+            "quarantine": {
+              "$ref": "#/$defs/absolutePath"
+            }
+          },
+          "additionalProperties": false
+        },
+        "ssd": {
+          "type": "object",
+          "required": [
+            "root",
+            "metadata",
+            "extracted",
+            "indexes",
+            "embeddings",
+            "outbox",
+            "cache",
+            "postgres"
+          ],
+          "properties": {
+            "root": {
+              "$ref": "#/$defs/absolutePath"
+            },
+            "metadata": {
+              "$ref": "#/$defs/absolutePath"
+            },
+            "extracted": {
+              "$ref": "#/$defs/absolutePath"
+            },
+            "indexes": {
+              "$ref": "#/$defs/absolutePath"
+            },
+            "embeddings": {
+              "$ref": "#/$defs/absolutePath"
+            },
+            "outbox": {
+              "$ref": "#/$defs/absolutePath"
+            },
+            "cache": {
+              "$ref": "#/$defs/absolutePath"
+            },
+            "postgres": {
+              "$ref": "#/$defs/absolutePath"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "policies": {
+      "type": "object",
+      "required": [
+        "originals_read_only_by_default",
+        "refuse_unmounted_writes",
+        "allow_delete",
+        "cloud_upload_default",
+        "secret_scan_required",
+        "encrypt_outbox"
+      ],
+      "properties": {
+        "originals_read_only_by_default": {
+          "type": "boolean",
+          "const": true
+        },
+        "refuse_unmounted_writes": {
+          "type": "boolean",
+          "const": true
+        },
+        "allow_delete": {
+          "type": "boolean",
+          "const": false
+        },
+        "cloud_upload_default": {
+          "type": "string",
+          "const": "deny"
+        },
+        "secret_scan_required": {
+          "type": "boolean",
+          "const": true
+        },
+        "encrypt_outbox": {
+          "type": "boolean",
+          "const": true
+        },
+        "restricted_data_mode": {
+          "type": "string",
+          "enum": [
+            "local_only",
+            "explicit_provider_approval"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "cloud_ai": {
+      "type": "object",
+      "required": [
+        "strategy",
+        "providers"
+      ],
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "const": "multi_provider"
+        },
+        "providers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "capabilities",
+              "enabled"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{1,31}$"
+              },
+              "capabilities": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "llm",
+                    "embeddings",
+                    "vision",
+                    "ocr",
+                    "transcription",
+                    "reranking"
+                  ]
+                },
+                "uniqueItems": true
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "absolutePath": {
+      "type": "string",
+      "minLength": 2,
+      "pattern": "^/"
+    }
+  },
+  "additionalProperties": false
+}
