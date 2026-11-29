@@ -51,12 +51,17 @@ Running the review-loop on a target generates this inside that project. These pa
   tickets/TICKET.template.md
   tickets/evidence.template.json
   tickets/evidence.template.md
-  tickets/<id>.evidence.json
-  AGENTS.md
-  CLAUDE.md
+  tickets/<id>.evidence.json    written per ticket, from the verifier
+  AGENTS.md                 shared rules, created only when the target has none
+  CLAUDE.md                 starts with @AGENTS.md
   GEMINI.md
-  GROK.md
+  GROK.md                   pointer only; Grok loads AGENTS.md itself
+  .gemini/settings.json     context file is AGENTS.md
+  .cursor/rules/agents-md.mdc
+  .grok/rules/agents-md.md  pointer only
 ```
+
+The frontend command also writes `ai.config.json` (checks on, only when missing), `ai.config.quiet.json` (checks off), `.mcp.json` (only when missing), and the frontend skill.
 
 ## Apply
 
@@ -65,11 +70,75 @@ Running the review-loop on a target generates this inside that project. These pa
 ./copy-into.sh /absolute/path/to/the/project review-loop
 ```
 
-Use `pnpm` when the target project's packageManager starts with pnpm. Existing instructions and project files are not overwritten by the compatibility installer.
+The first command is the frontend kit. The second is the review loop. Re-running either one does not duplicate the Claude or agents blocks, and it does not replace an existing `AGENTS.md`. The review-loop command does not replace an existing `ai.config.json` or `.mcp.json`.
+
+After `review-loop`, fill `tickets/PROJECT.md` from that checkout:
+
+- Use `pnpm` when `packageManager` starts with `pnpm`. Otherwise use `npm`.
+- `test` becomes `<pm> test`. No `test` script leaves the test command empty.
+- `lint` becomes `<pm> run lint`.
+- `type-check` or `type:check` becomes `<pm> run <that script>`. With neither, and TypeScript installed, use `<pm> exec tsc --noEmit`.
+- When `nx.json` exists, run Nx through those package scripts.
+- A `github.com` remote uses `gh pr create`. Any other host keeps an empty command, and the ticket stores the title and body.
+- The default branch is the branch `origin/HEAD` points at.
+- A linked worktree opens the agent in that directory. A normal clone uses `claude --worktree <branch>`.
 
 ## Workflow
 
-Brainstorm, plan, lock owner_files, implement in one worktree per ticket, test, run a read-only review, collect exit-code evidence, and request human approval before PR publication. Parallel tasks must have disjoint write scopes.
+Brainstorm, write the plan, implement, test-driven development, review, one worktree per ticket, then finish the branch.
+
+1. Brainstorm the outcome. Read `tickets/SE-PLAN.md`.
+2. Write the plan. Lock `owner_files`. The advisor sees it before implementation.
+3. Implement on that ticket's branch, only inside `owner_files`.
+4. When the repo has a test runner: failing test, then the change, then the refactor.
+5. Read-only review. Fix findings at confidence 75 or above.
+6. Run the commands in `tickets/PROJECT.md`. Write `tickets/<id>.evidence.json` from the exit codes.
+7. Open the pull request. `done` waits for the advisor and for required commands that exited 0.
+
+Two tickets run together only when their file lists do not overlap. The builder does not set `done`.
+
+| Role | Claude | ChatGPT | Grok |
+| --- | --- | --- | --- |
+| Builder | sonnet | Terra | grok |
+| Advisor | opus | Sol | grok, fresh read-only pass |
+| Explore, review, verify | haiku | Luna | grok, fresh read-only pass |
+
+Claude ids in `packs/frontend/settings.json` are `sonnet`, `opus`, and `haiku`, with `CLAUDE_CODE_SUBAGENT_MODEL=haiku` and `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. Cursor and Grok do not read `advisorModel`.
+
+## Settings for later
+
+`providers/claude/settings/user.settings.json` is the user-scope example. `providers/claude/settings/project.settings.json` is the monorepo example. `copy-into.sh` does not merge those permission files.
+
+The user example allows routine git, Nx, npm, yarn, pnpm, Biome, and Docker commands. It asks before `git push` and `docker push`. `providers/claude/settings/hooks/block-destructive.sh` exits 2 for `rm -rf`, `git push --force`, `git reset --hard`, and `sudo`. The Cursor workflow and the Grok workflow use the same bans. They do not read `.env`, `secrets/`, `~/.aws`, or `~/.ssh`.
+
+Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, `SUPERPOWERS_DISABLE_TELEMETRY`.
+
+## Install a skill
+
+```bash
+npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
+npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
+```
+
+`Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
+
+Other skills, and Superpowers, are in `install-later.md`. Superpowers is not installed. In Claude Code, user scope, then restart:
+
+```text
+/plugin install superpowers@claude-plugins-official
+```
+
+Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install superpowers@superpowers-marketplace`. Its skills cover brainstorming, writing plans, test-driven development, sub-agents, git worktrees, and code review. That is the same order as the workflow above.
+
+| File | Role |
+| --- | --- |
+| `skills/frontend-workflow/template/ai.config.example.json` | Checks on. The no-storybook example is the same file. |
+| `skills/frontend-workflow/template/ai.config.json` | Checks off. Copied as `ai.config.quiet.json`. |
+| `skills/frontend-workflow/template/mcp.json` | Docs, graphify, Playwright, Chrome DevTools, Next DevTools, Ant Design, Context7, and breaking-changes. No `nx-mcp` server. |
+| `packs/frontend/claude.settings.json` | Nx plugin and the `/tmp/.nx` sandbox. Applied only when the target has `nx.json`. |
+| `packs/frontend/worktrees.md` | One checkout per ticket. |
+| `packs/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
+| `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
 
 ## AI Native Software Engineering platform
 
@@ -83,17 +152,35 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The repository roadmap and phase counts are tracked separately from the focused orchestrator workstream. See the machine-readable registry and roadmap before changing platform milestone states.
+The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
 
-The remote AI hub is a separate runtime product. Keep server code, secrets, databases, and worker images out of this reusable template repository.
+The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
+
+
+## Phase 9 — Brain ingestion, concurrency, and Hub preflight
+
+The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
+
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Phase 9 — Brain ingestion, concurrency, and Hub preflight
+
+The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
+
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
 
 ## Brain agent workforce, learning, and content
 
 - [Brain Agent Workforce architecture](docs/brain-agent-workforce-architecture.md)
 - [Agent role registry](registry/brain-agent-workforce.json)
 - [Durable Brain workflows](registry/brain-workflows.json)
+- [Learning journey schema](schemas/learning-journey.schema.json)
+- [Content brief schema](schemas/content-brief.schema.json)
 
-Phase 10 provides reusable role definitions and workflow contracts. It is not a deployed Brain runtime or automatic publishing service.
+Phase 10 adds reusable contracts for specialist agent roles, research-to-knowledge ingestion, goal-to-learning journeys, and knowledge-to-content production. These are validated definitions and fixtures, not a deployed Brain runtime or automatic publishing service. See the Phase 10 section in [the platform roadmap](docs/platform-roadmap.md) and the [machine-readable roadmap](registry/platform-roadmap.json).
+
 
 ## AI-assisted development orchestrator
 
@@ -102,8 +189,12 @@ A lightweight, contract-first foundation for AI-assisted coding with four separa
 - [Architecture and module boundaries](docs/ai-development-orchestrator.md)
 - [Six-phase implementation plan and progress chart](docs/ai-development-orchestrator-plan.md)
 - [Machine-readable module registry](registry/ai-development-orchestrator.json)
-- [Workspace Manager conformance suite and evidence contract](docs/workspace-manager-conformance.md)
 
-The operating defaults are Claude Code Opus as the primary advisor and Claude Code Haiku for every delegated task worker. The four modules are Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager. They reuse the existing Engineering OS task/evidence contracts and task state machine.
+The dedicated Claude workflow uses Opus as the primary advisor and Haiku for every delegated task worker. The four modules are Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager. They reuse the existing Engineering OS task/evidence contracts and task state machine.
 
-The conformance suite specifies seven Workspace Manager runtime scenarios. All seven remain unexecuted; the checked-in fixture is deliberately marked not_run. Runtime implementation belongs in the separate AI Coding Hub repository. Jira integration and a dashboard remain deferred.
+This repository contains reusable contracts, schemas, fixtures, and validation only. Runtime services remain in the separate AI Coding Hub repository. Jira integration and a dashboard are explicitly deferred.
+
+
+## Workspace Manager conformance readiness
+
+The Workspace Manager contract now has a reusable seven-scenario evidence suite covering isolated worktree creation, distinct task workspaces, dirty/failed workspace preservation, owner-file scope detection, artifact-gated cleanup, and the no-publication boundary. See [the conformance guide](docs/workspace-manager-conformance.md). The checked-in evidence fixture is intentionally marked not_run; runtime implementation and execution belong in the separate AI Coding Hub repository.
