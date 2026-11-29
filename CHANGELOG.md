@@ -1,3 +1,10 @@
+## Unreleased — H0 deployment decision record
+
+- Recorded the owner-approved self-hosted, semi-autonomous, unified-orchestration, and separate-runtime-repository constraints.
+- Separated proposed single-user/private-network/Docker defaults from unresolved host, identity, secret-store, provider, retention, recovery, and budget decisions.
+- Added a machine-readable H0 decision snapshot, strict schema, standard-library validator, regression tests, and CI coverage.
+- Kept H0 at 0/3 completed work packages and H1 unauthorized; no server inventory or runtime test result is fabricated.
+
 ## Unreleased — H0 redacted host inventory collector
 
 - Added a standard-library, read-only inventory utility for OS/kernel/architecture, CPU/RAM, allowlisted storage mount points, Docker availability/version, and installed provider CLI versions.
