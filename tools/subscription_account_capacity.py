@@ -359,7 +359,7 @@ def write_private_json(path: Path, document: dict) -> Path:
     output.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-        handle.write(json.dumps(document, indent=2) + "\\n")
+        handle.write(json.dumps(document, indent=2) + "\n")
     return output
 
 
@@ -382,7 +382,7 @@ def main(argv=None):
             result = evaluate_account(snapshot, args.account, policy, now=now,
                                       previous_cap=policy["capacity"]["initial_global_sessions"])
             validate_decision(result)
-        rendered = json.dumps(result, indent=2) + "\\n"
+        rendered = json.dumps(result, indent=2) + "\n"
         if args.output:
             output = write_private_json(args.output, result)
             print(json.dumps({"private_report_path": str(output)}, indent=2), file=sys.stderr)
