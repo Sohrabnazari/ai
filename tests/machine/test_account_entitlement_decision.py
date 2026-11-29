@@ -103,6 +103,24 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         snapshot["usage_evidence"]["confidence"] = "estimated"
         self.assertEqual(self.evaluate(snapshot)["reason_codes"], ["usage_not_authoritative"])
 
+    def test_manual_usage_observation_never_authorizes_dispatch(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["usage_evidence"]["confidence"] = "observed"
+        snapshot["usage_evidence"]["capture_mode"] = "manual_observation"
+        self.assertEqual(self.evaluate(snapshot)["decision"], "needs_human")
+        self.assertEqual(self.evaluate(snapshot)["reason_codes"], ["usage_not_authoritative"])
+
+    def test_authoritative_label_on_manual_usage_is_still_rejected(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["usage_evidence"]["capture_mode"] = "manual_observation"
+        self.assertEqual(self.evaluate(snapshot)["decision"], "needs_human")
+        self.assertEqual(self.evaluate(snapshot)["reason_codes"], ["usage_not_provider_native"])
+
+    def test_enterprise_seat_usage_billing_is_not_subscription_allowance(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["plan_tier"] = "enterprise_seat"
+        self.assertEqual(self.evaluate(snapshot)["decision"], "blocked")
+
     def test_stale_usage_requires_human(self):
         snapshot = copy.deepcopy(self.max_snapshot)
         snapshot["usage_observed_at"] = "2026-11-29T09:00:00Z"
@@ -143,6 +161,12 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
     def test_fable_is_not_assumed_included_for_pro(self):
         snapshot = copy.deepcopy(self.max_snapshot)
         snapshot["plan_tier"] = "pro"
+        snapshot["available_model_aliases"].append("fable")
+        self.assertEqual(self.evaluate(snapshot, "fable")["decision"], "needs_human")
+
+    def test_team_fable_without_published_entitlement_requires_human(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["plan_tier"] = "team_premium"
         snapshot["available_model_aliases"].append("fable")
         self.assertEqual(self.evaluate(snapshot, "fable")["decision"], "needs_human")
 
