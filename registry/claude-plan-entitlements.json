@@ -20,7 +20,8 @@
     "Team Standard seats have 1.25x Pro per-session usage; Team Premium seats have 6.25x Pro per-session usage. Both have per-member weekly limits across all models; no weekly multiplier is published.",
     "Team API credits are $20 per Standard seat and $100 per Premium seat, pooled up to $500 per month; these are separate from Claude Code usage.",
     "Enterprise seat-based usage is billed at API rates and is not an included subscription allowance.",
-    "Plan limits can change; live account usage remains authoritative."
+    "Plan limits can change; live account usage remains authoritative.",
+    "Team Fable is listed for Premium seats at up to 50% of weekly limits; Standard-seat Fable is not included in the published comparison."
   ],
   "tiers": {
     "free": {
@@ -59,7 +60,7 @@
       "claude_code_included": true,
       "usage_window": "five_hour_and_weekly",
       "weekly_relative_allowance": "weekly_limit_per_member_across_all_models_unspecified",
-      "fable_entitlement": "organization_managed",
+      "fable_entitlement": "not_included",
       "workload_band": "organization_bounded",
       "session_relative_allowance": "1.25x_pro_per_session",
       "monthly_api_credit_usd": "20_per_seat_subject_to_500_usd_team_pool_cap",
@@ -69,11 +70,12 @@
       "claude_code_included": true,
       "usage_window": "five_hour_and_weekly",
       "weekly_relative_allowance": "weekly_limit_per_member_across_all_models_unspecified",
-      "fable_entitlement": "organization_managed",
+      "fable_entitlement": "included_with_separate_weekly_limit",
       "workload_band": "organization_balanced",
       "session_relative_allowance": "6.25x_pro_per_session",
       "monthly_api_credit_usd": "100_per_seat_subject_to_500_usd_team_pool_cap",
-      "per_session_relative_allowance": "6.25x_pro_baseline"
+      "per_session_relative_allowance": "6.25x_pro_baseline",
+      "fable_limit": "up_to_50_percent_of_weekly_limit"
     },
     "enterprise_seat": {
       "claude_code_included": true,
@@ -87,7 +89,7 @@
       "claude_code_included": true,
       "usage_window": "consumption_billed",
       "weekly_relative_allowance": "not_a_subscription_allowance",
-      "fable_entitlement": "organization_defined",
+      "fable_entitlement": "organization_managed",
       "workload_band": "separately_budgeted",
       "session_relative_allowance": "consumption_billed_no_included_allowance"
     },
