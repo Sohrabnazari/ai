@@ -255,3 +255,12 @@ python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
 Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+
+
+## Phase 12 P8 — account entitlement workstream reconciliation
+
+- [P8 competing branch/PR audit and canonical ownership proposal](docs/phase-12-p8-workstream-reconciliation.md)
+- [Machine-readable workstream registry](registry/phase-12-p8-workstreams.json)
+- [Registry schema](schemas/phase-12-p8-workstreams.schema.json)
+
+The repository contains multiple overlapping P8 account-entitlement drafts. Reconciliation keeps one private inventory source, one provider-neutral entitlement evaluator, provider-specific evidence adapters, P7 as the sole usage authority, and the existing routing policy as the sole router. This is a coordination contract; no live account was queried.
