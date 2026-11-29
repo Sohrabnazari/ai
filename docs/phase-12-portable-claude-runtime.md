@@ -117,3 +117,33 @@ See [P7 pause/resume and recovery contracts](phase-12-recovery-and-pause-resume.
 - Every resume requires human approval and checkpoint/workspace revalidation.
 
 P7 contract artifacts: phases 1–4 complete (4/6, 66.7%); phase 5 validation pending CI; phase 6 runtime planned. Runtime verification: 0/5 scenarios. The runtime scheduler, encrypted checkpoint store, and live pause/resume tests remain future work.
+
+
+## P8 — Offline-first operation and entitlement-aware capabilities
+
+See [offline-first mode](offline-first-mode.md), the [offline profile schema](../schemas/offline-capability-profile.schema.json), and the [offline policy](../registry/offline-first-policy.json).
+
+P8 separates local engineering operations from network-dependent provider operations. Offline-preferred is the default; offline-only blocks remote operations. Claude subscription inference still requires network access. Local fallback is available only after runtime discovery, local model presence, and a recorded successful inference smoke test.
+
+The profile records plan tier separately from evidence quality. The current example's Max label is operator-declared and is not an authenticated account lookup. Plan names do not imply model access, usage allowance, or feature availability. Unknown entitlements fail closed. API billing and external-provider fallback remain disabled.
+
+Commands:
+
+\`\`\`bash
+python3 tools/offline_readiness.py status
+python3 tools/offline_readiness.py validate
+python3 tools/offline_readiness.py classify git_status --mode offline_only
+python3 tools/offline_readiness.py classify claude_subscription_inference --mode offline_only
+python3 tests/machine/test_offline_readiness.py
+\`\`\`
+
+| Sub-phase | Deliverable | State |
+|---|---|---|
+| P8.1 | Offline/online operation taxonomy and policy | Implemented |
+| P8.2 | Read-only local runtime/model-store discovery | Implemented |
+| P8.3 | Plan evidence and entitlement profile schema | Implemented |
+| P8.4 | Fail-closed operation classification and local fallback gate | Implemented |
+| P8.5 | Validator, regression tests, docs and isolated CI | Implemented; CI pending |
+| P8.6 | Real-host offline acceptance and local-model smoke test | Planned |
+
+**P8 contract/tooling: 5/6 sub-phases implemented (83.3%).** Live offline acceptance and local inference evidence: 0/2. Phase 12 now has eight milestones (P1–P8); P8 is in progress, not accepted complete.
