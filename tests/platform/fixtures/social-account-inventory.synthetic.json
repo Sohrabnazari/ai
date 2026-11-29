@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0.0",
+  "captured_at": "2026-11-29T12:00:00Z",
+  "source_note": "Synthetic test data only. These accounts, tiers, features, and scores do not describe the repository owner.",
+  "accounts": [
+    {
+      "account_ref": "acct_demo-linkedin",
+      "platform": "linkedin",
+      "connection_state": "connected",
+      "account_type": "personal",
+      "plan": {
+        "tier_label": "Synthetic Premium Example",
+        "tier_class": "paid",
+        "verification_state": "verified",
+        "verification_source": "account_billing_ui",
+        "verified_at": "2026-11-29T11:00:00Z"
+      },
+      "access": {
+        "profile_read": "granted",
+        "analytics_read": "granted",
+        "content_draft": "granted",
+        "publish": "unknown",
+        "schedule": "unknown",
+        "community_actions": "manual_only"
+      },
+      "entitlements": [
+        {
+          "feature_id": "advanced_audience_insights",
+          "state": "available",
+          "verification_state": "verified",
+          "source": "account_billing_ui",
+          "verified_at": "2026-11-29T11:00:00Z",
+          "evidence_ref": "synthetic://billing/1"
+        }
+      ],
+      "fit": {
+        "objective_fit": 5,
+        "audience_fit": 5,
+        "content_fit": 5,
+        "measurement_fit": 4,
+        "effort_fit": 4
+      },
+      "limitations": [
+        "Synthetic example; verify every feature against the real account."
+      ]
+    },
+    {
+      "account_ref": "acct_demo-github",
+      "platform": "github",
+      "connection_state": "connected",
+      "account_type": "personal",
+      "plan": {
+        "tier_label": "Free",
+        "tier_class": "free",
+        "verification_state": "verified",
+        "verification_source": "platform_account_ui",
+        "verified_at": "2026-11-29T11:00:00Z"
+      },
+      "access": {
+        "profile_read": "granted",
+        "analytics_read": "manual_only",
+        "content_draft": "granted",
+        "publish": "manual_only",
+        "schedule": "denied",
+        "community_actions": "manual_only"
+      },
+      "entitlements": [
+        {
+          "feature_id": "advanced_audience_insights",
+          "state": "unavailable",
+          "verification_state": "verified",
+          "source": "platform_account_ui",
+          "verified_at": "2026-11-29T11:00:00Z"
+        }
+      ],
+      "fit": {
+        "objective_fit": 4,
+        "audience_fit": 3,
+        "content_fit": 5,
+        "measurement_fit": 2,
+        "effort_fit": 5
+      },
+      "limitations": [
+        "Synthetic example; repository proof-of-work is not social publishing access."
+      ]
+    },
+    {
+      "account_ref": "acct_demo-x",
+      "platform": "x",
+      "connection_state": "not_connected",
+      "account_type": "unknown",
+      "plan": {
+        "tier_label": "Unknown",
+        "tier_class": "unknown",
+        "verification_state": "unknown"
+      },
+      "access": {
+        "profile_read": "unknown",
+        "analytics_read": "unknown",
+        "content_draft": "manual_only",
+        "publish": "unknown",
+        "schedule": "unknown",
+        "community_actions": "unknown"
+      },
+      "entitlements": [
+        {
+          "feature_id": "advanced_audience_insights",
+          "state": "unknown",
+          "verification_state": "unknown"
+        }
+      ],
+      "fit": {
+        "objective_fit": 3,
+        "audience_fit": 3,
+        "content_fit": 4,
+        "measurement_fit": 1,
+        "effort_fit": 2
+      },
+      "limitations": [
+        "No account connection or plan evidence in this synthetic case."
+      ]
+    }
+  ]
+}
