@@ -157,6 +157,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [H0 infrastructure decision record](docs/hub-h0-decision-record.md)
 - [H0 redacted host inventory collector](docs/h0-inventory-collector.md)
 - [H0-02 Docker worker-isolation smoke probe](docs/h0-worker-isolation-probe.md)
+- [H0 evidence bundle validator](tools/h0_evidence.py)
 
 The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PR milestones (F2–F7), 6 in-progress contract milestones (B1, B2, B3, E1, E2, E3) on PR #13, and 18 planned milestones. B3 ingestion and E3 scheduler runtimes remain unimplemented. H0 remains planned until real provider/worker evidence exists. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
 
