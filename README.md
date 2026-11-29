@@ -154,10 +154,8 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain ingestion contract](docs/brain-ingestion-contract.md)
 - [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
 - [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
-- [Brain ingestion contract](docs/brain-ingestion-contract.md)
-- [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
-- [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
+- [H0 infrastructure decision record](docs/hub-h0-decision-record.md)
 
-The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PR milestones (F2–F7), 6 in-progress contract milestones (B1, B2, B3, E1, E2, E3) on PR #13, and 18 planned milestones. B3 ingestion and E3 scheduler runtimes remain unimplemented. H0 remains planned until real provider/worker evidence exists. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
+The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PR milestones (F2–F7), 4 in-progress milestones (B1, B2, E1, E2), and 20 planned milestones. B3 ingestion and E3 scheduler remain planned pending their full acceptance criteria; H0 remains planned until real provider/worker evidence exists. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
