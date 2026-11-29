@@ -16,6 +16,17 @@ Keep immutable source material separate from normalized profile facts. Record so
 6. **Review and apply.** Require user approval before any external submission, profile edit, message, connection request, or publication. Verify submission receipt and record the result.
 7. **Learn from outcomes.** Track stage conversion, response time, interview feedback, and which evidence/resume variants correlate with outcomes. Do not treat correlation as causation.
 
+## Engineering career development
+
+Use [the engineering career growth pathway](../../../docs/engineering-career-growth-path.md) when the user wants a structured progression across software engineering, frontend leadership, and frontend-led full-stack roles. Copy [the blank growth-plan template](../templates/engineering-career-growth-plan.template.md) into the private Career Brain before filling it with personal facts.
+
+- Keep frontend as the deepest specialization when that matches the user's evidence and target roles.
+- Add backend depth through a primary framework and shipped project evidence; treat additional frameworks as complementary, not equal parallel tracks.
+- Explicitly record excluded role families (for example, mobile) and user-confirmed constraints.
+- Separate learning completion from job readiness. A course or prototype is not equivalent to production ownership.
+- Use a time-boxed roadmap with deliverables, test evidence, and review gates. Reprioritize when distinct employers repeatedly request the same skill.
+- Keep personal role targets, employer history, skills assessment, and achievements in private Brain storage.
+
 ## Job-fit scoring
 
 Use a 0–100 score with explicit evidence and missing-information notes:
