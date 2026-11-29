@@ -136,7 +136,13 @@ def score_account(
     if plan.get("verification_state") == "verified" and not plan_fresh:
         reasons.append("Plan-tier evidence is stale or lacks account UI provenance; recheck Billing/Plan.")
     verified_entitlements = [
-        {"feature_id": item["feature_id"], "state": item["state"], "verification_state": "verified"}
+        {
+            "feature_id": item["feature_id"],
+            "state": item["state"],
+            "verification_state": "verified",
+            "source": item["source"],
+            "verified_at": item["verified_at"],
+        }
         for item in account.get("entitlements", [])
         if item.get("verification_state") == "verified"
         and item.get("source") in {"account_billing_ui", "platform_account_ui"}
