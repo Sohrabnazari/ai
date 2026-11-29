@@ -24,7 +24,7 @@ def passed(provider, version, scenario):
     if provider == "docker-worker":
         environment["runtime_version"] = "docker-27.0"
         environment["worker_image_digest"] = "registry.example/worker@sha256:" + ("b" * 64)
-        artifact = (json.dumps({"synthetic": True}, indent=2, sort_keys=True) + "\\n").encode("utf-8")
+        artifact = (json.dumps({"synthetic": True}, indent=2, sort_keys=True) + "\n").encode("utf-8")
         evidence_refs = ["artifact:worker-artifact.json", "sha256:" + hashlib.sha256(artifact).hexdigest()]
     return {
         "provider": provider,
@@ -136,7 +136,7 @@ class H0EvidenceTests(unittest.TestCase):
         for record in records[len(records) // 2:]:
             record["environment"]["worker_image_digest"] = "registry.example/worker@sha256:" + ("c" * 64)
         with tempfile.TemporaryDirectory() as tmp:
-            (Path(tmp) / "worker-artifact.json").write_text(json.dumps({"synthetic": True}, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+            (Path(tmp) / "worker-artifact.json").write_text(json.dumps({"synthetic": True}, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             paths = []
             for index, record in enumerate(records):
                 path = Path(tmp) / f"worker-{index}.json"
