@@ -42,3 +42,7 @@ PV-24 through PV-27 are repository artifacts and synthetic validation only. PV-2
 | PV-30 | Build local-private account capture, validation, and plan-aware report CLI | PV-27 | in_progress | Engineer | 0600 inventory, verified tier/entitlement provenance, 30-day freshness gate, report chart, and regression tests |
 
 PV-30 is an offline operator-entry utility only. It does not inspect or connect accounts. PV-28 and PV-29 remain blocked until the owner authorizes account scope and supplies verified account-UI evidence.
+
+| PV-31 | Add V8b read-only profile audit intake and 30-day experiment planner | PV-28, PV-30 | in_progress | Engineer + Verifier | Private audit-session template, manual read-only attestation, fresh verified-access/entitlement gate, 30-day plan, weekly checkpoints and synthetic tests |
+
+PV-31 adds offline tooling and synthetic validation only. It does not unblock PV-28 or PV-29: a real profile audit and measured growth cycle still require explicit user authorization and user-supplied or separately authorized read-only evidence. No publishing or engagement action is performed.

@@ -39,3 +39,8 @@ jobs:
         run: python3 -m unittest discover -s tests/platform -p 'test_personal_visibility_account_capture.py'
       - name: Test account-aware Personal Visibility growth planner
         run: python3 -m unittest discover -s tests/platform -p 'test_personal_visibility_growth.py'
+
+      - name: Validate synthetic V8b profile audit session
+        run: python3 tools/personal_visibility_v8b.py validate --inventory tests/platform/fixtures/social-account-inventory.synthetic.json --session tests/platform/fixtures/social-profile-audit-session.synthetic.json
+      - name: Test V8b read-only profile audit and experiment planner
+        run: python3 -m unittest discover -s tests/platform -p 'test_personal_visibility_v8b.py' -v

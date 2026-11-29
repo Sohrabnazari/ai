@@ -102,3 +102,10 @@ Actual account inventory and the first growth experiment remain blocked until th
 ### Evidence freshness
 
 Verified plan-tier and premium-entitlement evidence expires after **30 days**. A future-dated observation more than five minutes ahead of the local clock is rejected as stale/invalid. The report downgrades expired plan evidence to `unverified`; expired premium entitlements are omitted from the verified set and treated as unknown/conditional. Refresh the account's Billing/Plan UI evidence before relying on an expired premium feature. This freshness rule does not change fit scores and does not make a paid tier a score factor.
+
+
+## V8b — read-only profile audit and 30-day experiment planning
+
+V8b consumes the private inventory created by PV-30 and a manually populated profile-audit session. It validates fresh plan/entitlement evidence, read-only access, and one platform-native baseline metric before proposing a 30-day experiment.
+
+See [V8b workflow and safety contract](personal-visibility-v8b.md). The tool is offline: it does not log in, scrape profiles, call platform APIs, publish, schedule, message, follow, comment, change profiles, or buy upgrades. A paid tier is not a direct growth score factor; only a specific, fresh, verified entitlement can satisfy a required feature gate.
