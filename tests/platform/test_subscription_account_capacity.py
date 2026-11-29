@@ -27,7 +27,7 @@ class SubscriptionCapacityTests(unittest.TestCase):
         result = self.evaluate()
         self.assertTrue(result["eligible"])
         self.assertEqual(result["capacity"]["effective_cap"], 1)
-        self.assertEqual(result["scaling"]["next_cap"], 0)
+        self.assertEqual(result["scaling"]["next_cap"], 1)
         self.assertEqual(result["scaling"]["action"], "hold")
         validate_decision(result)
 
@@ -53,6 +53,20 @@ class SubscriptionCapacityTests(unittest.TestCase):
         result = self.evaluate()
         self.assertFalse(result["eligible"])
         self.assertEqual(result["capacity"]["usage_cap"], 0)
+
+    def test_low_authoritative_remaining_ratio_throttles_to_one(self):
+        account = self.snapshot["accounts"][0]
+        account["usage"]["remaining_ratio"] = 0.10
+        result = self.evaluate(previous_cap=2)
+        self.assertEqual(result["capacity"]["usage_cap"], 1)
+        self.assertEqual(result["scaling"]["action"], "scale_down")
+
+    def test_operator_attested_authentication_is_not_enough(self):
+        account = self.snapshot["accounts"][0]
+        account["authentication"]["source"] = "operator_attestation"
+        result = self.evaluate()
+        self.assertFalse(result["eligible"])
+        self.assertIn("authentication_unverified", result["reason_codes"])
 
     def test_near_limit_throttles_to_one(self):
         account = self.snapshot["accounts"][0]
