@@ -139,3 +139,23 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/frontend/worktrees.md` | One checkout per ticket. |
 | `packs/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
+
+
+## Claude Pro + Grok subscription orchestration (opt-in)
+
+The `subscription-orchestration` pack supports a fixed Claude Pro ($20/month) + Grok subscription ($30/month) workflow. Claude Code leads planning and final review; a supported Grok coding-agent integration handles bounded implementation, tests and independent review. The pack does not use GPT, Codex, Gemini, local inference, additional model subscriptions or API billing.
+
+This is an opt-in profile; existing provider packs and generic templates remain available and are not silently removed. Subscription authentication must use a supported interactive sign-in flow. Consumer subscriptions are not treated as unrestricted API access.
+
+- [Pack overview](packs/subscription-orchestration/README.md)
+- [Execution workflow](packs/subscription-orchestration/workflow.md)
+- [Autonomy modes](packs/subscription-orchestration/autonomy-modes.md)
+- [Dashboard specification and sample metrics](packs/subscription-orchestration/dashboard/README.md)
+- [Seven-phase roadmap and progress](docs/subscription-orchestration-roadmap.md)
+- [Installable skill](skills/subscription-orchestration/SKILL.md)
+
+Install the skill with:
+
+```bash
+npx skills add Sohrabnazari/ai --skill subscription-orchestration -y -a claude-code
+```
