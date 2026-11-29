@@ -32,5 +32,7 @@ jobs:
         run: python3 tests/platform/validate_next_phase.py
       - name: Validate Second Brain Core phase plan
         run: python3 tests/platform/validate_second_brain_core.py
+      - name: Validate Second Brain Life OS records and roadmap
+        run: python3 tests/platform/validate_second_brain_life_os.py
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
