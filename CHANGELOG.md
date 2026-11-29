@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Architecture Learning Lab — Phase 2
+- Added a traditional Fastify/TypeScript monolith backed by PostgreSQL 16.
+- Added initial schema migration, deterministic product seeder, health/products/orders/payment/cancel/report endpoints, and persisted idempotency.
+- Added transaction-based inventory reservation, immutable order-line snapshots, fake payment attempts, and paid-only sales aggregation.
+- Added PostgreSQL integration tests for all 16 shared behavioral scenarios and CI typecheck/test steps.
+- Added Phase 2 architecture notes and updated the roadmap progress to 19.8% ticket workflow progress; no phase or architecture variant is marked verified until CI and review gates pass.
+
 ### Architecture Learning Lab — Phase 1
 - Added the approved generic Order Management System reference project under examples/architecture-learning-lab/.
 - Added domain invariants, order state machine, idempotency, transaction, consistency, and error rules.
