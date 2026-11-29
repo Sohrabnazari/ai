@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Phase 12 P9 entitlement decision evaluator
+
+- Ported the existing P9 deterministic Claude subscription evaluator onto the canonical P8 entitlement branch without importing its 54-commit divergent history.
+- Added a strict decision schema and 22 regression tests for plan, authentication, model, usage freshness, subscription status, Ultra verification, and no-fallback behavior.
+- Added explicit active/trial subscription and verified-authentication checks before a subscription dispatch can be considered eligible.
+- Added CI compile, schema, regression, and synthetic CLI smoke-test steps.
+- The evaluator remains local-only and does not dispatch work or inspect live account credentials.
+
 ## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
 
 - Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
@@ -114,12 +122,3 @@
 - Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
 - Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
 - Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
-
-
-## Unreleased — Phase 12 P9 entitlement decision evaluator
-
-- Ported the existing P9 deterministic Claude subscription evaluator onto the canonical P8 entitlement branch without importing its 54-commit divergent history.
-- Added a strict decision schema and 22 regression tests for plan, authentication, model, usage freshness, subscription status, Ultra verification, and no-fallback behavior.
-- Added explicit active/trial subscription and verified-authentication checks before a subscription dispatch can be considered eligible.
-- Added CI compile, schema, regression, and synthetic CLI smoke-test steps.
-- The evaluator remains local-only and does not dispatch work or inspect live account credentials.
