@@ -45,7 +45,7 @@
       "pr": 93,
       "branch": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29",
       "state": "open_draft",
-      "scope": "Provider-neutral account entitlement snapshot, policy, validator and deterministic eligibility/dispatch evaluator",
+      "scope": "Provider-neutral account entitlement snapshot, policy, validator and entitlement eligibility evaluator",
       "role": "entitlement_contract",
       "disposition": "preferred_baseline_candidate",
       "runtime_verified": false
