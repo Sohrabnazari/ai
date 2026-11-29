@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Tests for Claude Code 2.1.321 release readiness policy."""
 import json
+import stat
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from subprocess import CompletedProcess
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -192,6 +196,77 @@ class ReleaseReadinessTests(unittest.TestCase):
             readiness.validate_runtime_evidence(evidence)
 
 
+
+    def test_runtime_template_is_private_unknown_and_valid(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "private" / "runtime.json"
+            with patch.object(readiness, "probe_cli_version", return_value=("2.1.321", "claude_cli_version")):
+                created = readiness.write_runtime_evidence_template(output)
+            self.assertEqual(stat.S_IMODE(created.stat().st_mode), 0o600)
+            self.assertEqual(stat.S_IMODE(created.parent.stat().st_mode), 0o700)
+            data = json.loads(created.read_text(encoding="utf-8"))
+            readiness.validate_runtime_evidence(data)
+            self.assertEqual(data["runtime"], {"version": "2.1.321", "source": "claude_cli_version"})
+            self.assertEqual(data["usage"]["state"], "unknown")
+            self.assertIsNone(data["usage"]["verified_at"])
+            self.assertEqual(data["billing"]["usage_credits"], "unknown")
+            self.assertIsNone(data["billing"]["verified_at"])
+            self.assertEqual(data["features"], {})
+            self.assertEqual(data["model_aliases"], [])
+
+    def test_runtime_template_uses_unknown_version_when_cli_is_missing(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "private" / "runtime.json"
+            with patch.object(readiness, "probe_cli_version", return_value=("0.0.0", "unknown")):
+                created = readiness.write_runtime_evidence_template(output)
+            data = json.loads(created.read_text(encoding="utf-8"))
+            self.assertEqual(data["runtime"]["version"], "0.0.0")
+            self.assertEqual(data["runtime"]["source"], "unknown")
+            readiness.validate_runtime_evidence(data)
+
+    def test_cli_version_probe_uses_only_version_command_and_sanitized_environment(self):
+        completed = CompletedProcess(args=["claude", "--version"], returncode=0, stdout="Claude Code 2.1.321", stderr="")
+        with patch.object(readiness.shutil, "which", return_value="/usr/bin/claude"), \\
+             patch.object(readiness.subprocess, "run", return_value=completed) as run:
+            self.assertEqual(readiness.probe_cli_version(), ("2.1.321", "claude_cli_version"))
+        self.assertEqual(run.call_args.args[0], ["/usr/bin/claude", "--version"])
+        self.assertNotIn("ANTHROPIC_API_KEY", run.call_args.kwargs["env"])
+        self.assertNotIn("HOME", run.call_args.kwargs["env"])
+        self.assertNotIn("USERPROFILE", run.call_args.kwargs["env"])
+
+    def test_runtime_template_refuses_repository_paths(self):
+        with self.assertRaisesRegex(ValueError, "outside this repository"):
+            readiness.write_runtime_evidence_template(ROOT / "runtime-evidence.json")
+
+    def test_runtime_template_refuses_overwrite_and_symlink_destinations(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            existing = Path(temporary) / "existing.json"
+            existing.write_text("keep", encoding="utf-8")
+            with self.assertRaises(FileExistsError):
+                readiness.write_runtime_evidence_template(existing)
+            self.assertEqual(existing.read_text(encoding="utf-8"), "keep")
+
+            target = Path(temporary) / "target.json"
+            target.write_text("keep", encoding="utf-8")
+            link = Path(temporary) / "link.json"
+            link.symlink_to(target)
+            with self.assertRaises(FileExistsError):
+                readiness.write_runtime_evidence_template(link)
+            self.assertEqual(target.read_text(encoding="utf-8"), "keep")
+
+    def test_unknown_usage_and_billing_may_have_null_verification_times(self):
+        with patch.object(readiness, "probe_cli_version", return_value=("0.0.0", "unknown")):
+            data = readiness.runtime_evidence_template()
+        readiness.validate_runtime_evidence(data)
+        data["usage"].update(state="available", source="claude_usage_command", confidence="authoritative")
+        with self.assertRaisesRegex(ValueError, "usage.verified_at may be null"):
+            readiness.validate_runtime_evidence(data)
+
+        with patch.object(readiness, "probe_cli_version", return_value=("0.0.0", "unknown")):
+            data = readiness.runtime_evidence_template()
+        data["billing"].update(usage_credits="disabled")
+        with self.assertRaisesRegex(ValueError, "billing.verified_at may be null"):
+            readiness.validate_runtime_evidence(data)
 
     def test_team_premium_plus_label_does_not_inherit_premium_reset(self):
         account = self.account("team")
