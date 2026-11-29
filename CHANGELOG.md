@@ -54,3 +54,13 @@
 - Added deterministic validation for agent permissions, workflow dependencies, approval gates, and fixtures; wired it into CI.
 - Documented Phase 10 architecture, implementation subphases, repository boundaries, safety controls, and runtime work still outstanding.
 - No live agent runtime, personal Brain data, publishing credentials, or external publishing integrations are included.
+
+## Unreleased — Phase 12 Workspace-wide Agent and Brain Integration
+
+- Added a machine-readable workspace orchestration policy and Draft 2020-12 schema.
+- Defined Sol as advisor and Luna as runner with Claude Opus/Haiku mappings and user-configured model IDs for other providers.
+- Added optional provider discovery rules, Git worktree isolation, task lifecycle requirements, and human approval gates.
+- Added privacy-first Brain defaults: read-only access, allowlist indexing, sensitive-data exclusions, and relative-path-only inventory.
+- Added a representative workspace inventory fixture and standard-library regression validator.
+- Documented the six-phase rollout and separated contract progress from runtime verification.
+- No private Brain content, local absolute paths, credentials, live provider execution, or orchestration runtime is included.
