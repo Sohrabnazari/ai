@@ -25,7 +25,7 @@ class ReleaseReadinessTests(unittest.TestCase):
                                "confidence": "authoritative", "verified_at": "2026-11-29T11:50:00Z"},
             "billing_mode": "subscription",
             "plan": {"tier": tier, "label": tier.title(), "status": "active",
-                     "evidence_source": "operator_assertion", "confidence": "observed",
+                     "evidence_source": "provider_cli", "confidence": "observed",
                      "verified_at": "2026-11-29T11:50:00Z"},
             "capabilities": [], "source": "synthetic test fixture"
         }
@@ -160,6 +160,26 @@ class ReleaseReadinessTests(unittest.TestCase):
         evidence["billing"]["fable_reset_eligibility"] = "eligible"
         result = readiness.evaluate(account, evidence, self.now)
         self.assertFalse(result["features"]["fable_5_2"]["dispatch_ready"])
+
+
+    def test_operator_asserted_runtime_source_cannot_authorize_dispatch(self):
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["runtime"]["source"] = "operator_assertion"
+        result = readiness.evaluate(self.account("max"), evidence, self.now)
+        self.assertFalse(result["features"]["cloud_environment_setup"]["dispatch_ready"])
+        self.assertFalse(result["features"]["fable_5_2"]["dispatch_ready"])
+
+    def test_operator_asserted_plan_confidence_cannot_authorize_dispatch(self):
+        account = self.account("pro")
+        account["plan"]["confidence"] = "operator_asserted"
+        result = readiness.evaluate(account, self.evidence, self.now)
+        self.assertFalse(result["features"]["cloud_environment_setup"]["dispatch_ready"])
+
+    def test_operator_asserted_authentication_cannot_authorize_dispatch(self):
+        account = self.account("pro")
+        account["authentication"]["confidence"] = "operator_asserted"
+        result = readiness.evaluate(account, self.evidence, self.now)
+        self.assertFalse(result["features"]["cloud_environment_setup"]["dispatch_ready"])
 
 if __name__ == "__main__":
     unittest.main()
