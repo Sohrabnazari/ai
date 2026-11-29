@@ -87,10 +87,11 @@ def evaluate(snapshot: dict, capability_id: str, release_catalog: dict,
         raise ValueError(f"Unknown release capability: {capability_id}")
     if feature.get("evidence_state") == "expired_promotion":
         return decision(snapshot, capability_id, "blocked", "promotion_expired")
-    if release_catalog.get("source", {}).get("verified") is not True:
-        return decision(snapshot, capability_id, "conditional", "release_source_not_verified")
-    if feature.get("evidence_state") != "runtime_verified":
-        return decision(snapshot, capability_id, "conditional", "feature_not_runtime_verified")
+    evidence_state = feature.get("evidence_state")
+    if evidence_state not in {"documented_verified", "runtime_verified"}:
+        return decision(snapshot, capability_id, "conditional", "feature_source_not_verified")
+    if evidence_state == "documented_verified" and not str(feature.get("evidence_reference", "")).startswith("https://"):
+        return decision(snapshot, capability_id, "conditional", "feature_source_reference_missing")
 
     if snapshot.get("provider") != "claude_code":
         return decision(snapshot, capability_id, "blocked", "not_a_claude_code_account")
@@ -130,6 +131,19 @@ def evaluate(snapshot: dict, capability_id: str, release_catalog: dict,
                 return decision(snapshot, capability_id, "conditional", "fable_usage_credit_opt_in_not_verified")
             if not fresh(credits.get("verified_at"), MAX_CAPABILITY_AGE, now):
                 return decision(snapshot, capability_id, "conditional", "fable_usage_credit_opt_in_stale")
+    elif capability_id == "fable_reset_for_eligible_legacy_subscribers":
+        evidence = capability_record(snapshot, "usage_window", "fable_limit_reset")
+        if evidence is None or evidence.get("state") != "available" or evidence.get("confidence") not in {"authoritative", "observed"}:
+            return decision(snapshot, capability_id, "conditional", "fable_reset_not_verified")
+        if not fresh(evidence.get("verified_at"), MAX_CAPABILITY_AGE, now):
+            return decision(snapshot, capability_id, "conditional", "fable_reset_evidence_stale")
+        expiry = evidence.get("reset_at")
+        if not expiry:
+            return decision(snapshot, capability_id, "conditional", "fable_reset_expiry_missing")
+        expiry_time = parse_time(expiry)
+        reset_deadline = datetime(2027, 3, 9, 7, 59, tzinfo=timezone.utc)
+        if now > expiry_time or expiry_time > reset_deadline:
+            return decision(snapshot, capability_id, "blocked", "fable_reset_expired_or_outside_offer_window")
     else:
         evidence = capability_record(snapshot, "tool_access", capability_id)
     if evidence is None:
