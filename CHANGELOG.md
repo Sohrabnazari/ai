@@ -126,3 +126,5 @@
 
 - Expanded the 2.1.321 adoption contract with the exact `/storage` inactive-task and dirty-worktree behavior, `/usage` repair prompt/diff flow, configurable idle compaction, summarize-before-model-switch, Fable performance caveat, and 2.1.318 IDE extension behavior.
 - Added an explicit account-by-account entitlement checklist: plan tier, billing mode, cloud setup access, exact model alias, current usage/reset evidence, and operational connectivity are independent checks.
+
+- Added an offline P8-to-release entitlement evaluator: exact feature/model evidence, account/plan/auth/usage freshness, minimum CLI version, Team Standard/Premium distinction, and no automatic account rotation.

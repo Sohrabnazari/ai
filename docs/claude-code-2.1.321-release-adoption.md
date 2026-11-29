@@ -209,3 +209,50 @@ For every account the operator chooses to evaluate, keep separate fields for:
 - operational capability and whether the account is actually connected/usable.
 
 A plan tier alone must never promote an account to eligible. Eligibility requires the capability needed by the task plus fresh account and usage evidence. Unknown, stale, or ambiguous values remain conditional and require operator review. No real account was inspected while updating this PR.
+
+
+## P8 account evidence bridge — release-specific checks
+
+The release catalog is descriptive until its source is independently verified. The
+`tools/claude_release_account.py` evaluator joins that catalog to the existing P8
+provider-neutral account snapshot contract; it does not introduce another inventory,
+plan catalog, usage ledger, or routing authority.
+
+The evaluator is fail-closed. A release feature is eligible only when all of these
+conditions are true:
+
+1. The release source and feature have been verified. Operator-supplied notes alone
+   always return `conditional`.
+2. The account is available, authenticated within 60 minutes, on an active subscription,
+   and has exact plan evidence no older than seven days.
+3. The plan tier is listed for that feature. A generic `team` tier is insufficient:
+   the verified plan label must be exactly Team Standard or Team Premium.
+4. The exact feature is separately evidenced as available within 24 hours. Fable uses
+   the exact `claude-fable-5-2` model alias; other features use a matching
+   `tool_access` capability ID. A Pro/Max/Ultra label never substitutes for this evidence.
+5. Current usage is authoritative, available, and no older than 15 minutes.
+6. The installed CLI version meets the capability's minimum version.
+
+The expired Pro/Team Standard Fable promotion is always blocked. API-billed accounts
+are not selected by this subscription evaluator. If multiple subscription accounts
+qualify, the report asks the operator to choose; it never rotates accounts or pools
+quotas. Real snapshots remain outside the repository.
+
+Example (run locally against private snapshot files):
+
+```bash
+python3 tools/claude_release_account.py \
+  --capability cloud_environment_setup \
+  --cli-version "$(claude --version | grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' | head -1)" \
+  "$HOME/.config/ai-dev-kit/accounts/claude-primary.json"
+
+python3 tools/claude_release_account.py \
+  --capability fable_5_2_model \
+  --cli-version 2.1.321 \
+  "$HOME/.config/ai-dev-kit/accounts/claude-primary.json" \
+  "$HOME/.config/ai-dev-kit/accounts/claude-secondary.json"
+```
+
+The second command intentionally returns `operator_must_choose` if both accounts
+qualify. The evaluator does not reveal or store credentials and performs no network
+requests or provider actions.
