@@ -193,3 +193,8 @@ A lightweight, contract-first foundation for AI-assisted coding with four separa
 The dedicated Claude workflow uses Opus as the primary advisor and Haiku for every delegated task worker. The four modules are Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager. They reuse the existing Engineering OS task/evidence contracts and task state machine.
 
 This repository contains reusable contracts, schemas, fixtures, and validation only. Runtime services remain in the separate AI Coding Hub repository. Jira integration and a dashboard are explicitly deferred.
+
+
+## Workspace Manager — Phase 2
+
+The orchestrator follow-up specifies safe task worktree provisioning, inspection, preservation, and approval-gated cleanup. It adds a machine-readable workspace record schema and conformance fixture. Runtime Git operations remain in the separate AI Coding Hub/runtime repository. See [Phase 2 implementation contract](docs/workspace-manager-phase-2.md).
