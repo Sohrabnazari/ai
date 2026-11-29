@@ -53,6 +53,10 @@ def require(condition: bool, message: str) -> None:
         raise InventoryError(message)
 
 
+def is_choice(value: object, choices: set[str]) -> bool:
+    return isinstance(value, str) and value in choices
+
+
 def normalized_key(value: object) -> str:
     return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", str(value)).lower().replace("-", "_")
 
@@ -92,19 +96,19 @@ def validate_snapshot(snapshot: object) -> dict:
             "snapshot_id must be a non-empty opaque slug")
     require(isinstance(snapshot["account_ref"], str) and ACCOUNT_REF.fullmatch(snapshot["account_ref"]) is not None,
             "account_ref must be a local opaque alias, not an email or account identifier")
-    require(snapshot["provider"] in PROVIDERS, "Unsupported provider")
+    require(is_choice(snapshot["provider"], PROVIDERS), "Unsupported provider")
     parse_timestamp(snapshot["captured_at"], "captured_at")
-    require(snapshot["account_state"] in {"available", "unavailable", "unknown"}, "Invalid account_state")
-    require(snapshot["billing_mode"] in {"subscription", "api", "managed_workspace", "local", "unknown"},
+    require(is_choice(snapshot["account_state"], {"available", "unavailable", "unknown"}), "Invalid account_state")
+    require(is_choice(snapshot["billing_mode"], {"subscription", "api", "managed_workspace", "local", "unknown"}),
             "Invalid billing_mode")
 
     auth = snapshot["authentication"]
     require(isinstance(auth, dict) and set(auth) <= {"state", "method", "confidence", "verified_at"}
             and {"state", "method", "confidence"} <= set(auth), "Invalid authentication object")
-    require(auth["state"] in {"authenticated", "not_authenticated", "expired", "unknown"}, "Invalid authentication state")
-    require(auth["method"] in {"native_subscription", "provider_api", "managed_workspace", "local_runtime", "unknown"},
+    require(is_choice(auth["state"], {"authenticated", "not_authenticated", "expired", "unknown"}), "Invalid authentication state")
+    require(is_choice(auth["method"], {"native_subscription", "provider_api", "managed_workspace", "local_runtime", "unknown"}),
             "Invalid authentication method")
-    require(auth["confidence"] in {"authoritative", "observed", "operator_asserted", "unknown"},
+    require(is_choice(auth["confidence"], {"authoritative", "observed", "operator_asserted", "unknown"}),
             "Invalid authentication confidence")
     if "verified_at" in auth:
         parse_timestamp(auth["verified_at"], "authentication.verified_at")
@@ -113,11 +117,11 @@ def validate_snapshot(snapshot: object) -> dict:
     require(isinstance(plan, dict) and set(plan) <= {
         "tier", "label", "status", "evidence_source", "confidence", "verified_at", "expires_at"
     } and {"tier", "status", "evidence_source", "confidence"} <= set(plan), "Invalid plan object")
-    require(plan["tier"] in PLAN_TIERS, "Invalid plan tier")
-    require(plan["status"] in {"active", "trial", "expired", "cancelled", "unknown"}, "Invalid plan status")
-    require(plan["evidence_source"] in {"provider_account_api", "provider_cli", "operator_assertion", "manual_import", "unknown"},
+    require(is_choice(plan["tier"], PLAN_TIERS), "Invalid plan tier")
+    require(is_choice(plan["status"], {"active", "trial", "expired", "cancelled", "unknown"}), "Invalid plan status")
+    require(is_choice(plan["evidence_source"], {"provider_account_api", "provider_cli", "operator_assertion", "manual_import", "unknown"}),
             "Invalid plan evidence source")
-    require(plan["confidence"] in {"authoritative", "observed", "operator_asserted", "unknown"},
+    require(is_choice(plan["confidence"], {"authoritative", "observed", "operator_asserted", "unknown"}),
             "Invalid plan confidence")
     if "label" in plan:
         require(isinstance(plan["label"], str) and len(plan["label"]) <= 80, "Plan label must be at most 80 characters")
@@ -133,13 +137,13 @@ def validate_snapshot(snapshot: object) -> dict:
         require(isinstance(capability, dict) and set(capability) <= {
             "key", "value", "state", "source", "confidence", "verified_at", "reset_at"
         } and {"key", "state", "source", "confidence"} <= set(capability), f"Invalid {prefix}")
-        require(capability["key"] in CAPABILITIES, f"Unsupported capability key in {prefix}")
+        require(is_choice(capability["key"], CAPABILITIES), f"Unsupported capability key in {prefix}")
         require(capability["key"] not in seen, f"Duplicate capability in {prefix}")
         seen.add(capability["key"])
-        require(capability["state"] in {"available", "unavailable", "unknown"}, f"Invalid state in {prefix}")
-        require(capability["source"] in {"provider_account_api", "provider_cli", "runtime_probe", "operator_assertion", "manual_import", "unknown"},
+        require(is_choice(capability["state"], {"available", "unavailable", "unknown"}), f"Invalid state in {prefix}")
+        require(is_choice(capability["source"], {"provider_account_api", "provider_cli", "runtime_probe", "operator_assertion", "manual_import", "unknown"}),
                 f"Invalid source in {prefix}")
-        require(capability["confidence"] in {"authoritative", "observed", "operator_asserted", "unknown"},
+        require(is_choice(capability["confidence"], {"authoritative", "observed", "operator_asserted", "unknown"}),
                 f"Invalid confidence in {prefix}")
         if "value" in capability:
             require(isinstance(capability["value"], (str, int, float, bool)), f"Invalid value in {prefix}")
@@ -154,11 +158,11 @@ def validate_snapshot(snapshot: object) -> dict:
         require(isinstance(usage, dict) and set(usage) <= {
             "state", "source", "confidence", "remaining_units", "reset_at", "verified_at"
         } and {"state", "source", "confidence"} <= set(usage), "Invalid usage object")
-        require(usage["state"] in {"available", "near_limit", "limit_reached", "unknown", "unavailable"},
+        require(is_choice(usage["state"], {"available", "near_limit", "limit_reached", "unknown", "unavailable"}),
                 "Invalid usage state")
-        require(usage["source"] in {"provider_account_api", "provider_cli", "runtime_signal", "operator_assertion", "unknown"},
+        require(is_choice(usage["source"], {"provider_account_api", "provider_cli", "runtime_signal", "operator_assertion", "unknown"}),
                 "Invalid usage source")
-        require(usage["confidence"] in {"authoritative", "observed", "operator_asserted", "unknown"},
+        require(is_choice(usage["confidence"], {"authoritative", "observed", "operator_asserted", "unknown"}),
                 "Invalid usage confidence")
         if usage["confidence"] != "authoritative":
             require(usage["state"] not in {"available", "near_limit", "limit_reached"},
