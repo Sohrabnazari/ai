@@ -181,6 +181,8 @@ def evaluate(snapshot: dict, evidence: dict, now: datetime | None = None) -> dic
 
     model = next((m for m in evidence["model_aliases"] if m["alias"] == FABLE_ALIAS), None)
     fable_reasons = []
+    if not account_ok:
+        fable_reasons.extend(account_reasons)
     if not runtime_ok or not runtime_fresh:
         fable_reasons.append("runtime_version_or_evidence_not_current")
     if not model or model["state"] != "available" or not fresh(model.get("verified_at"), MAX_RUNTIME_AGE, now):
@@ -188,8 +190,13 @@ def evaluate(snapshot: dict, evidence: dict, now: datetime | None = None) -> dic
     billing = evidence["billing"]
     if not fresh(billing.get("verified_at"), MAX_PLAN_AGE, now):
         fable_reasons.append("fable_billing_evidence_missing_or_stale")
-    elif billing["usage_credits"] != "enabled" and billing["fable_reset_eligibility"] != "eligible":
-        fable_reasons.append("no_verified_fable_promotion_reset_or_opted_in_usage_credits")
+    else:
+        team_premium = tier == "team" and "premium" in str(snapshot.get("plan", {}).get("label", "")).lower()
+        reset_tier_eligible = tier in {"max", "ultra"} or team_premium
+        reset_is_valid = reset_tier_eligible and billing["fable_reset_eligibility"] == "eligible"
+        credits_are_opted_in = billing["usage_credits"] == "enabled"
+        if not reset_is_valid and not credits_are_opted_in:
+            fable_reasons.append("fable_requires_verified_max_ultra_team_premium_reset_or_opted_in_usage_credits")
     fable_dispatch = not fable_reasons and usage_ok
     if not usage_ok:
         fable_reasons.append(usage_reason)
