@@ -14,13 +14,15 @@ The script copies agents, prompts, tickets, and both agent configs. It writes `a
 
 | File | Role |
 | --- | --- |
-| `template/ai.config.review.json` | Skills and MCP on. Lint, test, build, and typecheck on. One automatic test retry. |
-| `template/ai.config.quiet.json` | Skills and MCP on. Quality checks off. Test failures are warnings. |
-| `template/mcp.json` | Docs, graphify, Playwright, Chrome DevTools, Next DevTools, Ant Design, Context7, breaking-changes, and Nx. |
+| `template/ai.config.example.json` | Checks on. Also saved as `ai.config.no-storybook.example.json`. |
+| `template/ai.config.json` | Checks off. Also saved as `ai.config.no-storybook.json`. |
+| `template/mcp.json` | Docs, graphify, Playwright, Chrome DevTools, Next DevTools, Ant Design, Context7, and breaking-changes. The same file is `template/mcp/mcp.json`. |
+| `template/claude.settings.json` | Nx plugin and the `/tmp/.nx` sandbox. Applied only when the project has `nx.json`. |
+| `template/worktrees.md` | One checkout per ticket. |
 | `template/settings.json` | Sonnet, Opus advisor, Haiku sub-agents. |
 | `skills/frontend-workflow/SKILL.md` | The workflow an agent follows. |
 
-`applications` starts empty. The Frontend section tells the agent to fill it from the repo.
+`applications` is `deposit-portal` and `loc-portal`. Change that list for a repo that uses other app names.
 
 ## Install the skill alone
 

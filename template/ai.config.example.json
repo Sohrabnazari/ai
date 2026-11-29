@@ -5,13 +5,13 @@
     "mode": "review"
   },
   "features": {
-    "runQualityChecks": false,
-    "captureConsole": false,
-    "reviewConsole": false,
-    "checkScriptRules": false,
+    "runQualityChecks": true,
+    "captureConsole": true,
+    "reviewConsole": true,
+    "checkScriptRules": true,
     "useSkills": true,
     "useMcp": true,
-    "reviewWithAgent": false,
+    "reviewWithAgent": true,
     "allowAutoFix": false
   },
   "skills": {
@@ -33,15 +33,15 @@
     }
   },
   "checks": {
-    "runLint": false,
-    "runTests": false,
-    "runBuild": false,
-    "runTypeCheck": false,
-    "checkScripts": false
+    "runLint": true,
+    "runTests": true,
+    "runBuild": true,
+    "runTypeCheck": true,
+    "checkScripts": true
   },
   "testFailure": {
-    "mode": "warn",
-    "attempts": 0
+    "mode": "auto",
+    "attempts": 1
   },
-  "applications": []
+  "applications": ["deposit-portal", "loc-portal"]
 }

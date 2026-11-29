@@ -1,10 +1,5 @@
 {
   "mcpServers": {
-    "nx-mcp": {
-      "command": "npx",
-      "args": ["-y", "nx-mcp@latest", ".", "--no-minimal"],
-      "startupTimeoutSec": 60
-    },
     "docs-manager": {
       "command": "npx",
       "args": ["-y", "mcp-docs-service", "./docs"]

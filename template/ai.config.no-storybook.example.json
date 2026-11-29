@@ -43,5 +43,5 @@
     "mode": "auto",
     "attempts": 1
   },
-  "applications": []
+  "applications": ["deposit-portal", "loc-portal"]
 }

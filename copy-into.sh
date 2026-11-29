@@ -24,8 +24,11 @@ cp -f "$TEMPLATE/agents/"*.md "$TARGET/.claude/agents/"
 cp -f "$ROOT/skills/frontend-workflow/SKILL.md" "$TARGET/.claude/skills/frontend-workflow/SKILL.md"
 cp -f "$TEMPLATE/prompts/"*.md "$TARGET/prompts/"
 cp -f "$TEMPLATE/tickets/TICKET.template.md" "$TARGET/tickets/TICKET.template.md"
-cp -f "$TEMPLATE/ai.config.review.json" "$TARGET/ai.config.review.json"
-cp -f "$TEMPLATE/ai.config.quiet.json" "$TARGET/ai.config.quiet.json"
+cp -f "$TEMPLATE/ai.config.example.json" "$TARGET/ai.config.example.json"
+cp -f "$TEMPLATE/ai.config.json" "$TARGET/ai.config.quiet.json"
+cp -f "$TEMPLATE/ai.config.no-storybook.example.json" "$TARGET/ai.config.no-storybook.example.json"
+cp -f "$TEMPLATE/ai.config.no-storybook.json" "$TARGET/ai.config.no-storybook.json"
+cp -f "$TEMPLATE/worktrees.md" "$TARGET/worktrees.md"
 
 if [[ ! -f $TARGET/tickets/BOARD.md ]]; then
   cp "$TEMPLATE/tickets/BOARD.md" "$TARGET/tickets/BOARD.md"
@@ -34,7 +37,23 @@ if [[ ! -f $TARGET/tickets/PROJECT.md ]]; then
   cp "$TEMPLATE/tickets/PROJECT.md" "$TARGET/tickets/PROJECT.md"
 fi
 if [[ ! -f $TARGET/ai.config.json ]]; then
-  cp "$TEMPLATE/ai.config.review.json" "$TARGET/ai.config.json"
+  cp "$TEMPLATE/ai.config.example.json" "$TARGET/ai.config.json"
+fi
+if [[ -f $TARGET/nx.json ]]; then
+  python3 - "$TARGET/.claude/settings.json" "$TEMPLATE/claude.settings.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+dest = Path(sys.argv[1])
+extra = json.loads(Path(sys.argv[2]).read_text())
+current = json.loads(dest.read_text()) if dest.exists() else {}
+for key in ("extraKnownMarketplaces", "enabledPlugins", "sandbox"):
+    if key in extra:
+        current[key] = extra[key]
+dest.parent.mkdir(parents=True, exist_ok=True)
+dest.write_text(json.dumps(current, indent=2) + "\n")
+PY
 fi
 if [[ ! -f $TARGET/.mcp.json ]]; then
   cp "$TEMPLATE/mcp.json" "$TARGET/.mcp.json"
@@ -89,5 +108,5 @@ dest.write_text(text)
 PY
 
 echo "Installed into $TARGET"
-echo "Active config: ai.config.json (review). Quiet config: ai.config.quiet.json"
+echo "Active config: ai.config.json from the example (checks on). Quiet config: ai.config.quiet.json"
 echo "Check /model (sonnet) and /advisor (opus)."
