@@ -165,3 +165,38 @@ This repository remains the generic source of templates and contracts. The hub p
 - VPN-only vs public internet exposure.
 - OIDC provider and secret manager.
 - Retention for source snapshots, prompts, logs, and artifacts.
+
+
+## Platform integration: Brain, Engineering OS, Coding Hub, and infrastructure
+
+The remote hub is part of a larger AI Native Engineering Platform. Keep five logical planes distinct even if the first deployment runs on one host:
+
+1. Knowledge plane: Global Brain and BrainSystem own reusable knowledge, memory, skills, policies, agent definitions, retrieval, and project-context interfaces.
+2. Engineering control plane: Engineering OS owns task state, workflow definitions, dependencies, approvals, verification, and evaluations.
+3. AI access and coordination plane: the Coding Hub owns authenticated access, agent dispatch, session lifecycle, MCP access, model-gateway interface, workspace coordination, and operator APIs.
+4. Execution plane: remote infrastructure and workers own persistent workspaces, task worktrees, isolated processes, builds, tests, caches, and artifacts.
+5. Inference plane: approved external or local providers own actual inference and provider-side account/geographic controls.
+
+The hub consumes the Brain and Engineering OS through versioned interfaces. It must not introduce a second agent registry, knowledge database, task ledger, or workflow engine when an existing service already satisfies the contract.
+
+### Local-first execution
+
+Local execution remains a supported first-class mode. Remote execution extends the workstation; it is not required for Brain access, template generation, or ordinary local development. A remote server outage must not block local work. A disconnected workstation must not terminate a correctly provisioned persistent remote task.
+
+Use explicit execution profiles (local, persistent remote, ephemeral sandbox). Keep task worktrees disposable even when the project checkout and dependency caches persist.
+
+### Infrastructure integration defaults
+
+The initial deployment may use private access through Tailscale or WireGuard, Caddy for HTTPS ingress, OIDC/RBAC for identity, PostgreSQL for durable hub state, Redis/BullMQ for transient dispatch, LiteLLM behind an internal provider-independent gateway interface, Docker/Compose for initial workers, and OpenTelemetry-compatible observability.
+
+These are candidates subject to H0 inventory and technical validation, not permission to deploy them blindly. Actual server region, provider, OS, capacity, domain, DNS, firewall, existing services, and available storage must be discovered before deployment.
+
+A US-hosted reverse proxy changes network egress; it does not prove US-side provider inference or bypass provider eligibility, geographic, rate-limit, or service-term restrictions. Use provider-supported geographic controls where available.
+
+### Agent organization
+
+Use narrow agent roles inspired by the AIDA pattern, not a fixed catalog of always-running bots. Sol is the principal advisor/architect; Luna coordinates dispatch, dependencies, progress, and recovery. Preserve existing Terra/Sol/Luna provider mappings where they already exist. Specialist roles should have explicit mission, anti-responsibilities, input/output contracts, tool permissions, model policy, budgets, wake conditions, and evidence requirements.
+
+The default remains event-driven and semi-autonomous. Require human approval for scope expansion, secret access, external side effects, push/PR, merge, release, deployment, destructive operations, and infrastructure changes. Approval is bound to the exact action payload.
+
+See [the complete platform integration and roadmap](ai-native-platform-integration.md) for ownership, request flow, task lifecycle, progress reporting, and the mapping between the seven kit phases and the H0-H6 hub milestones.
