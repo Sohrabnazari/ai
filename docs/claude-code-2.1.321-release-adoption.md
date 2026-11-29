@@ -260,3 +260,33 @@ python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-prim
 For multiple accounts, create one opaque snapshot per account and compare the resulting recommendations. Do not place snapshots in this repository or paste account emails, IDs, credentials, cookies, API keys, or raw command output into GitHub.
 
 P8 dispatch freshness gates remain authoritative: authentication within 60 minutes, usage within 15 minutes, model capability within 24 hours, and plan evidence within 30 days. Unknown or stale values require human review. The plan label is not a numerical growth score or model capability proxy; select the account that has the exact capability required by the task and verified current allowance. If multiple subscription accounts qualify, the operator selects one; do not rotate or pool them.
+
+## Account-aware runtime readiness
+
+The release adoption plan is paired with an offline evaluator that consumes two independent private inputs:
+
+- The existing P8 account snapshot establishes opaque account identity, subscription billing mode, verified plan tier/label, account availability, and authentication freshness.
+- The runtime-evidence record captures installed Claude Code version, supported surfaces/commands, exact feature/model observations, current usage, and billing/reset evidence.
+
+A plan label is not proof of a feature. Cloud environment setup is gated to active, verified Pro, Max, or Ultra subscription accounts, a current runtime feature observation, and fresh authoritative usage. Fable 5.2 requires the exact claude-fable-5-2 model alias and a separate billing gate. Pro/Team Standard's promotional allowance is expired. Max/Ultra/Team Premium reset eligibility must be confirmed in current Settings > Usage evidence. Explicitly enabled usage credits are a separate opt-in billing path. Team Premium requires the exact verified label; generic Team and Team Standard do not inherit Premium reset eligibility.
+
+Run the evaluator locally with private evidence files:
+
+```bash
+python3 tools/claude_code_release_readiness.py validate-runtime-evidence /path/to/runtime-evidence.json
+python3 tools/claude_code_release_readiness.py report --account-snapshot /path/to/private-account-snapshot.json --runtime-evidence /path/to/private-runtime-evidence.json
+```
+
+The report is advisory and fail-closed. It does not read credentials, call provider APIs, launch Claude, enable credits, start cloud sessions, change settings, or delete worktrees. Unknown/stale evidence remains blocked or conditional. Multiple eligible subscriptions require operator choice.
+
+### Runtime readiness implementation subphases
+
+| Subphase | Deliverable | State |
+|---|---|---|
+| R2.1 | Reuse P8 account snapshot and plan evidence | Staged |
+| R2.2 | Runtime evidence schema and freshness validation | Staged |
+| R2.3 | Per-feature readiness for cloud setup, Fable, and desktop/CLI features | Staged |
+| R2.4 | Synthetic regression coverage and CI | Staged |
+| R2.5 | Real account/runtime verification and operator sign-off | Planned |
+
+**Readiness artifacts: 4/5 (80%). Accepted: 0/5. Live account/runtime evidence: 0.**
