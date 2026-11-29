@@ -23,6 +23,9 @@ class PersonalVisibilityGrowthTests(unittest.TestCase):
         )
         self.assertEqual(result["account_rankings"][0]["account_ref"], "acct_demo-linkedin")
         self.assertEqual(result["account_rankings"][0]["eligibility"], "eligible")
+        self.assertEqual(result["account_rankings"][0]["plan_tier"]["tier_class"], "paid")
+        self.assertEqual(result["account_rankings"][0]["plan_tier"]["verification_state"], "verified")
+        self.assertEqual(result["account_rankings"][0]["verified_entitlements"][0]["state"], "available")
         self.assertFalse(result["scoring_model"]["tier_is_direct_score_factor"])
         self.assertTrue(result["safety"]["no_upgrade_assumption"])
 
