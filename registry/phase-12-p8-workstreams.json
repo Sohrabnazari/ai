@@ -171,7 +171,9 @@
       "scope": "Local CLI presence discovery and guided operator plan-tier capture",
       "state": "open_pr",
       "related_pr": 107,
-      "runtime_verified": false
+      "runtime_verified": false,
+      "base_branch": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
+      "base_roadmap_state": "P12 has P1-P7 and integrated total 59; stale relative to P8 PR #93"
     },
     {
       "id": "phase13-account-entitlement-report-ci",
@@ -188,7 +190,9 @@
       "state": "open_pr",
       "related_pr": 105,
       "runtime_verified": false,
-      "risk": "Separate subscription usage multipliers from concurrent-session entitlements. provider_tier_max_sessions must have explicit concurrency evidence; a 5x/10x usage allowance does not imply 5x/10x parallel sessions. Reuse PR #98 inventory and PR #93 entitlement evidence instead of a second account snapshot schema."
+      "risk": "Separate subscription usage multipliers from concurrent-session entitlements. provider_tier_max_sessions must have explicit concurrency evidence; a 5x/10x usage allowance does not imply 5x/10x parallel sessions. Reuse PR #98 inventory and PR #93 entitlement evidence instead of a second account snapshot schema.",
+      "base_branch": "feat/phase-12-p7-usage-aware-recovery-2026-11-29",
+      "base_roadmap_state": "P12 has P1-P7 only; must stack on reviewed P8"
     },
     {
       "id": "phase13-provider-account-source-matrix",
@@ -196,7 +200,9 @@
       "scope": "Official provider account/usage source matrix for Claude, OpenAI/Codex, xAI, Google and Cursor; no public consumer account APIs confirmed",
       "state": "open_pr",
       "related_pr": 110,
-      "runtime_verified": false
+      "runtime_verified": false,
+      "base_branch": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
+      "base_roadmap_state": "P12 has P1-P7 and integrated total 59; stale relative to P8 PR #93"
     }
   ],
   "phase_plan": [
@@ -233,5 +239,14 @@
     "quota_pooling_allowed": false,
     "automatic_plan_upgrade_allowed": false,
     "real_account_data_in_public_repository": false
+  },
+  "roadmap_reconciliation": {
+    "canonical_p8_branch": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29",
+    "canonical_p8_milestones": 54,
+    "phase12_milestones": 8,
+    "phase13_branch_reported_milestones": 59,
+    "phase13_branch_phase12_count": 7,
+    "expected_combined_milestones_after_p8_stack": 60,
+    "merge_gate": "rebase Phase 13 branches on reviewed P8 and reconcile registry/README before merge"
   }
 }
