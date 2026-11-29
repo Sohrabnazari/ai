@@ -234,7 +234,7 @@
     "absolutePath": {
       "type": "string",
       "minLength": 2,
-      "pattern": "^/"
+      "pattern": "^/.+"
     }
   },
   "additionalProperties": false
