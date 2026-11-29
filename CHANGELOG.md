@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
+
+- Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
+- Added fail-closed eligibility checks for account state, authentication freshness, plan evidence, exact model capability, and authoritative usage freshness.
+- Added account selection rules: one eligible subscription may be recommended; multiple eligible subscriptions require operator choice; API candidates are approval-gated and never selected automatically.
+- Explicitly prohibited plan-tier-as-capability inference, quota pooling, identity switching, automatic rotation, automatic upgrades, and silent API fallback.
+- Added an Anthropic/Claude plan catalog and operator-guided local evidence helper for /status, /usage, /model, and Settings > Billing. No provider login, private API call, or credential read is performed.
+- Added synthetic Max/Ultra/unknown fixtures, privacy/freshness/selection regression tests, and a dedicated CI workflow that also re-runs inherited P7 recovery tests.
+- P8 remains a draft contract slice: local-private inventory storage, provider-specific discovery adapters, and live Hub routing remain future runtime work.
+
 ## Unreleased — Phase 12 P7 usage-aware recovery
 
 - Added versioned checkpoint, authoritative subscription-usage gate, and append-only recovery-event schemas.
