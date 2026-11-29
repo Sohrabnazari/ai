@@ -159,6 +159,10 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         snapshot["models_observed_at"] = "2026-11-30T10:00:00Z"
         self.assertEqual(self.evaluate(snapshot)["decision"], "needs_human")
 
+    def test_non_dictionary_policy_fails_closed(self):
+        result = module.evaluate(copy.deepcopy(self.max_snapshot), "sonnet", NOW, self.catalog, None)
+        self.assertEqual(result["reason_codes"], ["policy_invalid"])
+
     def test_invalid_policy_fails_closed(self):
         policy = copy.deepcopy(self.policy)
         del policy["freshness"]["usage_max_age_minutes"]
@@ -188,6 +192,7 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         result = self.evaluate(model="sonnet", role="reviewer")
         self.assertEqual(result["decision"], "blocked")
         self.assertEqual(result["reason_codes"], ["unsupported_agent_role"])
+        self.assertIsNone(result["requested_role"])
 
     def test_role_policy_must_explicitly_forbid_downgrade(self):
         policy = copy.deepcopy(self.policy)
