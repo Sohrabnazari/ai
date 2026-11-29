@@ -133,8 +133,8 @@ def collect_files(files: list[str] | None, input_dir: str | None) -> list[Path]:
         paths = [Path(item).expanduser() for item in files]
     else:
         directory = Path(input_dir).expanduser()  # type: ignore[arg-type]
-        if not directory.is_dir():
-            raise EvidenceError(f"input directory does not exist: {directory}")
+        if directory.is_symlink() or not directory.is_dir():
+            raise EvidenceError(f"input directory must be a real directory, not a symlink: {directory}")
         paths = sorted(directory.glob("*.json"))
     if not paths:
         raise EvidenceError("no JSON evidence files were found")
