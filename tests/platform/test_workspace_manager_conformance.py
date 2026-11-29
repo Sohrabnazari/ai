@@ -39,7 +39,7 @@ class WorkspaceManagerEvidenceTests(unittest.TestCase):
             validator.validate_evidence(document)
 
     def test_require_passed_rejects_unexecuted_fixture(self):
-        with self.assertRaisesRegex(ValueError, "require every scenario to pass"):
+        with self.assertRaisesRegex(ValueError, "requires every scenario to pass"):
             validator.validate_evidence(fixture, require_passed=True)
 
     def test_dirty_workspace_cannot_be_reported_as_passed_if_removed(self):
