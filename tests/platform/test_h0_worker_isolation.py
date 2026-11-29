@@ -90,6 +90,9 @@ class WorkerIsolationProbeTests(unittest.TestCase):
             stored = json.loads(file_path.read_text())
             self.assertEqual(stored["status"], "passed")
             self.assertEqual(stored["evidence_refs"][0], "artifact:artifacts/worker-smoke-artifact.json")
+            artifact_record = json.loads((output / "artifact_capture.json").read_text())
+            self.assertEqual(artifact_record["status"], "passed")
+            self.assertEqual(artifact_record["evidence_refs"][0], "artifact:artifacts/worker-smoke-artifact.json")
             artifact = output / "artifacts" / "worker-smoke-artifact.json"
             self.assertTrue(artifact.is_file())
             self.assertEqual(artifact.stat().st_mode & 0o777, 0o600)
