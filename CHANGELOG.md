@@ -1,13 +1,21 @@
 # Changelog
 
-## Unreleased — Phase 12 P8 Claude account preflight
+## Unreleased — Phase 12 P8 native Claude account preflight
 
-- Added a read-only `claude auth status` probe that stores only sanitized login/auth-method evidence and never logs in, reads credential files, or prints raw provider output.
-- Added guided local capture of the plan tier, subscription state, `/usage` state, `/model` aliases, and verified Ultra session-window status from operator-confirmed provider UI.
-- Added mode-0600, create-only snapshot storage outside the public repository; existing files are never overwritten.
-- Added regression coverage for subscription-vs-API auth, malformed/missing CLI responses, Ultra verification, privacy redaction, and local snapshot permissions.
-- Plan/usage/model discovery remains partly operator-assisted because the auth-status command does not expose those values; no live account data is committed.
+- Added a read-only `claude auth status` JSON probe with allowlisted auth fields only.
+- Added guided plan/usage/model confirmation and private local snapshot capture with mode 0600, create-only and repository/symlink protections.
+- Manual usage transcription is recorded as observed, never authoritative; P7 remains the dispatch gate.
+- No credentials, raw CLI output, account identifiers, private billing data, or live account quota are stored in Git.
 
+## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
+
+- Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
+- Added fail-closed eligibility checks for account state, authentication freshness, plan evidence, exact model capability, and authoritative usage freshness.
+- Added account selection rules: one eligible subscription may be recommended; multiple eligible subscriptions require operator choice; API candidates are approval-gated and never selected automatically.
+- Explicitly prohibited plan-tier-as-capability inference, quota pooling, identity switching, automatic rotation, automatic upgrades, and silent API fallback.
+- Added an Anthropic/Claude plan catalog and operator-guided local evidence helper for /status, /usage, /model, and Settings > Billing. No provider login, private API call, or credential read is performed.
+- Added synthetic Max/Ultra/unknown fixtures, privacy/freshness/selection regression tests, and a dedicated CI workflow that also re-runs inherited P7 recovery tests.
+- P8 remains a draft contract slice: local-private inventory storage, provider-specific discovery adapters, and live Hub routing remain future runtime work.
 
 ## Unreleased — Phase 12 P7 usage-aware recovery
 
@@ -107,3 +115,9 @@
 - Explicitly disabled quota pooling, account identity switching, automatic account rotation, automatic plan upgrades, and unapproved API fallback.
 - Added a standard-library contract validator, safety regression tests, and a dedicated GitHub Actions workflow.
 - Real account inventory and provider entitlement adapters remain local-runtime work; no live account was queried and no real account details are committed.
+
+- Added the first provider-specific Claude account profile, published-plan entitlement catalog, local doctor/template/validate/recommend commands, and synthetic Free/Max/Ultra/unknown fixtures. Verified Ultra behavior is gated by explicit verification; plan tier never raises the two-session concurrency cap.
+- Added explicit active/trial/expired/suspended subscription status and fresh authentication evidence; stale authentication, expired/suspended plans, unknown status, stale usage, and unverified model access fail closed.
+- Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
+- Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
+- Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
