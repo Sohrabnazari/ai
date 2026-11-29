@@ -20,5 +20,8 @@
   "models_observed_at": null,
   "ultra_verification": "not_applicable",
   "notes": "Synthetic fail-closed fixture.",
-  "models_source": "unknown"
+  "models_source": "unknown",
+  "subscription_status": "unknown",
+  "authentication_state": "unknown",
+  "authentication_observed_at": null
 }
