@@ -106,7 +106,7 @@ This is a historical workload-shape observation, not an Anthropic quota model or
 
 ## Claude Code 2.1.321+ release compatibility (C8)
 
-C8 consumes the existing Phase 12 P8/P9 account-entitlement decision. It does not create another account inventory or usage evaluator. The exact model alias must be visible in `/model`; Fable additionally requires a separate Fable usage observation. P7 remains the usage pause/recovery authority and Phase 13 remains the capacity authority.
+C8 consumes the existing Phase 12 P8/P9 account-entitlement decision. It does not create another account inventory or usage evaluator. The exact model alias must be visible in `/model`; Fable additionally requires a separate Fable usage observation. The runtime adapter maps `claude-fable-5-2` to P9's normalized `fable` entitlement key while preserving the exact observed alias as separate evidence. P7 remains the usage pause/recovery authority and Phase 13 remains the capacity authority.
 
 The release capability catalog covers Fable 5.2 and its time-limited tier-specific usage/reset conditions; guided cloud environment setup with approved domains and model-invisible secret forms; local `/storage` cleanup with dirty-worktree loss warnings; `/usage` recommendations with approval before policy edits; idle compaction and summary-before-model-switch behavior; idempotent recovery of queued local messages; one-turn xhigh `ultrathink`; and reviewed, narrow `/auto-mode-setup` trust allowlists.
 
