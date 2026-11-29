@@ -463,8 +463,8 @@
         {
           "id": "U6",
           "title": "Local inventory, CLI discovery, and guided plan-tier capture",
-          "state": "in_progress",
-          "evidence": "feat/phase-13-local-account-entitlement-discovery-2026-11-29"
+          "state": "draft_pr",
+          "evidence": "PR #107"
         }
       ]
     }
