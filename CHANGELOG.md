@@ -2,6 +2,8 @@
 
 ## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
 
+- Added the official legacy `Max 20x` → `Ultra` tier alias, preserving the observed label while normalizing entitlement checks to Ultra.
+
 - Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
 - Added fail-closed eligibility checks for account state, authentication freshness, plan evidence, exact model capability, and authoritative usage freshness.
 - Added account selection rules: one eligible subscription may be recommended; multiple eligible subscriptions require operator choice; API candidates are approval-gated and never selected automatically.
