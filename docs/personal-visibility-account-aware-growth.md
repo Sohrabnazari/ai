@@ -97,3 +97,8 @@ The report shows the exact plan label/class, verification state, evidence source
 Inventory and report files are created outside the repository with mode `0600`; newly created parent directories use mode `0700`. Existing files are not overwritten implicitly. `--append` adds a new opaque account reference and rejects duplicates. Email, handles, account IDs, credentials, cookies, raw exports, and screenshots are rejected or excluded. This is a local data-entry tool, not live account discovery.
 
 Actual account inventory and the first growth experiment remain blocked until the account owner explicitly supplies verified account facts and authorizes the intended read-only scope. No real account was inspected in this branch.
+
+
+### Evidence freshness
+
+Verified plan-tier and premium-entitlement evidence expires after **30 days**. A future-dated observation more than five minutes ahead of the local clock is rejected as stale/invalid. The report downgrades expired plan evidence to `unverified`; expired premium entitlements are omitted from the verified set and treated as unknown/conditional. Refresh the account's Billing/Plan UI evidence before relying on an expired premium feature. This freshness rule does not change fit scores and does not make a paid tier a score factor.
