@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_id": "synthetic-max-20x-example",
+  "captured_at": "2026-11-29T12:00:00Z",
+  "expires_at": "2026-12-06T12:00:00Z",
+  "provider": "claude-code",
+  "plan": "max_20x",
+  "plan_source": "operator_confirmed_account_settings",
+  "plan_confidence": "operator_confirmed",
+  "capabilities": [
+    {
+      "capability_id": "subagents",
+      "state": "enabled",
+      "evidence_source": "operator_confirmed_account_settings",
+      "observed_at": "2026-11-29T12:00:00Z"
+    },
+    {
+      "capability_id": "model:opus",
+      "state": "enabled",
+      "evidence_source": "p6_runtime_evidence",
+      "observed_at": "2026-11-29T12:00:00Z"
+    },
+    {
+      "capability_id": "agent-teams",
+      "state": "unknown",
+      "evidence_source": "unknown",
+      "observed_at": "2026-11-29T12:00:00Z"
+    }
+  ],
+  "notes": "Synthetic example only. No real account was inspected."
+}
