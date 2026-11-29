@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from datetime import datetime, timedelta, timezone
@@ -168,13 +169,52 @@ def evaluate_many(snapshots: list[dict], capability_id: str, release_catalog: di
     }
 
 
+def write_template(path: Path, account_ref: str) -> Path:
+    if re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", account_ref) is None:
+        raise ValueError("Account reference must be an opaque lowercase alias.")
+    target = path.expanduser()
+    if target.is_symlink() or target.exists():
+        raise FileExistsError(f"Refusing to overwrite existing path: {target}")
+    target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    resolved = target.resolve()
+    if resolved == ROOT or ROOT in resolved.parents:
+        raise ValueError("Private account snapshots must be stored outside this repository.")
+    snapshot = {
+        "schema_version": "1.0.0",
+        "snapshot_id": f"snapshot-{account_ref}-{datetime.now(timezone.utc):%Y%m%d}",
+        "account_ref": account_ref,
+        "provider": "claude_code",
+        "captured_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "account_state": "unknown",
+        "authentication": {"state": "unknown", "method": "unknown", "confidence": "unknown"},
+        "billing_mode": "unknown",
+        "plan": {"tier": "unknown", "status": "unknown", "evidence_source": "unknown", "confidence": "unknown"},
+        "capabilities": [],
+        "usage": {"state": "unknown", "source": "unknown", "confidence": "unknown"},
+        "source": "operator-entered sanitized facts from Claude Code status, model, usage and account settings"
+    }
+    descriptor = os.open(resolved, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+        json.dump(snapshot, handle, indent=2)
+        handle.write("\n")
+    return resolved
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--capability", required=True, help="Capability ID from the release catalog")
-    parser.add_argument("--cli-version", required=True, help="Version reported by claude --version")
+    parser.add_argument("--template-output", type=Path, help="Create a private blank P8 snapshot and exit")
+    parser.add_argument("--account-ref", default="claude-primary", help="Opaque alias used by --template-output")
+    parser.add_argument("--capability", help="Capability ID from the release catalog")
+    parser.add_argument("--cli-version", help="Version reported by claude --version")
     parser.add_argument("--now", help="Timezone-aware timestamp override for deterministic checks")
-    parser.add_argument("snapshots", nargs="+", type=Path, help="Private P8 account snapshot JSON files")
+    parser.add_argument("snapshots", nargs="*", type=Path, help="Private P8 account snapshot JSON files")
     args = parser.parse_args()
+    if args.template_output:
+        output = write_template(args.template_output, args.account_ref)
+        print(f"Created private account template: {output}")
+        return 0
+    if not args.capability or not args.cli_version or not args.snapshots:
+        parser.error("provide --capability, --cli-version and at least one snapshot, or use --template-output")
     now = parse_time(args.now) if args.now else datetime.now(timezone.utc)
     catalog = load_json(CATALOG_PATH)
     snapshots = [load_json(path) for path in args.snapshots]

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 import importlib.util
+import os
+import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -131,6 +133,25 @@ class ClaudeReleaseAccountTests(unittest.TestCase):
 
     def test_minimum_cli_version_is_enforced(self):
         self.assertEqual(self.evaluate(snapshot(), version="2.1.300")["reason"], "cli_version_below_minimum")
+
+    def test_private_template_is_created_with_owner_only_permissions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = MODULE.write_template(Path(directory) / "claude.json", "claude-primary")
+            self.assertEqual(os.stat(output).st_mode & 0o777, 0o600)
+            data = MODULE.load_json(output)
+            MODULE.p8.validate_snapshot(data)
+            self.assertEqual(data["account_state"], "unknown")
+
+    def test_template_refuses_overwrite(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "claude.json"
+            output.write_text("keep", encoding="utf-8")
+            with self.assertRaises(FileExistsError):
+                MODULE.write_template(output, "claude-primary")
+
+    def test_template_refuses_repository_storage(self):
+        with self.assertRaises(ValueError):
+            MODULE.write_template(ROOT / "private-account.json", "claude-primary")
 
 
 if __name__ == "__main__":

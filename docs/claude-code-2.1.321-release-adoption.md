@@ -240,7 +240,19 @@ are not selected by this subscription evaluator. If multiple subscription accoun
 qualify, the report asks the operator to choose; it never rotates accounts or pools
 quotas. Real snapshots remain outside the repository.
 
-Example (run locally against private snapshot files):
+Create a blank private snapshot first, then fill it only with sanitized facts you
+personally verify in Claude Code `/status`, `/model`, `/usage`, and account Settings:
+
+```bash
+python3 tools/claude_release_account.py --template-output "$HOME/.config/ai-dev-kit/accounts/claude-primary.json" --account-ref claude-primary
+```
+
+The template is created with mode `0600`, refuses overwrite, and starts with unknown
+values. Record the plan, exact model/tool capability, authentication and usage evidence
+with their timestamps. Do not enter emails, account IDs, credentials, cookies, raw
+command output or billing details.
+
+Example (run locally against completed private snapshot files):
 
 ```bash
 python3 tools/claude_release_account.py \
