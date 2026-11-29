@@ -7,11 +7,12 @@ Project templates compose the repository's existing capability packs into a repe
 - `registry/project-templates.json` is the template catalog.
 - `schemas/project-template.schema.json` defines its contract.
 - `packs/` remains the source of reusable capability content.
-- `installer/manage.py` remains the only capability-pack installation engine.
-- `installer/project.py` detects a target project, resolves a template, delegates pack installation to the safe manager, and writes the project selection record.
+- `installer/manage.py` remains the capability-pack installation engine.
+- `registry/provider-projections.json` defines native instruction/config projections and safe merge strategies.
+- `installer/project.py` detects a target project, resolves a template, delegates pack installation to the safe manager, projects selected provider instructions, and writes the project selection record.
 - The target repository owns `.ai/project.json` and all project-specific context.
 
-The generated project record is metadata and a bootstrap contract. It does not claim that planned roles, workflows, provider projections, or MCP integrations are already installed.
+The generated project record is metadata and a bootstrap contract. Provider projections currently install shared `AGENTS.md` plus provider instruction bridges. They do not claim that every declared role, agent, workflow, MCP server, or provider runtime capability is installed.
 
 ## Commands
 
@@ -25,7 +26,7 @@ python3 installer/project.py apply /absolute/path/to/project frontend
 python3 installer/project.py apply /absolute/path/to/project frontend --provider codex
 ```
 
-`plan` is read-only. `apply` is the explicit write operation. The command refuses to overwrite an existing `.ai/project.json`. Capability packs are installed through `installer/manage.py`, preserving dependency resolution, lockfile ownership, conflict checks, backups, and rollback.
+`plan` is read-only. `apply` is the explicit write operation. The command refuses to overwrite an existing `.ai/project.json`. Capability packs are installed through `installer/manage.py`. Provider files use `create-if-missing`; Gemini settings use additive `merge-json`, preserving existing keys and array entries. Existing provider files are not overwritten. Select providers with repeated `--provider` flags; when omitted, the template's supported provider set is selected. Example: `--provider codex --provider gemini`.
 
 ## Catalog status
 
@@ -48,8 +49,8 @@ A template becomes available only after its required capability packs, provider 
 1. **Contract and catalog** — schema, versioned template definitions, composition and status rules.
 2. **Project discovery and planning** — detect repository markers and produce a read-only installation plan.
 3. **Safe generation** — delegate pack installation to the existing manager and write project metadata without overwriting local state.
-4. **Provider projections** — add explicit tested merge strategies for AGENTS.md, Claude, Codex, Cursor, Gemini, Grok, and MCP configuration.
+4. **Provider projections** — shared AGENTS.md and Claude, Codex, Cursor, Gemini, and Grok instruction loading; tested create-if-missing and additive JSON merge behavior. Implemented in the current draft PR.
 5. **Lifecycle and upgrades** — template pins, diff, migration, drift reporting, selective updates and rollback.
 6. **Evaluation and release** — fixtures across representative stacks/providers, end-to-end tests, compatibility matrix and versioned releases.
 
-Phases 1–3 are the initial implementation scope. Phases 4–6 remain planned; the existing installer boundary intentionally prevents unsafe native provider file edits.
+Phases 1–4 are included in the current draft PR. Phases 5–6 remain planned.
