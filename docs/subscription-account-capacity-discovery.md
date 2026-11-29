@@ -1,0 +1,128 @@
+# Phase 13 — Subscription Account Entitlement and Capacity Discovery
+
+Status: contract and local decision-engine slice. No live account was queried by this repository PR.
+
+## Why this phase exists
+
+Phase 11 already defines subscription-only model routing and usage telemetry. Phase 12 P6 records Claude Code runtime capability evidence, and P7 defines authoritative usage gates, pause/resume and recovery. Those contracts do not yet answer four account-level questions:
+
+1. Which subscription identities are locally available and authenticated?
+2. What premium plan/tier is each account actually entitled to?
+3. What current usage window and remaining allowance can the provider authoritatively report?
+4. What concurrency is safe for that exact plan, account, and installed runtime?
+
+Phase 13 adds this missing account-entitlement layer. It does not replace the Phase 11 router or Phase 12 usage gate.
+
+## Repository audit and reuse
+
+- **PR #37 / Phase 11 C1–C7:** Claude subscription-only routing, model capability discovery, usage events and efficiency policy. Reuse its usage event and role routing.
+- **PR #51:** Claude Ultra efficiency, cache-aware optimization and benchmark goals. Keep those metrics separate from subscription quota.
+- **PR #57 / Phase 12 P1–P3:** portable machine profile and credential-safe import/export. Reuse machine profile ownership; do not export authentication.
+- **PR #60 / P4:** cross-platform bootstrap. No changes required.
+- **PRs #76/#78/#79 / P5:** competing project attachment drafts. Not duplicated.
+- **PRs #77/#80 / P6:** competing Claude runtime compatibility evidence drafts. Reuse P6 concurrency evidence; select one canonical branch before merging.
+- **PR #81 / P7:** authoritative usage gate and recovery policy. Reuse its fail-closed behavior and preserve the no-automatic-identity-switch rule.
+- **PR #27:** optional Claude + Grok subscription workflow. Treat Grok as an independently assigned provider slot, not an automatic Claude fallback.
+- **PR #68:** workstream reconciliation. This phase fills the account entitlement/capacity gap rather than adding another model router or usage ledger.
+
+## Supported discovery model
+
+The discovery adapter is read-only and may use only:
+- an official provider entitlement/usage source, if the provider exposes one;
+- a documented provider CLI status/usage command, if it exposes the required field;
+- explicit operator attestation, clearly labelled as non-authoritative.
+
+Do not scrape private account pages, reverse-engineer undocumented endpoints, extract cookies/tokens, or infer plan tier from token totals, API-equivalent cost, model access, account email, or the presence of a CLI login.
+
+A provider CLI login proves only the authentication state it reports. It does not prove the subscription plan or remaining allowance unless that CLI explicitly documents those fields. Unsupported fields remain `unknown`.
+
+## Account snapshot contract
+
+Each account is represented by an opaque local alias, provider, authentication state, subscription state, plan tier, usage-window observation, runtime concurrency evidence and policy limits.
+
+- The public fixture uses synthetic aliases and synthetic tier labels only.
+- Real account email, provider account ID, OAuth/session material, cookies, API keys, raw account-page HTML and raw usage exports are prohibited.
+- Plan tier is provider-defined (`tier_id` plus display label) and catalog-versioned. The schema intentionally does not hard-code a mutable list of commercial plan names.
+- A tier is `verified` only when its source is an official entitlement source or a provider CLI with documented entitlement output.
+- Operator-entered plan names are useful for display and audit but cannot increase automated capacity.
+- Usage must be authoritative and fresh. Token counts and API-equivalent estimates are never subscription allowance.
+
+## Tier-aware capacity calculation
+
+For each account:
+
+`effective_account_cap = min(provider_tier_cap, runtime_tested_cap, operator_cap, policy_cap, usage_cap)`
+
+Usage caps in the initial policy:
+- authoritative available: up to 2;
+- near limit: at most 1;
+- limit reached: 0 (pause);
+- unknown/unavailable/stale/non-authoritative: 0 (human review).
+
+The global scheduler cap is:
+
+`effective_global_cap = min(sum(eligible_account_caps), global_policy_cap)`
+
+Initial rollout starts at one global session and has a hard ceiling of two global sessions and two per account. A higher plan tier alone does not increase concurrency. Growth requires all of the following:
+1. verified plan entitlement and current provider tier limits;
+2. authoritative fresh usage observations;
+3. passed runtime concurrency evidence for the proposed level;
+4. two consecutive authoritative observations at that level;
+5. three successful canary tasks with no quality/regression gate failure;
+6. explicit operator approval.
+
+The initial policy therefore permits measured growth from one to two sessions, but never more than the current two-session hard ceiling. Raising that ceiling is a separate reviewed policy change after real account/runtime evidence.
+
+## Account assignment and anti-abuse boundary
+
+- Each run receives an explicit account alias at dispatch.
+- Multiple separately paid accounts may be represented as separate slots; aggregate capacity is bounded by the global policy.
+- Do not rotate identities after a rate limit, move a blocked task to another account automatically, pool subscription quotas, or use another account to evade a provider limit.
+- A task cannot change account/provider mid-run. A new assignment requires a checkpoint and an operator-approved new attempt.
+- Grok is an optional separately authorized provider slot from PR #27. It is not a hidden fallback for a Claude subscription limit. Provider-specific terms and runtime capability must be verified independently.
+
+## Decision and dashboard data
+
+The capacity decision records:
+- account alias and snapshot reference;
+- eligibility and reason codes;
+- each independent cap (tier, tested runtime, operator, policy, usage);
+- the computed effective cap;
+- previous/next cap and hold/scale-up/scale-down/pause action;
+- evidence references and whether operator approval is required.
+
+Dashboard cards should show account aliases, provider, plan label/verification, authentication, subscription state, usage-window state/reset time, last observation age, runtime concurrency evidence, effective capacity, and why capacity is blocked. Do not display account emails, credentials, raw account pages or private usage exports.
+
+## Seven subphases and acceptance gates
+
+| ID | Subphase | Deliverable | State |
+|---|---|---|---|
+| A1 | Account inventory | Opaque account aliases, provider slots and privacy-safe snapshot | Contract added |
+| A2 | Entitlement tier discovery | Provider-defined tier and provenance contract; unknown stays unknown | Contract added |
+| A3 | Usage-window reconciliation | Fresh authoritative usage, reset window and near-limit behavior | Contract added |
+| A4 | Runtime capacity evidence | Per-account tested concurrency linked to P6 evidence | Contract added |
+| A5 | Capacity calculator | Min-cap formula and account/global effective limits | Local decision engine added |
+| A6 | Controlled scaling | Canary, two-observation and operator-approval gates | Policy and tests added |
+| A7 | Dashboard/CI conformance | Synthetic data, privacy tests, docs and CI workflow | Added; CI pending |
+
+**Phase 13 contract artifacts: 7/7 represented. Runtime account discovery: 0 accounts probed. Runtime scaling evidence: 0/7 verified.** These are distinct measures; a contract fixture is not a live account test.
+
+## Verification and rollout
+
+1. Run the validator and unit tests against synthetic fixtures.
+2. On the operator's machine, enumerate configured Claude/Grok CLI slots without printing account identifiers or secrets.
+3. Verify authentication status independently for each alias.
+4. Query only documented entitlement and usage surfaces; preserve unknown fields.
+5. Record a local-private snapshot with timestamp and source provenance.
+6. Run concurrency probes in disposable worktrees, starting at one session.
+7. Run three canary tasks; compare successful-task quality, duration, retries and resource use.
+8. Request operator approval before raising the effective cap from one to two.
+9. Keep P7's pause/review behavior when usage is unknown or a limit is reached.
+
+## Non-goals
+
+- No live provider account login or account switching in this public repository.
+- No private account data, credentials, cookies, raw usage export or personal identifiers.
+- No API billing, API-key fallback, quota pooling, subscription-token extraction or automatic rate-limit failover.
+- No production AI Coding Hub scheduler or dashboard implementation; those remain runtime responsibilities.
+- No assumption that a provider's premium tier guarantees a specific number of parallel sessions.
