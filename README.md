@@ -154,9 +154,12 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Second Brain Core API and adapter contracts](docs/second-brain-core-api-contract.md)
 - [Second Brain Core implementation plan and progress](docs/second-brain-core-implementation-plan.md)
 - [Second Brain Core machine-readable roadmap](registry/second-brain-core-roadmap.json)
+- [Second Brain Life OS extension (PARA, planning, finance, habits, journal, travel, documents, contacts)](docs/second-brain-life-os-extension.md)
+- [Life OS record schema](schemas/second-brain-life-os-record.schema.json)
+- [Life OS machine-readable roadmap](registry/second-brain-life-os-roadmap.json)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The platform roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 7 active contract milestones (B1, B2, B3, E1, E2, E3, H0), and 17 planned milestones. The Second Brain Core sub-plan has 7 delivery phases: its design baseline is delivered in the linked documents, while all 6 private-runtime phases remain planned (0% runtime completion). CI validates the platform and Second Brain roadmap contracts.
+The platform roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 7 active contract milestones (B1, B2, B3, E1, E2, E3, H0), and 17 planned milestones. The Second Brain Core plan has 7 phases (1 design baseline delivered; 6 private-runtime phases planned, 0% runtime completion). Its optional Life OS extension has 5 phases (1 domain-contract phase delivered; 4 runtime phases planned, 0% runtime completion). The extension adds PARA, Inbox, tasks/timeboxing, goals, learning, habits, journal, finance, travel, documents, contacts, and approval-gated automation without duplicating Engineering OS task state. CI validates both roadmaps and the synthetic Life OS record contracts.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
