@@ -45,6 +45,7 @@ def decision(snapshot, model_alias, status, reason, tier=None, workload_band=Non
         "decision": status,
         "provider": "claude-code",
         "plan_tier": tier or snapshot.get("plan_tier", "unknown"),
+        "observed_plan_tier": snapshot.get("plan_tier", "unknown"),
         "requested_model": model_alias,
         "workload_band": workload_band,
         "effective_usage_window": usage_window,
