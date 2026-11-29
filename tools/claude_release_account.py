@@ -175,10 +175,10 @@ def write_template(path: Path, account_ref: str) -> Path:
     target = path.expanduser()
     if target.is_symlink() or target.exists():
         raise FileExistsError(f"Refusing to overwrite existing path: {target}")
-    target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     resolved = target.resolve()
     if resolved == ROOT or ROOT in resolved.parents:
         raise ValueError("Private account snapshots must be stored outside this repository.")
+    resolved.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     snapshot = {
         "schema_version": "1.0.0",
         "snapshot_id": f"snapshot-{account_ref}-{datetime.now(timezone.utc):%Y%m%d}",
