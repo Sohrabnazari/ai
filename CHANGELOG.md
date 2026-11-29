@@ -89,3 +89,11 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+## Unreleased — Phase 12 P8 account entitlement preflight
+
+- Added a local-only Claude Ultra entitlement snapshot tool based on operator-observed account plan and Claude Settings > Usage data.
+- Added fail-closed checks for non-Ultra/unknown plans, unverified Ultra status, stale usage observations, API-key/provider overrides, and Usage credits pay-as-you-go fallback.
+- Kept snapshots under the user's private XDG config directory; the tool never reads OAuth/session credentials or uploads account data.
+- Added synthetic fixtures, regression tests, and isolated CI validation.
