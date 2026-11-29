@@ -94,6 +94,16 @@ class PersonalVisibilityAccountCaptureTests(unittest.TestCase):
         with self.assertRaises(CaptureError):
             require_private_path(ROOT / "social-accounts.json")
 
+
+    def test_private_paths_reject_symlinked_outputs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "target.json"
+            target.write_text("{}")
+            alias = Path(directory) / "alias.json"
+            alias.symlink_to(target)
+            with self.assertRaises(CaptureError):
+                require_private_path(alias)
+
     def test_report_shows_plan_tier_evidence_and_fit_chart(self):
         inventory = json.loads(FIXTURE.read_text(encoding="utf-8"))
         validate_inventory(inventory)
