@@ -206,7 +206,7 @@ def evaluate_api_candidate(snapshot, requested_model, now):
         return "ineligible_authentication_unverified"
     if not _fresh(auth.get("verified_at"), MAX_AUTH_AGE, now):
         return "needs_human_authentication_stale"
-    if snapshot.get("billing_mode") != "api":
+    if snapshot.get("billing_mode") != "api" or auth.get("method") != "provider_api":
         return "ineligible_billing_mode"
     matching = [item for item in snapshot.get("capabilities", [])
                 if item.get("key") == "model_access" and item.get("value") == requested_model]
@@ -224,6 +224,7 @@ def select_accounts(snapshots, requested_model, now):
     """Prefer existing eligible subscriptions; expose API candidates without selecting them."""
     subscriptions, api_candidates, rejected = [], [], []
     for snapshot in snapshots:
+        validate_snapshot(snapshot)
         if snapshot.get("billing_mode") == "api":
             decision = evaluate_api_candidate(snapshot, requested_model, now)
             if decision == "api_candidate_requires_explicit_human_approval":
@@ -270,6 +271,12 @@ def validate_policy(policy):
             "existing eligible subscriptions should be preferred")
     require(selection["api_fallback_requires_explicit_human_approval"] is True,
             "API fallback requires human approval")
+    require(selection["plan_tier_numeric_ranking"] is False,
+            "plan tier must not be used as a numeric account ranking")
+    require(selection["multiple_eligible_subscriptions_action"] == "human_select_without_automatic_rotation",
+            "multiple eligible subscriptions require an explicit operator choice")
+    require(selection["api_candidate_action"] == "list_for_human_approval_only",
+            "API candidates must not be selected automatically")
     require(policy["privacy"]["public_repository_may_contain_real_account_snapshots"] is False,
             "real account snapshots must remain private")
     require(policy["freshness"]["authentication_max_age_minutes"] == 60 and
