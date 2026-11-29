@@ -76,6 +76,8 @@ def validate_snapshot(account: dict, provider_policy: dict) -> None:
                 for item in account["usage_windows"]
             ):
                 fail(f"selected subscription account needs authoritative available usage: {alias}")
+            if any(item["state"] == "limit_reached" for item in account["usage_windows"]):
+                fail(f"selected subscription account cannot have an exhausted usage window: {alias}")
 
 
 def main() -> None:
@@ -96,6 +98,10 @@ def main() -> None:
         fail("subscription identity switching mid-run must be disabled")
     if selection.get("plan_tier_is_sufficient_for_eligibility") is not False:
         fail("plan tier alone must never establish eligibility")
+    if selection.get("prefer_higher_tier_when_other_signals_equal") is not True:
+        fail("verified plan tier must be a tie-breaker after hard eligibility and task quality")
+    if selection.get("require_fresh_snapshot") is not True or policy.get("snapshot_max_age_seconds", 0) <= 0:
+        fail("account snapshots must have a configurable positive freshness limit")
     if safety.get("quota_exhaustion_never_triggers_account_rotation") is not True:
         fail("quota exhaustion must never trigger account rotation")
     if safety.get("unknown_usage_is_never_zero") is not True:
@@ -105,6 +111,9 @@ def main() -> None:
     providers = {item["provider_id"]: item for item in policy.get("providers", [])}
     if len(providers) != len(policy.get("providers", [])):
         fail("provider IDs must be unique")
+    enabled_providers = {key for key, value in providers.items() if value.get("enabled") is True}
+    if enabled_providers != {"claude-code"}:
+        fail("the reconciled initial policy must keep Claude Code as the only enabled provider")
 
     accounts = fixture.get("accounts", [])
     if fixture.get("synthetic") is not True or not accounts:
