@@ -42,7 +42,7 @@ def parse_time(value: str, field: str) -> datetime:
 
 
 def version_tuple(value: str) -> tuple[int, int, int]:
-    if not isinstance(value, str) or not re.fullmatch(r"[0-9]+\\.[0-9]+\\.[0-9]+", value):
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value):
         raise ValueError("runtime.version must use numeric major.minor.patch")
     return tuple(int(part) for part in value.split("."))
 
@@ -197,25 +197,44 @@ def evaluate(snapshot: dict, evidence: dict, now: datetime | None = None) -> dic
         "available" if not fable_reasons else "needs_human_or_blocked", fable_reasons, fable_dispatch
     )
 
+    release_surface = runtime_ok and runtime_fresh
     local_checks = {
-        "storage_dialog": ("/storage" in evidence["commands"] and "desktop" in evidence["surfaces"],
-                           "desktop_surface_and_storage_command_required"),
-        "usage_insights": ("/usage" in evidence["commands"] and "terminal" in evidence["surfaces"],
-                           "terminal_surface_and_usage_command_required"),
-        "idle_compaction": (feature_observed(evidence, "idle_compaction", now),
-                            "idle_compaction_runtime_observation_missing"),
-        "queued_message_restore": (feature_observed(evidence, "queued_message_restore", now),
-                                   "queued_message_restore_runtime_observation_missing"),
-        "ultrathink": ("xhigh" in evidence["effort_levels"] and feature_observed(evidence, "ultrathink", now),
-                       "xhigh_effort_and_ultrathink_observation_required"),
-        "auto_mode_setup": ("/auto-mode-setup" in evidence["commands"] and "terminal" in evidence["surfaces"]
-                            and feature_observed(evidence, "auto_mode_setup", now),
-                            "terminal_command_and_feature_observation_required"),
+        "storage_dialog": (
+            release_surface and "/storage" in evidence["commands"]
+            and "desktop" in evidence["surfaces"]
+            and feature_observed(evidence, "storage_dialog", now),
+            "current_runtime_desktop_command_and_feature_observation_required"
+        ),
+        "usage_insights": (
+            release_surface and "/usage" in evidence["commands"]
+            and "terminal" in evidence["surfaces"]
+            and feature_observed(evidence, "usage_insights", now),
+            "current_runtime_terminal_command_and_feature_observation_required"
+        ),
+        "idle_compaction": (
+            release_surface and feature_observed(evidence, "idle_compaction", now),
+            "current_runtime_idle_compaction_observation_required"
+        ),
+        "queued_message_restore": (
+            release_surface and feature_observed(evidence, "queued_message_restore", now),
+            "current_runtime_queued_message_restore_observation_required"
+        ),
+        "ultrathink": (
+            release_surface and "xhigh" in evidence["effort_levels"]
+            and feature_observed(evidence, "ultrathink", now),
+            "current_runtime_xhigh_effort_and_ultrathink_observation_required"
+        ),
+        "auto_mode_setup": (
+            release_surface and "/auto-mode-setup" in evidence["commands"]
+            and "terminal" in evidence["surfaces"]
+            and feature_observed(evidence, "auto_mode_setup", now),
+            "current_runtime_terminal_command_and_feature_observation_required"
+        ),
     }
     for name, (ok, reason) in local_checks.items():
         features[name] = result("available" if ok else "unknown", [] if ok else [reason])
     write_boundary_ok = (
-        "terminal" in evidence["surfaces"]
+        release_surface and "terminal" in evidence["surfaces"]
         and feature_observed(evidence, "block_writes_outside_working_directories", now)
     )
     features["block_writes_outside_working_directories"] = result(
