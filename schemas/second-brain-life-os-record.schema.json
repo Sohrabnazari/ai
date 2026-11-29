@@ -53,7 +53,7 @@
             "related_record_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
             "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
           },
-          "additionalProperties": false
+          "unevaluatedProperties": false
         }
       ]
     },
@@ -79,7 +79,7 @@
             "goal_id": { "type": "string" },
             "depends_on": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
           },
-          "additionalProperties": false
+          "unevaluatedProperties": false
         }
       ]
     },
@@ -101,7 +101,7 @@
             "para_record_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
             "milestone_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
           },
-          "additionalProperties": false
+          "unevaluatedProperties": false
         }
       ]
     },
@@ -123,7 +123,7 @@
             "end_date": { "type": "string", "format": "date" },
             "goal_id": { "type": "string" }
           },
-          "additionalProperties": false
+          "unevaluatedProperties": false
         }
       ]
     },
@@ -141,7 +141,7 @@
             "quantity": { "type": "number", "minimum": 0 },
             "note": { "type": "string" }
           },
-          "additionalProperties": false
+          "unevaluatedProperties": false
         }
       ]
     },
@@ -160,7 +160,7 @@
             "attachment_refs": { "type": "array", "items": { "type": "string" } },
             "para_record_ids": { "type": "array", "items": { "type": "string" } }
           },
-          "additionalProperties": false
+          "unevaluatedProperties": false
         }
       ]
     },
@@ -178,7 +178,7 @@
             "opened_on": { "type": "string", "format": "date" },
             "archived": { "type": "boolean" }
           },
-          "additionalProperties": false
+          "unevaluatedProperties": false
         }
       ]
     },
@@ -202,7 +202,7 @@
             "trip_id": { "type": "string" },
             "budget_id": { "type": "string" }
           },
-          "additionalProperties": false
+          "unevaluatedProperties": false
         }
       ]
     },
@@ -223,7 +223,7 @@
             "end_date": { "type": "string", "format": "date" },
             "savings_goal_id": { "type": "string" }
           },
-          "additionalProperties": false
+          "unevaluatedProperties": false
         }
       ]
     },
@@ -246,7 +246,7 @@
             "itinerary_refs": { "type": "array", "items": { "type": "string" } },
             "contact_ids": { "type": "array", "items": { "type": "string" } }
           },
-          "additionalProperties": false
+          "unevaluatedProperties": false
         }
       ]
     },
@@ -266,7 +266,7 @@
             "contact_ids": { "type": "array", "items": { "type": "string" } },
             "retention_until": { "type": "string", "format": "date" }
           },
-          "additionalProperties": false
+          "unevaluatedProperties": false
         }
       ]
     },
@@ -286,7 +286,7 @@
             "notes_ref": { "type": "string" },
             "para_record_ids": { "type": "array", "items": { "type": "string" } }
           },
-          "additionalProperties": false
+          "unevaluatedProperties": false
         }
       ]
     },
@@ -306,7 +306,7 @@
             "content_ref": { "type": "string" },
             "triaged_record_id": { "type": "string" }
           },
-          "additionalProperties": false
+          "unevaluatedProperties": false
         }
       ]
     }
