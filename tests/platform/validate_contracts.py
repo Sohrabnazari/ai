@@ -177,6 +177,7 @@ def main() -> None:
         fail("exclusive write claims require paths")
     if source["id"] not in knowledge["source_ids"]:
         fail("knowledge fixture must reference its source fixture")
+        fail("knowledge fixture must reference its source fixture")
 
     states = set(state_machine["states"])
     terminal = set(state_machine["terminal_states"])

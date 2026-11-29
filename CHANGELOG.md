@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Brain ingestion, ownership, and H0 spike contracts
+
+- Added immutable source-ingestion event schema with idempotency, raw/normalized digests, scope boundaries, revision links, and quarantine disposition.
+- Defined content-addressed write-once storage, scope-aware deduplication, source revisioning, and ingestion security requirements.
+- Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
+- Added H0 evidence schema and repeatable provider/worker technical-spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
+- Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
+
 ## Unreleased — Brain and Engineering OS contracts
 
 - Added the Global Brain knowledge taxonomy, scope/trust lifecycle, and source-of-truth policy (B1).

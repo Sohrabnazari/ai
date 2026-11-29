@@ -85,19 +85,18 @@
           "id": "B1",
           "title": "Domain taxonomy and source-of-truth policy",
           "state": "in_progress",
-          "evidence": "PR #13"
+          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "B2",
           "title": "Knowledge metadata and provenance schema",
           "state": "in_progress",
-          "evidence": "PR #13"
+          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "B3",
-          "title": "Immutable source ingestion and deduplication contract",
-          "state": "in_progress",
-          "evidence": "PR #13; contract only, runtime pending"
+          "title": "Immutable source ingestion and deduplication",
+          "state": "planned"
         },
         {
           "id": "B4",
@@ -134,19 +133,18 @@
           "id": "E1",
           "title": "Project and initiative registry",
           "state": "in_progress",
-          "evidence": "PR #13"
+          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "E2",
           "title": "Task and dependency state machine",
           "state": "in_progress",
-          "evidence": "PR #13"
+          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "E3",
-          "title": "Ownership claim and concurrency policy contracts",
-          "state": "in_progress",
-          "evidence": "PR #13; scheduler runtime pending"
+          "title": "Ownership claims and concurrency scheduler",
+          "state": "planned"
         },
         {
           "id": "E4",
@@ -246,7 +244,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 6,
-    "planned": 18
+    "in_progress": 4,
+    "planned": 20
   }
 }

@@ -1,7 +1,7 @@
 {
   "claim_id": "clm_fixture-claim-001",
-  "project_id": "prj_fixture-project-001",
-  "task_id": "tsk_fixture-task-001",
+  "project_id": "prj_example-portal",
+  "task_id": "tsk_example-api-contract",
   "owner": {
     "type": "agent",
     "id": "worker-fixture-01"
