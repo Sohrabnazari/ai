@@ -92,6 +92,31 @@ def validate_snapshot(snapshot):
     return True
 
 
+def validate_policy(policy):
+    require(policy.get("schema_version") == "1.0.0", "unsupported policy schema")
+    require(set(policy.get("providers", [])) == {"claude-code", "grok-cli"}, "only reviewed subscription providers are allowed")
+    require(policy["discovery"]["read_only"] is True, "account discovery must be read-only")
+    require(policy["discovery"]["web_account_scraping_allowed"] is False, "private account scraping is prohibited")
+    require(policy["discovery"]["credential_export_allowed"] is False, "credentials must never be exported")
+    require(policy["eligibility"]["requires_verified_plan_tier_for_scaling"] is True, "tier verification is mandatory for scaling")
+    require(policy["eligibility"]["requires_authoritative_usage_for_dispatch"] is True, "authoritative usage is mandatory for dispatch")
+    capacity = policy["capacity"]
+    require(capacity["initial_global_sessions"] == 1, "initial concurrency must remain one")
+    require(capacity["max_global_sessions_until_live_validation"] == 2, "global cap must remain two before live validation")
+    require(1 <= capacity["max_per_account_sessions_until_live_validation"] <= 2, "per-account cap cannot exceed two before live validation")
+    require(capacity["max_policy_ceiling"] <= 2, "policy ceiling cannot exceed two before live validation")
+    require(capacity["scale_up_requires_operator_approval"] is True, "scale-up requires operator approval")
+    selection = policy["account_selection"]
+    require(selection["explicit_account_assignment_required"] is True, "account assignment must be explicit")
+    require(selection["automatic_identity_rotation_allowed"] is False, "automatic account rotation is prohibited")
+    require(selection["automatic_quota_failover_allowed"] is False, "automatic quota failover is prohibited")
+    require(selection["same_task_account_switch_allowed"] is False, "a task cannot switch account mid-run")
+    billing = policy["billing"]
+    require(billing["subscription_only"] is True and billing["api_fallback_allowed"] is False, "API billing fallback is prohibited")
+    require(billing["token_counts_are_quota"] is False, "token counts are not subscription allowance")
+    return True
+
+
 def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
                      consecutive_authoritative_observations=0, canary_successes=0,
                      operator_approved=False):
@@ -123,7 +148,7 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
     usage = account["usage"]
     usage_fresh = (now - timestamp(usage["observed_at"])).total_seconds() <= policy["discovery"]["stale_observation_minutes"] * 60
     authoritative_usage = (
-        usage["state"] in {"available", "near_limit"}
+        usage["state"] in {"available", "near_limit", "limit_reached"}
         and usage["source"] == "account_usage_source"
         and usage["confidence"] == "authoritative"
         and usage["availability"] == "available"
@@ -243,6 +268,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         snapshot, policy = load(args.snapshot), load(args.policy)
+        validate_policy(policy)
         decision = evaluate_account(snapshot, args.account, policy, now=snapshot["observed_at"], previous_cap=policy["capacity"]["initial_global_sessions"])
         validate_decision(decision)
         rendered = json.dumps(decision, indent=2) + "\n"
