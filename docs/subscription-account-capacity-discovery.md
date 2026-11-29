@@ -38,7 +38,7 @@ A provider CLI login proves only the authentication state it reports. It does no
 
 ## Account snapshot contract
 
-Each account is represented by an opaque local alias, provider, authentication state, subscription state, plan tier, usage-window observation, runtime concurrency evidence and policy limits.
+Account identity, authentication and plan are sourced from the P8 provider-neutral entitlement snapshot. P13 capacity evidence contains only runtime probes, explicitly documented provider concurrency limits and operator caps. P7 supplies the per-run authoritative usage gate; P13 does not create a second account/plan/auth or usage source.
 
 - The public fixture uses synthetic aliases and synthetic tier labels only.
 - Real account email, provider account ID, OAuth/session material, cookies, API keys, raw account-page HTML and raw usage exports are prohibited.
@@ -47,11 +47,36 @@ Each account is represented by an opaque local alias, provider, authentication s
 - Operator-entered plan names are useful for display and audit but cannot increase automated capacity.
 - Usage must be authoritative and fresh. Token counts and API-equivalent estimates are never subscription allowance.
 
+## Cross-phase source ownership and P8 adapter
+
+The legacy `subscription-account-snapshot` is retained for report compatibility only. New runtime capacity evaluation should use `tools/p8_capacity_adapter.py`:
+
+- P8 snapshot: sole source for account alias, provider, authentication, subscription and plan tier.
+- P7 usage-gate decision: sole source for current usage state and pause/continue behavior; it is run-scoped and must be fresh.
+- P13 capacity evidence: runtime probe, explicit provider concurrency evidence (if published), operator enablement and operator cap only. It must not duplicate plan, authentication or usage fields.
+- Claude plan catalog: verified plan tier selects a workload band (for example Max = balanced); it does not raise concurrency.
+- P9 remains the final dispatch gate. A capacity decision always has `dispatch_authorized=false`.
+
+If no official provider concurrency limit is published, the adapter uses the P13 per-account policy ceiling and records `provider_concurrency_limit_not_published_policy_cap_used`. It does not infer concurrency from a premium plan or usage multiplier. A verified provider concurrency limit may only reduce the policy ceiling.
+
+Example synthetic evaluation:
+
+```bash
+python3 tools/p8_capacity_adapter.py \
+  --p8-snapshot tests/platform/fixtures/p8-account-entitlement-snapshot.synthetic.json \
+  --capacity-evidence tests/platform/fixtures/subscription-capacity-evidence.synthetic.json \
+  --p7-usage-gate tests/platform/fixtures/p7-usage-gate-decision.synthetic.json
+python3 tests/platform/validate_p8_capacity_adapter.py
+python3 tests/platform/test_p8_capacity_adapter.py
+```
+
+The adapter is currently Claude Code-only because the available P7 usage-gate contract is Claude-scoped. Grok, OpenAI, Cursor and Google require a provider-neutral usage-gate contract before this adapter can evaluate them. It is one-account/run scoped because P7 decisions are run-scoped. A Hub worker must request a fresh P7 decision for each dispatch attempt; do not reuse a previous run's usage gate.
+
 ## Tier-aware capacity calculation
 
 For each account:
 
-`effective_account_cap = min(account_state_cap, provider_tier_cap, runtime_tested_cap, operator_cap, policy_cap, usage_cap)`
+`effective_account_cap = min(account_state_cap, provider_concurrency_cap, runtime_tested_cap, operator_cap, policy_cap, usage_cap)`
 
 Account-state cap is zero when the account is disabled, authentication/subscription is inactive or unverified, or the root snapshot is stale. Runtime cap is zero when the concurrency probe is stale or unverified. Usage caps in the initial policy:
 - authoritative available: up to 2;
@@ -63,8 +88,8 @@ The global scheduler cap is:
 
 `effective_global_cap = min(sum(eligible_account_caps), global_policy_cap)`
 
-Initial rollout starts at one global session and has a hard ceiling of two global sessions and two per account. A higher plan tier alone does not increase concurrency. Growth requires all of the following:
-1. verified plan entitlement and current provider tier limits;
+Initial rollout starts at one global session and has a hard ceiling of two global sessions and two per account. A higher plan tier alone does not increase concurrency; it selects a workload band only. Growth requires all of the following:
+1. verified P8 plan entitlement; a provider concurrency limit only when officially documented, otherwise the policy ceiling;
 2. authoritative fresh usage observations;
 3. passed runtime concurrency evidence for the proposed level;
 4. two consecutive authoritative observations at that level;
@@ -86,7 +111,7 @@ The initial policy therefore permits measured growth from one to two sessions, b
 The capacity decision records:
 - account alias and snapshot reference;
 - eligibility and reason codes;
-- each independent cap (tier, tested runtime, operator, policy, usage);
+- each independent cap (documented provider concurrency or policy ceiling, tested runtime, operator, policy, usage);
 - the computed effective cap;
 - previous/next cap and hold/scale-up/scale-down/pause action;
 - evidence references and whether operator approval is required.
@@ -120,7 +145,7 @@ python3 tools/subscription_account_capacity.py \
   --report
 ```
 
-The report does not authorize scale-up. A higher effective cap is labelled `operator_review_required`; the two-observation, three-canary, and explicit-approval gates remain mandatory. Optional `--output` writes a new file outside this repository with mode `0600` and refuses overwrite.
+The legacy report does not authorize scale-up. The P8 adapter is the preferred source-aligned run-time path; its capacity result also does not authorize dispatch. A higher effective cap is labelled `operator_review_required`; the two-observation, three-canary, and explicit-approval gates remain mandatory. Optional `--output` writes a new file outside this repository with mode `0600` and refuses overwrite.
 
 All snapshot, authentication, subscription, plan, usage, and runtime timestamps must be fresh and not future-dated. A future timestamp is not treated as fresh. CLI evaluation uses current UTC time by default; CI supplies an explicit fixture time for deterministic tests.
 

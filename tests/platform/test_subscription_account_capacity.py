@@ -64,6 +64,31 @@ class SubscriptionCapacityTests(unittest.TestCase):
         self.assertEqual(result["capacity"]["usage_cap"], 1)
         self.assertEqual(result["scaling"]["action"], "scale_down")
 
+    def test_plan_tier_selects_workload_band_but_not_concurrency(self):
+        result = self.evaluate()
+        self.assertEqual(result["account_summary"]["workload_band"], "balanced")
+        self.assertFalse(result["account_summary"]["tier_may_raise_concurrency"])
+        self.assertEqual(result["capacity"]["provider_concurrency_cap"], 2)
+        self.assertIn("provider_concurrency_limit_not_published_policy_cap_used", result["reason_codes"])
+
+    def test_explicit_provider_concurrency_evidence_can_only_reduce_policy_cap(self):
+        account = self.snapshot["accounts"][0]
+        account["limits"]["provider_tier_max_sessions"] = 1
+        account["limits"]["provider_tier_cap_verified"] = True
+        account["limits"]["provider_tier_cap_source"] = "official_provider_documentation"
+        result = self.evaluate()
+        self.assertEqual(result["capacity"]["provider_concurrency_cap"], 1)
+        self.assertEqual(result["capacity"]["effective_cap"], 1)
+
+    def test_legacy_provider_cap_without_provenance_uses_policy_ceiling(self):
+        limits = self.snapshot["accounts"][0]["limits"]
+        limits.pop("provider_tier_cap_verified", None)
+        limits.pop("provider_tier_cap_source", None)
+        limits["provider_tier_max_sessions"] = 2
+        result = self.evaluate()
+        self.assertEqual(result["capacity"]["provider_concurrency_cap"], 2)
+        self.assertEqual(result["account_summary"]["provider_concurrency_cap_source"], "policy_ceiling")
+
     def test_operator_attested_authentication_is_not_enough(self):
         account = self.snapshot["accounts"][0]
         account["authentication"]["source"] = "operator_attestation"
@@ -215,7 +240,7 @@ class SubscriptionCapacityTests(unittest.TestCase):
         self.assertEqual(len(report["accounts"]), 2)
         claude = next(item for item in report["accounts"] if item["account_ref"] == "claude-slot-a")
         grok = next(item for item in report["accounts"] if item["account_ref"] == "grok-slot-a")
-        self.assertEqual(claude["account_summary"]["plan"]["tier_label"], "Synthetic premium tier")
+        self.assertEqual(claude["account_summary"]["plan"]["tier_label"], "Synthetic Max tier")
         self.assertEqual(claude["account_summary"]["plan"]["verification"], "verified")
         self.assertEqual(grok["account_summary"]["plan"]["verification"], "unknown")
         self.assertEqual(report["global_capacity"]["effective_cap"], 1)

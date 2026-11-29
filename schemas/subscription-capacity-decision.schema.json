@@ -14,7 +14,9 @@
     "account_summary",
     "reason_codes",
     "capacity",
-    "scaling"
+    "scaling",
+    "dispatch_authorized",
+    "dispatch_gate_owner"
   ],
   "properties": {
     "schema_version": {
@@ -55,7 +57,8 @@
           "tier_limit_unknown",
           "operator_limit",
           "policy_limit",
-          "snapshot_stale"
+          "snapshot_stale",
+          "provider_concurrency_limit_not_published_policy_cap_used"
         ]
       },
       "minItems": 1
@@ -65,7 +68,7 @@
       "additionalProperties": false,
       "required": [
         "account_state_cap",
-        "provider_tier_cap",
+        "provider_concurrency_cap",
         "runtime_tested_cap",
         "operator_cap",
         "policy_cap",
@@ -73,11 +76,6 @@
         "effective_cap"
       ],
       "properties": {
-        "provider_tier_cap": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 8
-        },
         "runtime_tested_cap": {
           "type": "integer",
           "minimum": 0,
@@ -104,6 +102,11 @@
           "maximum": 8
         },
         "account_state_cap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "provider_concurrency_cap": {
           "type": "integer",
           "minimum": 0,
           "maximum": 8
@@ -159,7 +162,10 @@
         "authentication_state",
         "usage_state",
         "usage_confidence",
-        "runtime_probe_state"
+        "runtime_probe_state",
+        "workload_band",
+        "tier_may_raise_concurrency",
+        "provider_concurrency_cap_source"
       ],
       "properties": {
         "provider": {
@@ -244,8 +250,49 @@
             "failed",
             "not_run"
           ]
+        },
+        "workload_band": {
+          "enum": [
+            "not_eligible",
+            "bounded",
+            "balanced",
+            "sustained",
+            "organization_bounded",
+            "organization_balanced",
+            "separately_budgeted",
+            "unknown"
+          ]
+        },
+        "tier_may_raise_concurrency": {
+          "const": false
+        },
+        "provider_concurrency_cap_source": {
+          "enum": [
+            "official_provider_documentation",
+            "official_entitlement_source",
+            "policy_ceiling",
+            "unknown"
+          ]
         }
       }
+    },
+    "dispatch_authorized": {
+      "const": false
+    },
+    "dispatch_gate_owner": {
+      "const": "phase12-p9-entitlement-dispatch"
+    },
+    "p8_snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "p7_usage_decision_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capacity_evidence_id": {
+      "type": "string",
+      "minLength": 1
     }
   }
 }
