@@ -185,7 +185,8 @@
         {
           "id": "H0",
           "title": "Provider execution and worker isolation spikes",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "feat/remote-hub-h0-spike-evidence-2026-11-29"
         },
         {
           "id": "H1",
@@ -244,7 +245,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 4,
-    "planned": 20
+    "in_progress": 5,
+    "planned": 19
   }
 }
