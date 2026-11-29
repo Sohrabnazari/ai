@@ -45,14 +45,15 @@
         "team_premium",
         "enterprise"
       ],
-      "minimum_cli_version": "2.1.318",
+      "minimum_cli_version": "2.1.321",
       "evidence_state": "documented_verified",
       "runtime_owner": "claude_cloud",
       "safety_controls": [
         "explicit_no_repository_mode",
         "no_implicit_checkout",
         "anthropic_hosted_requires_2_1_321",
-        "self_hosted_requires_2_1_318"
+        "self_hosted_requires_2_1_318",
+        "self_hosted_environment_supports_2_1_318"
       ],
       "evidence_reference": "https://code.claude.com/docs/en/changelog (2.1.321 Anthropic-hosted; 2.1.318 self-hosted)"
     },
