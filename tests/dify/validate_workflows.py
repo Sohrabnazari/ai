@@ -117,7 +117,7 @@ def validate_workflow(entry):
 
 
 def run_cases(workflows):
-    by_id = {entry["id"]: workflows[entry["id"]] for entry in workflows}
+    by_id = workflows
     route = by_id["route-engineering-task"]
     result = execute_workflow(route, {
         "task_id": "T-1", "domain": "documentation", "risk": "low",
