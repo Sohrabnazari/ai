@@ -1,3 +1,10 @@
+## Unreleased — H0 redacted host inventory collector
+
+- Added a standard-library, read-only inventory utility for OS/kernel/architecture, CPU/RAM, allowlisted storage mount points, Docker availability/version, and installed provider CLI versions.
+- Added a strict inventory schema, synthetic example, and regression tests for environment-secret exclusion, version redaction, ambiguous Cursor command avoidance, and exclusive owner-only output creation.
+- Documented the H0-03 mapping and explicit limits: no authentication, provider execution, worker isolation test, network request, or service mutation is performed.
+- H0 remains incomplete until real provider and worker evidence and owner decisions are recorded.
+
 # Changelog
 
 ## Unreleased — Brain ingestion, ownership, and H0 spike contracts
