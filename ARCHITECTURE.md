@@ -118,3 +118,14 @@ Prefer the user's already connected, eligible subscription account before separa
 
 
 The first provider-specific P8 profile is Claude Code. `installer/account.py` consumes an operator-curated local snapshot and the dated Claude plan-entitlement catalog; it does not log in or read OAuth/session files. The catalog describes published plan baselines, while `/usage` and `/model` evidence must be refreshed locally before every dispatch. Other provider profiles must use separate adapters and retain the same privacy and billing boundaries.
+
+
+## Account entitlement and provider identity boundary
+
+Phase 12 P8 defines provider-neutral account entitlement evidence and subscription-first eligibility. The public repository stores schemas, policy, synthetic fixtures and validators only. A real account inventory belongs in local-private runtime storage or the AI Coding Hub, using opaque aliases.
+
+A plan label is not proof of model, tool, context-window, parallelism, or remaining-usage access. Dispatch requires fresh authentication, exact runtime capability evidence, and authoritative usage where the provider exposes it. Unknown or stale evidence requires human review. Subscription, API pay-as-you-go, managed-workspace and local execution remain separate billing modes.
+
+The policy prefers an already connected eligible subscription. It prohibits quota pooling, identity switching to evade limits, automatic account rotation, automatic upgrades, and silent API fallback. Multiple eligible subscription accounts require operator selection; API candidates are only surfaced for explicit human approval. Credentials, account IDs, emails, billing data and real account snapshots never belong in this repository.
+
+See [P8 account entitlement plan](docs/phase-12-account-entitlements.md), [snapshot schema](schemas/account-entitlement-snapshot.schema.json), and [routing policy](registry/account-entitlement-routing-policy.json).
