@@ -1,3 +1,13 @@
+## Unreleased — Phase 10 V10.1 private social-account capture
+
+- Added an offline, operator-guided CLI to capture one or more social-platform accounts using opaque local references.
+- Added strict schema validation, sensitive-value rejection, and account-UI evidence requirements for verified plan tiers and individual premium entitlements.
+- Added private-file handling (0600 files, 0700 newly created parent directories), no-overwrite-by-default, explicit append, duplicate-reference rejection, and symlink-path rejection.
+- Extended growth-plan output to preserve plan verification source and timestamp so account premium level is visible with provenance.
+- Added Markdown/JSON reports showing account plan tier, evidence, eligibility, fit scores, premium dependencies, and a Mermaid chart.
+- Added regression coverage for verified/unverified plan evidence, entitlement provenance, privacy, file permissions, symlink rejection, and tier-neutral scoring.
+- No real account was connected or inspected; live profile audit and growth experiments remain blocked pending explicit account authorization.
+
 ## Unreleased — Phase 10 account-aware social growth
 
 - Added a private social-account inventory and growth-plan schema using opaque account references.
