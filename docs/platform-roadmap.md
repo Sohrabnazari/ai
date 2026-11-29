@@ -198,3 +198,26 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 | **Total** | **31** | **100%** |
 
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
+
+
+## Phase 11 — Agent orchestration integrations
+
+A separate five-phase workstream evaluates Loop Engineering, Open SWE/Robin, Agent Squad, and Ruflo. It is intentionally tracked outside the 31 core platform milestones until runtime work is approved and evidence-backed.
+
+| Phase | State | Evidence |
+|---|---|---|
+| 1. Research baseline | Complete | Four upstream assessments and capability matrix |
+| 2. Integration contract | Complete | Ownership mapping, normalized adapter contract, registry validator |
+| 3. Adapter spikes | Planned | Report-only loops, isolated coding spike, router comparison, harness sandbox |
+| 4. Controlled pilot | Planned | At least five valid runs per selected configuration |
+| 5. Adoption decision | Planned | Go/no-go based on reliability, security, licensing, cost, and operator burden |
+
+```mermaid
+xychart-beta
+  title "Phase 11 agent orchestration workstream"
+  x-axis ["Complete", "Planned"]
+  y-axis "Phases" 0 --> 5
+  bar [2, 3]
+```
+
+This is 2/5 phases (40% by phase count), not effort-weighted completion. See [agent orchestration integration](agent-orchestration-integration.md) for boundaries and detailed exit criteria.
