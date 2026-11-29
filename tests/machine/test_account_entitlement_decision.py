@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+import copy
+import importlib.util
+import json
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location(
+    "account_entitlement_decision", ROOT / "tools/account_entitlement_decision.py"
+)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+NOW = datetime(2026, 11, 29, 10, 10, tzinfo=timezone.utc)
+
+
+def fixture(name):
+    with (ROOT / "tests/platform/fixtures" / name).open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+class AccountEntitlementDecisionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = fixture("../../../../registry/claude-plan-entitlements.json")
+        cls.policy = fixture("../../../../registry/account-entitlement-routing-policy.json")
+        cls.max_snapshot = fixture("claude-account-entitlement-max.example.json")
+        cls.ultra_snapshot = fixture("claude-account-entitlement-ultra.example.json")
+
+    def evaluate(self, snapshot=None, model="sonnet"):
+        return MODULE.evaluate(
+            copy.deepcopy(snapshot or self.max_snapshot), model, NOW, self.catalog, self.policy
+        )
+
+    def test_verified_max_subscription_and_model_is_eligible(self):
+        result = self.evaluate()
+        self.assertEqual(result["decision"], "eligible")
+        self.assertEqual(result["workload_band"], "balanced")
+        self.assertFalse(result["api_fallback_allowed"])
+
+    def test_free_plan_is_not_subscription_eligible(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["plan_tier"] = "free"
+        self.assertEqual(self.evaluate(snapshot)["decision"], "blocked")
+
+    def test_unknown_plan_requires_human(self):
+        snapshot = fixture("claude-account-entitlement-unknown.example.json")
+        self.assertEqual(self.evaluate(snapshot)["decision"], "needs_human")
+
+    def test_plan_tier_does_not_grant_unobserved_model_access(self):
+        result = self.evaluate(model="opus")
+        self.assertEqual(result["decision"], "eligible")
+        self.assertEqual(self.evaluate(model="not-in-runtime")["decision"], "blocked")
+
+    def test_api_key_environment_blocks_subscription_dispatch(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["api_key_env_present"] = True
+        self.assertEqual(self.evaluate(snapshot)["decision"], "blocked")
+
+    def test_api_billing_is_not_a_subscription_fallback(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["auth_method"] = "api_key"
+        self.assertEqual(self.evaluate(snapshot)["decision"], "blocked")
+
+    def test_stale_authentication_requires_human(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["authentication_observed_at"] = "2026-11-29T08:00:00Z"
+        self.assertEqual(self.evaluate(snapshot)["reason_codes"], ["authentication_evidence_stale_or_missing"])
+
+    def test_unverified_plan_requires_human(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["plan_evidence"]["state"] = "unverified"
+        self.assertEqual(self.evaluate(snapshot)["decision"], "needs_human")
+
+    def test_stale_plan_requires_human(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["plan_evidence"]["observed_at"] = "2026-11-20T10:00:00Z"
+        self.assertEqual(self.evaluate(snapshot)["reason_codes"], ["plan_evidence_stale"])
+
+    def test_stale_model_observation_requires_human(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["models_observed_at"] = "2026-11-28T00:00:00Z"
+        self.assertEqual(self.evaluate(snapshot)["reason_codes"], ["model_evidence_stale_or_missing"])
+
+    def test_unknown_or_estimated_usage_requires_human(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["usage_evidence"]["confidence"] = "estimated"
+        self.assertEqual(self.evaluate(snapshot)["reason_codes"], ["usage_not_authoritative"])
+
+    def test_stale_usage_requires_human(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["usage_observed_at"] = "2026-11-29T09:00:00Z"
+        self.assertEqual(self.evaluate(snapshot)["reason_codes"], ["usage_evidence_stale_or_missing"])
+
+    def test_near_limit_requires_human(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["usage_state"] = "near_limit"
+        self.assertEqual(self.evaluate(snapshot)["decision"], "needs_human")
+
+    def test_limit_reached_pauses(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["usage_state"] = "limit_reached"
+        self.assertEqual(self.evaluate(snapshot)["decision"], "paused")
+
+    def test_verified_ultra_uses_weekly_window(self):
+        result = self.evaluate(self.ultra_snapshot, "opus")
+        self.assertEqual(result["decision"], "eligible")
+        self.assertEqual(result["effective_usage_window"], "weekly_only")
+
+    def test_unverified_ultra_keeps_conservative_session_window(self):
+        snapshot = copy.deepcopy(self.ultra_snapshot)
+        snapshot["ultra_verification"] = "unverified"
+        result = self.evaluate(snapshot, "opus")
+        self.assertEqual(result["effective_usage_window"], "five_hour_and_weekly")
+
+    def test_fable_is_not_assumed_included_for_pro(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["plan_tier"] = "pro"
+        snapshot["available_model_aliases"].append("fable")
+        self.assertEqual(self.evaluate(snapshot, "fable")["decision"], "needs_human")
+
+    def test_decision_contains_no_account_identity_or_credentials(self):
+        result = self.evaluate()
+        serialized = json.dumps(result).lower()
+        for forbidden in ("email", "account_id", "access_token", "api_key", "cookie"):
+            self.assertNotIn(forbidden, serialized)
+
+
+if __name__ == "__main__":
+    unittest.main()
