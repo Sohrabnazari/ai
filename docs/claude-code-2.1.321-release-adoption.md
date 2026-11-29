@@ -331,11 +331,14 @@ A plan label is not proof of a feature. Dispatch also rejects operator-asserted-
 Run the evaluator locally with private evidence files:
 
 ```bash
-python3 tools/claude_code_release_readiness.py validate-runtime-evidence /path/to/runtime-evidence.json
+python3 tools/claude_code_release_readiness.py template --output ~/.local/share/ai-dev-kit/runtime-evidence/claude-primary.json
+python3 tools/claude_code_release_readiness.py validate-runtime-evidence ~/.local/share/ai-dev-kit/runtime-evidence/claude-primary.json
 python3 tools/claude_code_release_readiness.py report \
   --account-snapshot /path/to/claude-primary.json --runtime-evidence /path/to/claude-primary-runtime.json \
   --account-snapshot /path/to/claude-secondary.json --runtime-evidence /path/to/claude-secondary-runtime.json
 ```
+
+The template probes only `claude --version` with a restricted environment that excludes account-home and API-key variables, stores only the parsed version, and uses `0.0.0`/`unknown` when the CLI is missing. Surfaces, commands, effort levels, features, model aliases, usage and billing start unknown/empty; null usage/billing timestamps mean no observation exists, not zero usage. It writes outside the repository with mode `0600` in a mode-`0700` directory, refuses symlinks and overwrites, and never reads credentials or raw command output. The P8 account snapshot remains a separate required input.
 
 The report is advisory and fail-closed. It does not read credentials, call provider APIs, launch Claude, enable credits, start cloud sessions, change settings, or delete worktrees. Unknown/stale evidence remains blocked or conditional. The report evaluates each explicitly connected account separately and returns eligible account aliases per dispatchable feature. If more than one account is eligible for the same feature, it marks that feature as requiring operator choice and provides no recommended account. It never selects, rotates, or pools accounts automatically.
 
@@ -344,7 +347,7 @@ The report is advisory and fail-closed. It does not read credentials, call provi
 | Subphase | Deliverable | State |
 |---|---|---|
 | R2.1 | Reuse P8 account snapshot and plan evidence | Staged |
-| R2.2 | Runtime evidence schema and freshness validation | Staged |
+| R2.2 | Runtime evidence schema, private unknown-only template and freshness validation | Staged |
 | R2.3 | Per-feature readiness for cloud setup, Fable, and desktop/CLI features | Staged |
 | R2.4 | Synthetic regression coverage and CI | Staged |
 | R2.5 | Real account/runtime verification and operator sign-off | Planned |
