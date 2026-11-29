@@ -231,3 +231,20 @@ python3 installer/bootstrap.py upgrade
 The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#seven-milestones).
 
 P4 is now **in progress**; Phase 12 has 4/7 milestones in progress and 3/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
+
+
+### Phase 12 P5 — safe project attachment
+
+The project attachment layer reuses the existing safe pack installer and adds hash-owned skill installation plus a project-local Claude instruction/profile projection:
+
+```bash
+python3 installer/attach.py plan /absolute/path/to/project --packs frontend review-loop
+python3 installer/manage.py install /absolute/path/to/project frontend review-loop --apply
+python3 installer/attach.py apply /absolute/path/to/project --packs frontend review-loop
+python3 installer/attach.py status /absolute/path/to/project
+python3 installer/attach.py rollback /absolute/path/to/project
+```
+
+Existing `AGENTS.md`, `CLAUDE.md`, Claude settings, and MCP config are never overwritten. The profile projection excludes authentication/session data. Skills are copied into `.claude/skills/` with backups and hash-checked rollback. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#phase-12-p5--safe-project-attachment).
+
+P5 is in progress; Phase 12 now has 5/7 milestones in progress and 2/7 planned. Runtime and cross-platform smoke evidence remain separate gates.

@@ -26,7 +26,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P2 | Machine detection and doctor | In progress | OS/architecture/runtime discovery; missing-prerequisite report; no credential inspection |
 | P3 | Portable profile export/import | In progress | Integrity-checked archive; safe import; no secrets; overwrite refused unless explicit |
 | P4 | Cross-platform bootstrap | In progress | OS/package-manager detection, dry-run plan, allowlisted argv-only package installs, and explicit manual native-installer steps |
-| P5 | Project attachment and config projection | Planned | Attach selected packs/skills and project-local config without overwriting native settings |
+| P5 | Project attachment and config projection | In progress | Safe skill installation, shared instruction bridge, profile projection, and native-config preservation with hash-owned rollback |
 | P6 | Claude runtime adapter evidence | Planned | Pinned CLI capability matrix for sessions, subagents, worktrees, cancellation and structured output |
 | P7 | Usage-aware orchestration and recovery | Planned | Bounded concurrency, resumable attempts, usage-limit pause behavior and audit evidence |
 
@@ -91,6 +91,29 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: 4 are in progress and 3 are planned. The initial implementation slices are present but remain open until CI and review pass. The bootstrap plan and allowlisted package-manager actions are implemented; update commands are printed for operator review and never executed automatically. Real-machine installation verification remains pending. Project attachment, live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
+Phase 12 has 7 milestones: 5 are in progress and 2 are planned. The initial implementation slices are present but remain open until CI and review pass. The bootstrap plan and allowlisted package-manager actions are implemented; update commands are printed for operator review and never executed automatically. Real-machine installation verification remains pending. Live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
+
+
+## Phase 12 P5 — safe project attachment
+
+Use the attachment planner to inspect the target before changing it:
+
+```bash
+python3 installer/attach.py plan /absolute/path/to/project --packs frontend review-loop
+python3 installer/manage.py install /absolute/path/to/project frontend review-loop --apply
+python3 installer/attach.py apply /absolute/path/to/project --packs frontend review-loop
+python3 installer/attach.py status /absolute/path/to/project
+python3 installer/attach.py rollback /absolute/path/to/project
+```
+
+Packs remain installed by the existing dependency-aware `installer/manage.py`; `attach.py` reports the pack plan and installs the pack-declared skills plus project instruction/profile projection. It does not duplicate the pack installer.
+
+- Copies selected skills into `.claude/skills/` with hash ownership, backups, atomic writes, and rollback.
+- Creates root `AGENTS.md` and a `CLAUDE.md` `@AGENTS.md` bridge only when absent. Existing files are preserved.
+- Projects the non-secret Claude Max profile into `.ai/project-profile.json`; authentication fields and session state are excluded.
+- Never modifies existing `.claude/settings.json`, `.claude/settings.local.json`, or `.mcp.json`.
+- Conflicts, symlinks, unowned skill paths, and post-install edits block writes or rollback rather than being overwritten.
+
+P5 is in progress until CI and real-project smoke tests pass. This project-attachment utility does not install MCP servers, run a login flow, or grant permissions.

@@ -398,11 +398,12 @@
         {
           "id": "P5",
           "title": "Safe project attachment and native configuration projection",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "P1",
             "P4"
-          ]
+          ],
+          "evidence": "feat/phase-12-p5-safe-project-attachment-2026-11-29"
         },
         {
           "id": "P6",
@@ -428,7 +429,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 19,
-    "planned": 27
+    "in_progress": 20,
+    "planned": 26
   }
 }
