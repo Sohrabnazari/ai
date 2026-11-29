@@ -217,7 +217,9 @@
       "required": [
         "usage_credits",
         "fable_reset_eligibility",
-        "verified_at"
+        "verified_at",
+        "source",
+        "confidence"
       ],
       "properties": {
         "usage_credits": {
@@ -235,6 +237,26 @@
           ]
         },
         "verified_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "enum": [
+            "provider_usage_ui",
+            "team_admin",
+            "operator_assertion",
+            "unknown"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "authoritative",
+            "observed",
+            "operator_asserted",
+            "unknown"
+          ]
+        },
+        "fable_reset_expires_at": {
           "type": "string",
           "format": "date-time"
         }
