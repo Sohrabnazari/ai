@@ -12,9 +12,11 @@ CATALOG = ROOT / "registry/claude-code-release-capabilities.json"
 SCHEMA = ROOT / "schemas/claude-code-release-capability.schema.json"
 EXPECTED_CONTROLS = {
     "cloud_environment_setup": {"show_environment_diff_before_apply", "explicit_domain_approval", "collect_secrets_in_provider_form", "never_expose_secret_to_model"},
-    "storage_worktree_inventory_and_cleanup": {"preview_disk_usage_and_age", "warn_uncommitted_changes", "require_explicit_removal"},
-    "usage_diagnostics_and_fix_suggestions": {"show_usage_contributors", "preview_recommended_changes", "require_confirmation_before_file_edits"},
+    "storage_worktree_inventory_and_cleanup": {"preview_disk_usage_and_age", "warn_uncommitted_changes", "require_explicit_removal", "support_storage_command_and_settings_dialog", "list_inactive_tasks_for_explicit_removal", "dirty_worktree_requires_separate_confirmation"},
+    "usage_diagnostics_and_fix_suggestions": {"show_usage_contributors", "preview_recommended_changes", "require_confirmation_before_file_edits", "f_key_submits_usage_repair_prompt", "show_claude_md_diff_before_edit"},
     "one_turn_ultrathink_effort": {"scope_xhigh_to_current_turn", "do_not_change_session_default_effort"},
+    "idle_compaction_and_incremental_prompt_updates": {"idle_threshold_about_one_hour_after_cache_expiry", "allow_disable_in_config", "summarize_before_model_switch_when_context_exceeds_target"},
+    "cloud_environment_setup": {"identify_missing_dependency_network_and_api_key", "open_running_app_in_preview_after_health_check", "persist_approved_environment_for_next_session"},
     "auto_mode_trust_setup": {"generate_trust_proposal_only", "operator_approval_before_settings_write"},
 }
 ALLOWED_PLANS = {"pro", "max", "ultra", "team_standard", "team_premium", "enterprise", "unknown"}
