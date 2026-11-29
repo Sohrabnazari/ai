@@ -7,14 +7,14 @@
 - Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
 - Added a pure path normalization/conflict helper and unit tests; it is not a distributed scheduler.
 - Added H0 evidence schema and repeatable provider/worker spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
-- Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
+- Expanded contract fixtures and cross-record validation. B3/E3 contract artifacts exist, but their roadmap milestones remain planned until their full acceptance criteria are met.
 
 ## Unreleased — Brain ingestion, ownership, and H0 spike contracts
 
 - Added immutable source-ingestion event schema with idempotency, raw/normalized digests, scope boundaries, revision links, and quarantine disposition.
 - Defined content-addressed write-once storage, scope-aware deduplication, source revisioning, and ingestion security requirements.
 - Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
-- Added H0 evidence schema and repeatable provider/worker technical-spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
+- Restored the canonical H0 evidence schema and added provider/worker spike protocol, server decision record, and not-run evidence fixtures; no runtime results are claimed.
 - Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
 
 ## Unreleased — Brain and Engineering OS contracts
