@@ -45,6 +45,7 @@ def initialize(database: str | Path) -> None:
         db.execute("""
             CREATE TABLE IF NOT EXISTS outbox_events (
                 event_id TEXT PRIMARY KEY,
+                schema_version TEXT NOT NULL DEFAULT '1.0.0',
                 idempotency_key TEXT NOT NULL UNIQUE,
                 event_type TEXT NOT NULL,
                 source_id TEXT NOT NULL,
@@ -161,7 +162,7 @@ def claim(database: str | Path, *, worker: str, limit: int = 10, lease_seconds: 
                     WHERE event_id=? AND state IN ('pending','retry_wait')
                 """, (worker,token,lease_until,row["event_id"]))
                 claimed.append({
-                    "event_id":row["event_id"],"idempotency_key":row["idempotency_key"],
+                    "schema_version":"1.0.0","event_id":row["event_id"],"idempotency_key":row["idempotency_key"],
                     "event_type":row["event_type"],"source_id":row["source_id"],
                     "scope":row["scope"],"classification":row["classification"],
                     "canonical_ref":row["canonical_ref"],"ciphertext_sha256":row["ciphertext_sha256"],
@@ -232,7 +233,7 @@ def retry(database: str | Path, event_id: str, lease_token: str, *, error_code: 
 def list_events(database: str | Path, state: str | None = None) -> list[dict[str, Any]]:
     if state and state not in STATES:
         raise ValueError("invalid state")
-    columns = """event_id,idempotency_key,event_type,source_id,scope,classification,
+    columns = """schema_version,event_id,idempotency_key,event_type,source_id,scope,classification,
                  ciphertext_sha256,state,attempts,next_attempt_at,receipt_id,last_error_code"""
     with connect(database) as db:
         rows = db.execute(
