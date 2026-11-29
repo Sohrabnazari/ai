@@ -190,6 +190,8 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertEqual(readiness.probe_cli_version(), ("2.1.321", "claude_cli_version"))
         self.assertEqual(run.call_args.args[0], ["/usr/bin/claude", "--version"])
         self.assertNotIn("ANTHROPIC_API_KEY", run.call_args.kwargs["env"])
+        self.assertNotIn("HOME", run.call_args.kwargs["env"])
+        self.assertNotIn("USERPROFILE", run.call_args.kwargs["env"])
 
     def test_runtime_template_refuses_repository_paths(self):
         with self.assertRaisesRegex(ValueError, "outside this repository"):
