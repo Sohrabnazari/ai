@@ -86,11 +86,45 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertEqual(result["api_candidates_requiring_approval"], [snapshot["account_ref"]])
         self.assertFalse(result["api_fallback_authorized"])
 
-    def test_api_authentication_cannot_be_mislabeled_as_subscription(self):
+    def test_api_authentication_cannot_authorize_subscription_dispatch(self):
         snapshot = self.eligible_snapshot()
         snapshot["authentication"]["method"] = "provider_api"
-        with self.assertRaises(SystemExit):
-            MODULE.validate_snapshot(snapshot)
+        MODULE.validate_snapshot(snapshot)
+        now = datetime(2026, 11, 29, 12, 1, tzinfo=timezone.utc)
+        self.assertEqual(
+            MODULE.evaluate_subscription_eligibility(snapshot, "opus", now),
+            "ineligible_authentication_method_mismatch",
+        )
+
+    def test_unknown_authentication_method_fails_closed(self):
+        snapshot = self.eligible_snapshot()
+        snapshot["authentication"]["method"] = "unknown"
+        MODULE.validate_snapshot(snapshot)
+        now = datetime(2026, 11, 29, 12, 1, tzinfo=timezone.utc)
+        self.assertEqual(
+            MODULE.evaluate_subscription_eligibility(snapshot, "opus", now),
+            "ineligible_authentication_method_unknown",
+        )
+
+    def test_free_billing_mode_is_valid_metadata_but_not_subscription_eligible(self):
+        snapshot = self.eligible_snapshot()
+        snapshot["billing_mode"] = "free"
+        MODULE.validate_snapshot(snapshot)
+        now = datetime(2026, 11, 29, 12, 1, tzinfo=timezone.utc)
+        self.assertEqual(
+            MODULE.evaluate_subscription_eligibility(snapshot, "opus", now),
+            "ineligible_billing_mode",
+        )
+
+    def test_subscription_auth_cannot_authorize_api_candidate(self):
+        snapshot = self.eligible_snapshot()
+        snapshot["billing_mode"] = "api"
+        snapshot["authentication"]["method"] = "native_subscription"
+        now = datetime(2026, 11, 29, 12, 1, tzinfo=timezone.utc)
+        self.assertEqual(
+            MODULE.evaluate_api_candidate(snapshot, "opus", now),
+            "ineligible_api_authentication_method_mismatch",
+        )
 
     def test_synthetic_snapshot_is_valid(self):
         MODULE.validate_snapshot(self.snapshot)
