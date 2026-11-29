@@ -5,6 +5,7 @@ This tool never reads provider credentials, browser profiles, or live account st
 """
 import json
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,6 +69,63 @@ def validate_snapshot(snapshot):
                 "non-authoritative usage cannot claim a quota state")
 
 
+def evaluate_subscription_eligibility(snapshot, requested_model, now):
+    """Return an eligibility decision without probing credentials or contacting providers."""
+    if snapshot.get("account_state") != "available":
+        return "ineligible_account_unavailable"
+
+    auth = snapshot.get("authentication", {})
+    if auth.get("state") != "authenticated" or auth.get("confidence") not in {"authoritative", "observed"}:
+        return "ineligible_authentication_unverified"
+    auth_at = auth.get("verified_at")
+    if not auth_at:
+        return "needs_human_authentication_stale"
+    auth_age = (now - datetime.fromisoformat(auth_at.replace("Z", "+00:00"))).total_seconds()
+    if auth_age < 0 or auth_age > 60 * 60:
+        return "needs_human_authentication_stale"
+
+    if snapshot.get("billing_mode") != "subscription":
+        return "ineligible_billing_mode"
+    plan = snapshot.get("plan", {})
+    if plan.get("status") not in {"active", "trial"}:
+        return "ineligible_subscription_status"
+
+    model_access = [
+        item for item in snapshot.get("capabilities", [])
+        if item.get("key") == "model_access" and item.get("value") == requested_model
+    ]
+    if not model_access:
+        return "ineligible_model_not_verified"
+    capability = model_access[0]
+    if capability.get("state") != "available" or capability.get("confidence") not in {"authoritative", "observed"}:
+        return "ineligible_model_not_verified"
+    verified_at = capability.get("verified_at")
+    if not verified_at:
+        return "needs_human_capability_stale"
+    age = (now - datetime.fromisoformat(verified_at.replace("Z", "+00:00"))).total_seconds()
+    if age < 0 or age > 24 * 60 * 60:
+        return "needs_human_capability_stale"
+
+    usage = snapshot.get("usage", {})
+    if usage.get("confidence") != "authoritative" or usage.get("state") in {"unknown", "unavailable"}:
+        return "needs_human_usage_unknown"
+    if usage.get("state") == "near_limit":
+        return "pause_or_human_usage_near_limit"
+    if usage.get("state") == "limit_reached":
+        return "pause_usage_limit_reached"
+    if usage.get("state") != "available":
+        return "needs_human_usage_unknown"
+    usage_at = usage.get("verified_at")
+    if not usage_at:
+        return "needs_human_usage_stale"
+    usage_age = (now - datetime.fromisoformat(usage_at.replace("Z", "+00:00"))).total_seconds()
+    if usage_age < 0 or usage_age > 15 * 60:
+        return "needs_human_usage_stale"
+
+    # The plan tier is intentionally not consulted as a proxy for model access.
+    return "eligible"
+
+
 def validate_policy(policy):
     require(policy["schema_version"] == "1.0.0", "unsupported policy version")
     discovery = policy["account_discovery"]
@@ -95,7 +153,7 @@ def main():
     require(schema["additionalProperties"] is False, "snapshot schema must reject undeclared fields")
     validate_policy(policy)
     validate_snapshot(snapshot)
-    print("PASS: account entitlement policy and synthetic snapshot")
+    decision = evaluate_subscription_eligibility(snapshot, "opus", datetime(2026, 11, 29, 12, 1, tzinfo=timezone.utc))\n    require(decision == "needs_human_usage_unknown", "unknown account usage must require human review")\n    print("PASS: account entitlement policy and synthetic snapshot")
     print("PASS: plan tier is not treated as model capability; account rotation and quota pooling are disabled")
 
 
