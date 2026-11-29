@@ -264,3 +264,17 @@ Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contra
 - [Registry schema](schemas/phase-12-p8-workstreams.schema.json)
 
 The repository contains multiple overlapping P8 account-entitlement drafts. Reconciliation keeps one private inventory source, one provider-neutral entitlement evaluator, provider-specific evidence adapters, P7 as the sole usage authority, and the existing routing policy as the sole router. This is a coordination contract; no live account was queried.
+
+### P8 Phase 3 — canonical entitlement projection
+
+The follow-up connects the PR #98 private provider inventory, PR #93 provider-neutral entitlement contract, and PR #97 Claude-specific feature evidence through a one-way offline projection. P7 remains the sole usage authority; the projection never copies inventory usage.
+
+- [Canonical projection mapping and privacy boundary](docs/phase-12-p8-canonical-projection.md)
+- [P8 reconciliation plan and progress](docs/phase-12-p8-workstream-reconciliation.md)
+
+~~~bash
+python3 tools/p8_entitlement_projection.py hash-ref --account-ref acct_claude-primary
+python3 tools/p8_entitlement_projection.py project --inventory /path/to/private/provider-account-inventory.json --account-ref acct_claude-primary --claude-evidence /path/to/private/claude-account-entitlements.json --output "$HOME/.local/share/ai-dev-kit/p8/claude-primary.json"
+~~~
+
+P8 reconciliation has 5 phases: 2/5 complete (40%), Phase 3 in progress, 2/5 planned. Three source components are connected in code; acceptance remains 0/3 pending CI and owner review. Free billing is represented separately from paid subscription billing, and unknown auth, plan status, model access or usage never becomes eligible by inference.
