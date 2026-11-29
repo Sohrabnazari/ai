@@ -350,3 +350,5 @@ The report is advisory and fail-closed. It does not read credentials, call provi
 | R2.5 | Real account/runtime verification and operator sign-off | Planned |
 
 **Readiness artifacts: 4/5 (80%). Accepted: 0/5. Live account/runtime evidence: 0.**
+
+**Inventory integration boundary:** this evaluator currently accepts the provider-neutral P8 account snapshot defined by PR #93 plus one runtime-evidence file per account. It does not accept the Phase 11 PR #98 inventory or the Claude-specific installer/account.py snapshot directly. PR #109 is still reconciling the canonical private inventory and P8 contract ownership. Do not copy or convert a populated private inventory into another schema until that decision is reviewed; the adapter is a follow-up to that canonicalization, not a second inventory.
