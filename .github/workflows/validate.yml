@@ -7,6 +7,7 @@ on:
       - main
       - "feat/phase-*"
       - "feat/ai-native-*"
+      - "feat/h0-*"
 
 permissions:
   contents: read
