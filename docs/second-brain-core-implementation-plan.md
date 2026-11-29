@@ -131,7 +131,7 @@ P1.1 tooling status: the generic discovery helper and mocked-command regression 
 | P1.4 Safe link and guard | Read-only guard script delivered | Pending exact-host mount/link test |
 | P1.5 Non-destructive migration | Procedure defined | Pending inventory, checksum, and rollback evidence |
 | P1.6 AgentMemory compatibility | Adapter contract defined | Pending pinned-version and real-agent capture |
-| P1.7 Local outbox | Architecture defined | Pending encrypted queue and replay tests |
+| P1.7 Offline-first encrypted local outbox | Reference utility, schema, fixture, and offline regression tests added in this branch | Private TypeScript runtime integration, age key provisioning, durable server receipt, and cross-device replay pending |
 
 P1.1 tooling readiness is not Phase 1 runtime acceptance. No host-specific operation has been executed.
 
