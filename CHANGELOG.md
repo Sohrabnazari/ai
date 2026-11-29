@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — AI-assisted development orchestrator foundation
+
+- Defined four separate runtime module contracts: Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager.
+- Added the Opus advisor / Haiku delegated-worker routing profile and bounded concurrency defaults.
+- Added a machine-readable execution-plan schema, representative DAG fixture, and cycle/ownership-scope validator.
+- Added a six-phase implementation plan with separate contract and runtime progress reporting.
+- Kept runtime code, Jira integration, and dashboard work outside this reusable template repository.
+
+
 ## Unreleased — Brain and Engineering OS contracts
 
 - Added the Global Brain knowledge taxonomy, scope/trust lifecycle, and source-of-truth policy (B1).
