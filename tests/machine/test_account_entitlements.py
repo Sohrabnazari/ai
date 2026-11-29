@@ -2,6 +2,7 @@
 import copy
 import importlib.util
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,6 +16,40 @@ class AccountEntitlementTests(unittest.TestCase):
     def setUpClass(cls):
         cls.snapshot = MODULE.load("tests/platform/fixtures/account-entitlement-snapshot.example.json")
         cls.policy = MODULE.load("registry/account-entitlement-routing-policy.json")
+
+    def eligible_snapshot(self):
+        snapshot = copy.deepcopy(self.snapshot)
+        snapshot["usage"] = {
+            "state": "available", "source": "provider_account_api",
+            "confidence": "authoritative", "remaining_units": 100,
+            "verified_at": "2026-11-29T12:00:00Z"
+        }
+        return snapshot
+
+    def test_exact_model_capability_and_authoritative_usage_are_required(self):
+        snapshot = self.eligible_snapshot()
+        now = datetime(2026, 11, 29, 12, 1, tzinfo=timezone.utc)
+        self.assertEqual(MODULE.evaluate_subscription_eligibility(snapshot, "opus", now), "eligible")
+
+    def test_premium_plan_alone_does_not_prove_model_access(self):
+        snapshot = self.eligible_snapshot()
+        snapshot["capabilities"] = []
+        now = datetime(2026, 11, 29, 12, 1, tzinfo=timezone.utc)
+        self.assertEqual(MODULE.evaluate_subscription_eligibility(snapshot, "opus", now),
+                         "ineligible_model_not_verified")
+
+    def test_unknown_usage_requires_human_review(self):
+        snapshot = copy.deepcopy(self.snapshot)
+        now = datetime(2026, 11, 29, 12, 1, tzinfo=timezone.utc)
+        self.assertEqual(MODULE.evaluate_subscription_eligibility(snapshot, "opus", now),
+                         "needs_human_usage_unknown")
+
+    def test_subscription_limit_pauses_dispatch(self):
+        snapshot = self.eligible_snapshot()
+        snapshot["usage"]["state"] = "limit_reached"
+        now = datetime(2026, 11, 29, 12, 1, tzinfo=timezone.utc)
+        self.assertEqual(MODULE.evaluate_subscription_eligibility(snapshot, "opus", now),
+                         "pause_usage_limit_reached")
 
     def test_synthetic_snapshot_is_valid(self):
         MODULE.validate_snapshot(self.snapshot)
