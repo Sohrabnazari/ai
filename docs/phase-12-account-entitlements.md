@@ -144,6 +144,8 @@ The Claude helper asks the operator to collect only coarse facts from `/status`,
 - Free: Claude Code is not included in the published individual plan comparison.
 - API PAYG and Enterprise usage-based billing remain separate from subscription execution.
 
+Team usage is per member: Standard seats have 1.25x Pro per-session allowance; Premium seats have 6.25x Pro per-session allowance. Both have weekly limits across all models, with no published weekly multiplier. Fable is listed for Premium seats up to 50% of weekly limits. Team monthly API credits are $20 per Standard seat and $100 per Premium seat, pooled up to $500; those credits fund Claude Platform API/Agent SDK use, not interactive Claude Code or extra subscription usage. Max and Ultra have $100/$200 monthly API credits respectively, also separate from Claude Code usage. Enterprise seat pricing is a seat plus usage at API rates, so it is not treated as an included subscription allowance.
+
 The catalog deliberately does not translate plan tiers into fixed token quotas or automatic concurrency. Runtime `/model` evidence determines actual model access; P7's authoritative usage gate must be rechecked before each dispatch.
 
 Official sources and their capture date are recorded in `registry/claude-plan-entitlements.json`. See also [Claude pricing](https://claude.com/pricing), [Claude Code plan access](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [Claude Code usage and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code), and [usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work).
