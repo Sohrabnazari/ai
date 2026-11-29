@@ -87,7 +87,7 @@ Deliverables in this repository:
 - AgentMemory adapter and compatibility policy.
 - REST/MCP surface and connector interface.
 - Seven-phase plan, dependency graph, machine-readable progress registry, and validator.
-- Ubuntu workstation storage topology, ext4 mount runbook, storage configuration schema/example, and fail-closed mount preflight.
+- Ubuntu workstation storage topology, ext4 mount runbook, storage configuration schema/example, fail-closed mount preflight, and read-only P1.1 discovery helper with mocked-command tests.
 - Explicit reuse of B1/B2/B3 schemas and the existing Global Brain roadmap.
 
 Acceptance:
@@ -100,6 +100,7 @@ Acceptance:
 Estimated effort: 3–5 focused days, after the HDD identity and exact AgentMemory release are verified. The public repository supplies the runbook and configuration contract; actual host setup and runtime code execute in the private deployment.
 
 Storage work packages:
+- Run the read-only `examples/second-brain-storage-discover.sh` helper against the existing candidate path; verify the HDD partition, ext4 filesystem, filesystem UUID, capacity, and actual current mount target. UUID output is opt-in and must remain private.
 - Verify the HDD partition, ext4 filesystem, filesystem UUID, capacity, and actual current mount target with `lsblk`, `blkid`, and indmnt`.
 - Configure a stable UUID-based mount in `/etc/fstab`; never format, repartition, or blindly unmount a path that may only be a directory inside a larger mount.
 - Keep originals and large files on HDD; keep PostgreSQL, extracted content, indexes, embeddings, cache, and encrypted outbox on SSD.
@@ -117,6 +118,8 @@ Capture and outbox tasks:
 - Test offline operation, process restart, duplicate replay, and durable acknowledgment.
 - Ensure originals are read-only by default and generated derivatives are written to SSD.
 - Confirm a missing or wrong HDD mount stops ingestion writers without writing into the mount-point directory.
+
+P1.1 tooling status: the generic discovery helper and mocked-command regression tests are delivered in the public template repository. Operator evidence (real device, filesystem UUID, exact mount target, and capacity) has not been captured; therefore Phase 1 remains planned and runtime completion remains 0%.
 
 Exit gate:
 - One real session from each intended agent is captured or an explicit provider gap is documented.
