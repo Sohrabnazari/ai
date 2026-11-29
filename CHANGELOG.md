@@ -1,3 +1,5 @@
+- Repository audit at 2026-11-29: 164 branches and 129 PR records (106 open, 23 closed, 0 merged); no live provider account was queried.
+
 ## Unreleased — Phase 12 P8 canonical account entitlement projection
 
 - Connected the PR #98 private inventory, PR #93 provider-neutral entitlement contract and PR #97 Claude feature evidence through a one-way offline projection.
