@@ -30,6 +30,7 @@ Running the review-loop on a target generates this inside that project. These pa
 ```text
 <target>/
   .claude/agents/ticket-explorer.md
+  .claude/agents/ticket-worker.md
   .claude/agents/ticket-reviewer.md
   .claude/agents/ticket-test-runner.md
   .claude/skills/review-loop/SKILL.md
