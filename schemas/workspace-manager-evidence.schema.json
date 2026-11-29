@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/workspace-manager-evidence.schema.json",
+  "title": "Workspace Manager conformance evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "repository", "environment", "records"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "minLength": 1},
+    "repository": {"type": "string", "minLength": 1},
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtime_repository", "runtime_version", "os", "git_version"],
+      "properties": {
+        "runtime_repository": {"type": "string", "minLength": 1},
+        "runtime_version": {"type": "string", "minLength": 1},
+        "os": {"type": "string", "minLength": 1},
+        "git_version": {"type": "string", "minLength": 1}
+      }
+    },
+    "records": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scenario", "status", "request", "observed", "evidence_refs", "notes"],
+        "properties": {
+          "scenario": {"enum": ["isolated_worktree_creation", "distinct_workspaces", "dirty_workspace_preservation", "failed_workspace_preservation", "owner_scope_detection", "artifact_gated_cleanup", "publication_boundary"]},
+          "status": {"enum": ["not_run", "passed", "failed", "blocked"]},
+          "request": {"type": "object"},
+          "observed": {"type": "object"},
+          "evidence_refs": {"type": "array", "items": {"type": "string"}},
+          "notes": {"type": "string"}
+        }
+      }
+    }
+  }
+}
