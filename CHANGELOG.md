@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Agent orchestration integrations
+
+- Added a reusable multi-agent orchestration pack covering Loop Engineering, Open SWE/Robin, Agent Squad, and Ruflo.
+- Added candidate capability/ownership matrix, adapter contract, five-phase adoption plan, and benchmark protocol.
+- Added machine-readable integration registry and standard-library CI validation.
+- Registered the pack with the safe installer; no upstream runtime is vendored or deployed.
+- Marked research and contract phases complete; adapter spikes and live benchmark runs remain planned.
+
+
 ## Unreleased — Brain and Engineering OS contracts
 
 - Added the Global Brain knowledge taxonomy, scope/trust lifecycle, and source-of-truth policy (B1).
