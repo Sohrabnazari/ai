@@ -447,7 +447,7 @@ def write_runtime_template(path: Path) -> Path:
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
             json.dump(template, handle, indent=2)
-            handle.write("\\n")
+            handle.write(chr(10))
             handle.flush()
             os.fsync(handle.fileno())
     except Exception:
