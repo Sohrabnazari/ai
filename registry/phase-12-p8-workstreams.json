@@ -3,8 +3,8 @@
   "schema_version": "1.0.0",
   "audit_snapshot": {
     "date": "2026-11-29",
-    "branch_count_at_latest_audit": 138,
-    "pull_request_count": 106,
+    "branch_count_at_latest_audit": 161,
+    "pull_request_count": 127,
     "p8_open_draft_prs": [
       90,
       91,
@@ -155,6 +155,16 @@
       "role": "provider_auth_probe",
       "disposition": "port_unique_probe_as_stacked_follow_up_to_pr_93",
       "runtime_verified": false
+    },
+    {
+      "id": "phase11-r3-provider-auth-probes",
+      "pr": 120,
+      "branch": "feat/phase-11-r3-provider-auth-probes-2026-11-29",
+      "state": "open_draft",
+      "scope": "Privacy-safe Claude and Codex authentication probes; authentication only, not plan or usage evidence",
+      "role": "provider_auth_probe",
+      "disposition": "reuse_without_duplicate_probe_implementation",
+      "runtime_verified": false
     }
   ],
   "existing_follow_on_branches": [
@@ -203,6 +213,14 @@
       "runtime_verified": false,
       "base_branch": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
       "base_roadmap_state": "P12 has P1-P7 and integrated total 59; stale relative to P8 PR #93"
+    },
+    {
+      "id": "phase11-r3-provider-auth-probes",
+      "branch": "feat/phase-11-r3-provider-auth-probes-2026-11-29",
+      "scope": "Privacy-safe Claude and Codex auth probes; do not treat as plan/quota proof",
+      "state": "open_pr",
+      "related_pr": 120,
+      "runtime_verified": false
     }
   ],
   "phase_plan": [
@@ -219,7 +237,7 @@
     {
       "id": 3,
       "name": "Consolidate inventory, entitlement and provider mapping",
-      "state": "planned"
+      "state": "in_progress"
     },
     {
       "id": 4,
