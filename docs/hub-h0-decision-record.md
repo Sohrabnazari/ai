@@ -1,6 +1,18 @@
 # H0 infrastructure and deployment decision record
 
-Status: proposal prepared; not approved. Server-specific values remain unknown until the target host is inspected.
+Status: product constraints confirmed; deployment proposal not approved. Server-specific values remain unknown until the target host is inspected.
+
+## Owner-confirmed product constraints
+
+The owner has confirmed the following project-level choices. They do not approve a specific host, ingress, identity provider, secret store, worker isolation level, or production deployment.
+
+| Area | Confirmed choice | Implementation boundary |
+|---|---|---|
+| Deployment model | Self-hosted | Runtime runs on owner-controlled infrastructure |
+| Autonomy | Semi-autonomous | Human approval remains required for consequential actions |
+| Integration | Unified orchestration with separate boundaries | One orchestration model; project data, credentials, permissions, workspaces, and execution remain isolated |
+
+The machine-readable profile records these under `owner_constraints`; `approval.owner_approved` and `approval.h1_authorized` deliberately remain `false`.
 
 ## Server inventory
 
