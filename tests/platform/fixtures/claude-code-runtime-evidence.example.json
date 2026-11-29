@@ -26,70 +26,102 @@
   "features": {
     "cloud_environment_setup": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "cloud_session",
+      "confidence": "authoritative"
     },
     "storage_dialog": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "desktop_ui",
+      "confidence": "authoritative"
     },
     "usage_insights": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "claude_cli_command",
+      "confidence": "authoritative"
     },
     "idle_compaction": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "claude_cli_command",
+      "confidence": "authoritative"
     },
     "queued_message_restore": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "desktop_ui",
+      "confidence": "authoritative"
     },
     "ultrathink": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "claude_cli_command",
+      "confidence": "authoritative"
     },
     "auto_mode_setup": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "claude_cli_command",
+      "confidence": "authoritative"
     },
     "block_writes_outside_working_directories": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "claude_cli_command",
+      "confidence": "authoritative"
     },
     "cloud_session_no_repository": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "cloud_session",
+      "confidence": "authoritative"
     },
     "model_switch_summarization": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "claude_cli_command",
+      "confidence": "authoritative"
     },
     "incremental_conversation_requests": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "claude_cli_command",
+      "confidence": "authoritative"
     },
     "cloud_routine_effort_picker": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "cloud_session",
+      "confidence": "authoritative"
     },
     "ide_extension_manual_install": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "vscode_extension",
+      "confidence": "authoritative"
     },
     "fork_subagents_default": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "desktop_ui",
+      "confidence": "authoritative"
     },
     "background_subagent_efficiency": {
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "claude_cli_command",
+      "confidence": "authoritative"
     }
   },
   "model_aliases": [
     {
       "alias": "claude-fable-5-2",
       "state": "available",
-      "verified_at": "2026-11-29T11:55:00Z"
+      "verified_at": "2026-11-29T11:55:00Z",
+      "source": "claude_model_command",
+      "confidence": "authoritative"
     }
   ],
   "usage": {
