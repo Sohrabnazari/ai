@@ -255,3 +255,14 @@ python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
 Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+
+
+## Phase 12 P8 — account entitlement and premium-tier discovery
+
+P8 adds privacy-safe contracts for discovering which provider accounts are already connected, what plan tier is reported, and which model/tools are actually available. The plan tier is informational: dispatch requires fresh authentication and runtime capability evidence. Real account snapshots remain local-private; no credentials, emails, account IDs, billing details, or real snapshots belong in this repository.
+
+- [P8 account entitlement and tier-aware routing plan](docs/phase-12-account-entitlements.md)
+- [Account entitlement snapshot schema](schemas/account-entitlement-snapshot.schema.json)
+- [Account entitlement routing policy](registry/account-entitlement-routing-policy.json)
+
+The initial policy prefers existing eligible subscription entitlements, keeps subscription and API budgets separate, and forbids quota pooling, identity switching, automatic account rotation, or automatic plan upgrades.
