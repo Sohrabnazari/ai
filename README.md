@@ -272,7 +272,7 @@ python3 installer/account.py validate ~/.config/ai-dev-kit/accounts/claude-prima
 python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-primary.json
 ```
 
-The template starts with unknown values and does not inspect or connect an account. Populate it only from sanitized facts in `/status`, `/usage`, `/model`, and account Settings. Keep the resulting snapshot outside Git.
+The template starts with unknown values and null verification timestamps; it does not inspect or connect an account. Populate it only from sanitized facts in `/status`, `/usage`, `/model`, and account Settings. Keep the resulting snapshot outside Git.
 
 
 
