@@ -26,4 +26,4 @@ The pack is additive under .ai/vendor/packs/dify-workflows/. Review generated co
 - workflow-catalog.md: workflow boundaries and input/output contracts.
 - mcp-tools.md: proposed tools, authorization, and invocation rules.
 
-See the [architecture decision](../../../docs/dify-workflow-orchestration.md) and [five-phase plan](../../../docs/dify-implementation-plan.md).
+See the [architecture decision](https://github.com/Sohrabnazari/ai/blob/main/docs/dify-workflow-orchestration.md) and [five-phase plan](https://github.com/Sohrabnazari/ai/blob/main/docs/dify-implementation-plan.md).
