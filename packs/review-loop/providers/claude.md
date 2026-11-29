@@ -1,6 +1,6 @@
 # Claude Code
 
-The main Claude Code session is **Opus** and acts as engineering lead/advisor/orchestrator. Every subagent is **Haiku**.
+The main Claude Code session is **Opus** and acts as engineering lead/advisor/orchestrator. Every standard subagent is **Haiku**; avoid forked and `model: inherit` subagents in this workflow.
 
 Claude settings in this kit:
 - `model: opus` — actual main-session model.
@@ -17,7 +17,7 @@ Launch explicitly when needed:
 claude --model opus
 ```
 
-Verify the main model with `/model` and worker model/work with `/tasks`. The forced subagent model setting requires Claude Code v2.1.257 or newer.
+Verify the main model with `/model` and worker model/work with `/tasks`. The forced subagent model setting requires Claude Code v2.1.257 or newer. The default three-worker limit is an Opus scheduling policy, not a hard Claude Code semaphore.
 
 Agent files installed by the legacy compatibility installer:
 - `.claude/agents/ticket-explorer.md`
