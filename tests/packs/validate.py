@@ -16,6 +16,8 @@ def safe(p):
 def main():
  schema=read(ROOT/"schemas/pack.schema.json")
  if schema.get("$schema")!="https://json-schema.org/draft/2020-12/schema":fail("wrong schema draft")
+ projection_schema=schema.get("properties",{}).get("projections",{}).get("items",{}).get("properties",{})
+ if projection_schema.get("destination",{}).get("pattern")!=r"^\.claude/":fail("invalid provider projection destination schema")
  reg=read(ROOT/"registry/packs.json"); providers=set(read(ROOT/"registry/providers.json")); skills=read(ROOT/"registry/skills.json")
  if providers!=PROVIDERS:fail("provider registry mismatch")
  manifests={}
