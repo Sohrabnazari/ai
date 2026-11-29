@@ -5,10 +5,14 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 
 from tools.claude_code_preflight import main
 
@@ -16,7 +20,7 @@ from tools.claude_code_preflight import main
 class ClaudeCodePreflightTests(unittest.TestCase):
     def make_cli(self, root: Path, body: str) -> Path:
         executable = root / "claude"
-        executable.write_text("#!/usr/bin/env python3\n" + body, encoding="utf-8")
+        executable.write_text(f"#!{sys.executable}\n" + body, encoding="utf-8")
         executable.chmod(0o755)
         return executable
 
