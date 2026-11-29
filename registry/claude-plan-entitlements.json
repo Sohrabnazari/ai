@@ -11,7 +11,9 @@
     "https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan",
     "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-and-team-plans",
     "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
-    "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan"
+    "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan",
+    "https://support.claude.com/en/articles/17506494-claude-fable-5-2-launch-offers",
+    "https://www.anthropic.com/claude-fable-and-mythos-5-2"
   ],
   "important": [
     "Plan facts describe published baseline entitlements, not guaranteed remaining quota or concurrency.",
@@ -23,8 +25,9 @@
     "Team API credits are $20 per Standard seat and $100 per Premium seat, pooled up to $500 per month; these are separate from Claude Code usage.",
     "Enterprise seat-based usage is billed at API rates and is not an included subscription allowance.",
     "Plan limits can change; live account usage remains authoritative.",
-    "The published Team plan sources do not specify a Fable entitlement for Standard or Premium seats; keep it unknown rather than infer from individual Max/Ultra plans.",
-    "Legacy Max 20x is now named Ultra; preserve the operator-observed plan label but normalize the entitlement tier to ultra using the official rename notice."
+    "Legacy Max 20x is now named Ultra; preserve the operator-observed plan label but normalize the entitlement tier to ultra using the official rename notice.",
+    "Official Fable launch-offer terms: Pro and Team Standard received a one-week inclusion through 2026-11-16 23:59 PT, up to 50% of weekly usage, plus one reset for accounts meeting the 2026-11-09 10:00 PT paid-billing cutoff; after the week, Fable requires usage credits enabled.",
+    "Official Fable launch-offer terms: Max, Ultra, Team Premium, and premium seats on legacy seat-based Enterprise receive one to three resets based on subscription duration; resets expire 2027-03-08 23:59 PT. Standard legacy Enterprise seats, self-serve Enterprise, usage-based Enterprise, and HIPAA-ready Enterprise are excluded."
   ],
   "tiers": {
     "free": {
@@ -63,7 +66,7 @@
       "claude_code_included": true,
       "usage_window": "five_hour_and_weekly",
       "weekly_relative_allowance": "weekly_limit_per_member_across_all_models_unspecified",
-      "fable_entitlement": "not_documented",
+      "fable_entitlement": "usage_credits_only_after_2026_11_16",
       "workload_band": "organization_bounded",
       "session_relative_allowance": "1.25x_pro_per_session",
       "monthly_api_credit_usd": "20_per_seat_subject_to_500_usd_team_pool_cap",
@@ -73,7 +76,7 @@
       "claude_code_included": true,
       "usage_window": "five_hour_and_weekly",
       "weekly_relative_allowance": "weekly_limit_per_member_across_all_models_unspecified",
-      "fable_entitlement": "not_documented",
+      "fable_entitlement": "included_with_separate_weekly_limit_and_eligible_reset",
       "workload_band": "organization_balanced",
       "session_relative_allowance": "6.25x_pro_per_session",
       "monthly_api_credit_usd": "100_per_seat_subject_to_500_usd_team_pool_cap",
@@ -83,7 +86,7 @@
       "claude_code_included": true,
       "usage_window": "consumption_billed",
       "weekly_relative_allowance": "not_a_subscription_allowance",
-      "fable_entitlement": "organization_managed",
+      "fable_entitlement": "premium_legacy_seat_only; standard_seats_excluded",
       "workload_band": "separately_budgeted",
       "session_relative_allowance": "seat_type_and_contract_specific"
     },
@@ -91,7 +94,7 @@
       "claude_code_included": true,
       "usage_window": "consumption_billed",
       "weekly_relative_allowance": "not_a_subscription_allowance",
-      "fable_entitlement": "organization_managed",
+      "fable_entitlement": "not_included",
       "workload_band": "separately_budgeted",
       "session_relative_allowance": "consumption_billed_no_included_allowance"
     },
