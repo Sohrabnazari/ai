@@ -203,6 +203,24 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertEqual(result["recommended_default_model"], "haiku")
         self.assertFalse(result["advanced_model_available"])
 
+    def test_team_premium_fable_is_included_only_after_admin_plan_confirmation(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["plan_tier"] = "team_premium"
+        snapshot["plan_evidence"]["source"] = "team_admin"
+        snapshot["available_model_aliases"].append("claude-fable-5-2")
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertTrue(result["fable_available_by_plan_and_runtime"])
+        self.assertEqual(result["fable_entitlement"], "included_with_separate_weekly_limit_and_eligible_reset")
+
+    def test_team_standard_fable_requires_usage_credits_after_promotion(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["plan_tier"] = "team_standard"
+        snapshot["plan_evidence"]["source"] = "team_admin"
+        snapshot["available_model_aliases"].append("claude-fable-5-2")
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertFalse(result["fable_available_by_plan_and_runtime"])
+        self.assertEqual(result["fable_entitlement"], "usage_credits_only_after_2026_11_16")
+
     def test_team_plan_requires_admin_evidence(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
         snapshot["plan_tier"] = "team_premium"
