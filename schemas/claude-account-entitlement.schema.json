@@ -196,6 +196,67 @@
         "null"
       ],
       "format": "date-time"
+    },
+    "fable_usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "observed_at",
+        "evidence"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "available",
+            "near_limit",
+            "limit_reached",
+            "unknown",
+            "unavailable"
+          ]
+        },
+        "observed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "confidence",
+            "source",
+            "capture_mode"
+          ],
+          "properties": {
+            "confidence": {
+              "enum": [
+                "authoritative",
+                "observed",
+                "estimated",
+                "unknown"
+              ]
+            },
+            "source": {
+              "enum": [
+                "claude_code_usage",
+                "claude_settings_usage",
+                "team_admin",
+                "unknown"
+              ]
+            },
+            "capture_mode": {
+              "enum": [
+                "manual_observation",
+                "provider_native",
+                "admin_console"
+              ]
+            }
+          }
+        }
+      }
     }
   }
 }
