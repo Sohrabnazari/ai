@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from provider_account_inventory import validate_inventory  # noqa: E402
+from provider_account_inventory import account_report, validate_inventory  # noqa: E402
 FIXTURE = json.loads((ROOT / "registry" / "provider-account-inventory.example.json").read_text(encoding="utf-8"))
 
 class ProviderAccountInventoryTests(unittest.TestCase):
