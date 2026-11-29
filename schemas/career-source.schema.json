@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/career-source.schema.json",
+  "title": "Private career source record",
+  "description": "Metadata and provenance for an original private source. Source content stays in private storage.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source_id", "source_kind", "storage_ref", "captured_at", "imported_at", "trust_level", "confidentiality", "consent_state", "extraction_state"],
+  "properties": {
+    "source_id": {"type": "string", "pattern": "^src_[a-z0-9][a-z0-9-]{2,63}$"},
+    "source_kind": {"enum": ["resume", "portfolio", "employment_record", "performance_review", "project_artifact", "education_record", "certificate", "interview_note", "user_statement", "other"]},
+    "label": {"type": "string", "maxLength": 200},
+    "storage_ref": {"type": "string", "minLength": 1, "pattern": "^private://"},
+    "source_uri": {"type": ["string", "null"], "format": "uri"},
+    "media_type": {"type": "string"},
+    "checksum_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "captured_at": {"type": "string", "format": "date-time"},
+    "imported_at": {"type": "string", "format": "date-time"},
+    "trust_level": {"enum": ["user_confirmed", "user_supplied_unverified", "third_party", "generated", "unknown"]},
+    "confidentiality": {"enum": ["private", "sanitized_shareable", "restricted"]},
+    "consent_state": {"enum": ["user_provided", "explicitly_authorized", "third_party_permission_required", "unknown"]},
+    "retention": {"enum": ["retain", "review_on_date", "delete_after_import", "unknown"]},
+    "review_after": {"type": ["string", "null"], "format": "date"},
+    "extraction_state": {"enum": ["not_started", "queued", "extracted", "needs_review", "approved", "rejected", "failed"]},
+    "supersedes_source_id": {"type": ["string", "null"], "pattern": "^src_[a-z0-9][a-z0-9-]{2,63}$"},
+    "notes": {"type": "string", "maxLength": 2000}
+  }
+}
