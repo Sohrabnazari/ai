@@ -14,7 +14,7 @@
     "work_mode": {"enum": ["remote", "hybrid", "onsite", "unknown"]},
     "seniority": {"type": "string"},
     "captured_at": {"type": "string", "format": "date-time"},
-    "source": {"type": "object", "additionalProperties": false, "required": ["kind", "reference"], "properties": {"kind": {"enum": ["company_site", "job_board", "recruiter", "aih awk", "manual", "other"]}, "reference": {"type": "string"}}},
+    "source": {"type": "object", "additionalProperties": false, "required": ["kind", "reference"], "properties": {"kind": {"enum": ["company_site", "job_board", "recruiter", "aihawk", "manual", "other"]}, "reference": {"type": "string"}}},
     "requirements": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["description", "importance"], "properties": {"description": {"type": "string"}, "importance": {"enum": ["must_have", "preferred", "responsibility"]}, "evidence_refs": {"type": "array", "items": {"type": "string"}}, "match": {"enum": ["supported", "partial", "gap", "unknown"]}}}},
     "assessment": {"type": "object", "additionalProperties": false, "required": ["score", "decision", "review_state"], "properties": {"score": {"type": "number", "minimum": 0, "maximum": 100}, "decision": {"enum": ["pursue", "hold", "reject", "not_assessed"]}, "review_state": {"enum": ["pending", "approved", "rejected"]}, "hard_constraints": {"type": "array", "items": {"type": "string"}}, "unknowns": {"type": "array", "items": {"type": "string"}}, "rationale": {"type": "string"}}}
   }
