@@ -19,6 +19,8 @@ The capability catalog is `registry/claude-code-release-capabilities.json`. Its 
 ### Fable 5.2
 
 - The supplied release notes specify `claude-fable-5-2` on Claude Code v2.1.321 or later.
+- Release notes claim up to 30% faster generation than Fable 5.1; this repository has not benchmarked that claim.
+- P9's existing feature-usage gate uses the normalized entitlement key `fable`. The runtime adapter maps `claude-fable-5-2` to `fable` for that gate while separately retaining and verifying the exact `claude-fable-5-2` value from `/model`.
 - P9's existing feature-usage gate uses the normalized entitlement key `fable`. The runtime adapter must map `claude-fable-5-2` to `fable` for that gate while separately retaining and verifying the exact `claude-fable-5-2` value from `/model`; do not weaken the exact-model check.
 - Use Fable for large, open-ended tasks only when the exact alias is present in fresh `/model` evidence and separate Fable allowance is observed.
 - For most coding, prefer the Opus route when the authenticated account exposes it; the logical `opus` alias must still be verified at runtime.
@@ -34,14 +36,35 @@ No promo window is encoded as a permanent entitlement. No actual account was ins
 | Feature | Surface | Account / version gate | Required safety behavior |
 |---|---|---|---|
 | Cloud environment setup | Desktop cloud sessions | Pro, Max, or Ultra plus observed cloud-session entitlement | Approve dependencies/domains; collect API keys in a host-managed form the model cannot read; reuse approved environment; setup-script failure does not block opening the session |
+| No-repository cloud session | Desktop cloud sessions (2.1.318) | Observed cloud-session capability | Explicit no-repository mode; do not attach or create a repository implicitly |
+| Cloud routine effort picker | Cloud routines (2.1.312) | Runtime capability | Select effort on create/edit; do not silently change existing routines |
 | `/storage` | Desktop / CLI | Local capability | Preview deletion; warn about dirty worktrees; require explicit confirmation; keep sessions, conversations, and branches |
 | `/usage` recommendations | CLI | Fresh usage observation | `f` starts a proposed fix; preview CLAUDE.md edits and require approval |
-| Idle compaction | CLI / desktop / VS Code | Version/runtime capability; long idle context | Compact eligible conversations before cache expiry; preserve summary; allow configuration opt-out |
+| Idle compaction | CLI / desktop / VS Code (2.1.314) | Version/runtime capability; long idle context | Compact eligible conversations before cache expiry; preserve summary; allow configuration opt-out |
+| Incremental message transmission | CLI | Runtime capability | Send new messages rather than the full history where supported; preserve required context and do not infer quota savings |
 | Model-switch summary | CLI / desktop / VS Code | Target model visible and context exceeds its limit | Summarize with the current model before switching; preserve handoff context |
 | Queued-message recovery | Desktop local sessions | Local session capability | Restore queued messages after restart with idempotent delivery; never replay acknowledged messages |
+| Fork subagents by default | Desktop / VS Code (2.1.302) | Runtime capability | Forks inherit the full conversation; preserve disjoint work scopes and account for inherited context |
+| Background subagent status efficiency | CLI (2.1.316) | Runtime capability | Status updates use short notes; the release-note ~5% test result is not a guaranteed saving |
 | Fable 5.2 | CLI | v2.1.321+, exact model alias, verified account and separate Fable usage | Tier alone never grants access; no API/provider fallback |
 | `ultrathink` | CLI | Runtime supports xhigh effort | Apply xhigh to one turn only; do not mutate session effort |
 | `/auto-mode-setup` | CLI | Project and recent-command evidence | Draft narrow repo/domain/cloud-storage allowlists; require approval before writing settings; no wildcards or secret values |
+| Working-directory write boundary | CLI (2.1.314) | Explicit settings approval | `permissions.blockWritesOutsideWorkingDirectories` limits Write/Edit/NotebookEdit only; it does not constrain shell, MCP, or hooks |
+| IDE extension install behavior | CLI / IDE (2.1.318) | Runtime capability | No automatic install from IDE terminals; use `/ide` outside the IDE terminal or the editor's extension view |
+
+## Additional release behavior
+
+- Cloud setup may start without a repository (2.1.318), and a failing setup script no longer blocks session startup (2.1.314); surface degraded setup clearly rather than widening access.
+- The `permissions.blockWritesOutsideWorkingDirectories` setting blocks Write, Edit, and NotebookEdit outside configured working directories, but does not limit shell commands, MCP tools, or hooks. It is not a complete sandbox.
+- Desktop and VS Code fork subagents are enabled by default (2.1.302) and inherit the full conversation. Background status updates use shorter notes in 2.1.316; the supplied ~5% usage reduction is a test result, not a universal promise.
+- IDE terminals no longer trigger automatic extension installation (2.1.318). Use `/ide` from an outside terminal or the editor's extension manager.
+- Long conversations send only new messages where supported, reducing repeated request payload without treating payload size as quota measurement.
+
+## Team workflow patterns from the release notes
+
+The engineering notes recommend giving agents clear authority for reversible decisions while keeping destructive and external actions gated. A practical instruction is: “Use your best judgment for reversible decisions, implement the task, then report the decisions made.” For architecture validation, build a throwaway feature in a separate worktree, keep it unpolished, and use the friction points to assess extensibility before deleting it.
+
+These are workflow patterns, not permission to bypass repository approval rules, path ownership, review, or CI.
 
 ## Safety and destructive-action boundaries
 
@@ -72,15 +95,18 @@ No promo window is encoded as a permanent entitlement. No actual account was ins
 |---|---|---|
 | C8.1 | Release/version capability catalog and schema | Implemented as repository artifacts |
 | C8.2 | Fable 5.2 tier, model, and separate-usage gates | Policy mapped to P8/P9; live account evidence pending |
-| C8.3 | Cloud environment and secret-form safety contract | Documented |
+| C8.3 | Cloud environment, no-repository sessions, and routine effort selection | Documented |
 | C8.4 | `/storage` worktree deletion safety contract | Documented |
 | C8.5 | `/usage` recommendations and approved auto-fix contract | Documented |
-| C8.6 | Idle compaction, model-switch summary, queued-message recovery | Documented |
+| C8.6 | Incremental messages, idle compaction, model-switch summary, and queued-message recovery | Documented |
 | C8.7 | One-turn xhigh `ultrathink` contract | Documented |
-| C8.8 | `/auto-mode-setup` scoped trust contract | Documented |
-| C8.9 | Synthetic validation, pack/skill integration, and runtime handoff | Implemented; CI/review pending |
+| C8.8 | `/auto-mode-setup` and working-directory write-boundary controls | Documented |
+| C8.9 | Fork defaults and background-subagent efficiency | Documented |
+| C8.10 | IDE extension installation behavior | Documented |
+| C8.11 | Engineering code-review and throwaway-worktree patterns | Documented |
+| C8.12 | Synthetic validation, pack/skill integration, and runtime handoff | Implemented; CI/review pending |
 
-**C8 contract artifact coverage: 9/9 (100%). Runtime feature verification: 0/9 (0%).** The 100% figure measures schema/policy/documentation artifacts staged in this PR, not the Anthropic product features themselves.
+**C8 contract artifact coverage: 12/12 (100%). Runtime feature verification: 0/16 (0%).** The 100% figure measures schema/policy/documentation artifacts staged in this PR, not the Anthropic product features themselves.
 
 ## Runtime handoff checklist
 
