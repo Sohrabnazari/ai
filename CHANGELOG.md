@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Phase 12 P8 private snapshot writer hardening
+
+- Hardened the local unknown-only template writer with repository/symlink rejection, private parent-directory checks, owner-only file mode, no-follow and create-only flags, flush/fsync, and no-overwrite behavior.
+- Kept the writer local-only; it does not inspect provider credentials or store real account details in Git.
+
 ## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
 
 - Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
