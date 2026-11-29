@@ -41,3 +41,8 @@ jobs:
         run: python3 tests/platform/validate_agent_intelligence.py
       - name: Validate Claude subscription orchestration contracts
         run: python3 tests/platform/validate_claude_orchestration.py
+
+      - name: Validate offline Claude account entitlement snapshot
+        run: python3 tools/claude_entitlements.py registry/claude-account-entitlement.example.json
+      - name: Test Claude account entitlement policy and privacy
+        run: python3 tests/machine/test_claude_entitlements.py
