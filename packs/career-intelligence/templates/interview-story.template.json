@@ -1,0 +1,17 @@
+{
+  "story_id": "story_template",
+  "title": "Example: resolve a delivery bottleneck",
+  "situation": "A recurring workflow created avoidable delivery delays.",
+  "task": "Improve the workflow without reducing quality.",
+  "actions": ["Mapped the repeated steps", "Introduced a reusable process and verification checks"],
+  "result": "The example outcome is intentionally qualitative; replace it only with a sourced result.",
+  "learning": "Capture a baseline and attribution before claiming a measurable impact.",
+  "competencies": ["problem_solving", "technical_ownership"],
+  "target_roles": ["Senior Software Engineer"],
+  "achievement_refs": [],
+  "source_refs": ["src_template"],
+  "confidence": "user_reported",
+  "confidentiality": "private",
+  "review_state": "draft",
+  "updated_at": "2000-01-01"
+}
