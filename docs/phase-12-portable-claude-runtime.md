@@ -161,7 +161,7 @@ P8 extends Phase 12 beyond the portable Claude machine profile. It does not assu
 
 ### Current account visibility
 
-The current ChatGPT account context available to this session is **Free**. The GitHub integration does not expose the user's Claude or Grok subscription tier, and no provider login/account inspection was performed. This status is not written into the public repository. P8 is designed to discover those facts locally after the operator explicitly connects each account.
+The connected GitHub integration does not expose Claude or Grok subscription tiers, and no provider login/account inspection was performed. No real account status or personal plan tier is included in the committed fixtures or public registry. The operator-run capture utility records only normalized facts after the account owner checks the provider's own status and billing screens.
 
 The synthetic example in `tests/platform/fixtures/account-entitlement-snapshot.example.json` is test data only; it is not evidence that any real account has a Max plan or model entitlement.
 
