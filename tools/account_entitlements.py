@@ -18,7 +18,7 @@ FORBIDDEN_KEYS = {
     "secret", "password", "billing_address", "payment_method"
 }
 SECRET_VALUE = re.compile(r"(sk-ant-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{12,})")
-EMAIL_VALUE = re.compile(r"(?i)\\b[^\\s@]+@[^\\s@]+\\.[^\\s@]+\\b")
+EMAIL_VALUE = re.compile(r"(?i)\b[^\s@]+@[^\s@]+\.[^\s@]+\b")
 MAX_AUTH_AGE = timedelta(minutes=60)
 MAX_PLAN_AGE = timedelta(days=7)
 MAX_CAPABILITY_AGE = timedelta(hours=24)
@@ -47,7 +47,7 @@ def parse_time(value, field):
 def walk_private_data(value, path="$"):
     if isinstance(value, dict):
         for key, child in value.items():
-            normalized = re.sub(r"([a-z0-9])([A-Z])", r"\\1_\\2", str(key)).lower().replace("-", "_")
+            normalized = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", str(key)).lower().replace("-", "_")
             require(normalized not in FORBIDDEN_KEYS, "sensitive field is forbidden: " + path + "." + key)
             yield from walk_private_data(child, path + "." + key)
     elif isinstance(value, list):
