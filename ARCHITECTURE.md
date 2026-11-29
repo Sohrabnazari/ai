@@ -106,3 +106,12 @@ The machine profile and export/import utility are distribution tooling, not a re
 ### Usage-aware run recovery (Phase 12 P7)
 
 The recovery contracts define checkpoints, authoritative subscription-usage decisions, and append-only run events. The AI Coding Hub runtime owns checkpoint persistence and execution. Raw prompts, model outputs, credentials, session IDs, and private paths are excluded. Unknown usage pauses for human review; token/API-equivalent estimates are never treated as subscription allowance. Same-session resume requires P6 runtime evidence, and all resume operations require explicit human approval.
+
+
+## Subscription account entitlement and capacity (Phase 13)
+
+Phase 13 adds a privacy-safe account snapshot and evidence-based capacity decision contract. The distribution repository owns schemas, synthetic fixtures, policy examples and local decision logic; the AI Coding Hub owns live provider account discovery, secret injection, authoritative usage ingestion, scheduling and operator dashboard runtime.
+
+Plan tiers are provider-defined and versioned rather than hard-coded to mutable commercial plan names. Authentication does not prove plan entitlement; a CLI token count does not prove remaining subscription allowance. Only documented provider entitlement/usage sources can authorize automatic capacity growth. Operator attestations remain display-only.
+
+Capacity is bounded by the minimum of verified tier limits, runtime-tested concurrency, operator limits, policy ceilings and authoritative usage state. The initial ceiling is two global sessions and two per account. Growth requires repeated authoritative observations, successful canary tasks and explicit operator approval. Automatic account rotation, quota failover, API fallback and mid-task identity changes are prohibited.
