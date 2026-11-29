@@ -296,4 +296,14 @@ Keep LLM extraction, embedding generation, and document parsing off the retrieva
 4. Confirm engineering-first connector order and deferred general personal-data ingestion.
 5. Confirm the seven-phase plan and the distinction between design progress and runtime progress.
 
-## Personal Life OS extension\n\nThe Notion/Craft-inspired personal workspace is tracked separately so it does not silently broaden the engineering-first ingestion scope or duplicate Engineering OS state. It adds PARA, Inbox, planning/timeboxing, goals, learning, habits, journal, finance, travel, documents, contacts, and approval-gated automation as private runtime domains.\n\n- [Life OS domain contract and architecture](second-brain-life-os-extension.md)\n- [Life OS machine-readable roadmap](../registry/second-brain-life-os-roadmap.json)\n- [Life OS record schema](../schemas/second-brain-life-os-record.schema.json)\n\nThe Life OS extension has 5 phases (LIFE-0 through LIFE-4): 1 contract/design phase delivered and 4 runtime phases planned. Runtime completion is 0%. These are an extension track, not a rewrite of the 7-phase SBC core plan.\n\nNo runtime completion, provider compatibility, load-test result, or deployment success is claimed by this plan.
+## Personal Life OS extension\n\nThe Notion/Craft-inspired personal workspace is tracked separately so it does not silently broaden the engineering-first ingestion scope or duplicate Engineering OS state. It adds PARA, Inbox, planning/timeboxing, goals, learning, habits, journal, finance, travel, documents, contacts, and approval-gated automation as private runtime domains.\n\n- [Life OS domain contract and architecture](second-brain-life-os-extension.md)\n- [Life OS machine-readable roadmap](../registry/second-brain-life-os-roadmap.json)\n- [Life OS record schema](../schemas/second-brain-life-os-record.schema.json)\n\nThe Life OS extension has 5 phases (LIFE-0 through LIFE-4): 1 contract/design phase delivered and 4 runtime phases planned. Runtime completion is 0%. These are an extension track, not a rewrite of the 7-phase SBC core plan.\n\n## Personal Life OS extension
+
+The Notion/Craft-inspired personal workspace is tracked separately so it does not silently broaden the engineering-first ingestion scope or duplicate Engineering OS state. It adds PARA, Inbox, planning/timeboxing, goals, learning, habits, journal, finance, travel, documents, contacts, and approval-gated automation as private runtime domains.
+
+- [Life OS domain contract and architecture](second-brain-life-os-extension.md)
+- [Life OS machine-readable roadmap](../registry/second-brain-life-os-roadmap.json)
+- [Life OS record schema](../schemas/second-brain-life-os-record.schema.json)
+
+The Life OS extension has 5 phases (LIFE-0 through LIFE-4): 1 contract/design phase delivered and 4 runtime phases planned. Runtime completion is 0%. These are an extension track, not a rewrite of the 7-phase SBC core plan.
+
+No runtime completion, provider compatibility, load-test result, or deployment success is claimed by this plan.
