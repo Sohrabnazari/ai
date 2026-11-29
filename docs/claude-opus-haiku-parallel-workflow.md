@@ -88,9 +88,9 @@ A task is not `done` until required checks pass on the reviewed commit, evidence
 | 3 | Claude model routing and worker roles | Opus main session, forced Haiku subagents, isolated worker |
 | 4 | Parallel execution and ownership safety | Worktree, dependencies, concurrency and conflict rules |
 | 5 | Independent verification and PR gates | Evidence, review, PR, human merge policy |
-| 6 | Installer, regression, and provider validation | Pack validator, installer tests, CI and runtime smoke evidence |
+| 6 | Installer, regression, and provider validation | Pack validator and installer CI passed; live Claude Code smoke test remains pending |
 
-Phases 1–5 are delivered as repository artifacts in this branch. Phase 6 is pending CI and a real Claude Code smoke test. The three-worker limit is an Opus orchestration policy, not a hard runtime-enforced semaphore. The future Engineering OS scheduler must enforce hard concurrency limits. This is an artifact-delivery progress measure, not proof of production runtime readiness.
+Phases 1–5 are complete. Phase 6's pack validation and safe-installer CI checks have passed; a real Claude Code smoke test remains pending. The three-worker limit is an Opus orchestration policy, not a hard runtime-enforced semaphore. The future Engineering OS scheduler must enforce hard concurrency limits. This is an artifact-delivery progress measure, not proof of production runtime readiness.
 
 ## Ownership boundaries
 
