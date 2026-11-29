@@ -71,3 +71,14 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+## Unreleased — Phase 10 V10.1 private social-account capture
+
+- Added an offline, operator-guided CLI to capture one or more social-platform accounts using opaque local references.
+- Added strict schema validation, secret/email rejection, and UI-evidence requirements for verified plan tiers and individual premium entitlements.
+- Added private file handling (0600 files, 0700 newly created parent directories), no-overwrite-by-default, explicit append, duplicate-alias rejection, and symlink-input rejection.
+- Extended growth-plan output to preserve plan verification source and timestamp so the account's premium level is visible with its provenance.
+- Added Markdown/JSON reports showing account plan tier, evidence, eligibility, fit scores, premium dependencies, and a Mermaid chart.
+- Added regression coverage for verified/unverified plan evidence, entitlement provenance, privacy, file permissions, and tier-neutral scoring.
+- No real account was connected or inspected; live profile audit and growth experiments remain blocked pending explicit account authorization.
