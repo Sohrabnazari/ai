@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Phase 13 account capacity reporting and freshness
+
+- Added an all-account report that exposes sanitized provider, plan tier/verification, authentication, subscription, usage, runtime probe, per-account capacity, and aggregate global capacity.
+- Added a strict report schema and included it in the Phase 13 CI workflow.
+- Changed CLI freshness evaluation to use current UTC time by default; CI uses a fixed fixture time. Future-dated and stale snapshot/auth/subscription/plan/usage/runtime evidence now fails closed.
+- Added an explicit account-state cap so disabled, stale, unauthenticated, or inactive accounts always produce zero effective capacity.
+- Kept scale-up non-automatic: reports can only request operator review; two authoritative observations, three successful canaries, and explicit approval remain required.
+- Added private report output with home-path expansion, repository-path rejection, mode 0600, and no-overwrite behavior.
+- Expanded regression tests for future/stale evidence, plan visibility, report invariants, and private output. No live account was queried.
+
+
 ## Unreleased — Phase 12 P7 usage-aware recovery
 
 - Added versioned checkpoint, authoritative subscription-usage gate, and append-only recovery-event schemas.
