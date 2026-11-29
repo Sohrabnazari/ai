@@ -21,7 +21,7 @@ At the audit snapshot:
 | Work | Existing PR / branch | What it already covers | Proposed disposition |
 |---|---|---|---|
 | Private provider-account inventory | [PR #98](https://github.com/Sohrabnazari/ai/pull/98) | Local private inventory schema, offline template/validate/report CLI, provenance and privacy rules | Keep as the inventory-source candidate under Phase 11 R3 |
-| Provider-neutral entitlement snapshot and evaluator | [PR #93](https://github.com/Sohrabnazari/ai/pull/93) | Account/plan/auth/billing/capability snapshot, selection policy, validator and dispatch decision evaluator | Preferred P8 contract/evaluator baseline, subject to review and diff comparison |
+| Provider-neutral entitlement snapshot and evaluator | [PR #93](https://github.com/Sohrabnazari/ai/pull/93) | Account/plan/auth/billing/capability snapshot, selection policy, validator and entitlement eligibility evaluation | Preferred P8 contract baseline, subject to review and diff comparison |
 | Claude-specific per-feature entitlement evidence | [PR #97](https://github.com/Sohrabnazari/ai/pull/97) | Claude plan evidence, per-feature eligibility, freshness and fail-closed decisions | Candidate provider-specific mapping/adapter to integrate with the P8 baseline |
 | Operator-attested local plan capture | [PR #91](https://github.com/Sohrabnazari/ai/pull/91) | Offline local capture, plan evidence and conservative single-session eligibility | Port only the useful capture behavior into the canonical inventory; do not keep a second account schema |
 | Offline-first local capability policy | [PR #96](https://github.com/Sohrabnazari/ai/pull/96) | Local runtime detection and offline operation classification | Keep separate from subscription entitlement; do not merge its local-model policy into P8 |
@@ -30,7 +30,7 @@ At the audit snapshot:
 | Claude Ultra-specific preflight | [PR #101](https://github.com/Sohrabnazari/ai/pull/101) | Local Ultra plan/usage observation and conservative thresholds | Treat as an optional Claude profile, not a generic default; do not assume the user's plan is Ultra |
 | Earlier account preflight draft | [PR #92](https://github.com/Sohrabnazari/ai/pull/92) | Generic local preflight and a Claude auth-method probe | Closed without merge as duplicate; its auth probe is a candidate enhancement only |
 | Earlier plan-gating draft | [PR #88](https://github.com/Sohrabnazari/ai/pull/88) | Claude plan-aware gating | Closed; do not revive without a unique delta |
-| Earlier R3 routing draft | [PR #89](https://github.com/Sohrabnazari/ai/pull/89) | Provider-neutral account entitlement routing | Closed; reuse its useful policy ideas through the canonical stack |\n| Earlier offline-first routing variant | [PR #100](https://github.com/Sohrabnazari/ai/pull/100) | Offline-first account entitlement routing | Closed; superseded by the consolidated P8 direction |
+| Earlier R3 routing draft | [PR #89](https://github.com/Sohrabnazari/ai/pull/89) | Provider-neutral account entitlement routing | Closed; reuse its useful policy ideas through the canonical stack |\n
 
 ## Recommended canonical stack
 
