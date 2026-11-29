@@ -255,4 +255,15 @@ python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
 Phase 12 now has 8/8 milestones in progress and 0/8 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
-\n\n### Phase 12 P8 — account entitlement and premium-tier discovery\n\nP8 defines how the runtime identifies connected provider accounts, verifies plan metadata through documented provider-native sources, and evaluates each model/feature entitlement independently. Premium tier labels alone never grant capabilities. Unknown or stale evidence fails closed; account references are opaque and pinned per run.\n\n- [P8 design and six-sub-phase plan](docs/phase-12-account-entitlement-discovery.md)\n- [Account entitlement snapshot schema](schemas/account-entitlement-snapshot.schema.json)\n- [Account entitlement policy](registry/account-entitlement-policy.json)\n- [Snapshot validator and capability evaluator](tools/account_entitlements.py)\n\nThe checked-in examples are synthetic. No real account, subscription tier, credentials, or quota was inspected. P8 contract progress: 4/6 sub-phases complete (66.7%); live account discovery: 0 providers verified.\n
+
+
+### Phase 12 P8 — account entitlement and premium-tier discovery
+
+P8 defines how the runtime identifies connected provider accounts, verifies plan metadata through documented provider-native sources, and evaluates each model/feature entitlement independently. Premium tier labels alone never grant capabilities. Unknown or stale evidence fails closed; account references are opaque and pinned per run.
+
+- [P8 design and six-sub-phase plan](docs/phase-12-account-entitlement-discovery.md)
+- [Account entitlement snapshot schema](schemas/account-entitlement-snapshot.schema.json)
+- [Account entitlement policy](registry/account-entitlement-policy.json)
+- [Snapshot validator and capability evaluator](tools/account_entitlements.py)
+
+The checked-in examples are synthetic. No real account, subscription tier, credentials, or quota was inspected. P8 contract progress: 4/6 sub-phases complete (66.7%); live account discovery: 0 providers verified.
