@@ -1,7 +1,7 @@
 {
   "id": "claude-ultra-efficiency",
   "name": "Claude Ultra Engineering Efficiency",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Claude Code subscription-only model routing, context efficiency, and usage measurement policies.",
   "dependencies": {
     "core": "0.3.0",
@@ -13,6 +13,7 @@
   "files": [
     { "source": "README.md", "destination": ".ai/vendor/packs/claude-ultra-efficiency/README.md", "strategy": "create-if-missing" },
     { "source": "policies/model-routing.md", "destination": ".ai/vendor/packs/claude-ultra-efficiency/policies/model-routing.md", "strategy": "create-if-missing" },
-    { "source": "policies/context-efficiency.md", "destination": ".ai/vendor/packs/claude-ultra-efficiency/policies/context-efficiency.md", "strategy": "create-if-missing" }
+    { "source": "policies/context-efficiency.md", "destination": ".ai/vendor/packs/claude-ultra-efficiency/policies/context-efficiency.md", "strategy": "create-if-missing" },
+    { "source": "policies/release-capabilities.md", "destination": ".ai/vendor/packs/claude-ultra-efficiency/policies/release-capabilities.md", "strategy": "create-if-missing" }
   ]
 }
