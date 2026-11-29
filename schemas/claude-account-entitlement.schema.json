@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/claude-account-entitlement.schema.json",
+  "title": "Local Claude subscription entitlement snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_type", "provider", "product", "plan_tier", "subscription_auth_confirmed", "usage_credits_enabled", "ultra_verification", "weekly_usage_percent", "source", "local_preflight"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "record_type": {"const": "claude_subscription_entitlement_snapshot"},
+    "provider": {"const": "anthropic"},
+    "product": {"const": "claude_code"},
+    "plan_tier": {"enum": ["pro", "max", "ultra", "team", "enterprise", "unknown"]},
+    "subscription_auth_confirmed": {"type": "boolean"},
+    "usage_credits_enabled": {"enum": [true, false, "unknown"]},
+    "ultra_verification": {"enum": ["verified", "temporary_limit", "not_applicable", "unknown"]},
+    "current_session_bar_visible": {"type": ["boolean", "null"]},
+    "weekly_usage_percent": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "fable_weekly_usage_percent": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "weekly_reset_at": {"type": ["string", "null"], "format": "date-time"},
+    "source": {"type": "object", "additionalProperties": false, "required": ["kind", "url", "observed_at"], "properties": {
+      "kind": {"const": "manual_claude_settings_usage"},
+      "url": {"const": "https://claude.ai/settings/usage"},
+      "observed_at": {"type": "string", "format": "date-time"}
+    }},
+    "local_preflight": {"type": "object", "additionalProperties": false, "required": ["claude_cli_found", "claude_cli_version", "api_key_environment_present", "provider_override_environment_present"], "properties": {
+      "claude_cli_found": {"type": "boolean"},
+      "claude_cli_version": {"type": ["string", "null"], "maxLength": 100},
+      "api_key_environment_present": {"type": "boolean"},
+      "provider_override_environment_present": {"type": "boolean"}
+    }},
+    "decision": {"enum": ["eligible", "needs_review", "pause", "blocked"]},
+    "reasons": {"type": "array", "items": {"type": "string", "maxLength": 240}, "maxItems": 20}
+  }
+}
