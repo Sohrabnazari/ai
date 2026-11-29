@@ -147,7 +147,7 @@ P8 extends Phase 12 beyond the portable Claude machine profile. It does not assu
 | 5 | Synthetic fixtures, safety validator, regression tests and CI | Added in this PR; CI pending |
 | 6 | Real account onboarding, stale-state refresh and live routing integration | Planned for Hub runtime |
 
-**P8 progress: 0/6 accepted complete; 3/6 have staged artifacts in this draft PR (50% staged).** Runtime account discovery is 0%: the contract layer does not log in to providers, inspect browser profiles, read credentials, or call account APIs.
+**P8 progress: 0/6 accepted complete; 4/6 have staged artifacts in this draft PR (50% staged).** Runtime account discovery is 0%: the contract layer does not log in to providers, inspect browser profiles, read credentials, or call account APIs.
 
 ### Account selection rules
 
@@ -176,3 +176,6 @@ The synthetic example in `tests/platform/fixtures/account-entitlement-snapshot.e
 - [ ] Pause or request human review on unknown/stale usage; no estimated quota.
 - [ ] Verify no identity switching, quota pooling, automatic rotation, or silent API fallback.
 - [ ] Run account-selection tests against synthetic and operator-approved local profiles.
+
+
+The first provider-specific P8 implementation is a Claude Code local profile: `installer/account.py`, `schemas/claude-account-entitlement.schema.json`, `registry/claude-plan-entitlements.json`, and synthetic Max/Ultra/unknown fixtures. It supports local doctor, template, validate and recommend commands. It does not automatically log in or query account state. Other provider adapters remain planned.
