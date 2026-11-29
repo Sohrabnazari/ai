@@ -13,13 +13,13 @@
       97,
       101,
       104,
-      111,
       112
     ],
     "closed_duplicate_prs": [
       88,
       92,
-      100
+      100,
+      111
     ],
     "closed_related_prs": [
       89,
@@ -140,10 +140,10 @@
       "id": "phase12-p8-offline-tier-routing-variant",
       "pr": 111,
       "branch": "feat/phase-12-p8-account-entitlements-2026-11-29",
-      "state": "open_draft",
+      "state": "closed",
       "scope": "Offline-first account entitlement and premium-aware routing variant with task-class selection",
       "role": "duplicate_entitlement_variant",
-      "disposition": "compare_then_consolidate_against_pr_93",
+      "disposition": "closed_as_duplicate",
       "runtime_verified": false
     },
     {
@@ -160,10 +160,12 @@
   "existing_follow_on_branches": [
     {
       "id": "phase12-p9-entitlement-dispatch",
-      "branch": "feat/phase-12-p9-entitlement-dispatch-evaluator-2026-11-29",
-      "scope": "Deterministic eligibility/dispatch decision evaluator and tests; diverges from P8 PR #93 by 14 commits ahead and 45 behind",
-      "state": "branch_exists_pr_not_found",
-      "runtime_verified": false
+      "branch": "feat/phase-12-p9-dispatch-evaluator-canonical-2026-11-29",
+      "scope": "Canonical P9 evaluator PR #128; deterministic decision preflight on P8, with older alternatives #122 and #125",
+      "state": "open_pr",
+      "runtime_verified": false,
+      "related_pr": 128,
+      "history_state": "25 commits ahead and 8 behind P8 at latest scan; GitHub mergeable=false; latest P8 files synchronized but branch rebase/conflict resolution remains a merge gate"
     },
     {
       "id": "phase13-local-account-discovery",
@@ -243,10 +245,30 @@
   "roadmap_reconciliation": {
     "canonical_p8_branch": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29",
     "canonical_p8_milestones": 54,
-    "phase12_milestones": 8,
+    "p9_milestones": 1,
+    "phase12_milestones": 9,
+    "canonical_p8_p9_total": 55,
     "phase13_branch_reported_milestones": 59,
     "phase13_branch_phase12_count": 7,
-    "expected_combined_milestones_after_p8_stack": 60,
-    "merge_gate": "rebase Phase 13 branches on reviewed P8 and reconcile registry/README before merge"
+    "expected_combined_milestones_after_p8_p9_stack": 61,
+    "merge_gate": "rebase Phase 13 branches on reviewed P8+P9 and reconcile registry/README before merge"
+  },
+  "p9_evaluator_candidates": {
+    "canonical_pr": 128,
+    "canonical_branch": "feat/phase-12-p9-dispatch-evaluator-canonical-2026-11-29",
+    "alternatives": [
+      {
+        "pr": 122,
+        "role": "eligibility evaluator variant",
+        "disposition": "compare_unique_deltas_only"
+      },
+      {
+        "pr": 125,
+        "role": "advisor-worker model mapping variant",
+        "disposition": "keep role mapping optional and evidence-backed; do not hard-code model roles"
+      }
+    ],
+    "canonical_reason": "PR #128 is explicitly ported onto the selected P8 contract and includes active/trial, auth, exact-model, usage freshness, no-fallback, and two-session-cap rules.",
+    "runtime_verified": false
   }
 }
