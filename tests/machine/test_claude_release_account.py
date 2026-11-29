@@ -66,7 +66,7 @@ class ClaudeReleaseAccountTests(unittest.TestCase):
     def test_operator_supplied_release_notes_never_authorize_feature(self):
         catalog = MODULE.load_json(MODULE.CATALOG_PATH)
         result = self.evaluate(snapshot(), catalog=catalog)
-        self.assertEqual(result["reason"], "release_source_not_verified")
+        self.assertEqual(result["reason"], "feature_source_not_verified")
 
     def test_paid_tier_does_not_prove_cloud_feature(self):
         data = snapshot()
@@ -95,6 +95,37 @@ class ClaudeReleaseAccountTests(unittest.TestCase):
             "source": "provider_cli", "confidence": "authoritative", "verified_at": STAMP
         })
         self.assertEqual(self.evaluate(data, "fable_5_2_model")["status"], "eligible")
+
+    def test_fable_team_premium_uses_included_plan_allowance_without_credit_opt_in(self):
+        data = snapshot(tier="team", label="Team Premium")
+        result = self.evaluate(data, "fable_5_2_model")
+        self.assertEqual(result["status"], "eligible")
+
+    def test_documented_feature_can_be_evaluated_while_catalog_has_unverified_claims(self):
+        data = snapshot(tier="max", label="Max")
+        result = self.evaluate(data, "fable_5_2_model")
+        self.assertEqual(result["status"], "eligible")
+        self.assertFalse(self.catalog["source"]["verified"])
+
+    def test_fable_reset_requires_fresh_explicit_settings_evidence(self):
+        data = snapshot(tier="max", label="Max")
+        missing = self.evaluate(data, "fable_reset_for_eligible_legacy_subscribers")
+        self.assertEqual(missing["reason"], "fable_reset_not_verified")
+        data["capabilities"].append({
+            "key": "usage_window", "value": "fable_limit_reset", "state": "available",
+            "source": "provider_cli", "confidence": "authoritative", "verified_at": STAMP,
+            "reset_at": "2027-03-08T23:59:00-08:00"
+        })
+        self.assertEqual(self.evaluate(data, "fable_reset_for_eligible_legacy_subscribers")["status"], "eligible")
+
+    def test_fable_reset_after_expiry_is_blocked(self):
+        data = snapshot(tier="max", label="Max")
+        data["capabilities"].append({
+            "key": "usage_window", "value": "fable_limit_reset", "state": "available",
+            "source": "provider_cli", "confidence": "authoritative", "verified_at": STAMP,
+            "reset_at": "2026-11-16T23:59:00-08:00"
+        })
+        self.assertEqual(self.evaluate(data, "fable_reset_for_eligible_legacy_subscribers")["reason"], "fable_reset_expired_or_outside_offer_window")
 
     def test_fable_requires_exact_model_alias(self):
         data = snapshot()
