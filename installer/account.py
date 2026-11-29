@@ -148,7 +148,7 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
     if tier == "free":
         result.update(status="blocked", reason="Claude Code is not included with the Free plan; do not attempt subscription execution.")
         return result
-    if tier in {"api_payg", "enterprise_usage_based"} or snapshot["auth_method"] != "claude_subscription":
+    if tier in {"api_payg", "enterprise_seat", "enterprise_usage_based"} or snapshot["auth_method"] != "claude_subscription":
         result.update(status="blocked", reason="This Phase 12 profile is subscription-only; API/cloud/usage-billed authentication is a separate billing mode.")
         return result
     if snapshot["api_key_env_present"]:
