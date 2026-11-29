@@ -88,6 +88,8 @@ def main():
         "career-achievement.schema.json",
         "career-opportunity.schema.json",
         "career-application.schema.json",
+        "career-record-envelope.schema.json",
+        "career-resume-variant.schema.json",
     ]
     schemas = {}
     for filename in schema_files:
@@ -101,9 +103,32 @@ def main():
         ("application-record.template.json", "career-application.schema.json", ROOT / "packs/career-intelligence/templates"),
         ("career-achievement.json", "career-achievement.schema.json", FIXTURES),
         ("career-opportunity.json", "career-opportunity.schema.json", FIXTURES),
+        ("career-record-envelope.json", "career-record-envelope.schema.json", FIXTURES),
+        ("career-resume-variant.json", "career-resume-variant.schema.json", FIXTURES),
+        ("resume-variant.template.json", "career-resume-variant.schema.json", ROOT / "packs/career-intelligence/templates"),
     ]
     for filename, schema_name, folder in fixtures:
         validate(load(folder / filename), schemas[schema_name], filename)
+
+    record_schema = schemas["career-record-envelope.schema.json"]
+    if record_schema["properties"]["scope"].get("const") != "private" or record_schema["properties"]["sensitivity"].get("const") != "restricted":
+        fail("career record envelope must enforce private scope and restricted sensitivity")
+    if "private_owner_id" not in record_schema.get("required", []):
+        fail("career record envelope must require a private owner")
+    invalid_record = load(FIXTURES / "career-record-envelope.json")
+    invalid_record["scope"] = "global"
+    try:
+        validate(invalid_record, record_schema, "invalid-private-scope")
+    except SystemExit:
+        pass
+    else:
+        fail("career record envelope accepted non-private scope")
+
+    taxonomy = load(ROOT / "registry/knowledge-taxonomy.json")
+    brain_schema = load(SCHEMAS / "knowledge-item.schema.json")
+    for career_type in ("career_profile", "career_achievement", "career_resume_variant", "career_interview_story"):
+        if career_type not in taxonomy.get("types", []) or career_type not in brain_schema["properties"]["type"]["enum"]:
+            fail(f"career knowledge type is not registered: {career_type}")
 
     packs = load(ROOT / "registry/packs.json")
     skills = load(ROOT / "registry/skills.json")
@@ -127,7 +152,7 @@ def main():
         if destination.is_absolute() or ".." in destination.parts or not str(destination).startswith(".ai/vendor/"):
             fail(f"unsafe pack destination: {mapping['destination']}")
 
-    print("Validated 4 Career Intelligence schemas, 4 fixtures/templates, pack registration, and skill registration.")
+    print("Validated 6 Career Intelligence schemas, 8 fixtures/templates, private-scope invariants, Brain taxonomy mapping, pack registration, and skill registration.")
 
 
 if __name__ == "__main__":
