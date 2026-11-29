@@ -25,7 +25,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P1 | Machine profile contract | In progress | Versioned schema and Claude Max profile; secret-bearing fields rejected |
 | P2 | Machine detection and doctor | In progress | OS/architecture/runtime discovery; missing-prerequisite report; no credential inspection |
 | P3 | Portable profile export/import | In progress | Integrity-checked archive; safe import; no secrets; overwrite refused unless explicit |
-| P4 | Cross-platform bootstrap | Planned | Idempotent Linux/macOS/Windows setup with dry-run, backups and explicit permission boundaries |
+| P4 | Cross-platform bootstrap | In progress | Idempotent Linux/macOS/Windows install/upgrade planner with dry-run, explicit apply, package-manager gates and state backups |
 | P5 | Project attachment and config projection | Planned | Attach selected packs/skills and project-local config without overwriting native settings |
 | P6 | Claude runtime adapter evidence | Planned | Pinned CLI capability matrix for sessions, subagents, worktrees, cancellation and structured output |
 | P7 | Usage-aware orchestration and recovery | Planned | Bounded concurrency, resumable attempts, usage-limit pause behavior and audit evidence |
@@ -36,15 +36,24 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 - profiles/claude-max.json: portable Claude-only profile with local interactive authentication.
 - installer/machine.py: detect, doctor, export and import commands.
 - tests/machine/test_machine.py: profile, archive integrity, secret rejection, unsafe member and overwrite tests.
+- installer/bootstrap.py: cross-platform Git/Claude Code prerequisite planning, native/Homebrew/WinGet install and upgrade paths, explicit apply gate, and local method/version state with timestamped backups.
+- tests/machine/test_bootstrap.py: dry-run, OS routing, system-package permission, idempotency, method discovery, state backup, and symlink refusal tests.
 - CI runs the machine-profile regression suite.
 
 The doctor reports whether Git and Claude Code executables are available. It deliberately does not inspect authentication; users authenticate locally with Claude Code. Import stores only the profile under the user's XDG configuration directory and never invokes a login flow.
 
 ## Install and migrate
 
-From a fresh checkout:
+From a fresh checkout, inspect the bootstrap plan before applying it:
 
 ```bash
+python3 installer/bootstrap.py plan
+python3 installer/bootstrap.py install
+# Add --apply to execute. Add --allow-system-packages only when Git is missing
+# and you explicitly approve package-manager changes.
+python3 installer/bootstrap.py install --apply
+python3 installer/bootstrap.py install --apply --allow-system-packages
+python3 installer/bootstrap.py upgrade --apply
 python3 installer/machine.py detect
 python3 installer/machine.py doctor
 claude
@@ -84,12 +93,17 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 - The manifest records a SHA-256 digest and size; import verifies both before writing.
 - Import rejects extra members, links, oversized files and malformed bundles without extracting archive paths.
 - Existing local profiles are not overwritten by default.
+- Bootstrap is dry-run by default; --apply is required for installation or upgrade.
+- Git installation requires a second explicit --allow-system-packages flag. Linux package-manager elevation is visible in the plan; macOS Homebrew and Windows WinGet are user-selected prerequisites.
+- The official Claude native installer is downloaded to a temporary file before execution on Linux/macOS; the Windows PowerShell installer uses Anthropic's documented endpoint. No installer script is stored in the repository.
+- Bootstrap never edits shell startup files, global Claude settings, MCP configuration, project files, or authentication state.
+- The bootstrap state file records only installer method, executable path, version, and timestamp. Existing state is backed up before replacement; installed binaries are managed by their package manager and are not rolled back by this tool.
 - The profile uses a strict field allowlist; secret-like keys and known credential token patterns are rejected.
 - Authentication and provider quota are not inspected or represented as portable state.
 - Project configuration remains project-owned; global settings are never modified by this tool.
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: 3 are in progress and 4 are planned. The initial implementation slices are present but remain open until CI and review pass. Cross-platform dependency installation, project attachment, live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
+Phase 12 has 7 milestones: 4 are in progress (P1–P4) and 3 are planned (P5–P7). The in-progress slices remain open until CI, review, and real-machine evidence pass. Project attachment, live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
