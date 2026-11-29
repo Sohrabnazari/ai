@@ -95,7 +95,8 @@
       "additionalProperties": false,
       "required": [
         "confidence",
-        "source"
+        "source",
+        "capture_mode"
       ],
       "properties": {
         "confidence": {
@@ -112,6 +113,13 @@
             "claude_settings_usage",
             "team_admin",
             "unknown"
+          ]
+        },
+        "capture_mode": {
+          "enum": [
+            "manual_observation",
+            "provider_native",
+            "admin_console"
           ]
         }
       }
