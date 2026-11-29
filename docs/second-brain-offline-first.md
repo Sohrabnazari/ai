@@ -72,7 +72,7 @@ The central service may be unavailable indefinitely without affecting local capt
 The reference helper at examples/second-brain-offline-outbox.py uses only Python's standard library and SQLite. It is a local queue/reference implementation, not a production sync daemon.
 
 Properties:
-- Stores opaque age-v1 ciphertext only; plaintext payloads are rejected.
+- Stores opaque age-v1 ciphertext only; plaintext payloads are rejected. The helper checks the age envelope header, not cryptographic authenticity; the producer must encrypt with age and the receiving side must verify decryption/authentication before accepting the payload.
 - Stores a ciphertext SHA-256 digest and a non-secret key reference, never the encryption identity/passphrase.
 - Uses SQLite transactions with synchronous=FULL, a unique idempotency key, and restrictive local file permissions.
 - Supports pending → leased → acknowledged/retry_wait/dead_letter transitions.
@@ -102,7 +102,7 @@ A sync worker claims due events only when online, uploads ciphertext, verifies t
 
 Offline mode does not require a premium AI account, API key, local model, or GPU.
 
-The current online expansion profile is constrained by the owner's confirmed subscriptions:
+The current online expansion profile is constrained by the owner's confirmed subscriptions (user-reported on 2026-11-28; account authentication and entitlement have not been independently inspected):
 - Claude Pro: USD 20/month.
 - Grok subscription: USD 30/month.
 - Combined subscription budget: USD 50/month.
@@ -114,7 +114,7 @@ These subscriptions are not API credits. The local-first runtime must:
 - Treat account plan names as eligibility hints, not guaranteed quota. Use authoritative provider-reported limits only; token estimates are not subscription allowance.
 - Never scrape, export, or store session cookies, OAuth tokens, browser profiles, or provider credentials in the vault/outbox.
 - If a subscription or capability is unavailable, remain in offline mode; do not substitute an unapproved provider.
-- Route Claude/Grok work through the existing subscription orchestration profile (PR #27) instead of creating another model router.
+- Route Claude/Grok work through the existing subscription orchestration profile (PR #27) and provider preflight (PR #85), instead of creating another model router. Account-entitlement discovery proposals already exist in PRs #88, #90, #91, #92, and #93; this outbox branch does not duplicate them. Select one canonical entitlement implementation before merging that stack.
 - Do not enable ChatGPT/Codex/Gemini, API providers, local inference, or GPU-dependent features in this initial offline-first slice.
 
 Cloud processing is separate from capture:
