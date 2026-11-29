@@ -51,12 +51,17 @@ def detect_local_tools(which: Callable[[str], str | None] = shutil.which) -> dic
     """Check only executable presence. Never execute provider commands or inspect auth."""
     rows = []
     for provider, config in PROVIDERS.items():
-        commands = [{"name": command, "installed": which(command) is not None} for command in config["commands"]]
+        commands = [
+            {"name": command, "installed": which(command) is not None,
+             "classification": "candidate_only" if command == "agent" else "provider_named"}
+            for command in config["commands"]
+        ]
         rows.append({
             "provider": provider,
             "product": config["product"],
             "commands": commands,
-            "cli_available": any(item["installed"] for item in commands),
+            "cli_available": any(item["installed"] and item["classification"] == "provider_named" for item in commands),
+            "candidate_cli_available": any(item["installed"] and item["classification"] == "candidate_only" for item in commands),
             "plan_tier": "not_inspected",
             "authentication": "not_inspected",
             "quota": "not_inspected",
@@ -176,7 +181,7 @@ def _local_path(path: Path) -> Path:
         pass
     else:
         raise inventory_tools.InventoryError("Account inventory must stay outside the Git repository.")
-    if target.exists() and target.is_symlink():
+    if target.is_symlink():
         raise inventory_tools.InventoryError("Refusing to follow a symlink for account inventory.")
     return target
 
