@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Phase 12 P8 offline-first mode
+
+- Added an offline/online operation policy that distinguishes local repository work from remote inference, Git, search, MCP, and sync operations.
+- Added read-only local runtime discovery for Ollama, llama.cpp, and LM Studio without network calls, server startup, model downloads, or credential inspection.
+- Added an offline capability profile schema that separates operator-declared plan labels from authoritative entitlement evidence.
+- Added fail-closed classification and local fallback gating; a local runtime and model artifact are insufficient without a successful smoke-test record.
+- Kept Claude subscription inference network-dependent and API/external-provider billing fallback disabled.
+- Added isolated CI validation and regression coverage. Real-host offline acceptance and local inference smoke evidence remain pending.
+
 ## Unreleased — Phase 12 P7 usage-aware recovery
 
 - Added versioned checkpoint, authoritative subscription-usage gate, and append-only recovery-event schemas.
