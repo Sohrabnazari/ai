@@ -300,18 +300,19 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 | P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
 | P2 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
 | P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
-| P4 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
+| P4 | Cross-platform dependency bootstrap and upgrade | In progress | Dry-run planner, explicit apply/system-package gates, native/Homebrew/WinGet install and upgrade paths, local state backups |
 | P5 | Safe project attachment and native configuration projection | Planned | Reuse existing safe installer; preserve project-owned files and native settings |
 | P6 | Claude Code runtime compatibility and session evidence | Planned | Pinned CLI matrix and live smoke tests for sessions, subagents, worktrees and cancellation |
 | P7 | Usage-aware orchestration, pause/resume and recovery | Planned | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
 
 ### Phase 12 progress
 
-- Milestones: 3 of 7 in progress; 4 planned.
+- Milestones: 4 of 7 in progress; 3 planned.
 - Profile schema and preset: added in this branch; CI result pending.
 - Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
 - Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
-- Cross-platform installer, automated project attachment, live Claude Code runtime tests and quota-aware scheduler: not implemented.
+- Cross-platform bootstrap: implemented with explicit dry-run/apply and package-manager permission gates; real-machine install/upgrade smoke tests remain pending.
+- Automated project attachment, live Claude Code runtime compatibility evidence and quota-aware scheduler: not implemented.
 
 ```mermaid
 xychart-beta
@@ -321,7 +322,7 @@ xychart-beta
   bar [4, 3]
 ```
 
-This chart reports milestone state, not effort-weighted completion. The three in-progress milestones remain open pending review and live-machine evidence; CI run #434 passed. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. The four in-progress milestones remain open pending review and live-machine evidence. PR #57's P1–P3 CI passed; P4's CI and real-machine install/upgrade smoke tests remain pending. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 
@@ -329,8 +330,8 @@ This chart reports milestone state, not effort-weighted completion. The three in
 |---|---:|---:|
 | Merged | 1 | 1.9% |
 | Open stacked draft PR | 6 | 11.3% |
-| In progress | 18 | 34.0% |
-| Planned | 28 | 52.8% |
+| In progress | 19 | 35.8% |
+| Planned | 27 | 50.9% |
 | **Total** | **53** | **100%** |
 
 Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
