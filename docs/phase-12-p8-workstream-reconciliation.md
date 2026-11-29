@@ -74,7 +74,7 @@ xychart-beta
 
 ## Relationship to the wider roadmap
 
-Phase 12 contains **9 milestones (P1–P9)**. The P8 reconciliation above is an internal five-phase implementation plan, not five extra platform milestones. P9 dispatch work remains in separate draft PRs #122/#128/#130.
+Phase 12 contains **9 milestones (P1–P9)**. The P8 reconciliation above is an internal five-phase implementation plan, not five extra platform milestones. P9 dispatch work remains in separate draft PRs #122/#128/#130. PR #128 is the selected P9 candidate on PR #93, but GitHub currently reports it as not mergeable and its own description reports 8 commits of base-branch divergence; do not treat it as ready to merge.
 
 Phase 13 is the **13th numbered project workstream** and contains **6 work packages (U1–U6)**. PR #129 reports 6/6 work-package artifacts present but 0/6 accepted complete; its provider-source review covers 5/5 providers, while automatic official account/usage adapters remain 0/5. Its roadmap snapshot has 9 top-level tracks and 59 milestones, but that snapshot still counts Phase 12 as P1–P7 (7 milestones). The canonical Phase 12 P1–P9 stack has 9 milestones, so replacing the old 7-milestone Phase 12 segment adds two and yields an expected integrated total of 61. The seven AC capacity items are nested under U5, not additional global milestones. The P8 projection is an input to Phase 13 account/capacity reporting, not proof that live account or runtime validation has happened.
 
