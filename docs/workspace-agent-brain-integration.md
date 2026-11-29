@@ -91,14 +91,22 @@ Only durable, relevant decisions, architecture records, runbooks, and verified l
 | 12.1 | Workspace discovery and repository/worktree inventory | Relative-path inventory contract, project-to-Brain links, symlink/worktree rules | Defined |
 | 12.2 | Provider-neutral role routing | Sol/Luna role contract and Claude/Codex mappings with model validation rules | Defined |
 | 12.3 | Brain access and privacy policy | Read-only defaults, allowlist indexing, exclusions, approval boundaries | Defined |
-| 12.4 | Local discovery and adapter capability probes | Tested discovery against the actual workspace and installed CLIs | Planned |
+| 12.4 | Local discovery and adapter capability probes | Read-only inventory CLI and temporary-workspace tests added; real local scan pending | Tool and unit tests added |
 | 12.5 | Durable orchestration and isolated parallel execution | Working task DAG, worktree scheduler, independent review, evidence capture | Planned |
 | 12.6 | Controlled multi-repository pilot and rollout | Successful end-to-end pilot, rollback/install report, measured cost and reliability | Planned |
 
-**Contract progress:** 3/6 phases defined (50%).  
+**Contract/tooling progress:** 4/6 phases have artifacts (67%).  
 **Runtime progress:** 0/6 phases verified (0%).
 
 These are phase counts, not effort-weighted completion estimates. The local workspace and provider CLIs have not been inspected by this repository change.
+
+## Read-only inventory CLI
+
+Run from the repository checkout:
+
+    python3 tools/workspace_inventory.py --root /path/to/workspace
+
+The default command emits JSON to stdout, does not read project/Brain file contents, and only checks configured roots and Git markers. Add --probe-provider-versions to execute detected CLIs with --version (5-second timeout). Persisting an inventory requires an explicit --output Planning/agent-orchestration/inventory.json; other output paths are refused. The inventory contains relative paths and provider presence/version metadata only.
 
 ## Acceptance checklist
 
