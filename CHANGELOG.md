@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Universal AI Development Platform
+
+- Added monitoring, orchestration, and hybrid operating modes, independently configurable from supervised, semi-autonomous, and highly autonomous policies.
+- Added organization/project/workflow/task/session policy inheritance, capability-level decisions, immutable execution snapshots, and payload-bound approvals.
+- Added external coding-agent integration contracts for managed, observed, and attached sessions, including local companion and normalized event ingestion.
+- Added platform API, logical storage, task lifecycle, SSE, and dashboard metric contracts.
+- Added execution profile schema, reusable presets, and standard-library validation.
+- Extended the machine-readable roadmap with eight universal-platform phases (U1–U8).
+
 ## Unreleased — AI Native platform integration
 
 - Added the integrated Global Brain / Project Brain / Engineering OS / AI Coding Hub architecture and explicit ownership boundaries.

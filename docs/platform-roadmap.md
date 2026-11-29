@@ -18,6 +18,7 @@ The reusable template foundation is on `main`. Six follow-on phases exist as ope
 | Global Brain | 8 | Planned | B1–B8 below |
 | Engineering OS | 9 | Planned | E1–E9 below |
 | Remote hub runtime | 7 | Proposed | H0–H6 in remote-hub implementation plan |
+| Universal AI Development Platform | 8 | Planned | U1–U8; see universal platform architecture |
 
 ## Delivery dependency graph
 
@@ -100,14 +101,63 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (Phases 2–7).
-- 24 planned milestones across Global Brain (8), Engineering OS (9), and Hub runtime (7).
+- 32 planned milestones across Global Brain (8), Engineering OS (9), Hub runtime (7), and Universal AI Platform (8).
 
 ```mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "Planned"]
-  y-axis "Milestones" 0 --> 24
-  bar [1, 6, 24]
+  y-axis "Milestones" 0 --> 32
+  bar [1, 6, 32]
 ```
 
 The chart counts roadmap items only. It does not claim that 1/31 of all engineering effort is complete or that each milestone has equal effort. Update the JSON registry when a milestone's state changes; regenerate or update the table/chart in the same change.
+
+
+## Universal AI Development Platform expansion
+
+The new product expansion has **8 delivery phases (Phase 0–7)**, tracked as U1–U8. These are separate from the existing template/Brain/Engineering OS/Hub milestones.
+
+| Phase | ID | Scope | State | Acceptance gate |
+|---|---|---|---|---|
+| 0 | U1 | Product contracts, operating modes, autonomy model, policy boundaries | Planned | Architecture and schemas reviewed |
+| 1 | U2 | Project/task dashboard and derived analytics | Planned | Authoritative task data drives explainable dashboard metrics |
+| 2 | U3 | Integration gateway, local companion, external sessions | Planned | Existing tools register and report normalized events |
+| 3 | U4 | Hierarchical policy engine and approvals | Planned | Every execution has an audited effective policy snapshot |
+| 4 | U5 | Managed agents, adapters, isolated workspaces | Planned | Validated agent executes a bounded task in isolation |
+| 5 | U6 | Workflow templates, scheduling, verification, review | Planned | End-to-end workflow runs with evidence and approval gates |
+| 6 | U7 | Security, analytics, observability, recovery | Planned | Isolation, replay, audit, and recovery gates pass |
+| 7 | U8 | Highly autonomous policy-controlled lifecycle | Planned | Adversarial and production-readiness gates pass |
+
+~~~mermaid
+flowchart TD
+  F7[Existing integrated architecture] --> U1[Phase 0: contracts and policy model]
+  U1 --> U2[Phase 1: dashboard]
+  U1 --> U3[Phase 2: external integrations]
+  U1 --> U4[Phase 3: autonomy policy engine]
+  U3 --> U5[Phase 4: managed agent execution]
+  U4 --> U5
+  U5 --> U6[Phase 5: workflow orchestration]
+  U2 --> U7[Phase 6: security and observability]
+  U6 --> U7
+  U7 --> U8[Phase 7: highly autonomous lifecycle]
+~~~
+
+See [universal platform architecture](universal-ai-development-platform.md), [autonomy policy](autonomy-policy-and-execution.md), [external agent integration](external-agent-integration.md), and [API/storage contracts](platform-api-and-storage-contracts.md).
+
+## Updated roadmap progress
+
+The registry now tracks **39 milestones**: 1 merged, 6 in open draft PRs, and 32 planned. This is a milestone-count view, not an effort-weighted code-completion percentage.
+
+- Merged: 1/39 (2.6%).
+- Open draft PR: 6/39 (15.4%).
+- Planned: 32/39 (82.1%).
+- New universal-platform runtime phases: 0/8 implemented; all eight remain planned. This PR contributes architecture, schemas, presets, and validation, not the runtime dashboard or orchestration services.
+
+~~~mermaid
+xychart-beta
+  title "All tracked platform milestones by delivery state"
+  x-axis ["Merged", "Open draft PR", "Planned"]
+  y-axis "Milestones" 0 --> 32
+  bar [1, 6, 32]
+~~~

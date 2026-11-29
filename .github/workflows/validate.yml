@@ -27,3 +27,5 @@ jobs:
         run: python3 tests/installer/test_manage.py
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
+      - name: Validate execution profiles and autonomy presets
+        run: python3 tests/platform/validate_execution_profiles.py

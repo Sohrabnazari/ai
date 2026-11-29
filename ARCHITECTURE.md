@@ -28,6 +28,12 @@ The complete platform has five planes:
 
 Read [the integrated platform blueprint](docs/platform-integration-blueprint.md), [the delivery roadmap](docs/platform-roadmap.md), [the data model](docs/platform-data-model.md), and [implementation boundaries](docs/platform-implementation-boundaries.md).
 
+## Configurable platform operation
+
+Monitoring, orchestration, and hybrid are operating modes. Supervised, semi-autonomous, and highly autonomous are independent policy presets. Provider selection is separate. Policies resolve across organization, project, workflow, task, and session scopes.
+
+See docs/universal-ai-development-platform.md and docs/autonomy-policy-and-execution.md.
+
 ## Pack catalog and dependencies
 
 The registry is `registry/packs.json`. Every registered pack has a manifest validated by `schemas/pack.schema.json` and `tests/packs/validate.py`.

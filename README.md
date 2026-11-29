@@ -153,3 +153,15 @@ The target system connects five independently owned planes: Global Brain, per-pr
 The roadmap records the foundation as merged, Phases 2–7 as open draft PR milestones, and Global Brain / Engineering OS / hub runtime milestones as planned. CI validates it with `python3 tests/platform/validate_roadmap.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
+
+
+## Universal AI Development Platform
+
+The platform supports three independently selectable operating modes (monitoring, orchestration, hybrid), three autonomy presets (supervised, semi-autonomous, highly autonomous), and policy inheritance from organization through project, workflow, task, and session. Existing coding agents and developer workflows can be observed or attached without replacing them.
+
+- [Universal platform architecture and eight-phase delivery plan](docs/universal-ai-development-platform.md)
+- [Autonomy policy, capability grants, and approval controls](docs/autonomy-policy-and-execution.md)
+- [External coding-agent and tool integration contract](docs/external-agent-integration.md)
+- [Platform API, database, lifecycle, and dashboard data contracts](docs/platform-api-and-storage-contracts.md)
+- [Execution profile schema](schemas/execution-profile.schema.json)
+- [Reusable execution profile presets](registry/execution-profiles.json)
