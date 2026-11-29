@@ -66,6 +66,18 @@ class ReleaseReadinessTests(unittest.TestCase):
         result = readiness.evaluate(self.account("pro"), evidence, self.now)
         self.assertFalse(result["features"]["fable_5_2"]["dispatch_ready"])
 
+    def test_pro_cannot_use_legacy_max_ultra_team_premium_reset(self):
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["billing"]["fable_reset_eligibility"] = "eligible"
+        result = readiness.evaluate(self.account("pro"), evidence, self.now)
+        self.assertFalse(result["features"]["fable_5_2"]["dispatch_ready"])
+
+    def test_max_with_verified_reset_and_model_alias_is_ready(self):
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["billing"]["fable_reset_eligibility"] = "eligible"
+        result = readiness.evaluate(self.account("max"), evidence, self.now)
+        self.assertTrue(result["features"]["fable_5_2"]["dispatch_ready"])
+
     def test_fable_opted_in_usage_credits_allow_billing_gate(self):
         evidence = json.loads(json.dumps(self.evidence))
         evidence["billing"]["usage_credits"] = "enabled"
