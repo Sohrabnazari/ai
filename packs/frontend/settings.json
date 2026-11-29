@@ -1,6 +1,5 @@
 {
-  "model": "sonnet",
-  "advisorModel": "opus",
+  "model": "opus",
   "worktree": {
     "baseRef": "head"
   },
