@@ -264,5 +264,16 @@ P8 adds privacy-safe contracts for discovering which provider accounts are alrea
 - [P8 account entitlement and tier-aware routing plan](docs/phase-12-account-entitlements.md)
 - [Account entitlement snapshot schema](schemas/account-entitlement-snapshot.schema.json)
 - [Account entitlement routing policy](registry/account-entitlement-routing-policy.json)
+- [P8.2 local-private account inventory](docs/phase-12-account-inventory.md)
+
+Create an unknown template, fill it only with sanitized operator-observed facts, and store it outside the repository:
+
+~~~bash
+python3 installer/accounts.py template --output ~/.local/share/ai-dev-kit/account-template.json
+python3 installer/accounts.py add ~/.local/share/ai-dev-kit/account-template.json
+python3 installer/accounts.py list
+~~~
+
+The inventory uses opaque aliases and owner-only local storage. It does not log in, inspect provider credentials, call account APIs, or infer remaining quota. P8 has 4/6 sub-phases with staged artifacts (66.7%), 0/6 accepted complete, and 0% live account discovery.
 
 The initial policy prefers existing eligible subscription entitlements, keeps subscription and API budgets separate, and forbids quota pooling, identity switching, automatic account rotation, or automatic plan upgrades.
