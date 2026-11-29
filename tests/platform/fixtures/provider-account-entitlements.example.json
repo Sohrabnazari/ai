@@ -1,0 +1,52 @@
+{
+  "synthetic": true,
+  "snapshot_date": "2026-11-29",
+  "accounts": [
+    {
+      "schema_version": "1.0.0",
+      "snapshot_id": "sample-claude-primary",
+      "provider_id": "claude-code",
+      "account_ref": "claude-primary",
+      "observed_at": "2026-11-29T12:00:00Z",
+      "observation": { "source": "user_confirmed", "authority": "user_confirmed", "adapter_version": null, "evidence_ref": null },
+      "authentication": { "state": "valid", "auth_mode": "native_subscription", "checked_at": "2026-11-29T12:00:00Z" },
+      "plan": { "provider_plan_label": "synthetic user-confirmed plan label", "normalized_tier": "premium", "tier_confidence": "user_confirmed", "verified_at": "2026-11-29T12:00:00Z", "entitlement_codes": ["synthetic-model-access"] },
+      "availability": { "state": "available", "checked_at": "2026-11-29T12:00:00Z", "reason_code": null },
+      "capabilities": { "available_models": ["runtime-discovered-model-a"], "features": ["coding", "structured-output"], "max_context_tokens": null },
+      "usage_windows": [
+        { "window": "weekly", "state": "available", "source": "account_usage_source", "confidence": "authoritative", "remaining_percent": 72, "reset_at": "2026-12-01T00:00:00Z", "observed_at": "2026-11-29T12:00:00Z" }
+      ],
+      "authorization": { "enabled": true, "selected_for_new_runs": true, "allowed_project_refs": ["project-sample"], "allowed_task_classes": ["discovery", "implementation", "review"] }
+    },
+    {
+      "schema_version": "1.0.0",
+      "snapshot_id": "sample-claude-secondary",
+      "provider_id": "claude-code",
+      "account_ref": "claude-secondary",
+      "observed_at": "2026-11-29T12:00:00Z",
+      "observation": { "source": "user_confirmed", "authority": "user_confirmed", "adapter_version": null, "evidence_ref": null },
+      "authentication": { "state": "unknown", "auth_mode": "unknown", "checked_at": null },
+      "plan": { "provider_plan_label": null, "normalized_tier": "unknown", "tier_confidence": "unknown", "verified_at": null, "entitlement_codes": [] },
+      "availability": { "state": "unknown", "checked_at": "2026-11-29T12:00:00Z", "reason_code": "not_checked" },
+      "capabilities": { "available_models": [], "features": [], "max_context_tokens": null },
+      "usage_windows": [
+        { "window": "weekly", "state": "unknown", "source": "unknown", "confidence": "unknown", "remaining_percent": null, "reset_at": null, "observed_at": "2026-11-29T12:00:00Z" }
+      ],
+      "authorization": { "enabled": false, "selected_for_new_runs": false, "allowed_project_refs": [], "allowed_task_classes": [] }
+    },
+    {
+      "schema_version": "1.0.0",
+      "snapshot_id": "sample-codex-premium-disabled",
+      "provider_id": "codex-cli",
+      "account_ref": "codex-sample",
+      "observed_at": "2026-11-29T12:00:00Z",
+      "observation": { "source": "user_confirmed", "authority": "user_confirmed", "adapter_version": null, "evidence_ref": null },
+      "authentication": { "state": "valid", "auth_mode": "oauth", "checked_at": "2026-11-29T12:00:00Z" },
+      "plan": { "provider_plan_label": "synthetic premium label", "normalized_tier": "premium", "tier_confidence": "user_confirmed", "verified_at": "2026-11-29T12:00:00Z", "entitlement_codes": [] },
+      "availability": { "state": "available", "checked_at": "2026-11-29T12:00:00Z", "reason_code": null },
+      "capabilities": { "available_models": ["runtime-discovered-model-b"], "features": ["coding"], "max_context_tokens": null },
+      "usage_windows": [],
+      "authorization": { "enabled": true, "selected_for_new_runs": true, "allowed_project_refs": ["project-sample"], "allowed_task_classes": ["implementation"] }
+    }
+  ]
+}
