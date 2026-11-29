@@ -47,7 +47,7 @@ A provider account snapshot records:
 1. Discover only provider accounts explicitly connected by the operator.
 2. Keep real account identity in the provider's native credential store; use opaque aliases in local runtime metadata.
 3. Prefer an existing eligible subscription account with verified capability evidence.
-4. Rank eligible accounts by task capability first, then authoritative remaining allowance, effective cost, and latency.
+4. Rank by exact task capability, authoritative usage state, and billing-mode preference. Do not compare raw quota units across providers unless a future runtime normalizes their semantics; multiple eligible subscriptions require operator selection.
 5. Treat subscription and API billing as separate budgets and transports.
 6. Unknown/stale usage is not interpreted as available quota; P7's human-review/pause policy applies.
 7. Do not pool quotas, switch identities, rotate accounts to evade limits, or upgrade a plan automatically.
