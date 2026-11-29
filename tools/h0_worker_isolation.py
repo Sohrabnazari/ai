@@ -179,24 +179,43 @@ def evidence_record(scenario: str, status: str, docker_version: str,
     }
 
 
-def write_evidence(directory: Path, records: list[dict[str, Any]]) -> list[str]:
+def write_evidence(directory: Path, records: list[dict[str, Any]],
+                   artifact_payload: dict[str, Any]) -> list[str]:
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     if directory.is_symlink() or not directory.is_dir():
         raise ProbeError("evidence path must be a real directory")
-    paths = []
+    artifact_dir = directory / "artifacts"
+    artifact_dir.mkdir(mode=0o700, exist_ok=True)
+    if artifact_dir.is_symlink() or not artifact_dir.is_dir():
+        raise ProbeError("artifact path must be a real directory")
+    artifact_path = artifact_dir / "worker-smoke-artifact.json"
+    record_paths = [directory / f"{record['scenario']}.json" for record in records]
+    all_paths = [artifact_path, *record_paths]
+    if any(path.exists() or path.is_symlink() for path in all_paths):
+        raise ProbeError("refusing to overwrite existing evidence or artifact files")
+
+    import hashlib
+    artifact_bytes = (json.dumps(artifact_payload, indent=2, sort_keys=True) + "\\n").encode("utf-8")
+    artifact_digest = hashlib.sha256(artifact_bytes).hexdigest()
     for record in records:
-        path = directory / f"{record['scenario']}.json"
-        paths.append(path)
-    if any(path.exists() or path.is_symlink() for path in paths):
-        raise ProbeError("refusing to overwrite existing evidence files")
+        if record["status"] == "passed":
+            record["evidence_refs"] = [
+                "artifact:artifacts/worker-smoke-artifact.json",
+                "sha256:" + artifact_digest,
+            ]
+
     created: list[Path] = []
+    payloads = [(artifact_path, artifact_bytes)]
+    payloads.extend(
+        (record_path, (json.dumps(record, indent=2, sort_keys=True) + "\\n").encode("utf-8"))
+        for record_path, record in zip(record_paths, records)
+    )
     try:
-        for path, record in zip(paths, records):
+        for path, content in payloads:
             descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             created.append(path)
-            with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-                json.dump(record, stream, indent=2, sort_keys=True)
-                stream.write("\n")
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(content)
     except OSError as error:
         for path in created:
             try:
@@ -204,10 +223,10 @@ def write_evidence(directory: Path, records: list[dict[str, Any]]) -> list[str]:
             except OSError:
                 pass
         raise ProbeError("could not write evidence files") from error
-    return [str(path) for path in paths]
+    return [str(path) for path in all_paths]
 
 
-def run_smoke(image: str) -> tuple[list[dict[str, Any]], dict[str, bool]]:
+def run_smoke(image: str) -> tuple[list[dict[str, Any]], dict[str, bool], dict[str, Any]]:
     validate_image_ref(image)
     if not hasattr(os, "getuid") or os.getuid() == 0:
         raise ProbeError("run as a non-root host user; rootless Docker or an isolated test account is recommended")
@@ -256,7 +275,20 @@ def run_smoke(image: str) -> tuple[list[dict[str, Any]], dict[str, bool]]:
         ))
         if not started:
             raise ProbeError("worker container did not complete")
-    return records, checks
+    artifact_payload = {
+        "schema_version": "1.0.0",
+        "docker_server_version": docker_version,
+        "worker_image_ref": image,
+        "configuration_checks": checks,
+        "container_stdout": start_result.stdout,
+        "workspace_probe": output,
+        "limitations": [
+            "not a container escape test",
+            "not a host egress bypass test",
+            "resource exhaustion not stress-tested",
+        ],
+    }
+    return records, checks, artifact_payload
 
 
 def main() -> int:
@@ -281,8 +313,8 @@ def main() -> int:
             return 0
         if not args.confirm_disposable_host:
             raise ProbeError("smoke requires --confirm-disposable-host")
-        records, checks = run_smoke(args.image)
-        evidence_paths = write_evidence(args.evidence_dir, records) if args.evidence_dir else []
+        records, checks, artifact_payload = run_smoke(args.image)
+        evidence_paths = write_evidence(args.evidence_dir, records, artifact_payload) if args.evidence_dir else []
         print(json.dumps({"status": "completed", "configuration_checks": checks,
                           "scenario_statuses": {r["scenario"]: r["status"] for r in records},
                           "evidence_files": evidence_paths,
