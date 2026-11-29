@@ -144,3 +144,5 @@
 
 - Added multi-account reporting by capability: each account is evaluated against its own paired runtime evidence, and multiple eligible accounts require operator choice without automatic selection or rotation.
 - Tightened account/runtime provenance so operator-asserted-only authentication, plan, and runtime-version observations cannot authorize dispatch.
+
+- Corrected runtime Fable gating: Pro/Team Standard require opted-in usage credits after the promotion, while Max/Ultra/Team Premium retain included Fable allowance; legacy resets are evaluated separately and expire by the official deadline.
