@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import re
+import stat
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -88,7 +89,11 @@ def validate_runtime_evidence(data: dict) -> None:
     for name, observation in data["features"].items():
         if set(observation) != {"state", "verified_at"} or observation["state"] not in {"available", "unavailable", "unknown"}:
             raise ValueError(f"invalid feature observation: {name}")
-        parse_time(observation["verified_at"], f"features.{name}.verified_at")
+        if observation["verified_at"] is None:
+            if observation["state"] != "unknown":
+                raise ValueError(f"features.{name}.verified_at may be null only for unknown observations")
+        else:
+            parse_time(observation["verified_at"], f"features.{name}.verified_at")
     if not isinstance(data["model_aliases"], list):
         raise ValueError("model_aliases must be an array")
     for model in data["model_aliases"]:
@@ -96,7 +101,11 @@ def validate_runtime_evidence(data: dict) -> None:
             raise ValueError("invalid model alias observation")
         if not isinstance(model["alias"], str) or not model["alias"]:
             raise ValueError("model alias is required")
-        parse_time(model["verified_at"], "model_aliases.verified_at")
+        if model["verified_at"] is None:
+            if model["state"] != "unknown":
+                raise ValueError("model_aliases.verified_at may be null only for unknown observations")
+        else:
+            parse_time(model["verified_at"], "model_aliases.verified_at")
     usage = data["usage"]
     if set(usage) - {"state", "source", "confidence", "verified_at", "reset_at"} or not {
         "state", "source", "confidence", "verified_at"
@@ -108,7 +117,11 @@ def validate_runtime_evidence(data: dict) -> None:
         raise ValueError("invalid usage source")
     if usage["confidence"] not in {"authoritative", "observed", "operator_asserted", "unknown"}:
         raise ValueError("invalid usage confidence")
-    parse_time(usage["verified_at"], "usage.verified_at")
+    if usage["verified_at"] is None:
+        if (usage["state"], usage["source"], usage["confidence"]) != ("unknown", "unknown", "unknown"):
+            raise ValueError("usage.verified_at may be null only for unknown usage")
+    else:
+        parse_time(usage["verified_at"], "usage.verified_at")
     if usage.get("reset_at"):
         parse_time(usage["reset_at"], "usage.reset_at")
     billing = data["billing"]
@@ -124,7 +137,13 @@ def validate_runtime_evidence(data: dict) -> None:
         raise ValueError("invalid billing evidence source")
     if billing["confidence"] not in {"authoritative", "observed", "operator_asserted", "unknown"}:
         raise ValueError("invalid billing evidence confidence")
-    parse_time(billing["verified_at"], "billing.verified_at")
+    if billing["verified_at"] is None:
+        if (billing["usage_credits"], billing["fable_reset_eligibility"], billing["source"], billing["confidence"]) != (
+            "unknown", "unknown", "unknown", "unknown"
+        ):
+            raise ValueError("billing.verified_at may be null only for unknown billing evidence")
+    else:
+        parse_time(billing["verified_at"], "billing.verified_at")
     if billing.get("fable_reset_expires_at"):
         parse_time(billing["fable_reset_expires_at"], "billing.fable_reset_expires_at")
 
@@ -386,10 +405,16 @@ def write_runtime_template(path: Path) -> Path:
     target = path.expanduser()
     if target.is_symlink() or target.exists():
         raise FileExistsError(f"Refusing to overwrite existing path: {target}")
+    for parent in target.parents:
+        if parent.is_symlink():
+            raise ValueError("Private runtime evidence paths must not traverse symbolic links.")
     resolved = target.resolve()
     if resolved == ROOT or ROOT in resolved.parents:
         raise ValueError("Private runtime evidence must be stored outside this repository.")
     resolved.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if stat.S_IMODE(resolved.parent.stat().st_mode) & 0o077:
+        raise ValueError("Runtime evidence directory must be private (mode 0700).")
+
     stamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     template = {
         "schema_version": "1.0.0",
@@ -399,26 +424,38 @@ def write_runtime_template(path: Path) -> Path:
         "commands": [],
         "effort_levels": [],
         "features": {
-            name: {"state": "unknown", "verified_at": stamp}
+            name: {"state": "unknown", "verified_at": None}
             for name in sorted(FEATURES)
         },
         "model_aliases": [
-            {"alias": FABLE_ALIAS, "state": "unknown", "verified_at": stamp}
+            {"alias": FABLE_ALIAS, "state": "unknown", "verified_at": None}
         ],
         "usage": {
             "state": "unknown", "source": "unknown", "confidence": "unknown",
-            "verified_at": stamp
+            "verified_at": None
         },
         "billing": {
             "usage_credits": "unknown", "fable_reset_eligibility": "unknown",
-            "verified_at": stamp
+            "verified_at": None, "source": "unknown", "confidence": "unknown"
         }
     }
     validate_runtime_evidence(template)
-    descriptor = os.open(resolved, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-        json.dump(template, handle, indent=2)
-        handle.write("\n")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(resolved, flags, 0o600)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            json.dump(template, handle, indent=2)
+            handle.write("\\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+    except Exception:
+        try:
+            resolved.unlink()
+        except OSError:
+            pass
+        raise
     return resolved
 
 
