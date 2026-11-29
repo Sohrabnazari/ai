@@ -270,10 +270,11 @@
         {
           "id": "P4",
           "title": "Provider-native projections and tested merge strategies",
-          "state": "planned",
+          "state": "draft_pr",
           "depends_on": [
             "P3"
-          ]
+          ],
+          "evidence": "PR #10"
         },
         {
           "id": "P5",
@@ -296,7 +297,7 @@
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 9,
-    "planned": 27
+    "draft_pr": 10,
+    "planned": 26
   }
 }
