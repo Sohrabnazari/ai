@@ -223,7 +223,7 @@ def write_evidence(directory: Path, records: list[dict[str, Any]],
             except OSError:
                 pass
         raise ProbeError("could not write evidence files") from error
-    return [str(path) for path in all_paths]
+    return [str(path) for path in record_paths] + [str(artifact_path)]
 
 
 def run_smoke(image: str) -> tuple[list[dict[str, Any]], dict[str, bool], dict[str, Any]]:
@@ -250,7 +250,7 @@ def run_smoke(image: str) -> tuple[list[dict[str, Any]], dict[str, bool], dict[s
         started = False
         try:
             checks = inspect_container(container_id, workspace)
-            run_docker(["start", "--attach", container_id], timeout=60)
+            start_result = run_docker(["start", "--attach", container_id], timeout=60)
             started = True
             output = (workspace / "probe.txt").read_text(encoding="utf-8")
             if output != "h0-worker-probe-ok\n":
