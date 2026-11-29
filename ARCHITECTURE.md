@@ -108,3 +108,8 @@ The machine profile and export/import utility are distribution tooling, not a re
 `installer/attach.py` composes, rather than replaces, the existing pack installer. Pack payloads remain under `.ai/vendor/` and are owned by `installer/manage.py`. The attachment layer installs selected skills under `.claude/skills/`, creates the shared `AGENTS.md`/ `CLAUDE.md` bridge only when absent, and projects a non-secret machine profile into `.ai/project-profile.json`.
 
 The attachment lock and backup journal track hashes. Unowned files, symlinks, conflicts, and post-install drift stop the operation. Existing root instruction files, `.claude/settings*.json`, and `.mcp.json` are preserved; no implicit JSON merge or permission grant occurs. Authentication and session data are never projected.
+
+
+### Claude Code runtime compatibility evidence (Phase 12 P6)
+
+The installer/runtime.py tool imports sanitized evidence from the existing local Claude Code preflight harness. It records capability-level results against a CLI version without executing a model call, reading credentials, or storing raw output. A bounded Haiku smoke does not prove subagent, worktree, cancellation, resume, or permission-denial behavior. Runtime snapshots and real operator evidence remain local; synthetic CI fixtures never count as live subscription evidence.
