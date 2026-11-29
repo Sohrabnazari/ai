@@ -4,7 +4,7 @@ Status: consolidated roadmap. Phase states distinguish merged work, open draft P
 
 ## Current repository delivery status
 
-The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. This branch begins implementation of the first four Global Brain / Engineering OS contract milestones.
+The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. Phase 9 adds B3/E3/H0 contract and experiment protocols; this Phase 10 branch adds Agent Intelligence research governance and registry foundations.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
@@ -15,9 +15,9 @@ The reusable template foundation is on main. Six follow-on phases exist as open 
 | Safe installer | 1 | Draft PR | #4, depends on #3 |
 | Installer regression/release | 1 | Draft PR | #5, depends on #4 |
 | Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
-| Global Brain | 8 | 2 in progress, 6 planned | B1–B2 in this branch; B3–B8 planned |
-| Engineering OS | 9 | 2 in progress, 7 planned | E1–E2 in this branch; E3–E9 planned |
-| Remote hub runtime | 7 | Planned | H0–H6 in remote-hub implementation plan |
+| Global Brain | 8 | 3 in progress, 5 planned | B1–B3 active; B4–B8 planned |
+| Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 active; E4–E9 planned |
+| Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 planned |
 
 ## Delivery dependency graph
 
@@ -50,7 +50,7 @@ Global Brain and Engineering OS contracts can progress in parallel with H0. Prod
 |---|---|---|---|
 | B1 | Brain domain taxonomy and source-of-truth policy | Knowledge, skills, agents, policies, templates, evaluations, sources, and project scope are distinct | In progress |
 | B2 | Canonical metadata and provenance schema | Every item has stable ID, type, scope, source, timestamps, confidence, and review state | In progress |
-| B3 | Immutable source ingestion and deduplication | Imports are immutable, source-linked, hash-addressed and idempotent | Planned |
+| B3 | Immutable source ingestion and deduplication | Imports are immutable, source-linked, hash-addressed and idempotent | In progress |
 | B4 | Replaceable retrieval and indexing abstraction | Keyword-first retrieval works; semantic/vector index is optional and replaceable | Planned |
 | B5 | Project Brain contract and isolation | Project context is isolated and owned by its project repository | Planned |
 | B6 | Reviewed knowledge harvesting and promotion | Project learnings require review and sanitization before global promotion | Planned |
@@ -65,7 +65,7 @@ B1 is specified in [brain-taxonomy.md](brain-taxonomy.md) and [knowledge-taxonom
 |---|---|---|---|
 | E1 | Project/initiative registry | Links Git repo, default branch, Project Brain, template pin, and policy profile | In progress |
 | E2 | Task/dependency state machine | Uses canonical task/evidence contracts; transitions are validated and auditable | In progress |
-| E3 | Ownership and concurrency scheduler | Rejects overlapping write scopes or serializes them explicitly | Planned |
+| E3 | Ownership and concurrency scheduler | Rejects overlapping write scopes or serializes them explicitly | In progress |
 | E4 | Planning and advisor review | Acceptance criteria and owner files are approved before implementation | Planned |
 | E5 | Evidence and verification pipeline | Exact commands, exit codes, artifacts, and criterion evidence are captured | Planned |
 | E6 | Approval inbox | Decisions bind to immutable action payloads with actor and timestamp | Planned |
@@ -100,19 +100,19 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **31 milestones**, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **39 milestones** across five delivery tracks, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 4 active milestones in this branch (B1, B2, E1, E2).
-- 20 planned milestones.
+- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A1).
+- 24 planned milestones.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 20
-  bar [1, 6, 4, 20]
+  y-axis "Milestones" 0 --> 24
+  bar [1, 6, 8, 24]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
@@ -200,9 +200,57 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
 
 
+## Phase 10 — Agent Intelligence & Compatibility
+
+Phase 10 adds a cross-cutting Agent Intelligence subsystem while preserving AgentMemory as the canonical memory foundation and keeping provider execution in the separate AI Hub runtime.
+
+| ID | Deliverable | State | Evidence / next gate |
+|---|---|---|---|
+| A1 | Research source catalog and governance | In progress | Seven-source metadata registry, provenance schema, quarantine/promotion policy, CI validator |
+| A2 | Versioned provider-independent agent profiles | Planned | Role/capability/policy schema and validated profiles |
+| A3 | Instruction and prompt-pattern registry | Planned | Canonical patterns with provenance, license and review state |
+| A4 | Scope-safe context compiler contract | Planned | Reproducible packages, authorization-before-retrieval, budget/conflict/omission evidence |
+| A5 | Provider-neutral workflow catalog | Planned | Shared workflows consumed by multiple provider adapters |
+| A6 | Provider compatibility and version registry | Planned | Version-pinned capability matrix backed by direct evidence |
+| A7 | Agent evaluation and regression harness | Planned | Repeatable golden tasks and safety/retrieval/workflow metrics |
+| A8 | Research ingestion and reviewed promotion pipeline | Planned | Idempotent metadata intake; human approval before canonical promotion |
+
+### Phase 10 progress
+
+- Milestones: 1 of 8 active; 7 planned.
+- Initial contract/documentation slice: source catalog, governance, schemas, architecture, and validator added in this branch.
+- Research sources catalogued: 7 of 7.
+- License reviews: 0 of 7 completed; all are explicitly marked unknown.
+- Runtime context compiler: not implemented.
+- Provider compatibility tests: not executed by this contract slice.
+- Evaluation baselines: not implemented.
+
+```mermaid
+xychart-beta
+  title "Phase 10 milestone state"
+  x-axis ["In progress", "Planned"]
+  y-axis "Milestones" 0 --> 8
+  bar [1, 7]
+```
+
+This chart reports milestone state, not implementation effort. A1 is not complete until its registry/policy validation passes in CI and its provenance/review rules are accepted. No runtime completion is claimed.
+
+### Integrated roadmap state after Phase 10 planning
+
+| State | Count | Share |
+|---|---:|---:|
+| Merged | 1 | 2.6% |
+| Open stacked draft PR | 6 | 15.4% |
+| In progress | 8 | 20.5% |
+| Planned | 24 | 61.5% |
+| **Total** | **39** | **100%** |
+
+Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
+
+
 ## Phase 11 — Agent orchestration integrations
 
-A separate five-phase workstream evaluates Loop Engineering, Open SWE/Robin, Agent Squad, and Ruflo. It is intentionally tracked outside the 31 core platform milestones until runtime work is approved and evidence-backed.
+A separate five-phase workstream evaluates Loop Engineering, Open SWE/Robin, Agent Squad, and Ruflo. It is intentionally tracked outside the 39 core platform milestones until runtime work is approved and evidence-backed.
 
 | Phase | State | Evidence |
 |---|---|---|
