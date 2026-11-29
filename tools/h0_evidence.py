@@ -107,6 +107,12 @@ def validate_record(record: Any, schema: dict[str, Any], source: str) -> dict[st
         environment = record["environment"]
         if environment["os"] in {"NOT_RUN", "UNKNOWN", "TBD"} or environment["architecture"] in {"NOT_RUN", "UNKNOWN", "TBD"}:
             raise EvidenceError(f"{source}: passed evidence requires observed OS and architecture")
+        if record["provider"] == "docker-worker":
+            worker_environment = record["environment"]
+            if worker_environment.get("runtime_version") in {None, "", "NOT_RUN", "UNKNOWN", "TBD"}:
+                raise EvidenceError(f"{source}: passed worker evidence requires an observed container runtime version")
+            if worker_environment.get("worker_image_digest") in {None, "", "NOT_PINNED", "UNKNOWN", "TBD"}:
+                raise EvidenceError(f"{source}: passed worker evidence requires a pinned worker image digest")
     elif status == "failed":
         if not record.get("evidence_refs") and not record.get("notes"):
             raise EvidenceError(f"{source}: failed evidence requires a reference or diagnostic notes")
@@ -138,15 +144,27 @@ def collect_files(files: list[str] | None, input_dir: str | None) -> list[Path]:
     return paths
 
 
+def group_identity(record: dict[str, Any]) -> tuple[Any, ...]:
+    environment = record["environment"]
+    return (
+        record["provider"],
+        record["provider_version"],
+        environment["os"],
+        environment["architecture"],
+        environment.get("runtime_version"),
+        environment.get("worker_image_digest"),
+    )
+
+
 def build_report(records: list[dict[str, Any]]) -> dict[str, Any]:
-    groups: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    groups: dict[tuple[Any, ...], list[dict[str, Any]]] = defaultdict(list)
     for record in records:
-        groups[(record["provider"], record["provider_version"])].append(record)
+        groups[group_identity(record)].append(record)
 
     providers: list[dict[str, Any]] = []
     provider_gate_passed = False
     worker_gate_passed = False
-    for (provider, version), items in sorted(groups.items()):
+    for (provider, version, os_name, architecture, runtime_version, image_digest), items in sorted(groups.items(), key=lambda item: tuple(str(part or "") for part in item[0])):
         statuses = Counter(item["status"] for item in items)
         passed = {item["scenario"] for item in items if item["status"] == "passed"}
         required = WORKER_GATE if provider == "docker-worker" else PROVIDER_GATE
@@ -159,6 +177,10 @@ def build_report(records: list[dict[str, Any]]) -> dict[str, Any]:
         providers.append({
             "provider": provider,
             "version": version,
+            "os": os_name,
+            "architecture": architecture,
+            "runtime_version": runtime_version,
+            "worker_image_digest": image_digest,
             "records": len(items),
             "status_counts": dict(sorted(statuses.items())),
             "passed_scenarios": sorted(passed),
@@ -188,7 +210,7 @@ def validate_bundle(paths: list[Path], require_provider_gate: bool = False,
     seen: set[tuple[str, str, str]] = set()
     for path in paths:
         record = validate_record(load_json(path), schema, path.name)
-        identity = (record["provider"], record["provider_version"], record["scenario"])
+        identity = group_identity(record) + (record["scenario"],)
         if identity in seen:
             raise EvidenceError(
                 f"{path.name}: duplicate scenario {identity[2]} for {identity[0]} {identity[1]}"
