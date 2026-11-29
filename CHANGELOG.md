@@ -1,10 +1,18 @@
 ## Unreleased
 
+### Backend architecture and Express-to-Hono migration reference
+
+- Extends the production-engineering pack with a beginner-friendly guide to Clean Architecture, use cases, repositories, dependency injection, DDD-lite, SOLID, and Hono/NestJS trade-offs.
+- Adds an Express-to-Hono reservation migration case study, an eight-phase reference roadmap, a per-module migration record, and a domain-rules catalog.
+- Adds explicit backend lead/developer guidance for dependency direction, thin routes, ports/adapters, and evidence-based migration.
+- Keeps the database and ORM undecided until legacy models, queries, relationships, and transaction requirements are inspected.
+- Adds standard-library validation for roadmap status counts and progress; no reservation application implementation is claimed.
+
 ### Phase 8 — Production Engineering capability pack
 
 - Promotes the reserved production-engineering directory into a registered capability pack.
 - Adds 20 specialist roles across eight departments, with Sol and Luna documented as coordination identities.
-- Adds seven workflows, five policies, three evidence/role contracts, and five project/engineering/operations templates.
+- Adds seven workflows, five policy documents, three evidence/role contracts, and five project/engineering/operations templates.
 - Integrates the pack with the safe installer and registry.
 - Keeps the Remote AI Hub server, workers, secrets, and production runtime outside this template repository.
 
@@ -19,7 +27,8 @@
 - Made rollback verify the transaction lockfile, installed file hashes, and backup hashes before restoring any file.
 - Made rollback abort without partial restoration when project files changed after installation.
 - Removed the installer-created lockfile when rolling back a first-time installation.
-- Added a provider-by-provider runtime smoke-test matrix with evidence requirements for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.\n- GitHub Actions passed provider validation, pack validation, and all 11 installer tests on the Phase 6 branch.
+- Added a provider-by-provider runtime smoke-test matrix with evidence requirements for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.
+- GitHub Actions passed provider validation, pack validation, and all 11 installer tests on the Phase 6 branch.
 
 ### Phase 5 — Safe installer foundation
 

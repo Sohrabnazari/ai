@@ -22,5 +22,7 @@ jobs:
         run: python3 tests/providers/validate.py
       - name: Validate capability pack manifests
         run: python3 tests/packs/validate.py
+      - name: Validate backend migration reference roadmap
+        run: python3 tests/backend-migration/validate.py
       - name: Test safe installer
         run: python3 tests/installer/test_manage.py

@@ -13,6 +13,17 @@ This pack is installed as managed content under `.ai/vendor/packs/production-eng
 7. Require independent review and verifier evidence before marking work complete.
 8. Obtain human approval for protected merges, production releases, production data changes, destructive operations, and policy exceptions.
 
+## Backend and framework migrations
+
+For non-trivial backend work or a framework migration:
+
+1. Read `guides/backend-architecture-fundamentals.md` before introducing layers or patterns.
+2. Read `guides/express-to-hono-reservation-case-study.md` for a worked migration example; treat it as reference material, not proof of another project's behavior.
+3. Copy `templates/backend-module-migration.md` for each legacy module and record source-backed behavior before implementation.
+4. Use `templates/domain-rules-catalog.md` to separate confirmed, inferred, unknown, and proposed rules.
+5. Keep database/ORM choices open until the actual models, query patterns, and transaction requirements are inspected.
+6. Preserve compatibility with regression and contract tests; do not remove the old implementation before cutover is accepted.
+
 ## Provider integration
 
 The pack is provider-neutral. The existing provider adapters in this repository explain how each tool loads shared instructions, but safe pack installation only stages vendor files. It does not automatically rewrite `AGENTS.md`, `CLAUDE.md`, Cursor rules, MCP configuration, or native provider settings.
