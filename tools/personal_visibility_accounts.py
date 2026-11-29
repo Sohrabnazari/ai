@@ -122,6 +122,15 @@ def validate_schema(value: Any, schema: dict, path: str = "$") -> None:
         for key, item in value.items():
             if key in properties:
                 validate_schema(item, properties[key], f"{path}.{key}")
+        for rule in schema.get("allOf", []):
+            condition = rule.get("if", {})
+            condition_properties = condition.get("properties", {})
+            matches = all(
+                key in value and value[key] == expected.get("const")
+                for key, expected in condition_properties.items()
+            )
+            if matches:
+                validate_schema(value, rule.get("then", {}), path)
 
 
 def reject_sensitive(value: Any, path: str = "$") -> None:
