@@ -33,3 +33,5 @@ jobs:
         run: python3 tests/platform/validate_roadmap.py
       - name: Validate Personal Visibility contracts
         run: python3 tests/platform/validate_personal_visibility.py
+      - name: Validate synthetic Personal Visibility 30-day rehearsal
+        run: python3 tests/platform/validate_personal_visibility_cycle.py
