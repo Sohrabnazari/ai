@@ -62,5 +62,7 @@
 - Added optional provider discovery rules, Git worktree isolation, task lifecycle requirements, and human approval gates.
 - Added privacy-first Brain defaults: read-only access, allowlist indexing, sensitive-data exclusions, and relative-path-only inventory.
 - Added a representative workspace inventory fixture and standard-library regression validator.
+- Added a read-only workspace inventory CLI with Git/worktree discovery, optional bounded provider version probes, and an explicit allowlisted output path.
+- Added temporary-workspace tests for repository discovery, worktree markers, generated-directory pruning, external symlink blocking, and output-path enforcement.
 - Documented the six-phase rollout and separated contract progress from runtime verification.
 - No private Brain content, local absolute paths, credentials, live provider execution, or orchestration runtime is included.
