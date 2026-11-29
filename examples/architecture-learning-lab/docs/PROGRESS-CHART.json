@@ -14,9 +14,10 @@
  "ticket_workflow_progress_percent":19.8,
  "ticket_points_total":59,
  "ticket_points_in_review":13,
+ "primary_variants_ci_passing":1,
  "primary_variants_verified":0,
  "primary_variants_total":7,
  "shared_scenarios":16,
  "benchmark_runs":0,
- "note":"Phase 1 and LAB-004 are in PR review (0.9 ticket weight); Phase 2 tests are authored but not yet CI-verified. No phase is fully verified."
+ "note":"Phase 1 and LAB-004 are in PR review (0.9 ticket weight); Phase 2 typecheck and 16/16 shared scenario tests passed in CI, but owner review remains open. No phase is fully verified."
 }
