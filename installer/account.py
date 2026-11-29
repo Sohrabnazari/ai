@@ -3,7 +3,7 @@
 
 This tool never logs in, reads OAuth/session files, reads API-key values, calls private
 provider endpoints, or infers remaining quota from tokens. The operator records the
-account facts shown by Claude Code /status, /usage, /model and account Settings.
+account facts shown by Claude Code /status, /model, and account Billing/Usage settings.
 """
 from __future__ import annotations
 
@@ -183,7 +183,7 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
         result.update(reason="Current usage is not authoritatively available; pause and review Claude Code /status or Settings > Usage. Token estimates are not subscription allowance.")
         return result
     if not snapshot["usage_observed_at"]:
-        result.update(reason="Usage observation timestamp is missing; refresh /usage.")
+        result.update(reason="Usage observation timestamp is missing; refresh Claude Code /status or Settings > Usage.")
         return result
     usage_age = now - parse_time(snapshot["usage_observed_at"])
     if usage_age < timedelta(minutes=-5) or usage_age > MAX_USAGE_AGE:
