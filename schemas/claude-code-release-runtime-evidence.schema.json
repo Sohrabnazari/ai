@@ -143,7 +143,9 @@
         "required": [
           "alias",
           "state",
-          "verified_at"
+          "verified_at",
+          "source",
+          "confidence"
         ],
         "properties": {
           "alias": {
@@ -161,6 +163,22 @@
           "verified_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "source": {
+            "enum": [
+              "claude_model_command",
+              "provider_model_picker",
+              "operator_assertion",
+              "unknown"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "authoritative",
+              "observed",
+              "operator_asserted",
+              "unknown"
+            ]
           }
         }
       }
@@ -269,7 +287,9 @@
       "additionalProperties": false,
       "required": [
         "state",
-        "verified_at"
+        "verified_at",
+        "source",
+        "confidence"
       ],
       "properties": {
         "state": {
@@ -282,6 +302,24 @@
         "verified_at": {
           "type": "string",
           "format": "date-time"
+        },
+        "source": {
+          "enum": [
+            "claude_cli_command",
+            "desktop_ui",
+            "vscode_extension",
+            "cloud_session",
+            "operator_assertion",
+            "unknown"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "authoritative",
+            "observed",
+            "operator_asserted",
+            "unknown"
+          ]
         }
       }
     }
