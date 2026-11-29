@@ -3,7 +3,7 @@
 Reusable project-local operating model for a full software engineering team. This is a capability pack, not a server runtime.
 
 ## Included
-- Sol (CTO/advisor), Luna (execution manager), and 18 specialist roles across eight departments.
+- Sol (CTO/advisor), Luna (execution manager), and 20 specialist roles across eight departments.
 - Seven workflows: project initialization, feature delivery, bug fix, security assessment, release, incident response, and maintenance.
 - Engineering, security, deployment, observability, and incident-response policies.
 - Role/task/release evidence contracts and project/task/runbook/incident/release templates.

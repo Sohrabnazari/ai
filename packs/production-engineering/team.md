@@ -8,7 +8,7 @@ The human project owner remains accountable for product decisions and production
 | Technical authority | Sol / CTO advisor | Architecture and engineering standards |
 | Execution coordinator | Luna / Engineering Manager | Dependency graph, delegation, handoffs, progress |
 | Departments | Eight departments | Product, Architecture, Frontend, Backend, Quality, Platform, Security, Operations |
-| Specialists | 18 specialist roles | Bounded execution and independent review |
+| Specialists | 20 specialist roles | Bounded execution and independent review |
 
 | Department | Roles |
 |---|---|

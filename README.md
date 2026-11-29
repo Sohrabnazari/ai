@@ -13,7 +13,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) for ownership and installation boundarie
 The canonical shared instruction file is [core/instructions/AGENTS.md](core/instructions/AGENTS.md). Provider files should point to it rather than maintain competing copies.
 
 ## Production engineering team
-The [production-engineering pack](packs/production-engineering/README.md) defines Sol and Luna plus 18 specialist roles across product, architecture, frontend, backend, quality, platform, security, and operations. It includes project, feature, bug-fix, security, release, incident, and maintenance workflows; policies; contracts; and templates. It is a reusable project capability pack, not a running server. It does not provision infrastructure, install monitoring, access production secrets, or autonomously deploy.
+The [production-engineering pack](packs/production-engineering/README.md) defines Sol and Luna plus 20 specialist roles across product, architecture, frontend, backend, quality, platform, security, and operations. It includes project, feature, bug-fix, security, release, incident, and maintenance workflows; policies; contracts; and templates. It is a reusable project capability pack, not a running server. It does not provision infrastructure, install monitoring, access production secrets, or autonomously deploy.
 
 ## Remote AI server and coding hub
 The broader architecture includes a self-hosted control plane, persistent isolated coding workers, provider access, task orchestration, usage accounting, and human approval gates. This is a separate runtime product.

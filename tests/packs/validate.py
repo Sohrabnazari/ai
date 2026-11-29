@@ -30,8 +30,8 @@ def main():
   dep=d["dependencies"]
   if not isinstance(dep,dict) or set(dep)-{"core","packs","skills"} or not SEMVER.fullmatch(dep.get("core","")):fail(pid+": invalid dependencies")
   if any(x not in reg for x in dep.get("packs",[])):fail(pid+": unknown pack dependency")
-  for s in dep.get("skills",[]):
-   if s not in skills or not (ROOT/skills[s]/"SKILL.md").is_file():fail(pid+": unknown skill "+s)
+  for skill in dep.get("skills",[]):
+   if skill not in skills or not (ROOT/skills[skill]/"SKILL.md").is_file():fail(pid+": unknown skill "+skill)
   if not isinstance(d["providers"],list) or not d["providers"] or not set(d["providers"])<=providers:fail(pid+": invalid providers")
   seen=set()
   for item in d["files"]:
@@ -44,8 +44,8 @@ def main():
    seen.add(dst)
   if "readsFromFrontend" in d:
    if "frontend" not in dep.get("packs",[]):fail(pid+": missing frontend dependency")
-   for pat in d["readsFromFrontend"]:
-    if not list((ROOT/reg["frontend"]).glob(pat)):fail(pid+": missing frontend file contract "+pat)
+   for pattern in d["readsFromFrontend"]:
+    if not list((ROOT/reg["frontend"]).glob(pattern)):fail(pid+": missing frontend file contract "+pattern)
   manifests[pid]=d
  visiting=set();visited=set()
  def visit(pid):
@@ -58,7 +58,7 @@ def main():
  if "production-engineering" in manifests:
   if manifests["production-engineering"]["dependencies"].get("packs"):fail("production-engineering must not depend on another pack")
   roles=list((ROOT/"packs/production-engineering/agents").glob("*.md"))
-  if len(roles)!=18:fail(f"production-engineering expected 18 specialist roles, found {len(roles)}")
+  if len(roles)!=20:fail(f"production-engineering expected 20 specialist roles, found {len(roles)}")
   expected={"project-initialization","feature-delivery","bug-fix","security-assessment","release","incident-response","maintenance"}
   actual={p.stem for p in (ROOT/"packs/production-engineering/workflows").glob("*.md")}
   if not expected<=actual:fail("production-engineering missing workflows: "+", ".join(sorted(expected-actual)))
