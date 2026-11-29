@@ -13,7 +13,7 @@ Execution protocol: [h0-spike-protocol.md](h0-spike-protocol.md). Infrastructure
 - Use provider-execution-matrix.md as the starting point; verify every claim against exact pinned CLI versions.
 - Run one disposable fixture task for each candidate provider: read-only exploration, bounded file edit, denied action, structured output, session resume, cancellation, and credential isolation.
 - Validate Docker worker isolation and persistent Git worktree lifecycle.
-- Decide single-user vs multi-user, VPN vs public exposure, OIDC, secret storage, host OS, and concurrency target.
+- Review proposed ADR-H0-004 for single-user scope, VPN-only ingress, OIDC, secret storage, trusted-repository boundary, egress, retention and recovery. Confirm every owner input from actual host inventory; do not treat proposed values as verified decisions.
 - Benchmark a realistic repository task; record cost, latency, memory, and failure modes.
 
 Exit: evidence-backed decision record, runtime evidence for at least one viable provider, and documented adapter capability gaps.
