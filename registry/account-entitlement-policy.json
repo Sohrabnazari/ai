@@ -11,6 +11,12 @@
     "provider_documented_cli",
     "provider_documented_api"
   ],
+  "provider_execution_constraints": {
+    "claude-code": {
+      "auth_mode": "native_subscription",
+      "billing_mode": "subscription"
+    }
+  },
   "account_selection": {
     "explicit_selection_required": true,
     "pin_account_ref_per_run": true,
