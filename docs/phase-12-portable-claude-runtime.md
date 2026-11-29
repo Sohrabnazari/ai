@@ -36,7 +36,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 - profiles/claude-max.json: portable Claude-only profile with local interactive authentication.
 - installer/machine.py: detect, doctor, export and import commands.
 - tests/machine/test_machine.py: profile, archive integrity, secret rejection, unsafe member and overwrite tests.
-- CI runs the machine-profile regression suite.\n- P4 adds `installer/bootstrap.py` with `detect`, `plan`, and explicit `apply` commands plus cross-platform safety tests.
+- CI runs the machine-profile regression suite.\n- P4 adds `installer/bootstrap.py` with `detect`, `plan`, explicit `apply`, and read-only `upgrade` guidance plus cross-platform safety tests.
 
 The doctor reports whether Git and Claude Code executables are available. It deliberately does not inspect authentication; users authenticate locally with Claude Code. Import stores only the profile under the user's XDG configuration directory and never invokes a login flow.
 
@@ -90,6 +90,6 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: 4 are in progress and 3 are planned. The initial implementation slices are present but remain open until CI and review pass. The bootstrap plan and allowlisted package-manager actions are implemented, but real-machine installation verification remains pending. Project attachment, live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
+Phase 12 has 7 milestones: 4 are in progress and 3 are planned. The initial implementation slices are present but remain open until CI and review pass. The bootstrap plan and allowlisted package-manager actions are implemented; update commands are printed for operator review and never executed automatically. Real-machine installation verification remains pending. Project attachment, live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.

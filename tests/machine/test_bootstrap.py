@@ -3,7 +3,7 @@
 """Cross-platform bootstrap planning and safety regression tests."""
 import sys
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -52,10 +52,10 @@ class BootstrapTests(unittest.TestCase):
         self.assertTrue(plan["manual_steps"])
 
     def test_plan_does_not_execute_commands(self):
-        runner = Mock()
-        plan = bootstrap.build_plan(facts("darwin", git=None, package_managers={"brew":"/brew"}))
-        self.assertTrue(plan["actions"])
-        runner.assert_not_called()
+        with patch("bootstrap.subprocess.run") as runner:
+            plan = bootstrap.build_plan(facts("darwin", git=None, package_managers={"brew":"/brew"}))
+            self.assertTrue(plan["actions"])
+            runner.assert_not_called()
 
     def test_apply_uses_argv_and_never_shell(self):
         runner = Mock(return_value=Mock(returncode=0))
@@ -70,6 +70,14 @@ class BootstrapTests(unittest.TestCase):
         result = bootstrap.apply_plan(plan, runner=runner)
         self.assertFalse(result["applied"])
         self.assertEqual(len(result["results"]), 1)
+
+    def test_upgrade_guide_is_read_only_and_offers_install_method_commands(self):
+        mac = facts("darwin", claude="/Users/test/.local/bin/claude")
+        mac["package_managers"]["brew"] = "/opt/homebrew/bin/brew"
+        guide = bootstrap.upgrade_guide(mac)
+        self.assertIn(["brew", "upgrade", "--cask", "claude-code"], [x["argv"] for x in guide["options"]])
+        self.assertIn(["claude", "update"], [x["argv"] for x in guide["options"]])
+        self.assertFalse(guide.get("executed", False))
 
     def test_api_credentials_and_auth_are_never_in_plan(self):
         plan = bootstrap.build_plan(facts("linux"))

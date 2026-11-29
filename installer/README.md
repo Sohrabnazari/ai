@@ -50,12 +50,13 @@ python3 installer/bootstrap.py detect
 python3 installer/bootstrap.py plan
 # Review all package-manager actions and manual steps.
 python3 installer/bootstrap.py apply
+python3 installer/bootstrap.py upgrade
 ```
 
 - Linux: apt, dnf, apk, pacman, and zypper package managers for missing Git/curl/Python prerequisites. Claude Code's native installer is printed as a manual step; it is never piped into a shell by the tool.
 - macOS: Homebrew can install missing Git/Python and the Claude Code cask.
 - Windows: WinGet can install Git, Python 3.12, and the Anthropic Claude Code package.
 - `plan` never mutates the host. `apply` is explicit and invokes only fixed argv arrays with `shell=False`; it stops after the first failed package-manager command.
-- No authentication, OAuth/session files, API keys, shell environment, MCP secrets, project settings, or private data are read or transferred.
+- `upgrade` prints method-specific update commands for operator review; it never runs them. Use only the command matching the existing install method.\n- No authentication, OAuth/session files, API keys, shell environment, MCP secrets, project settings, or private data are read or transferred.
 
-The tool does not silently elevate privileges. Linux package actions use `sudo` only when it is available and the operator explicitly runs `apply`; otherwise it emits a manual prerequisite step. Real-machine smoke tests are still required for each supported platform.
+Linux package actions are planned for root sessions only. When not root, the tool prints a manual administrator command; it never invokes `sudo` or elevates privileges. Real-machine smoke tests are still required for each supported platform.

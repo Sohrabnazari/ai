@@ -178,16 +178,37 @@ def apply_plan(plan, runner=subprocess.run):
     return {"applied": True, "results": results}
 
 
+def upgrade_guide(facts):
+    """Return update commands for the detected installation options; never execute them."""
+    options = []
+    if not facts["claude"]:
+        return {"installed": False, "options": [], "note": "Install Claude Code first, then rerun this command."}
+    if facts["os"] == "darwin" and facts["package_managers"].get("brew"):
+        options.append({"method": "Homebrew cask", "argv": ["brew", "upgrade", "--cask", "claude-code"]})
+    if facts["os"] == "windows" and facts["package_managers"].get("winget"):
+        options.append({"method": "WinGet", "argv": ["winget", "upgrade", "--id", "Anthropic.ClaudeCode", "--exact"]})
+    options.append({"method": "Claude Code native installer", "argv": ["claude", "update"]})
+    return {
+        "installed": True,
+        "options": options,
+        "note": "Choose only the command matching the installation method already used. This guide does not run update commands.",
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("detect", help="Show supported machine and package-manager facts.")
     sub.add_parser("plan", help="Print a dry-run installation plan; makes no changes.")
     sub.add_parser("apply", help="Apply only allowlisted package-manager actions from the generated plan.")
+    sub.add_parser("upgrade", help="Print safe update commands for the detected installation method; does not execute them.")
     args = parser.parse_args(argv)
     facts = detect()
     if args.command == "detect":
         print(json.dumps(facts, indent=2))
+        return 0
+    if args.command == "upgrade":
+        print(json.dumps(upgrade_guide(facts), indent=2))
         return 0
     plan = build_plan(facts)
     if args.command == "plan":
