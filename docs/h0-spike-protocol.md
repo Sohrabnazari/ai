@@ -86,7 +86,7 @@ Pin the image by digest in recorded evidence. Run only on a disposable test host
 
 ## H0-03 — infrastructure and deployment decisions
 
-Use the [redacted host inventory collector](h0-inventory-collector.md) as a safe starting point for OS, CPU, memory, standard mount-point capacity, Docker CLI/server availability, and installed provider CLI versions. It does not read credentials or verify authentication. Manually confirm each observation, then complete [hub-h0-decision-record.md](hub-h0-decision-record.md) using actual observations:
+Use the [redacted host inventory collector](h0-inventory-collector.md) as a safe starting point for OS, CPU, memory, standard mount-point capacity, Docker CLI availability, and installed provider CLI versions. It does not read credentials or verify authentication. Manually confirm each observation, then complete [hub-h0-decision-record.md](hub-h0-decision-record.md) using actual observations:
 
 - Provider, region, OS/image, kernel, CPU, RAM, disk/filesystem, free capacity, and utilization.
 - Existing services, Docker state, firewall, SSH path, public ports, private network, DNS/domain, backups, and monitoring.
