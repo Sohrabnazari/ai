@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import hashlib
 import re
 import sys
 from collections import Counter, defaultdict
@@ -30,6 +31,7 @@ PROVIDER_GATE = {
     "credential_isolation",
 }
 WORKER_IMAGE_DIGEST = re.compile(r"^.+@sha256:[0-9a-f]{64}$")
+SHA256_REFERENCE = re.compile(r"^sha256:[0-9a-f]{64}$")
 WORKER_GATE = {
     "non_root_identity",
     "no_docker_socket",
@@ -115,6 +117,9 @@ def validate_record(record: Any, schema: dict[str, Any], source: str) -> dict[st
             image_digest = worker_environment.get("worker_image_digest")
             if not isinstance(image_digest, str) or not WORKER_IMAGE_DIGEST.fullmatch(image_digest):
                 raise EvidenceError(f"{source}: passed worker evidence requires a name@sha256:<64 lowercase hex> image reference")
+            references = record.get("evidence_refs", [])
+            if not any(item.startswith("artifact:") for item in references) or not any(item.startswith("sha256:") for item in references):
+                raise EvidenceError(f"{source}: passed worker evidence requires a local artifact reference and SHA-256 digest")
     elif status == "failed":
         if not record.get("evidence_refs") and not record.get("notes"):
             raise EvidenceError(f"{source}: failed evidence requires a reference or diagnostic notes")
@@ -144,6 +149,45 @@ def collect_files(files: list[str] | None, input_dir: str | None) -> list[Path]:
         if path.is_symlink() or not path.is_file():
             raise EvidenceError(f"evidence input must be a regular non-symlink file: {path.name}")
     return paths
+
+
+def validate_artifact_references(record: dict[str, Any], source_path: Path) -> None:
+    artifact_digests: set[str] = set()
+    hash_references = []
+    for reference in record.get("evidence_refs", []):
+        if reference.startswith("sha256:"):
+            if not SHA256_REFERENCE.fullmatch(reference):
+                raise EvidenceError(f"{source_path.name}: malformed SHA-256 evidence reference")
+            hash_references.append(reference)
+        elif reference.startswith("artifact:"):
+            relative_text = reference[len("artifact:"):]
+            relative = Path(relative_text)
+            if not relative_text or relative.is_absolute() or ".." in relative.parts:
+                raise EvidenceError(f"{source_path.name}: artifact reference must stay inside the evidence directory")
+            candidate = source_path.parent / relative
+            current = source_path.parent
+            for part in relative.parts:
+                current = current / part
+                if current.is_symlink():
+                    raise EvidenceError(f"{source_path.name}: artifact references cannot traverse symlinks")
+            try:
+                resolved = candidate.resolve(strict=True)
+            except OSError as error:
+                raise EvidenceError(f"{source_path.name}: referenced artifact is missing") from error
+            if not resolved.is_relative_to(source_path.parent.resolve()) or not resolved.is_file():
+                raise EvidenceError(f"{source_path.name}: referenced artifact must be a regular file inside the evidence directory")
+            try:
+                raw = resolved.read_bytes()
+                text_value = raw.decode("utf-8")
+            except (OSError, UnicodeDecodeError) as error:
+                raise EvidenceError(f"{source_path.name}: referenced artifact must be readable UTF-8") from error
+            for pattern in SECRET_PATTERNS:
+                if pattern.search(text_value):
+                    raise EvidenceError(f"{source_path.name}: referenced artifact contains a possible secret or private identity")
+            artifact_digests.add("sha256:" + hashlib.sha256(raw).hexdigest())
+
+    if hash_references and artifact_digests and any(item not in artifact_digests for item in hash_references):
+        raise EvidenceError(f"{source_path.name}: SHA-256 reference does not match a referenced local artifact")
 
 
 def group_identity(record: dict[str, Any]) -> tuple[Any, ...]:
@@ -212,6 +256,7 @@ def validate_bundle(paths: list[Path], require_provider_gate: bool = False,
     seen: set[tuple[Any, ...]] = set()
     for path in paths:
         record = validate_record(load_json(path), schema, path.name)
+        validate_artifact_references(record, path)
         identity = group_identity(record) + (record["scenario"],)
         if identity in seen:
             raise EvidenceError(
