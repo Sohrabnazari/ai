@@ -210,3 +210,8 @@ The command emits a decision record only. The AI Coding Hub remains responsible 
 | 6 | Live account collection and AI Coding Hub dispatch integration | Planned |
 
 **P9 artifact phases: 5/6 complete (83.3%).** CI is pending. Live account collection and runtime dispatch integration remain 0/1 and are not claimed complete.
+
+
+## Phase 12 milestone state after P9
+
+The Phase 12 roadmap now contains 9 milestones (P1–P9): 9 in progress, 0 planned, and 0 accepted complete. This is a delivery-state count, not a code-completion percentage. P9 has 5/6 implementation artifacts staged (83.3%); CI and live AI Coding Hub integration remain pending.
