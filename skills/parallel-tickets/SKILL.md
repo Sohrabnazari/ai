@@ -5,7 +5,9 @@ description: Plan a feature as Jira-like tickets and run independent tickets in 
 
 # Parallel tickets
 
-Read `tickets/PROJECT.md`, `tickets/BOARD.md`, and the Standard development workflow in `CLAUDE.md` before changing the board or the code.
+Read `tickets/PROJECT.md`, `tickets/BOARD.md`, and the Standard development workflow in `CLAUDE.md` before changing the board or the code. Follow the Frontend section in `CLAUDE.md` when it is present.
+
+When a command or the pull-request host in `tickets/PROJECT.md` is empty, fill it from `package.json` and `git remote get-url origin` using the rules in that file.
 
 ## Plan
 
@@ -28,4 +30,4 @@ Inside a ticket session, follow the workflow statuses in order. Use `ticket-expl
 
 ## Stop conditions
 
-Stop and ask the user when a ticket needs a file outside its `owner_files` list, when the pull-request host in `tickets/PROJECT.md` is blank, or when the advisor and the plan disagree.
+Stop and ask the user when a ticket needs a file outside its `owner_files` list, when the git remote is missing, or when the advisor and the plan disagree.

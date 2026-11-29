@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Copy this template into one project. Safe to re-run.
 # Usage: ./copy-into.sh /path/to/project [profile]
-# Profile is a folder under projects/, for example core-banking-portal
-# or core-banking/upgrade-nx-to-23. See projects/README.md.
+# The default profile is projects/frontend, the combined frontend template.
+# Other profiles live under projects/. See projects/README.md.
 set -euo pipefail
 
 if [[ $# -lt 1 || $# -gt 2 || ! -d $1 ]]; then
@@ -12,7 +12,7 @@ fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="$(cd "$1" && pwd)"
-PROFILE="${2:-}"
+PROFILE="${2:-frontend}"
 
 if [[ $TARGET == "$ROOT" ]]; then
   echo "Refusing to copy the template onto itself." >&2
@@ -63,7 +63,8 @@ if profile_md.exists():
 
 settings_fragment = profile / "claude.settings.json"
 dest_settings = target / ".claude" / "settings.json"
-if settings_fragment.exists():
+# The Nx marketplace and /tmp/.nx sandbox apply only to an Nx workspace.
+if settings_fragment.exists() and (target / "nx.json").exists():
     extra = json.loads(settings_fragment.read_text())
     current = json.loads(dest_settings.read_text()) if dest_settings.exists() else {}
     for key in ("extraKnownMarketplaces", "enabledPlugins", "sandbox"):
@@ -127,6 +128,28 @@ else:
     text = text.rstrip() + "\n\n" + block
 dest.write_text(text)
 PY
+
+if [[ -f $PROFILE_DIR/CLAUDE.frontend.md ]]; then
+  python3 - "$TARGET/CLAUDE.md" "$PROFILE_DIR/CLAUDE.frontend.md" <<'PY'
+import sys
+from pathlib import Path
+
+dest = Path(sys.argv[1])
+block = Path(sys.argv[2]).read_text().strip() + "\n"
+start = "<!-- frontend-dev:start -->"
+end = "<!-- frontend-dev:end -->"
+text = dest.read_text() if dest.exists() else "# Project notes for Claude\n\n"
+if start in text and end in text:
+    before, rest = text.split(start, 1)
+    _, after = rest.split(end, 1)
+    text = before.rstrip() + "\n\n" + block + after.lstrip("\n")
+else:
+    if text and not text.endswith("\n"):
+        text += "\n"
+    text = text.rstrip() + "\n\n" + block
+dest.write_text(text)
+PY
+fi
 
 echo "Installed into $TARGET"
 if [[ -n $PROFILE ]]; then

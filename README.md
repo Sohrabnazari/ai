@@ -21,21 +21,20 @@ Your user settings stay as they are. Inside a project that has this template, `.
 From this folder:
 
 ```bash
-./copy-into.sh /absolute/path/to/the/project
+./copy-into.sh /absolute/path/to/the/frontend
 ```
 
-The script:
+That applies the `frontend` profile, which is the combined template for a Next.js or Nx frontend. The script:
 
 - merges the model, advisor, sub-agent, and worktree keys into `.claude/settings.json` and leaves every other key in place
 - copies `.claude/agents/` and `.claude/skills/parallel-tickets/`
 - copies `tickets/` only when those files are not already there
-- adds the workflow block to `CLAUDE.md` between `parallel-dev` markers
+- adds the workflow block and the frontend block to `CLAUDE.md`
+- fills `tickets/PROJECT.md` from the profile when that file is missing or still blank
+- adds `ai.config.json` and `.mcp.json` when the checkout does not already have them
+- adds the Nx plugin settings when the checkout has `nx.json`
 
-Pass a profile to fill `tickets/PROJECT.md` and, when that checkout has none yet, add its `ai.config.json` and `.mcp.json`. Profiles and the per-checkout map are in `projects/README.md`.
-
-```bash
-./copy-into.sh /absolute/path/to/the/project core-banking-portal
-```
+The per-project notes that this profile was built from are in `projects/README.md`. Pass one of those names as the second argument to install that snapshot instead.
 
 Open the project and confirm:
 
