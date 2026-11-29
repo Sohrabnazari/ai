@@ -1,6 +1,6 @@
 # AI templates and skills
 
-This repository is a generic, reusable AI engineering kit. It is not a project checkout and contains no product-specific directories. Install a selected pack into a target project; generated tickets, project commands, and local configuration belong in that target.
+This repository is a generic, reusable AI engineering kit. It is not a project checkout and contains no product-specific directories. Install a selected pack or project template into a target project; generated project context and local configuration belong in that target.
 
 ## Architecture
 
@@ -9,10 +9,24 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) for ownership and installation boundarie
 - [Core](core/README.md): provider-neutral instructions, engineering standards, workflows, and contracts.
 - [Providers](providers/): Claude, Codex, Cursor, Gemini, and Grok-specific loading and configuration.
 - [Packs](packs/): independently selectable capabilities and dependency contracts.
+- [Project templates](templates/README.md): composable project archetypes and project bootstrap CLI.
 - [Skills](skills/): distributable skill instructions.
-- [Installer](installer/): safe pack manager.
+- [Installer](installer/): safe pack manager and project template generator.
 
 The canonical shared instruction file is [core/instructions/AGENTS.md](core/instructions/AGENTS.md). Provider files should point to it rather than maintain competing copies.
+
+## Project template generator
+
+The template catalog is [registry/project-templates.json](registry/project-templates.json), validated against [schemas/project-template.schema.json](schemas/project-template.schema.json). It composes existing capability packs and writes a project-owned `.ai/project.json` record.
+
+```bash
+python3 installer/project.py list
+python3 installer/project.py inspect frontend
+python3 installer/project.py plan /absolute/path/to/project frontend
+python3 installer/project.py apply /absolute/path/to/project frontend
+```
+
+`plan` is read-only. `apply` is an explicit write operation. It delegates capability installation to the existing safe manager; it does not create a second installer or silently overwrite project configuration. Currently available templates are `generic`, `frontend`, and `frontend-review`. Backend, fullstack, monorepo, distributed-systems, and production archetypes remain planned until their capability packs and tests exist.
 
 ## AI Native Software Engineering platform
 
@@ -24,7 +38,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Implementation boundaries](docs/platform-implementation-boundaries.md)
 - [Machine-readable roadmap](registry/platform-roadmap.json)
 
-The roadmap records the foundation as merged, Phases 2–7 as open draft PR milestones, and Global Brain / Engineering OS / hub runtime milestones as planned. CI validates the roadmap with `python3 tests/platform/validate_roadmap.py`.
+The roadmap records the foundation as merged, Phases 2–7 as open draft PR milestones, and Global Brain / Engineering OS / hub runtime milestones as planned. The project-template engine is tracked as a separate six-phase workstream under Global Brain B7. CI validates the roadmap with `python3 tests/platform/validate_roadmap.py` and the template CLI with `python3 -m unittest discover -s tests/templates`.
 
 ## Remote AI server and coding hub
 
