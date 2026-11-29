@@ -79,7 +79,9 @@
         },
         "missing_fable_usage_action": "needs_human",
         "unavailable_alias_action": "blocked",
-        "p9_entitlement_mapping": "Normalize the entitlement request to fable for the P9 feature-specific usage gate, while separately retaining and verifying the exact runtime alias claude-fable-5-2 from /model."
+        "p9_entitlement_mapping": "Normalize the entitlement request to fable for the P9 feature-specific usage gate, while separately retaining and verifying the exact runtime alias claude-fable-5-2 from /model.",
+        "reported_performance_claim": "up to 30% faster than Fable 5.1",
+        "performance_claim_status": "release-note-claim-not-benchmarked-by-this-repository"
       },
       "entitlement_alias": "fable"
     },
@@ -175,7 +177,9 @@
         "fix_shortcut": "f",
         "can_recommend_effort_auto": true,
         "preview_claude_md_change_before_write": true,
-        "auto_edit_without_approval": false
+        "auto_edit_without_approval": false,
+        "f_shortcut_runs_effort_auto_immediately": true,
+        "first_claude_md_change_previewed": true
       }
     },
     {
@@ -310,6 +314,198 @@
         ],
         "wildcard_allowlist_allowed": false,
         "secret_values_included": false
+      }
+    },
+    {
+      "id": "cloud-session-no-repository",
+      "name": "Start cloud session without a repository",
+      "surface": "claude-code-desktop-cloud",
+      "availability": "cloud-session",
+      "minimum_cli_version": "2.1.318",
+      "command": null,
+      "model_alias": null,
+      "entitlement_alias": null,
+      "plan_tiers": [
+        "pro",
+        "max",
+        "ultra"
+      ],
+      "required_evidence": [
+        "verified_subscription_auth",
+        "fresh_plan_evidence",
+        "cloud_session_entitlement_observed"
+      ],
+      "account_gate": "cloud-session-plan-and-entitlement",
+      "approval_required": false,
+      "safety_controls": [
+        "Allow an explicit no-repository session mode.",
+        "Do not create or attach a repository implicitly."
+      ],
+      "details": {
+        "no_repository_option": true
+      }
+    },
+    {
+      "id": "cloud-routine-effort-picker",
+      "name": "Choose effort for cloud routines",
+      "surface": "claude-code-desktop-cloud-routines",
+      "availability": "runtime-versioned",
+      "minimum_cli_version": "2.1.312",
+      "command": null,
+      "model_alias": null,
+      "entitlement_alias": null,
+      "plan_tiers": [],
+      "required_evidence": [
+        "runtime_capability_observed",
+        "routine_effort_selection"
+      ],
+      "account_gate": "runtime-effort-evidence",
+      "approval_required": false,
+      "safety_controls": [
+        "Expose the selected effort level when creating or editing a routine.",
+        "Do not silently change the effort of existing routines."
+      ],
+      "details": {
+        "effort_selectable_on_create": true,
+        "effort_selectable_on_edit": true
+      }
+    },
+    {
+      "id": "working-directory-write-boundary",
+      "name": "Block file writes outside working directories",
+      "surface": "claude-code-cli",
+      "availability": "runtime-versioned",
+      "minimum_cli_version": "2.1.314",
+      "command": null,
+      "model_alias": null,
+      "entitlement_alias": null,
+      "plan_tiers": [],
+      "required_evidence": [
+        "runtime_capability_observed",
+        "explicit_settings_approval"
+      ],
+      "account_gate": "human-approval",
+      "approval_required": true,
+      "safety_controls": [
+        "Apply only to Write, Edit, and NotebookEdit operations.",
+        "Document that shell commands, MCP tools, and hooks are not constrained by this setting.",
+        "Do not present it as a complete filesystem sandbox."
+      ],
+      "details": {
+        "setting": "permissions.blockWritesOutsideWorkingDirectories",
+        "blocks": [
+          "Write",
+          "Edit",
+          "NotebookEdit"
+        ],
+        "does_not_block": [
+          "shell commands",
+          "MCP tools",
+          "hooks"
+        ]
+      }
+    },
+    {
+      "id": "ide-extension-install-behavior",
+      "name": "Explicit IDE extension installation and update",
+      "surface": "claude-code-cli-ide",
+      "availability": "runtime-versioned",
+      "minimum_cli_version": "2.1.318",
+      "command": "/ide",
+      "model_alias": null,
+      "entitlement_alias": null,
+      "plan_tiers": [],
+      "required_evidence": [
+        "runtime_capability_observed"
+      ],
+      "account_gate": "runtime-version-evidence",
+      "approval_required": false,
+      "safety_controls": [
+        "Do not automatically install or update the IDE extension when launched from an IDE terminal.",
+        "Use /ide from an outside terminal or the editor extension view when installation is needed."
+      ],
+      "details": {
+        "automatic_install_on_ide_terminal": false,
+        "manual_entry_points": [
+          "/ide from outside terminal",
+          "editor extensions view"
+        ]
+      }
+    },
+    {
+      "id": "fork-subagents-default",
+      "name": "Fork subagents by default in desktop and VS Code",
+      "surface": "claude-code-desktop-vscode",
+      "availability": "runtime-versioned",
+      "minimum_cli_version": "2.1.302",
+      "command": null,
+      "model_alias": null,
+      "entitlement_alias": null,
+      "plan_tiers": [],
+      "required_evidence": [
+        "runtime_capability_observed"
+      ],
+      "account_gate": "runtime-session-evidence",
+      "approval_required": false,
+      "safety_controls": [
+        "A fork inherits the full parent conversation; consider context and allowance impact before spawning many forks.",
+        "Keep workers on disjoint ownership scopes."
+      ],
+      "details": {
+        "default_enabled_in": [
+          "desktop",
+          "vscode"
+        ],
+        "inherits_full_conversation": true
+      }
+    },
+    {
+      "id": "background-subagent-usage-efficiency",
+      "name": "Reduce background subagent status-update overhead",
+      "surface": "claude-code-cli",
+      "availability": "runtime-versioned",
+      "minimum_cli_version": "2.1.316",
+      "command": null,
+      "model_alias": null,
+      "entitlement_alias": null,
+      "plan_tiers": [],
+      "required_evidence": [
+        "runtime_capability_observed"
+      ],
+      "account_gate": "runtime-session-evidence",
+      "approval_required": false,
+      "safety_controls": [
+        "Treat published savings as a test result, not a guarantee for every workload or plan.",
+        "Measure verified task quality, latency, and usage before changing concurrency."
+      ],
+      "details": {
+        "status_updates_use_short_notes": true,
+        "release_note_test_claim": "about 5% less limit in tested Pro and Max sessions with background subagents",
+        "guaranteed_savings": false
+      }
+    },
+    {
+      "id": "incremental-message-transmission",
+      "name": "Send only new conversation messages where supported",
+      "surface": "claude-code-cli",
+      "availability": "runtime-versioned",
+      "minimum_cli_version": null,
+      "command": null,
+      "model_alias": null,
+      "entitlement_alias": null,
+      "plan_tiers": [],
+      "required_evidence": [
+        "runtime_capability_observed"
+      ],
+      "account_gate": "runtime-session-evidence",
+      "approval_required": false,
+      "safety_controls": [
+        "Preserve required context and prompt-cache behavior.",
+        "Do not infer subscription quota savings from payload reduction alone."
+      ],
+      "details": {
+        "sends_only_new_messages_for_supported_sessions": true,
+        "full_conversation_resent_each_request": false
       }
     }
   ]
