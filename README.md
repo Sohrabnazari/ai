@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P7 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. This branch stacks on P6 variant #77 and adds P7 recovery contracts; consolidate the competing P5/P6 drafts before merge.
+Phase 12 tracks 8 milestones: P1–P8 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 is draft PR #81; P8 is the account-entitlement implementation in this branch. Consolidate competing P5/P6 drafts before merging the stack.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -255,3 +255,14 @@ python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
 Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+
+
+### Phase 12 P8 — verified account entitlements and adaptive capability routing
+
+P8 records the verified Claude account plan tier and feature eligibility as redacted evidence. It reuses P6 runtime capability evidence, Phase 11 routing, and P7's authoritative usage gate; plan tier alone never proves model access or remaining quota.
+
+- Guide: [P8 account entitlement evidence and routing](docs/phase-12-account-entitlements.md)
+- Schema: [account entitlement evidence](schemas/claude-account-entitlement-evidence.schema.json)
+- Example: [unverified local snapshot](registry/claude-account-entitlements.example.json)
+
+Run python3 tools/claude_entitlements.py report registry/claude-account-entitlements.example.json to inspect the example, or the decide command with --capability cloud_sessions to see the fail-closed result. The example is intentionally unknown. No credentials, account IDs, raw CLI output, or usage amounts are stored. Phase 12 now has 8/8 milestones in progress and 0/8 accepted complete; P8 contract work is 4/6 sub-phases implemented (66.7%), with CI and live account verification pending.
