@@ -15,5 +15,8 @@
 | PV-11 | Configure authorized scheduling | PV-10 | planned | Analyst | Integration and approval test |
 | PV-12 | Run live 30-day measurement cycle | PV-11 | blocked | Analyst | Authorized baseline, approved experiments, sourced outcome report |
 | PV-13 | Validate synthetic 30-day reporting and no-write guardrails | PV-01 | in_progress | Analyst + Validator | Deterministic report, platform-native metric checks, zero-write and privacy assertions |
+| PV-14 | Define configurable routine schedule and pause/recovery rules | PV-02 | in_progress | Workflow Designer | Timezone-aware cadence, budgets, dependencies, and no-write schedule contract |
+| PV-15 | Implement append-only voice and workflow correction loop | PV-03 | in_progress | Editor + Strategist | Correction precedence, versioned records, approval and review rules |
+| PV-16 | Implement weekly performance review and report template | PV-13, PV-14, PV-15 | in_progress | Analyst | Platform-separated metrics, sample floors, uncertainty, and one controlled experiment |
 
-PV-13 is an offline rehearsal and does not unblock PV-06 or PV-12. Completed research and synthetic validation do not mean a live account was operated. PV-06 and PV-12 remain blocked until account scope and data access are explicitly authorized. Task state in an actual deployment remains owned by Engineering OS.
+PV-13 is an offline rehearsal and does not unblock PV-06 or PV-12. PV-14 through PV-16 define operating contracts and do not activate scheduled jobs or external actions. Completed research and synthetic validation do not mean a live account was operated. PV-06 and PV-12 remain blocked until account scope and data access are explicitly authorized. Task state in an actual deployment remains owned by Engineering OS.
