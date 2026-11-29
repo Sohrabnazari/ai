@@ -148,7 +148,7 @@ No provider integration is considered supported until a real session capture, ex
 
 ## Ingestion and connector priorities
 
-Engineering-first ingestion order:
+Local file ingestion covers the supported document, media, database, archive, source-code, and dataset families in the workstation storage contract. External SaaS connector rollout remains engineering-prioritized and explicitly authorized:
 
 | Priority | Connector | Initial method | Project resolution |
 |---|---|---|---|
@@ -286,7 +286,7 @@ Batch embedding and extraction work. Keep expensive LLM processing off the read 
 - Kafka or Kubernetes.
 - Independent vector DB per source.
 - Autonomous promotion of generated memories.
-- General personal-data ingestion beyond the engineering-first scope.
+- Unreviewed or unrestricted third-party SaaS ingestion; each external connector requires an explicit scope and privacy policy.
 - Agent/model routing; the AI Coding Hub owns that concern.
 
 ## Acceptance
