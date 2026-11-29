@@ -94,7 +94,7 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy):
     if snapshot["authentication_state"] != "verified":
         return decision(snapshot, model_alias, "needs_human", "authentication_state_not_verified", tier=tier)
 
-    if tier in {"enterprise_usage_based", "api_payg"}:
+    if tier in {"enterprise_seat", "enterprise_usage_based", "api_payg"}:
         return decision(snapshot, model_alias, "blocked", "separately_billed_plan_not_allowed", tier=tier)
     if tier_facts.get("claude_code_included") is False:
         return decision(snapshot, model_alias, "blocked", "plan_does_not_include_claude_code", tier=tier)
@@ -121,6 +121,8 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy):
     usage_evidence = snapshot["usage_evidence"]
     if not isinstance(usage_evidence, dict) or usage_evidence.get("confidence") != "authoritative":
         return decision(snapshot, model_alias, "needs_human", "usage_not_authoritative", tier=tier)
+    if usage_evidence.get("capture_mode") not in {"provider_native", "admin_console"}:
+        return decision(snapshot, model_alias, "needs_human", "usage_not_provider_native", tier=tier)
     if usage_evidence.get("source") not in {"claude_code_usage", "claude_settings_usage", "team_admin"}:
         return decision(snapshot, model_alias, "needs_human", "usage_source_not_authoritative", tier=tier)
     if not is_fresh(snapshot["usage_observed_at"], now, usage_age):
@@ -145,7 +147,7 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy):
         fable = tier_facts.get("fable_entitlement", "unknown")
         if fable == "not_included":
             return decision(snapshot, model_alias, "blocked", "feature_not_included_in_plan", tier=tier)
-        if fable in {"usage_credits_only", "unknown"}:
+        if fable in {"usage_credits_only", "unknown", "not_documented"}:
             return decision(snapshot, model_alias, "needs_human", "separate_feature_entitlement_unverified", tier=tier)
 
     usage_window = tier_facts.get("usage_window")
