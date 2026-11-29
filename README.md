@@ -259,14 +259,22 @@ Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contra
 
 ## Phase 13 — Account entitlement-aware routing
 
-The provider-neutral account inventory records verified plan tier, authentication, model/feature access, billing mode, and quota evidence without storing account IDs or credentials. Unknown or stale entitlement data fails closed. The tool is local/offline; it does not inspect provider credential stores or call account APIs.
+The provider-neutral account inventory records plan tier, authentication, model/feature access, billing mode, and quota evidence without storing account IDs or credentials. Unknown or stale entitlement data fails closed. The inventory remains local-private.
 
-See [account entitlement discovery](docs/account-entitlement-discovery.md). Create a local inventory with:
+Run the read-only local CLI doctor, then record exact plan details from each provider's own account UI:
 
 ```bash
-python3 tools/account_entitlements.py init --output ~/.config/ai-dev-kit/account-entitlements.json
-python3 tools/account_entitlements.py validate ~/.config/ai-dev-kit/account-entitlements.json
-python3 tools/account_entitlements.py report ~/.config/ai-dev-kit/account-entitlements.json
+python3 tools/account_entitlement_discovery.py doctor
+python3 tools/account_entitlement_discovery.py capture --provider openai
+python3 tools/account_entitlement_discovery.py capture --provider anthropic
+python3 tools/account_entitlement_discovery.py capture --provider xai
+python3 tools/account_entitlement_discovery.py capture --provider cursor
+python3 tools/account_entitlement_discovery.py capture --provider google
+python3 tools/account_entitlement_discovery.py report
 ```
 
-Never commit a populated account inventory. Phase 13 has six subphases: five contract/tooling work packages are represented (83.3%); official account/quota adapters and live verification remain pending.
+The doctor checks executable presence only. It does not run CLIs, inspect authentication, read credentials, or infer plan tiers. The guided capture records operator-observed plan/model evidence, self-reported authentication, and unknown quota by default. The report separates account eligibility from dispatch eligibility; a paid tier does not prove available quota.
+
+The default local inventory is `~/.config/ai-dev-kit/account-entitlements.json`. Never commit a populated inventory. See [account entitlement discovery](docs/account-entitlement-discovery.md).
+
+Phase 13 has six subphases: five of six (83.3%) have implementation artifacts; none is accepted complete. Official provider account/quota adapters remain planned, and no real account or premium tier has been inspected by CI.
