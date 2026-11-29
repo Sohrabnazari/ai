@@ -354,11 +354,11 @@ Phase 13 adds a privacy-safe, provider-neutral inventory of the operator's actua
 | U1 | Account inventory schema and local-private template | In progress |
 | U2 | Plan tier and subscription evidence | In progress |
 | U3 | Explicit model/feature entitlement evidence | In progress |
-| U4 | Official provider account/quota adapters | Planned |
+| U4 | Official provider account/quota source availability | In progress — PR #110 |
 | U5 | Fail-closed eligibility evaluator | In progress |
 | U6 | Local inventory CLI and reporting | In progress |
 
-Phase 13 has 6 subphases. Five have repository contract/tooling artifacts (83.3%); U4 remains planned because provider-supported account entitlement/quota sources must be verified before building adapters. Real account records imported: 0. Live account adapters verified: 0.
+Phase 13 has 6 canonical work packages. Artifacts are represented for 6/6 (100%); 0/6 are accepted complete. U4 source research covers five provider products, but supported automatic adapters remain 0/5. Real account records imported: 0. Live account adapters verified: 0. See [Phase 13 workstream reconciliation](phase-13-workstream-reconciliation.md).
 
 See [account entitlement discovery](account-entitlement-discovery.md), [inventory schema](../schemas/account-entitlement-inventory.schema.json), and [example template](../registry/account-entitlements.example.json).
 
@@ -377,7 +377,7 @@ xychart-beta
   title "Platform milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 27
-  bar [1, 6, 27, 25]
+  bar [1, 6, 28, 24]
 ```
 
 These are milestone counts, not effort-weighted progress. Account-tier artifacts do not prove real subscription access or available quota.
