@@ -281,3 +281,8 @@ python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-prim
 
 The template starts with unknown values and does not inspect or connect an account. Populate it only from sanitized facts in `/status`, `/usage`, `/model`, and account Settings. Keep the resulting snapshot outside Git.
 
+
+
+## Phase 12 P9 — Request-level account entitlement decisions
+
+Use [the P9 guide](docs/phase-12-p9-entitlement-dispatch-evaluator.md) to evaluate one exact Claude Code model alias against the private P8 account snapshot. An eligible result is not dispatch authorization: the P7 usage gate and Phase 13 capacity decision remain mandatory.
