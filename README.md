@@ -180,3 +180,16 @@ The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by 
 - [Content brief schema](schemas/content-brief.schema.json)
 
 Phase 10 adds reusable contracts for specialist agent roles, research-to-knowledge ingestion, goal-to-learning journeys, and knowledge-to-content production. These are validated definitions and fixtures, not a deployed Brain runtime or automatic publishing service. See the Phase 10 section in [the platform roadmap](docs/platform-roadmap.md) and the [machine-readable roadmap](registry/platform-roadmap.json).
+
+
+## AI-assisted development orchestrator
+
+A lightweight, contract-first foundation for AI-assisted coding with four separate modules:
+
+- [Architecture and module boundaries](docs/ai-development-orchestrator.md)
+- [Six-phase implementation plan and progress chart](docs/ai-development-orchestrator-plan.md)
+- [Machine-readable module registry](registry/ai-development-orchestrator.json)
+
+The dedicated Claude workflow uses Opus as the primary advisor and Haiku for every delegated task worker. The four modules are Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager. They reuse the existing Engineering OS task/evidence contracts and task state machine.
+
+This repository contains reusable contracts, schemas, fixtures, and validation only. Runtime services remain in the separate AI Coding Hub repository. Jira integration and a dashboard are explicitly deferred.
