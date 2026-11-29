@@ -140,7 +140,7 @@ The Claude helper asks the operator to collect only coarse facts from `/status`,
 - Pro: Claude Code included; five-hour and weekly usage limits.
 - Max: five times Pro usage every five hours and weekly.
 - Ultra: ten times Pro weekly usage; no five-hour limit only for verified Ultra accounts.
-- Team Standard/Premium and Enterprise seats: organization-admin evidence is required; organization configuration controls actual capabilities.
+- Team Standard/Premium and Enterprise seats: organization-admin evidence is required; Standard is 1.25x Pro per session, Premium is 6.25x Pro per session, and each seat has a separate weekly limit. Enterprise usage is billed at API rates.
 - Free: Claude Code is not included in the published individual plan comparison.
 - API PAYG and Enterprise usage-based billing remain separate from subscription execution.
 
