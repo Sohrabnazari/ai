@@ -5,12 +5,20 @@
   "plan_tier": "unknown",
   "auth_method": "unknown",
   "api_key_env_present": false,
-  "plan_evidence": {"state": "unverified", "source": "unknown", "observed_at": "2026-11-29T10:00:00Z"},
-  "usage_evidence": {"confidence": "unknown", "source": "unknown"},
+  "plan_evidence": {
+    "state": "unverified",
+    "source": "unknown",
+    "observed_at": "2026-11-29T10:00:00Z"
+  },
+  "usage_evidence": {
+    "confidence": "unknown",
+    "source": "unknown"
+  },
   "usage_state": "unknown",
   "usage_observed_at": null,
   "available_model_aliases": [],
   "models_observed_at": null,
   "ultra_verification": "not_applicable",
-  "notes": "Synthetic fail-closed fixture."
+  "notes": "Synthetic fail-closed fixture.",
+  "models_source": "unknown"
 }
