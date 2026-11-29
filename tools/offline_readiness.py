@@ -136,13 +136,13 @@ def detect_local_runtimes(home=None, path=None):
     }
 
 
-def classify_operation(operation, mode="offline_preferred"):
+def classify_operation(operation, mode="offline_preferred", network_available=False):
     if operation not in OPERATIONS:
         raise OfflineError(f"Unknown operation: {operation}")
     if mode not in {"offline_preferred", "offline_only", "online"}:
         raise OfflineError(f"Unknown mode: {mode}")
     classification = OPERATIONS[operation]
-    allowed = classification == "offline" or mode == "online"
+    allowed = classification == "offline" or (classification == "network_required" and (mode == "online" or (mode == "offline_preferred" and network_available)))
     if mode == "offline_only" and classification == "network_required":
         allowed = False
     return {
@@ -150,6 +150,7 @@ def classify_operation(operation, mode="offline_preferred"):
         "classification": classification,
         "mode": mode,
         "allowed_without_network": classification == "offline",
+        "network_available": bool(network_available),
         "allowed_now": allowed,
         "reason": "local operation" if classification == "offline" else "requires network and explicit online mode",
     }
@@ -169,7 +170,7 @@ def build_report(profile, home=None, path=None):
         model_found = runtimes[runtime]["model_artifact_present"]
     elif runtime == "lm-studio":
         model_found = runtimes[runtime]["model_store_present"]
-    local_ready = bool(runtime_found and model_found and local_smoke_passed)
+    local_ready = bool(profile["offline_policy"]["local_fallback"] == "verified_local_runtime_only" and runtime_found and model_found and local_smoke_passed)
     return {
         "profile_id": profile["profile_id"],
         "mode": profile["offline_policy"]["default_mode"],
@@ -208,6 +209,7 @@ def main(argv=None):
     classify = sub.add_parser("classify", help="Classify one operation for offline execution")
     classify.add_argument("operation", choices=sorted(OPERATIONS))
     classify.add_argument("--mode", choices=["offline_preferred", "offline_only", "online"], default="offline_preferred")
+    classify.add_argument("--network-available", action="store_true", help="Operator-confirmed network availability; no connectivity probe is performed")
     validate = sub.add_parser("validate", help="Validate an offline-first profile")
     validate.add_argument("profile", type=Path, nargs="?", default=DEFAULT_PROFILE)
     args = parser.parse_args(argv)
@@ -215,7 +217,7 @@ def main(argv=None):
         if args.command == "status":
             print(json.dumps(build_report(load_profile(args.profile), home=args.home), indent=2))
         elif args.command == "classify":
-            result = classify_operation(args.operation, args.mode)
+            result = classify_operation(args.operation, args.mode, network_available=args.network_available)
             print(json.dumps(result, indent=2))
             return 0 if result["allowed_now"] else 3
         else:
