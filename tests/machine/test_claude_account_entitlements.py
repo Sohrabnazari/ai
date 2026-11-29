@@ -179,6 +179,13 @@ class AccountEntitlementTests(unittest.TestCase):
         with self.assertRaisesRegex(account.AccountError, "Private or credential"):
             account.validate_snapshot(snapshot, catalog())
 
+    def test_enterprise_seat_usage_billing_is_not_subscription_allowance(self):
+        for tier in ("enterprise_seat", "enterprise_usage_based"):
+            snapshot = load_fixture("claude-account-entitlement-max.example.json")
+            snapshot["plan_tier"] = tier
+            result = account.recommend(snapshot, catalog(), self.NOW)
+            self.assertEqual(result["status"], "blocked")
+
     def test_api_payg_is_not_misrepresented_as_subscription(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
         snapshot["plan_tier"] = "api_payg"
