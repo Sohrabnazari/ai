@@ -84,10 +84,15 @@ class WorkerIsolationProbeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "evidence"
             record = MODULE.evidence_record("non_root_identity", "passed", "27.0.3", IMAGE, 0, "ok")
-            paths = MODULE.write_evidence(output, [record])
+            paths = MODULE.write_evidence(output, [record], {"synthetic": True})
             file_path = Path(paths[0])
             self.assertEqual(file_path.stat().st_mode & 0o777, 0o600)
-            self.assertEqual(json.loads(file_path.read_text())["status"], "passed")
+            stored = json.loads(file_path.read_text())
+            self.assertEqual(stored["status"], "passed")
+            self.assertEqual(stored["evidence_refs"][0], "artifact:artifacts/worker-smoke-artifact.json")
+            artifact = output / "artifacts" / "worker-smoke-artifact.json"
+            self.assertTrue(artifact.is_file())
+            self.assertEqual(artifact.stat().st_mode & 0o777, 0o600)
             with self.assertRaises(MODULE.ProbeError):
                 MODULE.write_evidence(output, [record])
 
