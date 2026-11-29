@@ -39,6 +39,6 @@ Completed means repository research/contracts exist, not that a live account was
 PV-24 through PV-27 are repository artifacts and synthetic validation only. PV-28 and PV-29 remain blocked: no real social account, subscription tier, paid entitlement, or account permission has been inspected in this work. A paid tier is never treated as proof of API access, and a higher-tier purchase is not a planner recommendation.
 
 
-| PV-30 | Build local-private account capture, validation, and plan-aware report CLI | PV-27 | in_progress | Engineer | 0600 inventory, verified tier/entitlement provenance, report chart, and regression tests |
+| PV-30 | Build local-private account capture, validation, and plan-aware report CLI | PV-27 | in_progress | Engineer | 0600 inventory, verified tier/entitlement provenance, 30-day freshness gate, report chart, and regression tests |
 
 PV-30 is an offline operator-entry utility only. It does not inspect or connect accounts. PV-28 and PV-29 remain blocked until the owner authorizes account scope and supplies verified account-UI evidence.
