@@ -36,7 +36,9 @@ The safe manager is `installer/manage.py`. It is intentionally separate from the
 
 Pack files are staged under `.ai/vendor/packs/<pack-id>/`. The project lockfile is `.ai/lock.json`; backups are stored under `.ai/backups/<UTC timestamp>/`.
 
-The manager supports `plan`, dry-run `install`, explicit `install --apply`, `status`, and `rollback`. It rejects path traversal, duplicate destinations, unknown packs, dependency cycles, unowned existing files, and locally modified managed files. A conflict aborts before any write. Apply uses temporary files, backups, and atomic replacement.
+The manager supports `plan`, dry-run `install`, explicit `install --apply`, `status`, and `rollback`. It rejects path traversal, duplicate destinations, unknown packs, dependency cycles, unowned existing files, and locally modified or symlinked managed paths. A conflict aborts before any write. Apply uses temporary files, backups, and atomic replacement.
+
+Rollback is also drift-aware: it checks the transaction's installed lockfile hash, each installed file hash, and each backup hash before restoring anything. A post-install local edit blocks the entire rollback instead of being overwritten or partially restored.
 
 ## Deliberate safety boundary
 

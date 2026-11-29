@@ -15,13 +15,15 @@ The installer resolves dependencies recursively and installs dependencies before
 ## Safety guarantees
 
 - Target must exist and cannot be the template repository.
-- Destinations must be relative paths under `.ai/vendor/`; absolute paths and traversal are rejected.
+- Destinations must be relative paths under `.ai/vendor/`; absolute paths, traversal, and symlinked managed paths are rejected.
 - `create-if-missing` never replaces an existing file.
 - `replace-if-unmodified` updates only files whose current hash matches the lockfile's last installed hash. Unowned and locally modified files are conflicts.
 - A conflict aborts the whole operation before writes.
 - Changed files are backed up under `.ai/backups/<UTC timestamp>/`.
-- Content is written through temporary files and atomic replacement. An exception restores touched files and the previous lockfile.
-- `rollback` restores the latest transaction.
+- Content is staged through temporary files and atomically replaced.
+- Apply failures attempt to restore touched files and the previous lockfile.
+- `rollback` verifies the current lockfile, every installed file, and every backup before changing anything. If a developer changed a managed file after installation, rollback aborts without partially restoring the transaction.
+- Rolling back a first installation removes the installer-created lockfile when no previous lockfile existed.
 
 ## Scope boundary
 
@@ -30,6 +32,7 @@ This phase stages versioned pack content under a dedicated vendor directory. It 
 ## Validation
 
 ```bash
+python3 tests/providers/validate.py
 python3 tests/packs/validate.py
 python3 tests/installer/test_manage.py
 ```

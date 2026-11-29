@@ -2,6 +2,15 @@
 
 ## 0.3.0
 
+### Phase 6 — Regression hardening
+
+- Expanded installer integration coverage from 6 to 11 tests.
+- Added idempotent re-installation, upgrade rollback, post-install file drift, lockfile drift, and symlink-path regression tests.
+- Made rollback verify the transaction lockfile, installed file hashes, and backup hashes before restoring any file.
+- Made rollback abort without partial restoration when project files changed after installation.
+- Removed the installer-created lockfile when rolling back a first-time installation.
+- GitHub Actions passed provider validation, pack validation, and all 11 installer tests on the Phase 6 branch.
+
 ### Phase 5 — Safe installer foundation
 
 - Added dependency-aware pack resolution.
