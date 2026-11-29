@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Phase 12 P8.1 local entitlement capture
+
+- Added a guided Claude account evidence capture CLI that records operator-checked plan, authentication mode, usage state, and model aliases without reading credential values or calling private account APIs.
+- Added local-private snapshot storage with restrictive directory/file permissions, symlink and overwrite refusal, and repository-path rejection.
+- Reused the P8 tier recommendation engine; unknown/stale usage remains blocked for automatic dispatch and plan tier never increases concurrency.
+- Added regression tests and a focused Phase 12 account-entitlement workflow step.
+
+
 ## Unreleased — Phase 12 P7 usage-aware recovery
 
 - Added versioned checkpoint, authoritative subscription-usage gate, and append-only recovery-event schemas.
