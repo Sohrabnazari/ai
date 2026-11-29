@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Claude Code 2.1.321 release readiness
+
+- Added a tier-aware release capability policy for cloud environment setup, Fable 5.2, /storage, /usage, idle compaction, queued-message restore, ultrathink, /auto-mode-setup, and working-directory write boundaries.
+- Reused the Phase 12 P8 account snapshot and Phase 13 private inventory contracts; no duplicate account registry, credential reader, usage ledger, or model router.
+- Added a sanitized runtime evidence schema, offline readiness evaluator, synthetic fixture, regression tests, CI workflow, and operator guide.
+- Cloud setup is gated to verified active Pro/Max/Ultra accounts and requires fresh authoritative usage before dispatch. Other tiers remain unknown until independently verified.
+- Fable requires the exact model alias plus verified reset eligibility or explicitly enabled usage credits. The Pro/Team Standard promotion ended November 16, 2026 and is not treated as active.
+- Storage cleanup, usage remediation, auto-mode trust changes, secret entry, and persistent settings remain explicit-approval operations.
+- No live provider account was inspected, no Claude session was started, and no settings, credits, worktrees, or files were changed by the evaluator.
+
+
 ## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
 
 - Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
