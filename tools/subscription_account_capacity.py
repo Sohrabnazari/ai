@@ -92,7 +92,7 @@ def validate_snapshot(snapshot):
     return True
 
 
-def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=0,
+def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
                      consecutive_authoritative_observations=0, canary_successes=0,
                      operator_approved=False):
     validate_snapshot(snapshot)
@@ -111,7 +111,8 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=0,
         reasons.append("subscription_inactive")
 
     plan = account["plan"]
-    tier_verified = plan["verification"] == "verified" and plan["source"] in {"official_entitlement_source", "provider_cli"}
+    plan_fresh = (now - timestamp(plan["observed_at"])).total_seconds() <= policy["discovery"]["stale_observation_minutes"] * 60
+    tier_verified = plan["verification"] == "verified" and plan["source"] in {"official_entitlement_source", "provider_cli"} and plan_fresh
     if not tier_verified:
         reasons.append("plan_unverified")
 
@@ -126,9 +127,12 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=0,
     )
     if not authoritative_usage:
         reasons.append("usage_not_authoritative")
-    if usage["state"] == "near_limit":
+    usage_state = usage["state"]
+    if usage_state == "available" and usage.get("remaining_ratio") is not None and usage["remaining_ratio"] <= policy["capacity"]["usage_near_limit_ratio"]:
+        usage_state = "near_limit"
+    if usage_state == "near_limit":
         reasons.append("usage_near_limit")
-    if usage["state"] == "limit_reached":
+    if usage_state == "limit_reached":
         reasons.append("usage_limit_reached")
 
     runtime = account["runtime"]
@@ -140,8 +144,8 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=0,
     operator_cap = account["limits"]["operator_max_sessions"]
     policy_cap = min(policy["capacity"]["max_per_account_sessions_until_live_validation"],
                      policy["capacity"]["max_policy_ceiling"])
-    usage_cap = policy["capacity"]["usage_caps"].get(usage["state"], 0)
-    if usage["state"] == "near_limit":
+    usage_cap = policy["capacity"]["usage_caps"].get(usage_state, 0)
+    if usage_state == "near_limit":
         usage_cap = min(usage_cap, 1)
     if not authoritative_usage:
         usage_cap = 0
@@ -203,6 +207,12 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=0,
     }
 
 
+def aggregate_effective_capacity(decisions, policy):
+    """Sum independently eligible account slots, then enforce the global ceiling."""
+    total = sum(item["capacity"]["effective_cap"] for item in decisions if item["eligible"])
+    return min(total, policy["capacity"]["max_global_sessions_until_live_validation"])
+
+
 def validate_decision(decision):
     capacity = decision["capacity"]
     expected = min(capacity[k] for k in (
@@ -229,7 +239,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         snapshot, policy = load(args.snapshot), load(args.policy)
-        decision = evaluate_account(snapshot, args.account, policy, now=snapshot["observed_at"])
+        decision = evaluate_account(snapshot, args.account, policy, now=snapshot["observed_at"], previous_cap=policy["capacity"]["initial_global_sessions"])
         validate_decision(decision)
         rendered = json.dumps(decision, indent=2) + "\n"
         if args.output:
