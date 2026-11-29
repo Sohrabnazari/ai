@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-from tools.subscription_account_capacity import ContractError, evaluate_account, validate_decision, validate_snapshot
+from tools.subscription_account_capacity import ContractError, aggregate_effective_capacity, evaluate_account, validate_decision, validate_snapshot
 
 
 def load(name):
@@ -87,6 +87,19 @@ class SubscriptionCapacityTests(unittest.TestCase):
         self.assertEqual(approved["scaling"]["action"], "scale_up")
         self.assertEqual(approved["scaling"]["next_cap"], 2)
         validate_decision(approved)
+
+    def test_aggregate_capacity_is_capped_across_independent_accounts(self):
+        second = copy.deepcopy(self.snapshot["accounts"][0])
+        second["account_ref"] = "claude-slot-b"
+        self.snapshot["accounts"].append(second)
+        first_decision = self.evaluate("claude-slot-a", previous_cap=1, consecutive_authoritative_observations=2, canary_successes=3, operator_approved=True)
+        second_decision = self.evaluate("claude-slot-b", previous_cap=1, consecutive_authoritative_observations=2, canary_successes=3, operator_approved=True)
+        self.assertEqual(aggregate_effective_capacity([first_decision, second_decision], self.policy), 2)
+
+    def test_account_rotation_and_quota_failover_remain_disabled(self):
+        self.assertFalse(self.policy["account_selection"]["automatic_identity_rotation_allowed"])
+        self.assertFalse(self.policy["account_selection"]["automatic_quota_failover_allowed"])
+        self.assertFalse(self.policy["account_selection"]["same_task_account_switch_allowed"])
 
     def test_policy_ceiling_stays_at_two(self):
         result = self.evaluate()
