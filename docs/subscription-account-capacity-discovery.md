@@ -51,9 +51,9 @@ Each account is represented by an opaque local alias, provider, authentication s
 
 For each account:
 
-`effective_account_cap = min(provider_tier_cap, runtime_tested_cap, operator_cap, policy_cap, usage_cap)`
+`effective_account_cap = min(account_state_cap, provider_tier_cap, runtime_tested_cap, operator_cap, policy_cap, usage_cap)`
 
-Usage caps in the initial policy:
+Account-state cap is zero when the account is disabled, authentication/subscription is inactive or unverified, or the root snapshot is stale. Runtime cap is zero when the concurrency probe is stale or unverified. Usage caps in the initial policy:
 - authoritative available: up to 2;
 - near limit: at most 1;
 - limit reached: 0 (pause);
