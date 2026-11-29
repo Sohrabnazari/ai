@@ -102,21 +102,32 @@ This is illustrative, not production-ready. The availability check and save must
 ```ts
 class ReservationPeriod {
   private constructor(
-    readonly startAt: Date,
-    readonly endAt: Date,
+    readonly startAtMs: number,
+    readonly endAtMs: number,
   ) {}
 
   static create(startAt: Date, endAt: Date) {
-    if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime())) {
+    const startAtMs = startAt.getTime();
+    const endAtMs = endAt.getTime();
+
+    if (!Number.isFinite(startAtMs) || !Number.isFinite(endAtMs)) {
       throw new InvalidReservationPeriodError();
     }
-    if (startAt >= endAt) throw new InvalidReservationPeriodError();
-    return new ReservationPeriod(startAt, endAt);
+    if (startAtMs >= endAtMs) throw new InvalidReservationPeriodError();
+    return new ReservationPeriod(startAtMs, endAtMs);
+  }
+
+  get startAt(): Date {
+    return new Date(this.startAtMs);
+  }
+
+  get endAt(): Date {
+    return new Date(this.endAtMs);
   }
 
   overlaps(other: ReservationPeriod): boolean {
     // Half-open intervals: [start, end). Adjacent bookings do not overlap.
-    return this.startAt < other.endAt && this.endAt > other.startAt;
+    return this.startAtMs < other.endAtMs && this.endAtMs > other.startAtMs;
   }
 }
 
