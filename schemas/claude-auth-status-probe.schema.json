@@ -12,6 +12,7 @@
     "auth_method",
     "login_expires_at",
     "reason_code",
+    "command_executed",
     "plan_tier",
     "model_entitlements",
     "quota",
@@ -39,6 +40,7 @@
         "exit_status_inconsistent"
       ]
     },
+    "command_executed": { "type": "boolean" },
     "plan_tier": { "const": "not_inspected" },
     "model_entitlements": { "const": "not_inspected" },
     "quota": { "const": "not_inspected" },
