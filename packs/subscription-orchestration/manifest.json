@@ -1,0 +1,15 @@
+{
+  "name": "subscription-orchestration",
+  "version": "0.1.0",
+  "description": "Claude Pro-led engineering orchestration with Grok subscription-based implementation",
+  "providers": ["claude-code", "grok"],
+  "dependencies": ["review-loop"],
+  "entrypoint": "README.md",
+  "files": [
+    "README.md",
+    "workflow.md",
+    "autonomy-modes.md",
+    "dashboard/README.md",
+    "dashboard/sample-usage.json"
+  ]
+}
