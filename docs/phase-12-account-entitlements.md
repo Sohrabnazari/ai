@@ -4,7 +4,7 @@
 
 Use the provider accounts the operator already has access to, determine what each account is actually entitled to use, and route work only to capabilities verified for that account. Prefer eligible existing subscription entitlements before considering separately billed API access.
 
-This extends the Phase 12 P7 contracts with a local Claude Code account preflight. It reuses the existing account snapshot, plan catalog, usage gate and recommendation logic; it does not add a competing usage ledger, inspect browser credentials, log in to providers, or claim that plan/usage data is exposed by the auth CLI.
+This is a contract-first extension of Phase 12 P7. It does not add a competing usage ledger, inspect browser credentials, log in to providers, or claim live account discovery.
 
 ## Repository audit and non-duplication
 
@@ -20,7 +20,9 @@ This extends the Phase 12 P7 contracts with a local Claude Code account prefligh
 | Area | Deliverable | Purpose |
 |---|---|---|
 | Contract | `schemas/account-entitlement-snapshot.schema.json` | Strict account, plan, billing, authentication and capability evidence |
-| Policy | `registry/account-entitlement-routing-policy.json` | Prefer existing eligible accounts; deny quota evasion and silent paid fallback |
+| Policy | `registry/account-entitlement-routing-policy.json` | Provider-neutral eligibility policy; prefer existing eligible accounts |
+| `installer/account.py` + `registry/claude-plan-entitlements.json` | Claude Code local doctor/template/validate/recommend flow and dated plan entitlement catalog |
+| `schemas/claude-account-entitlement.schema.json` | Strict Claude-specific snapshot contract; no real account identity |
 | Fixture | `tests/platform/fixtures/account-entitlement-snapshot.example.json` | Synthetic example only |
 | Validator | `tools/account_entitlements.py` | Standard-library policy and fixture invariants |
 | Tests | `tests/machine/test_account_entitlements.py` | Privacy, freshness/eligibility and no-rotation regressions |
@@ -38,68 +40,67 @@ A provider account snapshot records:
 - Exact model/tool/context/parallelism/usage capability evidence.
 - Usage state and evidence provenance, if the provider exposes it.
 
-**Plan tier is not capability.** A plan label such as Free, Plus, Pro, Max, Team, Business, Enterprise, Premium or Ultra is descriptive metadata. It never proves that a specific model, tool, context window, or quota is available. A dispatch decision requires fresh authentication and runtime evidence for the exact capability. If the provider does not expose plan/usage information, the state remains unknown.
+**Plan tier is not capability.** A plan label such as Free, Plus, Pro, Max, Team, Business, Enterprise, Premium or Ultra is descriptive metadata. It never proves that a specific model, tool, context window, or quota is available. A dispatch decision requires an active/trial subscription, authentication verified within 60 minutes, authoritative usage within 15 minutes, model availability within 24 hours, and plan evidence within 30 days. If the provider does not expose these facts, the state remains unknown.
 
 ## Routing and safety policy
 
 1. Discover only provider accounts explicitly connected by the operator.
 2. Keep real account identity in the provider's native credential store; use opaque aliases in local runtime metadata.
 3. Prefer an existing eligible subscription account with verified capability evidence.
-4. Rank eligible accounts by task capability first, then authoritative remaining allowance, effective cost, and latency.
+4. Rank by exact task capability, authoritative usage state, and billing-mode preference. Do not compare raw quota units across providers unless a future runtime normalizes their semantics; multiple eligible subscriptions require operator selection.
 5. Treat subscription and API billing as separate budgets and transports.
 6. Unknown/stale usage is not interpreted as available quota; P7's human-review/pause policy applies.
 7. Do not pool quotas, switch identities, rotate accounts to evade limits, or upgrade a plan automatically.
 8. API fallback or a paid upgrade requires explicit human approval and a separate budget.
 
-The local snapshot writer and Claude auth adapter are now implemented in this branch. Multi-account inventory and live Hub routing remain runtime work. Real account snapshots must never be committed to this public repository.
+The local inventory path and provider adapters are runtime implementation work. Real account snapshots must never be committed to this public repository.
 
 ## Six P8 sub-phases and progress
 
 | # | Sub-phase | State |
 |---:|---|---|
 | 1 | Provider-neutral account/plan/entitlement schema | Staged in this PR |
-| 2 | Local-private account snapshot and opaque alias file | In progress — single-account capture; multi-account inventory remains planned |
-| 3 | Provider-specific plan/auth/model capability discovery adapters | In progress — native auth probe plus operator-confirmed plan, usage and model capture |
-| 4 | Entitlement-aware eligibility and subscription-first selection policy | Staged in PR |
-| 5 | Synthetic fixtures, validator, regression tests and CI | Staged in PR; CI pending |
+| 2 | Local-private account inventory and opaque alias store | Planned |
+| 3 | Provider-specific plan catalog and guided local evidence capture | Claude Code profile staged; automated adapters for other providers planned |
+| 4 | Entitlement-aware eligibility and subscription-first selection policy | Staged in this PR |
+| 5 | Synthetic fixtures, validator, regression tests and CI | Staged in this PR; CI pending |
 | 6 | Real account onboarding, freshness refresh and live Hub routing integration | Planned |
 
-**P8: 0/6 accepted complete; 5/6 sub-phases have implementation artifacts staged or in progress (83.3%).** This is artifact coverage, not live-account readiness. The native auth probe is covered by mocked tests; no real provider account has been queried by CI or this GitHub session.
+**P8: 0/6 accepted complete; 4/6 sub-phases have artifacts staged (66.7%).** The Claude-specific tier catalog and guided local evidence workflow are included, but they do not automatically inspect account state. Other provider adapters, managed local inventory, and live routing remain unimplemented. No provider account was queried by this PR.
 
 ```mermaid
 xychart-beta
   title "P8 account entitlement sub-phase state"
-  x-axis ["Staged / in progress", "Planned", "Accepted"]
-  y-axis "Sub-phases" 0 --> 6
-  bar [5, 1, 0]
+  x-axis ["Staged in PR", "Planned"]
+  y-axis "Sub-phases" 0 --> 3
+  bar [4, 2]
 ```
+
+## First provider-specific profile: Claude Code
+
+The Claude-specific profile adds:
+- `installer/account.py doctor`: checks whether the Claude CLI exists and whether the `ANTHROPIC_API_KEY` environment variable is present; it does not inspect authentication or read the key value.
+- `installer/account.py template --output <local-file>`: creates a blank, local-only account snapshot.
+- `installer/account.py validate <snapshot>`: validates the snapshot and rejects credential-like or personal identity fields.
+- `installer/account.py recommend <snapshot>`: recommends a workload band only when plan evidence, current authoritative usage, and runtime model availability are present.
+- `registry/claude-plan-entitlements.json`: dated published-plan baseline for Free, Pro, Max, Ultra, Team seats, Enterprise seat-based/usage-based, and API pay-as-you-go.
+
+Example local commands:
+
+```bash
+python3 installer/account.py doctor
+python3 installer/account.py template --output ~/.config/ai-dev-kit/accounts/claude-primary.json
+# Fill the template using only sanitized facts from Claude Settings > Billing,
+# /usage, and /model. Never paste raw output or identity/credential fields.
+python3 installer/account.py validate ~/.config/ai-dev-kit/accounts/claude-primary.json
+python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-primary.json
+```
+
+The profile never raises P7's two-session concurrency cap based on plan tier. A dispatch recommendation requires an active/trial subscription, authentication verified within 60 minutes, authoritative usage within 15 minutes, model availability within 24 hours, and plan evidence within 30 days. Verified Ultra may remove the five-hour session gate only after explicit account verification; weekly limits and the P7 authoritative usage gate still apply. Monthly API credits and usage credits remain separate from included Claude Code subscription allowance.
 
 ## Account visibility and review boundary
 
-The GitHub connection cannot inspect the user's Anthropic subscription. The new `python3 installer/account.py discover` command runs locally on the operator's workstation and reads only the documented `claude auth status` JSON. That command reports sign-in state and auth method; it does **not** report the paid plan tier, remaining quota, or available models. The operator must confirm the plan in Settings > Billing, usage in `/usage` or Settings > Usage, and model aliases in `/model`. Only the sanitized snapshot is written to the local-private output path; raw CLI JSON, emails, account IDs and credentials are discarded.
-
-## Local Claude account discovery
-
-Run this on the workstation where Claude Code is already authenticated:
-
-```bash
-python3 installer/account.py discover
-python3 installer/account.py validate ~/.config/ai/claude-account.json
-python3 installer/account.py recommend ~/.config/ai/claude-account.json
-```
-
-- `discover` executes `claude auth status` without invoking login/logout or reading credential files.
-- The current CLI profile is the only account inspected; it does not enumerate browser sessions or switch identities.
-- A logged-in Claude account is not automatically assumed to be Pro/Max/Ultra. Plan tier and active subscription status must be confirmed by the operator in Settings > Billing (or by the Team admin).
-- `/usage` and `/model` remain operator-confirmed UI observations. Missing, stale or unknown evidence keeps the recommendation at `needs_human`.
-- The default snapshot is `~/.config/ai/claude-account.json`, mode 0600, created only if absent, and paths inside this public repository are rejected.
-- Verified Ultra behavior is recorded only when the operator confirms that Settings > Usage has no Current session bar; this is not inferred from the tier label.
-
-## Provider references
-
-- [Claude Code CLI reference — `claude auth status`](https://code.claude.com/docs/en/cli-reference#cli-commands): JSON auth status and documented exit codes.
-- [Claude Code models, usage and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code): `/model` is the account-specific model availability source; `/usage` reports current usage state.
-- [Ultra plan details and verification](https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan): Ultra weekly allowance and verified-account session-window behavior.
+No real account status is included in the committed fixtures or public registry. The connected GitHub integration does not reveal provider subscription tiers, and no provider login/account inspection was performed. After review, local runtime discovery should enumerate only explicitly connected accounts and report only the fields that providers expose.
 
 ## Acceptance criteria for runtime implementation
 
@@ -115,9 +116,47 @@ python3 installer/account.py recommend ~/.config/ai/claude-account.json
 
 ## Review requested
 
-1. Confirm the Claude Code-only subscription boundary; the current implementation does not add Grok, Codex, API billing, or additional subscriptions.
-2. Confirm that plan tier and subscription status should be operator-confirmed from Settings > Billing when no supported machine-readable plan source exists.
-3. Confirm that usage and model availability must be refreshed from `/usage` and `/model` before dispatch.
+1. Confirm the provider set that should be enabled after local account discovery (Claude Code, Codex, ChatGPT, Grok, Gemini, Cursor).
+2. Confirm whether operator-entered plan labels are acceptable when providers do not expose plan metadata.
+3. Confirm that the runtime should prefer existing subscriptions and keep API billing disabled by default.
 4. Confirm that no real account inventory or account identity should ever be committed to this public repository.
 
 Keep this PR draft and unmerged pending review.
+
+## Implementation added in the P8 branch
+
+The generic contract and policy are now backed by:
+- `schemas/account-entitlement-snapshot.schema.json`: provider-neutral snapshot contract.
+- `registry/account-entitlement-routing-policy.json`: freshness, eligibility, subscription-first policy and explicit no-rotation/no-quota-pooling constraints.
+- `tools/account_entitlements.py`: standard-library validator, freshness checks, exact-model eligibility, and subscription-first candidate evaluation. Multiple eligible subscription accounts require operator selection; API accounts are listed as approval-gated candidates and are never selected automatically.
+- `tests/machine/test_account_entitlements.py`: synthetic eligibility, stale evidence, unknown usage, no-model-inference, no-rotation and API approval tests.
+- `.github/workflows/phase-12-account-entitlements.yml`: P7 recovery regression plus generic and Claude-specific entitlement validation.
+- `registry/claude-plan-entitlements.json`, `schemas/claude-account-entitlement.schema.json`, and `installer/account.py`: an initial Anthropic/Claude plan evidence helper. It records no real account data and does not inspect provider credentials or private account endpoints.
+
+The Claude helper asks the operator to collect only coarse facts from `/status`, `/usage`, `/model`, and Settings > Billing. The local doctor checks only whether the Claude CLI exists and whether the `ANTHROPIC_API_KEY` environment variable is present; it never prints the variable value. Unknown, stale, near-limit, and limit-reached signals fail closed.
+
+### Claude tier facts represented by the catalog
+
+- Pro: Claude Code included; five-hour and weekly usage limits.
+- Max: five times Pro usage every five hours and weekly.
+- Ultra: ten times Pro weekly usage; no five-hour limit only for verified Ultra accounts.
+- Team Standard/Premium and Enterprise seats: organization-admin evidence is required; Standard is 1.25x Pro per session, Premium is 6.25x Pro per session, and each seat has a separate weekly limit. Enterprise usage is billed at API rates.
+- Free: Claude Code is not included in the published individual plan comparison.
+- API PAYG and Enterprise usage-based billing remain separate from subscription execution.
+
+Team usage is per member: Standard seats have 1.25x Pro per-session allowance; Premium seats have 6.25x Pro per-session allowance. Both have weekly limits across all models, with no published weekly multiplier. Fable is listed for Premium seats up to 50% of weekly limits. Team monthly API credits are $20 per Standard seat and $100 per Premium seat, pooled up to $500; those credits fund Claude Platform API/Agent SDK use, not interactive Claude Code or extra subscription usage. Max and Ultra have $100/$200 monthly API credits respectively, also separate from Claude Code usage. Enterprise seat pricing is a seat plus usage at API rates, so it is not treated as an included subscription allowance.
+
+The catalog deliberately does not translate plan tiers into fixed token quotas or automatic concurrency. Runtime `/model` evidence determines actual model access; P7's authoritative usage gate must be rechecked before each dispatch.
+
+Official sources and their capture date are recorded in `registry/claude-plan-entitlements.json`. See also [Claude pricing](https://claude.com/pricing), [Claude Code plan access](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [Claude Code usage and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code), and [usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work).
+
+
+## Native Claude auth probe (stacked follow-up)
+
+The companion native-discovery PR uses the documented read-only `claude auth status` command. The official CLI reference states that it returns JSON containing the login state and `authMethod`; it does not report plan tier or remaining usage. The probe parses only those allowlisted fields, ignores raw output and identifiers, and checks only the presence (never the value) of `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`.
+
+After the probe, the operator confirms the plan in Settings > Billing, the current usage in `/usage` or Settings > Usage, and model aliases in `/model`. These UI-entered observations are labelled **observed**. They cannot satisfy P7's authoritative usage gate or authorize unattended dispatch. Unknown, stale, near-limit or limit-reached usage remains fail-closed.
+
+The local snapshot is written with mode 0600, create-only behavior, symlink rejection, and a guard against paths inside this public repository. It stores no email, provider account ID, config directory, OAuth token, API key value, raw command output or billing details.
+
+Reference: [Claude Code CLI reference — `claude auth status`](https://code.claude.com/docs/en/cli-reference#cli-commands).
