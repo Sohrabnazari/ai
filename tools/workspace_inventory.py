@@ -67,7 +67,7 @@ def discover_repositories(code_root: Path, workspace_root: Path) -> list[dict]:
                 "discovery": "git-directory" if marker.is_dir() else "git-worktree-file",
                 "project_brain_ref": (
                     f"Memory/Project/{current_path.name}"
-                    if (workspace_root / "Memory" / "Project" / current_path.name).is_dir()
+                    if contained(workspace_root / "Memory" / "Project" / current_path.name, workspace_root) and (workspace_root / "Memory" / "Project" / current_path.name).is_dir()
                     else None
                 ),
             })
