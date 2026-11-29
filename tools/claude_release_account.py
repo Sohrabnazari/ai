@@ -127,13 +127,17 @@ def evaluate(snapshot: dict, capability_id: str, release_catalog: dict,
         evidence = capability_record(snapshot, "model_access", release_catalog["release"]["model_alias"])
         if tier in {"pro", "team_standard"}:
             credits = capability_record(snapshot, "tool_access", "fable_usage_credits_opted_in")
-            if credits is None or credits.get("state") != "available" or credits.get("confidence") not in {"authoritative", "observed"}:
+            if (credits is None or credits.get("state") != "available"
+                    or credits.get("confidence") not in {"authoritative", "observed"}
+                    or credits.get("source") not in {"provider_account_api", "provider_cli", "runtime_probe"}):
                 return decision(snapshot, capability_id, "conditional", "fable_usage_credit_opt_in_not_verified")
             if not fresh(credits.get("verified_at"), MAX_CAPABILITY_AGE, now):
                 return decision(snapshot, capability_id, "conditional", "fable_usage_credit_opt_in_stale")
     elif capability_id == "fable_reset_for_eligible_legacy_subscribers":
         evidence = capability_record(snapshot, "usage_window", "fable_limit_reset")
-        if evidence is None or evidence.get("state") != "available" or evidence.get("confidence") not in {"authoritative", "observed"}:
+        if (evidence is None or evidence.get("state") != "available"
+                or evidence.get("confidence") not in {"authoritative", "observed"}
+                or evidence.get("source") not in {"provider_account_api", "provider_cli", "runtime_probe"}):
             return decision(snapshot, capability_id, "conditional", "fable_reset_not_verified")
         if not fresh(evidence.get("verified_at"), MAX_CAPABILITY_AGE, now):
             return decision(snapshot, capability_id, "conditional", "fable_reset_evidence_stale")
@@ -148,7 +152,8 @@ def evaluate(snapshot: dict, capability_id: str, release_catalog: dict,
         evidence = capability_record(snapshot, "tool_access", capability_id)
     if evidence is None:
         return decision(snapshot, capability_id, "conditional", "exact_feature_entitlement_missing")
-    if evidence.get("state") != "available" or evidence.get("confidence") not in {"authoritative", "observed"}:
+    if (evidence.get("state") != "available" or evidence.get("confidence") not in {"authoritative", "observed"}
+            or evidence.get("source") not in {"provider_account_api", "provider_cli", "runtime_probe"}):
         return decision(snapshot, capability_id, "conditional", "exact_feature_entitlement_not_available")
     if not fresh(evidence.get("verified_at"), MAX_CAPABILITY_AGE, now):
         return decision(snapshot, capability_id, "conditional", "feature_entitlement_stale")
