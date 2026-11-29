@@ -65,6 +65,34 @@ class ClaudeCodeReleaseTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             MODULE.validate(catalog, self.schema)
 
+    def test_usage_repair_requires_prompt_and_diff_preview(self):
+        catalog = copy.deepcopy(self.catalog)
+        item = next(x for x in catalog["capabilities"] if x["id"] == "usage_diagnostics_and_fix_suggestions")
+        item["safety_controls"].remove("show_claude_md_diff_before_edit")
+        with self.assertRaises(SystemExit):
+            MODULE.validate(catalog, self.schema)
+
+    def test_storage_cannot_bulk_delete_dirty_worktrees(self):
+        catalog = copy.deepcopy(self.catalog)
+        item = next(x for x in catalog["capabilities"] if x["id"] == "storage_worktree_inventory_and_cleanup")
+        item["safety_controls"].remove("dirty_worktree_requires_separate_confirmation")
+        with self.assertRaises(SystemExit):
+            MODULE.validate(catalog, self.schema)
+
+    def test_idle_compaction_can_be_disabled_and_model_switch_summarizes(self):
+        catalog = copy.deepcopy(self.catalog)
+        item = next(x for x in catalog["capabilities"] if x["id"] == "idle_compaction_and_incremental_prompt_updates")
+        item["safety_controls"].remove("allow_disable_in_config")
+        with self.assertRaises(SystemExit):
+            MODULE.validate(catalog, self.schema)
+
+    def test_ide_extension_is_not_auto_installed(self):
+        catalog = copy.deepcopy(self.catalog)
+        item = next(x for x in catalog["capabilities"] if x["id"] == "ide_extension_manual_install")
+        item["safety_controls"].remove("do_not_auto_install_ide_extension_from_ide_terminal")
+        with self.assertRaises(SystemExit):
+            MODULE.validate(catalog, self.schema)
+
     def test_operator_supplied_source_cannot_be_claimed_verified(self):
         catalog = copy.deepcopy(self.catalog)
         catalog["source"]["verified"] = True
