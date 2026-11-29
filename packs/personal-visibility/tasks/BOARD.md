@@ -25,3 +25,12 @@
 | PV-21 | Run human-approved publishing pilot | PV-20, PV-11 | planned | Analyst | Exact-payload approvals, provider receipts and measured outcomes |
 
 Completed means repository research/contracts exist, not that a live account was operated. PV-06 and PV-20 are blocked until separately authorized account data is available. PV-17 is not complete until CI passes. Task state in a deployment remains owned by Engineering OS.
+
+| PV-22 | Define private account inventory and plan-tier contract | PV-17 | completed | Architect | Account inventory schema with opaque refs and provenance |
+| PV-23 | Separate subscription tier, plan entitlements, and operational/API access | PV-22 | completed | Architect | Independent verification states and capability fields |
+| PV-24 | Implement deterministic account-aware growth ranking | PV-22, PV-23 | completed | Engineer | Weighted fit scoring and fail-closed eligibility |
+| PV-25 | Validate synthetic account inventory and growth-plan output | PV-24 | in_progress | Verifier | Schema, fixture, regression tests, and passing CI |
+| PV-26 | Inventory actual accounts and verify subscription entitlements | PV-25, PV-06 | blocked | Strategist | Explicit account authorization and account-UI evidence |
+| PV-27 | Select first growth experiment from verified available accounts | PV-26, PV-07 | blocked | Strategist + Analyst | Approved channel, baseline, target, time window, and stop condition |
+
+PV-22 through PV-25 are repository artifacts and synthetic validation only. PV-26 and PV-27 remain blocked: no real account, subscription tier, paid entitlement, or account permission has been inspected in this work. A paid tier is never treated as proof of API access, and a higher-tier purchase is not a planner recommendation.
