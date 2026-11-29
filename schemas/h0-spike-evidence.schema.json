@@ -57,9 +57,18 @@
         "session_resume",
         "cancellation",
         "timeout",
+        "nonzero_exit",
         "credential_isolation",
+        "usage_accounting",
         "network_egress",
+        "non_root_identity",
+        "no_docker_socket",
+        "no_host_home",
+        "workspace_boundary",
+        "read_only_base",
         "resource_limits",
+        "worktree_lifecycle",
+        "artifact_capture",
         "crash_recovery"
       ]
     },
