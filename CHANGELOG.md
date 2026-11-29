@@ -1,10 +1,20 @@
 # Changelog
 
+## Unreleased — Project template engine
+
+- Added a versioned project-template catalog and JSON Schema.
+- Added generic, frontend, and frontend-review templates that compose the existing safe capability-pack installer.
+- Added visible but non-installable backend, fullstack, monorepo, distributed-systems, and AI-native production archetypes.
+- Added project stack marker detection, read-only planning, explicit apply, and a project-owned `.ai/project.json` record.
+- Refused to overwrite existing project metadata and preserved the single safe pack installer.
+- Added template CLI tests and documented the six-phase delivery plan.
+- Provider-native file projections, template upgrades, and cross-stack evaluations remain planned.
+
 ## Unreleased — AI Native platform integration
 
 - Added the integrated Global Brain / Project Brain / Engineering OS / AI Coding Hub architecture and explicit ownership boundaries.
 - Added the platform data model, including task/run/approval/usage/audit and knowledge provenance entities.
-- Added a 31-milestone machine-readable roadmap, dependency graph, and milestone-state chart.
+- Added a 37-milestone machine-readable roadmap, dependency graph, and milestone-state chart.
 - Added a standard-library roadmap validator and CI coverage.
 - Documented the separate runtime repository boundary and preserved the existing safe installer and remote-hub H0-H6 plan.
 
