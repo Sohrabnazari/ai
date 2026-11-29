@@ -110,6 +110,30 @@ class ReleaseReadinessTests(unittest.TestCase):
         result = readiness.evaluate(self.account("pro"), evidence, self.now)
         self.assertEqual(result["features"]["auto_mode_setup"]["state"], "unknown")
 
+    def test_team_premium_reset_requires_exact_verified_plan_label(self):
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["billing"]["fable_reset_eligibility"] = "eligible"
+        account = self.account("team")
+        account["plan"]["label"] = "Team Premium"
+        result = readiness.evaluate(account, evidence, self.now)
+        self.assertTrue(result["features"]["fable_5_2"]["dispatch_ready"])
+
+    def test_team_standard_does_not_inherit_team_premium_reset(self):
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["billing"]["fable_reset_eligibility"] = "eligible"
+        account = self.account("team")
+        account["plan"]["label"] = "Team Standard"
+        result = readiness.evaluate(account, evidence, self.now)
+        self.assertFalse(result["features"]["fable_5_2"]["dispatch_ready"])
+
+    def test_additional_release_features_require_fresh_runtime_observations(self):
+        result = readiness.evaluate(self.account("pro"), self.evidence, self.now)
+        self.assertEqual(result["features"]["cloud_session_no_repository"]["state"], "available")
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["features"]["cloud_session_no_repository"]["state"] = "unknown"
+        result = readiness.evaluate(self.account("pro"), evidence, self.now)
+        self.assertEqual(result["features"]["cloud_session_no_repository"]["state"], "unknown")
+
     def test_evaluator_never_enables_usage_credits(self):
         result = readiness.evaluate(self.account("pro"), self.evidence, self.now)
         self.assertFalse(result["safety"]["usage_credits_enabled"])
