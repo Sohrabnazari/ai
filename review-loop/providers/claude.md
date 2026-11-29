@@ -2,7 +2,7 @@
 
 The session that edits uses `sonnet`. The advisor uses `opus`. Explore, review, and verify use `haiku`.
 
-Claude Code reads `template/settings.json` in this kit:
+Claude Code reads `frontend/settings.json` in this kit:
 
 - `model`: `sonnet`
 - `advisorModel`: `opus`
@@ -15,6 +15,6 @@ Agent files:
 - `.claude/agents/ticket-reviewer.md`
 - `.claude/agents/ticket-test-runner.md`
 
-`copy-into.sh` merges those keys into the project's `.claude/settings.json`. The Stop hook from `templates/review-loop/settings.claude.json` reminds the session to review and verify. It does not mark a ticket done.
+`copy-into.sh` merges those keys into the project's `.claude/settings.json`. The Stop hook from `review-loop/settings.claude.json` reminds the session to review and verify. It does not mark a ticket done.
 
 The later user and project settings, including the destructive-command hook, are in `settings/claude/`. The shared workflow is `CONTEXT.md`.

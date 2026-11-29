@@ -16,8 +16,8 @@ settings/chatgpt/         Terra / Sol / Luna workflow
 settings/grok/            Grok workflow
 skills/frontend-workflow/ frontend skill and the agent config JSON
 skills/review-loop/       review-loop skill
-template/                 frontend files copy-into writes
-templates/review-loop/    review-loop files copy-into writes
+frontend/                 frontend kit copy-into writes
+review-loop/              review-loop kit copy-into writes
 ```
 
 Running the review-loop on a target generates this inside that project. These paths are not product folders in this repo:
@@ -92,7 +92,7 @@ Two tickets run together only when their file lists do not overlap. The builder 
 | Advisor | opus | Sol | grok, fresh read-only pass |
 | Explore, review, verify | haiku | Luna | grok, fresh read-only pass |
 
-Claude ids in `template/settings.json` are `sonnet`, `opus`, and `haiku`, with `CLAUDE_CODE_SUBAGENT_MODEL=haiku` and `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. Cursor and Grok do not read `advisorModel`.
+Claude ids in `frontend/settings.json` are `sonnet`, `opus`, and `haiku`, with `CLAUDE_CODE_SUBAGENT_MODEL=haiku` and `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. Cursor and Grok do not read `advisorModel`.
 
 ## Settings for later
 
@@ -124,7 +124,7 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `skills/frontend-workflow/template/ai.config.example.json` | Checks on. The no-storybook example is the same file. |
 | `skills/frontend-workflow/template/ai.config.json` | Checks off. Copied as `ai.config.quiet.json`. |
 | `skills/frontend-workflow/template/mcp.json` | Docs, graphify, Playwright, Chrome DevTools, Next DevTools, Ant Design, Context7, and breaking-changes. No `nx-mcp` server. |
-| `template/claude.settings.json` | Nx plugin and the `/tmp/.nx` sandbox. Applied only when the target has `nx.json`. |
-| `template/worktrees.md` | One checkout per ticket. |
-| `templates/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
-| `templates/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
+| `frontend/claude.settings.json` | Nx plugin and the `/tmp/.nx` sandbox. Applied only when the target has `nx.json`. |
+| `frontend/worktrees.md` | One checkout per ticket. |
+| `review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
+| `review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |

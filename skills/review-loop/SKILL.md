@@ -5,7 +5,7 @@ description: Run a ticket from plan through evidence, with a separate read-only 
 
 # Review loop
 
-Read `tickets/SE-PLAN.md`, `tickets/PROJECT.md`, the ticket, and `providers/` for the tool you are running. The source files live in `templates/review-loop/` of `Sohrabnazari/ai`. `copy-into.sh /path review-loop` plants them.
+Read `tickets/SE-PLAN.md`, `tickets/PROJECT.md`, the ticket, and `providers/` for the tool you are running. The source files live in `review-loop/` of `Sohrabnazari/ai`. `copy-into.sh /path review-loop` plants them.
 
 The builder edits. A different read-only pass reviews. A different read-only pass runs the checks and returns exit codes. The advisor sees the evidence file before the ticket is `done`.
 

@@ -11,9 +11,9 @@ fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="$(cd "$1" && pwd)"
 MODE="${2:-frontend}"
-TEMPLATE="$ROOT/template"
+TEMPLATE="$ROOT/frontend"
 CONFIG="$ROOT/skills/frontend-workflow/template"
-LOOP="$ROOT/templates/review-loop"
+LOOP="$ROOT/review-loop"
 
 if [[ $TARGET == "$ROOT" ]]; then
   echo "Refusing to copy the template onto itself." >&2
