@@ -36,3 +36,5 @@ jobs:
 
       - name: Validate Phase 11 workstream reconciliation
         run: python3 tests/platform/validate_phase11_workstreams.py
+      - name: Validate provider account entitlements and premium-aware routing
+        run: python3 tests/platform/validate_account_entitlements.py
