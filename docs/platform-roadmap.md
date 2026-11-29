@@ -300,10 +300,10 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 | P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
 | P2 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
 | P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
-| P4 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
+| P4 | Cross-platform dependency bootstrap and upgrade | In progress | Dry-run, backups, idempotent setup and explicit permission boundary |
 | P5 | Safe project attachment and native configuration projection | In progress | PRs #76/#78/#79: competing project attachment approaches; select one canonical implementation before merge |
 | P6 | Claude Code runtime compatibility and session evidence | In progress | PRs #77/#80: competing compatibility-evidence approaches; this P7 stack uses #77 |
-| P7 | Usage-aware orchestration, pause/resume and recovery | Planned | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
+| P7 | Usage-aware orchestration, pause/resume and recovery | In progress | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
 
 ### Phase 12 progress
 
@@ -328,20 +328,20 @@ This chart reports milestone state, not effort-weighted completion. All seven mi
 | State | Count | Share |
 |---|---:|---:|
 | Merged | 1 | 1.9% |
-| Open stacked draft PR | 6 | 11.3% |
-| In progress | 22 | 41.5% |
-| Planned | 24 | 45.3% |
-| **Total** | **53** | **100%** |
+| Open stacked draft PR | 6 | 11.1% |
+| In progress | 23 | 42.6% |
+| Planned | 24 | 44.4% |
+| **Total** | **54** | **100%** |
 
 Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
 
 
 ~~~mermaid
 xychart-beta
-  title "Integrated roadmap milestones after P7"
+  title "Integrated roadmap milestones after P8"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 24
-  bar [1, 6, 22, 24]
+  bar [1, 6, 23, 24]
 ~~~
 
 
