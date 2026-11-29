@@ -15,7 +15,7 @@ The output file is created with owner-only permissions (0600). Existing files ar
 
 - OS name/version, kernel, architecture, logical CPU count, and physical memory.
 - Capacity and filesystem for a small allowlist of standard mount points.
-- Docker CLI version and, when reachable, Docker server version.
+- Docker CLI version only; Docker daemon health is deliberately not queried because the CLI may read the user's Docker context/config.
 - Presence and version output for Claude Code, Codex CLI, Cursor Agent (cursor-agent), Gemini CLI, and Grok Build.
 
 The Cursor probe intentionally uses cursor-agent, not the ambiguous agent alias, which may resolve to another tool on a developer PATH.
@@ -25,7 +25,7 @@ The Cursor probe intentionally uses cursor-agent, not the ambiguous agent alias,
 - No environment dump, hostname, username, IP address, disk serial, filesystem UUID, process list, SSH material, cloud metadata, API key, OAuth/session file, cookie, or provider account/billing data.
 - No provider authentication check, model invocation, test task, worker launch, Docker container creation, network request, service change, package installation, or filesystem mutation.
 - Child version probes receive only a minimal environment allowlist (PATH, locale, and Windows system roots); secrets and proxy variables are not forwarded.
-- Docker probing is limited to docker --version and a read-only docker info --format query with a three-second timeout.
+- Docker probing is limited to docker --version with a three-second timeout; daemon status must be checked separately by the operator.
 
 The inventory reports command availability/version only. It does not prove provider authentication, permission enforcement, session resume, usage accounting, credential isolation, Docker worker isolation, or host security.
 
