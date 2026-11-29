@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/provider-account-entitlement.schema.json",
+  "title": "Provider account entitlement snapshot",
+  "description": "Credential-free, time-bounded snapshot of one explicitly configured provider account. Never store raw account identifiers or authentication material.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "snapshot_id", "provider_id", "account_ref", "observed_at", "observation", "authentication", "plan", "availability", "capabilities", "usage_windows", "authorization"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "snapshot_id": { "type": "string", "minLength": 1 },
+    "provider_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "account_ref": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$", "description": "User-defined opaque local alias; never an email, provider account ID, or token." },
+    "observed_at": { "type": "string", "format": "date-time" },
+    "observation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source", "authority"],
+      "properties": {
+        "source": { "enum": ["official_cli", "provider_api", "user_confirmed", "unavailable"] },
+        "authority": { "enum": ["authoritative", "user_confirmed", "observed", "unknown"] },
+        "adapter_version": { "type": ["string", "null"] },
+        "evidence_ref": { "type": ["string", "null"], "description": "Non-sensitive local evidence reference or public documentation URL." }
+      }
+    },
+    "authentication": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "auth_mode"],
+      "properties": {
+        "state": { "enum": ["valid", "invalid", "expired", "unknown"] },
+        "auth_mode": { "enum": ["native_subscription", "oauth", "api_key", "cloud_iam", "gateway", "unknown"] },
+        "checked_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "plan": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider_plan_label", "normalized_tier", "tier_confidence", "verified_at"],
+      "properties": {
+        "provider_plan_label": { "type": ["string", "null"], "description": "Provider's plan label as observed or user-confirmed; do not infer it from model access." },
+        "normalized_tier": { "enum": ["free", "standard", "paid", "premium", "enterprise", "unknown"] },
+        "tier_confidence": { "enum": ["authoritative", "user_confirmed", "observed", "unknown"] },
+        "verified_at": { "type": ["string", "null"], "format": "date-time" },
+        "entitlement_codes": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+    "availability": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "checked_at"],
+      "properties": {
+        "state": { "enum": ["available", "degraded", "unavailable", "unknown"] },
+        "checked_at": { "type": "string", "format": "date-time" },
+        "reason_code": { "type": ["string", "null"] }
+      }
+    },
+    "capabilities": {
+      "type": "object", "additionalProperties": false,
+      "required": ["available_models", "features"],
+      "properties": {
+        "available_models": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "features": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "max_context_tokens": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    },
+    "usage_windows": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["window", "state", "source", "confidence", "observed_at"],
+        "properties": {
+          "window": { "enum": ["session", "rolling_5h", "daily", "weekly", "monthly", "provider_defined"] },
+          "state": { "enum": ["available", "near_limit", "limit_reached", "unknown", "unavailable"] },
+          "source": { "enum": ["account_usage_source", "official_cli", "manual_import", "estimated", "unknown"] },
+          "confidence": { "enum": ["authoritative", "observed", "user_confirmed", "estimated", "unknown"] },
+          "remaining_percent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+          "reset_at": { "type": ["string", "null"], "format": "date-time" },
+          "observed_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "authorization": {
+      "type": "object", "additionalProperties": false,
+      "required": ["enabled", "selected_for_new_runs", "allowed_project_refs", "allowed_task_classes"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "selected_for_new_runs": { "type": "boolean" },
+        "allowed_project_refs": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "allowed_task_classes": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    }
+  }
+}
