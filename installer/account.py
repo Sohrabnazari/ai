@@ -23,7 +23,8 @@ AUTH = {"claude_subscription", "api_key", "bedrock", "vertex", "foundry", "unkno
 SECRET_VALUE = re.compile(r"(sk-ant-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{12,})")
 EMAIL_VALUE = re.compile(r"(?i)\\b[^\\s@]+@[^\\s@]+\\.[^\\s@]+\\b")
 FORBIDDEN = {"email", "account_id", "organization_id", "org_id", "session_id", "oauth_token", "access_token", "refresh_token", "api_key", "anthropic_api_key", "credentials", "password", "cookie", "raw_status", "raw_output", "raw_usage", "billing_address", "payment_method"}
-MAX_PLAN_AGE = timedelta(days=30)
+MAX_PLAN_AGE = timedelta(days=7)
+MAX_AUTH_AGE = timedelta(minutes=60)
 MAX_USAGE_AGE = timedelta(minutes=15)
 MAX_MODEL_AGE = timedelta(hours=24)
 
