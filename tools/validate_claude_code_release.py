@@ -19,6 +19,7 @@ EXPECTED_CONTROLS = {
     "auto_mode_trust_setup": {"generate_trust_proposal_only", "operator_approval_before_settings_write"},
     "fable_5_2_model": {"require_exact_model_alias_in_model_list", "require_separate_fable_usage_signal", "do_not_infer_from_plan_tier", "team_and_enterprise_require_organization_enablement", "enterprise_seat_must_include_fable"},
     "ide_extension_manual_install": {"do_not_auto_install_ide_extension_from_ide_terminal", "install_or_update_via_ide_or_slash_ide_from_external_terminal"},
+    "idle_compaction": {"compact_idle_200k_plus_conversations_after_prompt_cache_expiry", "show_compaction_notice", "do_not_treat_compaction_as_usage_entitlement"},
 }
 ALLOWED_PLANS = {"pro", "max", "ultra", "team_standard", "team_premium", "enterprise", "unknown"}
 ALLOWED_AREAS = {"cloud_sessions", "storage", "usage", "model_effort", "trust", "permissions", "session_efficiency", "desktop"}
@@ -57,10 +58,13 @@ def validate(catalog: dict, schema: dict) -> None:
         ids.add(capability_id)
         require(item.get("area") in ALLOWED_AREAS, capability_id + ": invalid area")
         require(item.get("runtime_owner") in {"claude_code_cli", "claude_code_desktop", "claude_cloud", "local_operator", "ai_coding_hub"}, capability_id + ": invalid runtime owner")
-        require(item.get("evidence_state") in {"documented_unverified", "runtime_verified", "not_available", "expired_promotion", "unknown"}, capability_id + ": invalid evidence state")
+        require(item.get("evidence_state") in {"documented_unverified", "documented_verified", "runtime_verified", "not_available", "expired_promotion", "unknown"}, capability_id + ": invalid evidence state")
         require(set(item.get("availability", [])) <= ALLOWED_PLANS, capability_id + ": invalid plan")
         version_tuple(item.get("minimum_cli_version"))
         require(bool(item.get("safety_controls")), capability_id + ": safety controls are mandatory")
+        if item.get("evidence_state") == "documented_verified":
+            reference = item.get("evidence_reference", "")
+            require(reference.startswith("https://") and any(host in reference for host in ("code.claude.com", "support.claude.com", "anthropic.com")), capability_id + ": documented_verified requires an official evidence reference")
         ids.add(capability_id)
     for capability_id, controls in EXPECTED_CONTROLS.items():
         item = next((entry for entry in catalog["capabilities"] if entry["id"] == capability_id), None)
@@ -77,6 +81,7 @@ def validate(catalog: dict, schema: dict) -> None:
     promotions = [entry for entry in catalog["capabilities"] if entry["id"] == "fable_pro_team_standard_promotion"]
     require(len(promotions) == 1 and promotions[0]["evidence_state"] == "expired_promotion", "expired Fable promotion must not be counted as current allowance")
     require("promotion_ended_2026_11_16" in promotions[0]["safety_controls"], "promotion end date must be explicit")
+    require(promotions[0].get("evidence_reference", "").startswith("https://support.claude.com/"), "Fable promotion expiry must cite official launch-offer terms")
     if source.get("kind") == "operator_supplied_release_note":
         require(source.get("verified") is False, "operator-supplied release notes must remain unverified until cross-checked")
     else:
