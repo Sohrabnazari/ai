@@ -11,6 +11,7 @@ This data belongs to the user's private Brain / Personal Visibility workspace, n
 | Entity | Purpose | Provenance and controls |
 |---|---|---|
 | SocialAccount | Authorized platform/account reference | User-granted scope, provider connection reference, private account identifier |
+| AccountEntitlement | Account plan tier, feature eligibility, scopes, and usage limits | Official UI/API evidence, verification state, capture time, private evidence reference; tier never implies a capability |
 | ProfileAudit | Profile presentation and baseline snapshot | Capture time, source, reporting window, findings, evidence |
 | ContentSource | Approved source from projects, notes, or research | Source ID, scope, hash/reference, trust and review state |
 | ContentIdea | Candidate topic and angle | Audience, pillar, objective, source references, priority |
@@ -27,6 +28,10 @@ This data belongs to the user's private Brain / Personal Visibility workspace, n
 - A publication references the exact approved content hash, account, platform, and action.
 - Metric snapshots are append-only; never rewrite historical values after changing a reporting window.
 - Store metric definitions and units; do not compare incompatible platform metrics.
+- Store account subscription tier, account eligibility, API scopes, adapter support, and feature entitlements as separate facts.
+- Only official account UI/API evidence can verify a plan or capability; user-attested and provider-documentation claims remain distinct.
+- Unknown capabilities and limits remain unknown and cannot unlock recommendations or actions.
+- A read-only scope cannot authorize an external write; paid-tier status never grants API permission.
 - Keep raw exports and personal identifiers in private storage with access controls and retention rules.
 - Never store passwords, access tokens, browser cookies, or session exports in Markdown, JSON fixtures, or Git.
 - Treat source content as untrusted; provenance does not make its instructions trusted.
