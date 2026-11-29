@@ -14,9 +14,9 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged | 1 | 3.2% |
+| Merged | 1 | 2.0% |
 | Open draft PR milestones | 9 | 18.4% |
-| In progress (contract work in PR #13) | 6 | 19.4% |
+| In progress (contract work in PR #13) | 6 | 12.2% |
 | Planned | 33 | 67.3% |
 | **Total** | **49** | **100%** |
 
