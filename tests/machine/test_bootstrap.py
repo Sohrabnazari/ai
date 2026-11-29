@@ -27,7 +27,8 @@ class BootstrapTests(unittest.TestCase):
         f = facts("linux", git=None, curl=None)
         f["package_managers"].update({"apt-get": "/usr/bin/apt-get", "sudo": "/usr/bin/sudo"})
         plan = bootstrap.build_plan(f)
-        self.assertEqual(plan["actions"][0]["argv"], ["sudo","apt-get","install","-y","git","curl"])
+        self.assertEqual(plan["actions"], [])
+        self.assertTrue(any("sudo apt-get install -y git curl" in x for x in plan["manual_steps"]))
         self.assertTrue(any("claude.ai/install.sh" in x for x in plan["manual_steps"]))
         self.assertFalse(plan["safety"]["remote_scripts_executed"])
 

@@ -69,14 +69,22 @@ def _linux_manager(facts):
     return None
 
 
+def _system_action_command(manager, packages):
+    commands = {
+        "apt-get": ["apt-get", "install", "-y"] + packages,
+        "dnf": ["dnf", "install", "-y"] + packages,
+        "apk": ["apk", "add"] + packages,
+        "pacman": ["pacman", "-S", "--needed", "--noconfirm"] + packages,
+        "zypper": ["zypper", "--non-interactive", "install"] + packages,
+    }
+    return commands[manager]
+
+
 def _system_action(manager, packages, facts):
-    prefix = []
+    # Never elevate implicitly; Linux package actions require an existing root session.
     if manager in {"apt-get", "dnf", "apk", "pacman", "zypper"}:
         if os.name != "nt" and hasattr(os, "geteuid") and os.geteuid() != 0:
-            if not facts["package_managers"].get("sudo"):
-                return None
-            prefix = ["sudo"]
-    commands = {
+            return None
         "apt-get": ["apt-get", "install", "-y"] + packages,
         "dnf": ["dnf", "install", "-y"] + packages,
         "apk": ["apk", "add"] + packages,
@@ -105,7 +113,7 @@ def build_plan(facts):
             if action:
                 actions.append(action)
             else:
-                manual.append("Install the missing system packages with your distribution package manager using an administrator-approved process: " + ", ".join(missing_system))
+                manual.append("Run in an administrator/root terminal: " + " ".join(_system_action_command(manager, missing_system)))
         elif missing_system:
             manual.append("No supported Linux package manager was detected. Install these prerequisites manually: " + ", ".join(missing_system))
         if not facts["claude"]:
