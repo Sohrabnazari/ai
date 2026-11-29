@@ -193,3 +193,8 @@ A lightweight, contract-first foundation for AI-assisted coding with four separa
 The dedicated Claude workflow uses Opus as the primary advisor and Haiku for every delegated task worker. The four modules are Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager. They reuse the existing Engineering OS task/evidence contracts and task state machine.
 
 This repository contains reusable contracts, schemas, fixtures, and validation only. Runtime services remain in the separate AI Coding Hub repository. Jira integration and a dashboard are explicitly deferred.
+
+
+## Claude Code runtime preflight
+
+The Opus-led / Haiku-worker project workflow already exists in the capability pack (see PR #52). The next missing runtime evidence is a bounded Haiku task through Claude Code. Run the [local preflight](docs/claude-code-runtime-preflight.md) with `python3 tools/claude_code_preflight.py doctor` and `python3 tools/claude_code_preflight.py smoke`. It uses a disposable temporary workspace and never pushes or creates a PR.
