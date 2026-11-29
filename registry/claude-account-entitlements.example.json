@@ -1,0 +1,11 @@
+{
+ "schema_version":"1.0.0","provider":"anthropic","account_mode":"claude_subscription",
+ "plan_tier":"unknown","plan_verified":false,"plan_source":"unknown","account_ref_sha256":null,
+ "observed_at":"2026-11-29T00:00:00Z",
+ "capabilities":[
+  {"name":"cloud_sessions","state":"unknown","evidence_source":"unknown","observed_at":"2026-11-29T00:00:00Z","expires_at":null,"verified":false},
+  {"name":"computer_use","state":"unknown","evidence_source":"unknown","observed_at":"2026-11-29T00:00:00Z","expires_at":null,"verified":false},
+  {"name":"agent_teams","state":"unknown","evidence_source":"unknown","observed_at":"2026-11-29T00:00:00Z","expires_at":null,"verified":false}
+ ],
+ "privacy":{"credentials_saved":false,"raw_account_identifiers_saved":false,"usage_amounts_saved":false,"raw_cli_output_saved":false}
+}
