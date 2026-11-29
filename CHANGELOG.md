@@ -1,3 +1,11 @@
+## Unreleased — Phase 12 P8 canonical account entitlement projection
+
+- Connected the PR #98 private inventory, PR #93 provider-neutral entitlement contract and PR #97 Claude feature evidence through a one-way offline projection.
+- Kept P7 as the sole usage authority; inventory usage is never copied into the P8 snapshot.
+- Added explicit Free billing representation and separated billing mode from authentication method; unknown auth methods fail closed for subscription/API dispatch.
+- Added alias-digest matching, explicit provider/feature maps, expiry handling, private no-overwrite output, synthetic fixtures and consolidated CI coverage.
+- Phase 12 P8 reconciliation: 2/5 phases complete, Phase 3 in progress, 2/5 planned. No live account or runtime verification is claimed.
+
 # Changelog
 
 ## Unreleased — Phase 12 P7 usage-aware recovery
