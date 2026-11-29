@@ -1,3 +1,8 @@
+## Unreleased
+
+- Add a local-private provider account entitlement inventory with opaque aliases, strict snapshot validation, owner-only POSIX permissions, no-overwrite writes, and no provider login or network access.
+- Add account inventory privacy, alias, quota-evidence, symlink, storage-permission, and round-trip regression tests.
+
 # Changelog
 
 ## Unreleased — Phase 12 P7 usage-aware recovery
