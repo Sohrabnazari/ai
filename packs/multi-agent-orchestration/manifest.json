@@ -1,0 +1,17 @@
+{
+  "id": "multi-agent-orchestration",
+  "name": "Multi-agent orchestration",
+  "version": "0.2.0",
+  "description": "Provider-neutral integration research, operating model, and benchmark protocol for agent orchestration candidates.",
+  "dependencies": {"core": "0.3.0"},
+  "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+  "install": "python3 installer/manage.py install /path multi-agent-orchestration --apply",
+  "files": [
+    {"source": "README.md", "destination": ".ai/vendor/packs/multi-agent-orchestration/README.md", "strategy": "replace-if-unmodified"},
+    {"source": "integration-matrix.md", "destination": ".ai/vendor/packs/multi-agent-orchestration/integration-matrix.md", "strategy": "replace-if-unmodified"},
+    {"source": "research-assessment.md", "destination": ".ai/vendor/packs/multi-agent-orchestration/research-assessment.md", "strategy": "replace-if-unmodified"},
+    {"source": "team-operating-model.md", "destination": ".ai/vendor/packs/multi-agent-orchestration/team-operating-model.md", "strategy": "replace-if-unmodified"},
+    {"source": "benchmark-protocol.md", "destination": ".ai/vendor/packs/multi-agent-orchestration/benchmark-protocol.md", "strategy": "replace-if-unmodified"},
+    {"source": "roadmap.md", "destination": ".ai/vendor/packs/multi-agent-orchestration/roadmap.md", "strategy": "replace-if-unmodified"}
+  ]
+}
