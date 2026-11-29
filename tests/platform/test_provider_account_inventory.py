@@ -24,6 +24,33 @@ class ProviderAccountInventoryTests(unittest.TestCase):
         value["accounts"][2]["plan"]["tier_id"] = "max"
         with self.assertRaisesRegex(ValueError, "non-unknown evidence"):
             validate_inventory(value)
+    def test_provider_cli_can_observe_auth_without_claiming_plan_or_routing(self) -> None:
+        value = copy.deepcopy(FIXTURE)
+        value["accounts"].append({
+            "account_ref": "acct_codex-cli",
+            "provider_id": "openai",
+            "client_id": "codex",
+            "auth_state": "connected",
+            "auth_evidence": {"level": "observed", "source": "provider_cli", "verified_at": "2026-11-29T17:00:00Z"},
+            "plan": {"billing_mode": "unknown", "tier_id": "unknown", "tier_label": "unknown",
+                     "evidence": {"level": "unknown", "source": "unknown", "verified_at": None}},
+            "capabilities": [],
+            "usage": {"state": "unknown", "confidence": "unknown", "source": "unknown", "observed_at": None},
+            "notes": "Codex CLI authentication observed; plan, capabilities, and usage remain unknown."
+        })
+        validate_inventory(value)
+        codex = next(item for item in account_report(value)["accounts"] if item["client_id"] == "codex")
+        self.assertFalse(codex["routing_ready"])
+        self.assertEqual(codex["tier_id"], "unknown")
+
+    def test_rejects_connected_auth_without_verified_or_cli_evidence(self) -> None:
+        value = copy.deepcopy(FIXTURE)
+        value["accounts"][0]["auth_evidence"] = {
+            "level": "observed", "source": "manual_entry", "verified_at": "2026-11-29T17:00:00Z"
+        }
+        with self.assertRaisesRegex(ValueError, "provider CLI observation"):
+            validate_inventory(value)
+
     def test_rejects_authoritative_usage_from_cli(self) -> None:
         value = copy.deepcopy(FIXTURE)
         usage = value["accounts"][0]["usage"]
