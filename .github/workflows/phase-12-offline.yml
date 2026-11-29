@@ -5,6 +5,7 @@ on:
     paths:
       - "tools/offline_readiness.py"
       - "schemas/offline-capability-profile.schema.json"
+      - "schemas/offline-first-policy.schema.json"
       - "registry/offline-first-policy.json"
       - "profiles/offline-first-claude.json"
       - "tests/machine/test_offline_readiness.py"
