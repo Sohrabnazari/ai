@@ -175,5 +175,15 @@ A reusable, human-governed capability for professional profile audits, evidence-
 - [Data model](docs/personal-visibility-data-model.md)
 - [Ten-subphase delivery plan and progress](docs/personal-visibility-roadmap.md)
 - [Account-aware social growth and verified plan entitlements](docs/personal-visibility-account-aware-growth.md)
+
+V10.5 adds a local-private account capture and plan-aware report CLI. It records only operator-confirmed plan/entitlement/access facts; it does not connect accounts or perform external actions:
+
+```bash
+python3 tools/personal_visibility_accounts.py capture --output "$HOME/.local/state/ai-dev-kit/social-accounts.json"
+python3 tools/personal_visibility_accounts.py validate "$HOME/.local/state/ai-dev-kit/social-accounts.json"
+python3 tools/personal_visibility_accounts.py report "$HOME/.local/state/ai-dev-kit/social-accounts.json" --require-capability profile_read --require-capability analytics_read
+```
+
+Use `capture --append` to add another opaque account reference. The report displays the plan label, evidence source/time, verified premium entitlements, eligibility and fit score. Tier is not a score factor; unknown evidence remains conditional. Real account access remains blocked pending explicit authorization.
 - [Installable pack](packs/personal-visibility/README.md)
 - [Distributable skill](skills/personal-visibility-agency/SKILL.md)
