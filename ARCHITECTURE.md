@@ -78,5 +78,3 @@ Personal Visibility is a capability pack, not a sixth platform plane or a social
 
 The Personal Visibility account inventory CLI is offline-only. It creates private local account files with POSIX mode 0600, rejects inventory paths inside this repository, validates operator-entered plan/entitlement evidence, and invokes the deterministic growth planner. It never connects accounts, reads credentials, calls platform APIs, or performs publishing/engagement actions.
 
-
-The Personal Visibility account inventory CLI is offline-only. It creates private local inventory files, validates user-entered social plan/entitlement evidence, and invokes the deterministic growth planner. It never connects social accounts, reads credentials, or performs publishing/engagement actions. Real account inventories must remain outside this repository.
