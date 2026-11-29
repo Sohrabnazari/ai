@@ -29,6 +29,7 @@ PROVIDER_GATE = {
     "timeout",
     "credential_isolation",
 }
+WORKER_IMAGE_DIGEST = re.compile(r"^.+@sha256:[0-9a-f]{64}$")
 WORKER_GATE = {
     "non_root_identity",
     "no_docker_socket",
@@ -111,8 +112,9 @@ def validate_record(record: Any, schema: dict[str, Any], source: str) -> dict[st
             worker_environment = record["environment"]
             if worker_environment.get("runtime_version") in {None, "", "NOT_RUN", "UNKNOWN", "TBD"}:
                 raise EvidenceError(f"{source}: passed worker evidence requires an observed container runtime version")
-            if worker_environment.get("worker_image_digest") in {None, "", "NOT_PINNED", "UNKNOWN", "TBD"}:
-                raise EvidenceError(f"{source}: passed worker evidence requires a pinned worker image digest")
+            image_digest = worker_environment.get("worker_image_digest")
+            if not isinstance(image_digest, str) or not WORKER_IMAGE_DIGEST.fullmatch(image_digest):
+                raise EvidenceError(f"{source}: passed worker evidence requires a name@sha256:<64 lowercase hex> image reference")
     elif status == "failed":
         if not record.get("evidence_refs") and not record.get("notes"):
             raise EvidenceError(f"{source}: failed evidence requires a reference or diagnostic notes")
