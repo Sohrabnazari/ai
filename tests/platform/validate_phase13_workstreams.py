@@ -44,6 +44,8 @@ def main():
             "Free-tier correction PR #114 missing")
     require(any(item["number"] == 105 and item["state"] == "open" for item in prs),
             "capacity PR #105 missing")
+    require(any(item["number"] == 118 and item["state"] == "open" for item in prs),
+            "capacity report/freshness PR #118 missing")
 
     branches = data["unsubmitted_branches"]
     branch_names = [item["branch"] for item in branches]
@@ -72,8 +74,10 @@ def main():
             "nested AC work items must not inflate global milestone counts")
 
     audit = data["audit_snapshot"]
-    require(audit["branches"] == 139 and audit["pull_requests"] == 106,
+    require(audit["branches"] == 159 and audit["pull_requests"] == 126,
             "audit snapshot counts changed; refresh the documented snapshot")
+    require(audit["open_pull_requests"] == 105 and audit["closed_pull_requests"] == 21,
+            "audit PR state counts changed; refresh the documented snapshot")
     require(audit["open_pull_requests"] + audit["closed_pull_requests"] == audit["pull_requests"],
             "PR state counts do not sum to total")
     require(audit["merged_pull_requests"] == 0, "unexpected merged PR count in audit snapshot")
