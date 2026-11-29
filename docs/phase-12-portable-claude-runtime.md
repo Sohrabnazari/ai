@@ -144,7 +144,7 @@ P8 extends Phase 12 beyond the portable Claude machine profile. It does not assu
 | 2 | Local-private account inventory and opaque aliases | Planned for Hub runtime |
 | 3 | Provider-specific account/plan/capability discovery adapters | Planned; provider support must be verified |
 | 4 | Entitlement-aware route eligibility and existing-subscription preference | Policy added in this PR |
-| 5 | Synthetic fixtures, safety validator, regression tests and CI | Added in this PR; CI pending |
+| 5 | Synthetic fixtures, safety validator, regression tests and CI | Added; inventory tests added in P8.2, CI pending |
 | 6 | Real account onboarding, stale-state refresh and live routing integration | Planned for Hub runtime |
 
 **P8 progress: 0/6 accepted complete; 3/6 have staged artifacts in this draft PR (50% staged).** Runtime account discovery is 0%: the contract layer does not log in to providers, inspect browser profiles, read credentials, or call account APIs.
@@ -174,3 +174,8 @@ The synthetic example in `tests/platform/fixtures/account-entitlement-snapshot.e
 - [ ] Pause or request human review on unknown/stale usage; no estimated quota.
 - [ ] Verify no identity switching, quota pooling, automatic rotation, or silent API fallback.
 - [ ] Run account-selection tests against synthetic and operator-approved local profiles.
+
+
+### P8.2 — local-private account inventory
+
+See [P8.2 inventory runbook](phase-12-account-inventory.md). Use `installer/accounts.py` to create a blank unknown snapshot, add an operator-sanitized snapshot under the XDG data directory, list opaque aliases, inspect one sanitized record, and check storage permissions. The command does not authenticate, inspect credentials, call provider APIs, or infer plan/usage. POSIX storage is `0700` for the directory and `0600` for each file; existing aliases cannot be overwritten.
