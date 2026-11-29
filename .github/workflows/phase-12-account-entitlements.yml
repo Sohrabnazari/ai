@@ -23,13 +23,17 @@ jobs:
         run: python3 tools/claude_recovery_contracts.py
       - name: Test inherited P7 pause/resume and usage gates
         run: python3 tests/machine/test_claude_recovery_contracts.py
-      - name: Compile validator and tests
-        run: python3 -m py_compile tools/account_entitlements.py tests/machine/test_account_entitlements.py
-      - name: Validate policy and synthetic account snapshot
+      - name: Compile canonical inventory, entitlement and projection tools
+        run: python3 -m py_compile tools/provider_account_inventory.py tools/account_entitlements.py tools/claude_entitlements.py tools/p8_entitlement_projection.py tests/platform/test_provider_account_inventory.py tests/machine/test_account_entitlements.py tests/machine/test_claude_entitlements.py tests/machine/test_p8_entitlement_projection.py
+      - name: Validate synthetic provider inventory
+        run: python3 tests/platform/validate_provider_account_inventory.py
+      - name: Run provider inventory privacy tests
+        run: python3 tests/platform/test_provider_account_inventory.py
+      - name: Validate P8 policy and synthetic account snapshot
         run: python3 tools/account_entitlements.py
-      - name: Compile Claude plan entitlement tool and tests
-        run: python3 -m py_compile installer/account.py tests/machine/test_claude_account_entitlements.py
-      - name: Run Claude plan entitlement recommendation tests
-        run: python3 tests/machine/test_claude_account_entitlements.py
-      - name: Run account entitlement safety tests
+      - name: Run P8 entitlement eligibility tests
         run: python3 tests/machine/test_account_entitlements.py
+      - name: Run Claude-specific entitlement evidence tests
+        run: python3 tests/machine/test_claude_entitlements.py
+      - name: Run canonical P8 projection tests
+        run: python3 tests/machine/test_p8_entitlement_projection.py
