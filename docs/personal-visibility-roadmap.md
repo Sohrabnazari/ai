@@ -15,14 +15,14 @@ Phase 10 adds a reusable personal-brand/content/community capability to the AI e
 | V7 | Register/install pack, skill, and CI validation | Manifest validation, installer test, CI pass | Existing artifacts; CI must pass on this stack |
 | V8 | Audit real profiles and run a 30-day improvement cycle | Authorized baseline, approved strategy, published experiments, measured outcomes | Planned; requires separate account authorization |
 | V9 | Evaluate employee runtimes and publishing adapters | Source-linked capability/license matrix, provider-neutral adapter and exact-action approval contracts, fixtures and validator | Draft PR #82; CI pending |
-| **V10** | **Account inventory, verified social plan entitlements, and account-aware growth planning** | **Private account schema, separate tier/entitlement/API-access evidence, deterministic planner, synthetic tests** | **Artifacts added in this review branch; CI pending** |
+| **V10** | **Account inventory, verified social plan entitlements, and account-aware growth planning** | **Private account schema, guided local capture/report CLI, separate tier/entitlement/API-access evidence, deterministic planner, synthetic tests** | **Artifacts added in this review branch; CI pending** |
 
 V1–V7 artifacts exist on the parent review branch; V9 adds employee/publisher integration contracts and V10 adds social-account-aware growth planning. V8 remains live-account work and is not complete. PR #83 contains the separate V8A synthetic rehearsal; it is a sibling draft based on PR #54, not live account evidence and not part of this V9 stack. AI coding-provider subscription discovery is a separate Phase 11/12 workstream (PRs #91, #93, #97, #98, #100, #101); PR #92 was closed as a duplicate. This V10 does not duplicate those provider-account contracts.
 
 ## Progress snapshot
 
 - Phase 10 repository-artifact coverage: **9 / 10 subphases = 90%** (V1–V7, V9, and V10 have artifacts).
-- V10 contract/planner delivery: **4 / 5 steps = 80%**; live social-account inventory remains blocked.
+- V10 artifact delivery: **5 / 6 steps = 83.3%** (schema, evidence model, planner, synthetic validation, and private capture/report CLI); authorized real-account inventory and the first growth experiment remain blocked.
 - Actual social accounts inspected: **0**; real plan tiers/entitlements verified: **0**.
 - Real social-media improvement: 0 / 1 profile-audit cycle verified.
 - Adapter runtime tests: 0 / 1; no provider connected.
