@@ -228,7 +228,7 @@ python3 installer/bootstrap.py apply
 python3 installer/bootstrap.py upgrade
 ```
 
-The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#seven-milestones).
+The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#eight-milestones).
 
 P4 is now **in progress**. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
 
@@ -265,7 +265,7 @@ P8 adds privacy-safe contracts for discovering which provider accounts are alrea
 - [Account entitlement snapshot schema](schemas/account-entitlement-snapshot.schema.json)
 - [Account entitlement routing policy](registry/account-entitlement-routing-policy.json)
 
-The initial policy prefers existing eligible subscription entitlements, keeps subscription and API budgets separate, and forbids quota pooling, identity switching, automatic account rotation, or automatic plan upgrades.
+The policy prefers existing eligible subscription entitlements, keeps subscription and API budgets separate, and forbids quota pooling, identity switching, automatic account rotation, or automatic plan upgrades. Plan tier is descriptive metadata: actual model/tool access and usage must be verified separately. Multiple eligible subscriptions require operator choice; API candidates are never selected automatically.
 
 
 The first provider-specific entitlement profile is Claude Code: `installer/account.py` offers a local doctor, blank snapshot template, validation, and tier-aware recommendation using the dated `registry/claude-plan-entitlements.json` catalog. It does not read OAuth state or raw account data. See [P8 account entitlement plan](docs/phase-12-account-entitlements.md).
@@ -281,3 +281,6 @@ python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-prim
 
 The template starts with unknown values and does not inspect or connect an account. Populate it only from sanitized facts in `/status`, `/usage`, `/model`, and account Settings. Keep the resulting snapshot outside Git.
 
+
+
+The first provider-specific helper is Anthropic/Claude: `installer/account.py` uses the source-backed `registry/claude-plan-entitlements.json` catalog and asks the operator to record only sanitized facts from `/status`, `/usage`, `/model`, and Settings > Billing. It does not query account endpoints or read credentials. See [P8 account entitlement plan](docs/phase-12-account-entitlements.md).
