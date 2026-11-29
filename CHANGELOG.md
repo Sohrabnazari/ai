@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Workspace Manager conformance readiness
+
+- Added a versioned evidence schema and seven-scenario conformance fixture for task worktree isolation, base SHA integrity, dirty/failed workspace preservation, owner-file scope detection, artifact-gated cleanup, and the no-publication boundary.
+- Added a standard-library evidence validator with strict all-scenarios-passed mode and regression tests for incomplete or misleading evidence.
+- Added the Workspace Manager conformance guide and linked it from the root README and orchestrator implementation plan.
+- Wired conformance validation and unit tests into the existing GitHub Actions workflow.
+- Kept all runtime evidence marked not_run; no Workspace Manager service or host configuration was implemented.
+
 ## Unreleased — AI-assisted development orchestrator foundation
 
 - Defined four separate runtime module contracts: Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager.
@@ -7,7 +15,6 @@
 - Added a machine-readable execution-plan schema, representative DAG fixture, and cycle/ownership-scope validator.
 - Added a six-phase implementation plan with separate contract and runtime progress reporting.
 - Kept runtime code, Jira integration, and dashboard work outside this reusable template repository.
-
 
 ## Unreleased — Brain and Engineering OS contracts
 
