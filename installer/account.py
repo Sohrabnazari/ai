@@ -162,12 +162,18 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
     if auth_evidence["state"] != "authenticated":
         result.update(reason="Authentication is unknown; confirm it with Claude Code /status.")
         return result
+    if auth_evidence["source"] == "unknown":
+        result.update(reason="Authentication evidence source is unknown; confirm it with Claude Code /status.")
+        return result
     auth_age = now - parse_time(auth_evidence["observed_at"])
     if auth_age < timedelta(minutes=-5) or auth_age > MAX_AUTH_AGE:
         result.update(reason="Authentication evidence is stale; refresh Claude Code /status before dispatch.")
         return result
     if tier == "unknown" or snapshot["plan_evidence"]["state"] != "verified":
         result.update(reason="Plan tier is unknown or unverified; confirm it in Claude Settings > Billing or with the organization admin.")
+        return result
+    if snapshot["plan_evidence"]["source"] == "unknown":
+        result.update(reason="Plan evidence source is unknown; verify the plan in Claude Settings > Billing.")
         return result
     plan_age = now - parse_time(snapshot["plan_evidence"]["observed_at"])
     if plan_age < timedelta(minutes=-5) or plan_age > MAX_PLAN_AGE:
@@ -352,6 +358,10 @@ def main(argv=None) -> int:
     sub.add_parser("doctor")
     template = sub.add_parser("template")
     template.add_argument("--output", type=Path, required=True)
+    template.add_argument("--overwrite", action="store_true")
+    capture = sub.add_parser("capture", help="Guided local capture; no live provider API or credential reads.")
+    capture.add_argument("--output", type=Path, required=True)
+    capture.add_argument("--overwrite", action="store_true")
     for command in ("validate", "recommend"):
         item = sub.add_parser(command)
         item.add_argument("snapshot", type=Path)
@@ -362,9 +372,17 @@ def main(argv=None) -> int:
             print(json.dumps(doctor(), indent=2))
             return 0
         if args.command == "template":
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(json.dumps(make_template(), indent=2) + "\n", encoding="utf-8")
-            print(json.dumps({"template": str(args.output), "account_inspected": False}, indent=2))
+            output = require_private_output_path(args.output)
+            write_private_json(output, make_template(), overwrite=args.overwrite)
+            print(json.dumps({"template": str(output), "account_inspected": False, "mode": "private"}, indent=2))
+            return 0
+        if args.command == "capture":
+            output = require_private_output_path(args.output)
+            snapshot = capture_snapshot()
+            catalog = load_json(CATALOG)
+            validate_snapshot(snapshot, catalog)
+            write_private_json(output, snapshot, overwrite=args.overwrite)
+            print(json.dumps({"snapshot": str(output), "snapshot_id": snapshot["snapshot_id"], "account_state": snapshot["auth_evidence"]["state"], "real_account_data_stored": True, "permissions": "0600"}, indent=2))
             return 0
         snapshot = load_json(args.snapshot)
         catalog = load_json(CATALOG)
