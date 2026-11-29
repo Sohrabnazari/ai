@@ -98,8 +98,10 @@ class ProjectAttachmentTests(unittest.TestCase):
         value = json.loads(settings.read_text())
         value["customProjectSetting"] = True
         settings.write_text(json.dumps(value), encoding="utf-8")
+        plan = attach.build_plan(self.target, ["frontend"])
+        self.assertIn(".claude/settings.json", plan["conflicts"])
         with self.assertRaises(attach.AttachError):
-            attach.build_plan(self.target, ["frontend"])
+            attach.apply_plan(plan)
 
     def test_pack_must_be_staged_by_existing_safe_installer(self):
         (self.target / ".ai/lock.json").write_text(json.dumps({
