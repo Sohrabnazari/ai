@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Claude Code 2.1.321+ release compatibility (Phase C8)
+
+- Added a nine-feature release capability registry and Draft 2020-12 schema for Fable 5.2, cloud environment setup, storage cleanup, usage recommendations, idle compaction, model-switch summaries, queued-message recovery, one-turn ultrathink, and auto-mode setup.
+- Added tier-aware Fable policy using P8/P9 evidence: exact `claude-fable-5-2` model visibility and separate Fable usage are required; promotional windows are date-bounded and never treated as permanent entitlement.
+- Added safety policy for model-invisible API-key forms, domain approvals, dirty worktree deletion, approved CLAUDE.md diffs, idempotent queued-message restoration, and narrow auto-mode allowlists.
+- Extended the Claude Ultra pack, install manifest, skill, and validator. Runtime implementation remains owned by Claude Code and the separate AI Coding Hub.
+- C8 contract artifacts: 9/9; runtime feature verification: 0/9. CI and review pending.
+
+
 ## Unreleased — Claude Ultra Engineering Efficiency (Phase C1)
 
 - Added a seven-phase Claude Ultra subscription-only efficiency workstream under Agent Intelligence.
