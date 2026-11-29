@@ -96,7 +96,7 @@ def validate_snapshot(snapshot: dict, catalog: dict) -> None:
     }, "Invalid plan evidence.")
     parse_time(plan["observed_at"])
     usage = snapshot["usage_evidence"]
-    require(set(usage) == {"confidence", "source"}, "Invalid usage_evidence fields.")
+    require(set(usage) == {"confidence", "source", "capture_mode"}, "Invalid usage_evidence fields.")
     require(usage["confidence"] in {"authoritative", "observed", "estimated", "unknown"}, "Invalid usage confidence.")
     require(usage["source"] in {"claude_code_usage", "claude_settings_usage", "team_admin", "unknown"}, "Invalid usage source.")
     require(usage["capture_mode"] in {"manual_observation", "provider_native", "admin_console"}, "Invalid usage capture mode.")
@@ -220,10 +220,13 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
         result["advanced_model_available"] = True
     else:
         result["advanced_model_available"] = False
-    if "fable" in aliases and entitlement["fable_entitlement"] == "included_with_separate_weekly_limit":
-        result["fable_available_by_plan_and_runtime"] = True
-    else:
-        result["fable_available_by_plan_and_runtime"] = False
+    fable_model_visible = "claude-fable-5-2" in aliases
+    result["fable_model_visible_in_runtime"] = fable_model_visible
+    result["fable_entitlement"] = entitlement["fable_entitlement"]
+    result["fable_available_by_plan_and_runtime"] = (
+        fable_model_visible
+        and entitlement["fable_entitlement"] == "included_with_separate_weekly_limit"
+    )
     result.update(status="eligible", reason="Verified subscription tier, current authoritative usage, and runtime model availability are present. P7 usage gate must still be re-evaluated before every run.")
     return result
 
@@ -295,9 +298,8 @@ def main(argv=None) -> int:
             print(json.dumps(doctor(), indent=2))
             return 0
         if args.command == "template":
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(json.dumps(make_template(), indent=2) + "\n", encoding="utf-8")
-            print(json.dumps({"template": str(args.output), "account_inspected": False}, indent=2))
+            output = write_template(args.output)
+            print(json.dumps({"template": str(output), "account_inspected": False, "permissions": "0600"}, indent=2))
             return 0
         snapshot = load_json(args.snapshot.expanduser())
         catalog = load_json(CATALOG)
