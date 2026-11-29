@@ -86,8 +86,8 @@ The test fixture contains one synthetic paid-tier account, verified synthetic mo
 |---|---:|
 | Synthetic accounts in fixture | 1 |
 | Real user accounts imported | 0 |
-| Provider account adapters verified | 0 |
-| Phase 13 work packages with artifacts | 5 / 6 |
+| Official provider source reviews | 5 / 5 |
+| Phase 13 work packages with artifacts | 6 / 6 |
 | Live dispatches performed | 0 |
 
 ~~~mermaid
@@ -112,4 +112,4 @@ The chart measures repository artifacts and local validation only, not account v
 
 ## Next implementation gate
 
-Implement U4 only after identifying provider-supported account usage/entitlement sources for the specific accounts the operator chooses to connect. Start with one provider at a time, record exact source/version and freshness, and keep the runtime adapter in the AI Coding Hub repository. This public repository should continue to contain schemas, policy, validators, and reusable local tooling only.
+U4 source research is documented for five provider products in PR #110; supported automatic adapters remain 0/5 because the reviewed documentation does not establish a supported public consumer account API. Keep manual UI/operator-run CLI capture and quota=unknown as the safe default. Implement a machine adapter only after the provider documents and permits a supported interface, with exact scope, freshness, provenance, and tests. Live adapters and dispatch integration belong in the separate AI Coding Hub runtime repository. See docs/phase-13-workstream-reconciliation.md.
