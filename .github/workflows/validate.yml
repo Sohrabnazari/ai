@@ -31,3 +31,5 @@ jobs:
         run: python3 tests/platform/validate_roadmap.py
       - name: Validate Brain agent workforce and workflows
         run: python3 tests/platform/validate_brain_workforce.py
+      - name: Validate personal AI toolchain profile
+        run: python3 tests/platform/validate_personal_ai_toolchain.py
