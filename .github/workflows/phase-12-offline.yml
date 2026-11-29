@@ -1,0 +1,33 @@
+name: Phase 12 offline-first validation
+
+on:
+  pull_request:
+    paths:
+      - "tools/offline_readiness.py"
+      - "schemas/offline-capability-profile.schema.json"
+      - "registry/offline-first-policy.json"
+      - "profiles/offline-first-claude.json"
+      - "tests/machine/test_offline_readiness.py"
+      - "docs/offline-first-mode.md"
+      - ".github/workflows/phase-12-offline.yml"
+  push:
+    branches:
+      - "feat/phase-12-p8-*"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile offline readiness tool and tests
+        run: python3 -m py_compile tools/offline_readiness.py tests/machine/test_offline_readiness.py
+      - name: Validate offline-first profile
+        run: python3 tools/offline_readiness.py validate
+      - name: Test offline policy and entitlement gating
+        run: python3 tests/machine/test_offline_readiness.py
