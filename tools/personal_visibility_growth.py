@@ -103,9 +103,21 @@ def score_account(
         "manual_workflow": "Use an approved manual workflow or choose a channel with available access.",
         "blocked": "Do not plan account actions until the account is explicitly connected and verified.",
     }[eligibility]
+    plan = account.get("plan", {})
+    verified_entitlements = [
+        {"feature_id": item["feature_id"], "state": item["state"], "verification_state": "verified"}
+        for item in account.get("entitlements", [])
+        if item.get("verification_state") == "verified"
+    ]
     return {
         "account_ref": account["account_ref"],
         "platform": account["platform"],
+        "plan_tier": {
+            "tier_label": plan.get("tier_label", "Unknown"),
+            "tier_class": plan.get("tier_class", "unknown"),
+            "verification_state": plan.get("verification_state", "unknown"),
+        },
+        "verified_entitlements": verified_entitlements,
         "score": score,
         "eligibility": eligibility,
         "reasons": reasons,
