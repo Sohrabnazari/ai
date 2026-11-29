@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import json
+import os
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -122,6 +124,43 @@ class OfflineOutboxTests(unittest.TestCase):
             elif isinstance(node,ast.ImportFrom) and node.module:
                 imports.append(node.module.split(".")[0])
         self.assertFalse(set(imports) & {"socket","requests","httpx","urllib","aiohttp"})
+
+    def test_duplicate_after_ack_keeps_acknowledged_state(self) -> None:
+        event=self.enqueue()
+        claimed=offline.claim(self.database,worker="sync-worker")
+        offline.acknowledge(self.database,event["event_id"],claimed[0]["lease_token"],"rcp_synthetic-02")
+        replay=self.enqueue()
+        self.assertEqual(replay["state"],"acknowledged")
+        self.assertTrue(replay["duplicate"])
+
+    def test_canonical_ref_rejects_absolute_and_traversal_paths(self) -> None:
+        with self.assertRaisesRegex(ValueError,"stable non-absolute"):
+            offline.enqueue(
+                self.database,event_type="source.captured",source_id="src_test",source_type="markdown_note",
+                scope="private",classification="private",canonical_ref="/home/user/private.md",
+                payload_path=self.payload,idempotency_key="absolute-key-01",key_ref="local:age/test",
+            )
+        with self.assertRaisesRegex(ValueError,"stable non-absolute"):
+            offline.enqueue(
+                self.database,event_type="source.captured",source_id="src_test",source_type="markdown_note",
+                scope="private",classification="private",canonical_ref="vault://private/../secret.md",
+                payload_path=self.payload,idempotency_key="traversal-key-01",key_ref="local:age/test",
+            )
+
+    def test_schema_and_example_are_versioned_and_synthetic(self) -> None:
+        schema=json.loads((ROOT / "schemas" / "offline-outbox-record.schema.json").read_text(encoding="utf-8"))
+        fixture=json.loads((ROOT / "registry" / "offline-outbox-record.example.json").read_text(encoding="utf-8"))
+        self.assertEqual(schema["$schema"],"https://json-schema.org/draft/2020-12/schema")
+        self.assertEqual(fixture["schema_version"],"1.0.0")
+        self.assertEqual(fixture["payload"]["encryption_profile"],"age-v1")
+        self.assertEqual(fixture["delivery"]["state"],"pending")
+        self.assertTrue(fixture["source"]["canonical_ref"].startswith("vault://"))
+        self.assertEqual(len(fixture["payload"]["ciphertext_sha256"]),64)
+
+    def test_database_file_is_private(self) -> None:
+        if os.name != "posix":
+            self.skipTest("POSIX permission bits are not available")
+        self.assertEqual(self.database.stat().st_mode & 0o777,0o600)
 
     def test_plaintext_is_not_persisted(self) -> None:
         self.enqueue()
