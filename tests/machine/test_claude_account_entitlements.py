@@ -260,6 +260,22 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertEqual(result["auth_kind"], "api_key")
         self.assertNotIn("must-never-be-returned", json.dumps(result))
 
+    def test_auth_token_environment_presence_also_blocks_subscription_auth(self):
+        runner = Mock(return_value=type("Completed", (), {
+            "returncode": 0,
+            "stdout": json.dumps({"loggedIn": True, "authMethod": "claude.ai"}),
+            "stderr": "",
+        })())
+        result = account.probe_claude_auth(
+            runner=runner,
+            which=lambda name: "/usr/bin/claude",
+            environ={"ANTHROPIC_AUTH_TOKEN": "must-never-be-returned"},
+            now=self.NOW,
+        )
+        self.assertTrue(result["api_key_env_present"])
+        self.assertEqual(result["auth_kind"], "api_key")
+        self.assertNotIn("must-never-be-returned", json.dumps(result))
+
     def test_native_auth_probe_handles_missing_cli_and_invalid_json(self):
         missing = account.probe_claude_auth(which=lambda name: None, environ={}, now=self.NOW)
         self.assertEqual(missing["probe_status"], "cli_missing")
