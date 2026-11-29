@@ -8,7 +8,7 @@ This phase is provider-neutral. It complements Phase 11 model/cost routing and P
 
 ## Repository audit and non-duplication
 
-This branch is stacked on `feat/phase-13-account-entitlement-discovery-routing-2026-11-29`, which already supplies:
+This follow-up stacks on the local plan-tier capture work in PR #107 (`feat/phase-13-local-account-entitlement-discovery-2026-11-29`). Its Phase 13 foundation already supplies:
 - A strict local-private account inventory schema and empty template.
 - Plan-tier, subscription-state, authentication, capability, billing, and quota evidence fields.
 - Fail-closed account eligibility and dispatch eligibility evaluation.
@@ -39,7 +39,7 @@ Plan evidence and quota evidence are separate. A paid tier does not imply a spec
 
 ## Local discovery workflow
 
-The new `tools/account_entitlement_discovery.py` utility adds two safe local operations around the existing inventory validator.
+The `tools/account_entitlement_discovery.py` utility provides an executable-presence-only doctor, an opt-in Anthropic auth probe, guided account-UI plan capture, and a local eligibility report.
 
 ### 1. Detect installed provider CLI executables
 
