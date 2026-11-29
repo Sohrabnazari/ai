@@ -308,14 +308,36 @@ def evaluate(snapshot: dict, evidence: dict, now: datetime | None = None) -> dic
     }
 
 
+
+def evaluate_many(snapshots: list[dict], evidences: list[dict], now: datetime | None = None) -> dict:
+    if not snapshots or len(snapshots) != len(evidences):
+        raise ValueError("provide one matching runtime-evidence file for every account snapshot")
+    now = now or datetime.now(timezone.utc)
+    accounts = [evaluate(snapshot, evidence, now) for snapshot, evidence in zip(snapshots, evidences)]
+    eligible = [item["account_ref"] for item in accounts if item["features"]["cloud_environment_setup"]["dispatch_ready"]]
+    state = ("one_eligible_account" if len(eligible) == 1 else
+             "operator_must_choose" if len(eligible) > 1 else "no_eligible_account")
+    return {
+        "state": state,
+        "eligible_account_refs": eligible,
+        "recommended_account_ref": eligible[0] if len(eligible) == 1 else None,
+        "automatic_account_selection": False,
+        "automatic_rotation": False,
+        "quota_pooling": False,
+        "accounts": accounts,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     validate = sub.add_parser("validate-runtime-evidence")
     validate.add_argument("path")
     report = sub.add_parser("report")
-    report.add_argument("--account-snapshot", required=True)
-    report.add_argument("--runtime-evidence", required=True)
+    report.add_argument("--account-snapshot", action="append", required=True,
+                        help="Private P8 snapshot; repeat once per account")
+    report.add_argument("--runtime-evidence", action="append", required=True,
+                        help="Matching private runtime-evidence file; repeat in the same order")
     args = parser.parse_args()
     try:
         if args.command == "validate-runtime-evidence":
@@ -323,9 +345,11 @@ def main() -> int:
             validate_runtime_evidence(data)
             print(json.dumps({"valid": True, "schema_version": data["schema_version"]}, indent=2))
         else:
-            snapshot = json.loads(Path(args.account_snapshot).read_text(encoding="utf-8"))
-            evidence = json.loads(Path(args.runtime_evidence).read_text(encoding="utf-8"))
-            print(json.dumps(evaluate(snapshot, evidence), indent=2))
+            if len(args.account_snapshot) != len(args.runtime_evidence):
+                raise ValueError("provide exactly one runtime-evidence file for each account snapshot")
+            snapshots = [json.loads(Path(path).read_text(encoding="utf-8")) for path in args.account_snapshot]
+            evidences = [json.loads(Path(path).read_text(encoding="utf-8")) for path in args.runtime_evidence]
+            print(json.dumps(evaluate_many(snapshots, evidences), indent=2))
     except (OSError, json.JSONDecodeError, ValueError, SystemExit) as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 1
