@@ -24,7 +24,7 @@ The provider-account subscription entitlement workstream (Phase 11/12 PRs #91, #
 ## Progress snapshot
 
 - Phase 10 repository-artifact coverage: **9 / 10 subphases = 90%** (V1–V7, V9, and V10 have artifacts).
-- V10 contract/planner delivery: **4 / 5 steps = 80%**; live account inventory remains blocked.
+- V10 contract/planner delivery: **5 / 5 artifact steps = 100%** after adding the private inventory bootstrap/report CLI; live account inventory remains blocked.
 - Actual account inventory verified: **0 / 1**.
 - Real subscription tiers/entitlements verified: **0 / 1**.
 - Real profile audit and growth cycle verified: **0 / 1**.
@@ -36,7 +36,7 @@ The 90% number counts subphases with repository artifacts. It is not effort-weig
 
 ## V10 — account-aware planning sequence
 
-1. Inventory accounts only when the user explicitly identifies or authorizes them; use opaque references.
+1. Create the local private inventory with `tools/personal_visibility_inventory.py`; inventory accounts only when the user explicitly identifies or authorizes them, using opaque references.
 2. Verify the exact subscription label and evidence source from the account's billing/settings UI.
 3. Verify each plan entitlement separately. Never infer an enabled feature from a tier name.
 4. Verify operational access separately: API scopes, account eligibility, read-only analytics, draft, publish, schedule, and community actions.
@@ -48,6 +48,7 @@ The 90% number counts subphases with repository artifacts. It is not effort-weig
 ## V10 acceptance gates
 
 - Inventory and growth-plan schemas validate with synthetic fixtures.
+- The private local inventory CLI creates mode-0600 templates, refuses overwrite, validates local entries, and prints a redacted report.
 - The offline planner is deterministic and has no network or account-write behavior.
 - Unconnected accounts are blocked; unknown capabilities and entitlements remain conditional.
 - Paid plan status does not imply API access.
