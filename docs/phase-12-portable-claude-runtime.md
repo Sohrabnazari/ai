@@ -18,7 +18,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 6. Existing skills, MCP definitions, AGENTS.md, CLAUDE.md, provider settings, project templates and worktree conventions retain their current ownership layers.
 7. Machine profiles are portable preferences, not a backup of a developer home directory or runtime state.
 
-## Seven milestones
+## Nine milestones
 
 | ID | Milestone | State | Deliverable / exit gate |
 |---|---|---|---|
@@ -29,6 +29,8 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P5 | Project attachment and config projection | In progress — PRs #76/#78/#79 | Competing attachment/config-projection drafts; select one canonical implementation before merge |
 | P6 | Claude runtime adapter evidence | In progress — PRs #77/#80 | Competing compatibility-evidence drafts; this P7 branch stacks on #77; live runs pending |
 | P7 | Usage-aware orchestration and recovery | In progress — this branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
+| P8 | Account entitlement and premium-tier discovery | In progress — P8 branch | Account snapshot, plan catalog, privacy policy, eligibility rules and synthetic evidence |
+| P9 | Tier-aware entitlement decision evaluator | In progress — this PR | Local-only evaluator, freshness checks, decision schema, regression tests and CI; Hub integration pending |
 
 ## Implemented in this branch
 
@@ -92,7 +94,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: all 7 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
+Phase 12 has 9 milestones: all 9 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware recovery contracts; P8 adds account entitlement contracts; P9 adds a deterministic tier-aware decision evaluator. Live CLI evidence remains 0/5 and live account discovery/dispatch remains unverified until tested against an explicitly connected account on a real host.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
@@ -123,7 +125,7 @@ P7 contract artifacts: phases 1–4 complete (4/6, 66.7%); phase 5 validation pe
 
 P8 extends Phase 12 beyond the portable Claude machine profile. It does not assume that every provider account is connected or that a paid plan exposes every model.
 
-### Eight milestones
+### Nine milestones
 
 | ID | Milestone | State | Exit evidence |
 |---|---|---|---|
@@ -134,6 +136,8 @@ P8 extends Phase 12 beyond the portable Claude machine profile. It does not assu
 | P5 | Safe project attachment/config projection | In progress — competing PRs #76/#78/#79 | One canonical implementation selected and tested |
 | P6 | Claude runtime compatibility evidence | In progress — competing PRs #77/#80 | Runtime capability evidence |
 | P7 | Usage-aware pause/resume and recovery | In progress — PR #81 | Authoritative usage gate and recovery contracts |
+| P8 | Account entitlement and premium-tier discovery | In progress — P8 branch | Account snapshot, privacy policy, plan facts, and fail-closed eligibility policy |
+| P9 | Tier-aware entitlement decision evaluator | In progress — this PR | Deterministic local decision output, freshness gates, and regression tests |
 | **P8** | **Account entitlement and premium-tier discovery** | **In progress — this PR** | Account snapshot, privacy policy, eligibility rules, validator and CI |
 
 ### P8 delivery phases
@@ -161,9 +165,9 @@ P8 extends Phase 12 beyond the portable Claude machine profile. It does not assu
 
 ### Current account visibility
 
-The current ChatGPT account context available to this session is **Free**. The GitHub integration does not expose the user's Claude or Grok subscription tier, and no provider login/account inspection was performed. This status is not written into the public repository. P8 is designed to discover those facts locally after the operator explicitly connects each account.
+No real account status is included in this public repository. The GitHub integration does not expose provider subscription tiers or live quota. The runtime must discover each provider account locally after the operator explicitly connects it.
 
-The synthetic example in `tests/platform/fixtures/account-entitlement-snapshot.example.json` is test data only; it is not evidence that any real account has a Max plan or model entitlement.
+The synthetic examples in tests/platform/fixtures are test data only; they are not evidence that any real account has a paid plan or model entitlement.
 
 ### Runtime acceptance gates
 
@@ -174,3 +178,17 @@ The synthetic example in `tests/platform/fixtures/account-entitlement-snapshot.e
 - [ ] Pause or request human review on unknown/stale usage; no estimated quota.
 - [ ] Verify no identity switching, quota pooling, automatic rotation, or silent API fallback.
 - [ ] Run account-selection tests against synthetic and operator-approved local profiles.
+
+
+## Phase 12 P9 — tier-aware entitlement decision evaluator
+
+P9 adds a deterministic, local-only evaluator over an explicitly supplied Claude account snapshot. It reads the plan catalog and entitlement freshness policy, then returns eligible, needs_human, paused, or blocked. It never dispatches work or inspects credentials, environment variables, browser profiles, or provider APIs.
+
+- Evaluator: tools/account_entitlement_decision.py
+- Decision schema: schemas/account-entitlement-decision.schema.json
+- Regression tests: tests/machine/test_account_entitlement_decision.py
+- Operator guide: docs/phase-12-account-entitlements.md
+
+The evaluator requires fresh authentication (60 minutes), verified plan evidence (7 days), runtime-observed model availability (24 hours), and authoritative usage evidence (15 minutes). Plan tier alone never proves model access. Free, API PAYG, and consumption-billed plans cannot enter the subscription-only route. Verified Ultra behavior may use the published weekly-only window; unverified Ultra remains on the conservative five-hour-plus-weekly window. Premium tiers do not increase the two-session concurrency ceiling.
+
+P9 delivery: 5/6 sub-phases staged (83.3%); live account collection and dispatch integration remain 0/1. Phase 12 now has 9 milestones, 0/9 accepted complete.
