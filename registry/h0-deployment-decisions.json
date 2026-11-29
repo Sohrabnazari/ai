@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "status": "partially_decided",
+  "updated_at": "2026-11-29T00:00:00Z",
+  "approved_user_constraints": {
+    "deployment_model": "self_hosted",
+    "autonomy_mode": "semi_autonomous",
+    "integration_model": "unified_orchestration_separate_boundaries",
+    "runtime_repository": "separate_ai_hub"
+  },
+  "proposed_defaults": {
+    "initial_user_model": "single_user_first",
+    "network_access": "private_vpn_only",
+    "vpn_provider": "unresolved",
+    "edge_proxy": "caddy_tls_proposed",
+    "worker_runtime": "docker_hardened_prototype_only",
+    "max_concurrent_code_writers": 2,
+    "network_egress": "default_deny_allowlist",
+    "model_gateway": "litellm_candidate_unverified",
+    "provider_execution_mode": "unresolved_until_h0_01_evidence",
+    "secret_store": "runtime_injected_scoped_secrets_choice_unresolved"
+  },
+  "host_inventory": {
+    "state": "unknown",
+    "evidence": "Run tools/h0_inventory.py on the intended disposable/self-hosted host; manually verify every observation."
+  },
+  "unresolved_decisions": [
+    "host_provider_region_os_kernel_cpu_memory_storage",
+    "vpn_provider_and_private_access_configuration",
+    "identity_provider_and_api_cli_authentication",
+    "secret_store_and_credential_lifecycle",
+    "provider_eligibility_execution_mode_and_billing_constraints",
+    "worker_isolation_acceptance_and_residual_risk",
+    "retention_and_deletion_policy",
+    "backup_schedule_restore_test_rpo_rto",
+    "host_resource_envelope_and_worker_budget",
+    "infrastructure_and_provider_budget"
+  ],
+  "h1_authorized": false,
+  "scope_note": "This record separates user-approved product constraints from provisional defaults and host-specific unknowns. It is not deployment approval or runtime evidence."
+}
