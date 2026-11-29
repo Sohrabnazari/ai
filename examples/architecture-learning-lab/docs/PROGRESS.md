@@ -5,8 +5,8 @@ Last updated: 2026-11-29
 ## Overall
 - Delivery phases: 8.
 - Current phase: 2 — Traditional Node.js monolith.
-- Phases fully verified: 0/8. Phase 1 awaits domain-owner review; Phase 2 awaits CI and review.
-- Primary architecture implementations verified against shared scenarios: 0/7. Phase 2 test suite is authored; CI result is pending.
+- Phases fully verified: 0/8. Phase 1 domain-owner review and Phase 2 owner review remain outstanding.
+- Primary architecture implementations passing shared scenarios in CI: 1/7 (Traditional monolith 16/16); owner-verified variants: 0/7.
 - Shared behavioral scenarios: 16.
 - Legacy codebases inspected: 0.
 - Benchmark runs: 0. No performance values are estimated or invented.
@@ -15,7 +15,7 @@ Last updated: 2026-11-29
 | Phase | Scope | Status | Exit gate |
 |---|---|---|---|
 | 1 | Foundation, domain, OpenAPI, fixtures, scenarios | In review (PR #11) | Contract validation and owner approval |
-| 2 | Traditional Node.js monolith | Implementation in PR | PostgreSQL migrations, API, typecheck, all shared scenarios, owner review |
+| 2 | Traditional Node.js monolith | CI passed; owner review pending | PostgreSQL migration, typecheck, 16/16 scenarios, owner approval |
 | 3 | Layered and Hexagonal | Backlog | Both pass scenarios and dependency tests |
 | 4 | CQRS | Backlog | Command/query separation and consistency tests |
 | 5 | Event-driven | Backlog | Outbox, idempotency, retries, recovery |
@@ -46,7 +46,7 @@ PR status weight is 0.9. Weighted workflow progress = (2×0.9 + 3×0.9 + 3×0.9 
 ## Verified implementation coverage
 | Variant | Shared scenarios passing | Status |
 |---|---:|---|
-| Traditional monolith | Not yet verified / 16 authored | CI pending |
+| Traditional monolith | 16/16 | CI passed; owner review pending |
 | Layered monolith | 0/16 | Not started |
 | Hexagonal monolith | 0/16 | Not started |
 | CQRS monolith | 0/16 | Not started |
@@ -58,6 +58,6 @@ Combined patterns are evaluated in Phase 6 and do not inflate the seven primary 
 
 ## Evidence
 - Phase 1 contract: 8 API paths, 16 scenarios, 3 deterministic products.
-- Phase 2: migration, fixture seeder, Fastify API, PostgreSQL transactions, idempotency table, fake payment simulator, and integration tests added on the Phase 2 branch.
-- CI is the verification authority. A code file or authored test does not count as a passing variant until the run succeeds and review gates pass.
+- Phase 2: migration, fixture seeder, Fastify API, PostgreSQL transactions, idempotency table, fake payment simulator, and 16/16 scenario tests passed in CI run #533.
+- CI is the verification authority. Phase 2 now passes typecheck and all 16 shared scenarios; owner review is still required before marking the phase fully verified.
 - See PROGRESS-CHART.json for chart data. Verified phase completion remains 0% until phase exit gates are approved.
