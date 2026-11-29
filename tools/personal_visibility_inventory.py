@@ -220,8 +220,8 @@ def account_report(value: dict[str, Any]) -> str:
         f"Captured: {value['captured_at']}",
         f"Accounts: {len(value['accounts'])}",
         "",
-        "Alias | Platform | Connection | Plan | Tier evidence | Verified available features",
-        "--- | --- | --- | --- | --- | ---",
+        "Alias | Platform | Connection | Plan | Tier evidence | Verified features | Operational access",
+        "--- | --- | --- | --- | --- | --- | ---",
     ]
     for account in value["accounts"]:
         plan = account["plan"]
@@ -229,6 +229,7 @@ def account_report(value: dict[str, Any]) -> str:
             item["feature_id"] for item in account["entitlements"]
             if item["verification_state"] == "verified" and item["state"] == "available"
         ]
+        access = ", ".join(f"{key}={account['access'][key]}" for key in ACCESS_FIELDS)
         lines.append(
             " | ".join([
                 account["account_ref"],
@@ -237,6 +238,7 @@ def account_report(value: dict[str, Any]) -> str:
                 plan["tier_label"],
                 plan["verification_state"],
                 ", ".join(verified) if verified else "none",
+                access,
             ])
         )
     lines.extend(["", "Unknown/unverified does not mean available. Plan tier alone does not grant API scopes or feature access."])
