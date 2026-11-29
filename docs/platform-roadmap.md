@@ -353,7 +353,7 @@ P8 adds provider-neutral account/plan/capability evidence to the portable machin
 |---|---|---|
 | 1 | Account entitlement snapshot schema | In PR |
 | 2 | Local-private account inventory | Planned |
-| 3 | Provider plan/capability discovery adapters | Planned |
+| 3 | Claude plan catalog and guided local evidence capture; other provider adapters | Claude profile in PR; other providers planned |
 | 4 | Entitlement-aware eligibility policy | In PR |
 | 5 | Validator, fixtures, regression tests and CI | In PR |
 | 6 | Live onboarding and runtime route integration | Planned |
