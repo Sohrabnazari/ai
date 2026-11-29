@@ -2,11 +2,8 @@ name: Validate AI templates
 
 on:
   pull_request:
-  push:
-    branches:
-      - main
-      - "feat/phase-*"
-      - "feat/ai-native-*"
+    types: [opened, reopened, ready_for_review]
+  workflow_dispatch:
 
 permissions:
   contents: read
