@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Validate LangGraph adoption roadmap, benchmark claims, and reusable pack wiring."""
 import json
+import os
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,6 +21,55 @@ def read_json(relative_path):
         return json.loads(path.read_text())
     except Exception as error:
         fail(f"{relative_path}: {error}")
+
+
+def validate_pack_installation():
+    target_root = Path(tempfile.mkdtemp(prefix="langgraph-pack-validation-"))
+    target = target_root / "target"
+    target.mkdir()
+    env = dict(os.environ, AI_TEMPLATE_ROOT=str(ROOT))
+    cli = ROOT / "installer" / "manage.py"
+
+    def run(*args):
+        result = subprocess.run(
+            ["python3", str(cli), *map(str, args)],
+            env=env,
+            text=True,
+            capture_output=True,
+        )
+        if result.returncode:
+            fail("installer command failed: " + " ".join(map(str, args)) + "\n" + result.stdout + result.stderr)
+        return result
+
+    try:
+        plan = run("plan", target, "langgraph-orchestration")
+        if "langgraph-orchestration" not in plan.stdout:
+            fail("installer plan did not resolve the LangGraph pack")
+
+        applied = run("install", target, "langgraph-orchestration", "--apply")
+        if "Applied 2 file changes" not in applied.stdout:
+            fail("installer did not apply both LangGraph pack files")
+
+        installed = target / ".ai" / "vendor" / "packs" / "langgraph-orchestration"
+        guidance = installed / "ORCHESTRATION.md"
+        contract = installed / "workflow-contract.json"
+        if not guidance.is_file() or not contract.is_file():
+            fail("installer did not create both managed LangGraph pack files")
+        if json.loads(contract.read_text()).get("default_executor") != "claude-code-cli":
+            fail("installed workflow contract lost the Claude Code CLI executor boundary")
+
+        status = json.loads(run("status", target).stdout)
+        if "langgraph-orchestration" not in status.get("packs", {}):
+            fail("installer status does not record the LangGraph pack")
+
+        run("rollback", target)
+        if guidance.exists() or contract.exists():
+            fail("installer rollback did not remove the new LangGraph pack files")
+        if (target / ".ai" / "lock.json").exists():
+            fail("installer rollback did not remove the first-install lockfile")
+    finally:
+        import shutil
+        shutil.rmtree(target_root, ignore_errors=True)
 
 
 def main():
@@ -109,10 +161,12 @@ def main():
     if workflow.get("merge_enabled_in_initial_pilot") is not False:
         fail("merge must remain disabled in the initial pilot")
 
+    validate_pack_installation()
     print(
         "Validated LangGraph adoption workstream: "
         f"{completed}/{len(phases)} phases complete; "
-        f"{benchmark.get('completed_valid_runs')}/{benchmark.get('required_valid_runs')} benchmark runs."
+        f"{benchmark.get('completed_valid_runs')}/{benchmark.get('required_valid_runs')} benchmark runs; "
+        "pack install/status/rollback passed."
     )
 
 
