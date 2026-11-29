@@ -420,7 +420,7 @@ def capture_account_snapshot(probe: dict, snapshot_id: str, *, input_fn=input, n
         "models_observed_at": models_observed_at,
         "models_source": models_source,
         "ultra_verification": ultra_verification,
-        "notes": "Local-private discovery snapshot. Native auth metadata is sanitized; plan, usage and model availability were operator-confirmed from provider UI."
+        "notes": "Local-private discovery snapshot. Native auth metadata is sanitized; UI evidence is recorded only when explicitly confirmed."
     }
 
 
