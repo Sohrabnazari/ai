@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/claude-account-entitlement.schema.json",
+  "title": "Claude account plan and entitlement snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "snapshot_id", "captured_at", "expires_at", "provider", "plan", "plan_source", "plan_confidence", "capabilities"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "snapshot_id": { "type": "string", "minLength": 1 },
+    "captured_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "provider": { "const": "claude-code" },
+    "plan": { "enum": ["free", "pro", "max_5x", "max_20x", "team", "enterprise", "unknown"] },
+    "plan_source": { "enum": ["operator_confirmed_account_settings", "unknown"] },
+    "plan_confidence": { "enum": ["operator_confirmed", "unknown"] },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capability_id", "state", "evidence_source", "observed_at"],
+        "properties": {
+          "capability_id": { "type": "string", "pattern": "^[a-z][a-z0-9:_-]{1,63}$" },
+          "state": { "enum": ["enabled", "disabled", "unknown"] },
+          "evidence_source": { "enum": ["operator_confirmed_account_settings", "claude_runtime_probe", "p6_runtime_evidence", "unknown"] },
+          "observed_at": { "type": "string", "format": "date-time" },
+          "evidence_digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "notes": { "type": "string", "maxLength": 500 }
+  }
+}
