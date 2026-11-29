@@ -307,3 +307,5 @@ python3 tools/claude_code_release_readiness.py report \
 ```
 
 The report evaluates cloud setup eligibility, Fable 5.2 billing/model access, and release features by installed CLI version and runtime surface. It never logs in, reads credentials, enables usage credits, starts sessions, changes settings, deletes worktrees, or selects between multiple accounts. Keep both populated evidence files outside Git.
+
+**Input boundary:** the readiness CLI currently expects P8 account snapshots plus matching runtime evidence. The separate Phase 11 inventory and Claude-specific account template have different schemas; the adapter is intentionally deferred until PR #109 finishes canonicalizing the private inventory/P8 contract. Do not commit or manually duplicate populated account inventories between schemas.
