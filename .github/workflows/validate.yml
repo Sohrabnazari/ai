@@ -34,3 +34,7 @@ jobs:
         run: python3 tests/platform/validate_brain_workforce.py
       - name: Validate AI-assisted development orchestrator
         run: python3 tests/platform/validate_ai_development_orchestrator.py
+      - name: Validate Workspace Manager conformance evidence
+        run: python3 tests/platform/validate_workspace_manager_conformance.py
+      - name: Test Workspace Manager evidence validator
+        run: python3 tests/platform/test_workspace_manager_conformance.py
