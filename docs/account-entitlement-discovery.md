@@ -103,6 +103,8 @@ Phase 12 P7 remains the run-time safety gate for Claude pause/resume. This provi
 
 **Phase 13 has 6 subphases. Five of six (83.3%) have implementation artifacts; none is accepted complete yet.** U4 remains planned until supported official account/quota sources and their access terms are verified. Real provider account adapters verified: 0. CI and owner review for this extension are pending.
 
+**Ownership warning:** U6's new doctor/capture workflow is a provisional candidate in draft PR #107. PR #109 proposes PR #98 as the canonical private inventory and PR #93 as the entitlement contract. Do not merge or connect this U6 inventory independently until that ownership decision is reviewed; port only unique CLI-presence/capture behavior if approved.
+
 ## Data and chart
 
 The existing test fixture contains one synthetic paid-tier account, synthetic model access, and unknown quota. It is not a real account. The new discovery workflow adds no real account records to the repository.
