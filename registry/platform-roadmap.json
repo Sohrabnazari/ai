@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately. Phase 12 P8 adds local-private provider account entitlement discovery; real account identities and snapshots are excluded from this public repository.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately. Phase 12 P8 adds local-private provider account entitlement discovery; real account identities and snapshots are excluded from this public repository. Phase 12 P9 adds a deterministic local Claude subscription entitlement decision evaluator; live Hub dispatch remains unimplemented.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -434,6 +434,15 @@
             "P7"
           ],
           "evidence": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29"
+        },
+        {
+          "id": "P9",
+          "title": "Tier-aware entitlement decision evaluator and dispatch preflight",
+          "state": "in_progress",
+          "depends_on": [
+            "P8"
+          ],
+          "evidence": "feat/phase-12-p9-dispatch-evaluator-canonical-2026-11-29"
         }
       ]
     }
@@ -441,7 +450,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 23,
+    "in_progress": 24,
     "planned": 24
   }
 }

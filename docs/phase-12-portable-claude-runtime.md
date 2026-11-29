@@ -29,7 +29,8 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P5 | Project attachment and config projection | In progress — PRs #76/#78/#79 | Competing attachment/config-projection drafts; select one canonical implementation before merge |
 | P6 | Claude runtime adapter evidence | In progress — PRs #77/#80 | Competing compatibility-evidence drafts; this P7 branch stacks on #77; live runs pending |
 | P7 | Usage-aware orchestration and recovery | In progress — PR #81 / parent branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
-| P8 | Account entitlement and premium-tier discovery | In progress — this branch | Local account evidence, plan/capability eligibility, privacy policy and CI; live discovery pending |
+| P8 | Account entitlement and premium-tier discovery | In progress — PR #93 | Local account evidence, plan/capability eligibility, privacy policy and CI; live discovery pending |
+| P9 | Tier-aware entitlement decision evaluator | In progress — this branch | Deterministic local decision schema/evaluator, freshness gates, 22 tests and CI; Hub dispatch pending |
 
 ## Implemented in this branch
 
@@ -93,7 +94,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 8 milestones: all 8 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement and tier-aware eligibility are in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5. P8 account discovery/runtime integration remains unimplemented.
+Phase 12 has 9 milestones: all 9 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement and tier-aware eligibility are in PR #93; P9 entitlement decision evaluation is in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5. P8 live account discovery/runtime integration remains unimplemented; P9 dispatch evaluation is local-only and Hub integration remains unimplemented.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
@@ -180,3 +181,17 @@ The synthetic example in `tests/platform/fixtures/account-entitlement-snapshot.e
 
 
 The first provider-specific P8 implementation is a Claude Code local profile: `installer/account.py`, `schemas/claude-account-entitlement.schema.json`, `registry/claude-plan-entitlements.json`, and synthetic Max/Ultra/unknown fixtures. It supports local doctor, template, validate and recommend commands. It does not automatically log in or query account state. Other provider adapters remain planned.
+
+
+## P9 — tier-aware entitlement decision evaluation
+
+P9 reuses the P8 account snapshot, provider plan catalog, and usage policy. It adds a deterministic local decision evaluator for Claude subscription work. The evaluator never dispatches tasks, logs in, reads OAuth/session files, or switches accounts.
+
+- Decision schema: schemas/account-entitlement-decision.schema.json
+- Evaluator: tools/account_entitlement_decision.py
+- Tests: tests/machine/test_account_entitlement_decision.py
+- CI: .github/workflows/phase-12-account-entitlements.yml
+
+The evaluator requires active/trial subscription status, verified authentication no older than 60 minutes, verified plan evidence no older than 7 days, exact model evidence no older than 24 hours, and authoritative usage no older than 15 minutes. Unknown/estimated usage requires human review; authoritative limit reached pauses. API and external-provider fallback are disabled. Premium tier selects a workload band only and does not raise the maximum concurrency of two.
+
+Phase 12 now has 9/9 milestones in progress and 0/9 accepted complete. P9 has 5/6 artifact subphases staged (83.3%) and 0/1 live Hub integration verified. No real provider account has been queried by this branch.

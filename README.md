@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 8 milestones: P1–P8 are in progress; none is accepted complete. P8 adds local-private account entitlement evidence and premium-tier-aware eligibility; live account discovery remains pending. P5 has competing drafts #76/#78/#79; P6 has competing evidence drafts #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement is in this branch stacked on P7. Consolidate the competing P5/P6 drafts before merging.
+Phase 12 tracks 9 milestones: P1–P9 are in progress; none is accepted complete. P8 adds local-private account entitlement evidence and premium-tier-aware eligibility; live account discovery remains pending. P5 has competing drafts #76/#78/#79; P6 has competing evidence drafts #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement is in PR #93; P9 dispatch evaluation is in this branch stacked on PR #93. Consolidate the competing P5/P6 drafts before merging.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -254,7 +254,7 @@ python3 tools/claude_recovery_contracts.py
 python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
-Phase 12 now has 8/8 milestones in progress and 0/8 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+Phase 12 now has 9/9 milestones in progress and 0/9 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
 
 
 ## Phase 12 P8 — account entitlement and premium-tier discovery
@@ -281,3 +281,17 @@ python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-prim
 
 The template starts with unknown values and does not inspect or connect an account. Populate it only from sanitized facts in `/status`, `/usage`, `/model`, and account Settings. Keep the resulting snapshot outside Git.
 
+
+
+## Phase 12 P9 — tier-aware entitlement decision evaluator
+
+P9 adds a deterministic local evaluator that decides whether a Claude subscription task is eligible, needs human review, paused, or blocked. It uses the P8 account snapshot, dated plan catalog, exact runtime model evidence, fresh authentication, and authoritative usage. It does not dispatch work or switch accounts.
+
+~~~bash
+python3 tools/account_entitlement_decision.py --snapshot ~/.config/ai-dev-kit/accounts/claude-primary.json --model sonnet
+python3 tests/machine/test_account_entitlement_decision.py
+~~~
+
+Authentication must be fresh (60 minutes), plan evidence within 7 days, model evidence within 24 hours, and authoritative usage within 15 minutes. Free/unsupported or separately billed plans cannot use the subscription-only route. Pro/Max/Ultra/Team tiers select conservative workload bands only; they never prove model access or raise the two-session concurrency cap. API and external-provider fallback remain disabled.
+
+See [P9 account entitlement decision contract](docs/phase-12-account-entitlements.md). P9 has 5/6 contract subphases represented (83.3%) and 0/1 live Hub dispatch integration verified. No real account was queried by this repository change.
