@@ -126,3 +126,8 @@ SQLite may be used for local prototypes and contract tests, but PostgreSQL is th
 | ProviderExperiment | H0 evidence registry | Exact provider/version/auth mode, scenario outcomes, evidence refs, measured cost/latency/memory, decision status |
 
 Deduplication is scope-aware and authorization must happen before lookup. Ownership conflicts are computed from normalized path ancestry and access mode; a stale worker cannot write with an expired or superseded fencing token. ProviderExperiment records are evidence, not capability declarations.
+
+
+## Personal Visibility domain
+
+The Personal Visibility Agency consumes Brain knowledge and Engineering OS tasks but stores account-specific records in a private Visibility workspace. Logical entities include SocialAccount, ProfileAudit, ContentSource, ContentIdea, ContentDraft, ReviewDecision, Publication, MetricSnapshot, ConversationOpportunity, and Experiment. See [the dedicated data model](personal-visibility-data-model.md). This repository contains only generic schemas and synthetic fixtures; it must not contain social credentials, private account exports, contact history, or unpublished personal drafts.
