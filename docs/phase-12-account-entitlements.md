@@ -194,7 +194,7 @@ The account snapshot schema and validator now both require `usage_evidence.captu
 
 - Decision contract: schemas/account-entitlement-decision.schema.json
 - Local evaluator: tools/account_entitlement_decision.py
-- Regression suite: tests/machine/test_account_entitlement_decision.py (32 tests)
+- Regression suite: tests/machine/test_account_entitlement_decision.py (33 tests)
 - CI: the existing Phase 12 entitlement workflow now compiles and runs P9 in addition to P7/P8 checks.
 
 Run the local evaluator with a private snapshot outside Git:
@@ -214,7 +214,7 @@ The synthetic Max/Ultra/unknown fixtures are test data only. They do not represe
 | P9.2 | Fresh auth, active-plan and billing-mode gates | Present | Not implemented |
 | P9.3 | Exact runtime model capability gate | Present | Not implemented |
 | P9.4 | Authoritative usage and pause/needs-human states | Present | Not implemented |
-| P9.5 | Decision schema, evaluator, 26 tests, CI and docs | Present; CI pending | Not implemented |
+| P9.5 | Decision schema, evaluator, 33 tests, CI and docs | Present; CI pending | Not implemented |
 | P9.6 | Hub dispatch integration and live account adapter | Planned | Not implemented |
 
 **P9 artifact coverage: 5/6 (83.3%). Live runtime integration: 0/1.** CI and owner review remain gates. No account was inspected and no provider task was dispatched.
