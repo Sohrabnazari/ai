@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
+The platform roadmap tracks 37 milestones: 1 merged, 7 open draft PRs, 7 in progress, and 22 planned. Career Intelligence is a separate six-phase track (C1–C6); C1 is proposed in the current draft PR. CI validates its schemas and pack with `python3 tests/career/validate.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -161,7 +161,7 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+The platform roadmap currently tracks 37 milestones: 1 merged, 7 represented by open draft PRs, 7 active on implementation branches, and 22 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
 
 
 ## Phase 9 — Brain ingestion, concurrency, and Hub preflight
@@ -169,3 +169,14 @@ The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
 The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Career Intelligence capability
+
+A private, evidence-backed career workflow is available as a reusable pack and skill. It covers a canonical career profile, achievement evidence bank, job evaluation, AIHawk discovery integration, LinkedIn profile/content workflows, tailored applications, and application outcome tracking. Real career records remain in a private Brain; this repository contains only generic schemas and blank templates.
+
+- [Career Intelligence architecture](docs/career-intelligence-architecture.md)
+- [Six-phase delivery plan and progress chart](docs/career-intelligence-roadmap.md)
+- [Career Intelligence skill](skills/career-intelligence/SKILL.md)
+
+Install the skill with `npx skills add Sohrabnazari/ai --skill career-intelligence -y` or install the capability pack with `python3 installer/manage.py install /path career-intelligence --apply`.
