@@ -149,3 +149,64 @@ Team usage is per member: Standard seats have 1.25x Pro per-session allowance; P
 The catalog deliberately does not translate plan tiers into fixed token quotas or automatic concurrency. Runtime `/model` evidence determines actual model access; P7's authoritative usage gate must be rechecked before each dispatch.
 
 Official sources and their capture date are recorded in `registry/claude-plan-entitlements.json`. See also [Claude pricing](https://claude.com/pricing), [Claude Code plan access](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [Claude Code usage and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code), and [usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work).
+
+
+## P9 — tier-aware dispatch decision evaluator
+
+P9 adds a deterministic, local-only decision evaluator on top of the P8 canonical account snapshot and P7 usage/recovery contracts. It returns eligible, needs_human, paused, or blocked; it never launches a worker or dispatches a task.
+
+The evaluator requires:
+1. A structurally valid P8 Claude account snapshot with no identity or credential fields.
+2. A known, active, verified plan and fresh subscription-authentication evidence.
+3. No API-key environment override and a subscription authentication method.
+4. Fresh, authoritative usage evidence from /usage, Settings > Usage, or an approved team-admin source.
+5. Fresh exact model aliases observed through Claude Code /model.
+6. A model that matches the requested agent role.
+
+### Fixed role/model contract
+
+| Role | Required model | Behavior |
+|---|---|---|
+| Advisor | Opus | Any other model is blocked |
+| Worker | Haiku | Any other model is blocked |
+
+There is no silent fallback to Sonnet, API billing, another provider, or another account. The caller evaluates the advisor and worker separately before scheduling work.
+
+### Plan and capacity behavior
+
+Plan tiers select the catalog workload band and usage-window interpretation; they do not prove model access or multiply concurrency. The evaluator takes the fixed maximum concurrent-session ceiling from the versioned policy (2), while P13 capacity discovery may later apply stricter runtime/host limits. Pro, Max, and verified Ultra can have different workload bands and usage windows without turning published 5x/10x allowances into concurrency multipliers.
+
+Enterprise seat-based, Enterprise usage-based, and API PAYG are blocked by this subscription-only evaluator because their usage is separately billed or consumption-based. Team Standard/Premium require fresh organization-admin evidence and authoritative usage.
+
+### Local commands
+
+Evaluate the Opus advisor:
+
+~~~bash
+python3 tools/account_entitlement_decision.py \
+  --snapshot ~/.config/ai-dev-kit/accounts/claude-primary.json \
+  --model opus --role advisor
+~~~
+
+Evaluate a Haiku task worker:
+
+~~~bash
+python3 tools/account_entitlement_decision.py \
+  --snapshot ~/.config/ai-dev-kit/accounts/claude-primary.json \
+  --model haiku --role worker
+~~~
+
+The command emits a decision record only. The AI Coding Hub remains responsible for enforcing it before creating a worktree or starting an agent.
+
+### P9 implementation phases
+
+| Phase | Deliverable | State |
+|---|---|---|
+| 1 | Audit P9 branch against canonical P8 PR #93 | Complete |
+| 2 | Port decision schema and evaluator without stale P8 files | Complete |
+| 3 | Enforce Opus advisor / Haiku worker role mapping | Complete |
+| 4 | Freshness, billing, Enterprise-seat and privacy regression tests | Complete |
+| 5 | CI, documentation, roadmap and evidence contract | In progress — CI pending |
+| 6 | Live account collection and AI Coding Hub dispatch integration | Planned |
+
+**P9 artifact phases: 5/6 complete (83.3%).** CI is pending. Live account collection and runtime dispatch integration remain 0/1 and are not claimed complete.
