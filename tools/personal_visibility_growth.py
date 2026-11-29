@@ -145,6 +145,7 @@ def score_account(
         }
         for item in account.get("entitlements", [])
         if item.get("verification_state") == "verified"
+        and item.get("state") in {"available", "unavailable"}
         and item.get("source") in {"account_billing_ui", "platform_account_ui"}
         and _evidence_is_fresh(item.get("verified_at"), now)
     ]
