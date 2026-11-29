@@ -3,7 +3,7 @@
 ## Unreleased — Phase 12 P8 native Claude account preflight
 
 - Added a read-only `claude auth status` JSON probe with allowlisted auth fields only.
-- Added guided plan/usage/model confirmation and private local snapshot capture with mode 0600, create-only and repository/symlink protections.
+- Added guided plan/usage/model confirmation and private local snapshot capture with mode 0600, create-only, symlink and repository-path protections.
 - Manual usage transcription is recorded as observed, never authoritative; P7 remains the dispatch gate.
 - No credentials, raw CLI output, account identifiers, private billing data, or live account quota are stored in Git.
 
