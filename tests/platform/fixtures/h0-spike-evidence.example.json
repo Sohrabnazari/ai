@@ -1,0 +1,12 @@
+{
+  "provider": "codex",
+  "provider_version": "NOT_RUN",
+  "environment": {
+    "os": "NOT_RUN",
+    "architecture": "NOT_RUN"
+  },
+  "scenario": "read_only_exploration",
+  "status": "not_run",
+  "observed_at": "2026-11-29T00:00:00Z",
+  "notes": "Template only; not execution evidence. Replace values after a real disposable fixture run."
+}
