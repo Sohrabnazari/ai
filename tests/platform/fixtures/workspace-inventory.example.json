@@ -1,0 +1,14 @@
+{
+ "schema_version":"1.0.0","workspace_id":"example-local-workspace","root":"<detected-at-runtime>",
+ "repositories":[
+  {"id":"core-banking-portal","relative_path":"Code/core-banking-portal","default_branch":"develop","project_brain_ref":"Memory/Project/core-banking-portal","discovery":"git-worktree","status":"discovered"},
+  {"id":"sepandar-front","relative_path":"Code/sepandar-front","default_branch":null,"project_brain_ref":"Memory/Project/sepandar-front","discovery":"git-repository","status":"needs_verification"}
+ ],
+ "brain_roots":[
+  {"id":"memory","relative_path":"Memory","access":"read_only","scope":"private"},
+  {"id":"planning","relative_path":"Planning","access":"read_only","scope":"private"},
+  {"id":"software-engineering","relative_path":"Software Engineering","access":"read_only","scope":"shared"}
+ ],
+ "excluded_categories":["credentials","medical","financial","encrypted-memory","binary-archives"],
+ "absolute_paths_persisted":false
+}
