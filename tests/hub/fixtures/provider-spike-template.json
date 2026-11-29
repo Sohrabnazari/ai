@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "spike_id": "H0-PROVIDER-TEMPLATE",
+  "category": "provider",
+  "status": "not_run",
+  "subject": {
+    "name": "REPLACE_WITH_PROVIDER",
+    "version": "NOT_RECORDED",
+    "execution_mode": "unknown",
+    "authentication_mode": "unknown"
+  },
+  "environment": {
+    "os": "NOT_RECORDED",
+    "architecture": "NOT_RECORDED",
+    "tested_at": "NOT_RECORDED",
+    "fixture_revision": "NOT_RECORDED"
+  },
+  "scenarios": [
+    {
+      "id": "read_only_exploration",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "bounded_workspace_write",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "denied_action",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "structured_output",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "session_resume",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "cancellation_timeout",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "nonzero_exit",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "credential_isolation",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "usage_accounting",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "network_egress",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    }
+  ],
+  "limitations": [],
+  "notes": "Template only. Do not report as a provider test result."
+}
