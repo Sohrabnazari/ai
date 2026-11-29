@@ -78,17 +78,19 @@ def load_private_json(path: Path, allow_synthetic_fixture: bool = True) -> dict[
         if not allow_synthetic_fixture:
             raise V8BError("repository-local inputs are allowed only for synthetic fixtures")
         value = read_json(resolved)
+        if not isinstance(value, dict):
+            raise V8BError(f"{resolved} must contain a JSON object")
         if not is_synthetic_fixture(resolved, value):
             raise V8BError("repository-local input is not a marked synthetic fixture")
     else:
         resolved = require_private_path(expanded)
         value = read_json(resolved)
+        if not isinstance(value, dict):
+            raise V8BError(f"{resolved} must contain a JSON object")
         if os.name == "posix":
             mode = stat.S_IMODE(resolved.stat().st_mode)
             if mode & 0o077:
                 raise V8BError(f"private file {resolved} has unsafe permissions {mode:04o}; chmod 600 it")
-    if not isinstance(value, dict):
-        raise V8BError(f"{resolved} must contain a JSON object")
     return value
 
 

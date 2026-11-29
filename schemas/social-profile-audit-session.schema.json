@@ -27,7 +27,16 @@
   "allOf": [
     {
       "if": { "properties": { "manual_read_only_attestation": { "properties": { "confirmed": { "const": true } }, "required": ["confirmed"] } }, "required": ["manual_read_only_attestation"] },
-      "then": { "properties": { "manual_read_only_attestation": { "properties": { "confirmed_at": { "type": "string", "format": "date-time" }, "scopes": { "minItems": 2 } } } }
+      "then": {
+        "properties": {
+          "manual_read_only_attestation": {
+            "properties": {
+              "confirmed_at": { "type": "string", "format": "date-time" },
+              "scopes": { "minItems": 2 }
+            }
+          }
+        }
+      }
     }
   ],
   "additionalProperties": false
