@@ -268,7 +268,7 @@ Phase 13 adds account-level discovery on top of Phase 11 routing and Phase 12 us
 - [Example policy](registry/subscription-account-capacity-policy.example.json)
 - [Decision engine](tools/subscription_account_capacity.py)
 
-The initial rollout starts at one global session and allows growth only up to two global sessions/two per account. The effective cap is the minimum of verified tier limits, tested runtime concurrency, operator limits, policy limits and authoritative usage headroom. A higher premium tier alone does not increase concurrency; scale-up also needs two fresh authoritative observations, three successful canary tasks and explicit operator approval.
+The initial rollout starts at one global session and allows growth only up to two global sessions/two per account. The effective cap is the minimum of account-state eligibility, verified tier limits, fresh runtime-tested concurrency, operator limits, policy limits and authoritative usage headroom. A higher premium tier alone does not increase concurrency; scale-up also needs two fresh authoritative observations, three successful canary tasks and explicit operator approval.
 
 Inspect all configured subscription accounts and their plan/capacity evidence:
 
