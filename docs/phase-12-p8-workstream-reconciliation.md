@@ -14,7 +14,7 @@ At the audit snapshot:
 - PR #98 separately implements the Phase 11 R3 private provider-account inventory.
 - PR #92 was created during the audit, then closed without merging after the competing P8 work was discovered.
 - P9 now has three open evaluator PRs: #122, #125 and #128. PR #128 is the current port onto canonical P8 and is the preferred candidate, but GitHub reports it 8 commits behind and `mergeable=false`; resolve that branch divergence before merge. #122 and #125 are competing alternatives.
-- Phase 13 now has follow-on PRs: #105 (subscription capacity), #107 (local CLI and guided plan-tier capture), and #110 (official provider source matrix). PRs #103 and #106 were closed as superseded.
+- Phase 13 now has follow-on PRs: #105 (subscription capacity), #107 (local CLI and guided plan-tier capture), #110 (official provider source matrix), #114 (Free-tier eligibility), and #118 (capacity/freshness report). PRs #103 and #106 were closed as superseded. Phase 11 provider-probe follow-ups are #117 (Codex-only) and #120 (broader Claude/Codex).
 
 ## Existing work and proposed ownership
 
