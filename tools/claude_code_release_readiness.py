@@ -358,13 +358,22 @@ def evaluate_many(snapshots: list[dict], evidences: list[dict], now: datetime | 
         raise ValueError("provide one matching runtime-evidence file for every account snapshot")
     now = now or datetime.now(timezone.utc)
     accounts = [evaluate(snapshot, evidence, now) for snapshot, evidence in zip(snapshots, evidences)]
-    eligible = [item["account_ref"] for item in accounts if item["features"]["cloud_environment_setup"]["dispatch_ready"]]
-    state = ("one_eligible_account" if len(eligible) == 1 else
-             "operator_must_choose" if len(eligible) > 1 else "no_eligible_account")
+    dispatch_features = ("cloud_environment_setup", "fable_5_2")
+    eligible_by_feature = {
+        feature: [item["account_ref"] for item in accounts
+                  if item["features"][feature]["dispatch_ready"]]
+        for feature in dispatch_features
+    }
     return {
-        "state": state,
-        "eligible_account_refs": eligible,
-        "recommended_account_ref": eligible[0] if len(eligible) == 1 else None,
+        "state": "evaluated",
+        "eligible_account_refs_by_feature": eligible_by_feature,
+        "recommended_account_ref_by_feature": {
+            feature: refs[0] if len(refs) == 1 else None
+            for feature, refs in eligible_by_feature.items()
+        },
+        "operator_choice_required_by_feature": {
+            feature: len(refs) > 1 for feature, refs in eligible_by_feature.items()
+        },
         "automatic_account_selection": False,
         "automatic_rotation": False,
         "quota_pooling": False,
