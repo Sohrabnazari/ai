@@ -149,3 +149,8 @@ Team usage is per member: Standard seats have 1.25x Pro per-session allowance; P
 The catalog deliberately does not translate plan tiers into fixed token quotas or automatic concurrency. Runtime `/model` evidence determines actual model access; P7's authoritative usage gate must be rechecked before each dispatch.
 
 Official sources and their capture date are recorded in `registry/claude-plan-entitlements.json`. See also [Claude pricing](https://claude.com/pricing), [Claude Code plan access](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [Claude Code usage and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code), and [usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work).
+
+
+## P9 — Request-level entitlement decision
+
+P9 evaluates one requested model against the P8 account snapshot. It does not dispatch work or calculate concurrency. The P7 usage/recovery gate and Phase 13 capacity engine remain separate required checks. See [the P9 evaluator guide](phase-12-p9-entitlement-dispatch-evaluator.md).
