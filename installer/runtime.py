@@ -15,6 +15,7 @@ import re
 import sys
 import tempfile
 import uuid
+from datetime import datetime
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -70,6 +71,12 @@ def validate_snapshot(snapshot):
     required = {"snapshotId", "capturedAt", "provider", "billingMode", "authentication", "host", "capabilities", "evidence", "source"}
     if not required.issubset(snapshot):
         raise RuntimeEvidenceError("Runtime snapshot is missing required fields")
+    try:
+        datetime.fromisoformat(snapshot["capturedAt"].replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        raise RuntimeEvidenceError("Invalid snapshot timestamp")
+    if snapshot["source"] not in {"unverified-example", "local-evidence-import", "manual-update"}:
+        raise RuntimeEvidenceError("Invalid snapshot source")
     if snapshot["provider"] != "claude-code" or snapshot["billingMode"] != "subscription":
         raise RuntimeEvidenceError("Only Claude Code subscription snapshots are supported")
     auth = snapshot["authentication"]
@@ -79,6 +86,8 @@ def validate_snapshot(snapshot):
         raise RuntimeEvidenceError("Invalid local authentication status")
     if not isinstance(snapshot["host"], dict) or not isinstance(snapshot["host"].get("cliVersion"), str):
         raise RuntimeEvidenceError("Invalid host/CLI version data")
+    if snapshot["host"].get("os") not in {"linux", "darwin", "windows", "unknown"} or not snapshot["host"].get("architecture"):
+        raise RuntimeEvidenceError("Invalid host operating system or architecture")
     capabilities = snapshot["capabilities"]
     if set(capabilities) != set(CAPABILITIES):
         raise RuntimeEvidenceError("Runtime capability matrix must contain the complete required set")
@@ -101,6 +110,8 @@ def validate_snapshot(snapshot):
             raise RuntimeEvidenceError("Unsupported evidence source")
         if item["status"] not in {"passed", "failed"}:
             raise RuntimeEvidenceError("Invalid evidence status")
+        if not isinstance(item["sessionIdObserved"], bool) or not isinstance(item["elapsedSeconds"], (int, float)) or item["elapsedSeconds"] < 0:
+            raise RuntimeEvidenceError("Invalid evidence duration or session observation")
         hashes = item["hashes"]
         if not isinstance(hashes, dict) or set(hashes) != {"result", "stdout", "stderr"}:
             raise RuntimeEvidenceError("Invalid evidence hashes")
@@ -200,10 +211,13 @@ def import_preflight(snapshot, evidence):
         "structuredOutput": passed,
     }
     for name, ok in updates.items():
+        status = "passed" if ok else "failed"
+        if name == "sessionIdObserved" and passed and not record["sessionIdObserved"]:
+            status = "not_run"
         snapshot["capabilities"][name] = {
-            "status": "passed" if ok else "failed",
+            "status": status,
             "evidenceId": record["evidenceId"],
-            "note": "Imported from bounded Haiku preflight; other runtime capabilities remain unverified.",
+            "note": "Haiku was the requested alias; resolved model attestation is not included. Other runtime capabilities remain unverified.",
         }
     snapshot["authentication"]["status"] = "not_tested"
     return validate_snapshot(snapshot)

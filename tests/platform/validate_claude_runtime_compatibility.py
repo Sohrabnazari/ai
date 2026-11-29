@@ -44,6 +44,16 @@ class RuntimeCompatibilityTests(unittest.TestCase):
         self.assertNotIn("stdouttext", serialized)
         self.assertNotIn("prompt", serialized)
 
+    def test_missing_session_id_is_not_reported_as_a_failed_capability(self):
+        evidence = load(ROOT / "tests/platform/fixtures/claude-preflight-evidence.json")
+        evidence.pop("session_id")
+        snapshot = runtime.import_preflight(runtime.default_snapshot(), evidence)
+        self.assertEqual(snapshot["capabilities"]["sessionIdObserved"]["status"], "not_run")
+
+    def test_schema_covers_every_runtime_capability(self):
+        schema = load(ROOT / "schemas/claude-runtime-compatibility.schema.json")
+        self.assertEqual(set(schema["properties"]["capabilities"]["required"]), set(runtime.CAPABILITIES))
+
     def test_api_key_fallback_or_sensitive_fields_are_rejected(self):
         snapshot = runtime.default_snapshot()
         snapshot["authentication"]["apiKeyFallbackAllowed"] = True
