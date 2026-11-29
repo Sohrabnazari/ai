@@ -162,3 +162,18 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
 The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## LangChain / LangGraph evaluation
+
+A separate six-phase workstream evaluates LangGraph.js as an optional stateful workflow engine. It does not replace the existing Claude Code CLI executor, custom provider router, Engineering OS task ownership, AI Coding Hub run ledger, or SQLite baseline.
+
+- [LangChain / LangGraph architecture assessment](docs/langchain-adoption-assessment.md)
+- [LangGraph workflow contract](docs/langgraph-workflow-contract.md)
+- [Six-phase adoption roadmap and progress charts](docs/langgraph-adoption-roadmap.md)
+- [Comparative benchmark protocol](docs/langgraph-benchmark-protocol.md)
+- [Machine-readable workstream registry](registry/langgraph-adoption-roadmap.json)
+- [Installable LangGraph orchestration pack](packs/langgraph-orchestration/ORCHESTRATION.md)
+- [Companion skill](skills/langgraph-orchestration/SKILL.md)
+
+Current workstream progress: **2/6 phases complete (33.3%)**. The assessment and reusable contracts are complete in this branch. Runtime implementation and benchmark execution remain at 0%; no LangChain/LangGraph runtime dependency or additional paid provider is introduced.
