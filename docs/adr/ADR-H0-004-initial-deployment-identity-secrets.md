@@ -9,7 +9,17 @@
 
 The repository defines the Remote AI Hub as a separate runtime product. Its control plane owns users, projects, tasks, approvals, run metadata and audit records; workers execute code in a separate trust boundary. The existing H0 decision record is still a blank template, and no target server inventory, identity provider, backup configuration, or provider eligibility evidence has been supplied.
 
-This ADR therefore records a conservative **proposal**, not a verified deployment decision. Host facts remain unknown. It does not authorize H1 or any server mutation.
+The owner has already confirmed three product-level constraints: **self-hosted deployment**, **semi-autonomous operation**, and **unified orchestration with separate project/data/permission boundaries**. These are constraints on the solution, not approval of this deployment proposal. The detailed topology, user model, ingress, identity, secrets, isolation, retention, and recovery recommendations below remain proposals. Host facts remain unknown. This ADR does not authorize H1 or any server mutation.
+
+## Owner-confirmed product constraints
+
+| Constraint | Confirmed value | Meaning |
+|---|---|---|
+| Deployment model | Self-hosted | Runtime is operated on infrastructure controlled by the owner |
+| Autonomy | Semi-autonomous | Agents can perform scoped work, but consequential actions require human approval |
+| Integration | Unified orchestration with separate boundaries | Shared orchestration model; project data, credentials, permissions, workspaces, and execution remain isolated |
+
+These constraints are recorded separately in `registry/hub-deployment-profile.json`. The deployment profile itself remains proposed and `owner_approved=false` until the operational decisions below are reviewed.
 
 ## Decision proposal
 
