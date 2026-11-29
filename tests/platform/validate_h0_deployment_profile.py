@@ -63,7 +63,18 @@ def validate_profile(profile: dict[str, Any], schema: dict[str, Any]) -> None:
 
     approval = profile.get("approval", {})
     if approval != {"owner_approved": False, "h1_authorized": False}:
-        raise ValueError("owner approval and H1 authorization must remain false")
+        raise ValueError("deployment profile approval and H1 authorization must remain false")
+
+    expected_owner_constraints = {
+        "deployment_model": {"value": "self_hosted", "status": "owner_confirmed"},
+        "autonomy_mode": {"value": "semi_autonomous", "status": "owner_confirmed"},
+        "integration_model": {
+            "value": "unified_orchestration_separate_boundaries",
+            "status": "owner_confirmed",
+        },
+    }
+    if profile.get("owner_constraints") != expected_owner_constraints:
+        raise ValueError("owner-confirmed deployment, autonomy, and integration constraints must not drift")
 
     inventory = profile.get("host_inventory", {})
     if inventory.get("state") != "unknown" or inventory.get("evidence") != []:
