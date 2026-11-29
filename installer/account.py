@@ -100,6 +100,9 @@ def validate_snapshot(snapshot: dict, catalog: dict) -> None:
     require(set(usage) == {"confidence", "source"}, "Invalid usage_evidence fields.")
     require(usage["confidence"] in {"authoritative", "observed", "estimated", "unknown"}, "Invalid usage confidence.")
     require(usage["source"] in {"claude_code_usage", "claude_settings_usage", "team_admin", "unknown"}, "Invalid usage source.")
+    require(usage["capture_mode"] in {"manual_observation", "provider_native", "admin_console"}, "Invalid usage capture mode.")
+    if usage["capture_mode"] == "manual_observation":
+        require(usage["confidence"] != "authoritative", "Manually transcribed usage cannot be authoritative.")
     require(snapshot["usage_state"] in {"available", "near_limit", "limit_reached", "unknown", "unavailable"},
             "Invalid usage_state.")
     if snapshot["usage_observed_at"] is not None:
@@ -175,7 +178,7 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
     if plan_age < timedelta(minutes=-5) or plan_age > MAX_PLAN_AGE:
         result.update(reason="Plan evidence is stale or has a future timestamp; verify the current account tier.")
         return result
-    if snapshot["usage_state"] != "available" or snapshot["usage_evidence"]["confidence"] != "authoritative" or snapshot["usage_evidence"]["source"] not in {"claude_code_usage", "claude_settings_usage", "team_admin"}:
+    if snapshot["usage_state"] != "available" or snapshot["usage_evidence"]["confidence"] != "authoritative" or snapshot["usage_evidence"]["capture_mode"] not in {"provider_native", "admin_console"} or snapshot["usage_evidence"]["source"] not in {"claude_code_usage", "claude_settings_usage", "team_admin"}:
         result.update(reason="Current usage is not authoritatively available; pause and review /usage or Settings > Usage. Token estimates are not subscription allowance.")
         return result
     if not snapshot["usage_observed_at"]:
@@ -238,7 +241,7 @@ def make_template() -> dict:
         "authentication_state": "unknown",
         "authentication_observed_at": None,
         "plan_evidence": {"state": "unverified", "source": "unknown", "observed_at": datetime.now(timezone.utc).isoformat()},
-        "usage_evidence": {"confidence": "unknown", "source": "unknown"},
+        "usage_evidence": {"confidence": "unknown", "source": "unknown", "capture_mode": "manual_observation"},
         "usage_state": "unknown",
         "usage_observed_at": None,
         "available_model_aliases": [],
@@ -308,8 +311,9 @@ def main(argv=None) -> int:
             print(json.dumps(doctor(), indent=2))
             return 0
         if args.command == "template":
-            output = write_template(args.output)
-            print(json.dumps({"template": str(output), "account_inspected": False}, indent=2))
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(json.dumps(make_template(), indent=2) + "\n", encoding="utf-8")
+            print(json.dumps({"template": str(args.output), "account_inspected": False}, indent=2))
             return 0
         snapshot = load_json(args.snapshot.expanduser())
         catalog = load_json(CATALOG)
