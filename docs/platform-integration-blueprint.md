@@ -166,3 +166,8 @@ This repository remains the reusable distribution/template repository. It should
 Deliver one thin vertical slice before expanding scope: one project, one persistent workspace, one validated provider adapter, one bounded task, one read-only review, one verifier, one evidence bundle, and an approval-gated branch result. Build the broader Brain and OS capabilities around contracts and real workflows, not speculative infrastructure.
 
 See [platform roadmap](platform-roadmap.md), [platform data model](platform-data-model.md), and the machine-readable [roadmap registry](../registry/platform-roadmap.json).
+
+
+## Personal Visibility capability (Phase 10)
+
+Personal Visibility is a user-facing capability consuming Global/Project Brain knowledge and Engineering OS task/approval contracts. It is not a sixth platform plane. The reusable pack defines roles, workflows, policies, and schemas; a separate authorized adapter provides optional account analytics or publishing. Account data and drafts remain private. Every external write is approval-bound to the exact content revision, destination account, and action. See [Phase 10 overview](personal-visibility-agency.md).
