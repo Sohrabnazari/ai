@@ -94,6 +94,15 @@ class PersonalVisibilityAccountCaptureTests(unittest.TestCase):
         with self.assertRaises(CaptureError):
             require_private_path(ROOT / "social-accounts.json")
 
+    def test_private_paths_reject_symlinks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "target.json"
+            target.write_text("{}")
+            link = Path(directory) / "linked.json"
+            link.symlink_to(target)
+            with self.assertRaises(CaptureError):
+                require_private_path(link)
+
     def test_report_shows_plan_tier_evidence_and_fit_chart(self):
         inventory = json.loads(FIXTURE.read_text(encoding="utf-8"))
         validate_inventory(inventory)
@@ -103,6 +112,7 @@ class PersonalVisibilityAccountCaptureTests(unittest.TestCase):
             ["profile_read", "analytics_read"],
             ["advanced_audience_insights"],
             "markdown",
+            NOW,
         )
         self.assertIn("Synthetic Premium Example", report)
         self.assertIn("account_billing_ui", report)
