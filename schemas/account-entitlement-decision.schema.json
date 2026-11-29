@@ -11,6 +11,7 @@
     "provider",
     "plan_tier",
     "requested_model",
+    "requested_role",
     "workload_band",
     "effective_usage_window",
     "reason_codes",
@@ -98,7 +99,10 @@
           "requested_model_not_available",
           "feature_not_included_in_plan",
           "feature_specific_usage_evidence_missing",
-          "authentication_method_unknown"
+          "authentication_method_unknown",
+          "role_policy_invalid",
+          "unsupported_agent_role",
+          "role_model_mismatch"
         ]
       }
     },
@@ -122,6 +126,18 @@
     },
     "external_provider_fallback_allowed": {
       "const": false
+    },
+    "requested_role": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "advisor",
+        "worker",
+        null
+      ],
+      "description": "Advisor requires Opus; worker requires Haiku. A role/model mismatch is blocked without downgrade."
     }
   }
 }
