@@ -60,9 +60,9 @@ class ReleaseReadinessTests(unittest.TestCase):
         result = readiness.evaluate(self.account("max"), evidence, self.now)
         self.assertFalse(result["features"]["fable_5_2"]["dispatch_ready"])
 
-    def test_fable_requires_credit_opt_in_or_verified_reset(self):
+    def test_pro_requires_usage_credit_opt_in_after_promotion(self):
         evidence = json.loads(json.dumps(self.evidence))
-        evidence["billing"]["fable_reset_eligibility"] = "unknown"
+        evidence["billing"]["fable_reset_eligibility"] = "eligible"
         result = readiness.evaluate(self.account("pro"), evidence, self.now)
         self.assertFalse(result["features"]["fable_5_2"]["dispatch_ready"])
 
@@ -72,11 +72,12 @@ class ReleaseReadinessTests(unittest.TestCase):
         result = readiness.evaluate(self.account("pro"), evidence, self.now)
         self.assertFalse(result["features"]["fable_5_2"]["dispatch_ready"])
 
-    def test_max_with_verified_reset_and_model_alias_is_ready(self):
+    def test_max_included_fable_allowance_does_not_require_reset(self):
         evidence = json.loads(json.dumps(self.evidence))
-        evidence["billing"]["fable_reset_eligibility"] = "eligible"
+        evidence["billing"]["fable_reset_eligibility"] = "unknown"
         result = readiness.evaluate(self.account("max"), evidence, self.now)
         self.assertTrue(result["features"]["fable_5_2"]["dispatch_ready"])
+        self.assertEqual(result["features"]["fable_reset"]["state"], "unknown")
 
     def test_fable_opted_in_usage_credits_allow_billing_gate(self):
         evidence = json.loads(json.dumps(self.evidence))
@@ -117,6 +118,7 @@ class ReleaseReadinessTests(unittest.TestCase):
         account["plan"]["label"] = "Team Premium"
         result = readiness.evaluate(account, evidence, self.now)
         self.assertTrue(result["features"]["fable_5_2"]["dispatch_ready"])
+        self.assertEqual(result["features"]["fable_reset"]["state"], "available")
 
     def test_team_standard_does_not_inherit_team_premium_reset(self):
         evidence = json.loads(json.dumps(self.evidence))
@@ -124,6 +126,31 @@ class ReleaseReadinessTests(unittest.TestCase):
         account = self.account("team")
         account["plan"]["label"] = "Team Standard"
         result = readiness.evaluate(account, evidence, self.now)
+        self.assertFalse(result["features"]["fable_5_2"]["dispatch_ready"])
+        self.assertEqual(result["features"]["fable_reset"]["state"], "not_eligible")
+
+    def test_team_standard_requires_usage_credits_after_promotion(self):
+        account = self.account("team")
+        account["plan"]["label"] = "Team Standard"
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["billing"]["usage_credits"] = "enabled"
+        result = readiness.evaluate(account, evidence, self.now)
+        self.assertTrue(result["features"]["fable_5_2"]["dispatch_ready"])
+
+    def test_fable_reset_expiry_is_enforced(self):
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["billing"]["fable_reset_eligibility"] = "eligible"
+        evidence["billing"]["fable_reset_expires_at"] = "2026-11-16T23:59:00-08:00"
+        result = readiness.evaluate(self.account("max"), evidence, self.now)
+        self.assertEqual(result["features"]["fable_reset"]["state"], "expired")
+        self.assertTrue(result["features"]["fable_5_2"]["dispatch_ready"])
+
+    def test_operator_asserted_billing_cannot_authorize_fable(self):
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["billing"]["source"] = "operator_assertion"
+        evidence["billing"]["confidence"] = "operator_asserted"
+        evidence["billing"]["usage_credits"] = "enabled"
+        result = readiness.evaluate(self.account("pro"), evidence, self.now)
         self.assertFalse(result["features"]["fable_5_2"]["dispatch_ready"])
 
     def test_additional_release_features_require_fresh_runtime_observations(self):
