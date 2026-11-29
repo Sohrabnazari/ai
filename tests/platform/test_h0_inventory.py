@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regression tests for the secret-safe H0 inventory collector."""
-import importlib.util, json, os, tempfile, unittest\nfrom datetime import datetime
+import importlib.util, json, os, tempfile, unittest
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
