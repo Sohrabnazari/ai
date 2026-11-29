@@ -135,7 +135,14 @@ def main() -> int:
     template = catalog[args.template]
     if template["status"] != "available":
         raise TemplateError(f"Template '{args.template}' is planned, not installable yet")
-    record_path = target / ".ai" / "project.json"
+    ai_dir = target / ".ai"
+    if ai_dir.is_symlink():
+        raise TemplateError("Refusing to write through a symlinked .ai directory")
+    if ai_dir.exists() and not ai_dir.is_dir():
+        raise TemplateError("Target .ai path exists and is not a directory")
+    record_path = ai_dir / "project.json"
+    if record_path.is_symlink():
+        raise TemplateError("Refusing to overwrite a symlinked project configuration")
     if record_path.exists():
         raise TemplateError(f"{record_path} already exists; refusing to overwrite project-owned configuration")
 
