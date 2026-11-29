@@ -3,8 +3,8 @@
   "schema_version": "1.0.0",
   "audit_snapshot": {
     "date": "2026-11-29",
-    "branch_count_at_latest_audit": 138,
-    "pull_request_count": 106,
+    "branch_count_at_latest_audit": 160,
+    "pull_request_count": 127,
     "p8_open_draft_prs": [
       90,
       91,
@@ -13,13 +13,19 @@
       97,
       101,
       104,
-      111,
-      112
+      109,
+      112,
+      115,
+      122,
+      125,
+      128,
+      130
     ],
     "closed_duplicate_prs": [
       88,
       92,
-      100
+      100,
+      111
     ],
     "closed_related_prs": [
       89,
@@ -140,10 +146,10 @@
       "id": "phase12-p8-offline-tier-routing-variant",
       "pr": 111,
       "branch": "feat/phase-12-p8-account-entitlements-2026-11-29",
-      "state": "open_draft",
+      "state": "closed",
       "scope": "Offline-first account entitlement and premium-aware routing variant with task-class selection",
       "role": "duplicate_entitlement_variant",
-      "disposition": "compare_then_consolidate_against_pr_93",
+      "disposition": "closed_as_superseded",
       "runtime_verified": false
     },
     {
@@ -154,6 +160,56 @@
       "scope": "Read-only claude auth status probe, API-key environment presence check, guided local plan/usage/model capture",
       "role": "provider_auth_probe",
       "disposition": "port_unique_probe_as_stacked_follow_up_to_pr_93",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-workstream-reconciliation",
+      "pr": 109,
+      "branch": "chore/phase-12-p8-entitlement-reconciliation-2026-11-29",
+      "state": "open_draft",
+      "scope": "P8 ownership and canonical-stack reconciliation plan",
+      "role": "coordination",
+      "disposition": "phase3_implementation_base",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-private-snapshot-hardening",
+      "pr": 115,
+      "branch": "fix/phase-12-private-account-snapshot-storage-2026-11-29",
+      "state": "open_draft",
+      "scope": "Owner-only local snapshot paths and no-overwrite protections",
+      "role": "privacy_hardening",
+      "disposition": "retain_as_cross_cutting_safety",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase11-r3-provider-auth-probes",
+      "pr": 120,
+      "branch": "feat/phase-11-r3-provider-auth-probes-2026-11-29",
+      "state": "open_draft",
+      "scope": "Privacy-safe Claude and Codex authentication probes; auth only, not plan/quota evidence",
+      "role": "provider_auth_probe",
+      "disposition": "reuse_without_duplicate_probe_implementation",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p9-canonical-p8-port",
+      "pr": 128,
+      "branch": "feat/phase-12-p9-dispatch-evaluator-on-canonical-p8-2026-11-29",
+      "state": "open_draft",
+      "scope": "P9 tier-aware evaluator ported onto canonical P8 base",
+      "role": "dispatch_evaluator",
+      "disposition": "retain_as_canonical_p9_candidate",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p9-role-model-gates",
+      "pr": 130,
+      "branch": "review/phase-12-p9-role-aware-entitlement-gates-2026-11-29",
+      "state": "open_draft",
+      "scope": "Strict advisor/worker model requirements layered onto P9",
+      "role": "dispatch_policy",
+      "disposition": "retain_as_role_policy_follow_up",
       "runtime_verified": false
     }
   ],
@@ -197,6 +253,54 @@
       "state": "open_pr",
       "related_pr": 110,
       "runtime_verified": false
+    },
+    {
+      "id": "phase12-p9-canonical-p8-port",
+      "branch": "feat/phase-12-p9-dispatch-evaluator-on-canonical-p8-2026-11-29",
+      "scope": "P9 evaluator port using P8 canonical entitlement snapshot",
+      "state": "open_pr",
+      "related_pr": 128,
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p9-role-aware-model-gates",
+      "branch": "review/phase-12-p9-role-aware-entitlement-gates-2026-11-29",
+      "scope": "Advisor/worker model gates with no silent model downgrade",
+      "state": "open_pr",
+      "related_pr": 130,
+      "runtime_verified": false
+    },
+    {
+      "id": "phase13-account-capacity-report",
+      "branch": "feat/phase-13-verified-account-capacity-report-2026-11-29",
+      "scope": "All-account capacity report and freshness layer stacked on capacity PR #105",
+      "state": "open_pr",
+      "related_pr": 118,
+      "runtime_verified": false
+    },
+    {
+      "id": "phase13-free-tier-account-semantics",
+      "branch": "feat/phase-13-free-tier-account-eligibility-2026-11-29",
+      "scope": "Free-tier account capture and non-dispatch eligibility semantics",
+      "state": "open_pr",
+      "related_pr": 114,
+      "runtime_verified": false
+    },
+    {
+      "id": "phase13-workstream-reconciliation",
+      "branch": "chore/phase-13-workstream-reconciliation-2026-11-29",
+      "scope": "U1-U6 account entitlement, provider-source and capacity crosswalk",
+      "state": "open_pr",
+      "related_pr": 129,
+      "runtime_verified": false
+    },
+    {
+      "id": "phase11-codex-auth-preflight",
+      "branch": "feat/phase-11-r3-codex-account-auth-preflight-2026-11-29",
+      "scope": "Codex CLI authentication preflight; overlap reviewed with provider auth probes",
+      "state": "open_pr",
+      "related_pr": 117,
+      "runtime_verified": false
     }
   ],
   "phase_plan": [
@@ -213,7 +317,7 @@
     {
       "id": 3,
       "name": "Consolidate inventory, entitlement and provider mapping",
-      "state": "planned"
+      "state": "in_progress"
     },
     {
       "id": 4,
