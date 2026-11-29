@@ -17,6 +17,7 @@ EXPECTED_CONTROLS = {
     "one_turn_ultrathink_effort": {"scope_xhigh_to_current_turn", "do_not_change_session_default_effort"},
     "idle_compaction_and_incremental_prompt_updates": {"idle_threshold_about_one_hour_after_cache_expiry", "allow_disable_in_config", "summarize_before_model_switch_when_context_exceeds_target"},
     "auto_mode_trust_setup": {"generate_trust_proposal_only", "operator_approval_before_settings_write"},
+    "fable_5_2_model": {"require_exact_model_alias_in_model_list", "require_separate_fable_usage_signal", "do_not_infer_from_plan_tier", "team_and_enterprise_require_organization_enablement", "enterprise_seat_must_include_fable"},
     "ide_extension_manual_install": {"do_not_auto_install_ide_extension_from_ide_terminal", "install_or_update_via_ide_or_slash_ide_from_external_terminal"},
 }
 ALLOWED_PLANS = {"pro", "max", "ultra", "team_standard", "team_premium", "enterprise", "unknown"}
