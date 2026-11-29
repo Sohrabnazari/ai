@@ -60,7 +60,7 @@ class InstallerTests(unittest.TestCase):
 
  def test_registered_multi_agent_pack_install_and_rollback(self):
   # Exercise the real registered pack against a temporary target, not a mocked catalog.
-  env=dict(os.environ,AI_TEMPLATE_ROOT=str(SCRIPT.parents[2]))
+  env=dict(os.environ,AI_TEMPLATE_ROOT=str(SCRIPT.parents[1]))
   def run_real(*args):
    r=subprocess.run(["python3",str(SCRIPT),*map(str,args)],env=env,text=True,capture_output=True)
    if r.returncode:self.fail(r.stdout+r.stderr)
