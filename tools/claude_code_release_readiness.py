@@ -9,7 +9,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import shutil
+import stat
+import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -107,7 +111,11 @@ def validate_runtime_evidence(data: dict) -> None:
         raise ValueError("invalid usage source")
     if usage["confidence"] not in {"authoritative", "observed", "operator_asserted", "unknown"}:
         raise ValueError("invalid usage confidence")
-    parse_time(usage["verified_at"], "usage.verified_at")
+    if usage["verified_at"] is None:
+        if (usage["state"], usage["source"], usage["confidence"]) != ("unknown", "unknown", "unknown"):
+            raise ValueError("usage.verified_at may be null only for unknown usage")
+    else:
+        parse_time(usage["verified_at"], "usage.verified_at")
     if usage.get("reset_at"):
         parse_time(usage["reset_at"], "usage.reset_at")
     billing = data["billing"]
@@ -123,9 +131,104 @@ def validate_runtime_evidence(data: dict) -> None:
         raise ValueError("invalid billing evidence source")
     if billing["confidence"] not in {"authoritative", "observed", "operator_asserted", "unknown"}:
         raise ValueError("invalid billing evidence confidence")
-    parse_time(billing["verified_at"], "billing.verified_at")
+    if billing["verified_at"] is None:
+        if (billing["usage_credits"], billing["fable_reset_eligibility"]) != ("unknown", "unknown"):
+            raise ValueError("billing.verified_at may be null only for unknown billing evidence")
+    else:
+        parse_time(billing["verified_at"], "billing.verified_at")
     if billing.get("fable_reset_expires_at"):
         parse_time(billing["fable_reset_expires_at"], "billing.fable_reset_expires_at")
+
+
+def probe_cli_version() -> tuple[str, str]:
+    """Read only the installed CLI version; never persist raw command output."""
+    executable = shutil.which("claude")
+    if not executable:
+        return "0.0.0", "unknown"
+    safe_env = {
+        key: os.environ[key]
+        for key in ("PATH", "SYSTEMROOT", "WINDIR")
+        if key in os.environ
+    }
+    try:
+        completed = subprocess.run(
+            [executable, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+            env=safe_env,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return "0.0.0", "unknown"
+    if completed.returncode != 0:
+        return "0.0.0", "unknown"
+    output = (completed.stdout + chr(10) + completed.stderr)[:1000]
+    match = re.search(r"(?<![0-9])([0-9]+[.][0-9]+[.][0-9]+)(?![0-9])", output)
+    if not match:
+        return "0.0.0", "unknown"
+    return match.group(1), "claude_cli_version"
+
+
+def runtime_evidence_template() -> dict:
+    """Return an unknown-by-default record; only the local CLI version is probed."""
+    now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    version, source = probe_cli_version()
+    return {
+        "schema_version": "1.0.0",
+        "captured_at": now,
+        "runtime": {"version": version, "source": source},
+        "surfaces": [],
+        "commands": [],
+        "effort_levels": [],
+        "features": {},
+        "model_aliases": [],
+        "usage": {
+            "state": "unknown",
+            "source": "unknown",
+            "confidence": "unknown",
+            "verified_at": None
+        },
+        "billing": {
+            "usage_credits": "unknown",
+            "fable_reset_eligibility": "unknown",
+            "verified_at": None
+        }
+    }
+
+
+def write_runtime_evidence_template(path: Path) -> Path:
+    """Write an unknown-only runtime template outside the repository with private permissions."""
+    target = path.expanduser()
+    if target.is_symlink() or target.exists():
+        raise FileExistsError(f"Refusing to overwrite existing path: {target}")
+    for parent in target.parents:
+        if parent.is_symlink():
+            raise ValueError("Runtime evidence paths must not traverse symbolic links.")
+    resolved = target.resolve()
+    if resolved == ROOT or ROOT in resolved.parents:
+        raise ValueError("Private runtime evidence must be stored outside this repository.")
+    resolved.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if stat.S_IMODE(resolved.parent.stat().st_mode) & 0o077:
+        raise ValueError("Runtime evidence directory must be private (mode 0700).")
+
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(resolved, flags, 0o600)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            json.dump(runtime_evidence_template(), handle, indent=2)
+            handle.write(chr(10))
+            handle.flush()
+            os.fsync(handle.fileno())
+    except Exception:
+        try:
+            resolved.unlink()
+        except OSError:
+            pass
+        raise
+    return resolved
 
 
 def account_gate(snapshot: dict, now: datetime) -> tuple[bool, list[str], str]:
@@ -386,6 +489,8 @@ def evaluate_many(snapshots: list[dict], evidences: list[dict], now: datetime | 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+    template = sub.add_parser("template", help="Create a private unknown-by-default runtime evidence template.")
+    template.add_argument("--output", required=True, help="Private output path outside this repository.")
     validate = sub.add_parser("validate-runtime-evidence")
     validate.add_argument("path")
     report = sub.add_parser("report")
@@ -395,7 +500,20 @@ def main() -> int:
                         help="Matching private runtime-evidence file; repeat in the same order")
     args = parser.parse_args()
     try:
-        if args.command == "validate-runtime-evidence":
+        if args.command == "template":
+            output = write_runtime_evidence_template(Path(args.output))
+            data = json.loads(output.read_text(encoding="utf-8"))
+            print(json.dumps({
+                "created": True,
+                "path": str(output),
+                "file_mode": "0600",
+                "directory_mode": "0700",
+                "runtime_version": data["runtime"]["version"],
+                "runtime_source": data["runtime"]["source"],
+                "account_snapshot_required": True,
+                "feature_and_billing_evidence": "unknown_until_operator_observation"
+            }, indent=2))
+        elif args.command == "validate-runtime-evidence":
             data = json.loads(Path(args.path).read_text(encoding="utf-8"))
             validate_runtime_evidence(data)
             print(json.dumps({"valid": True, "schema_version": data["schema_version"]}, indent=2))
