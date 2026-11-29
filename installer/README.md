@@ -39,3 +39,23 @@ python3 tests/installer/test_manage.py
 
  
 See docs/phase-12-portable-claude-runtime.md for machine detection and credential-safe profile export/import. Machine profile management is separate from project pack installation.
+
+
+## Cross-platform machine bootstrap (Phase 12 P4)
+
+The bootstrap is separate from profile import and project pack installation:
+
+```bash
+python3 installer/bootstrap.py detect
+python3 installer/bootstrap.py plan
+# Review all package-manager actions and manual steps.
+python3 installer/bootstrap.py apply
+```
+
+- Linux: apt, dnf, apk, pacman, and zypper package managers for missing Git/curl/Python prerequisites. Claude Code's native installer is printed as a manual step; it is never piped into a shell by the tool.
+- macOS: Homebrew can install missing Git/Python and the Claude Code cask.
+- Windows: WinGet can install Git, Python 3.12, and the Anthropic Claude Code package.
+- `plan` never mutates the host. `apply` is explicit and invokes only fixed argv arrays with `shell=False`; it stops after the first failed package-manager command.
+- No authentication, OAuth/session files, API keys, shell environment, MCP secrets, project settings, or private data are read or transferred.
+
+The tool does not silently elevate privileges. Linux package actions use `sudo` only when it is available and the operator explicitly runs `apply`; otherwise it emits a manual prerequisite step. Real-machine smoke tests are still required for each supported platform.
