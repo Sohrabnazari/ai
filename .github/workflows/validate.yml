@@ -38,3 +38,7 @@ jobs:
         run: python3 tests/platform/validate_provider_account_inventory.py
       - name: Test provider account inventory safety
         run: python3 tests/platform/test_provider_account_inventory.py
+      - name: Compile provider account probes and tests
+        run: python3 -m py_compile tools/provider_account_probes.py tests/platform/test_provider_account_probes.py
+      - name: Test read-only provider account probes and plan attestation
+        run: python3 tests/platform/test_provider_account_probes.py

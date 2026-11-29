@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Phase 11 R3 provider account probes
+
+- Added read-only Claude Code and Codex CLI authentication-status probes using fixed argument arrays and no shell.
+- Persisted only sanitized auth state/method labels; raw CLI output, email, config paths, tokens and other response fields are discarded.
+- Added explicit operator confirmation for binding a local CLI login to a symbolic account reference.
+- Added official-account-portal plan-tier attestation while preserving provider-specific tier labels such as Max 5x/20x and Team Standard/Premium.
+- Updated inventory reporting to distinguish account availability from routing readiness; dispatch requires verified auth, plan, capability and authoritative usage evidence.
+- Added a synthetic Codex account slot, regression tests, CI checks and R3 A3 documentation. No real accounts were probed.
+
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
 
 - Added provider-independent Agent Intelligence architecture, keeping AgentMemory canonical and separating roles from provider/model routing.

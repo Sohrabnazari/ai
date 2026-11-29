@@ -212,5 +212,6 @@ Phase 11 R3 follow-up: a private, evidence-backed inventory for available provid
 - [Inventory schema](schemas/provider-account-inventory.schema.json)
 - [Synthetic inventory example](registry/provider-account-inventory.example.json)
 - [Offline inventory CLI](tools/provider_account_inventory.py)
+- [Read-only provider account probes](tools/provider_account_probes.py)
 
-The populated inventory belongs in the operator's private config directory, not this repository. The initial CLI does not log in, inspect credentials, scrape provider websites, or claim real account tiers. Provider-specific read-only probes remain a later phase.
+The populated inventory belongs in the operator's private config directory, not this repository. The probe CLI supports read-only Claude Code and Codex authentication status, stores only allowlisted auth-method labels, and records plan tiers only after the operator checks the official account portal. CLI login does not prove subscription tier, model entitlement, or remaining quota. Real account data remains private; unknown or unsupported providers stay unverified.
