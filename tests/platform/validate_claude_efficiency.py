@@ -114,9 +114,9 @@ def validate_release_capabilities(schema: dict, catalog: dict, fixture: dict) ->
         fail('release policy must not enable API fallback, account rotation, or quota pooling')
     features = catalog.get('features', [])
     ids = [item.get('id') for item in features]
-    expected = {'fable-5-2', 'cloud-environment-setup', 'storage-cleanup', 'usage-advisor', 'idle-compaction', 'model-switch-summary', 'queued-message-recovery', 'ultrathink-one-turn', 'auto-mode-setup'}
+    expected = {'fable-5-2', 'cloud-environment-setup', 'storage-cleanup', 'usage-advisor', 'idle-compaction', 'model-switch-summary', 'queued-message-recovery', 'ultrathink-one-turn', 'auto-mode-setup', 'cloud-session-no-repository', 'cloud-routine-effort-picker', 'working-directory-write-boundary', 'ide-extension-install-behavior', 'fork-subagents-default', 'background-subagent-usage-efficiency', 'incremental-message-transmission'}
     if len(ids) != len(set(ids)) or set(ids) != expected:
-        fail(f'release catalog must contain exactly nine expected unique features; found {ids}')
+        fail(f'release catalog must contain exactly sixteen expected unique features; found {ids}')
     by_id = {item['id']: item for item in features}
     fable = by_id['fable-5-2']
     if fable.get('model_alias') != 'claude-fable-5-2' or fable.get('entitlement_alias') != 'fable' or not {'exact_model_alias_observed', 'separate_fable_usage_observed'}.issubset(fable.get('required_evidence', [])):
@@ -142,8 +142,24 @@ def validate_release_capabilities(schema: dict, catalog: dict, fixture: dict) ->
     auto = by_id['auto-mode-setup']
     if auto.get('details', {}).get('wildcard_allowlist_allowed') is not False or auto.get('approval_required') is not True:
         fail('auto-mode setup must require approval and reject wildcard trust')
+    no_repo = by_id['cloud-session-no-repository']
+    if no_repo.get('minimum_cli_version') != '2.1.318' or no_repo.get('details', {}).get('no_repository_option') is not True:
+        fail('no-repository cloud sessions must be version-gated at 2.1.318')
+    if by_id['cloud-routine-effort-picker'].get('minimum_cli_version') != '2.1.312':
+        fail('cloud routine effort selection must be version-gated at 2.1.312')
+    write_boundary = by_id['working-directory-write-boundary'].get('details', {})
+    if write_boundary.get('setting') != 'permissions.blockWritesOutsideWorkingDirectories' or set(write_boundary.get('does_not_block', [])) != {'shell commands', 'MCP tools', 'hooks'}:
+        fail('working-directory write protection must document its shell/MCP/hook limitations')
+    if by_id['ide-extension-install-behavior'].get('minimum_cli_version') != '2.1.318':
+        fail('IDE extension install behavior must be version-gated at 2.1.318')
+    if by_id['fork-subagents-default'].get('minimum_cli_version') != '2.1.302':
+        fail('desktop/VS Code fork-subagent default must be version-gated at 2.1.302')
+    if by_id['background-subagent-usage-efficiency'].get('details', {}).get('guaranteed_savings') is not False:
+        fail('background-subagent usage claim must not be presented as guaranteed savings')
+    if by_id['incremental-message-transmission'].get('details', {}).get('full_conversation_resent_each_request') is not False:
+        fail('incremental message transmission must document reduced full-history resends')
     if fixture.get('synthetic') is not True or fixture.get('account_evidence') != 'not_observed' or set(fixture.get('feature_ids', [])) != expected:
-        fail('release fixture must be synthetic, account-free, and cover all nine features')
+        fail('release fixture must be synthetic, account-free, and cover all sixteen features')
 
 def main() -> None:
     usage_schema = read_json(USAGE_SCHEMA)
@@ -173,7 +189,7 @@ def main() -> None:
 
     print(
         "Validated Claude Code usage-event contract, efficiency-benchmark contract, "
-        "synthetic fixtures, the nine-feature Claude Code release catalog, and all eight C1-C8 roadmap milestones."
+        "synthetic fixtures, the sixteen-feature Claude Code release catalog, and all eight C1-C8 roadmap milestones."
     )
 
 
