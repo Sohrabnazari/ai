@@ -180,3 +180,12 @@ The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by 
 - [Content brief schema](schemas/content-brief.schema.json)
 
 Phase 10 adds reusable contracts for specialist agent roles, research-to-knowledge ingestion, goal-to-learning journeys, and knowledge-to-content production. These are validated definitions and fixtures, not a deployed Brain runtime or automatic publishing service. See the Phase 10 section in [the platform roadmap](docs/platform-roadmap.md) and the [machine-readable roadmap](registry/platform-roadmap.json).
+
+## Phase 12 — Workspace-wide agent and Brain integration
+
+- [Workspace integration architecture and six-phase plan](docs/workspace-agent-brain-integration.md)
+- [Machine-readable workspace policy](registry/workspace-orchestration.json)
+- [Workspace policy schema](schemas/workspace-orchestration.schema.json)
+- [Example repository/Brain inventory](tests/platform/fixtures/workspace-inventory.example.json)
+
+Phase 12 defines workspace-root discovery, project/worktree inventory, provider-neutral Sol/Luna routing, optional adapters, and privacy-first Brain access. It is a reusable contract, not a local scanner or running orchestration service. Contract progress is 3/6 phases defined; runtime progress is 0/6 verified.
