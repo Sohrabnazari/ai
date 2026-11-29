@@ -30,11 +30,12 @@ Two tickets run together only when their file lists do not overlap.
 
 | Agent | Later-use files |
 | --- | --- |
-| Claude | `settings/claude/user.settings.json`, `settings/claude/project.settings.json`, `settings/claude/hooks/block-destructive.sh`, `settings/claude/claudeignore` |
-| ChatGPT | `settings/chatgpt/workflow.mdc` |
-| Grok | `settings/grok/workflow.md` |
+| Claude | `providers/claude/settings/user.settings.json`, `providers/claude/settings/project.settings.json`, `providers/claude/settings/hooks/block-destructive.sh`, `providers/claude/settings/claudeignore` |
+| ChatGPT in Cursor | `providers/cursor/rules/workflow.mdc` |
+| Codex | reads the target `AGENTS.md`; this kit has no Codex config file |
+| Grok | `providers/grok/instructions/workflow.md` |
 
-`settings/claude/user.settings.json` is a user-scope example. `settings/claude/project.settings.json` is the file to commit in a monorepo later. `copy-into.sh` does not merge these permission files yet.
+`providers/claude/settings/user.settings.json` is a user-scope example. `providers/claude/settings/project.settings.json` is the file to commit in a monorepo later. `copy-into.sh` does not merge these permission files. Shared rules stay in `core/instructions/AGENTS.md`.
 
 The user example allows routine git, Nx, npm, yarn, pnpm, Biome, and Docker commands, and it asks before `git push` and `docker push`. The hook exits 2 for `rm -rf`, `git push --force`, `git reset --hard`, and `sudo`. The same bans are in the ChatGPT rule and the Grok workflow.
 

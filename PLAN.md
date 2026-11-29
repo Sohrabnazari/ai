@@ -12,7 +12,7 @@ The public install source stays https://github.com/Sohrabnazari/ai. The name of 
 
 Current tree on `main`:
 
-- `frontend/` is the Claude frontend kit: Sonnet session, Opus advisor, Haiku `ticket-explorer`, `ticket-test-runner`, and `ticket-reviewer`.
+- `packs/frontend/` is the Claude frontend kit: Sonnet session, Opus advisor, Haiku `ticket-explorer`, `ticket-test-runner`, and `ticket-reviewer`.
 - `skills/frontend-workflow/SKILL.md` is the only file `npx skills add Sohrabnazari/ai` installs today.
 - `copy-into.sh` is what writes agents, tickets, configs, and `CLAUDE.md` into a project.
 - Ticket statuses already defined: `backlog → explore → plan → implement → test → review → document → pr → done`.
@@ -26,9 +26,9 @@ Leave the frontend kit in place. Add `review-loop` beside it.
 
 ```text
 AI/
-  frontend/                         # Claude frontend kit
+  packs/frontend/                   # Claude frontend kit
   skills/frontend-workflow/
-  review-loop/                      # review-loop kit
+  packs/review-loop/                # review-loop kit
     agents/claude/
     agents/cursor/
     providers/claude.md
@@ -67,7 +67,7 @@ One role table. ChatGPT names are Luna, Terra, and Sol (the request spelled the 
 | Advisor, before the plan is locked and before done | opus | sol | grok |
 | Explore, review, and verify | haiku | luna | grok, fresh read-only context |
 
-Claude ids stay the ones in `frontend/settings.json`: `model` sonnet, `advisorModel` opus, `CLAUDE_CODE_SUBAGENT_MODEL=haiku`, `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`.
+Claude ids stay the ones in `packs/frontend/settings.json`: `model` sonnet, `advisorModel` opus, `CLAUDE_CODE_SUBAGENT_MODEL=haiku`, `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`.
 
 ## Agents the review-loop copy writes
 
@@ -91,7 +91,7 @@ Rules:
 
 ## Software-engineering steps
 
-`review-loop/se-plan.md` is the phase list copied into a project as `tickets/SE-PLAN.md` only when that file is missing. The steps are the work order. Each step links to the ticket ids that carry it. Commands stay blank until someone fills `tickets/PROJECT.md` from that checkout.
+`packs/review-loop/se-plan.md` is the phase list copied into a project as `tickets/SE-PLAN.md` only when that file is missing. The steps are the work order. Each step links to the ticket ids that carry it. Commands stay blank until someone fills `tickets/PROJECT.md` from that checkout.
 
 1. Requirements. Outcome and constraints, taken from the repo's docs and the current code.
 2. Explore. `ticket-explorer` or `read-only-explorer` names the files.

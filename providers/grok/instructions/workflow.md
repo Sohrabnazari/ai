@@ -14,4 +14,4 @@ Read `AGENTS.md` in the project before the steps below. Follow `CONTEXT.md` at t
 
 Refuse `rm -rf`, `git push --force`, `git reset --hard`, and `sudo`. Ask before `git push` and `docker push`. Do not read `.env`, `.env.*`, `secrets/`, `~/.aws`, or `~/.ssh`.
 
-The command bans match `settings/claude/hooks/block-destructive.sh`.
+The command bans match `providers/claude/settings/hooks/block-destructive.sh`.

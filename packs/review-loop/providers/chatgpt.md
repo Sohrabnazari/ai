@@ -17,4 +17,4 @@ Agent files:
 - `.cursor/agents/code-reviewer.md` reviews. Read-only.
 - `.cursor/agents/verifier.md` runs the checks. Read-only.
 
-The always-on rule is `.cursor/rules/review-loop.mdc`. The same workflow for Terra, Sol, and Luna is `settings/chatgpt/workflow.mdc`. The shared steps are in `CONTEXT.md`.
+The always-on rule is `.cursor/rules/review-loop.mdc`. The same workflow for Terra, Sol, and Luna is `providers/cursor/rules/workflow.mdc`. That file is a Cursor rule, not a Codex config. The shared steps are in `CONTEXT.md`.

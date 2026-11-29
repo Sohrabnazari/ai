@@ -6,19 +6,23 @@ The session model is Sonnet. The advisor is Opus. Sub-agents are Haiku. ChatGPT 
 
 ## Structure
 
+Four layers. A change in one layer does not replace another. The rules are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ```text
-README.md                 this file
-copy-into.sh              plants a template into a target project
-install-later.md          skills and plugins to add later
-PLAN.md                   the review-loop plan
-instructions/             shared AGENTS.md and the Claude, Gemini, and Grok pointers
-settings/claude/          user settings, project settings, hook, claudeignore
-settings/chatgpt/         Terra / Sol / Luna workflow
-settings/grok/            Grok workflow
-skills/frontend-workflow/ frontend skill and the agent config JSON
-skills/review-loop/       review-loop skill
-frontend/                 frontend kit copy-into writes
-review-loop/              review-loop kit copy-into writes
+README.md                         this file
+ARCHITECTURE.md                   ownership rules; read this before moving files
+copy-into.sh                      wrapper; the script is installer/copy-into.sh
+core/instructions/AGENTS.md       shared rules, one copy
+providers/claude/                 Claude settings, hook, CLAUDE.md pointer
+providers/codex/                  Codex reads AGENTS.md; no config file in this kit
+providers/cursor/                 Cursor rules, including the Terra / Sol / Luna workflow
+providers/gemini/                 Gemini settings and GEMINI.md
+providers/grok/                   Grok workflow and the rules pointer
+packs/frontend/                   frontend pack
+packs/review-loop/                review-loop pack; declares a dependency on frontend
+skills/                           skills for npx skills add; not copied into every pack
+installer/                        copy-into.sh and the ownership notes
+registry/                         pack, provider, and skill index
 ```
 
 Running the review-loop on a target generates this inside that project. These paths are not product folders in this repo:
@@ -98,13 +102,13 @@ Two tickets run together only when their file lists do not overlap. The builder 
 | Advisor | opus | Sol | grok, fresh read-only pass |
 | Explore, review, verify | haiku | Luna | grok, fresh read-only pass |
 
-Claude ids in `frontend/settings.json` are `sonnet`, `opus`, and `haiku`, with `CLAUDE_CODE_SUBAGENT_MODEL=haiku` and `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. Cursor and Grok do not read `advisorModel`.
+Claude ids in `packs/frontend/settings.json` are `sonnet`, `opus`, and `haiku`, with `CLAUDE_CODE_SUBAGENT_MODEL=haiku` and `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. Cursor and Grok do not read `advisorModel`.
 
 ## Settings for later
 
-`settings/claude/user.settings.json` is the user-scope example. `settings/claude/project.settings.json` is the monorepo example. `copy-into.sh` does not merge those permission files.
+`providers/claude/settings/user.settings.json` is the user-scope example. `providers/claude/settings/project.settings.json` is the monorepo example. `copy-into.sh` does not merge those permission files.
 
-The user example allows routine git, Nx, npm, yarn, pnpm, Biome, and Docker commands. It asks before `git push` and `docker push`. `settings/claude/hooks/block-destructive.sh` exits 2 for `rm -rf`, `git push --force`, `git reset --hard`, and `sudo`. The ChatGPT rule and the Grok workflow use the same bans. They do not read `.env`, `secrets/`, `~/.aws`, or `~/.ssh`.
+The user example allows routine git, Nx, npm, yarn, pnpm, Biome, and Docker commands. It asks before `git push` and `docker push`. `providers/claude/settings/hooks/block-destructive.sh` exits 2 for `rm -rf`, `git push --force`, `git reset --hard`, and `sudo`. The Cursor workflow and the Grok workflow use the same bans. They do not read `.env`, `secrets/`, `~/.aws`, or `~/.ssh`.
 
 Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, `SUPERPOWERS_DISABLE_TELEMETRY`.
 
@@ -130,7 +134,7 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `skills/frontend-workflow/template/ai.config.example.json` | Checks on. The no-storybook example is the same file. |
 | `skills/frontend-workflow/template/ai.config.json` | Checks off. Copied as `ai.config.quiet.json`. |
 | `skills/frontend-workflow/template/mcp.json` | Docs, graphify, Playwright, Chrome DevTools, Next DevTools, Ant Design, Context7, and breaking-changes. No `nx-mcp` server. |
-| `frontend/claude.settings.json` | Nx plugin and the `/tmp/.nx` sandbox. Applied only when the target has `nx.json`. |
-| `frontend/worktrees.md` | One checkout per ticket. |
-| `review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
-| `review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
+| `packs/frontend/claude.settings.json` | Nx plugin and the `/tmp/.nx` sandbox. Applied only when the target has `nx.json`. |
+| `packs/frontend/worktrees.md` | One checkout per ticket. |
+| `packs/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
+| `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |

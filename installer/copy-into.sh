@@ -8,13 +8,13 @@ if [[ $# -lt 1 || $# -gt 2 || ! -d $1 ]]; then
   exit 1
 fi
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET="$(cd "$1" && pwd)"
 MODE="${2:-frontend}"
-TEMPLATE="$ROOT/frontend"
+TEMPLATE="$ROOT/packs/frontend"
 CONFIG="$ROOT/skills/frontend-workflow/template"
-LOOP="$ROOT/review-loop"
-SHARED="$ROOT/instructions"
+LOOP="$ROOT/packs/review-loop"
+CORE="$ROOT/core/instructions"
 
 if [[ $TARGET == "$ROOT" ]]; then
   echo "Refusing to copy the template onto itself." >&2
@@ -70,22 +70,22 @@ PY
 wire_shared() {
   mkdir -p "$TARGET/.cursor/rules" "$TARGET/.gemini" "$TARGET/.grok/rules"
   if [[ ! -f $TARGET/AGENTS.md ]]; then
-    cp "$SHARED/AGENTS.md" "$TARGET/AGENTS.md"
+    cp "$CORE/AGENTS.md" "$TARGET/AGENTS.md"
   fi
   if [[ ! -f $TARGET/GEMINI.md ]]; then
-    cp "$SHARED/GEMINI.md" "$TARGET/GEMINI.md"
+    cp "$ROOT/providers/gemini/instructions/GEMINI.md" "$TARGET/GEMINI.md"
   fi
   if [[ ! -f $TARGET/GROK.md ]]; then
-    cp "$SHARED/GROK.md" "$TARGET/GROK.md"
+    cp "$ROOT/providers/grok/instructions/GROK.md" "$TARGET/GROK.md"
   fi
   if [[ ! -f $TARGET/.gemini/settings.json ]]; then
-    cp "$SHARED/gemini.settings.json" "$TARGET/.gemini/settings.json"
+    cp "$ROOT/providers/gemini/settings/settings.json" "$TARGET/.gemini/settings.json"
   fi
   if [[ ! -f $TARGET/.cursor/rules/agents-md.mdc ]]; then
-    cp "$SHARED/agents-md.mdc" "$TARGET/.cursor/rules/agents-md.mdc"
+    cp "$ROOT/providers/cursor/rules/agents-md.mdc" "$TARGET/.cursor/rules/agents-md.mdc"
   fi
   if [[ ! -f $TARGET/.grok/rules/agents-md.md ]]; then
-    cp "$SHARED/grok-agents-md.md" "$TARGET/.grok/rules/agents-md.md"
+    cp "$ROOT/providers/grok/rules/agents-md.md" "$TARGET/.grok/rules/agents-md.md"
   fi
   python3 - "$TARGET/CLAUDE.md" <<'PY'
 import sys
