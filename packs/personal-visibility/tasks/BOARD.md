@@ -13,6 +13,7 @@
 | PV-09 | Build source-backed topic backlog | PV-08 | planned | Researcher | Ranked topic backlog |
 | PV-10 | Produce and review first content batch | PV-09 | planned | Creator + Editor | Approved drafts |
 | PV-11 | Configure authorized scheduling | PV-10 | planned | Analyst | Integration and approval test |
-| PV-12 | Run 30-day measurement cycle | PV-11 | planned | Analyst | Comparable metrics and experiment report |
+| PV-12 | Run live 30-day measurement cycle | PV-11 | blocked | Analyst | Authorized baseline, approved experiments, sourced outcome report |
+| PV-13 | Validate synthetic 30-day reporting and no-write guardrails | PV-01 | in_progress | Analyst + Validator | Deterministic report, platform-native metric checks, zero-write and privacy assertions |
 
-Completed means research artifacts exist in this branch, not that a live account was operated. PV-06 is blocked until account data is authorized. Task state in an actual deployment remains owned by Engineering OS.
+PV-13 is an offline rehearsal and does not unblock PV-06 or PV-12. Completed research and synthetic validation do not mean a live account was operated. PV-06 and PV-12 remain blocked until account scope and data access are explicitly authorized. Task state in an actual deployment remains owned by Engineering OS.
