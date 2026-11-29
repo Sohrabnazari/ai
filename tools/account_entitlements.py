@@ -137,6 +137,12 @@ def validate_snapshot(snapshot):
     if usage.get("confidence") != "authoritative":
         require(usage.get("state") not in {"available", "near_limit", "limit_reached"},
                 "non-authoritative usage cannot claim a quota state")
+    if usage.get("source") == "operator_assertion":
+        require(usage.get("confidence") != "authoritative",
+                "operator-transcribed usage cannot be marked authoritative")
+    if usage.get("confidence") == "authoritative":
+        require(usage.get("source") in {"provider_account_api", "provider_cli", "runtime_signal"},
+                "authoritative usage must come from a provider-native or runtime source")
     for _ in walk_private_data(snapshot):
         pass
 
@@ -182,7 +188,7 @@ def evaluate_subscription_eligibility(snapshot, requested_model, now):
         return "needs_human_capability_stale"
 
     usage = snapshot.get("usage", {})
-    if usage.get("confidence") != "authoritative" or usage.get("state") in {"unknown", "unavailable"}:
+    if usage.get("source") not in {"provider_account_api", "provider_cli", "runtime_signal"} or usage.get("confidence") != "authoritative" or usage.get("state") in {"unknown", "unavailable"}:
         return "needs_human_usage_unknown"
     if usage.get("state") == "near_limit":
         return "pause_or_human_usage_near_limit"
@@ -215,7 +221,7 @@ def evaluate_api_candidate(snapshot, requested_model, now):
     if not _fresh(matching[0].get("verified_at"), MAX_CAPABILITY_AGE, now):
         return "needs_human_capability_stale"
     usage = snapshot.get("usage", {})
-    if usage.get("confidence") != "authoritative" or usage.get("state") != "available" or not _fresh(usage.get("verified_at"), MAX_USAGE_AGE, now):
+    if usage.get("source") not in {"provider_account_api", "provider_cli", "runtime_signal"} or usage.get("confidence") != "authoritative" or usage.get("state") != "available" or not _fresh(usage.get("verified_at"), MAX_USAGE_AGE, now):
         return "needs_human_budget_review"
     return "api_candidate_requires_explicit_human_approval"
 
