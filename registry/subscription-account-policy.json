@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "explicit-account-entitlement-first",
+  "status": "contract_example",
+  "description": "Discover configured provider accounts, verify their plan/entitlements and live availability, and use only the operator-selected identity for new runs.",
+  "snapshot_max_age_seconds": 900,
+  "providers": [
+    { "provider_id": "claude-code", "enabled": true, "auth_mode": "native_subscription", "billing_mode": "subscription", "usage_gate": "authoritative_required" },
+    { "provider_id": "codex-cli", "enabled": false, "auth_mode": "oauth", "billing_mode": "unknown", "usage_gate": "provider_policy" },
+    { "provider_id": "gemini-cli", "enabled": false, "auth_mode": "oauth", "billing_mode": "unknown", "usage_gate": "provider_policy" },
+    { "provider_id": "grok-build", "enabled": false, "auth_mode": "oauth", "billing_mode": "unknown", "usage_gate": "provider_policy" },
+    { "provider_id": "cursor-agent", "enabled": false, "auth_mode": "oauth", "billing_mode": "unknown", "usage_gate": "provider_policy" }
+  ],
+  "account_discovery": {
+    "sources_allowed": ["official_cli", "provider_api", "user_confirmed"],
+    "browser_cookie_access": false,
+    "private_token_extraction": false,
+    "raw_account_identifiers_persisted": false,
+    "account_aliases_are_user_defined": true
+  },
+  "selection": {
+    "require_explicit_account_authorization": true,
+    "require_fresh_snapshot": true,
+    "require_valid_authentication": true,
+    "require_available_account": true,
+    "require_runtime_model_discovery": true,
+    "require_project_and_task_scope_match": true,
+    "require_authoritative_usage_for_claude_subscription": true,
+    "unknown_auth_or_plan_action": "needs_human",
+    "unknown_usage_action": "needs_human",
+    "near_limit_action": "apply_provider_policy",
+    "limit_reached_action": "pause",
+    "automatic_account_rotation": false,
+    "subscription_identity_switching_mid_run": false,
+    "manual_account_selection_for_new_runs": true,
+    "plan_tier_is_sufficient_for_eligibility": false,
+    "prefer_higher_tier_when_other_signals_equal": true,
+    "preferred_tier_order": ["enterprise", "premium", "paid", "standard", "free", "unknown"]
+  },
+  "ranking_order": [
+    "explicit_operator_selection",
+    "provider_enabled_and_account_authorized",
+    "fresh_valid_authentication_and_account_availability",
+    "required_model_and_capability_match",
+    "authoritative_usage_and_quota_headroom",
+    "verified_task_quality_for_task_class",
+    "plan_tier_within_same_provider",
+    "latency_and_provider_health",
+    "cost_and_user_preference"
+  ],
+  "safety": {
+    "quota_exhaustion_never_triggers_account_rotation": true,
+    "unknown_usage_is_never_zero": true,
+    "estimated_usage_is_never_authoritative_allowance": true,
+    "api_equivalent_cost_is_never_subscription_quota": true,
+    "plan_tier_does_not_imply_model_or_feature_access": true,
+    "provider_switch_requires_policy_eligibility_and_checkpoint": true,
+    "paid_api_fallback_requires_explicit_approval": true,
+    "credentials_and_raw_account_ids_are_never_committed": true
+  }
+}
