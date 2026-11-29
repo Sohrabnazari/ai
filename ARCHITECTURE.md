@@ -75,3 +75,6 @@ Prefer a separate `ai-hub` server repository so the kit's release cadence remain
 ## Personal Visibility boundary
 
 Personal Visibility is a capability pack, not a sixth platform plane or a social-media runtime. It consumes approved Global/Project Brain knowledge and Engineering OS tasks/approvals. Account connections, raw exports, unpublished drafts, personal identifiers, credentials, and analytics remain in private/project storage. Publishing and engagement are human-approved external actions.
+
+
+The Personal Visibility account inventory CLI is offline-only. It creates private local inventory files, validates user-entered plan/entitlement evidence, and invokes the deterministic growth planner. It never connects social accounts, reads credentials, or performs publishing/engagement actions.
