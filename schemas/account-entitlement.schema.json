@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/account-entitlement.schema.json",
+  "title": "Sanitized provider account entitlement report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "provider", "plan_tier", "plan_verified", "plan_source", "auth_method", "auth_status", "capabilities", "policy", "data_boundary", "generated_at"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "provider": {"enum": ["claude-code", "chatgpt", "codex", "grok", "cursor"]},
+    "plan_tier": {"enum": ["free", "pro", "max", "ultra", "team_standard", "team_premium", "enterprise", "supergrok", "business", "unknown"]},
+    "plan_verified": {"type": "boolean"},
+    "plan_source": {"enum": ["provider-account-settings", "provider-usage-settings", "provider-admin-settings", "operator-attestation", "not-verified"]},
+    "auth_method": {"enum": ["claude.ai", "api_key", "api_key_helper", "third_party", "oauth_token", "subscription", "api_billing", "none", "unknown"]},
+    "auth_status": {"enum": ["authenticated", "unauthenticated", "unknown", "not_probed"]},
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["interactive_chat", "subscription_coding_cli", "api_billing", "remaining_quota", "model_availability", "parallel_sessions"],
+      "properties": {
+        "interactive_chat": {"enum": ["available", "unavailable", "unverified"]},
+        "subscription_coding_cli": {"enum": ["available", "unavailable", "unverified"]},
+        "api_billing": {"enum": ["available", "unavailable", "unverified"]},
+        "remaining_quota": {"enum": ["available", "unavailable", "unverified"]},
+        "model_availability": {"enum": ["available", "unavailable", "unverified"]},
+        "parallel_sessions": {"enum": ["available", "unavailable", "unverified"]}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_billing_enabled", "account_rotation_allowed", "quota_pooling_allowed", "credential_export_allowed", "automatic_fallback_allowed"],
+      "properties": {
+        "api_billing_enabled": {"type": "boolean"},
+        "account_rotation_allowed": {"const": false},
+        "quota_pooling_allowed": {"const": false},
+        "credential_export_allowed": {"const": false},
+        "automatic_fallback_allowed": {"const": false}
+      }
+    },
+    "data_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw_auth_output_saved", "credentials_saved", "account_identifiers_saved", "environment_dumped"],
+      "properties": {
+        "raw_auth_output_saved": {"const": false},
+        "credentials_saved": {"const": false},
+        "account_identifiers_saved": {"const": false},
+        "environment_dumped": {"const": false}
+      }
+    },
+    "generated_at": {"type": "string", "format": "date-time"}
+  }
+}
