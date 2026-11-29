@@ -266,3 +266,6 @@ P8 adds privacy-safe contracts for discovering which provider accounts are alrea
 - [Account entitlement routing policy](registry/account-entitlement-routing-policy.json)
 
 The initial policy prefers existing eligible subscription entitlements, keeps subscription and API budgets separate, and forbids quota pooling, identity switching, automatic account rotation, or automatic plan upgrades.
+
+
+The first provider-specific entitlement profile is Claude Code: `installer/account.py` offers a local doctor, blank snapshot template, validation, and tier-aware recommendation using the dated `registry/claude-plan-entitlements.json` catalog. It does not read OAuth state or raw account data. See [P8 account entitlement plan](docs/phase-12-account-entitlements.md).
