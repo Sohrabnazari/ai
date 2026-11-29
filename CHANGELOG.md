@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Phase 12 P9 entitlement decision gate
+
+- Added a request-level Claude account/model entitlement evaluator using the canonical P8 snapshot validator.
+- Added freshness checks for authentication (60 minutes), plan evidence (7 days), usage (15 minutes), and runtime model evidence (24 hours).
+- Kept concurrency and dispatch authority outside P9; Phase 13 capacity calculation remains mandatory and P9 always reports dispatch_authorized=false.
+- Added fail-closed handling for stale/unknown evidence, separately billed plans, team-admin evidence, and Fable's separate weekly allowance.
+- Added a strict decision schema, regression tests, documentation, and PR-checkpoint CI validation.
+
+
 ## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
 
 - Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
