@@ -51,7 +51,7 @@ def load_state(path: Path | None = None) -> dict | None:
     except (OSError, json.JSONDecodeError) as exc:
         raise BootstrapError(f"Cannot read bootstrap state {path}: {exc}") from exc
     claude = state.get("claude") if isinstance(state, dict) else None
-    if state.get("schemaVersion") != 1 or not isinstance(claude, dict) or claude.get("method") not in {"native", "homebrew", "winget"}:
+    if not isinstance(state, dict) or state.get("schemaVersion") != 1 or not isinstance(claude, dict) or claude.get("method") not in {"native", "homebrew", "winget"}:
         raise BootstrapError("Unsupported or malformed bootstrap state; inspect it before continuing")
     return state
 
@@ -138,8 +138,8 @@ def select_method(system: str, method: str | None) -> str:
     selected = method or "native"
     if selected not in {"native", "homebrew", "winget"}:
         raise BootstrapError(f"Unsupported installation method: {selected}")
-    if selected == "homebrew" and system not in {"linux", "darwin"}:
-        raise BootstrapError("Homebrew Claude installation is supported only on Linux/macOS")
+    if selected == "homebrew" and system != "darwin":
+        raise BootstrapError("Homebrew Claude installation is supported only on macOS")
     if selected == "winget" and system != "windows":
         raise BootstrapError("WinGet Claude installation is supported only on Windows")
     return selected
