@@ -46,7 +46,7 @@
       "availability": { "state": "available", "checked_at": "2026-11-29T12:00:00Z", "reason_code": null },
       "capabilities": { "available_models": ["runtime-discovered-model-b"], "features": ["coding"], "max_context_tokens": null },
       "usage_windows": [],
-      "authorization": { "enabled": true, "selected_for_new_runs": true, "allowed_project_refs": ["project-sample"], "allowed_task_classes": ["implementation"] }
+      "authorization": { "enabled": true, "selected_for_new_runs": false, "allowed_project_refs": ["project-sample"], "allowed_task_classes": ["implementation"] }
     }
   ]
 }
