@@ -4,9 +4,10 @@ Reusable project-local operating model for a full software engineering team. Thi
 
 ## Included
 - Sol (CTO/advisor), Luna (execution manager), and 20 specialist roles across eight departments.
-- Seven workflows: project initialization, feature delivery, bug fix, security assessment, release, incident response, and maintenance.
+- Eight workflows: project initialization, feature delivery, bug fix, security assessment, release, incident response, maintenance, and a configurable 15-stage software engineering lifecycle.
 - Engineering, security, deployment, observability, and incident-response policies.
 - Role/task/release evidence contracts and project/task/runbook/incident/release templates.
+- A project lifecycle from intake and discovery through requirements, architecture, implementation, verification, release, maintenance, and knowledge extraction.
 
 ## Boundary
 Consumes shared `core/` contracts and existing provider integrations. Installs generic content under `.ai/vendor/packs/production-engineering/`. Does not install a dashboard, API, database, queue, worker service, monitoring stack, credentials, or production automation. The Remote AI Hub is a separate runtime product documented under `docs/remote-ai-hub-*`.
