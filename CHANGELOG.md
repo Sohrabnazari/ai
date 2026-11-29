@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Phase 12 P9 tier-aware dispatch evaluator
+
+- Ported the existing P9 decision engine onto the canonical P8 PR #93 branch without copying its divergent P8 foundation.
+- Added a versioned decision output schema and deterministic eligibility evaluator using P8 plan/capability evidence and P7 authoritative usage gates.
+- Enforced advisor=Opus and worker=Haiku; role/model mismatches are blocked without silent fallback.
+- Added active-subscription, P8 snapshot validation, Enterprise seat/API billing exclusion, freshness and privacy checks.
+- Added regression coverage for role mapping, Enterprise billing, workload-band changes without concurrency scaling, and invalid private snapshots.
+- Updated Phase 12 milestone/roadmap counts to include P9; CI and Hub runtime integration remain pending.
+
 ## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
 
 - Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
