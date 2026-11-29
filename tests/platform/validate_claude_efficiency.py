@@ -12,7 +12,7 @@ BENCHMARK_SCHEMA = ROOT / "schemas" / "efficiency-benchmark.schema.json"
 USAGE_FIXTURE = ROOT / "tests" / "platform" / "fixtures" / "usage-event.json"
 BENCHMARK_FIXTURE = ROOT / "tests" / "platform" / "fixtures" / "efficiency-benchmark.json"
 ROADMAP = ROOT / "registry" / "platform-roadmap.json"
-EXPECTED_PHASES = {f"C{i}" for i in range(1, 8)}
+EXPECTED_PHASES = {f"C{i}" for i in range(1, 9)}
 
 
 def fail(message: str) -> None:
@@ -99,18 +99,68 @@ def validate_benchmark(document: dict) -> None:
     }
 
 
+def validate_release_capabilities(schema: dict, catalog: dict, fixture: dict) -> None:
+    draft = 'https://json-schema.org/draft/2020-12/schema'
+    if schema.get('$schema') != draft:
+        fail('release capability schema must use JSON Schema Draft 2020-12')
+    if catalog.get('schema_version') != '1.0.0':
+        fail('unsupported Claude release capability registry version')
+    if catalog.get('release', {}).get('minimum_cli_version_for_fable_5_2') != '2.1.321':
+        fail('Fable 5.2 must require Claude Code 2.1.321 or later')
+    policy = catalog.get('account_policy', {})
+    if policy.get('tier_alone_grants_model_access') is not False or policy.get('token_counts_are_subscription_quota') is not False:
+        fail('plan tier and token telemetry must never substitute for exact model/allowance evidence')
+    if policy.get('api_billing_fallback_allowed') is not False or policy.get('account_rotation_or_quota_pooling_allowed') is not False:
+        fail('release policy must not enable API fallback, account rotation, or quota pooling')
+    features = catalog.get('features', [])
+    ids = [item.get('id') for item in features]
+    expected = {'fable-5-2', 'cloud-environment-setup', 'storage-cleanup', 'usage-advisor', 'idle-compaction', 'model-switch-summary', 'queued-message-recovery', 'ultrathink-one-turn', 'auto-mode-setup'}
+    if len(ids) != len(set(ids)) or set(ids) != expected:
+        fail(f'release catalog must contain exactly nine expected unique features; found {ids}')
+    by_id = {item['id']: item for item in features}
+    fable = by_id['fable-5-2']
+    if fable.get('model_alias') != 'claude-fable-5-2' or not {'exact_model_alias_observed', 'separate_fable_usage_observed'}.issubset(fable.get('required_evidence', [])):
+        fail('Fable requires the exact alias and separate feature-usage evidence')
+    windows = fable.get('details', {}).get('promotional_windows', {})
+    if windows.get('pro', {}).get('ends_on') != '2026-11-16' or windows.get('max', {}).get('reset_available_through') != '2027-03-08':
+        fail('Fable promotional/reset windows must remain date-bounded')
+    cloud = by_id['cloud-environment-setup']
+    if set(cloud.get('plan_tiers', [])) != {'pro', 'max', 'ultra'} or cloud.get('details', {}).get('model_can_read_secret_value') is not False:
+        fail('cloud setup must be plan-scoped and keep API key values out of model context')
+    storage = by_id['storage-cleanup']
+    if 'explicit_user_confirmation' not in storage.get('required_evidence', []) or storage.get('details', {}).get('dirty_worktree_changes_survive_deletion') is not False:
+        fail('/storage must warn about dirty worktree deletion and require confirmation')
+    if by_id['usage-advisor'].get('details', {}).get('auto_edit_without_approval') is not False:
+        fail('/usage fixes must preview and approve CLAUDE.md edits')
+    if by_id['idle-compaction'].get('details', {}).get('minimum_context_tokens') != 200000:
+        fail('idle compaction threshold must match the documented 200K-token behavior')
+    if by_id['queued-message-recovery'].get('details', {}).get('idempotent_replay_required') is not True:
+        fail('queued-message recovery must prevent duplicate execution')
+    effort = by_id['ultrathink-one-turn'].get('details', {})
+    if effort.get('effort_level') != 'xhigh' or effort.get('persistent_session_setting_changed') is not False:
+        fail('ultrathink must be a non-persistent one-turn xhigh override')
+    auto = by_id['auto-mode-setup']
+    if auto.get('details', {}).get('wildcard_allowlist_allowed') is not False or auto.get('approval_required') is not True:
+        fail('auto-mode setup must require approval and reject wildcard trust')
+    if fixture.get('synthetic') is not True or fixture.get('account_evidence') != 'not_observed' or set(fixture.get('feature_ids', [])) != expected:
+        fail('release fixture must be synthetic, account-free, and cover all nine features')
+
 def main() -> None:
     usage_schema = read_json(USAGE_SCHEMA)
     benchmark_schema = read_json(BENCHMARK_SCHEMA)
     usage = read_json(USAGE_FIXTURE)
     benchmark = read_json(BENCHMARK_FIXTURE)
     roadmap = read_json(ROADMAP)
+    release_schema = read_json(ROOT / 'schemas' / 'claude-code-release-capabilities.schema.json')
+    release_catalog = read_json(ROOT / 'registry' / 'claude-code-release-capabilities.json')
+    release_fixture = read_json(ROOT / 'tests' / 'platform' / 'fixtures' / 'claude-code-release-capabilities.example.json')
 
     draft = "https://json-schema.org/draft/2020-12/schema"
     if usage_schema.get("$schema") != draft or benchmark_schema.get("$schema") != draft:
         fail("schemas must use JSON Schema Draft 2020-12")
     validate_usage(usage)
     validate_benchmark(benchmark)
+    validate_release_capabilities(release_schema, release_catalog, release_fixture)
 
     phases = {
         item["id"]
@@ -119,11 +169,11 @@ def main() -> None:
         if item["id"] in EXPECTED_PHASES
     }
     if phases != EXPECTED_PHASES:
-        fail(f"roadmap must include all seven C1-C7 milestones; found {sorted(phases)}")
+        fail(f"roadmap must include all eight C1-C8 milestones; found {sorted(phases)}")
 
     print(
         "Validated Claude Code usage-event contract, efficiency-benchmark contract, "
-        "synthetic fixtures, and all seven C1-C7 roadmap milestones."
+        "synthetic fixtures, the nine-feature Claude Code release catalog, and all eight C1-C8 roadmap milestones."
     )
 
 
