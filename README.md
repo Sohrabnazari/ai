@@ -181,3 +181,16 @@ Phase 10 adds a provider-independent agent registry, instruction/pattern governa
 - [Research source registry](registry/agent-research-sources.json)
 
 Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source catalog, governance policy, schemas, and CI validator. A2–A8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
+
+
+## Cost-aware model routing and usage accounting
+
+The cost-aware routing workstream extends the Remote AI Hub contracts without changing the seven top-level template phases. It defines role-based model selection, bounded escalation, a Claude Opus advisor/reviewer profile, monthly budget controls, normalized usage events, and an evaluation plan.
+
+- [Routing policy and model price snapshot](docs/cost-aware-model-routing.md)
+- [Historical usage and cost baseline](docs/usage-cost-baseline-2026-11.md)
+- [Five-phase delivery and evaluation plan](docs/model-routing-evaluation-plan.md)
+- [Model routing policy registry](registry/model-routing-policy.json)
+- [Usage event schema](schemas/usage-event.schema.json)
+
+The five-phase workstream is tracked separately from H0–H6. The initial branch stages its baseline, schemas, and policy; it does not implement the live Hub router, database ledger, provider adapters, or dashboard.
