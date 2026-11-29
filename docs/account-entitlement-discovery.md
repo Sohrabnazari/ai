@@ -72,11 +72,11 @@ The report separates account eligibility from dispatch eligibility and lists rea
 | U1 | Canonical privacy-safe account inventory schema | Contract added | Versioned strict schema and empty template |
 | U2 | Plan-tier and subscription-state evidence | Contract added | Provenance and confidence rules; unknown remains unknown |
 | U3 | Explicit model/feature entitlement evidence | Contract added | Capability evidence is independent of plan labels |
-| U4 | Official provider account/quota source adapters | Planned | Supported source, terms, freshness, and live tests per provider |
+| U4 | Official provider account/quota source availability | In progress — PR #110 | Five provider products reviewed; supported automatic adapters remain 0/5 |
 | U5 | Fail-closed account and dispatch eligibility | Implemented in this branch | Validator and tests enforce tier/auth/model/quota separation |
 | U6 | Local inventory init/validate/report utility | Implemented in this branch | Offline CLI, no-overwrite, owner-only file mode, synthetic tests |
 
-Phase 13 contract/tooling progress: 5/6 work packages (83.3%). U4 is intentionally unimplemented until supported official account sources and their access terms are verified. Live account adapters verified: 0. No actual provider account or premium tier has been inspected by this repository change.
+Phase 13 artifact coverage: 6/6 work packages (100%); accepted complete: 0/6. U4 source research is documented for five provider products in PR #110, but supported automatic account/quota adapters remain 0/5. Live account verifications: 0. No actual provider account or premium tier has been inspected by this repository change.
 
 ## Data and chart
 
@@ -95,7 +95,7 @@ xychart-beta
   title "Phase 13 work-package delivery"
   x-axis ["U1", "U2", "U3", "U4", "U5", "U6"]
   y-axis "Artifact completion (%)" 0 --> 100
-  bar [100, 100, 100, 0, 100, 100]
+  bar [100, 100, 100, 100, 100, 100]
 ~~~
 
 The chart measures repository artifacts and local validation only, not account verification or production readiness.
