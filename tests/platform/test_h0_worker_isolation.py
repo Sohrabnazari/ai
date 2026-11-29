@@ -94,7 +94,7 @@ class WorkerIsolationProbeTests(unittest.TestCase):
             self.assertTrue(artifact.is_file())
             self.assertEqual(artifact.stat().st_mode & 0o777, 0o600)
             with self.assertRaises(MODULE.ProbeError):
-                MODULE.write_evidence(output, [record])
+                MODULE.write_evidence(output, [record], {"synthetic": True})
 
     def test_rejects_remote_docker_hosts(self):
         for endpoint in ("ssh://production.example", "tcp://10.0.0.5:2376", "https://docker.example"):
