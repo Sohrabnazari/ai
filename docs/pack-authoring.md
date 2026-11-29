@@ -2,7 +2,7 @@
 
 ## Manifest
 
-Every registered pack has a `manifest.json` validated against [`schemas/pack.schema.json`](../schemas/pack.schema.json).
+Every registered pack has a `manifest.json` whose normative structure is defined by [`schemas/pack.schema.json`](../schemas/pack.schema.json). The standard-library validator enforces the repository's current manifest and dependency contract.
 
 | Field | Meaning |
 | --- | --- |
