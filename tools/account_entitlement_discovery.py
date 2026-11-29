@@ -148,9 +148,9 @@ def probe_claude_auth(
     try:
         payload = json.loads(stdout)
     except json.JSONDecodeError:
-        return _auth_probe_result(reason_code="invalid_output")
+        return _auth_probe_result(reason_code="invalid_output", command_executed=True)
     if not isinstance(payload, dict):
-        return _auth_probe_result(reason_code="invalid_output")
+        return _auth_probe_result(reason_code="invalid_output", command_executed=True)
 
     auth_method = payload.get("authMethod")
     if not isinstance(auth_method, str) or auth_method not in AUTH_METHOD_DETAILS - {"unknown"}:
