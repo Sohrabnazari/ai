@@ -17,17 +17,17 @@ The machine-readable catalog is `registry/claude-code-release-capabilities.json`
 
 | Area | Capability | Minimum version from supplied notes | Account/plan rule |
 |---|---|---:|---|
-| Cloud sessions | Guided cloud environment setup, dependency/network detection, approved domain access, secret form, persisted environment | 2.1.321 | Pro, Max, Ultra stated; verify on the signed-in account |
+| Cloud sessions | Guided cloud environment setup: missing dependency/network/API-key detection, approved domain access, protected secret form, saved environment, app preview | 2.1.321 | Pro, Max, Ultra stated; verify each signed-in account and capability |
 | Cloud sessions | No-repository cloud session | 2.1.318 | Feature availability still needs runtime confirmation |
 | Cloud sessions | Setup script failure no longer prevents session start | 2.1.314 | Surface failure; never report setup as successful |
-| Storage | `/storage` and Settings storage dialog; inspect/remove inactive worktrees | 2.1.321 | Warn and block accidental loss of uncommitted work |
-| Usage | `/usage` diagnostics and fix recommendations | 2.1.321 | Preview changes; require approval before edits |
+| Storage | `/storage` and Settings dialog; inspect/remove inactive worktrees and tasks | 2.1.321 | Dirty worktrees need a separate explicit decision; uncommitted changes are lost with the worktree |
+| Usage | `/usage` diagnostics; press `f` to request a repair, including `/effort auto` and a proposed `CLAUDE.md` diff | 2.1.321 | Review the generated prompt and exact diff; no automatic file edit without approval |
 | Model effort | `ultrathink` requests xhigh effort for one turn | 2.1.321 | Do not change the session's default effort |
 | Trust | `/auto-mode-setup` proposes trusted repos/domains/storage | 2.1.321 | Proposal only until operator accepts |
 | Permissions | `permissions.blockWritesOutsideWorkingDirectories` | 2.1.314 | Applies to Write/Edit/NotebookEdit; does not constrain shell, MCP, or hooks |
-| Session efficiency | Idle compaction after cache expiry and incremental prompt updates | 2.1.314 | Preserve queued user messages and visible compaction status |
-| Desktop | Restore queued local messages after restart | 2.1.321 | Preserve ordering and prevent duplicate submission |
-| Model | Fable 5.2 alias `claude-fable-5-2` | 2.1.321 | Require exact alias in the signed-in runtime's model list |
+| Session efficiency | Idle compaction after cache expiry (about one hour), incremental prompts, and summarize-before-model-switch | 2.1.314 | Preserve queued messages and visible notice; disable idle compaction in `/config` if desired |
+| Desktop | Restore queued local messages after restart; IDE extension is no longer auto-installed from an IDE terminal | 2.1.321 / 2.1.318 | Preserve ordering and prevent duplicate submission; install/update the extension explicitly via the IDE or `/ide` from an external terminal |
+| Model | Fable 5.2 alias `claude-fable-5-2`; reported up to 30% faster than Fable 5.1 | 2.1.321 | Require exact alias and separate usage evidence; Opus 5.5 remains the suggested starting point for typical coding |
 | Session efficiency | Lower background-subagent overhead | 2.1.316 | Vendor's ~5% test result is not a per-account guarantee |
 | Cloud routines | Per-routine effort selection | 2.1.312 | Record model and effort with each routine revision |
 
@@ -148,3 +148,36 @@ No account credentials, browser sessions, API keys, or private account data were
 7. Provide sanitized local account evidence only if you want the account-specific matrix populated; never paste API keys, OAuth tokens, cookies, or raw account IDs.
 
 **Draft implementation. Keep unmerged for owner review.**
+
+
+## Release-note details added in the adoption review
+
+### Cloud session setup
+The desktop flow must identify missing dependencies, required network domains, and missing API keys. It previews the environment changes, asks for approval before granting each new domain, collects API keys only through the provider-controlled secret form, and opens the application preview only after the environment is ready. Approved environment configuration is reused by later sessions. A key's value must never enter model context, logs, fixtures, or repository files.
+
+The cloud environment setup entitlement is listed for Pro, Max, and Ultra in the supplied notes. That is a plan-level availability statement, not proof that a particular account has the entitlement enabled. Capture the selected account's plan, billing mode, current entitlement evidence, and runtime capability independently.
+
+### Storage and usage commands
+- `/storage` and Settings show session/worktree disk usage. Cleanup may remove inactive tasks and unused worktrees while preserving session, conversation, and branch records. Removing a dirty worktree destroys its uncommitted changes; dirty worktrees require an explicit separate confirmation and must not be silently included in bulk cleanup.
+- `/usage` identifies major usage contributors and offers repair guidance. Pressing `f` asks Claude to attempt a repair; the proposed `/effort auto` or `CLAUDE.md` changes must be surfaced as a diff before application. The command is not permission to edit credentials, switch billing modes, or rotate accounts.
+
+### Idle compaction and model switching
+Idle conversations over the applicable context threshold are compacted after the prompt cache expires (approximately one hour in the supplied notes). The user sees a compaction notice, and can disable this behavior in `/config`. When switching to a model that cannot accept the current context, the prior model summarizes first. Incremental prompt transmission must preserve the logical conversation; queued local messages restored after a desktop restart must retain order and be submitted at most once.
+
+### Fable 5.2 and model choice
+The supplied note reports up to 30% faster generation than Fable 5.1 and recommends starting typical coding with Opus 5.5. Treat the performance figure as a vendor-reported comparison, not a per-account guarantee. The exact `claude-fable-5-2` alias, current usage allowance, promotional eligibility, and plan tier are separate facts. The Pro/Team Standard promotion ended November 16, 2026 and is expired at this capture date. A legacy reset is only counted when the account's Settings > Usage screen confirms it.
+
+### IDE extension behavior
+From CLI 2.1.318, Claude Code no longer installs the IDE extension automatically merely because it was launched from an IDE terminal. Install or update the extension through the editor's extension view, or run `/ide` from an external terminal. Do not treat the extension as a cloud-session entitlement.
+
+### Account-specific evidence checklist
+For every account the operator chooses to evaluate, keep separate fields for:
+- opaque account alias and authentication freshness (never credentials or raw account IDs);
+- observed subscription tier and billing mode;
+- plan evidence source and timestamp;
+- cloud environment setup entitlement;
+- exact model aliases returned by `/model`;
+- current allowance and reset/promotion state from `/usage` and Settings > Usage;
+- operational capability and whether the account is actually connected/usable.
+
+A plan tier alone must never promote an account to eligible. Eligibility requires the capability needed by the task plus fresh account and usage evidence. Unknown, stale, or ambiguous values remain conditional and require operator review. No real account was inspected while updating this PR.
