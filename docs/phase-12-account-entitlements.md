@@ -153,9 +153,9 @@ Official sources and their capture date are recorded in `registry/claude-plan-en
 
 ## Native Claude auth probe (stacked follow-up)
 
-The companion native-discovery PR uses the documented read-only `claude auth status` command. The official CLI reference states that it returns JSON containing the login state and `authMethod`; it does not report plan tier or remaining usage. The probe parses only those allowlisted fields, ignores raw output and identifiers, and checks only the presence (never the value) of `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`.
+The companion native-discovery PR uses the documented read-only `claude auth status` command. The official CLI reference states that it returns JSON containing login state and `authMethod`; it does not report plan tier or remaining usage. The probe parses only those allowlisted fields, ignores raw output and identifiers, and checks only the presence (never the value) of `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`.
 
-After the probe, the operator confirms the plan in Settings > Billing, the current usage in `/usage` or Settings > Usage, and model aliases in `/model`. These UI-entered observations are labelled **observed**. They cannot satisfy P7's authoritative usage gate or authorize unattended dispatch. Unknown, stale, near-limit or limit-reached usage remains fail-closed.
+After the probe, the operator confirms the plan in Settings > Billing, current usage in `/usage` or Settings > Usage, and model aliases in `/model`. These UI-entered observations are labelled **observed**. They cannot satisfy P7's authoritative usage gate or authorize unattended dispatch. Unknown, stale, near-limit or limit-reached usage remains fail-closed.
 
 The local snapshot is written with mode 0600, create-only behavior, symlink rejection, and a guard against paths inside this public repository. It stores no email, provider account ID, config directory, OAuth token, API key value, raw command output or billing details.
 
