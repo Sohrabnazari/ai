@@ -28,6 +28,6 @@ jobs:
       - name: Validate Brain and Engineering OS contracts
         run: python3 tests/platform/validate_contracts.py
       - name: Test ownership path conflict rules
-        run: python3 -m unittest tests/platform/test_ownership_policy.py
+        run: PYTHONPATH=. python3 -m unittest discover -s tests/platform -p 'test_ownership_policy.py'
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
