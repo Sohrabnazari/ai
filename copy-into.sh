@@ -14,6 +14,7 @@ MODE="${2:-frontend}"
 TEMPLATE="$ROOT/frontend"
 CONFIG="$ROOT/skills/frontend-workflow/template"
 LOOP="$ROOT/review-loop"
+SHARED="$ROOT/instructions"
 
 if [[ $TARGET == "$ROOT" ]]; then
   echo "Refusing to copy the template onto itself." >&2
@@ -63,6 +64,40 @@ if include_hooks and "hooks" in fragment:
     current["hooks"] = hooks
 dest.parent.mkdir(parents=True, exist_ok=True)
 dest.write_text(json.dumps(current, indent=2) + "\n")
+PY
+}
+
+wire_shared() {
+  mkdir -p "$TARGET/.cursor/rules" "$TARGET/.gemini" "$TARGET/.grok/rules"
+  if [[ ! -f $TARGET/AGENTS.md ]]; then
+    cp "$SHARED/AGENTS.md" "$TARGET/AGENTS.md"
+  fi
+  if [[ ! -f $TARGET/GEMINI.md ]]; then
+    cp "$SHARED/GEMINI.md" "$TARGET/GEMINI.md"
+  fi
+  if [[ ! -f $TARGET/GROK.md ]]; then
+    cp "$SHARED/GROK.md" "$TARGET/GROK.md"
+  fi
+  if [[ ! -f $TARGET/.gemini/settings.json ]]; then
+    cp "$SHARED/gemini.settings.json" "$TARGET/.gemini/settings.json"
+  fi
+  if [[ ! -f $TARGET/.cursor/rules/agents-md.mdc ]]; then
+    cp "$SHARED/agents-md.mdc" "$TARGET/.cursor/rules/agents-md.mdc"
+  fi
+  if [[ ! -f $TARGET/.grok/rules/agents-md.md ]]; then
+    cp "$SHARED/grok-agents-md.md" "$TARGET/.grok/rules/agents-md.md"
+  fi
+  python3 - "$TARGET/CLAUDE.md" <<'PY'
+import sys
+from pathlib import Path
+
+dest = Path(sys.argv[1])
+text = dest.read_text() if dest.exists() else "# Project notes\n\n"
+if "@AGENTS.md" not in text:
+    text = "@AGENTS.md\n\n" + text.lstrip("\n")
+if not text.endswith("\n"):
+    text += "\n"
+dest.write_text(text)
 PY
 }
 
@@ -142,6 +177,7 @@ PY
 
   merge_settings "$TEMPLATE/settings.json" "no-hooks"
   upsert_blocks "$TARGET/CLAUDE.md" "$TEMPLATE/CLAUDE.workflow.md" "$TEMPLATE/CLAUDE.frontend.md"
+  wire_shared
   echo "Installed frontend into $TARGET"
   echo "Active config: ai.config.json from the example (checks on). Quiet config: ai.config.quiet.json"
   echo "Check /model (sonnet) and /advisor (opus)."
@@ -173,8 +209,10 @@ if [[ ! -f $TARGET/tickets/SE-PLAN.md ]]; then
 fi
 
 merge_settings "$LOOP/settings.claude.json" "hooks"
+wire_shared
 upsert_blocks "$TARGET/CLAUDE.md" "$TEMPLATE/CLAUDE.workflow.md" "$LOOP/rules/claude-review-loop.md"
 upsert_blocks "$TARGET/AGENTS.md" "$LOOP/rules/agents-review-loop.md"
+wire_shared
 
 echo "Installed review-loop into $TARGET"
 echo "Evidence file for a ticket: tickets/<id>.evidence.json"

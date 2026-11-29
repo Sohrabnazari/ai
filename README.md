@@ -11,6 +11,7 @@ README.md                 this file
 copy-into.sh              plants a template into a target project
 install-later.md          skills and plugins to add later
 PLAN.md                   the review-loop plan
+instructions/             shared AGENTS.md and the Claude, Gemini, and Grok pointers
 settings/claude/          user settings, project settings, hook, claudeignore
 settings/chatgpt/         Terra / Sol / Luna workflow
 settings/grok/            Grok workflow
@@ -46,8 +47,13 @@ Running the review-loop on a target generates this inside that project. These pa
   tickets/evidence.template.json
   tickets/evidence.template.md
   tickets/<id>.evidence.json    written per ticket, from the verifier
-  CLAUDE.md
-  AGENTS.md
+  AGENTS.md                 shared rules, created only when the target has none
+  CLAUDE.md                 starts with @AGENTS.md
+  GEMINI.md
+  GROK.md                   pointer only; Grok loads AGENTS.md itself
+  .gemini/settings.json     context file is AGENTS.md
+  .cursor/rules/agents-md.mdc
+  .grok/rules/agents-md.md  pointer only
 ```
 
 The frontend command also writes `ai.config.json` (checks on, only when missing), `ai.config.quiet.json` (checks off), `.mcp.json` (only when missing), and the frontend skill.
@@ -59,7 +65,7 @@ The frontend command also writes `ai.config.json` (checks on, only when missing)
 ./copy-into.sh /absolute/path/to/the/project review-loop
 ```
 
-The first command is the frontend kit. The second is the review loop. Re-running either one does not duplicate the Claude or agents blocks. The review-loop command does not replace an existing `ai.config.json` or `.mcp.json`.
+The first command is the frontend kit. The second is the review loop. Re-running either one does not duplicate the Claude or agents blocks, and it does not replace an existing `AGENTS.md`. The review-loop command does not replace an existing `ai.config.json` or `.mcp.json`.
 
 After `review-loop`, fill `tickets/PROJECT.md` from that checkout:
 

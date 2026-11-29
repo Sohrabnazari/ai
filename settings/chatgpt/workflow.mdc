@@ -3,7 +3,7 @@ description: Superpowers-style workflow for ChatGPT in Cursor
 alwaysApply: true
 ---
 
-This project uses the AI kit workflow. The builder model is Terra. The advisor model is Sol. Explore, review, and verify use Luna in a fresh read-only context.
+Read `AGENTS.md` before acting. This project uses the AI kit workflow. The builder model is Terra. The advisor model is Sol. Explore, review, and verify use Luna in a fresh read-only context.
 
 Before acting on a non-trivial task:
 

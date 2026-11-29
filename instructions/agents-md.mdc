@@ -1,0 +1,10 @@
+---
+description: Shared project rules live in AGENTS.md
+alwaysApply: true
+---
+
+Read the repository root `AGENTS.md` for commands, conventions, and boundaries.
+
+Codex reads `AGENTS.md` directly. Claude imports it from `CLAUDE.md`. Gemini loads it from `.gemini/settings.json`. Grok reads `AGENTS.md` directly. `.grok/rules/agents-md.md` only points at that file.
+
+Keep Cursor-only file rules in `.cursor/rules/`. Do not copy shared rules into those files.

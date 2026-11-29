@@ -2,7 +2,7 @@
 
 The model id is `grok` for the builder, the advisor, and the sub-agents. Review and verify still run as a separate read-only pass with a fresh context. Grok does not read Claude settings or Cursor's model picker names.
 
-Follow `CONTEXT.md` at the root of the AI kit:
+Read `AGENTS.md` in the project before the steps below. Follow `CONTEXT.md` at the root of the AI kit:
 
 1. Brainstorm, then read `tickets/SE-PLAN.md` and the ticket when they exist.
 2. Write the plan and lock `owner_files`. Run an advisor pass on that plan before editing.
