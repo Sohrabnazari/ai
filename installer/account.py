@@ -196,14 +196,14 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
     if result["recommended_default_model"] is None:
         result.update(reason="No supported Claude Code model alias was confirmed by /model.")
         return result
-    task_classes = {
-        "pro": ["small", "standard"],
-        "max": ["small", "standard", "advanced"],
-        "ultra": ["small", "standard", "advanced"],
-        "team_standard": ["small", "standard"],
-        "team_premium": ["small", "standard", "advanced"],
-        "enterprise_seat": ["organization_approved"],
-    }.get(tier, [])
+    # Runtime-discovered aliases, not subscription labels, determine model/task capability.
+    task_classes = []
+    if "haiku" in aliases:
+        task_classes.append("small")
+    if "sonnet" in aliases:
+        task_classes.append("standard")
+    if "opus" in aliases:
+        task_classes.append("advanced")
     if tier == "ultra" and snapshot["ultra_verification"] == "verified":
         task_classes.append("long_running")
         result["ultra_no_five_hour_limit_applies"] = True
@@ -212,10 +212,7 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
             result.update(reason="Organization seat entitlement requires confirmation from the Team/Enterprise admin.")
             return result
     result["eligible_task_classes"] = task_classes
-    if "opus" in aliases and tier in {"max", "ultra", "team_premium", "enterprise_seat"}:
-        result["advanced_model_available"] = True
-    else:
-        result["advanced_model_available"] = False
+    result["advanced_model_available"] = "opus" in aliases
     if "fable" in aliases and entitlement["fable_entitlement"] == "included_with_separate_weekly_limit":
         result["fable_available_by_plan_and_runtime"] = True
     else:
