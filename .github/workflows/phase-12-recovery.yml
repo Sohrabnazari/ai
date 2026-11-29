@@ -23,3 +23,6 @@ jobs:
         run: python3 tools/claude_recovery_contracts.py
       - name: Test usage gates, checkpoint privacy and recovery transitions
         run: python3 tests/machine/test_claude_recovery_contracts.py
+
+      - name: Validate Phase 12 P8 workstream reconciliation
+        run: python3 tests/platform/validate_phase12_p8_workstreams.py
