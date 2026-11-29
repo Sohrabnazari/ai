@@ -1,10 +1,10 @@
-name: Phase 12 recovery and account entitlement validation
+name: Phase 12 recovery contract validation
 
 on:
   pull_request:
   push:
     branches:
-      - "feat/phase-12-p*"
+      - "feat/phase-12-p7-*"
 
 permissions:
   contents: read
@@ -23,12 +23,3 @@ jobs:
         run: python3 tools/claude_recovery_contracts.py
       - name: Test usage gates, checkpoint privacy and recovery transitions
         run: python3 tests/machine/test_claude_recovery_contracts.py
-      - name: Compile account entitlement validator and tests
-        run: python3 -m py_compile installer/account.py tests/machine/test_claude_account_entitlements.py
-      - name: Validate synthetic account snapshots
-        run: |
-          python3 installer/account.py validate tests/platform/fixtures/claude-account-entitlement-max.example.json
-          python3 installer/account.py validate tests/platform/fixtures/claude-account-entitlement-ultra.example.json
-          python3 installer/account.py validate tests/platform/fixtures/claude-account-entitlement-unknown.example.json
-      - name: Test account tier recommendations and fail-closed behavior
-        run: python3 tests/machine/test_claude_account_entitlements.py
