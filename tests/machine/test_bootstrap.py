@@ -43,6 +43,17 @@ class BootstrapTests(unittest.TestCase):
         with self.assertRaises(bootstrap.BootstrapError):
             bootstrap.git_install_commands("darwin", which=lambda _: None, root=False)
 
+    def test_homebrew_is_restricted_to_macos(self):
+        with self.assertRaisesRegex(bootstrap.BootstrapError, "only on macOS"):
+            bootstrap.select_method("linux", "homebrew")
+
+    def test_malformed_non_object_state_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory) / "bootstrap.json"
+            state.write_text("[]", encoding="utf-8")
+            with self.assertRaisesRegex(bootstrap.BootstrapError, "malformed"):
+                bootstrap.load_state(state)
+
     def test_windows_native_installer_uses_official_powershell_endpoint(self):
         step = bootstrap.claude_install_step("windows", "native")
         self.assertEqual(step["kind"], "command")
