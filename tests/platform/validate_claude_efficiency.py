@@ -119,7 +119,7 @@ def validate_release_capabilities(schema: dict, catalog: dict, fixture: dict) ->
         fail(f'release catalog must contain exactly nine expected unique features; found {ids}')
     by_id = {item['id']: item for item in features}
     fable = by_id['fable-5-2']
-    if fable.get('model_alias') != 'claude-fable-5-2' or not {'exact_model_alias_observed', 'separate_fable_usage_observed'}.issubset(fable.get('required_evidence', [])):
+    if fable.get('model_alias') != 'claude-fable-5-2' or fable.get('entitlement_alias') != 'fable' or not {'exact_model_alias_observed', 'separate_fable_usage_observed'}.issubset(fable.get('required_evidence', [])):
         fail('Fable requires the exact alias and separate feature-usage evidence')
     windows = fable.get('details', {}).get('promotional_windows', {})
     if windows.get('pro', {}).get('ends_on') != '2026-11-16' or windows.get('max', {}).get('reset_available_through') != '2027-03-08':
