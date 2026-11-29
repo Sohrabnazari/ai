@@ -137,6 +137,34 @@ No account credentials, browser sessions, API keys, or private account data were
 - Verify the account snapshot, plan catalog, and exact runtime model/usage evidence before routing.
 - Do not merge this branch until CI runs and the owner reviews the account-tier mapping.
 
+
+## Official-source cross-check (November 29, 2026)
+
+The supplied newsletter combines changes from several CLI releases and product surfaces; it should not be treated as a single 2.1.321 changelog entry. The official [Claude Code changelog](https://code.claude.com/docs/en/changelog) and Anthropic's [Fable 5.2 announcement](https://www.anthropic.com/claude-fable-and-mythos-5-2) were checked after this catalog was drafted.
+
+| Claim | Public-source result | Catalog treatment |
+|---|---|---|
+| Fable 5.2 and `claude-fable-5-2` | Confirmed in CLI 2.1.321 (November 9, 2026); Anthropic's model announcement also confirms the model and alias | Model identity confirmed; account entitlement and the supplied “up to 30% faster” comparison still require separate evidence |
+| No-repository cloud sessions | Confirmed in CLI 2.1.318 | Versioned feature claim confirmed; plan availability and account enablement remain runtime checks |
+| IDE extension no longer auto-installs from an IDE terminal | Confirmed in CLI 2.1.318 | Versioned behavior confirmed |
+| `permissions.blockWritesOutsideWorkingDirectories` | Confirmed in the official changelog (2.1.314) | Setting and stated Write/Edit/NotebookEdit scope confirmed; shell, MCP and hook exceptions must remain explicit |
+| One-turn `ultrathink` / xhigh behavior | Official changelog documents xhigh behavior and the VS Code rollout/fix across 2.1.311–2.1.316 | Feature direction confirmed; exact supported models and current runtime behavior still require local probe |
+| Background-subagent usage reduction | Official changelog documents the optimization in 2.1.316; the approximately 5% figure is a vendor test result | Do not treat 5% as a user/account guarantee |
+| Cloud routine effort selector | Confirmed in CLI 2.1.312 | Versioned feature claim confirmed |
+| `/auto-mode-setup` | Official changelog documents its introduction and later behavior | Command existence confirmed; the exact supplied setup summary and proposed trust list still require runtime review |
+| Cloud environment dependency/domain/secret-form wizard; `/storage`; `/usage` press-`f` repair; idle compaction details; incremental prompt-only transmission; summarize-before-model-switch; queued-message restoration; setup-script nonfatal startup | Not independently matched to a public changelog entry during this review | Keep operator-supplied / documented-unverified; do not promote to verified capability |
+| Fable promotional dates and legacy reset deadline | The model announcement confirms launch-period extra usage, but the supplied exact cutoff and reset deadlines were not independently confirmed from the sources checked | Expired Pro/Team Standard promotion remains a conservative date-based policy from the supplied note; account-specific reset eligibility stays unknown until Settings > Usage confirms it |
+
+This cross-check is deliberately granular. It does **not** change the catalog-wide `source.verified=false` flag: several newsletter claims, promotional dates, and account-specific entitlements remain unverified. A public changelog entry proves that a product behavior shipped, not that a particular Pro/Max/Ultra/Team/Enterprise account has it enabled or has remaining usage.
+
+### Account-tier implications
+
+- Anthropic's Fable 5.2 announcement lists Pro, Max, Ultra, Team, and Enterprise availability at the product level. This is not proof of an individual seat's entitlement or remaining Fable allowance.
+- The exact model alias must still appear in the signed-in runtime's `/model` output, and current usage must be checked independently.
+- Never use the public plan list to upgrade a local account snapshot, increase concurrency, or bypass a usage limit.
+- Keep account records private; this source review used public documentation only and inspected zero personal provider accounts.
+
+
 ## Review requested
 
 1. Confirm the eight work packages and the distribution/runtime boundary.
