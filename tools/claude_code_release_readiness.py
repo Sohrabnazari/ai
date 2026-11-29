@@ -223,7 +223,9 @@ def evaluate(snapshot: dict, evidence: dict, now: datetime | None = None) -> dic
     if not billing_verified:
         fable_reasons.append("fable_billing_evidence_missing_stale_or_unverified")
     elif tier in {"pro"} or team_standard:
-        if billing["usage_credits"] != "enabled":
+        if not billing_verified:
+            fable_reasons.append("fable_billing_evidence_missing_stale_or_unverified")
+        elif billing["usage_credits"] != "enabled":
             fable_reasons.append("pro_and_team_standard_require_usage_credits_after_promotion")
     elif tier not in {"max", "ultra"} and not team_premium:
         fable_reasons.append("fable_included_allowance_not_confirmed_for_plan")
