@@ -152,6 +152,17 @@ class H0EvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(MODULE.EvidenceError, "non-symlink"):
                 MODULE.collect_files(None, tmp)
 
+    def test_symlinked_input_directory_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            real_dir = root / "real"
+            real_dir.mkdir()
+            (real_dir / "record.json").write_text(json.dumps(PROVIDER_FIXTURE), encoding="utf-8")
+            linked_dir = root / "linked"
+            linked_dir.symlink_to(real_dir, target_is_directory=True)
+            with self.assertRaisesRegex(MODULE.EvidenceError, "real directory"):
+                MODULE.collect_files(None, str(linked_dir))
+
     def test_blocked_record_requires_reason(self):
         record = passed("codex", "1.0.0", "read_only_exploration")
         record["status"] = "blocked"
