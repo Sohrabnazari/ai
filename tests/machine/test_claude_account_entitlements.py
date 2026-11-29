@@ -3,6 +3,8 @@
 import copy
 import json
 import sys
+import tempfile
+import stat
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -54,6 +56,25 @@ class AccountEntitlementTests(unittest.TestCase):
         result = account.recommend(snapshot, catalog(), self.NOW)
         self.assertEqual(result["status"], "eligible")
         self.assertTrue(result["advanced_model_available"])
+
+    def test_template_is_private_and_written_outside_repository(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = account.write_template(Path(temporary) / "accounts" / "claude.json")
+            self.assertTrue(output.is_file())
+            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o600)
+            self.assertFalse(output.is_relative_to(ROOT))
+
+    def test_template_refuses_to_write_inside_public_repository(self):
+        with self.assertRaisesRegex(account.AccountError, "outside the public repository"):
+            account.write_template(ROOT / "account-snapshot.json")
+
+    def test_template_does_not_overwrite_an_existing_snapshot(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "existing.json"
+            output.write_text("keep", encoding="utf-8")
+            with self.assertRaises(FileExistsError):
+                account.write_template(output)
+            self.assertEqual(output.read_text(encoding="utf-8"), "keep")
 
     def test_max_subscription_is_eligible_with_fresh_authoritative_evidence(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
