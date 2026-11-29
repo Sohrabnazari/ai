@@ -90,12 +90,20 @@ def validate_inventory(data: object) -> dict:
         require(account["billing_mode"] in BILLING_MODES, f"{prefix}.billing_mode is invalid.")
 
         auth = account["authentication"]
-        require(isinstance(auth, dict) and set(auth) == {"method", "status", "verified_at"}, f"{prefix}.authentication is invalid.")
+        auth_required = {"method", "status", "verified_at"}
+        auth_allowed = auth_required | {"source", "auth_method_detail", "login_expires_at"}
+        require(isinstance(auth, dict) and auth_required <= set(auth) and set(auth) <= auth_allowed, f"{prefix}.authentication is invalid.")
         require(auth["method"] in {"provider_cli", "browser_sso", "organization_sso", "api_key", "local", "unknown"}, f"{prefix}.authentication.method is invalid.")
         require(auth["status"] in {"verified", "unverified", "expired", "unavailable", "unknown"}, f"{prefix}.authentication.status is invalid.")
         require(auth["verified_at"] is None or isinstance(auth["verified_at"], str), f"{prefix}.authentication.verified_at is invalid.")
         if auth["verified_at"] is not None:
             parse_time(auth["verified_at"])
+        if "source" in auth:
+            require(auth["source"] in {"operator_self_report", "claude_auth_status", "unknown"}, f"{prefix}.authentication.source is invalid.")
+        if "auth_method_detail" in auth:
+            require(auth["auth_method_detail"] in {"none", "claude.ai", "oauth_token", "api_key", "api_key_helper", "third_party", "unknown"}, f"{prefix}.authentication.auth_method_detail is invalid.")
+        if "login_expires_at" in auth and auth["login_expires_at"] is not None:
+            parse_time(auth["login_expires_at"])
 
         tier = account["tier_evidence"]
         require(isinstance(tier, dict) and set(tier) <= {"source", "confidence", "observed_at", "evidence_ref"}
@@ -165,6 +173,9 @@ def evaluate_account(account: dict, capability_name: str, *, now: datetime | Non
     if auth["status"] != "verified":
         account_ok = False
         reasons.append("authentication_unverified")
+    if auth["method"] == "unknown":
+        account_ok = False
+        reasons.append("authentication_method_unknown")
     if account["subscription_status"] not in {"active", "trial"}:
         account_ok = False
         reasons.append("subscription_not_active")
