@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from tools.account_entitlement_preflight import (
-    build_report, normalize_claude_auth, resolve_capabilities, write_exclusive,
+    apply_claude_environment_overrides, build_report, normalize_claude_auth, resolve_capabilities, write_exclusive,
 )
 
 
@@ -28,6 +28,20 @@ class ClaudeAuthTests(unittest.TestCase):
     def test_unknown_auth_method_is_not_promoted(self):
         self.assertEqual(normalize_claude_auth({"authMethod": "future_auth"}, 0),
                          ("unknown", "unknown"))
+
+    def test_api_key_environment_override_takes_precedence_without_exposing_value(self):
+        self.assertEqual(
+            apply_claude_environment_overrides("claude.ai", "authenticated",
+                                               {"ANTHROPIC_API_KEY": "never-print-this"}),
+            ("api_key", "authenticated"),
+        )
+
+    def test_custom_endpoint_is_not_classified_as_subscription(self):
+        self.assertEqual(
+            apply_claude_environment_overrides("claude.ai", "authenticated",
+                                               {"ANTHROPIC_BASE_URL": "https://private.invalid"}),
+            ("third_party", "authenticated"),
+        )
 
     def test_logged_out_status(self):
         self.assertEqual(normalize_claude_auth({"authMethod": "none"}, 1),
