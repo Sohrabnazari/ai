@@ -21,6 +21,8 @@ jobs:
           python-version: "3.12"
       - name: Test portable machine profile and export/import
         run: python3 tests/machine/test_machine.py
+      - name: Test cross-platform workstation bootstrap planning
+        run: python3 tests/machine/test_bootstrap.py
       - name: Validate provider manifests
         run: python3 tests/providers/validate.py
       - name: Validate capability pack manifests
