@@ -25,6 +25,10 @@ jobs:
         run: python3 tests/machine/test_bootstrap.py
       - name: Test Claude CLI runtime compatibility evidence ledger
         run: python3 tests/machine/test_claude_cli_compatibility.py
+      - name: Validate Claude account entitlement evidence and decisions
+        run: python3 tests/machine/test_claude_entitlements.py
+      - name: Validate unverified Claude account entitlement fixture
+        run: python3 tools/claude_entitlements.py validate registry/claude-account-entitlements.example.json
       - name: Validate unverified Claude CLI compatibility fixture
         run: python3 tools/claude_cli_compatibility.py validate registry/claude-cli-compatibility.example.json
       - name: Validate provider manifests
