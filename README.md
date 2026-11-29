@@ -8,7 +8,7 @@ The session model is Sonnet. The advisor is Opus. Sub-agents are Haiku. ChatGPT 
 
 Four layers. A change in one layer does not replace another. The rules are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-~~~text
+```text
 README.md                         this file
 ARCHITECTURE.md                   ownership rules; read this before moving files
 copy-into.sh                      wrapper; the script is installer/copy-into.sh
@@ -23,11 +23,11 @@ packs/review-loop/                review-loop pack; declares a dependency on fro
 skills/                           skills for npx skills add; not copied into every pack
 installer/                        copy-into.sh and the ownership notes
 registry/                         pack, provider, and skill index
-~~~
+```
 
 Running the review-loop on a target generates this inside that project. These paths are not product folders in this repo:
 
-~~~text
+```text
 <target>/
   .claude/agents/ticket-explorer.md
   .claude/agents/ticket-worker.md
@@ -51,24 +51,24 @@ Running the review-loop on a target generates this inside that project. These pa
   tickets/TICKET.template.md
   tickets/evidence.template.json
   tickets/evidence.template.md
-  tickets/<id>.evidence.json
-  AGENTS.md
-  CLAUDE.md
+  tickets/<id>.evidence.json    written per ticket, from the verifier
+  AGENTS.md                 shared rules, created only when the target has none
+  CLAUDE.md                 starts with @AGENTS.md
   GEMINI.md
-  GROK.md
-  .gemini/settings.json
+  GROK.md                   pointer only; Grok loads AGENTS.md itself
+  .gemini/settings.json     context file is AGENTS.md
   .cursor/rules/agents-md.mdc
-  .grok/rules/agents-md.md
-~~~
+  .grok/rules/agents-md.md  pointer only
+```
 
 The frontend command also writes `ai.config.json` (checks on, only when missing), `ai.config.quiet.json` (checks off), `.mcp.json` (only when missing), and the frontend skill.
 
 ## Apply
 
-~~~bash
+```bash
 ./copy-into.sh /absolute/path/to/the/project
 ./copy-into.sh /absolute/path/to/the/project review-loop
-~~~
+```
 
 The first command is the frontend kit. The second is the review loop. Re-running either one does not duplicate the Claude or agents blocks, and it does not replace an existing `AGENTS.md`. The review-loop command does not replace an existing `ai.config.json` or `.mcp.json`.
 
@@ -98,7 +98,7 @@ Brainstorm, write the plan, implement, test-driven development, review, one work
 Two tickets run together only when their file lists do not overlap. The builder does not set `done`.
 
 | Role | Claude | ChatGPT | Grok |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Builder | sonnet | Terra | grok |
 | Advisor | opus | Sol | grok, fresh read-only pass |
 | Explore, review, verify | haiku | Luna | grok, fresh read-only pass |
@@ -115,23 +115,23 @@ Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`,
 
 ## Install a skill
 
-~~~bash
+```bash
 npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
-~~~
+```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
 
 Other skills, and Superpowers, are in `install-later.md`. Superpowers is not installed. In Claude Code, user scope, then restart:
 
-~~~text
+```text
 /plugin install superpowers@claude-plugins-official
-~~~
+```
 
 Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install superpowers@superpowers-marketplace`. Its skills cover brainstorming, writing plans, test-driven development, sub-agents, git worktrees, and code review. That is the same order as the workflow above.
 
 | File | Role |
-|---|---|
+| --- | --- |
 | `skills/frontend-workflow/template/ai.config.example.json` | Checks on. The no-storybook example is the same file. |
 | `skills/frontend-workflow/template/ai.config.json` | Checks off. Copied as `ai.config.quiet.json`. |
 | `skills/frontend-workflow/template/mcp.json` | Docs, graphify, Playwright, Chrome DevTools, Next DevTools, Ant Design, Context7, and breaking-changes. No `nx-mcp` server. |
@@ -149,6 +149,8 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Platform data model and ownership](docs/platform-data-model.md)
 - [Implementation boundaries](docs/platform-implementation-boundaries.md)
 - [Machine-readable roadmap](registry/platform-roadmap.json)
+
+The roadmap records the foundation as merged, Phases 2–7 as open draft PR milestones, and Global Brain / Engineering OS / hub runtime milestones as planned. CI validates it with `python3 tests/platform/validate_roadmap.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
