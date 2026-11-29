@@ -356,9 +356,9 @@ Phase 13 adds a privacy-safe, provider-neutral inventory of the operator's actua
 | U3 | Explicit model/feature entitlement evidence | In progress |
 | U4 | Official provider account/quota adapters | Planned |
 | U5 | Fail-closed eligibility evaluator | In progress |
-| U6 | Local inventory CLI and reporting | In progress |
+| U6 | Local inventory, CLI discovery, and guided plan-tier capture | Draft PR #107 |
 
-Phase 13 has 6 subphases. Five have repository contract/tooling artifacts (83.3%); U4 remains planned because provider-supported account entitlement/quota sources must be verified before building adapters. Real account records imported: 0. Live account adapters verified: 0.
+Phase 13 has 6 subphases. Five have repository contract/tooling artifacts (83.3%); U4 remains planned because provider-supported account entitlement/quota sources must be verified before building adapters. U6's local discovery extension is in draft PR #107; CI and owner review are pending. Real account records imported: 0. Live account adapters verified: 0.
 
 See [account entitlement discovery](account-entitlement-discovery.md), [inventory schema](../schemas/account-entitlement-inventory.schema.json), and [example template](../registry/account-entitlements.example.json).
 
@@ -367,8 +367,8 @@ See [account entitlement discovery](account-entitlement-discovery.md), [inventor
 | State | Milestones | Share |
 |---|---:|---:|
 | Merged | 1 | 1.7% |
-| Open stacked draft PR | 6 | 10.2% |
-| In progress | 27 | 45.8% |
+| Open stacked draft PR | 7 | 11.9% |
+| In progress | 26 | 44.1% |
 | Planned | 25 | 42.4% |
 | **Total** | **59** | **100%** |
 
@@ -377,7 +377,7 @@ xychart-beta
   title "Platform milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 27
-  bar [1, 6, 27, 25]
+  bar [1, 7, 26, 25]
 ```
 
 These are milestone counts, not effort-weighted progress. Account-tier artifacts do not prove real subscription access or available quota.
