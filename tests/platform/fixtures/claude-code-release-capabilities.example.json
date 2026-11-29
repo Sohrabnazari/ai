@@ -16,7 +16,14 @@
     "model-switch-summary",
     "queued-message-recovery",
     "ultrathink-one-turn",
-    "auto-mode-setup"
+    "auto-mode-setup",
+    "cloud-session-no-repository",
+    "cloud-routine-effort-picker",
+    "working-directory-write-boundary",
+    "ide-extension-install-behavior",
+    "fork-subagents-default",
+    "background-subagent-usage-efficiency",
+    "incremental-message-transmission"
   ],
   "notes": [
     "Synthetic compatibility fixture only; no provider account, plan, quota, credentials, or runtime session was inspected."
