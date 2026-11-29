@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.example.invalid/hub-deployment-profile.schema.json",
+  "$id": "hub-deployment-profile.schema.json",
   "title": "Remote AI Hub initial deployment profile",
   "type": "object",
   "additionalProperties": false,
