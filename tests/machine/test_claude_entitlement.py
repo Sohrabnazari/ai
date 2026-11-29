@@ -10,7 +10,7 @@ from tools import claude_entitlement as entitlement
 
 
 def snapshot(plan="unknown", status="unknown", cli=False, source="unknown"):
-    assessment = entitlement.assessment(plan, status, cli)
+    assessment = entitlement.assessment(plan, status, cli, source)
     return {
         "schema_version": "1.0.0",
         "snapshot_id": "test-snapshot",
@@ -51,7 +51,7 @@ class EntitlementTests(unittest.TestCase):
         self.assertEqual(entitlement.validate(snapshot("free", "active", True, "operator_attested"))["assessment"], "blocked")
         self.assertEqual(entitlement.validate(snapshot("max", "inactive", True, "operator_attested"))["assessment"], "blocked")
 
-    def test_plan_alone_does_not_prove_cli_or_usage(self):
+    def test_unattested_plan_does_not_unlock_execution(self):\n        data = snapshot("max", "active", True, "unknown")\n        self.assertEqual(entitlement.validate(data)["assessment"], "unknown")\n\n    def test_plan_alone_does_not_prove_cli_or_usage(self):
         data = snapshot("max", "active", False, "operator_attested")
         self.assertEqual(entitlement.validate(data)["assessment"], "unknown")
         self.assertEqual(data["usage"]["confidence"], "unknown")
