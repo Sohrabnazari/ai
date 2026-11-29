@@ -81,7 +81,7 @@
 - Added an offline, operator-guided CLI to capture one or more social-platform accounts using opaque local references.
 - Added strict schema validation, secret/email rejection, and account-UI evidence requirements for verified plan tiers and individual premium entitlements.
 - Added private file handling (0600 files, 0700 newly created parent directories), no-overwrite-by-default, explicit append, duplicate-alias rejection, and symlink-input rejection.
-- Extended growth-plan output to preserve plan verification source and timestamp so the account's premium level is visible with provenance.
+- Extended growth-plan output to preserve plan and premium-entitlement verification source/time; evidence expires after 30 days and stale features become unknown/conditional.
 - Added Markdown/JSON reports showing account plan tier, evidence, eligibility, fit scores, premium dependencies, and a Mermaid chart.
 - Added regression coverage for verified/unverified plan evidence, entitlement provenance, privacy, file permissions, and tier-neutral scoring.
 - No real account was connected or inspected; live profile audit and growth experiments remain blocked pending explicit account authorization.
