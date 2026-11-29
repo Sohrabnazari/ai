@@ -164,4 +164,4 @@ Dify is an optional workflow runtime for bounded AI workflows, RAG retrieval, an
 - [Installable Dify workflow pack](packs/dify-workflows/README.md)
 - [Dify workflow design skill](skills/dify-workflow-design/SKILL.md)
 
-**Dify workstream:** 1/5 phases complete (20%). Phase 1 is architecture/contracts/pack only; no Dify service is deployed and no workflow is production-tested. The overall roadmap registry tracks 36 milestones: 1 merged, 7 represented by open draft PRs, and 28 planned.
+**Dify workstream:** 1/5 phases accepted (20%); Phase 2 is in review. Four DSL 0.7.0 workflow prototypes and deterministic local fixtures are included in the stacked Dify PRs; import validation against a pinned Dify instance is still pending. No service is deployed. The overall roadmap registry tracks 36 milestones: 1 merged, 8 represented by open draft PRs, and 27 planned.
