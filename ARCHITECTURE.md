@@ -75,3 +75,8 @@ This repository defines the reusable module boundaries and validation fixtures. 
 6. Placeholder packs are not registered.
 7. Skills CLI installation remains separate from pack installation.
 8. Runtime secrets, private Brain data, and project source do not belong here.
+
+
+### Agent Router policy and evidence boundary (orchestrator Phase 4)
+
+The Agent Router resolves only approved roles to configured model aliases. A route is allowed only by matching operator preflight evidence for the same Claude Code provider and alias. Synthetic fixtures, missing evidence, failed evidence, or mismatched aliases block dispatch. Routing never grants tools, write scope, task ownership, or completion authority. Runtime dispatch remains in the separate AI Coding Hub.

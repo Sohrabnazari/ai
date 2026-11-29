@@ -36,3 +36,7 @@ jobs:
         run: python3 tests/platform/validate_ai_development_orchestrator.py
       - name: Test Claude Code runtime preflight harness
         run: python3 tests/platform/test_claude_code_preflight.py
+      - name: Validate deterministic Agent Router profile and schemas
+        run: python3 tests/platform/validate_agent_router.py
+      - name: Test Agent Router evidence gates and privacy
+        run: python3 tests/platform/test_agent_router.py

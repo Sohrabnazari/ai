@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Orchestrator Phase 4 Agent Router
+
+- Added a strict Claude Code role profile and route-decision contract for Opus advisor and Haiku delegated roles.
+- Added a deterministic route resolver that blocks missing, synthetic, failed, or mismatched runtime preflight evidence and never falls back to another provider/model.
+- Extended Claude preflight to test Haiku, Sonnet, or Opus explicitly; session identifiers are hashed, evidence files are owner-only and non-overwriting.
+- Added route-policy, evidence-schema, and decision-fixture validation plus regression tests and CI wiring.
+- Runtime dispatch, tool permissions, write-scope authorization, and end-to-end execution remain owned by the separate AI Coding Hub.
+
 ## Unreleased — AI-assisted development orchestrator foundation
 
 - Defined four separate runtime module contracts: Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager.

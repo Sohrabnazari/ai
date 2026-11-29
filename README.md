@@ -198,3 +198,10 @@ This repository contains reusable contracts, schemas, fixtures, and validation o
 ## Claude Code runtime preflight
 
 The Opus-led / Haiku-worker project workflow already exists in the capability pack (see PR #52). The next missing runtime evidence is a bounded Haiku task through Claude Code. Run the [local preflight](docs/claude-code-runtime-preflight.md) with `python3 tools/claude_code_preflight.py doctor` and `python3 tools/claude_code_preflight.py smoke`. It uses a disposable temporary workspace and never pushes or creates a PR.
+
+
+## AI-assisted development orchestrator — Phase 4
+
+The orchestrator role router uses a strict local profile and only enables a role after matching Claude Code preflight evidence. See [Phase 4 Agent Router](docs/agent-router-phase-4.md), [role profile](registry/agent-router-profile.json), and [route decision schema](schemas/agent-route-decision.schema.json).
+
+The router maps Opus to the advisor and Haiku to delegated roles. It has no provider/model fallback and does not grant tools or write permissions. Runtime services remain in the separate AI Coding Hub.
