@@ -193,3 +193,12 @@ Phase 11 adds provider-independent task routing, subscription-aware budgets, pro
 - [Routing policy registry](registry/provider-routing.json)
 
 Phase 11 has 8 stages: 0 complete, 1 in progress (R1 contract foundation), and 7 planned. Runtime provider routing and handoff execution remain unimplemented; this repository change supplies contracts and CI validation only.
+
+
+## Phase 11 workstream reconciliation
+
+Several open draft PRs cover overlapping Claude subscription routing, model/skill routing, usage accounting, provider handoff, and orchestration contracts. Review their dependencies and shared schema ownership before starting another implementation:
+- [Phase 11 workstream reconciliation](docs/phase-11-workstream-reconciliation.md)
+- [Machine-readable workstream registry](registry/phase-11-workstreams.json)
+
+The coordination registry is a snapshot, not a merge-status source. Draft PR artifacts are not counted as merged, and runtime implementation remains in the separate AI Coding Hub repository.
