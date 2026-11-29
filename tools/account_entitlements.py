@@ -162,15 +162,27 @@ def eligible_capabilities(snapshot: dict, policy: dict, claude_policy: dict, now
         return []
     if snapshot["runtime_compatibility"]["evidence_state"] != "passed":
         return []
-    if policy["eligibility"]["provider_must_be_enabled_in_provider_routing_registry"]:
-        provider = next((p for p in provider_policy["providers"] if p["provider_id"] == snapshot["provider_id"]), None)
-        if provider is None or provider["enabled"] is not True:
+    if policy["eligibility"]["provider_must_be_enabled_in_phase_12_claude_routing_policy"]:
+        if snapshot["provider_id"] != claude_policy.get("provider"):
             return []
+        authentication = claude_policy.get("authentication", {})
+        if (
+            claude_policy.get("execution_mode") != "subscription"
+            or authentication.get("method") != "claude_subscription"
+            or authentication.get("api_key_fallback") is not False
+            or authentication.get("external_provider_fallback") is not False
+        ):
+            return []
+    enabled_models = {
+        model["alias"] for model in claude_policy.get("models", [])
+        if model.get("enabled") is True and model.get("requires_runtime_verification") is True
+    }
     return sorted(
         item["capability_id"]
         for item in snapshot["entitlements"]
         if item["status"] == "available"
         and item["evidence_state"] == "verified"
+        and (not item["capability_id"].startswith("model:") or item["capability_id"].split(":", 1)[1] in enabled_models)
         and item["evidence_source"] in policy["allowed_evidence_sources"]
         and _timestamp(item["observed_at"]) <= now.astimezone(timezone.utc)
         and (now.astimezone(timezone.utc) - _timestamp(item["observed_at"])).total_seconds() <= max_age * 3600
