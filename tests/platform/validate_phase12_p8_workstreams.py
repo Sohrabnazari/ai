@@ -51,8 +51,10 @@ def main():
 
     if registry["audit_snapshot"]["p8_open_draft_prs"] != [90, 91, 93, 96, 97, 101, 104]:
         fail("open P8 draft list must match the audit snapshot")
-    if registry["audit_snapshot"]["closed_duplicate_prs"] != [88, 89, 92, 100]:
+    if registry["audit_snapshot"]["closed_duplicate_prs"] != [88, 92, 100]:
         fail("closed duplicate list must match the audit snapshot")
+    if registry["audit_snapshot"]["closed_related_prs"] != [89, 103]:
+        fail("closed related workstream list must match the audit snapshot")
     if any(item.get("runtime_verified") for item in streams):
         fail("no candidate PR is allowed to claim runtime verification from this audit")
     print("Validated P8 reconciliation: 10 tracked PRs, 5 phases, 2 phases complete, P7 remains usage authority.")
