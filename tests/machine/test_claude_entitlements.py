@@ -68,6 +68,15 @@ class EntitlementTests(unittest.TestCase):
         data = fixture(); data['weekly_usage_percent'] = 101
         self.assertTrue(MODULE.validate_snapshot(data))
 
+    def test_stale_high_usage_requires_review_not_pause(self):
+        data = fixture(); data['weekly_usage_percent'] = 99
+        self.assertEqual(MODULE.evaluate(data, datetime(2026, 12, 1, 13, 0, tzinfo=timezone.utc))[0], 'needs_review')
+
+    def test_malformed_snapshot_is_rejected_without_crashing(self):
+        self.assertTrue(MODULE.validate_snapshot([]))
+        data = fixture(); data['usage_credits_enabled'] = []
+        self.assertTrue(MODULE.validate_snapshot(data))
+
     def test_unknown_credits_requires_review(self):
         data = fixture(); data['usage_credits_enabled'] = 'unknown'
         self.assertEqual(MODULE.evaluate(data, datetime(2026, 11, 29, 12, 30, tzinfo=timezone.utc))[0], 'needs_review')
