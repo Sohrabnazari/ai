@@ -164,6 +164,14 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         del policy["freshness"]["usage_max_age_minutes"]
         self.assertEqual(self.evaluate(policy=policy)["decision"], "needs_human")
 
+    def test_decision_schema_keeps_capacity_out_of_p9(self):
+        schema = load_repo_json("schemas/account-entitlement-decision.schema.json")
+        required = schema["required"]
+        self.assertIn("capacity_check_required", required)
+        self.assertIn("dispatch_authorized", required)
+        self.assertNotIn("max_concurrent_sessions", required)
+        self.assertNotIn("max_concurrent_sessions", schema["properties"])
+
     def test_decision_has_no_identity_and_never_authorizes_dispatch(self):
         result = self.evaluate()
         serialized = json.dumps(result).lower()
