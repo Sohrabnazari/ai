@@ -367,3 +367,40 @@ xychart-beta
 ```
 
 P8 has 6 sub-phases: 3 are staged in this draft PR and 3 are planned. No live provider account has been inspected. A plan tier is not treated as proof of model access. See [P8 implementation plan](phase-12-account-entitlements.md).
+
+
+## Phase 12 P8 — provider account entitlement and premium-tier discovery
+
+Phase 12 now has **8 milestones (P1–P8)**. P8 adds account entitlement discovery and local-private storage on top of the portable machine profile and usage-aware recovery contracts.
+
+| Milestone | Scope | State |
+|---|---|---|
+| P1–P3 | Machine profile, doctor, credential-safe profile portability | In progress |
+| P4 | Cross-platform bootstrap | In progress |
+| P5 | Safe project attachment/config projection | In progress; competing drafts require consolidation |
+| P6 | Claude runtime compatibility evidence | In progress; competing drafts require consolidation |
+| P7 | Usage-aware pause/resume and recovery | In progress |
+| P8 | Account entitlement discovery and local-private inventory | In progress |
+
+### P8 sub-phase delivery
+
+| Sub-phase | Deliverable | State |
+|---|---|---|
+| 1 | Provider-neutral account/plan/entitlement schema | Staged |
+| 2 | Local-private account inventory and opaque alias store | Added in P8.2 |
+| 3 | Provider-specific plan/auth/model capability discovery adapters | Planned |
+| 4 | Entitlement-aware route eligibility and subscription-first selection policy | Staged |
+| 5 | Synthetic fixtures, validator, tests and CI | Staged; CI validation pending |
+| 6 | Real account onboarding, freshness refresh and live Hub routing | Planned |
+
+**P8: 4/6 sub-phases with staged artifacts (66.7%); 0/6 accepted complete.** Live provider account discovery remains 0%. The inventory stores only operator-supplied sanitized snapshots; it does not log in, inspect credentials, call provider APIs, or infer available quota.
+
+~~~mermaid
+xychart-beta
+  title "Phase 12 P8 sub-phase artifact state"
+  x-axis ["Staged", "Planned"]
+  y-axis "Sub-phases" 0 --> 6
+  bar [4, 2]
+~~~
+
+The Phase 12 milestone count is 8; the P8 sub-phase count is 6. These are separate levels of the roadmap and must not be added together.
