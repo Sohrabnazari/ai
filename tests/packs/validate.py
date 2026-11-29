@@ -59,7 +59,7 @@ def main():
   if manifests["production-engineering"]["dependencies"].get("packs"):fail("production-engineering must not depend on another pack")
   roles=list((ROOT/"packs/production-engineering/agents").glob("*.md"))
   if len(roles)!=20:fail(f"production-engineering expected 20 specialist roles, found {len(roles)}")
-  expected={"project-initialization","feature-delivery","bug-fix","security-assessment","release","incident-response","maintenance"}
+  expected={"project-initialization","feature-delivery","bug-fix","security-assessment","release","incident-response","maintenance","software-engineering-lifecycle"}
   actual={p.stem for p in (ROOT/"packs/production-engineering/workflows").glob("*.md")}
   if not expected<=actual:fail("production-engineering missing workflows: "+", ".join(sorted(expected-actual)))
  print("Validated packs: "+", ".join(sorted(manifests)))
