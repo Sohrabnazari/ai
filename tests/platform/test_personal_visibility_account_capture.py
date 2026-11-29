@@ -71,6 +71,25 @@ class PersonalVisibilityAccountCaptureTests(unittest.TestCase):
         with self.assertRaises(CaptureError):
             capture_account(lambda _prompt: next(answers), NOW)
 
+
+    def test_unknown_plan_tier_cannot_be_marked_verified(self):
+        answers = iter([
+            "acct_linkedin-primary", "linkedin", "connected", "personal",
+            "Unknown", "unknown", "verified", "account_billing_ui"
+        ])
+        with self.assertRaises(CaptureError):
+            capture_account(lambda _prompt: next(answers), NOW)
+
+    def test_unknown_entitlement_cannot_be_marked_verified(self):
+        answers = iter([
+            "acct_linkedin-primary", "linkedin", "connected", "personal",
+            "LinkedIn Premium", "paid", "verified", "account_billing_ui",
+            "manual_only", "manual_only", "manual_only", "unknown", "unknown", "manual_only",
+            "yes", "advanced_audience_insights", "unknown", "verified", "account_billing_ui"
+        ])
+        with self.assertRaises(CaptureError):
+            capture_account(lambda _prompt: next(answers), NOW)
+
     def test_private_inventory_rejects_personal_identifiers_and_secrets(self):
         with self.assertRaises(CaptureError):
             from tools.personal_visibility_accounts import reject_sensitive
