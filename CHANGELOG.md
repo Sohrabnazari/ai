@@ -1,3 +1,11 @@
+## Unreleased — Phase 12 P8 verified account entitlements
+
+- Added a redacted account-plan and feature-entitlement evidence schema, unknown-by-default fixture, and subscription-only decision policy.
+- Added a fail-closed CLI for validation, reporting, and per-capability decisions with evidence freshness/expiry checks.
+- Added regression coverage for verified/unverified tiers, API and third-party auth rejection, stale evidence, feature eligibility, privacy, and non-inference from plan tier.
+- Reused P6 runtime capabilities, Phase 11 routing/usage telemetry, and P7 authoritative usage gating; no second router or quota ledger was introduced.
+- Live account-source integration remains planned pending a documented supported source; no private endpoints or credential stores are inspected.
+
 # Changelog
 
 ## Unreleased — Phase 12 P7 usage-aware recovery
