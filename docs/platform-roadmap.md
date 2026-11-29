@@ -19,6 +19,19 @@ The reusable template foundation is on main. Six follow-on phases exist as open 
 | Engineering OS | 9 | 2 in progress, 7 planned | E1–E2 in this branch; E3–E9 planned |
 | Remote hub runtime | 7 | H0 in progress, H1–H6 planned | H0 evidence runbook and fixtures added; provider/worker execution remains pending |
 
+
+## Numbering and scope clarification
+
+The repository contains several related delivery sequences. They must not be collapsed into one misleading phase count:
+
+- **F1–F7:** the original reusable-kit foundation and engineering sequence. F1 is merged; F2–F7 are represented by the existing stacked draft PRs #1–#6.
+- **Phase 8 capability PRs:** PR #11 adds the Architecture Learning Lab pack; PR #12 adds the Production Engineering pack. Both use the Phase 8 label but are separate capabilities, not sequential infrastructure milestones. They are not included in the 31-item F/B/E/H registry yet.
+- **Project Template Engine:** PR #10 is a Global Brain B7 sub-workstream with its own six implementation stages; those are not six new top-level platform phases.
+- **Architecture Learning Lab:** its eight learning-project stages describe the generated target application's delivery, not the AI platform's top-level phase count.
+- **Platform delivery registry:** the authoritative cross-system plan currently contains 31 milestones across four tracks: F1–F7 (7), B1–B8 (8), E1–E9 (9), and H0–H6 (7).
+
+Therefore, describe the repository as having a seven-step original kit foundation sequence plus two separately developed Phase 8 capabilities, while tracking platform implementation through the 31 F/B/E/H milestones. Do not report a single "8 of N" completion percentage from branch names.
+
 ## Delivery dependency graph
 
 ~~~mermaid
