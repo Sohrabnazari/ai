@@ -1,6 +1,6 @@
 # Dify workflow orchestration integration
 
-Status: Phase 1 architecture, boundaries, and reusable distribution contract. No Dify instance, runtime adapter, deployed workflow, or production integration is included.
+Status: Phase 1 architecture/contract and Phase 2 deterministic DSL prototype artifacts. No Dify instance import, runtime adapter, deployed workflow, or production integration has been validated.
 
 ## Decision
 
@@ -118,6 +118,9 @@ Track native CLI/subscription execution, Dify API usage, Hub-gateway API usage, 
 
 - [Dify repository](https://github.com/langgenius/dify)
 - [Dify documentation](https://docs.dify.ai/)
+- [Dify current App DSL version constant](https://github.com/langgenius/dify/blob/main/api/constants/dsl_version.py)
+- [Dify workflow DSL import/export implementation](https://github.com/langgenius/dify/blob/main/api/services/app_dsl_service.py)
+- [Dify workflow DSL fixtures](https://github.com/langgenius/dify/tree/main/api/tests/fixtures/workflow)
 - [Anthropic API documentation](https://docs.anthropic.com/)
 
 
