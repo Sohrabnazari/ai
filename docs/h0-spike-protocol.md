@@ -10,7 +10,7 @@ Status: execution protocol only. The provider execution matrix is a documentatio
 | H0-02 | Worker isolation spike | Evidence per worker scenario | Required isolation boundaries are demonstrated or the deployment model is blocked |
 | H0-03 | Infrastructure and deployment decisions | Completed [H0 decision record](hub-h0-decision-record.md) | Server facts and unresolved decisions are explicit and reviewed |
 
-Use [provider-execution-matrix.md](provider-execution-matrix.md) as a hypothesis list. Verify all claims against exact pinned versions.
+Use [provider-execution-matrix.md](provider-execution-matrix.md) as a hypothesis list. Verify all claims against exact pinned versions. The current owner-approved product constraints and unresolved deployment choices are tracked in the [H0 decision record](hub-h0-decision-record.md) and [machine-readable decision snapshot](../registry/h0-deployment-decisions.json).
 
 ## Safety rules
 
