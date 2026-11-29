@@ -155,7 +155,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
 - [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
 - [H0 infrastructure decision record](docs/hub-h0-decision-record.md)
-- [ADR-H0-004 deployment, identity, and secrets proposal](docs/adr/ADR-H0-004-initial-deployment-identity-secrets.md)
+- [ADR-H0-004 deployment, identity, and secrets proposal](docs/adr/ADR-H0-004-initial-deployment-identity-secrets.md) — owner-confirmed self-hosted, semi-autonomous, unified-integration constraints; operational choices remain proposed
 - [Machine-readable Hub deployment profile](registry/hub-deployment-profile.json)
 - [H0 redacted host inventory collector](docs/h0-inventory-collector.md)
 
