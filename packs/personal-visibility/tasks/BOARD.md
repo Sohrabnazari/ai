@@ -28,3 +28,12 @@
 | PV-23 | Run mock-only OpenCompany adapter conformance test | PV-22 | planned | Runtime Engineer | Delegation, idempotency, result normalization and denial-path evidence; no network writes |
 
 Completed means repository research/contracts exist, not that a live account was operated. PV-06 and PV-20 are blocked until separately authorized account data is available. PV-17 is not complete until CI passes. PV-22 is contract-only; PV-23 is not started. Task state in a deployment remains owned by Engineering OS.
+
+| PV-24 | Define private social account inventory and plan-tier contract | PV-17 | completed | Architect | Account inventory schema with opaque refs and provenance |
+| PV-25 | Separate subscription tier, plan entitlements, and operational/API access | PV-24 | completed | Architect | Independent verification states and capability fields |
+| PV-26 | Implement deterministic account-aware social growth ranking | PV-24, PV-25 | completed | Engineer | Weighted fit scoring and fail-closed eligibility |
+| PV-27 | Validate synthetic account inventory and growth-plan output | PV-26 | in_progress | Verifier | Schema, fixture, regression tests, and passing CI |
+| PV-28 | Inventory actual social accounts and verify plan entitlements | PV-27, PV-06 | blocked | Strategist | Explicit account authorization and account-UI evidence |
+| PV-29 | Select first growth experiment from verified available accounts | PV-28, PV-07 | blocked | Strategist + Analyst | Approved channel, baseline, target, time window, and stop condition |
+
+PV-24 through PV-27 are repository artifacts and synthetic validation only. PV-28 and PV-29 remain blocked: no real social account, subscription tier, paid entitlement, or account permission has been inspected in this work. A paid tier is never treated as proof of API access, and a higher-tier purchase is not a planner recommendation.
