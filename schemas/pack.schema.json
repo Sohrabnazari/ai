@@ -138,7 +138,7 @@
           },
           "destination": {
             "type": "string",
-            "pattern": "^\\\\.claude/"
+            "pattern": "^\\.claude/"
           },
           "strategy": {
             "enum": [
