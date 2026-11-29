@@ -290,12 +290,13 @@ def make_inventory(account: dict, now: datetime | None = None) -> dict:
     }
 
 
-def build_report(inventory: dict, objective: str, capabilities: list[str], entitlements: list[str], output_format: str) -> str:
+def build_report(inventory: dict, objective: str, capabilities: list[str], entitlements: list[str], output_format: str, now: datetime | None = None) -> str:
     plan = evaluate_inventory(
         inventory,
         objective=objective,
         required_capabilities=capabilities or None,
         required_entitlements=entitlements or None,
+        now=now,
     )
     validate_schema(plan, read_json(GROWTH_SCHEMA_PATH), "growth_plan")
     if output_format == "json":
