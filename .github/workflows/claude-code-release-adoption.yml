@@ -33,6 +33,12 @@ jobs:
         run: python3 tools/validate_claude_code_release.py
       - name: Run release policy regression tests
         run: python3 tests/machine/test_claude_code_release.py
+      - name: Compile and validate account-aware runtime evidence
+        run: |
+          python3 -m py_compile tools/claude_code_release_readiness.py tests/platform/test_claude_code_release_readiness.py
+          python3 tools/claude_code_release_readiness.py validate-runtime-evidence tests/platform/fixtures/claude-code-runtime-evidence.example.json
+      - name: Run account-aware release readiness tests
+        run: python3 tests/platform/test_claude_code_release_readiness.py
       - name: Run release account entitlement tests
         run: python3 tests/machine/test_claude_release_account.py
       - name: Run Claude plan entitlement tests
