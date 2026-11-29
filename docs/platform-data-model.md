@@ -8,7 +8,7 @@ Status: conceptual domain model for integration work. This is not a database mig
 |---|---|---|---|
 | KnowledgeItem | Global Brain | Git-backed files or Brain store | Global, project, or private scope; provenance required |
 | SourceRecord | Global Brain | Immutable source metadata and content reference | Raw source is untrusted input |
-| Skill / AgentDefinition / Policy | Global Brain or this repository | Versioned registry and files | Role/policy stays provider-neutral |
+| Skill / AgentDefinition / Policy | Global Brain or this repository | Versioned registry and files | Role/policy stays provider-neutral; profiles include anti-jobs, permissions, context budget, runtime compatibility, and output contract |
 | TemplateRelease | This repository | Git tag/release and manifests | Pin exact version/commit |
 | Project | Engineering OS | Durable DB record | References repo, project brain, policy, template pin |
 | ProjectBrainDocument | Project repository | Git-backed project context | Project owns canonical source |

@@ -1,4 +1,5 @@
 {
   "frontend": "packs/frontend",
-  "review-loop": "packs/review-loop"
+  "review-loop": "packs/review-loop",
+  "agent-intelligence": "packs/agent-intelligence"
 }

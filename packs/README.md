@@ -8,9 +8,10 @@ A pack is a versioned, independently selectable set of engineering capabilities 
 | --- | --- | --- | --- |
 | `frontend` | Frontend workflow, agents, prompts, and ticket templates | Core; `frontend-workflow` skill | Implemented |
 | `review-loop` | Independent review, verification, and evidence workflow | Core; `frontend` pack; `review-loop` skill | Implemented with a declared frontend dependency |
+| `agent-intelligence` | Provider-neutral agent profiles, anti-jobs, context and workflow contracts, and templates | Core | Implemented as reusable contracts; no runtime engine |
 | `production-engineering` | Future full engineering-team workflow | Not declared | Not implemented; intentionally excluded from the registry |
 
-The machine-readable catalog is [`registry/packs.json`](../registry/packs.json). Each registered pack must have a `manifest.json`.
+The machine-readable catalog is [`registry/packs.json`](../registry/packs.json). The Agent Intelligence pack is documented in [`docs/agent-intelligence-plan.md`](../docs/agent-intelligence-plan.md). Each registered pack must have a `manifest.json`.
 
 ## Pack boundaries
 

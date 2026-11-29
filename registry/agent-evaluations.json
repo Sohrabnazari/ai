@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "evaluations": [
+    {
+      "id": "agent-profile-contract-baseline",
+      "path": "tests/platform/fixtures/agent-evaluation.json",
+      "schema": "schemas/agent-evaluation.schema.json",
+      "runtime_status": "contract_only",
+      "result": "inconclusive"
+    }
+  ]
+}

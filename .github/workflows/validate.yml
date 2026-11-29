@@ -29,5 +29,7 @@ jobs:
         run: python3 tests/platform/validate_contracts.py
       - name: Validate Phase 9 ingestion, ownership, and H0 contracts
         run: python3 tests/platform/validate_next_phase.py
+      - name: Validate Agent Intelligence profiles, context, and workflows
+        run: python3 tests/platform/validate_agent_intelligence.py
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py

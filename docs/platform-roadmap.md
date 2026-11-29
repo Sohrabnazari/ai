@@ -4,7 +4,7 @@ Status: consolidated roadmap. Phase states distinguish merged work, open draft P
 
 ## Current repository delivery status
 
-The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. This branch begins implementation of the first four Global Brain / Engineering OS contract milestones.
+The reusable template foundation is on main. Phases 2–7 are represented by six open stacked draft PRs. Phase 8 has two parallel capability-pack draft PRs (#11 and #12). Phase 9 adds Brain ingestion, ownership concurrency, and Hub preflight contracts; Phase 10 adds Agent Intelligence contracts.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
@@ -17,7 +17,9 @@ The reusable template foundation is on main. Six follow-on phases exist as open 
 | Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
 | Global Brain | 8 | 2 in progress, 6 planned | B1–B2 in this branch; B3–B8 planned |
 | Engineering OS | 9 | 2 in progress, 7 planned | E1–E2 in this branch; E3–E9 planned |
-| Remote hub runtime | 7 | Planned | H0–H6 in remote-hub implementation plan |
+| Remote hub runtime | 7 | H0 in progress; H1–H6 planned | H0 evidence protocol; runtime experiments pending |
+| Phase 8 capability expansion | 2 | Draft PR | #11 Architecture Learning Lab; #12 Production Engineering |
+| Phase 10 Agent Intelligence | 8 | In progress | A1–A8 contract artifacts on the Phase 10 branch |
 
 ## Delivery dependency graph
 
@@ -100,11 +102,11 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **31 milestones**, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **41 milestones**, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
-- 6 open draft-PR milestones (F2–F7).
-- 7 active milestones across the contract implementation branches (B1, B2, B3, E1, E2, E3, H0).
+- 8 open draft-PR milestones (F2–F7 and C1–C2).
+- 15 active milestones across the contract implementation branches (B1–B3, E1–E3, H0, A1–A8).
 - 17 planned milestones.
 
 ~~~mermaid
@@ -112,7 +114,7 @@ xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 20
-  bar [1, 6, 7, 17]
+  bar [1, 8, 15, 17]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
@@ -150,10 +152,51 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged foundation | 1 | 3.2% |
-| Open stacked draft PR milestones | 6 | 19.4% |
-| Active implementation milestones | 7 | 22.6% |
-| Planned milestones | 17 | 54.8% |
-| **Total** | **31** | **100%** |
+| Merged foundation | 1 | 2.4% |
+| Open draft PR milestones | 8 | 19.5% |
+| Active implementation milestones | 15 | 36.6% |
+| Planned milestones | 17 | 41.5% |
+| **Total** | **41** | **100%** |
 
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
+
+
+## Phase 10 — Agent Intelligence and delegated workflows
+
+Phase 10 adds provider-neutral agent profiles, explicit anti-jobs, bounded context manifests, delegated workflow DAGs, runtime compatibility declarations, approval boundaries, operational metrics, and reusable templates. See [the Phase 10 plan](agent-intelligence-plan.md).
+
+| Milestone | Deliverable | State | Exit evidence |
+|---|---|---|---|
+| A1 | Agent definition schema and registry | In progress | Schema, seven example profiles, registry, validator |
+| A2 | Specialist profiles, anti-jobs, and permissions | In progress | Seven role profiles and policy documents; host enforcement remains future work |
+| A3 | Context manifest and compiler policy | In progress | Context schema, fixture, and compiler contract; retrieval service not implemented |
+| A4 | Delegation DAG and workflow contract | In progress | Workflow schema and feature-delivery DAG; scheduler not implemented |
+| A5 | Runtime compatibility matrix | In progress | Five documented projections; OpenCode explicitly unverified |
+| A6 | Action-bound approval integration | In progress | Approval policy contract; API not implemented |
+| A7 | Usage, audit, and operations metrics | In progress | Required evidence/metrics defined; telemetry pipeline not implemented |
+| A8 | Templates and evaluation contract | In progress | Profile/workflow templates and contract validator; runtime evaluator not implemented |
+
+### Phase 10 progress
+
+- Contract artifacts: 8/8 (100%) on this branch, pending CI and owner review.
+- Runtime implementation/verification: 0/8 (0%).
+- Owner review and merge: pending.
+- No overall completion percentage is claimed; contract coverage is not runtime completion.
+
+~~~mermaid
+xychart-beta
+  title "Phase 10 contract artifact coverage"
+  x-axis ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"]
+  y-axis "Contract coverage (%)" 0 --> 100
+  bar [100, 100, 100, 100, 100, 100, 100, 100]
+~~~
+
+~~~mermaid
+xychart-beta
+  title "Phase 10 runtime verification"
+  x-axis ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"]
+  y-axis "Runtime verification (%)" 0 --> 100
+  bar [0, 0, 0, 0, 0, 0, 0, 0]
+~~~
+
+The phase does not add an agent runner, context retrieval service, distributed scheduler, provider execution adapter, worker fleet, approval API, or runtime database to this repository.

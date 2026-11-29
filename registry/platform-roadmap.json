@@ -242,12 +242,90 @@
           ]
         }
       ]
+    },
+    {
+      "id": "phase-8-capability-expansion",
+      "name": "Phase 8 capability expansion (parallel draft PRs)",
+      "items": [
+        {
+          "id": "C1",
+          "title": "Architecture Learning Lab capability pack",
+          "state": "draft_pr",
+          "evidence": "PR #11",
+          "depends_on": [
+            "F7"
+          ]
+        },
+        {
+          "id": "C2",
+          "title": "Production Engineering team capability pack",
+          "state": "draft_pr",
+          "evidence": "PR #12",
+          "depends_on": [
+            "F7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agent-intelligence",
+      "name": "Phase 10 — Agent Intelligence and delegated workflows",
+      "items": [
+        {
+          "id": "A1",
+          "title": "Agent definition schema and versioned registry",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "A2",
+          "title": "Specialist profiles, anti-jobs, and permission contracts",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "A3",
+          "title": "Context manifest and compilation policy",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "A4",
+          "title": "Delegation DAG and workflow contract",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "A5",
+          "title": "Provider/runtime compatibility matrix",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "A6",
+          "title": "Engineering OS approval integration contract",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "A7",
+          "title": "Usage, audit, and operations metrics contract",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "A8",
+          "title": "Agent/workflow templates and evaluation contract",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        }
+      ]
     }
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 6,
-    "in_progress": 7,
+    "draft_pr": 8,
+    "in_progress": 15,
     "planned": 17
   }
 }
