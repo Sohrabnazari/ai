@@ -219,7 +219,7 @@ def write_template(path: Path) -> None:
     flags = "x"
     try:
         with path.open(flags, encoding="utf-8") as handle:
-            handle.write(json.dumps(template, indent=2) + "\\n")
+            handle.write(json.dumps(template, indent=2) + "\n")
     except FileExistsError as exc:
         raise InventoryError(f"Refusing to overwrite existing file: {path}") from exc
     path.chmod(0o600)
