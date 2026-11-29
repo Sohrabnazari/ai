@@ -44,7 +44,7 @@ The recommendations below are not verified facts or authorization to deploy. The
 | Resource envelope | Set after server inventory and workload benchmark | owner input required | Supply host capacity |
 | Recovery | Encrypted off-host backup; RPO/RTO pending | owner input required | Set and test RPO/RTO |
 
-## Operating requirements
+## Owner decision worksheet (complete after review)
 
 | Decision | Options to evaluate | Decision | Evidence / rationale |
 |---|---|---|---|
