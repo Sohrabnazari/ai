@@ -18,6 +18,8 @@ The reusable template foundation is on main. Six follow-on phases exist as open 
 | Global Brain | 8 | 3 in progress, 5 planned | B1–B3 active; B4–B8 planned |
 | Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 active; E4–E9 planned |
 | Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 planned |
+| Agent Intelligence | 8 | 1 in progress, 7 planned | A1 research governance active; A2–A8 planned |
+| Media Production | 6 | 2 complete, 4 planned | M1–M2 research/contracts complete; M3–M6 runtime integrations planned |
 
 ## Delivery dependency graph
 
@@ -100,19 +102,20 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **39 milestones** across five delivery tracks, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **45 milestones** across seven roadmap tracks, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
 - 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A1).
-- 24 planned milestones.
+- 2 complete Phase 11 research/contract milestones.
+- 28 planned milestones.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
-  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 24
-  bar [1, 6, 8, 24]
+  x-axis ["Merged", "Draft PR", "In progress", "Complete", "Planned"]
+  y-axis "Milestones" 0 --> 28
+  bar [1, 6, 8, 2, 28]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
@@ -150,11 +153,12 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged foundation | 1 | 3.2% |
-| Open stacked draft PR milestones | 6 | 19.4% |
-| Active implementation milestones | 7 | 22.6% |
-| Planned milestones | 17 | 54.8% |
-| **Total** | **31** | **100%** |
+| Merged foundation | 1 | 2.2% |
+| Open stacked draft PR milestones | 6 | 13.3% |
+| Active implementation milestones | 8 | 17.8% |
+| Complete Phase 11 research/contracts | 2 | 4.4% |
+| Planned milestones | 28 | 62.2% |
+| **Total** | **45** | **100%** |
 
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
 
@@ -191,11 +195,12 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged foundation | 1 | 3.2% |
-| Open stacked draft PR milestones | 6 | 19.4% |
-| Active implementation milestones | 7 | 22.6% |
-| Planned milestones | 17 | 54.8% |
-| **Total** | **31** | **100%** |
+| Merged foundation | 1 | 2.2% |
+| Open stacked draft PR milestones | 6 | 13.3% |
+| Active implementation milestones | 8 | 17.8% |
+| Complete Phase 11 research/contracts | 2 | 4.4% |
+| Planned milestones | 28 | 62.2% |
+| **Total** | **45** | **100%** |
 
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
 
@@ -239,10 +244,61 @@ This chart reports milestone state, not implementation effort. A1 is not complet
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged | 1 | 2.6% |
-| Open stacked draft PR | 6 | 15.4% |
-| In progress | 8 | 20.5% |
-| Planned | 24 | 61.5% |
-| **Total** | **39** | **100%** |
+| Merged | 1 | 2.2% |
+| Open stacked draft PR | 6 | 13.3% |
+| In progress | 8 | 17.8% |
+| Complete (Phase 11 research/contracts) | 2 | 4.4% |
+| Planned | 28 | 62.2% |
+| **Total** | **45** | **100%** |
 
 Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
+
+
+## Phase 11 — Media Production Pipeline
+
+Media production is an optional downstream capability. It does not own task state, Brain data, provider routing, approvals, or runtime infrastructure. See [the Phase 11 pack](../packs/media-production/README.md), [architecture](../packs/media-production/architecture.md), and [six-phase roadmap](../packs/media-production/roadmap.md).
+
+| ID | Deliverable | State |
+|---|---|---|
+| M1 | Research and license baseline for OpenMontage, HyperFrames, and VoiceStudio | Complete |
+| M2 | Architecture, schemas, skill, and safe capability pack | Complete |
+| M3 | HyperFrames renderer adapter | Planned |
+| M4 | VoiceStudio voice adapter and language evaluation | Planned |
+| M5 | OpenMontage pipeline adapter | Planned |
+| M6 | End-to-end pilot and adoption decision | Planned |
+
+~~~mermaid
+flowchart TD
+ M1[Research + licensing] --> M2[Architecture + contracts]
+ M2 --> M3[HyperFrames adapter]
+ M2 --> M4[VoiceStudio adapter]
+ M3 --> M5[OpenMontage adapter]
+ M4 --> M5
+ M5 --> M6[Ahriman + technical-demo pilot]
+~~~
+
+### Phase 11 progress
+
+- Documentation and contract delivery: **2/6 (33.3%)** by milestone count.
+- Runtime integration: **0/4 (0%)**; M3–M6 have not been executed.
+- No upstream application, adapter, or rendered media is claimed as installed or tested.
+
+~~~mermaid
+xychart-beta
+ title "Phase 11 milestone status"
+ x-axis ["Complete", "Planned"]
+ y-axis "Milestones" 0 --> 6
+ bar [2, 4]
+~~~
+
+### Current platform milestone snapshot
+
+The registry contains **45 milestones**: 1 merged, 6 open draft-PR milestones, 8 in progress, 2 complete Phase 11 design/research milestones, and 28 planned. These are milestone counts, not effort-weighted progress.
+
+~~~mermaid
+xychart-beta
+ title "Platform milestones by state"
+ x-axis ["Merged", "Draft PR", "In progress", "Complete", "Planned"]
+ y-axis "Milestones" 0 --> 28
+ bar [1, 6, 8, 2, 28]
+~~~

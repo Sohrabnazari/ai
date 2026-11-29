@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — Phase 11 Media Production Pipeline
+
+- Added a provider-neutral media-production capability pack and agent skill for optional OpenMontage, HyperFrames, and VoiceStudio workflows.
+- Added production-brief and run-evidence schemas, templates, fixtures, and validation.
+- Added tool responsibility, license, consent, approval, architecture, and integration-boundary documentation.
+- Added a six-phase roadmap and an Ahriman 60-second cinematic pilot brief.
+- Updated the platform roadmap to 45 milestones and added Phase 11 progress data/charts.
+- No upstream applications, adapters, API keys, model weights, or rendered media are claimed as installed or tested.
+
+
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
 
 - Added provider-independent Agent Intelligence architecture, keeping AgentMemory canonical and separating roles from provider/model routing.

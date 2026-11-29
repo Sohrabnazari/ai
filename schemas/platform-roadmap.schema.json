@@ -98,7 +98,8 @@
         "merged",
         "draft_pr",
         "in_progress",
-        "planned"
+        "planned",
+        "complete"
       ],
       "properties": {
         "merged": {
@@ -114,6 +115,10 @@
           "minimum": 0
         },
         "planned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "complete": {
           "type": "integer",
           "minimum": 0
         }
