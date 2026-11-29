@@ -146,48 +146,7 @@ xychart-beta
 
 The chart measures contract-artifact delivery only. It is not a runtime completion percentage. H0 cannot exit until real CLI/worker experiments produce evidence and a decision record.
 
-### Updated platform milestone state
-
-| State | Count | Share |
-|---|---:|---:|
-| Merged foundation | 1 | 3.2% |
-| Open stacked draft PR milestones | 6 | 19.4% |
-| Active implementation milestones | 7 | 22.6% |
-| Planned milestones | 17 | 54.8% |
-| **Total** | **31** | **100%** |
-
-Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
-
-
-## Phase 9 — Brain ingestion, ownership concurrency, and H0 preflight
-
-Phase 9 continues the Global Brain and Engineering OS tracks while preparing the Remote AI Hub runtime without moving runtime code into this repository.
-
-| Milestone | Deliverable | State | Exit evidence |
-|---|---|---|---|
-| B3 | Immutable source ingestion, idempotency, scope-aware deduplication | In progress | Event/receipt schemas, fixtures, validator; live ingestion service remains future work |
-| E3 | Exclusive write leases, path overlap checks, lease expiry, fencing tokens | In progress | Ownership claim schema, fixture, conflict validator; distributed scheduler remains future work |
-| H0 | Provider execution and worker isolation experiments | In progress | Ten-scenario evidence contract and execution protocol; fixture is explicitly not_run |
-
-### Phase 9 progress
-
-- Contract artifacts: 3 of 3 milestone contracts added.
-- Automated contract validation: added to CI; result pending this branch's workflow run.
-- Live Brain ingestion service: not implemented.
-- Distributed ownership scheduler: not implemented.
-- Live provider/worker experiments: 0 of 10 scenarios executed in the fixture; H0 is not complete.
-
-```mermaid
-xychart-beta
-  title "Phase 9 milestone contract delivery"
-  x-axis ["B3 ingestion", "E3 ownership", "H0 experiment protocol"]
-  y-axis "Contract artifacts (%)" 0 --> 100
-  bar [100, 100, 100]
-```
-
-The chart measures contract-artifact delivery only. It is not a runtime completion percentage. H0 cannot exit until real CLI/worker experiments produce evidence and a decision record.
-
-### Updated platform milestone state
+### Historical platform milestone state at Phase 9
 
 | State | Count | Share |
 |---|---:|---:|
@@ -235,7 +194,7 @@ xychart-beta
 
 This chart reports milestone state, not implementation effort. A1 is not complete until its registry/policy validation passes in CI and its provenance/review rules are accepted. No runtime completion is claimed.
 
-### Integrated roadmap state after Phase 10 planning
+### Historical integrated roadmap snapshot after Phase 10 planning
 
 | State | Count | Share |
 |---|---:|---:|
@@ -288,7 +247,7 @@ xychart-beta
 
 The chart distinguishes artifacts present in this branch from working runtime behavior. It is not a release-readiness or overall platform-completion percentage.
 
-The integrated roadmap now tracks **46 milestones across Phases 1–11**: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Counts describe milestone states, not effort-weighted completion.
+Historical Phase 11 checkpoint: the integrated roadmap tracked **46 milestones across Phases 1–11**. This snapshot is superseded by the current 54-milestone registry below. Counts describe milestone states, not effort-weighted completion.
 
 
 ## Phase 12 — Portable Claude workstation and account entitlements
