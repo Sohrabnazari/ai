@@ -116,7 +116,7 @@ class AccountEntitlementTests(unittest.TestCase):
         snapshot["provider_id"] = "grok-build"
         self.assertEqual(contracts.eligible_capabilities(snapshot, policy(), provider_policy(), NOW), [])
 
-    def test_credentials_and_raw_account_identifiers_are_rejected(self):
+    def test_model_not_enabled_by_claude_policy_is_not_eligible(self):\n        snapshot = observed_fixture()\n        claude_policy = provider_policy()\n        claude_policy["models"] = [m for m in claude_policy["models"] if m["alias"] != "opus"]\n        self.assertNotIn("model:opus", contracts.eligible_capabilities(snapshot, policy(), claude_policy, NOW))\n\n    def test_credentials_and_raw_account_identifiers_are_rejected(self):
         snapshot = observed_fixture()
         snapshot["access_token"] = "never-store"
         with self.assertRaisesRegex(contracts.ContractError, "Sensitive field"):
