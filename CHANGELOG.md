@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — AI Native platform integration
+
+- Added the integrated Global Brain / Project Brain / Engineering OS / AI Coding Hub architecture and explicit ownership boundaries.
+- Added the platform data model, including task/run/approval/usage/audit and knowledge provenance entities.
+- Added a 31-milestone machine-readable roadmap, dependency graph, and milestone-state chart.
+- Added a standard-library roadmap validator and CI coverage.
+- Documented the separate runtime repository boundary and preserved the existing safe installer and remote-hub H0-H6 plan.
+
 ## 0.3.0
 
 ### Phase 6 — Regression hardening
@@ -9,7 +17,7 @@
 - Made rollback verify the transaction lockfile, installed file hashes, and backup hashes before restoring any file.
 - Made rollback abort without partial restoration when project files changed after installation.
 - Removed the installer-created lockfile when rolling back a first-time installation.
-- Added a provider-by-provider runtime smoke-test matrix with evidence requirements for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.\n- GitHub Actions passed provider validation, pack validation, and all 11 installer tests on the Phase 6 branch.
+- Added a provider-by-provider runtime smoke-test matrix with evidence requirements for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.
 
 ### Phase 5 — Safe installer foundation
 

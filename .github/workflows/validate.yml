@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - "feat/phase-*"
+      - "feat/ai-native-*"
 
 permissions:
   contents: read
@@ -24,3 +25,5 @@ jobs:
         run: python3 tests/packs/validate.py
       - name: Test safe installer
         run: python3 tests/installer/test_manage.py
+      - name: Validate integrated platform roadmap
+        run: python3 tests/platform/validate_roadmap.py
