@@ -23,7 +23,16 @@ def load(path: Path):
         fail(f"cannot load {path.relative_to(ROOT)}: {error}")
 
 
-def validate(value, schema, path="$"):
+def validate(value, schema, path="$", root_schema=None):
+    root_schema = root_schema or schema
+    reference = schema.get("$ref")
+    if reference:
+        if not reference.startswith("#/$defs/"):
+            raise ValueError(f"{path}: unsupported schema reference {reference}")
+        target = root_schema
+        for segment in reference[2:].split("/"):
+            target = target[segment]
+        return validate(value, target, path, root_schema)
     kind = schema.get("type")
     checks = {
         "object": lambda item: isinstance(item, dict),
@@ -46,7 +55,7 @@ def validate(value, schema, path="$"):
         if schema.get("uniqueItems") and len(value) != len(set(value)):
             raise ValueError(f"{path}: duplicate array entries")
         for index, item in enumerate(value):
-            validate(item, schema.get("items", {}), f"{path}[{index}]")
+            validate(item, schema.get("items", {}), f"{path}[{index}]", root_schema)
     if isinstance(value, dict):
         missing = set(schema.get("required", [])) - set(value)
         if missing:
@@ -58,9 +67,9 @@ def validate(value, schema, path="$"):
                 raise ValueError(f"{path}: unexpected properties {sorted(extra)}")
         for key, item in value.items():
             if key in properties:
-                validate(item, properties[key], f"{path}.{key}")
+                validate(item, properties[key], f"{path}.{key}", root_schema)
     for definition in schema.get("allOf", []):
-        validate(value, definition, path)
+        validate(value, definition, path, root_schema)
 
 
 def is_within(child: str, parent: str) -> bool:
@@ -76,7 +85,7 @@ def main() -> None:
         fail("unexpected schema title")
 
     try:
-        validate(example, schema)
+        validate(example, schema, root_schema=schema)
     except (ValueError, TypeError, KeyError) as error:
         fail(str(error))
 
