@@ -264,6 +264,7 @@ Phase 13 adds account-level discovery on top of Phase 11 routing and Phase 12 us
 - [Architecture, account data contract and rollout](docs/subscription-account-capacity-discovery.md)
 - [Account snapshot schema](schemas/subscription-account-snapshot.schema.json)
 - [Capacity decision schema](schemas/subscription-capacity-decision.schema.json)
+- [Sanitized account capacity report schema](schemas/subscription-account-capacity-report.schema.json)
 - [Example policy](registry/subscription-account-capacity-policy.example.json)
 - [Decision engine](tools/subscription_account_capacity.py)
 
