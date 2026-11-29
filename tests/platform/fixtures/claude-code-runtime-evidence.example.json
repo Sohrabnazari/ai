@@ -17,5 +17,5 @@
   },
   "model_aliases": [{"alias": "claude-fable-5-2", "state": "available", "verified_at": "2026-11-29T11:55:00Z"}],
   "usage": {"state": "available", "source": "provider_usage_ui", "confidence": "authoritative", "verified_at": "2026-11-29T11:57:00Z"},
-  "billing": {"usage_credits": "disabled", "fable_reset_eligibility": "eligible", "verified_at": "2026-11-29T11:55:00Z"}
+  "billing": {"usage_credits": "disabled", "fable_reset_eligibility": "unknown", "verified_at": "2026-11-29T11:55:00Z"}
 }
