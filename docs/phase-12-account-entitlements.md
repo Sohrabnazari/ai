@@ -76,7 +76,7 @@ xychart-beta
 
 ## Account visibility and review boundary
 
-The ChatGPT account context available to this session is Free. The connected GitHub integration does not reveal Claude or Grok subscription tiers, and no provider login/account inspection was performed. No real account status is included in the committed fixture or public registry. After review, local runtime discovery should enumerate the user's actual connected accounts and report only the fields that providers expose.
+The connected GitHub integration does not reveal Claude, OpenAI, or Grok subscription tiers, and no provider login/account inspection was performed for this repository task. Real account status is not committed to the public repository. After review, local runtime discovery should enumerate only explicitly connected accounts and retain sanitized evidence locally.
 
 ## Acceptance criteria for runtime implementation
 
