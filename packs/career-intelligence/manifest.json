@@ -2,7 +2,7 @@
   "id": "career-intelligence",
   "name": "Career Intelligence",
   "version": "0.1.0",
-  "description": "Private, evidence-backed career knowledge, job evaluation, application preparation, LinkedIn positioning, and application tracking workflows.",
+  "description": "Private, evidence-backed career knowledge, job evaluation, application preparation, LinkedIn positioning, career development planning, and application tracking workflows.",
   "dependencies": {
     "core": "0.3.0",
     "skills": ["career-intelligence"]
@@ -14,6 +14,7 @@
     {"source": "templates/career-profile.template.json", "destination": ".ai/vendor/packs/career-intelligence/templates/career-profile.template.json", "strategy": "create-if-missing"},
     {"source": "templates/achievement-bank.template.md", "destination": ".ai/vendor/packs/career-intelligence/templates/achievement-bank.template.md", "strategy": "create-if-missing"},
     {"source": "templates/job-scorecard.template.md", "destination": ".ai/vendor/packs/career-intelligence/templates/job-scorecard.template.md", "strategy": "create-if-missing"},
-    {"source": "templates/application-record.template.json", "destination": ".ai/vendor/packs/career-intelligence/templates/application-record.template.json", "strategy": "create-if-missing"}
+    {"source": "templates/application-record.template.json", "destination": ".ai/vendor/packs/career-intelligence/templates/application-record.template.json", "strategy": "create-if-missing"},
+    {"source": "templates/engineering-career-growth-plan.template.md", "destination": ".ai/vendor/packs/career-intelligence/templates/engineering-career-growth-plan.template.md", "strategy": "create-if-missing"}
   ]
 }
