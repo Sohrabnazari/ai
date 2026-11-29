@@ -1,10 +1,10 @@
-# Phase 12 — Portable Claude Max machine kit
+# Phase 12 — Portable Claude workstation and account entitlement discovery
 
 Status: implementation branch. This phase makes the reusable AI engineering kit reproducible across developer machines while keeping authentication and private runtime state local.
 
 ## Objective
 
-Reuse the same Claude Code setup on a new workstation, validate prerequisites, export/import a portable machine profile, and attach projects using the existing safe pack installer. The execution target is Claude Code authenticated locally with a Claude Max subscription. The profile does not assume API access, quota pooling, cross-account switching, or transferable subscription credentials.
+Reuse the same Claude Code setup on a new workstation, validate prerequisites, export/import a portable machine profile, and attach projects using the existing safe pack installer. The initial machine profile targets Claude Code, but P8 adds provider-neutral account entitlement evidence. It does not assume that the user has a Max/Ultra plan, that every provider is connected, or that a plan label guarantees model access.
 
 This repository remains the distribution plane. The running AI Coding Hub, remote worker service, database, dashboard backend, and secret store remain separate runtime products.
 
@@ -93,7 +93,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 8 milestones: all 8 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5. P8 account discovery/runtime integration remains unimplemented.
+Phase 12 has 8 milestones: all 8 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement and tier-aware eligibility are in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5. P8 account discovery/runtime integration remains unimplemented.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
