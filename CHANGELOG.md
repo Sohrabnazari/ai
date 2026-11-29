@@ -1,3 +1,5 @@
+# Changelog
+
 ## Unreleased — Phase 10 V10 private social account inventory
 
 - Added an offline local CLI to create unknown-by-default social account inventories, add opaque account slots, validate plan/entitlement evidence, print a redacted report, and run the existing deterministic growth planner.
