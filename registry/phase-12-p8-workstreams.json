@@ -215,11 +215,13 @@
   ],
   "existing_follow_on_branches": [
     {
-      "id": "phase12-p9-entitlement-dispatch",
-      "branch": "feat/phase-12-p9-entitlement-dispatch-evaluator-2026-11-29",
-      "scope": "Deterministic eligibility/dispatch decision evaluator and tests; diverges from P8 PR #93 by 14 commits ahead and 45 behind",
-      "state": "branch_exists_pr_not_found",
-      "runtime_verified": false
+      "id": "phase12-p9-canonical-p8-port",
+      "branch": "feat/phase-12-p9-dispatch-evaluator-on-canonical-p8-2026-11-29",
+      "scope": "P9 evaluator port using canonical P8 snapshot",
+      "state": "open_pr",
+      "runtime_verified": false,
+      "related_pr": 128,
+      "history_state": "25 commits ahead and 8 behind P8 at latest scan; GitHub mergeable=false; latest P8 files synchronized but branch rebase/conflict resolution remains a merge gate"
     },
     {
       "id": "phase13-local-account-discovery",
@@ -261,14 +263,6 @@
       "base_roadmap_state": "P12 has P1-P7 and integrated total 59; stale relative to P8 PR #93"
     },
     {
-      "id": "phase12-p9-canonical-p8-port",
-      "branch": "feat/phase-12-p9-dispatch-evaluator-on-canonical-p8-2026-11-29",
-      "scope": "P9 evaluator port using canonical P8 snapshot",
-      "state": "open_pr",
-      "related_pr": 128,
-      "runtime_verified": false
-    },
-    {
       "id": "phase12-p9-role-aware-model-gates",
       "branch": "review/phase-12-p9-role-aware-entitlement-gates-2026-11-29",
       "scope": "Advisor/worker model gates with no silent downgrade",
@@ -303,9 +297,17 @@
     {
       "id": "phase11-codex-auth-preflight",
       "branch": "feat/phase-11-r3-codex-account-auth-preflight-2026-11-29",
-      "scope": "Codex CLI authentication preflight; compare with broader PR #120",
+      "scope": "Codex CLI auth preflight; compare with broader PR #120",
       "state": "open_pr",
       "related_pr": 117,
+      "runtime_verified": false
+    },
+    {
+      "id": "phase11-r3-provider-auth-probes",
+      "branch": "feat/phase-11-r3-provider-auth-probes-2026-11-29",
+      "scope": "Privacy-safe Claude and Codex auth probes; no plan/quota proof",
+      "state": "open_pr",
+      "related_pr": 120,
       "runtime_verified": false
     }
   ],
@@ -347,10 +349,30 @@
   "roadmap_reconciliation": {
     "canonical_p8_branch": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29",
     "canonical_p8_milestones": 54,
-    "phase12_milestones": 8,
+    "p9_milestones": 1,
+    "phase12_milestones": 9,
+    "canonical_p8_p9_total": 55,
     "phase13_branch_reported_milestones": 59,
     "phase13_branch_phase12_count": 7,
-    "expected_combined_milestones_after_p8_stack": 60,
-    "merge_gate": "rebase Phase 13 branches on reviewed P8 and reconcile registry/README before merge"
+    "expected_combined_milestones_after_p8_p9_stack": 61,
+    "merge_gate": "rebase Phase 13 branches on reviewed P8+P9 and reconcile registry/README before merge"
+  },
+  "p9_evaluator_candidates": {
+    "canonical_pr": 128,
+    "canonical_branch": "feat/phase-12-p9-dispatch-evaluator-on-canonical-p8-2026-11-29",
+    "alternatives": [
+      {
+        "pr": 122,
+        "role": "eligibility evaluator variant",
+        "disposition": "compare_unique_deltas_only"
+      },
+      {
+        "pr": 125,
+        "role": "advisor-worker model mapping variant",
+        "disposition": "keep role mapping optional and evidence-backed; do not hard-code model roles"
+      }
+    ],
+    "canonical_reason": "PR #128 is explicitly ported onto the selected P8 contract and includes active/trial, auth, exact-model, usage freshness, no-fallback, and two-session-cap rules.",
+    "runtime_verified": false
   }
 }
