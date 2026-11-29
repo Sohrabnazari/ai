@@ -64,12 +64,13 @@ def _exact_keys(value: dict, expected: set[str], label: str) -> None:
 def validate_snapshot(snapshot: dict) -> bool:
     _require(isinstance(snapshot, dict), "Snapshot must be an object.")
     _exact_keys(snapshot, {
-        "schema_version", "snapshot_id", "provider_id", "account_ref",
+        "schema_version", "snapshot_kind", "snapshot_id", "provider_id", "account_ref",
         "account_state", "selected_for_execution", "auth_mode", "billing_mode",
         "plan", "entitlements", "runtime_compatibility", "observed_at",
         "expires_at", "privacy"
     }, "Snapshot")
     _require(snapshot["schema_version"] == "1.0.0", "Unsupported schema version.")
+    _require(snapshot["snapshot_kind"] in {"observed", "synthetic"}, "Invalid snapshot_kind.")
     _require(bool(snapshot["snapshot_id"]), "snapshot_id is required.")
     _require(bool(re.fullmatch(r"[a-z0-9][a-z0-9-]*", snapshot["provider_id"])), "Invalid provider_id.")
     _require(bool(ACCOUNT_REF.fullmatch(snapshot["account_ref"])), "account_ref must be an opaque local reference.")
