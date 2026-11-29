@@ -100,18 +100,18 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **31 milestones**, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **37 milestones**, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
-- 6 open draft-PR milestones (F2–F7).
+- 7 open draft-PR milestones (F2–F7 and C1).
 - 7 active milestones across the contract implementation branches (B1, B2, B3, E1, E2, E3, H0).
-- 17 planned milestones.
+- 22 planned milestones.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 20
+  y-axis "Milestones" 0 --> 22
   bar [1, 6, 7, 17]
 ~~~
 
@@ -151,9 +151,35 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 | State | Count | Share |
 |---|---:|---:|
 | Merged foundation | 1 | 3.2% |
-| Open stacked draft PR milestones | 6 | 19.4% |
-| Active implementation milestones | 7 | 22.6% |
-| Planned milestones | 17 | 54.8% |
-| **Total** | **31** | **100%** |
+| Open stacked draft PR milestones | 7 | 18.9% |
+| Active implementation milestones | 7 | 18.9% |
+| Planned milestones | 22 | 59.5% |
+| **Total** | **37** | **100%** |
 
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
+
+
+## Career Intelligence track — six phases
+
+Career Intelligence is a private Global Brain capability. This repository contains reusable contracts, blank templates, and workflows only. Real CVs, work history, recruiter contacts, applications, and interview notes stay in the user's private Brain.
+
+| Phase | Scope | State |
+|---|---|---|
+| C1 | Domain foundation, privacy policy, schemas, pack, skill, and blank templates | Draft PR |
+| C2 | Private career Brain, source ingestion, achievement bank, resume variants | Planned |
+| C3 | Job discovery, deduplication, AIHawk adapter | Planned |
+| C4 | LinkedIn profile, interview story bank, and content workflows | Planned |
+| C5 | Job-fit evaluation, gap analysis, tailored CV and cover letters | Planned |
+| C6 | Application CRM, contacts, follow-ups, interview feedback, analytics | Planned |
+
+~~~mermaid
+xychart-beta
+  title "Career Intelligence phases by delivery state"
+  x-axis ["Draft PR", "Planned"]
+  y-axis "Phases" 0 --> 6
+  bar [1, 5]
+~~~
+
+**Career progress: 1/6 phases (16.7%) has implementation in the review branch.** C1 awaits review and merge; C2-C6 are planned. This is a phase-count indicator, not effort-weighted progress or production readiness.
+
+Detailed plan: docs/career-intelligence-roadmap.md. Domain and privacy boundaries: docs/career-intelligence-architecture.md.
