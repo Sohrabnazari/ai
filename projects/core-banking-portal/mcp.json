@@ -1,0 +1,53 @@
+{
+    "mcpServers": {
+        "nx-mcp": {
+            "command": "npx",
+            "args": ["-y", "nx-mcp@latest", ".", "--no-minimal"],
+            "startupTimeoutSec": 60
+        },
+        "docs-manager": {
+            "command": "npx",
+            "args": ["-y", "mcp-docs-service", "./apps/docs-portal/content"]
+        },
+        "graphify": {
+            "command": "node",
+            "args": ["./tools/ai/run-graphify-mcp.mjs"]
+        },
+        "playwright": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@playwright/mcp@latest",
+                "--browser=chrome",
+                "--caps=testing,network,storage"
+            ]
+        },
+        "chrome-devtools": {
+            "command": "npx",
+            "args": ["-y", "chrome-devtools-mcp@latest", "--headless=true"]
+        },
+        "next-devtools": {
+            "command": "npx",
+            "args": ["-y", "next-devtools-mcp@latest"],
+            "env": {
+                "NEXT_TELEMETRY_DISABLED": "1"
+            }
+        },
+        "antd": {
+            "command": "npx",
+            "args": ["-y", "@ant-design/cli", "mcp"]
+        },
+        "context7": {
+            "command": "npx",
+            "args": ["-y", "@upstash/context7-mcp@latest"]
+        },
+        "breaking-changes": {
+            "command": "npx",
+            "args": ["-y", "breaking-changes-mcp"]
+        },
+        "core-banking-storybook": {
+            "type": "http",
+            "url": "http://localhost:6006/mcp"
+        }
+    }
+}

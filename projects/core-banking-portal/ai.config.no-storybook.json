@@ -1,0 +1,47 @@
+{
+    "enabled": true,
+    "agent": {
+        "name": "auto",
+        "mode": "review"
+    },
+    "features": {
+        "runQualityChecks": false,
+        "captureConsole": false,
+        "reviewConsole": false,
+        "checkScriptRules": false,
+        "useSkills": true,
+        "useMcp": true,
+        "reviewWithAgent": false,
+        "allowAutoFix": false
+    },
+    "skills": {
+        "enabled": ["*"],
+        "disabled": []
+    },
+    "mcp": {
+        "enabled": true,
+        "servers": {
+            "nx-mcp": true,
+            "playwright": true,
+            "chrome-devtools": true,
+            "next-devtools": true,
+            "antd": true,
+            "context7": true,
+            "breaking-changes": true,
+            "graphify": true,
+            "docs-manager": true
+        }
+    },
+    "checks": {
+        "runLint": false,
+        "runTests": false,
+        "runBuild": false,
+        "runTypeCheck": false,
+        "checkScripts": false
+    },
+    "testFailure": {
+        "mode": "warn",
+        "attempts": 0
+    },
+    "applications": ["deposit-portal", "loc-portal"]
+}

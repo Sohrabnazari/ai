@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sudo apt-get update)",
+      "Bash(sudo apt-get install -y hyperfine sheldon)",
+      "Bash(sudo apt-get install -y cargo tmux)",
+      "Bash(git log *)",
+      "Bash(curl -s -m 8 -o /dev/null -w \"%{http_code}\\\\n\" http://10.0.18.115:9080/deposit/sds/swagger-ui/index.html)",
+      "Bash(node -e ' *)",
+      "Bash(git show *)",
+      "Bash(git grep *)",
+      "Bash(cd *)",
+      "Bash(node *)",
+      "Bash(npm run *)"
+    ]
+  },
+  "enabledMcpjsonServers": [
+    "docs-manager",
+    "graphify",
+    "nx-mcp",
+    "playwright",
+    "chrome-devtools",
+    "next-devtools",
+    "antd",
+    "context7",
+    "breaking-changes"
+  ]
+}
