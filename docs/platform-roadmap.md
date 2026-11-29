@@ -323,7 +323,7 @@ xychart-beta
   bar [5, 2]
 ```
 
-This chart reports milestone state, not effort-weighted completion. The five in-progress milestones remain open pending review and real-machine evidence. CI validation for this stacked branch is pending. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. The five in-progress milestones remain open pending review and real-machine evidence. GitHub Actions run #586 passed; target-project attachment smoke tests remain pending. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 
