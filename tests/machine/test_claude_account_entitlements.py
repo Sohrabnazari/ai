@@ -309,6 +309,7 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertEqual(snapshot["subscription_status"], "active")
         self.assertEqual(snapshot["ultra_verification"], "verified")
         self.assertEqual(snapshot["usage_evidence"]["confidence"], "observed")
+        self.assertEqual(snapshot["usage_evidence"]["capture_mode"], "manual_observation")
         self.assertEqual(snapshot["models_source"], "claude_code_model")
         self.assertEqual(snapshot["available_model_aliases"], ["haiku", "opus", "sonnet"])
         account.validate_snapshot(snapshot, catalog())
