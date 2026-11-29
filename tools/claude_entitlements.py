@@ -294,6 +294,7 @@ def main() -> int:
     if args.command == "validate":
         print("Snapshot structure is valid.")
         return 0
+    snapshot["local_preflight"] = detect_local_environment()
     decision, reasons = evaluate(snapshot)
     snapshot["decision"], snapshot["reasons"] = decision, reasons
     print_report(snapshot, args.snapshot)
