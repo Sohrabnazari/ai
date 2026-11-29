@@ -117,3 +117,60 @@ See [P7 pause/resume and recovery contracts](phase-12-recovery-and-pause-resume.
 - Every resume requires human approval and checkpoint/workspace revalidation.
 
 P7 contract artifacts: phases 1–4 complete (4/6, 66.7%); phase 5 validation pending CI; phase 6 runtime planned. Runtime verification: 0/5 scenarios. The runtime scheduler, encrypted checkpoint store, and live pause/resume tests remain future work.
+
+
+## P8 — Account entitlement and premium-tier discovery
+
+P8 extends Phase 12 beyond the portable Claude machine profile. It does not assume that every provider account is connected or that a paid plan exposes every model.
+
+### Eight milestones
+
+| ID | Milestone | State | Exit evidence |
+|---|---|---|---|
+| P1 | Machine profile contract | In progress — PR #57 | Versioned profile schema and preset |
+| P2 | Machine detection and doctor | In progress — PR #57 | OS/runtime prerequisites |
+| P3 | Credential-safe profile export/import | In progress — PR #57 | Integrity-checked, secret-free archive |
+| P4 | Cross-platform bootstrap | In progress — PR #60 | Allowlisted package-manager actions |
+| P5 | Safe project attachment/config projection | In progress — competing PRs #76/#78/#79 | One canonical implementation selected and tested |
+| P6 | Claude runtime compatibility evidence | In progress — competing PRs #77/#80 | Runtime capability evidence |
+| P7 | Usage-aware pause/resume and recovery | In progress — PR #81 | Authoritative usage gate and recovery contracts |
+| **P8** | **Account entitlement and premium-tier discovery** | **In progress — this PR** | Account snapshot, privacy policy, eligibility rules, validator and CI |
+
+### P8 delivery phases
+
+| Sub-phase | Deliverable | State |
+|---|---|---|
+| 1 | Provider-neutral account/plan/entitlement schema | Added in this PR |
+| 2 | Local-private account inventory and opaque aliases | Planned for Hub runtime |
+| 3 | Provider-specific account/plan/capability discovery adapters | Planned; provider support must be verified |
+| 4 | Entitlement-aware route eligibility and existing-subscription preference | Policy added in this PR |
+| 5 | Synthetic fixtures, safety validator, regression tests and CI | Added in this PR; CI pending |
+| 6 | Real account onboarding, stale-state refresh and live routing integration | Planned for Hub runtime |
+
+**P8 progress: 0/6 accepted complete; 3/6 have staged artifacts in this draft PR (50% staged).** Runtime account discovery is 0%: the contract layer does not log in to providers, inspect browser profiles, read credentials, or call account APIs.
+
+### Account selection rules
+
+1. Inventory only accounts the operator has explicitly connected to the runtime.
+2. Store only opaque local aliases; raw account identity remains in the provider's native credential store.
+3. Record plan tier and evidence provenance separately from model/tool capability.
+4. Before dispatch, require fresh authentication and a current runtime capability signal for the exact model/tool.
+5. Use authoritative usage data when available. Unknown/stale usage goes to human review; never infer allowance from tokens or API-equivalent estimates.
+6. Prefer an already connected eligible subscription account. Keep API billing separate and disabled unless explicitly approved.
+7. Never pool quotas, switch identities to evade a limit, rotate accounts automatically, or upgrade a plan automatically.
+
+### Current account visibility
+
+The current ChatGPT account context available to this session is **Free**. The GitHub integration does not expose the user's Claude or Grok subscription tier, and no provider login/account inspection was performed. This status is not written into the public repository. P8 is designed to discover those facts locally after the operator explicitly connects each account.
+
+The synthetic example in `tests/platform/fixtures/account-entitlement-snapshot.example.json` is test data only; it is not evidence that any real account has a Max plan or model entitlement.
+
+### Runtime acceptance gates
+
+- [ ] Enumerate only explicitly connected provider profiles without reading or exporting secrets.
+- [ ] Discover plan tier with provenance and freshness; preserve unsupported plan data as unknown.
+- [ ] Discover actual model/tool availability independently of plan tier.
+- [ ] Distinguish subscription, API, managed-workspace and local billing.
+- [ ] Pause or request human review on unknown/stale usage; no estimated quota.
+- [ ] Verify no identity switching, quota pooling, automatic rotation, or silent API fallback.
+- [ ] Run account-selection tests against synthetic and operator-approved local profiles.
