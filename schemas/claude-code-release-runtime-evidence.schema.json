@@ -202,8 +202,12 @@
           ]
         },
         "verified_at": {
-          "type": "string",
-          "format": "date-time"
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "Null only when usage state, source, and confidence are all unknown."
         },
         "reset_at": {
           "type": "string",
@@ -237,8 +241,12 @@
           ]
         },
         "verified_at": {
-          "type": "string",
-          "format": "date-time"
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "Null only when both billing observations are unknown."
         },
         "source": {
           "enum": [
