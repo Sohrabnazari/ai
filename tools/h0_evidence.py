@@ -79,7 +79,7 @@ def _check_redaction(record: dict[str, Any], source: str) -> None:
             if pattern.search(value):
                 raise EvidenceError(f"{source}:{field_path}: possible secret, account identity, or private path; redact it")
     for reference in record.get("evidence_refs", []):
-        if reference.startswith(("file://", "/", "\\\\")):
+        if reference.startswith(("file://", "/", "~/" , "\\\\")):
             raise EvidenceError(f"{source}: evidence_refs must use opaque IDs or content hashes, not local paths")
 
 
@@ -207,13 +207,13 @@ def validate_bundle(paths: list[Path], require_provider_gate: bool = False,
         raise EvidenceError("H0 evidence schema must use JSON Schema Draft 2020-12")
 
     records: list[dict[str, Any]] = []
-    seen: set[tuple[str, str, str]] = set()
+    seen: set[tuple[Any, ...]] = set()
     for path in paths:
         record = validate_record(load_json(path), schema, path.name)
         identity = group_identity(record) + (record["scenario"],)
         if identity in seen:
             raise EvidenceError(
-                f"{path.name}: duplicate scenario {identity[2]} for {identity[0]} {identity[1]}"
+                f"{path.name}: duplicate scenario {identity[-1]} for {identity[0]} {identity[1]}"
             )
         seen.add(identity)
         records.append(record)
