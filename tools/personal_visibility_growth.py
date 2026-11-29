@@ -88,14 +88,14 @@ def score_account(
     if not reasons:
         reasons.append("Connected account and required capabilities are evidenced.")
 
-    if any(state == "available" for state in premium_states):
+    if not required_entitlements:
+        premium_dependency = "none"
+    elif all(state == "available" for state in premium_states):
         premium_dependency = "verified_available"
     elif "unavailable" in premium_states:
         premium_dependency = "unavailable"
-    elif "unknown" in premium_states:
-        premium_dependency = "unknown" if required_entitlements else "none"
     else:
-        premium_dependency = "none"
+        premium_dependency = "unknown"
 
     next_step = {
         "eligible": "Use existing verified access; start with a small, measurable experiment.",
