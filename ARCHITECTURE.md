@@ -34,7 +34,8 @@ The registry is `registry/packs.json`. Every registered pack has a manifest vali
 
 - frontend: reusable frontend workflows and templates.
 - review-loop: review and evidence workflows; declares frontend as a dependency.
-- production-engineering: placeholder only; not registered or installable.
+- production-engineering: placeholder only in this Phase 9 base branch; separate Phase 8 work exists on another review branch.
+- personal-visibility: Phase 10 reusable, human-governed social-media and professional-visibility capability.
 
 The dependency graph is acyclic. The safe installer resolves dependencies recursively and installs dependencies before dependents.
 
@@ -69,3 +70,8 @@ Prefer a separate `ai-hub` server repository so the kit's release cadence remain
 6. Placeholder packs are not registered.
 7. Skills CLI installation remains separate from pack installation.
 8. Runtime secrets, private Brain data, and project source do not belong here.
+
+
+## Personal Visibility boundary
+
+Personal Visibility is a capability pack, not a sixth platform plane or a social-media runtime. It consumes approved Global/Project Brain knowledge and Engineering OS tasks/approvals. Account connections, raw exports, unpublished drafts, personal identifiers, credentials, and analytics remain in private/project storage. Publishing and engagement are human-approved external actions.
