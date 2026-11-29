@@ -34,3 +34,5 @@ jobs:
         run: python3 tests/platform/validate_brain_workforce.py
       - name: Validate AI-assisted development orchestrator
         run: python3 tests/platform/validate_ai_development_orchestrator.py
+      - name: Test Claude Code runtime preflight harness
+        run: python3 -m unittest tests.platform.test_claude_code_preflight -v
