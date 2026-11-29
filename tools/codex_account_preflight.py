@@ -143,6 +143,11 @@ def probe_codex(
 
 
 def write_private_json(path: Path, payload: dict) -> None:
+    resolved = path.expanduser().resolve()
+    repository_root = Path(__file__).resolve().parents[1]
+    if resolved == repository_root or repository_root in resolved.parents:
+        raise ValueError("Refusing to write account observations inside the public repository.")
+    path = resolved
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
         with path.open("x", encoding="utf-8") as stream:
