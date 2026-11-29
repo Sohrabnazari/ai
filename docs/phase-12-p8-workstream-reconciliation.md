@@ -95,7 +95,7 @@ The catalog is documentation and validation only. It does not scrape provider pa
 | 4 | Run consolidated validators, regression tests and CI; resolve branch conflicts | Planned; GitHub Actions startup failures currently block evidence |
 | 5 | Operator-run private account verification and supervised runtime capability tests | Planned; requires local workstation/account owner |
 
-**Progress: 2/5 phases (40% by phase count).** This is reconciliation-artifact progress, not account/runtime readiness. Live account verification remains **0** until the operator runs a local preflight.
+**Progress: 2/5 phases complete (40%), 1/5 in progress (20%), 2/5 planned (40%).** This is reconciliation-artifact progress, not account/runtime readiness. Official UI source mapping covers 5/5 providers; live account verification remains **0** until the operator runs a local preflight.
 
 ```mermaid
 xychart-beta
@@ -107,7 +107,7 @@ xychart-beta
 
 ## Updated audit counts
 
-The latest scan after the additional draft PRs appeared found **138 branches and 106 PR records**. P8 currently has **7 open draft variants**, plus the separate Phase 11 R3 inventory PR #98. The P13 follow-ons now have open PRs #105, #106 and #107; the first report draft #103 is closed.
+The latest full scan found **140 branches and 106 pull-request records** (91 open, 15 closed, 0 merged). P8 has **7 open draft variants**, plus the separate Phase 11 R3 inventory PR #98. The P13 follow-ons #105 and #107 are open; report drafts #106 and #103 are closed.
 
 ## CI and verification status
 
