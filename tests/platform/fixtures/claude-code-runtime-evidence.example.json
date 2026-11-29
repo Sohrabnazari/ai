@@ -101,6 +101,8 @@
   "billing": {
     "usage_credits": "disabled",
     "fable_reset_eligibility": "unknown",
-    "verified_at": "2026-11-29T11:55:00Z"
+    "verified_at": "2026-11-29T11:55:00Z",
+    "source": "provider_usage_ui",
+    "confidence": "authoritative"
   }
 }
