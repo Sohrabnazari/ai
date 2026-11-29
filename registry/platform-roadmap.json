@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Career Intelligence has a separate six-phase C1-C6 delivery track.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -242,12 +242,72 @@
           ]
         }
       ]
+    },
+    {
+      "id": "career-intelligence",
+      "name": "Career Intelligence",
+      "items": [
+        {
+          "id": "C1",
+          "title": "Career domain foundation, private-data policy, schemas, skill, and capability pack",
+          "state": "draft_pr",
+          "evidence": "feat/career-intelligence-application-system-sync-2026-11-29",
+          "depends_on": [
+            "F4",
+            "B1",
+            "B2"
+          ]
+        },
+        {
+          "id": "C2",
+          "title": "Private career Brain, source ingestion, and achievement evidence bank",
+          "state": "planned",
+          "depends_on": [
+            "C1",
+            "B3",
+            "B5"
+          ]
+        },
+        {
+          "id": "C3",
+          "title": "Job discovery, deduplication, and AIHawk adapter",
+          "state": "planned",
+          "depends_on": [
+            "C2"
+          ]
+        },
+        {
+          "id": "C4",
+          "title": "LinkedIn profile, story bank, and content workflows",
+          "state": "planned",
+          "depends_on": [
+            "C2"
+          ]
+        },
+        {
+          "id": "C5",
+          "title": "Job evaluation and tailored application preparation",
+          "state": "planned",
+          "depends_on": [
+            "C3",
+            "C4"
+          ]
+        },
+        {
+          "id": "C6",
+          "title": "Application CRM, interview feedback, and analytics",
+          "state": "planned",
+          "depends_on": [
+            "C5"
+          ]
+        }
+      ]
     }
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 6,
+    "draft_pr": 7,
     "in_progress": 7,
-    "planned": 17
+    "planned": 22
   }
 }
