@@ -108,3 +108,8 @@ If a monorepo is preferred, isolate server code under a top-level hub/ with its 
 - Every external side effect has an approval record and audit event.
 - Every run has a budget, timeout, provider/model identity, and immutable artifacts.
 - Recovery after worker/API restart is tested.
+
+
+## Phase 11 routing contract
+
+The reusable routing, usage, and handoff contracts are defined in [provider-routing-architecture.md](provider-routing-architecture.md). The eight-stage delivery status is tracked separately in [provider-routing-implementation-plan.md](provider-routing-implementation-plan.md). H3/H4 runtime work must consume these versioned contracts; this repository does not host the running gateway or provider processes.
