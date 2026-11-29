@@ -53,7 +53,7 @@ Fake provider controls (test/demo only):
 A failed capture is stored as an idempotent response for that key; use a new key for a later retry.
 
 ## Architecture versions
-- Phase 2: direct Fastify route-to-SQL monolith, one process/database, synchronous calls.
+- Phase 2: direct Fastify route-to-SQL monolith, one process/database, synchronous calls; CI typecheck and all 16 shared scenarios pass, owner review pending.
 - Phase 3: refactor the same API/scenarios into Layered and Hexagonal structures.
 - Phase 4+: add query models, outbox/events, module boundaries, and distributed services only when the roadmap reaches them.
 
