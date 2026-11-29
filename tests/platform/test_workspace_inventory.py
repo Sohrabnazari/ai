@@ -57,6 +57,20 @@ class WorkspaceInventoryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.write_inventory(Path("Memory/inventory.json"), self.root, payload)
 
+    def test_output_symlink_escape_is_refused(self):
+        outside = Path(tempfile.mkdtemp())
+        try:
+            target = self.root / "Planning" / "agent-orchestration"
+            target.mkdir(parents=True)
+            link = target / "external"
+            link.symlink_to(outside, target_is_directory=True)
+            payload = MODULE.build_inventory(self.root, self.policy)
+            with self.assertRaises(ValueError):
+                MODULE.write_inventory(Path("Planning/agent-orchestration/external/report.json"), self.root, payload)
+        finally:
+            import shutil
+            shutil.rmtree(outside)
+
     def test_external_symlink_root_is_blocked(self):
         outside = Path(tempfile.mkdtemp())
         try:
