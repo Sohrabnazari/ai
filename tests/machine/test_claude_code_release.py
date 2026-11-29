@@ -93,6 +93,13 @@ class ClaudeCodeReleaseTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             MODULE.validate(catalog, self.schema)
 
+    def test_team_and_enterprise_fable_requires_org_enablement(self):
+        catalog = copy.deepcopy(self.catalog)
+        item = next(x for x in catalog["capabilities"] if x["id"] == "fable_5_2_model")
+        item["safety_controls"].remove("team_and_enterprise_require_organization_enablement")
+        with self.assertRaises(SystemExit):
+            MODULE.validate(catalog, self.schema)
+
     def test_operator_supplied_source_cannot_be_claimed_verified(self):
         catalog = copy.deepcopy(self.catalog)
         catalog["source"]["verified"] = True
