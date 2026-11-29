@@ -126,3 +126,18 @@ SQLite may be used for local prototypes and contract tests, but PostgreSQL is th
 | ProviderExperiment | H0 evidence registry | Exact provider/version/auth mode, scenario outcomes, evidence refs, measured cost/latency/memory, decision status |
 
 Deduplication is scope-aware and authorization must happen before lookup. Ownership conflicts are computed from normalized path ancestry and access mode; a stale worker cannot write with an expired or superseded fencing token. ProviderExperiment records are evidence, not capability declarations.
+
+
+## Cost-aware routing and usage ledger extension
+
+The AI Coding Hub owns these additional records:
+
+| Entity | Owner | Required fields / integrity |
+|---|---|---|
+| PricingSnapshot | AI Coding Hub | Provider, exact model ID, context band, processing tier, input/output/cache rates, currency, source URL, effective/captured timestamps, content hash |
+| UsageEvent | AI Coding Hub | Project/task/run/agent IDs, role, provider/model/version, transport, request/session ID, token categories, cost basis, pricing snapshot, duration, status |
+| RoutingDecision | AI Coding Hub | Policy version, task class, eligible candidates, selected route, reason code, budget reservation, fallback/escalation decision |
+
+Usage events are append-only. A retry creates a new run and usage events; it does not overwrite earlier attempts. Unknown token or cost values remain null/unknown and must never be silently coerced to zero. Provider-reported cost, pricing estimates, and subscription-allocated cost are distinct bases.
+
+A usage event may be linked to a parent run and parent agent for subagent attribution. The task outcome is derived from Engineering OS acceptance and verification evidence, not from the model's self-report.
