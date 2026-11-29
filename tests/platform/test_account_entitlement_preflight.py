@@ -4,7 +4,10 @@ import json
 import os
 import tempfile
 import unittest
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from tools.account_entitlement_preflight import (
     apply_claude_environment_overrides, build_report, normalize_claude_auth, resolve_capabilities, write_exclusive,
@@ -61,6 +64,14 @@ class CapabilityTests(unittest.TestCase):
     def test_paid_plan_with_api_key_is_not_subscription_execution(self):
         result = resolve_capabilities("claude-code", "max", True, "api_key", "authenticated")
         self.assertEqual(result["subscription_coding_cli"], "unavailable")
+
+    def test_paid_plan_without_auth_probe_remains_unverified(self):
+        result = resolve_capabilities("claude-code", "max", True, "unknown", "not_probed")
+        self.assertEqual(result["subscription_coding_cli"], "unverified")
+
+    def test_enterprise_requires_seat_type_evidence(self):
+        result = resolve_capabilities("claude-code", "enterprise", True, "claude.ai", "authenticated")
+        self.assertEqual(result["subscription_coding_cli"], "unverified")
 
     def test_unknown_tier_never_enables_paid_capabilities(self):
         result = resolve_capabilities("claude-code", "unknown", False, "claude.ai", "authenticated")
