@@ -163,7 +163,8 @@ def is_synthetic(value: dict[str, Any]) -> bool:
 
 
 def require_private_permissions(path: Path, value: dict[str, Any]) -> None:
-    if os.name != "posix" or is_synthetic(value):
+    fixture_root = (ROOT / "tests" / "platform" / "fixtures").resolve()
+    if os.name != "posix" or (is_synthetic(value) and path.resolve().is_relative_to(fixture_root)):
         return
     mode = stat.S_IMODE(path.stat().st_mode)
     if mode & 0o077:
