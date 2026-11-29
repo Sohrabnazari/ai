@@ -107,7 +107,8 @@ def build_plan(facts):
             if action:
                 actions.append(action)
             else:
-                manual.append("Run in an administrator/root terminal: " + " ".join(_system_action_command(manager, missing_system)))
+                prefix = ["sudo"] if facts["package_managers"].get("sudo") else []
+                manual.append("Run in an administrator/root terminal: " + " ".join(prefix + _system_action_command(manager, missing_system)))
         elif missing_system:
             manual.append("No supported Linux package manager was detected. Install these prerequisites manually: " + ", ".join(missing_system))
         if not facts["claude"]:
