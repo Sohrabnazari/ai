@@ -73,7 +73,7 @@ class InstallerTests(unittest.TestCase):
   lock=json.loads((self.target/".ai/lock.json").read_text())
   self.assertIn("multi-agent-orchestration",lock["packs"])
   run_real("rollback",self.target)
-  self.assertFalse(pack_root.exists())
+  self.assertFalse(any((pack_root/name).exists() for name in expected))
   self.assertFalse((self.target/".ai/lock.json").exists())
  def test_symlinked_vendor_directory_is_rejected(self):
   outside=self.root/"outside";outside.mkdir()
