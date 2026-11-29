@@ -76,6 +76,7 @@ describe("Phase 2 — traditional monolith shared scenarios", () => {
     expect(response.statusCode).toBe(409);
     expect((await db.query("SELECT COUNT(*)::int n FROM orders")).rows[0].n).toBe(0);
     expect((await inventory(keyboard)).reserved).toBe(0);
+    expect((await inventory(mouse)).reserved).toBe(0);
   });
   it("ORD-006 keeps immutable price and name snapshots", async () => {
     const created=await createOrder();
@@ -109,9 +110,12 @@ describe("Phase 2 — traditional monolith shared scenarios", () => {
   });
   it("PAY-002 releases inventory exactly once after authorization decline", async () => {
     const created=await createOrder(); const id=created.json().id as string;
-    const response=await app.inject({method:"POST",url:`/orders/${id}/authorize-payment`,headers:{"idempotency-key":key("decline"),"x-payment-outcome":"decline"}});
+    const declineKey=key("decline");
+    const response=await app.inject({method:"POST",url:`/orders/${id}/authorize-payment`,headers:{"idempotency-key":declineKey,"x-payment-outcome":"decline"}});
     expect(response.statusCode).toBe(422);
     expect((await app.inject({method:"GET",url:`/orders/${id}`})).json().status).toBe("PAYMENT_FAILED");
+    const replay=await app.inject({method:"POST",url:`/orders/${id}/authorize-payment`,headers:{"idempotency-key":declineKey,"x-payment-outcome":"decline"}});
+    expect(replay.statusCode).toBe(422);
     expect((await inventory(keyboard)).reserved).toBe(0);
   });
   it("PAY-003 keeps authorization and reservation on capture failure, then permits retry", async () => {
@@ -135,13 +139,18 @@ describe("Phase 2 — traditional monolith shared scenarios", () => {
     await app.inject({method:"POST",url:`/orders/${id}/authorize-payment`,headers:{"idempotency-key":key("auth")}});
     await app.inject({method:"POST",url:`/orders/${id}/cancel`,headers:{"idempotency-key":key("cancel")}});
     expect((await inventory(keyboard)).reserved).toBe(0);
+    const duplicate=await app.inject({method:"POST",url:`/orders/${id}/cancel`,headers:{"idempotency-key":key("cancel-again")}});
+    expect(duplicate.statusCode).toBe(409);
+    expect((await inventory(keyboard)).reserved).toBe(0);
     expect((await db.query("SELECT COUNT(*)::int n FROM payment_attempts WHERE order_id=$1 AND operation='VOID'",[id])).rows[0].n).toBe(1);
   });
   it("ORD-011 rejects authorization and capture after cancellation", async () => {
     const created=await createOrder(); const id=created.json().id as string;
     await app.inject({method:"POST",url:`/orders/${id}/cancel`,headers:{"idempotency-key":key("cancel")}});
     const auth=await app.inject({method:"POST",url:`/orders/${id}/authorize-payment`,headers:{"idempotency-key":key("auth")}});
+    const capture=await app.inject({method:"POST",url:`/orders/${id}/capture-payment`,headers:{"idempotency-key":key("capture")}});
     expect(auth.statusCode).toBe(409);
+    expect(capture.statusCode).toBe(409);
   });
   it("ORD-012 rejects cancellation after payment", async () => {
     const id=await paidOrder();
