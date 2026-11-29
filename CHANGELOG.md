@@ -7,7 +7,9 @@
 - Added credential-safe profile export/import with SHA-256 verification, strict archive-member checks, overwrite protection and timestamped backups.
 - Added regression tests for profile validation, secret rejection, archive integrity, unsafe archive entries and overwrite behavior.
 - Kept project pack installation, provider-native settings and the remote AI Hub runtime within their existing ownership boundaries.
-- No subscription credential transfer, API entitlement, quota pooling, cross-platform dependency bootstrap or live orchestration runtime is claimed.
+- Added a cross-platform Git/Claude Code bootstrap planner with dry-run-by-default install/upgrade, explicit system-package permission, method discovery, and timestamped local state backups.
+- Added regression tests for OS routing, idempotency, package-manager permission, upgrade method selection, and state safety.
+- No subscription credential transfer, API entitlement, quota pooling, automated project attachment or live orchestration runtime is claimed.
 
 
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
