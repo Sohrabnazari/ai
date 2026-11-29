@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "subscription-account-capacity-default-v1",
+  "providers": ["claude-code", "grok-cli"],
+  "discovery": {
+    "read_only": true,
+    "allowed_sources": ["official_entitlement_source", "provider_cli", "operator_attestation"],
+    "web_account_scraping_allowed": false,
+    "credential_export_allowed": false,
+    "unknown_tier_action": "do_not_scale",
+    "stale_observation_minutes": 30
+  },
+  "eligibility": {
+    "requires_authenticated_account": true,
+    "requires_active_subscription": true,
+    "requires_verified_plan_tier_for_scaling": true,
+    "requires_authoritative_usage_for_dispatch": true,
+    "requires_passed_runtime_concurrency_probe_for_scaling": true,
+    "operator_attestation_can_enable_display_only": true
+  },
+  "capacity": {
+    "initial_global_sessions": 1,
+    "max_global_sessions_until_live_validation": 2,
+    "max_per_account_sessions_until_live_validation": 1,
+    "max_policy_ceiling": 2,
+    "usage_near_limit_ratio": 0.15,
+    "usage_caps": {
+      "available": 2,
+      "near_limit": 1,
+      "limit_reached": 0,
+      "unknown": 0,
+      "unavailable": 0
+    },
+    "effective_cap_formula": "min(provider_tier_cap, runtime_tested_cap, operator_cap, policy_cap, usage_cap)",
+    "scale_up_requires_consecutive_authoritative_observations": 2,
+    "scale_up_requires_canary_successes": 3,
+    "scale_up_requires_operator_approval": true
+  },
+  "account_selection": {
+    "explicit_account_assignment_required": true,
+    "automatic_identity_rotation_allowed": false,
+    "automatic_quota_failover_allowed": false,
+    "same_task_account_switch_allowed": false,
+    "independent_account_parallelism_requires_separate_verified_entitlements": true
+  },
+  "billing": {
+    "subscription_only": true,
+    "api_fallback_allowed": false,
+    "api_equivalent_cost_is_subscription_usage": false,
+    "token_counts_are_quota": false
+  },
+  "privacy": {
+    "store_account_email": false,
+    "store_provider_account_id": false,
+    "store_credentials": false,
+    "store_raw_usage_exports": false,
+    "store_private_account_page_html": false,
+    "public_fixture_data_must_be_synthetic": true
+  }
+}
