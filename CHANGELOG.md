@@ -1,3 +1,11 @@
+## Unreleased — Phase 10 account-aware social growth
+
+- Added a private social-account inventory and growth-plan schema using opaque account references.
+- Separated social subscription tiers, individual entitlements, and operational/API access evidence.
+- Added an offline deterministic growth planner with explicit fit weights and fail-closed eligibility.
+- Added synthetic account fixtures, regression tests, V10 roadmap/task tracking, and account authorization blockers.
+- Kept social-platform accounts separate from AI coding-provider subscription inventories; no real account or billing data is included.
+
 ## Unreleased — Phase 10 Personal Visibility Agency
 
 - Added a reusable personal-visibility capability pack and distributable skill.
