@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/claude-code-release-capabilities.schema.json",
+  "title": "Claude Code release capability registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "release",
+    "account_policy",
+    "features"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "name",
+        "minimum_cli_version_for_fable_5_2",
+        "reviewed_at",
+        "source_basis",
+        "note"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "minimum_cli_version_for_fable_5_2": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "source_basis": {
+          "const": "user-provided-release-notes"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "account_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entitlement_authority",
+        "model_visibility_source",
+        "usage_visibility_source",
+        "tier_alone_grants_model_access",
+        "token_counts_are_subscription_quota",
+        "api_billing_fallback_allowed",
+        "account_rotation_or_quota_pooling_allowed",
+        "unknown_or_stale_evidence_action",
+        "model_not_observed_action"
+      ],
+      "properties": {
+        "entitlement_authority": {
+          "type": "string"
+        },
+        "model_visibility_source": {
+          "type": "string"
+        },
+        "usage_visibility_source": {
+          "type": "string"
+        },
+        "tier_alone_grants_model_access": {
+          "const": false
+        },
+        "token_counts_are_subscription_quota": {
+          "const": false
+        },
+        "api_billing_fallback_allowed": {
+          "const": false
+        },
+        "account_rotation_or_quota_pooling_allowed": {
+          "const": false
+        },
+        "unknown_or_stale_evidence_action": {
+          "const": "needs_human"
+        },
+        "model_not_observed_action": {
+          "const": "blocked"
+        }
+      }
+    },
+    "features": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "surface",
+          "availability",
+          "minimum_cli_version",
+          "command",
+          "model_alias",
+          "plan_tiers",
+          "required_evidence",
+          "account_gate",
+          "approval_required",
+          "safety_controls",
+          "details"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "availability": {
+            "enum": [
+              "account-entitlement",
+              "cloud-session",
+              "desktop-local",
+              "runtime-versioned",
+              "local-session"
+            ]
+          },
+          "minimum_cli_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "command": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model_alias": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "plan_tiers": {
+            "type": "array"
+          },
+          "required_evidence": {
+            "type": "array"
+          },
+          "account_gate": {
+            "type": "string"
+          },
+          "approval_required": {
+            "type": "boolean"
+          },
+          "safety_controls": {
+            "type": "array",
+            "minItems": 1
+          },
+          "details": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

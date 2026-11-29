@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "synthetic": true,
+  "observed_cli_version": "2.1.321",
+  "observed_model_aliases": [
+    "opus",
+    "claude-fable-5-2"
+  ],
+  "account_evidence": "not_observed",
+  "feature_ids": [
+    "fable-5-2",
+    "cloud-environment-setup",
+    "storage-cleanup",
+    "usage-advisor",
+    "idle-compaction",
+    "model-switch-summary",
+    "queued-message-recovery",
+    "ultrathink-one-turn",
+    "auto-mode-setup"
+  ],
+  "notes": [
+    "Synthetic compatibility fixture only; no provider account, plan, quota, credentials, or runtime session was inspected."
+  ]
+}

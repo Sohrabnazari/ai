@@ -1,0 +1,314 @@
+{
+  "schema_version": "1.0.0",
+  "release": {
+    "name": "Claude Code 2.1.321+ release capability set",
+    "minimum_cli_version_for_fable_5_2": "2.1.321",
+    "reviewed_at": "2026-11-29",
+    "source_basis": "user-provided-release-notes",
+    "note": "Release-note baseline only. Runtime version, account entitlement, model visibility, and usage must be observed locally."
+  },
+  "account_policy": {
+    "entitlement_authority": "Phase 12 P8/P9 account, model, and feature-usage evidence",
+    "model_visibility_source": "Claude Code /model",
+    "usage_visibility_source": "Claude Code /usage or Claude Settings > Usage",
+    "tier_alone_grants_model_access": false,
+    "token_counts_are_subscription_quota": false,
+    "api_billing_fallback_allowed": false,
+    "account_rotation_or_quota_pooling_allowed": false,
+    "unknown_or_stale_evidence_action": "needs_human",
+    "model_not_observed_action": "blocked"
+  },
+  "features": [
+    {
+      "id": "fable-5-2",
+      "name": "Fable 5.2 model routing",
+      "surface": "claude-code-cli",
+      "availability": "account-entitlement",
+      "minimum_cli_version": "2.1.321",
+      "command": "/model claude-fable-5-2",
+      "model_alias": "claude-fable-5-2",
+      "plan_tiers": [
+        "pro",
+        "max",
+        "ultra",
+        "team_standard",
+        "team_premium"
+      ],
+      "required_evidence": [
+        "verified_subscription_auth",
+        "fresh_plan_evidence",
+        "exact_model_alias_observed",
+        "separate_fable_usage_observed"
+      ],
+      "account_gate": "p8-p9-account-model-and-usage-evidence",
+      "approval_required": true,
+      "safety_controls": [
+        "Tier alone never grants Fable access.",
+        "Require exact /model alias and separate Fable usage evidence.",
+        "Never reuse ordinary Claude usage as Fable usage.",
+        "No API or external-provider fallback."
+      ],
+      "details": {
+        "recommended_workload": "large-open-ended-tasks",
+        "default_coding_recommendation": "opus",
+        "qualifying_paid_subscription_cutoff": "2026-11-09T10:00:00-08:00",
+        "promotional_windows": {
+          "pro": {
+            "status": "expired",
+            "ends_on": "2026-11-16",
+            "post_promotion": "usage_credits_only_if_enabled_and_approved"
+          },
+          "team_standard": {
+            "status": "expired",
+            "ends_on": "2026-11-16",
+            "post_promotion": "requires_explicit_account_usage_evidence"
+          },
+          "max": {
+            "status": "separate_weekly_fable_limit",
+            "reset_available_through": "2027-03-08"
+          },
+          "ultra": {
+            "status": "separate_weekly_fable_limit",
+            "reset_available_through": "2027-03-08"
+          },
+          "team_premium": {
+            "status": "reset_may_be_available",
+            "reset_available_through": "2027-03-08",
+            "requires_team_admin_or_account_ui_evidence": true
+          }
+        },
+        "missing_fable_usage_action": "needs_human",
+        "unavailable_alias_action": "blocked"
+      }
+    },
+    {
+      "id": "cloud-environment-setup",
+      "name": "Guided cloud-session environment setup",
+      "surface": "claude-code-desktop-cloud",
+      "availability": "cloud-session",
+      "minimum_cli_version": null,
+      "command": null,
+      "model_alias": null,
+      "plan_tiers": [
+        "pro",
+        "max",
+        "ultra"
+      ],
+      "required_evidence": [
+        "verified_subscription_auth",
+        "fresh_plan_evidence",
+        "cloud_session_entitlement_observed",
+        "explicit_domain_approval"
+      ],
+      "account_gate": "cloud-session-plan-and-entitlement",
+      "approval_required": true,
+      "safety_controls": [
+        "Preview dependency and network requirements.",
+        "Approve each new domain or network permission.",
+        "Collect API keys through a host-managed form; the model never receives the value.",
+        "Persist approved environment configuration without storing secrets in repository files.",
+        "A failing setup script must not broaden permissions or prevent session opening."
+      ],
+      "details": {
+        "can_request_dependencies": true,
+        "can_request_domain_access": true,
+        "secret_capture": "host-managed-form",
+        "model_can_read_secret_value": false,
+        "environment_reused_by_next_session": true,
+        "setup_script_failure_blocks_session": false
+      }
+    },
+    {
+      "id": "storage-cleanup",
+      "name": "Local session and worktree storage cleanup",
+      "surface": "claude-code-desktop-and-cli",
+      "availability": "desktop-local",
+      "minimum_cli_version": null,
+      "command": "/storage",
+      "model_alias": null,
+      "plan_tiers": [],
+      "required_evidence": [
+        "explicit_user_confirmation",
+        "dirty_worktree_reviewed"
+      ],
+      "account_gate": "human-approval",
+      "approval_required": true,
+      "safety_controls": [
+        "Preview worktree age, dirty state, and disk impact.",
+        "Warn that uncommitted changes are lost; require explicit confirmation for dirty worktrees.",
+        "Keep sessions, conversations, and Git branches; remove only selected local worktree/task data.",
+        "Never delete worktrees automatically based only on age."
+      ],
+      "details": {
+        "reports_session_and_worktree_disk_usage": true,
+        "sorts_inactive_worktrees_by_age": true,
+        "retains_sessions_conversations_branches": true,
+        "dirty_worktree_changes_survive_deletion": false,
+        "refreshes_totals_after_removal": true
+      }
+    },
+    {
+      "id": "usage-advisor",
+      "name": "Usage diagnosis and guided optimization",
+      "surface": "claude-code-cli",
+      "availability": "runtime-versioned",
+      "minimum_cli_version": null,
+      "command": "/usage",
+      "model_alias": null,
+      "plan_tiers": [],
+      "required_evidence": [
+        "usage_observation",
+        "recommendation_preview",
+        "explicit_change_approval"
+      ],
+      "account_gate": "runtime-usage-evidence",
+      "approval_required": true,
+      "safety_controls": [
+        "Separate subscription usage from token telemetry and API-equivalent estimates.",
+        "Treat f as a proposed fix, not blanket permission to edit policy.",
+        "Show the CLAUDE.md diff and require approval before writing.",
+        "Do not enable usage credits or API billing without approval."
+      ],
+      "details": {
+        "fix_shortcut": "f",
+        "can_recommend_effort_auto": true,
+        "preview_claude_md_change_before_write": true,
+        "auto_edit_without_approval": false
+      }
+    },
+    {
+      "id": "idle-compaction",
+      "name": "Idle conversation compaction before prompt-cache expiry",
+      "surface": "claude-code-cli-desktop-vscode",
+      "availability": "local-session",
+      "minimum_cli_version": "2.1.314",
+      "command": "/config",
+      "model_alias": null,
+      "plan_tiers": [],
+      "required_evidence": [
+        "runtime_capability_observed"
+      ],
+      "account_gate": "runtime-version-evidence",
+      "approval_required": false,
+      "safety_controls": [
+        "Compact only eligible long idle conversations.",
+        "Expose the opt-out/configuration control.",
+        "Preserve a recoverable summary; do not claim token savings are quota savings."
+      ],
+      "details": {
+        "minimum_context_tokens": 200000,
+        "approximate_cache_expiry_minutes": 60,
+        "automatic_while_idle": true,
+        "configurable_opt_out": true
+      }
+    },
+    {
+      "id": "model-switch-summary",
+      "name": "Summarize long conversations before model switching",
+      "surface": "claude-code-cli-desktop-vscode",
+      "availability": "runtime-versioned",
+      "minimum_cli_version": null,
+      "command": "/model",
+      "model_alias": null,
+      "plan_tiers": [],
+      "required_evidence": [
+        "runtime_capability_observed",
+        "target_model_observed"
+      ],
+      "account_gate": "runtime-model-evidence",
+      "approval_required": false,
+      "safety_controls": [
+        "Summarize with the current model before switching when the target cannot accept full context.",
+        "Retain the summary as handoff context."
+      ],
+      "details": {
+        "summarize_before_switch_when_context_too_long": true,
+        "summary_model": "currently_active_model"
+      }
+    },
+    {
+      "id": "queued-message-recovery",
+      "name": "Restore queued local-session messages after restart",
+      "surface": "claude-code-desktop-local",
+      "availability": "local-session",
+      "minimum_cli_version": null,
+      "command": null,
+      "model_alias": null,
+      "plan_tiers": [],
+      "required_evidence": [
+        "runtime_capability_observed"
+      ],
+      "account_gate": "runtime-session-evidence",
+      "approval_required": false,
+      "safety_controls": [
+        "Restore only messages queued in the local session.",
+        "Use stable IDs to prevent duplicate execution.",
+        "Do not replay acknowledged messages."
+      ],
+      "details": {
+        "restores_after_quit_update_or_crash": true,
+        "local_sessions_only": true,
+        "idempotent_replay_required": true
+      }
+    },
+    {
+      "id": "ultrathink-one-turn",
+      "name": "One-turn ultrathink effort override",
+      "surface": "claude-code-cli",
+      "availability": "runtime-versioned",
+      "minimum_cli_version": null,
+      "command": "ultrathink",
+      "model_alias": null,
+      "plan_tiers": [],
+      "required_evidence": [
+        "runtime_capability_observed"
+      ],
+      "account_gate": "runtime-effort-evidence",
+      "approval_required": false,
+      "safety_controls": [
+        "Apply xhigh effort to this turn only.",
+        "Do not mutate session-wide effort.",
+        "Use only when task difficulty justifies additional usage."
+      ],
+      "details": {
+        "effort_level": "xhigh",
+        "scope": "single_turn",
+        "persistent_session_setting_changed": false
+      }
+    },
+    {
+      "id": "auto-mode-setup",
+      "name": "Draft a scoped auto-mode trust allowlist",
+      "surface": "claude-code-cli",
+      "availability": "runtime-versioned",
+      "minimum_cli_version": null,
+      "command": "/auto-mode-setup",
+      "model_alias": null,
+      "plan_tiers": [],
+      "required_evidence": [
+        "project_context_reviewed",
+        "recent_command_history_reviewed",
+        "explicit_settings_approval"
+      ],
+      "account_gate": "human-approval",
+      "approval_required": true,
+      "safety_controls": [
+        "Generate proposed owned repositories, domains, and cloud-storage scopes.",
+        "Require review before writing ~/.claude/settings.json.",
+        "Reject wildcard trust grants.",
+        "Never include secret values, tokens, or credentials."
+      ],
+      "details": {
+        "reads_project_and_recent_session_commands": true,
+        "settings_path": "~/.claude/settings.json",
+        "allowlist_categories": [
+          "repositories",
+          "domains",
+          "cloud_storage"
+        ],
+        "wildcard_allowlist_allowed": false,
+        "secret_values_included": false
+      }
+    }
+  ]
+}
