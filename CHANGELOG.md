@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Runtime evidence template validation and privacy fix
+
+- Fixed the R5.1 template so it includes all schema-required billing provenance fields and validates before writing.
+- Unknown feature, model, usage, and billing observations now retain null verification timestamps; non-unknown observations require real timestamps.
+- Enforced mode-0700 parent directories, mode-0600 files, symlink rejection, repository-path rejection, and overwrite refusal.
+- Added regression coverage for schema consistency, timestamp invariants, shared directories, and symlink paths.
+- Limited the affected CI workflows to PR open/reopen/ready-for-review and manual dispatch; no per-commit push or synchronize runs.
+
 ## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
 
 - Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
