@@ -184,6 +184,6 @@ python3 tools/personal_visibility_accounts.py validate "$HOME/.local/state/ai-de
 python3 tools/personal_visibility_accounts.py report "$HOME/.local/state/ai-dev-kit/social-accounts.json" --require-capability profile_read --require-capability analytics_read
 ```
 
-Use `capture --append` to add another opaque account reference. The report displays the plan label, evidence source/time, verified premium entitlements, eligibility and fit score. Tier is not a score factor; unknown evidence remains conditional. Real account access remains blocked pending explicit authorization.
+Use `capture --append` to add another opaque account reference. The report displays the plan label, plan/entitlement evidence source and time, eligibility and fit score. Evidence expires after 30 days; stale premium entitlements become unknown. Tier is not a score factor; unknown evidence remains conditional. Real account access remains blocked pending explicit authorization.
 - [Installable pack](packs/personal-visibility/README.md)
 - [Distributable skill](skills/personal-visibility-agency/SKILL.md)
