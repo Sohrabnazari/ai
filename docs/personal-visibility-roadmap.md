@@ -15,7 +15,7 @@ Phase 10 is a reusable, human-governed personal visibility capability. It remain
 | V7 | Register/install pack, skill, and CI validation | Manifest validation, installer test, CI pass | Existing artifacts; parent CI startup failure remains unresolved |
 | V8 | Audit real profiles and run a 30-day improvement cycle | Authorized baseline, approved strategy, published experiments, measured outcomes | Planned; requires account authorization |
 | V9 | Evaluate employee runtimes and publishing adapters | Source-linked capability/license matrix, provider-neutral adapter and exact-action approval contracts | Implemented as draft PR #82; Actions startup failure, no jobs executed |
-| **V10** | **Account inventory, verified plan entitlements, and account-aware growth planning** | **Private account schema, separate tier/entitlement/API-access evidence, deterministic planner, synthetic tests** | **Artifacts added in this review branch; CI pending** |
+| **V10** | **Account inventory, verified plan entitlements, and account-aware growth planning** | **Private account schema, guided local capture/report CLI, separate tier/entitlement/API-access evidence, deterministic planner, synthetic tests** | **Artifacts added in this review branch; CI pending** |
 
 V8A's synthetic 30-day rehearsal is in draft PR #83, based on PR #54; it is a sibling stack and is not included in this V9-based branch. It is not live account evidence.
 
@@ -24,7 +24,7 @@ The provider-account subscription entitlement workstream (Phase 11/12 PRs #91, #
 ## Progress snapshot
 
 - Phase 10 repository-artifact coverage: **9 / 10 subphases = 90%** (V1–V7, V9, and V10 have artifacts).
-- V10 contract/planner delivery: **4 / 5 steps = 80%**; live account inventory remains blocked.
+- V10 artifact delivery: **5 / 6 steps = 83.3%** (schema, evidence model, planner, synthetic validation, and private capture/report CLI); authorized real-account inventory and the first growth experiment remain blocked.
 - Actual account inventory verified: **0 / 1**.
 - Real subscription tiers/entitlements verified: **0 / 1**.
 - Real profile audit and growth cycle verified: **0 / 1**.
@@ -35,6 +35,15 @@ The provider-account subscription entitlement workstream (Phase 11/12 PRs #91, #
 The 90% number counts subphases with repository artifacts. It is not effort-weighted progress, production readiness, or measured audience growth.
 
 ## V10 — account-aware planning sequence
+
+| Work package | Scope | State |
+|---|---|---|
+| V10.1 | Account inventory schema and provenance model | Artifacts present |
+| V10.2 | Separate plan tier, individual entitlements, and operational/API access | Artifacts present |
+| V10.3 | Deterministic account-aware growth ranking | Artifacts present |
+| V10.4 | Synthetic fixture, validator, regression tests, and CI | Artifacts present; CI pending |
+| V10.5 | Local-private guided capture, validation, and plan-aware report | Added in this follow-up |
+| V10.6 | Authorized real-account verification and first measurable experiment | Blocked pending account scope and evidence |
 
 1. Inventory accounts only when the user explicitly identifies or authorizes them; use opaque references.
 2. Verify the exact subscription label and evidence source from the account's billing/settings UI.
