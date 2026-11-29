@@ -142,11 +142,16 @@ def validate_inventory(inventory: dict) -> None:
     for index, account in enumerate(inventory["accounts"]):
         plan = account["plan"]
         if plan["verification_state"] == "verified":
+            require(plan["tier_label"].strip().lower() not in {"unknown", "n/a", "not applicable"}
+                    and plan["tier_class"] not in {"unknown", "not_applicable"},
+                    f"accounts[{index}].plan: verified tier must have a concrete label and class")
             require(plan.get("verification_source") in {"account_billing_ui", "platform_account_ui"},
                     f"accounts[{index}].plan: verified tier requires account UI evidence")
             require(bool(plan.get("verified_at")), f"accounts[{index}].plan: verified tier requires verified_at")
         for ent_index, entitlement in enumerate(account["entitlements"]):
             if entitlement["verification_state"] == "verified":
+                require(entitlement["state"] in {"available", "unavailable"},
+                        f"accounts[{index}].entitlements[{ent_index}]: verified entitlement must be available or unavailable")
                 require(entitlement.get("source") in {"account_billing_ui", "platform_account_ui"},
                         f"accounts[{index}].entitlements[{ent_index}]: verified entitlement requires account UI evidence")
                 require(bool(entitlement.get("verified_at")),
@@ -195,6 +200,9 @@ def capture_account(input_fn=input, now: datetime | None = None) -> dict:
     if verification_source != "unknown":
         plan["verification_source"] = verification_source
     if verification_state == "verified":
+        require(tier_label.strip().lower() not in {"unknown", "n/a", "not applicable"}
+                and tier_class not in {"unknown", "not_applicable"},
+                "A verified plan requires a concrete plan label and class.")
         require(verification_source in {"account_billing_ui", "platform_account_ui"},
                 "A verified account plan requires the account's own Billing or Plan UI.")
         plan["verified_at"] = captured_at
@@ -216,6 +224,8 @@ def capture_account(input_fn=input, now: datetime | None = None) -> dict:
         if source != "unknown":
             entitlement["source"] = source
         if verification == "verified":
+            require(state in {"available", "unavailable"},
+                    "A verified premium feature must be explicitly available or unavailable.")
             require(source in {"account_billing_ui", "platform_account_ui"},
                     "A verified account entitlement requires the account's own Billing or Plan UI.")
             entitlement["verified_at"] = captured_at
