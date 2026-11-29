@@ -2,6 +2,7 @@
 """Regression tests for the Claude CLI capability evidence contract."""
 import hashlib
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -71,6 +72,14 @@ class RuntimeMatrixTests(unittest.TestCase):
             with self.assertRaises(matrix.MatrixError):
                 matrix.record_evidence(self.snapshot(), "sessions", "passed", evidence)
 
+    def test_create_snapshot_file_refuses_to_overwrite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "snapshot.json"
+            target.write_text("preserve", encoding="utf-8")
+            with self.assertRaises(matrix.MatrixError):
+                matrix.create_snapshot_file(target, self.snapshot())
+            self.assertEqual(target.read_text(encoding="utf-8"), "preserve")
+
     def test_cli_version_capture_uses_only_version_command(self):
         runner = Mock(return_value=Mock(returncode=0, stdout="2.1.300 (Claude Code)\n", stderr=""))
         version = matrix.capture_cli_version(
@@ -90,7 +99,8 @@ class RuntimeMatrixTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "snapshot.json"
             matrix.write_snapshot(target, self.snapshot())
-            self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+            if os.name != "nt":
+                self.assertEqual(target.stat().st_mode & 0o777, 0o600)
             matrix.validate_snapshot(json.loads(target.read_text(encoding="utf-8")))
 
     def test_report_never_claims_verified_until_all_five_pass(self):

@@ -156,6 +156,13 @@ def read_snapshot(path: Path) -> dict:
     return data
 
 
+def create_snapshot_file(path: Path, data: dict, *, allow_repo_output: bool = False) -> Path:
+    destination = ensure_private_path(path, allow_repo_output=allow_repo_output)
+    if destination.exists():
+        raise MatrixError("Snapshot already exists; choose a new output path.")
+    return write_snapshot(destination, data, allow_repo_output=allow_repo_output)
+
+
 def write_snapshot(path: Path, data: dict, *, allow_repo_output: bool = False) -> Path:
     validate_snapshot(data)
     destination = ensure_private_path(path, allow_repo_output=allow_repo_output)
@@ -164,7 +171,8 @@ def write_snapshot(path: Path, data: dict, *, allow_repo_output: bool = False) -
         raise MatrixError("Refusing to replace a symlinked snapshot.")
     fd, temporary = tempfile.mkstemp(prefix=".claude-runtime-", suffix=".tmp", dir=destination.parent)
     try:
-        os.fchmod(fd, 0o600)
+        if hasattr(os, "fchmod"):
+            os.fchmod(fd, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
             json.dump(data, stream, indent=2)
             stream.write("\n")
@@ -247,7 +255,7 @@ def main(argv=None) -> int:
         if args.command == "init":
             version = capture_cli_version(args.executable)
             snapshot = create_snapshot(version)
-            destination = write_snapshot(args.output, snapshot, allow_repo_output=args.allow_repo_output)
+            destination = create_snapshot_file(args.output, snapshot, allow_repo_output=args.allow_repo_output)
             print(json.dumps({"created": str(destination), "report": report(snapshot)}, indent=2))
         elif args.command == "record":
             snapshot = read_snapshot(args.snapshot)
