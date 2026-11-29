@@ -368,8 +368,8 @@ See [account entitlement discovery](account-entitlement-discovery.md), [inventor
 |---|---:|---:|
 | Merged | 1 | 1.7% |
 | Open stacked draft PR | 6 | 10.2% |
-| In progress | 27 | 45.8% |
-| Planned | 25 | 42.4% |
+| In progress | 28 | 47.5% |
+| Planned | 24 | 40.7% |
 | **Total** | **59** | **100%** |
 
 ```mermaid
