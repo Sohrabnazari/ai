@@ -119,3 +119,15 @@ Track native CLI/subscription execution, Dify API usage, Hub-gateway API usage, 
 - [Dify repository](https://github.com/langgenius/dify)
 - [Dify documentation](https://docs.dify.ai/)
 - [Anthropic API documentation](https://docs.anthropic.com/)
+
+
+## Phase 2 workflow prototypes
+
+The Phase 2 prototype set is tracked in `registry/dify-workflows.json` and packaged under `packs/dify-workflows/workflows/`. All four apps use Dify App DSL `0.7.0` and deterministic Start → Code → End graphs:
+
+- task routing under a caller-provided alias allowlist;
+- PR review finding validation/aggregation from an independent reviewer;
+- defense-in-depth filtering of Hub-supplied Brain retrieval records;
+- evidence-bound change summaries derived from verifier exit codes.
+
+The initial apps make no model calls, network calls, external tool calls, or credential reads. They are import candidates, not live deployments. The target Dify instance must pass its own DSL check/import in a disposable workspace before these artifacts can be treated as server-validated. Hub authorization, model resolution, budgets, and canonical data ownership remain outside Dify.
