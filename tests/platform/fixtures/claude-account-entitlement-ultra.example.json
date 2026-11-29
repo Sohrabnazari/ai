@@ -25,5 +25,10 @@
   "models_observed_at": "2026-11-29T10:04:00Z",
   "ultra_verification": "verified",
   "notes": "Synthetic fixture only; verified Ultra behavior must be confirmed on the actual account.",
-  "models_source": "claude_code_model"
+  "models_source": "claude_code_model",
+  "auth_evidence": {
+    "state": "authenticated",
+    "source": "claude_code_status",
+    "observed_at": "2026-11-29T10:03:00Z"
+  }
 }
