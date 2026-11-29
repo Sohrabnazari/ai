@@ -37,7 +37,7 @@ def canonical_json(value) -> bytes:
 
 def safe_relative(value: str) -> Path:
     path = PurePosixPath(value)
-    if not value or path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+    if not value or "\\\\" in value or path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
         raise AttachError("Unsafe relative path: " + value)
     return Path(*path.parts)
 
@@ -108,19 +108,23 @@ def _collect_projection(pack_id, folder, manifest, skills_registry):
     for skill_id in manifest.get("dependencies", {}).get("skills", []):
         if skill_id not in skills_registry:
             raise AttachError(f"Pack {pack_id} references unregistered skill {skill_id}")
-        skill_folder = ROOT / safe_relative(skills_registry[skill_id])
+        skill_folder = (ROOT / safe_relative(skills_registry[skill_id])).resolve()
+        if skill_folder.parent != (ROOT / "skills").resolve():
+            raise AttachError("Skill registry path escapes skills/: " + skills_registry[skill_id])
         source, content = _read_source(skill_folder, "SKILL.md")
         files.append((f".claude/skills/{skill_id}/SKILL.md", source, content, pack_id, "skill"))
 
     agents = sorted((folder / "agents").glob("*.md")) if (folder / "agents").is_dir() else []
-    for source in agents:
-        files.append((f".claude/agents/{source.name}", source, source.read_bytes(), pack_id, "agent"))
+    for candidate in agents:
+        source, content = _read_source(folder, candidate.relative_to(folder).as_posix())
+        files.append((f".claude/agents/{source.name}", source, content, pack_id, "agent"))
 
     rule_sources = []
     for relative in ("CLAUDE.frontend.md", "CLAUDE.workflow.md", "providers/claude.md"):
         candidate = folder / relative
         if candidate.is_file():
-            rule_sources.append(candidate)
+            safe_source, _ = _read_source(folder, relative)
+            rule_sources.append(safe_source)
     if rule_sources:
         chunks = [f"<!-- ai-dev-kit-managed:{pack_id} -->\n"]
         for source in rule_sources:
@@ -188,25 +192,34 @@ def build_plan(target: Path, requested, include_settings=True):
     for pack_id in packs:
         if pack_id not in installed:
             raise AttachError(f"Pack '{pack_id}' is not staged. Run installer/manage.py install for the selected packs first.")
-        if not (target / ".ai/vendor/packs" / pack_id).is_dir():
+        staged_pack = target / ".ai/vendor/packs" / pack_id
+        assert_no_symlink(target, staged_pack)
+        if not staged_pack.is_dir():
             raise AttachError(f"Staged pack directory is missing: .ai/vendor/packs/{pack_id}")
 
     skills_registry = read_json(ROOT / "registry/skills.json", "skill registry")
     lock = load_attachment_lock(target)
     operations, conflicts, desired_settings = [], [], {}
     desired_packs = {}
+    projected_paths = set()
 
     for pack_id in packs:
         folder, manifest = catalog[pack_id]
         desired_packs[pack_id] = manifest["version"]
         files, settings = _collect_projection(pack_id, folder, manifest, skills_registry)
         for relative, source, content, owner, kind in files:
+            if relative in projected_paths:
+                raise AttachError("Multiple selected packs project to the same destination: " + relative)
+            projected_paths.add(relative)
             destination = target / safe_relative(relative)
             assert_no_symlink(target, destination)
             source_hash = digest(content)
             previous = lock["files"].get(relative)
             current_hash = digest(destination.read_bytes()) if destination.is_file() else None
-            if current_hash is None:
+            if destination.exists() and not destination.is_file():
+                action = "conflict"
+                conflicts.append(relative)
+            elif current_hash is None:
                 action = "create"
             elif previous:
                 if current_hash != previous.get("installedHash"):
@@ -241,7 +254,7 @@ def build_plan(target: Path, requested, include_settings=True):
             conflicts.append(".claude/settings.json")
         merged = merge_objects(current, desired_settings, "selected packs")
         output = canonical_json(merged)
-        if output != (settings_path.read_bytes() if settings_path.is_file() else b""):
+        if merged != current:
             settings_operation = {
                 "path": ".claude/settings.json",
                 "action": "create" if current_hash is None else "merge",
