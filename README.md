@@ -261,7 +261,7 @@ Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contra
 
 The provider-neutral account inventory records verified plan tier, authentication, model/feature access, billing mode, and quota evidence without storing account IDs or credentials. Unknown or stale entitlement data fails closed. The tool is local/offline; it does not inspect provider credential stores or call account APIs.
 
-See [account entitlement discovery](docs/account-entitlement-discovery.md). Create a local inventory with:
+See [account entitlement discovery](docs/account-entitlement-discovery.md) and [Phase 13 workstream reconciliation](docs/phase-13-workstream-reconciliation.md). Create a local inventory with:
 
 ```bash
 python3 tools/account_entitlements.py init --output ~/.config/ai-dev-kit/account-entitlements.json
@@ -269,4 +269,4 @@ python3 tools/account_entitlements.py validate ~/.config/ai-dev-kit/account-enti
 python3 tools/account_entitlements.py report ~/.config/ai-dev-kit/account-entitlements.json
 ```
 
-Never commit a populated account inventory. Phase 13 has six subphases: five contract/tooling work packages are represented (83.3%); official account/quota adapters and live verification remain pending.
+Never commit a populated account inventory. Phase 13 has six canonical work packages (U1–U6): artifacts are represented for 6/6, with 0/6 accepted complete. U4 source research covers five provider products; supported automatic account/quota adapters remain 0/5 and live account verification remains 0.
