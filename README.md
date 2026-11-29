@@ -169,3 +169,15 @@ The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
 The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Phase 10 — Agent Intelligence & Compatibility
+
+Phase 10 adds a provider-independent agent registry, instruction/pattern governance, context compilation, workflow catalog, compatibility evidence, and evaluation plan. The seven prompt-research repositories are metadata-only research sources; they are not runtime dependencies and their prompt contents are not vendored.
+
+- [Agent Intelligence architecture](docs/agent-intelligence-architecture.md)
+- [Research governance and trust policy](docs/agent-prompt-research-governance.md)
+- [Phase 10 implementation plan](docs/agent-intelligence-implementation-plan.md)
+- [Research source registry](registry/agent-research-sources.json)
+
+Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source catalog, governance policy, schemas, and CI validator. A2–A8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
