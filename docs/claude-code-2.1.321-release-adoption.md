@@ -275,3 +275,39 @@ P8 dispatch freshness gates remain authoritative: authentication within 60 minut
 | Enterprise | Organization/seat-contract specific | Subscription evaluator does not dispatch Enterprise billing; premium legacy seat reset must be verified separately |
 
 The launch offer is time-limited and does not increase plan limits. Pro/Team Standard inclusion ended November 16, 2026; their reset also expired then. Max/Ultra/Team Premium eligible resets expire March 8, 2027 at 23:59 PT. Reset eligibility requires paid billing before November 9, 2026 at 10:00 PT; Team and Enterprise also require the organization billing cutoff and seat membership cutoff. A model appearing in `/model` proves visibility only, not included allowance or current capacity.
+
+
+## Running the account-aware release evaluator
+
+The repository now has two deliberately separate account formats:
+
+- `installer/account.py` is the existing Claude-specific plan recommendation helper. It checks the selected plan, billing/auth state, exact aliases from `/model`, and current usage evidence.
+- `tools/claude_release_account.py` consumes the provider-neutral P8 snapshot schema (`schemas/account-entitlement-snapshot.schema.json`) so it can join one account's plan, authentication, capability and usage evidence to a release capability. Use its own template; do not pass the Claude-specific installer snapshot to it.
+
+Create a private, unknown-only P8 snapshot:
+
+```bash
+python3 tools/claude_release_account.py \
+  --template-output ~/.config/ai-dev-kit/accounts/claude-primary.json \
+  --account-ref claude-primary
+```
+
+Populate the template manually from the signed-in account's Settings > Billing/Usage, `/status`, `/usage`, and `/model`. Never paste credentials, cookies, account emails, raw account IDs, or API keys. For the Fable model check, record a `model_access` capability with value `claude-fable-5-2`. For Pro and Team Standard after November 16, 2026, also record a fresh `tool_access` capability `fable_usage_credits_opted_in` only if usage credits are actually enabled. For an eligible legacy reset, record a `usage_window` capability `fable_limit_reset` with the exact Settings > Usage expiry in `reset_at`.
+
+Run the evaluator:
+
+```bash
+python3 tools/claude_release_account.py \
+  --capability fable_5_2_model \
+  --cli-version 2.1.321 \
+  ~/.config/ai-dev-kit/accounts/claude-primary.json
+
+python3 tools/claude_release_account.py \
+  --capability fable_reset_for_eligible_legacy_subscribers \
+  --cli-version 2.1.321 \
+  ~/.config/ai-dev-kit/accounts/claude-primary.json
+```
+
+The evaluator checks per-capability official source status, exact plan tier, billing mode, fresh authentication, exact feature/model evidence, credit opt-in where required, authoritative usage no older than 15 minutes, and the installed CLI minimum. It returns `conditional` for capabilities whose only source is the supplied newsletter (including the desktop setup wizard, `/storage`, and `/usage` repair UI) even if the account has a paid tier. This is intentional: account premium level never overrides missing product evidence.
+
+When multiple accounts qualify, the report returns `operator_must_choose`; it does not automatically switch identities, rotate accounts, pool quotas, or fall back to API billing. A single eligible account is surfaced as a candidate only; this tool never dispatches a task. Real snapshots must remain outside Git.
