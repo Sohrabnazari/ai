@@ -16,6 +16,8 @@
 - API keys are entered through a host-managed form. The model must never receive or log the key value.
 - Reuse approved environment configuration in later sessions, while keeping secrets outside Git and model context.
 - A failed setup script is surfaced as degraded setup; it must not grant broader permissions or automatically block session creation.
+- Cloud sessions can start without a repository (2.1.318); do not attach/create one implicitly.
+- Cloud routines expose effort selection when created or edited (2.1.312); do not silently rewrite existing routine settings.
 
 ## `/storage`
 
@@ -24,10 +26,15 @@
 - Uncommitted changes are lost with a removed worktree; require commit/backup or explicit discard approval.
 - Preserve sessions, conversations, branches, and Git history. Never remove worktrees automatically based only on age.
 
+## Working-directory write boundary
+
+- `permissions.blockWritesOutsideWorkingDirectories` (2.1.314) can block Write, Edit, and NotebookEdit outside approved working directories.
+- It does not constrain shell commands, MCP tools, or hooks. Never describe it as a complete sandbox; retain worker isolation and command permissions separately.
+
 ## `/usage` and fix workflow
 
 - Distinguish provider-reported subscription usage from token telemetry and API-equivalent estimates.
-- Pressing `f` initiates a proposed optimization, not blanket write permission.
+- Pressing `f` initiates a proposed optimization and can apply `/effort auto` for the current workflow, not blanket write permission.
 - Show the proposed `CLAUDE.md` diff before writing it; require approval.
 - Never enable usage credits, API billing, or a more expensive execution path without explicit approval.
 
@@ -36,6 +43,14 @@
 - Idle compaction is a cache-efficiency feature, not quota accounting. Preserve the summary and expose the configuration opt-out.
 - Before switching to a model with a smaller context limit, summarize with the current model and carry forward the summary.
 - Restore queued local-session messages after restart using stable IDs and idempotent acknowledgement; never duplicate already executed messages.
+- Where supported, send only new conversation messages instead of resending the full history; preserve required context and do not equate payload reduction with quota savings.
+- Desktop and VS Code fork subagents are enabled by default from 2.1.302 and inherit the full conversation; account for the inherited context and preserve disjoint file ownership.
+- Background subagent status updates use shorter notes from 2.1.316. The reported ~5% reduction is a test observation, not a guaranteed saving.
+
+## IDE extension management
+
+- From 2.1.318, do not expect Claude Code to install/update the IDE extension automatically when started in an IDE terminal.
+- Use `/ide` from an outside terminal or the editor's extension manager.
 
 ## One-turn high effort
 
