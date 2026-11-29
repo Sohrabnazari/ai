@@ -274,3 +274,14 @@ python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-prim
 
 The template starts with unknown values and does not inspect or connect an account. Populate it only from sanitized facts in `/status`, `/usage`, `/model`, and account Settings. Keep the resulting snapshot outside Git.
 
+
+
+## Claude Code 2.1.321 — release capability readiness
+
+This release workstream reuses Phase 12 P8 account entitlement evidence and Phase 13 local-private inventory. It adds tier-aware cloud environment setup checks, Fable 5.2 model/billing verification, and safe handling for /storage, /usage, idle compaction, queued-message restore, ultrathink, /auto-mode-setup, model switching, IDE behavior and write-boundary settings.
+
+- [Release capability matrix, safety rules and five-phase progress](docs/claude-code-2-1-321-release-readiness.md)
+- [Machine-readable capability policy](registry/claude-code-release-capabilities.json)
+- [Runtime evidence schema](schemas/claude-code-release-runtime-evidence.schema.json)
+
+Cloud environment setup is limited to verified active Pro/Max/Ultra accounts in the published baseline; plan tier alone is insufficient. Fable requires the exact model alias and verified billing eligibility. The expired Pro/Team Standard promotion is not treated as active. Live account and runtime verification remains pending; no credentials or populated account snapshots belong in this repository.
