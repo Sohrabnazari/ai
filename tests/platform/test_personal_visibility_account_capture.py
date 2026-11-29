@@ -97,6 +97,12 @@ class PersonalVisibilityAccountCaptureTests(unittest.TestCase):
         with self.assertRaises(CaptureError):
             from tools.personal_visibility_accounts import reject_sensitive
             reject_sensitive({"apiKey": "must-not-be-stored"})
+        with self.assertRaises(CaptureError):
+            reject_sensitive({"notes": "@private_handle"})
+        with self.assertRaises(CaptureError):
+            reject_sensitive({"notes": "https://example.invalid/profile"})
+        with self.assertRaises(CaptureError):
+            reject_sensitive({"notes": "external account 123456789"})
 
     def test_private_writer_uses_0600_and_refuses_implicit_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:
