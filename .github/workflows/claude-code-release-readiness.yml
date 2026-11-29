@@ -1,0 +1,33 @@
+name: Claude Code release readiness
+
+on:
+  pull_request:
+    paths:
+      - "schemas/claude-code-release-runtime-evidence.schema.json"
+      - "registry/claude-code-release-capabilities.json"
+      - "tools/claude_code_release_readiness.py"
+      - "tests/platform/test_claude_code_release_readiness.py"
+      - "tests/platform/fixtures/claude-code-runtime-evidence.example.json"
+      - "docs/claude-code-2-1-321-release-readiness.md"
+      - ".github/workflows/claude-code-release-readiness.yml"
+  push:
+    branches:
+      - "feat/claude-code-2-1-321-cloud-session-entitlement-readiness-r2-2026-11-29"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile evaluator
+        run: python -m py_compile tools/claude_code_release_readiness.py
+      - name: Validate synthetic runtime evidence
+        run: python tools/claude_code_release_readiness.py validate-runtime-evidence tests/platform/fixtures/claude-code-runtime-evidence.example.json
+      - name: Run release readiness regression tests
+        run: python -m unittest discover -s tests/platform -p 'test_claude_code_release_readiness.py' -v
