@@ -74,7 +74,7 @@ Do not rotate accounts, pool allowances, or switch identities to evade limits. D
 |---|---|---|
 | A1 | Private inventory schema and redacted account/tier contract | In progress |
 | A2 | Offline template, validation and summary CLI | In progress |
-| A3 | Documented provider-specific auth and plan probes | Planned |
+| A3 | Documented provider-specific auth and plan probes | In progress — Codex CLI auth observation added; plan tier remains manual/unknown |
 | A4 | Verified model/feature capability discovery adapters | Planned |
 | A5 | Usage/allowance reconciliation with authoritative-source gates | Planned |
 | A6 | AI Hub routing integration, operator review and rollout | Planned |
@@ -88,3 +88,27 @@ Do not rotate accounts, pool allowances, or switch identities to evade limits. D
 - Keep unsupported plan and quota values explicitly unknown.
 - Integrate the resulting inventory into the existing Hub R3/R8 eligibility policy rather than adding a parallel router.
 - Run probes locally only after the operator explicitly chooses which provider accounts to inspect.
+
+
+## A3.1 — Codex CLI authentication observation
+
+The first provider-specific probe is Codex because the OpenAI Codex CLI documents the read-only command sequence codex --version and codex login status. See the [OpenAI workload identity federation troubleshooting guide](https://developers.openai.com/api/docs/guides/workload-identity-federation), which explicitly references codex login status.
+
+Run locally:
+
+~~~bash
+python3 tools/codex_account_preflight.py
+python3 tools/codex_account_preflight.py --output ~/.config/ai-native/codex-auth-observation.json
+~~~
+
+The probe:
+- Runs only codex --version and codex login status with a bounded timeout.
+- Keeps raw CLI output in memory only; email/account identifiers and all raw text are discarded.
+- Classifies authentication as connected/disconnected only when output matches a known status phrase; unknown output or timeout remains unknown.
+- Emits a symbolic account alias and provider_cli/observed auth evidence.
+- Leaves billing mode, ChatGPT plan tier, model capabilities, and remaining usage unknown.
+- Writes optional output with mode 0600 and refuses to overwrite.
+
+A successful login observation is not proof of ChatGPT Plus/Pro/Business/Enterprise, a particular Codex model entitlement, or available quota. The operator must separately confirm the exact plan label in the official ChatGPT account settings and record that as operator-verified plan evidence. API-key or workload-identity auth remains distinct from ChatGPT subscription authentication. The account report must remain not routing-ready until plan, capability, and authoritative usage gates are independently satisfied.
+
+The test suite uses synthetic CLI outputs only. No Codex login was run by CI or this PR.
