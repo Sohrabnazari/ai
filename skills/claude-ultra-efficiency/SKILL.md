@@ -1,6 +1,6 @@
 ---
 name: claude-ultra-efficiency
-description: Optimize Claude Code work under one Claude Ultra subscription using explainable model routing, cache-aware context handling, bounded subagents, and evidence-based benchmarks.
+description: Optimize Claude Code under one explicitly selected, verified subscription account using account-aware model routing, release capability controls, cache-aware context handling, and evidence-based benchmarks.
 ---
 
 # Claude Ultra Engineering Efficiency
@@ -9,7 +9,7 @@ Use this skill when planning or executing work intended to maximize verified eng
 
 ## Hard constraints
 
-- One Anthropic account and one Claude Ultra subscription only.
+- One explicitly selected Anthropic Claude subscription account per run. Do not rotate accounts or pool quotas. C1-C7's original efficiency baseline remains Ultra-oriented; C8 release behavior is gated by the selected account's verified tier.
 - Claude Code subscription authentication only; no Grok, Codex, second Claude account, or separately billed API agents.
 - Verify billing mode before work when the environment exposes that information. Stop if API billing is active or the mode is unknown.
 - Never infer subscription allowance from token counts or API-equivalent costs.
@@ -26,7 +26,8 @@ Use this skill when planning or executing work intended to maximize verified eng
    - Sonnet for routine implementation and tests.
    - Opus for complex debugging, architecture, or high-impact review.
    - Escalate exceptionally only after documenting why lower-tier work failed.
-5. Record the selected alias and route reason. Do not assume model aliases or model IDs are permanent; verify availability.
+5. For most coding, prefer the verified `opus` route. Use `claude-fable-5-2` only for large open-ended tasks when Claude Code is v2.1.321+ and fresh `/model` plus separate Fable usage evidence permit it.
+6. Record the selected alias and route reason. Do not assume model aliases or model IDs are permanent; verify availability.
 
 ## Context handling
 
@@ -36,6 +37,16 @@ Use this skill when planning or executing work intended to maximize verified eng
 - Avoid duplicate parent/child exploration.
 - Keep volatile task details out of stable instruction prefixes.
 - Write concise, structured handoffs instead of carrying unrelated conversation history.
+
+## Claude Code release features
+
+- Cloud sessions: review dependency/domain requests; API keys must be entered in a host-managed form the model cannot read.
+- `/storage`: inspect dirty worktrees and disk impact; uncommitted changes are lost on deletion, so require explicit confirmation.
+- `/usage`: treat `f` as a proposed fix. Preview and approve any `CLAUDE.md` edit; never enable paid credits automatically.
+- Idle compaction and model-switch summaries are context-preservation features, not quota evidence.
+- Restore queued local messages idempotently after restart.
+- `ultrathink` is a one-turn xhigh override; do not persist it as session effort.
+- `/auto-mode-setup` drafts narrow trust scopes and requires approval before writing `~/.claude/settings.json`; reject wildcards and secrets.
 
 ## Parallel execution
 
