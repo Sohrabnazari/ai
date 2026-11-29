@@ -180,3 +180,10 @@ The synthetic example in `tests/platform/fixtures/account-entitlement-snapshot.e
 
 
 The first provider-specific P8 implementation is a Claude Code local profile: `installer/account.py`, `schemas/claude-account-entitlement.schema.json`, `registry/claude-plan-entitlements.json`, and synthetic Max/Ultra/unknown fixtures. It supports local doctor, template, validate and recommend commands. It does not automatically log in or query account state. Other provider adapters remain planned.
+
+
+## P9 — Request-level entitlement decision
+
+See [P9 evaluator guide](phase-12-p9-entitlement-dispatch-evaluator.md). P9 checks the exact requested model alias against verified plan, authentication, usage, and runtime capability evidence. It does not dispatch, select accounts, or set concurrency. Phase 13 capacity remains the authority for concurrency, and P7 remains the usage/recovery gate.
+
+Phase 12 now tracks **9 milestones (P1–P9)**. P9 artifact coverage is 5/6 subphases (83.3%); accepted-complete is 0/6; Hub runtime integration is 0/1.
