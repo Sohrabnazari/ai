@@ -24,4 +24,7 @@
 | PV-20 | Connect an account for read-only baseline | PV-19, PV-06 | blocked | Strategist | Separate explicit authorization and provenance-backed baseline |
 | PV-21 | Run human-approved publishing pilot | PV-20, PV-11 | planned | Analyst | Exact-payload approvals, provider receipts and measured outcomes |
 
-Completed means repository research/contracts exist, not that a live account was operated. PV-06 and PV-20 are blocked until separately authorized account data is available. PV-17 is not complete until CI passes. Task state in a deployment remains owned by Engineering OS.
+| PV-22 | Define OpenCompany employee-runtime adapter contract | PV-03, PV-17 | in_progress | Runtime Architect | Runtime capability schema, six-role mapping, task/result contract and security boundary |
+| PV-23 | Run mock-only OpenCompany adapter conformance test | PV-22 | planned | Runtime Engineer | Delegation, idempotency, result normalization and denial-path evidence; no network writes |
+
+Completed means repository research/contracts exist, not that a live account was operated. PV-06 and PV-20 are blocked until separately authorized account data is available. PV-17 is not complete until CI passes. PV-22 is contract-only; PV-23 is not started. Task state in a deployment remains owned by Engineering OS.
