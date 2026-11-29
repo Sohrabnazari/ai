@@ -188,4 +188,4 @@ Phase 10 adds reusable contracts for specialist agent roles, research-to-knowled
 - [Workspace policy schema](schemas/workspace-orchestration.schema.json)
 - [Example repository/Brain inventory](tests/platform/fixtures/workspace-inventory.example.json)
 
-Phase 12 defines workspace-root discovery, project/worktree inventory, provider-neutral Sol/Luna routing, optional adapters, and privacy-first Brain access. It is a reusable contract, not a local scanner or running orchestration service. Contract progress is 3/6 phases defined; runtime progress is 0/6 verified.
+Phase 12 defines workspace-root discovery, project/worktree inventory, provider-neutral Sol/Luna routing, optional adapters, and privacy-first Brain access. It is a reusable contract, not a local scanner or running orchestration service. Contract/tooling progress is 4/6 phases with artifacts; runtime progress is 0/6 verified.
