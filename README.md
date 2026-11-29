@@ -277,4 +277,4 @@ The doctor checks executable presence only. It does not run CLIs, inspect authen
 
 The default local inventory is `~/.config/ai-dev-kit/account-entitlements.json`. Never commit a populated inventory. See [account entitlement discovery](docs/account-entitlement-discovery.md).
 
-Phase 13 has six subphases: five of six (83.3%) have implementation artifacts; none is accepted complete. Official provider account/quota adapters remain planned, and no real account or premium tier has been inspected by CI.
+Phase 13 has six subphases: five of six (83.3%) have implementation artifacts; none is accepted complete. Official provider account/quota adapters remain planned, and no real account or premium tier has been inspected by CI. U6 is a provisional draft candidate in PR #107; canonical account inventory/entitlement ownership must be resolved in PR #109 before merge or runtime integration.
