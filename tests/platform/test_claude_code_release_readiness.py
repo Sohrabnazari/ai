@@ -75,6 +75,8 @@ class ReleaseReadinessTests(unittest.TestCase):
     def test_max_included_fable_allowance_does_not_require_reset(self):
         evidence = json.loads(json.dumps(self.evidence))
         evidence["billing"]["fable_reset_eligibility"] = "unknown"
+        evidence["billing"]["source"] = "unknown"
+        evidence["billing"]["confidence"] = "unknown"
         result = readiness.evaluate(self.account("max"), evidence, self.now)
         self.assertTrue(result["features"]["fable_5_2"]["dispatch_ready"])
         self.assertEqual(result["features"]["fable_reset"]["state"], "unknown")
@@ -114,6 +116,7 @@ class ReleaseReadinessTests(unittest.TestCase):
     def test_team_premium_reset_requires_exact_verified_plan_label(self):
         evidence = json.loads(json.dumps(self.evidence))
         evidence["billing"]["fable_reset_eligibility"] = "eligible"
+        evidence["billing"]["fable_reset_expires_at"] = "2027-03-08T23:59:00-08:00"
         account = self.account("team")
         account["plan"]["label"] = "Team Premium"
         result = readiness.evaluate(account, evidence, self.now)
@@ -136,6 +139,17 @@ class ReleaseReadinessTests(unittest.TestCase):
         evidence["billing"]["usage_credits"] = "enabled"
         result = readiness.evaluate(account, evidence, self.now)
         self.assertTrue(result["features"]["fable_5_2"]["dispatch_ready"])
+
+    def test_max_and_team_premium_included_allowance_does_not_need_reset(self):
+        for tier, label in [("max", "Max"), ("ultra", "Ultra"), ("team", "Team Premium")]:
+            account = self.account(tier)
+            account["plan"]["label"] = label
+            evidence = json.loads(json.dumps(self.evidence))
+            evidence["billing"]["fable_reset_eligibility"] = "unknown"
+            evidence["billing"]["source"] = "unknown"
+            evidence["billing"]["confidence"] = "unknown"
+            result = readiness.evaluate(account, evidence, self.now)
+            self.assertTrue(result["features"]["fable_5_2"]["dispatch_ready"])
 
     def test_fable_reset_expiry_is_enforced(self):
         evidence = json.loads(json.dumps(self.evidence))
