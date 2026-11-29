@@ -9,7 +9,7 @@ The repository now has several concurrent P8 drafts that solve substantially ove
 The audit was performed against the P7 base branch `feat/phase-12-p7-usage-aware-recovery-2026-11-29`. Its README, ARCHITECTURE, P7 recovery guide, CI workflow and roadmap were read before selecting this coordination task.
 
 At the audit snapshot:
-- Latest scan: 138 branches and 106 pull-request records.
+- First scan: 138 branches and 106 pull-request records; follow-up scan: 158 branches and latest observed PR #128.
 - P8 had seven open draft variants in the first scan (#90, #91, #93, #96, #97, #101 and #104). Follow-up scans found #111 (now closed as duplicate) and #112 (native Claude auth probe); the current open P8 baseline variants are #90, #91, #93, #96, #97, #101, #104 and #112 (8 total). PR #115 is a separate hardening follow-up stacked on #93.
 - PR #98 separately implements the Phase 11 R3 private provider-account inventory.
 - PR #92 was created during the audit, then closed without merging after the competing P8 work was discovered.
