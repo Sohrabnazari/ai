@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - "feat/phase-13-subscription-account-capacity-*"
+      - "feat/phase-13-p8-capacity-evidence-adapter-*"
 
 permissions:
   contents: read
