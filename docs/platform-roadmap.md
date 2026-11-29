@@ -303,11 +303,12 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 | P4 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
 | P5 | Safe project attachment and native configuration projection | In progress | PRs #76/#78/#79: competing project attachment approaches; select one canonical implementation before merge |
 | P6 | Claude Code runtime compatibility and session evidence | In progress | PRs #77/#80: competing compatibility-evidence approaches; this P7 stack uses #77 |
-| P7 | Usage-aware orchestration, pause/resume and recovery | Planned | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
+| P7 | Usage-aware orchestration, pause/resume and recovery | In progress | PR #81: authoritative usage gate, checkpoints and human-approved recovery; runtime pending |
+| P8 | Offline-first operation and entitlement-aware local capability gating | In progress | This PR: offline operation policy, local runtime discovery, plan-evidence separation and fail-closed local fallback |
 
 ### Phase 12 progress
 
-- Milestones: 7 of 7 in progress; 0 planned; 0 accepted complete.
+- Milestones: 8 of 8 in progress; 0 planned; 0 accepted complete.
 - Profile schema and preset: added in this branch; CI result pending.
 - Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
 - Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
@@ -317,8 +318,8 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 xychart-beta
   title "Phase 12 milestone state"
   x-axis ["In progress", "Planned"]
-  y-axis "Milestones" 0 --> 7
-  bar [7, 0]
+  y-axis "Milestones" 0 --> 8
+  bar [8, 0]
 ```
 
 This chart reports milestone state, not effort-weighted completion. All seven milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
@@ -329,17 +330,17 @@ This chart reports milestone state, not effort-weighted completion. All seven mi
 |---|---:|---:|
 | Merged | 1 | 1.9% |
 | Open stacked draft PR | 6 | 11.3% |
-| In progress | 22 | 41.5% |
-| Planned | 24 | 45.3% |
-| **Total** | **53** | **100%** |
+| In progress | 23 | 42.6% |
+| Planned | 24 | 44.4% |
+| **Total** | **54** | **100%** |
 
 Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
 
 
 ~~~mermaid
 xychart-beta
-  title "Integrated roadmap milestones after P7"
+  title "Integrated roadmap milestones after P8"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 24
-  bar [1, 6, 22, 24]
+  bar [1, 6, 23, 24]
 ~~~
