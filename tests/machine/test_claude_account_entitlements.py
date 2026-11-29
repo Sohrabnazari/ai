@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Tests for tier-aware Claude account entitlement evidence and recommendations."""
 import copy
+import io
 import json
 import sys
 import tempfile
 import stat
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -75,6 +77,35 @@ class AccountEntitlementTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 account.write_template(output)
             self.assertEqual(output.read_text(encoding="utf-8"), "keep")
+
+    def test_template_cli_uses_private_writer_and_writes_valid_json(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "accounts" / "claude.json"
+            with redirect_stdout(io.StringIO()):
+                result = account.main(["template", "--output", str(output)])
+            self.assertEqual(result, 0)
+            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o600)
+            self.assertEqual(stat.S_IMODE(output.parent.stat().st_mode), 0o700)
+            rendered = output.read_text(encoding="utf-8")
+            self.assertTrue(rendered.endswith("\n"))
+            self.assertEqual(json.loads(rendered)["plan_tier"], "unknown")
+
+    def test_template_cli_refuses_repository_paths(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+            output = Path(temporary) / "claude.json"
+            with redirect_stderr(io.StringIO()):
+                result = account.main(["template", "--output", str(output)])
+            self.assertEqual(result, 2)
+            self.assertFalse(output.exists())
+
+    def test_template_cli_does_not_overwrite_existing_files(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "claude.json"
+            output.write_text("preserve", encoding="utf-8")
+            with redirect_stderr(io.StringIO()):
+                result = account.main(["template", "--output", str(output)])
+            self.assertEqual(result, 2)
+            self.assertEqual(output.read_text(encoding="utf-8"), "preserve")
 
     def test_max_subscription_is_eligible_with_fresh_authoritative_evidence(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
