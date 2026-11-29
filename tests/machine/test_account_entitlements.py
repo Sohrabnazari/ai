@@ -16,7 +16,7 @@ def load_fixture(name):
     return json.loads((ROOT / "tests/platform/fixtures" / name).read_text(encoding="utf-8"))
 
 
-def policy():
+def observed_fixture(name="account-entitlement-premium.example.json"):\n    snapshot = load_fixture(name)\n    snapshot["snapshot_kind"] = "observed"\n    return snapshot\n\n\ndef policy():
     return json.loads((ROOT / "registry/account-entitlement-policy.json").read_text(encoding="utf-8"))
 
 
@@ -31,7 +31,7 @@ class AccountEntitlementTests(unittest.TestCase):
     def test_synthetic_verified_snapshot_is_valid(self):
         self.assertTrue(contracts.validate_snapshot(load_fixture("account-entitlement-premium.example.json")))
 
-    def test_verified_entitlements_are_eligible_for_enabled_selected_account(self):
+    def test_synthetic_fixture_never_counts_as_live_account_evidence(self):\n        snapshot = load_fixture("account-entitlement-premium.example.json")\n        self.assertEqual(contracts.eligible_capabilities(snapshot, policy(), provider_policy(), NOW), [])\n\n    def test_verified_entitlements_are_eligible_for_enabled_selected_account(self):
         snapshot = load_fixture("account-entitlement-premium.example.json")
         eligible = contracts.eligible_capabilities(snapshot, policy(), provider_policy(), NOW)
         self.assertEqual(eligible, ["model:haiku", "model:opus", "model:sonnet"])
