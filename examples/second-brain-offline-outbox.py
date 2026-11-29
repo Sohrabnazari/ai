@@ -88,7 +88,7 @@ def enqueue(database: str | Path, *, event_type: str, source_id: str, source_typ
         raise ValueError("key_ref, canonical_ref, and source_id are required")
     if source_type not in ("markdown_note", "json_record", "conversation", "repository", "document", "media", "other"):
         raise ValueError("unsupported source_type")
-    if canonical_ref.startswith(("/", "\\\\")) or "\\\\" in canonical_ref or ".." in canonical_ref.split("/"):
+    if canonical_ref.startswith(("/", chr(92))) or chr(92) in canonical_ref or ".." in canonical_ref.split("/"):
         raise ValueError("canonical_ref must be a stable non-absolute reference without traversal")
     ciphertext = Path(payload_path).read_bytes()
     if not ciphertext.startswith(AGE_HEADER):
