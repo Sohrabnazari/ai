@@ -96,3 +96,8 @@ This phase does not remove other provider adapters or provider-neutral agent con
 ## Machine portability boundary (Phase 12)
 
 The machine profile and export/import utility are distribution tooling, not a remote runtime. They carry only an allowlisted profile and integrity manifest. Authentication, local settings, secrets, private Brain data, project checkouts, task state and worker artifacts remain local or in their owning runtime. Use installer/machine.py for machine profiles and installer/manage.py for project packs; do not merge these responsibilities.
+
+
+## Portable workstation bootstrap (Phase 12)
+
+`installer/bootstrap.py` owns host-level prerequisite planning for Git and Claude Code. It is separate from `installer/manage.py` (project pack installation) and `installer/machine.py` (portable profile import/export). Bootstrap operations are dry-run by default, require `--apply` to execute, and require `--allow-system-packages` before installing Git through an operating-system package manager. It does not edit shell startup files, global Claude settings, MCP configuration, project files, or authentication state. Its local state records the Claude installation method and version only; timestamped backups protect that metadata, not the installed binaries.
