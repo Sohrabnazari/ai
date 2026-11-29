@@ -143,6 +143,8 @@ def eligible_capabilities(snapshot: dict, policy: dict, provider_policy: dict, n
     _require(now.tzinfo is not None, "Evaluation time must include a timezone.")
     observed = _timestamp(snapshot["observed_at"])
     expires = _timestamp(snapshot["expires_at"])
+    if snapshot["snapshot_kind"] != "observed":
+        return []
     max_age = int(policy["snapshot_max_age_hours"])
     if (now.astimezone(timezone.utc) - observed).total_seconds() > max_age * 3600:
         return []
