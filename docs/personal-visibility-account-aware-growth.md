@@ -2,7 +2,9 @@
 
 ## Purpose
 
-Choose the best growth experiments from accounts the user already has, using verified connection state, platform plan tier, actual entitlements, API/tool permissions, and audience/content fit. The planner is read-only and offline. It does not connect accounts, publish, schedule, message, follow, buy subscriptions, or change profiles.
+Choose the best growth experiments from social-platform accounts the user already has, using verified connection state, platform plan tier, actual entitlements, API/tool permissions, and audience/content fit.
+
+This V10 workstream is specifically about social channels (LinkedIn, X, GitHub, blog, and other publishing/community platforms). It is not the AI coding-provider subscription inventory. That separate Phase 11/12 workstream is represented by provider-account entitlement PRs #91, #93, #97, #98, #100, and #101; PR #92 was closed as a duplicate. Keep social account data and AI-provider subscription data in separate registries and ownership boundaries. The planner is read-only and offline. It does not connect accounts, publish, schedule, message, follow, buy subscriptions, or change profiles.
 
 ## Important distinction: plan vs entitlement vs access
 
