@@ -9,6 +9,7 @@
     "repository",
     "total_phases",
     "runtime_phases",
+    "scope_note",
     "progress",
     "phases"
   ],
@@ -141,6 +142,10 @@
         },
         "additionalProperties": false
       }
+    },
+    "scope_note": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "additionalProperties": false
