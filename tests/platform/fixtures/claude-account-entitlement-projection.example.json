@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "provider": "anthropic",
+  "account_mode": "claude_subscription",
+  "plan_tier": "max",
+  "plan_verified": true,
+  "plan_source": "claude_account_settings",
+  "account_ref_sha256": "8bc52b344688f92d1bb06124c0ea46b6341173c98acbe9b14b698ae76eb4683a",
+  "observed_at": "2026-11-29T11:10:00Z",
+  "capabilities": [
+    {
+      "name": "cloud_sessions",
+      "state": "eligible",
+      "evidence_source": "claude_code_status",
+      "observed_at": "2026-11-29T11:10:00Z",
+      "expires_at": "2026-12-01T11:10:00Z",
+      "verified": true
+    },
+    {
+      "name": "computer_use",
+      "state": "unknown",
+      "evidence_source": "unknown",
+      "observed_at": "2026-11-29T11:10:00Z",
+      "expires_at": null,
+      "verified": false
+    },
+    {
+      "name": "agent_teams",
+      "state": "ineligible",
+      "evidence_source": "claude_account_settings",
+      "observed_at": "2026-11-29T11:10:00Z",
+      "expires_at": null,
+      "verified": true
+    }
+  ],
+  "privacy": {
+    "credentials_saved": false,
+    "raw_account_identifiers_saved": false,
+    "usage_amounts_saved": false,
+    "raw_cli_output_saved": false
+  }
+}
