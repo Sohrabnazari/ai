@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "event_id": "usage-fixture-0001",
+  "project_id": "fixture-project",
+  "task_id": "fixture-task",
+  "run_id": "fixture-run-1",
+  "parent_run_id": null,
+  "attempt": 1,
+  "agent_id": "implementer-1",
+  "parent_agent_id": "coordinator-1",
+  "role": "implementer",
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "model_version": null,
+  "transport": "api",
+  "endpoint": "responses",
+  "provider_request_id": "fixture-request-id",
+  "provider_session_id": null,
+  "pricing_snapshot_id": "pricing-2026-11-29",
+  "started_at": "2026-11-29T10:00:00Z",
+  "ended_at": "2026-11-29T10:00:02Z",
+  "duration_ms": 2000,
+  "status": "succeeded",
+  "tokens": {
+    "input": 12000,
+    "output": 2400,
+    "cache_read": 8000,
+    "cache_write": 1000,
+    "reasoning": null
+  },
+  "cost": {
+    "amount": 0.0012,
+    "currency": "USD",
+    "basis": "provider_reported",
+    "reconciled_amount": null,
+    "reconciled_at": null
+  },
+  "retry": {
+    "is_retry": false,
+    "retry_reason": null,
+    "retry_of_run_id": null
+  },
+  "task_outcome": "not_final",
+  "metadata": {
+    "fixture": true,
+    "contains_private_prompt": false
+  }
+}
