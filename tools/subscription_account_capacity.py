@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Validate subscription entitlement snapshots and calculate conservative capacity."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FORBIDDEN_KEYS = {
+    "email", "account_email", "provider_account_id", "user_id", "api_key",
+    "access_token", "refresh_token", "oauth_token", "credential", "password",
+    "cookie", "session_id", "raw_session_id", "raw_usage_export", "private_path",
+}
+
+
+class ContractError(ValueError):
+    pass
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ContractError(message)
+
+
+def load(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ContractError(f"cannot load {path}: {exc}") from exc
+
+
+def reject_private_fields(value, path="$"):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            require(key.lower() not in FORBIDDEN_KEYS, f"private field prohibited: {path}.{key}")
+            reject_private_fields(child, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            reject_private_fields(child, f"{path}[{index}]")
+
+
+def timestamp(value: str) -> datetime:
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (AttributeError, TypeError, ValueError) as exc:
+        raise ContractError(f"invalid timestamp: {value!r}") from exc
+    require(parsed.tzinfo is not None, "timestamps must include a timezone")
+    return parsed.astimezone(timezone.utc)
+
+
+def validate_snapshot(snapshot):
+    require(snapshot.get("schema_version") == "1.0.0", "unsupported snapshot schema")
+    require(snapshot.get("discovery_status") in {"complete", "partial", "unavailable", "not_run"}, "invalid discovery status")
+    timestamp(snapshot.get("observed_at"))
+    accounts = snapshot.get("accounts")
+    require(isinstance(accounts, list), "accounts must be a list")
+    refs = [a.get("account_ref") for a in accounts]
+    require(all(isinstance(x, str) and x for x in refs), "every account needs an opaque account_ref")
+    require(len(refs) == len(set(refs)), "account_ref values must be unique")
+    allowed_providers = {"claude-code", "grok-cli"}
+    for account in accounts:
+        require(account.get("provider") in allowed_providers, "unsupported provider")
+        auth, subscription = account.get("authentication", {}), account.get("subscription", {})
+        plan, usage, runtime, limits = account.get("plan", {}), account.get("usage", {}), account.get("runtime", {}), account.get("limits", {})
+        require(auth.get("state") in {"authenticated", "unauthenticated", "expired", "unknown"}, "invalid authentication state")
+        require(subscription.get("state") in {"active", "grace_period", "expired", "suspended", "unknown"}, "invalid subscription state")
+        require(subscription.get("billing_mode") == "subscription", "only subscription billing is supported")
+        require(plan.get("verification") in {"verified", "operator_attested", "unverified", "unknown"}, "invalid plan verification")
+        require(plan.get("source") in {"official_entitlement_source", "provider_cli", "operator_attestation", "unknown"}, "invalid plan source")
+        if plan.get("verification") == "verified":
+            require(plan.get("source") in {"official_entitlement_source", "provider_cli"}, "verified tier requires a provider source")
+        require(usage.get("state") in {"available", "near_limit", "limit_reached", "unknown", "unavailable"}, "invalid usage state")
+        require(usage.get("confidence") in {"authoritative", "observed", "estimated", "unknown"}, "invalid usage confidence")
+        if usage.get("remaining_ratio") is not None:
+            require(0 <= usage["remaining_ratio"] <= 1, "remaining_ratio must be between 0 and 1")
+        require(runtime.get("probe_state") in {"passed", "failed", "not_run"}, "invalid runtime probe state")
+        require(0 <= runtime.get("tested_max_concurrent_sessions", -1) <= 8, "invalid tested concurrency")
+        require(1 <= limits.get("provider_tier_max_sessions", 0) <= 8, "invalid provider tier cap")
+        require(1 <= limits.get("operator_max_sessions", 0) <= 8, "invalid operator cap")
+        for item in [auth, subscription, plan, usage, runtime]:
+            timestamp(item.get("observed_at"))
+    privacy = snapshot.get("privacy", {})
+    require(privacy == {
+        "credentials_exported": False,
+        "account_identifiers_exported": False,
+        "raw_usage_exports_saved": False,
+    }, "snapshot privacy guarantees must all be false")
+    reject_private_fields(snapshot)
+    return True
+
+
+def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=0,
+                     consecutive_authoritative_observations=0, canary_successes=0,
+                     operator_approved=False):
+    validate_snapshot(snapshot)
+    accounts = [a for a in snapshot["accounts"] if a["account_ref"] == account_ref]
+    require(len(accounts) == 1, f"unknown account_ref: {account_ref}")
+    account = accounts[0]
+    now = now or datetime.now(timezone.utc)
+    if isinstance(now, str):
+        now = timestamp(now)
+    reasons = []
+    if not account["enabled"]:
+        reasons.append("disabled")
+    if account["authentication"]["state"] != "authenticated":
+        reasons.append("authentication_unverified")
+    if account["subscription"]["state"] != "active":
+        reasons.append("subscription_inactive")
+
+    plan = account["plan"]
+    tier_verified = plan["verification"] == "verified" and plan["source"] in {"official_entitlement_source", "provider_cli"}
+    if not tier_verified:
+        reasons.append("plan_unverified")
+
+    usage = account["usage"]
+    usage_fresh = (now - timestamp(usage["observed_at"])).total_seconds() <= policy["discovery"]["stale_observation_minutes"] * 60
+    authoritative_usage = (
+        usage["state"] in {"available", "near_limit"}
+        and usage["source"] == "account_usage_source"
+        and usage["confidence"] == "authoritative"
+        and usage["availability"] == "available"
+        and usage_fresh
+    )
+    if not authoritative_usage:
+        reasons.append("usage_not_authoritative")
+    if usage["state"] == "near_limit":
+        reasons.append("usage_near_limit")
+    if usage["state"] == "limit_reached":
+        reasons.append("usage_limit_reached")
+
+    runtime = account["runtime"]
+    if runtime["probe_state"] != "passed" or runtime["tested_max_concurrent_sessions"] < 1:
+        reasons.append("runtime_not_verified")
+
+    tier_cap = account["limits"]["provider_tier_max_sessions"] if tier_verified else 0
+    runtime_cap = runtime["tested_max_concurrent_sessions"] if runtime["probe_state"] == "passed" else 0
+    operator_cap = account["limits"]["operator_max_sessions"]
+    policy_cap = min(policy["capacity"]["max_per_account_sessions_until_live_validation"],
+                     policy["capacity"]["max_policy_ceiling"])
+    usage_cap = policy["capacity"]["usage_caps"].get(usage["state"], 0)
+    if usage["state"] == "near_limit":
+        usage_cap = min(usage_cap, 1)
+    if not authoritative_usage:
+        usage_cap = 0
+    effective = min(tier_cap, runtime_cap, operator_cap, policy_cap, usage_cap)
+    if not tier_verified:
+        reasons.append("tier_limit_unknown")
+    if operator_cap < policy_cap:
+        reasons.append("operator_limit")
+    if effective < policy_cap:
+        reasons.append("policy_limit")
+
+    hard_blockers = {"disabled", "authentication_unverified", "subscription_inactive",
+                     "plan_unverified", "usage_not_authoritative", "usage_limit_reached",
+                     "runtime_not_verified"}
+    eligible = effective > 0 and not (hard_blockers & set(reasons))
+    if eligible and not reasons:
+        reasons.append("eligible")
+
+    previous_cap = max(0, min(int(previous_cap), 8))
+    if effective < previous_cap:
+        action, next_cap = ("pause", 0) if effective == 0 else ("scale_down", effective)
+        approval = False
+    elif effective > previous_cap:
+        ready_to_scale = (
+            consecutive_authoritative_observations >= policy["capacity"]["scale_up_requires_consecutive_authoritative_observations"]
+            and canary_successes >= policy["capacity"]["scale_up_requires_canary_successes"]
+            and operator_approved
+        )
+        if ready_to_scale:
+            action, next_cap, approval = "scale_up", effective, True
+        else:
+            action, next_cap, approval = "hold", previous_cap, True
+    else:
+        action, next_cap, approval = "hold", previous_cap, False
+
+    return {
+        "schema_version": "1.0.0",
+        "decision_id": f"capacity-{snapshot['snapshot_id']}-{account_ref}",
+        "snapshot_id": snapshot["snapshot_id"],
+        "account_ref": account_ref,
+        "evaluated_at": now.isoformat().replace("+00:00", "Z"),
+        "eligible": eligible,
+        "reason_codes": sorted(set(reasons)) or ["eligible"],
+        "capacity": {
+            "provider_tier_cap": tier_cap,
+            "runtime_tested_cap": runtime_cap,
+            "operator_cap": operator_cap,
+            "policy_cap": policy_cap,
+            "usage_cap": usage_cap,
+            "effective_cap": effective,
+        },
+        "scaling": {
+            "previous_cap": previous_cap,
+            "next_cap": next_cap,
+            "action": action,
+            "requires_operator_approval": approval,
+            "evidence_refs": [runtime.get("capability_evidence_ref", "missing-runtime-evidence")],
+        },
+    }
+
+
+def validate_decision(decision):
+    capacity = decision["capacity"]
+    expected = min(capacity[k] for k in (
+        "provider_tier_cap", "runtime_tested_cap", "operator_cap", "policy_cap", "usage_cap"
+    ))
+    require(capacity["effective_cap"] == expected, "effective cap must equal the minimum eligible constraint")
+    scaling = decision["scaling"]
+    require(scaling["next_cap"] <= capacity["effective_cap"], "next cap exceeds evidence-backed capacity")
+    if scaling["action"] == "scale_up":
+        require(scaling["next_cap"] > scaling["previous_cap"] and scaling["requires_operator_approval"], "scale-up requires an increase and approval")
+    else:
+        require(scaling["next_cap"] <= scaling["previous_cap"], "unapproved scale-up is prohibited")
+    if not decision["eligible"]:
+        require(capacity["effective_cap"] == 0, "ineligible account must have zero effective capacity")
+    return True
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--snapshot", type=Path, default=ROOT / "tests/platform/fixtures/subscription-account-snapshot.example.json")
+    parser.add_argument("--policy", type=Path, default=ROOT / "registry/subscription-account-capacity-policy.example.json")
+    parser.add_argument("--account", default="claude-slot-a")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args(argv)
+    try:
+        snapshot, policy = load(args.snapshot), load(args.policy)
+        decision = evaluate_account(snapshot, args.account, policy, now=snapshot["observed_at"])
+        validate_decision(decision)
+        rendered = json.dumps(decision, indent=2) + "\n"
+        if args.output:
+            args.output.write_text(rendered, encoding="utf-8")
+        print(rendered, end="")
+        return 0
+    except (ContractError, KeyError, TypeError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
