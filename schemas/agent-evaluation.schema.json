@@ -22,7 +22,7 @@
     },
     "evaluation_id": {
       "type": "string",
-      "pattern": "^eval_[a-z0-9-]{3,64}$"
+      "pattern": "^eval-[a-z0-9-]{3,64}$"
     },
     "profile_ref": {
       "type": "string",
