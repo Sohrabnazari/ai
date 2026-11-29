@@ -9,8 +9,6 @@
 - Updated the roadmap to 7 active contract milestones, 17 planned milestones, and 1 merged + 6 stacked draft-PR milestones.
 - No live ingestion service, distributed scheduler, provider adapter runtime, or worker deployment is claimed.
 
-# Changelog
-
 ## Unreleased — Brain and Engineering OS contracts
 
 - Added the Global Brain knowledge taxonomy, scope/trust lifecycle, and source-of-truth policy (B1).
