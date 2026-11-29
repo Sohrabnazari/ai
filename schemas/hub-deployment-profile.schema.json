@@ -10,6 +10,7 @@
     "id",
     "status",
     "approval",
+    "owner_constraints",
     "host_inventory",
     "decisions",
     "owner_inputs_required",
@@ -46,6 +47,37 @@
         "h1_authorized": {
           "type": "boolean",
           "const": false
+        }
+      }
+    },
+    "owner_constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deployment_model", "autonomy_mode", "integration_model"],
+      "properties": {
+        "deployment_model": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "status"],
+          "properties": {
+            "value": { "const": "self_hosted" },
+            "status": { "const": "owner_confirmed" }
+          }
+        },
+        "autonomy_mode": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "status"],
+          "properties": {
+            "value": { "const": "semi_autonomous" },
+            "status": { "const": "owner_confirmed" }
+          }
+        },
+        "integration_model": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "status"],
+          "properties": {
+            "value": { "const": "unified_orchestration_separate_boundaries" },
+            "status": { "const": "owner_confirmed" }
+          }
         }
       }
     },
