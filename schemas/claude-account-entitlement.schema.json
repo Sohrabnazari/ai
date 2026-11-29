@@ -11,6 +11,9 @@
     "plan_tier",
     "auth_method",
     "api_key_env_present",
+    "subscription_status",
+    "authentication_state",
+    "authentication_observed_at",
     "plan_evidence",
     "usage_evidence",
     "usage_state",
@@ -160,6 +163,30 @@
         "claude_code_model",
         "unknown"
       ]
+    },
+    "subscription_status": {
+      "enum": [
+        "active",
+        "trial",
+        "expired",
+        "suspended",
+        "unknown"
+      ]
+    },
+    "authentication_state": {
+      "enum": [
+        "verified",
+        "unverified",
+        "expired",
+        "unknown"
+      ]
+    },
+    "authentication_observed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
     }
   }
 }
