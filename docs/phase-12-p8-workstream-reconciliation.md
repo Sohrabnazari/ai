@@ -1,6 +1,6 @@
 # Phase 12 P8 — account entitlement workstream reconciliation
 
-**Status:** audit and consolidation proposal. No provider account is queried. Only our own duplicate PR #92 was closed; no other competing PR is merged or closed by this reconciliation.
+**Status:** audit and consolidation proposal. No provider account is queried. PR #92 was closed during the first audit; PR #111 was later closed as a duplicate by the parallel cleanup. No PR is merged by this reconciliation.
 
 ## Why reconciliation is required
 
@@ -10,10 +10,10 @@ The audit was performed against the P7 base branch `feat/phase-12-p7-usage-aware
 
 At the audit snapshot:
 - Latest scan: 138 branches and 106 pull-request records.
-- P8 had seven open draft variants in the first scan (#90, #91, #93, #96, #97, #101 and #104). A follow-up scan found #111 (offline-first routing variant) and #112 (native Claude auth probe), bringing the open P8 count to nine.
+- P8 had seven open draft variants in the first scan (#90, #91, #93, #96, #97, #101 and #104). Follow-up scans found #111 (now closed as duplicate) and #112 (native Claude auth probe); the current open P8 baseline variants are #90, #91, #93, #96, #97, #101, #104 and #112 (8 total). PR #115 is a separate hardening follow-up stacked on #93.
 - PR #98 separately implements the Phase 11 R3 private provider-account inventory.
 - PR #92 was created during the audit, then closed without merging after the competing P8 work was discovered.
-- The P9 entitlement dispatch evaluator already exists as branch `feat/phase-12-p9-entitlement-dispatch-evaluator-2026-11-29`; its tool, decision schema, policy and regression tests are present. Its branch must be checked against the selected P8 contract before it is opened as a PR.
+- P9 now has three open evaluator PRs: #122, #125 and #128. PR #128 is the current port onto canonical P8 and is the preferred candidate, but GitHub reports it 8 commits behind and `mergeable=false`; resolve that branch divergence before merge. #122 and #125 are competing alternatives.
 - Phase 13 now has follow-on PRs: #105 (subscription capacity), #107 (local CLI and guided plan-tier capture), and #110 (official provider source matrix). PRs #103 and #106 were closed as superseded.
 
 ## Existing work and proposed ownership
@@ -26,11 +26,19 @@ At the audit snapshot:
 | Operator-attested local plan capture | [PR #91](https://github.com/Sohrabnazari/ai/pull/91) | Offline local capture, plan evidence and conservative single-session eligibility | Port only the useful capture behavior into the canonical inventory; do not keep a second account schema |
 | Offline-first local capability policy | [PR #96](https://github.com/Sohrabnazari/ai/pull/96) | Local runtime detection and offline operation classification | Keep separate from subscription entitlement; do not merge its local-model policy into P8 |
 | Offline account entitlement discovery | [PR #90](https://github.com/Sohrabnazari/ai/pull/90) | Another offline-first account snapshot/evaluator variant | Compare against #93; do not merge as a second evaluator |
-| Entitlement-aware routing variant | [PR #100](https://github.com/Sohrabnazari/ai/pull/100) | Snapshot/policy/evaluator and P8 routing evidence | Closed; do not revive without a unique delta |\n| Provider-neutral entitlement v2 | [PR #104](https://github.com/Sohrabnazari/ai/pull/104) | Snapshot, explicit capability evidence, freshness and fail-closed evaluator | Compare against #93; consolidate, do not keep parallel contracts |
+| Entitlement-aware routing variant | [PR #100](https://github.com/Sohrabnazari/ai/pull/100) | Snapshot/policy/evaluator and P8 routing evidence | Closed; do not revive without a unique delta |
+| Provider-neutral entitlement v2 | [PR #104](https://github.com/Sohrabnazari/ai/pull/104) | Snapshot, explicit capability evidence, freshness and fail-closed evaluator | Compare against #93; consolidate, do not keep parallel contracts |
 | Claude Ultra-specific preflight | [PR #101](https://github.com/Sohrabnazari/ai/pull/101) | Local Ultra plan/usage observation and conservative thresholds | Treat as an optional Claude profile, not a generic default; do not assume the user's plan is Ultra |
 | Earlier account preflight draft | [PR #92](https://github.com/Sohrabnazari/ai/pull/92) | Generic local preflight and a Claude auth-method probe | Closed without merge as duplicate; its auth probe is a candidate enhancement only |
-| Offline-first tier-routing variant | [PR #111](https://github.com/Sohrabnazari/ai/pull/111) | Alternative account snapshot and task-class routing using plan tiers | Compare against #93; do not keep a parallel entitlement evaluator |
+| Offline-first tier-routing variant | [PR #111](https://github.com/Sohrabnazari/ai/pull/111) | Alternative account snapshot and task-class routing using plan tiers | Closed as duplicate; do not revive |
 | Native Claude auth probe | [PR #112](https://github.com/Sohrabnazari/ai/pull/112) | Read-only `claude auth status`, env override presence check, local private capture of plan/usage/model observations | Unique provider-specific delta; stack on #93 or port only the probe/capture behavior |
+| P8 snapshot CLI hardening | [PR #115](https://github.com/Sohrabnazari/ai/pull/115) | Private snapshot writer hardening stacked on #93 | Keep as a narrow P8 hardening follow-up |
+| P9 canonical evaluator | [PR #128](https://github.com/Sohrabnazari/ai/pull/128) | P8-based deterministic evaluator, exact model/usage freshness, 26 tests | Preferred P9 candidate after rebase; currently 8 commits behind and not mergeable |
+| P9 evaluator alternatives | [PR #122](https://github.com/Sohrabnazari/ai/pull/122), [PR #125](https://github.com/Sohrabnazari/ai/pull/125) | Competing evaluator variants; #125 adds advisor/worker model mapping | Compare unique deltas against #128; do not merge parallel evaluators |
+| Phase 11 Codex preflight | [PR #117](https://github.com/Sohrabnazari/ai/pull/117) | Codex authentication preflight for the private R3 inventory | Compare with broader Claude/Codex probes in #120 |
+| Phase 11 provider probes | [PR #120](https://github.com/Sohrabnazari/ai/pull/120) | Privacy-safe Claude/Codex auth probes and operator plan capture | Preferred broader provider-probe candidate; reuse #98 inventory |
+| Phase 13 Free-tier eligibility | [PR #114](https://github.com/Sohrabnazari/ai/pull/114) | Free-tier eligibility handling | Keep as a provider-specific policy extension |
+| Phase 13 capacity report | [PR #118](https://github.com/Sohrabnazari/ai/pull/118) | Capacity/freshness report stacked on #105 | Keep stacked on #105; preserve concurrency evidence requirements |
 | Earlier plan-gating draft | [PR #88](https://github.com/Sohrabnazari/ai/pull/88) | Claude plan-aware gating | Closed; do not revive without a unique delta |
 | Earlier R3 routing draft | [PR #89](https://github.com/Sohrabnazari/ai/pull/89) | Provider-neutral account entitlement routing | Closed related Phase 11 draft; reuse useful policy ideas through the canonical stack |\n
 
@@ -81,11 +89,11 @@ xychart-beta
   bar [2, 3]
 ```
 
-## Updated audit counts\n\nThe initial scan recorded 138 branches and 106 PR records. A later follow-up scan found P8 open draft PRs **#90, #91, #93, #96, #97, #101, #104, #111 and #112 (9 total)**, plus the separate Phase 11 R3 inventory PR #98. P13 follow-ons are #105, #107 and #110; #103 and #106 are closed.\n\n## Phase 13 roadmap dependency drift
+## Updated audit counts\n\nThe initial scan recorded 138 branches and 106 PR records; the follow-up scan recorded 158 branches and observed PR #128. Current open P8 baseline variants are **#90, #91, #93, #96, #97, #101, #104 and #112 (8 total)**, plus hardening follow-up #115 and Phase 11 R3 inventory #98. P13 follow-ons are #105, #107, #110, #114 and #118; #103 and #106 are closed. Phase 11 provider probes #117 and #120 extend #98.\n\n## Phase 13 roadmap dependency drift
 
-The Phase 13 account-entitlement base branch `feat/phase-13-account-entitlement-discovery-routing-2026-11-29` has its own README and roadmap, but that snapshot still counts Phase 12 as **P1–P7 (7 milestones)** and reports **59 total milestones**. The canonical P8 branch updates Phase 12 to **P1–P8 (8 milestones)** and reports **54 milestones before Phase 13 is added**.
+The Phase 13 account-entitlement base branch `feat/phase-13-account-entitlement-discovery-routing-2026-11-29` has its own README and roadmap, but that snapshot still counts Phase 12 as **P1–P7 (7 milestones)** and reports **59 total milestones**. The canonical P8+P9 branch updates Phase 12 to **P1–P9 (9 milestones)** and reports **55 milestones before Phase 13 is added**.
 
-Therefore, after the P8 baseline and the six U1–U6 Phase 13 milestones are combined, the expected integrated total is **60**, not 59. PRs #105, #107 and #110 are still based on P7/Phase 13 branches with the older P12 count. They should be rebased/stacked on the reviewed P8 baseline and their README, registry, charts and CI references reconciled before merge. Do not treat the 59-milestone Phase 13 snapshot as current after P8 is accepted.
+Therefore, after the P8+P9 baseline and the six U1–U6 Phase 13 milestones are combined, the expected integrated total is **61**, not 59, because the canonical Phase 12 stack now includes both P8 and P9. PRs #105, #107, #110, #114 and #118 are still based on P7/Phase 13 branches with the older P12 count. They should be rebased/stacked on the reviewed P8 baseline and their README, registry, charts and CI references reconciled before merge. Do not treat the 59-milestone Phase 13 snapshot as current after P8 is accepted.
 
 ## CI and verification status
 
@@ -97,7 +105,7 @@ This reconciliation adds a registry validator only. It does not run account prob
 
 Select the canonical P8 baseline and confirm the ownership table. Then consolidate the inventory/evidence/evaluator into one dependency chain. Only after that should the account owner run a local, private account verification and authorize supervised runtime capability tests.
 
-No other open PR is closed or merged by this proposal.
+No PR is merged by this proposal. PR #111 was closed as a duplicate during the parallel cleanup.
 
 
 ## Additional Phase 13 review gate
