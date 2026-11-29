@@ -2,6 +2,10 @@
 
 ## Unreleased — Phase 12 Portable Claude Max machine kit
 
+- Added a cross-platform Git bootstrap planner for Linux, macOS, and Windows with read-only planning and explicit apply confirmation.
+- Added native package-manager detection (apt, dnf, pacman, zypper, Homebrew, winget, Scoop, Chocolatey) without shell execution or automatic privilege escalation.
+- Kept Claude Code installation/authentication separate and prohibited package upgrades, credential reads, and project/provider configuration writes.
+- Added mocked platform and privilege-boundary tests with a GitHub Actions matrix for Ubuntu, macOS, and Windows.
 - Added a strict, versioned machine-profile schema and a Claude Code / Max profile that inherits model selection from local Claude Code settings.
 - Added machine detection and doctor commands for Git and Claude Code prerequisites without inspecting authentication state.
 - Added credential-safe profile export/import with SHA-256 verification, strict archive-member checks, overwrite protection and timestamped backups.

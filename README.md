@@ -215,3 +215,17 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
 Phase 12 tracks 7 milestones: P1–P3 are in progress; P4–P7 remain planned. Cross-platform bootstrap, project attachment, live Claude CLI compatibility and usage-aware orchestration remain future work.
+
+
+### Phase 12 P4 — Cross-platform bootstrap
+
+The P4 bootstrap plans and installs Git using the host's native package manager. It is read-only by default; installation requires an explicit confirmation flag.
+
+~~~bash
+python3 installer/bootstrap.py plan
+python3 installer/bootstrap.py apply --yes
+~~~
+
+Supported hosts: Linux (apt, dnf, pacman, zypper), macOS (Homebrew), and Windows (winget, Scoop, Chocolatey). It does not install Claude Code, perform package upgrades, elevate privileges, or modify project/provider configuration. See [P4 safety and platform matrix](docs/phase-12-cross-platform-bootstrap.md).
+
+Phase 12 now has 4/7 milestones in progress and 3/7 planned. None is marked complete pending review and runtime evidence.

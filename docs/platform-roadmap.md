@@ -100,7 +100,7 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **39 milestones** across five delivery tracks, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover 39 milestones across five delivery tracks, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
@@ -136,13 +136,13 @@ Phase 9 continues the Global Brain and Engineering OS tracks while preparing the
 - Distributed ownership scheduler: not implemented.
 - Live provider/worker experiments: 0 of 10 scenarios executed in the fixture; H0 is not complete.
 
-```mermaid
+~~~mermaid
 xychart-beta
   title "Phase 9 milestone contract delivery"
   x-axis ["B3 ingestion", "E3 ownership", "H0 experiment protocol"]
   y-axis "Contract artifacts (%)" 0 --> 100
   bar [100, 100, 100]
-```
+~~~
 
 The chart measures contract-artifact delivery only. It is not a runtime completion percentage. H0 cannot exit until real CLI/worker experiments produce evidence and a decision record.
 
@@ -177,13 +177,13 @@ Phase 9 continues the Global Brain and Engineering OS tracks while preparing the
 - Distributed ownership scheduler: not implemented.
 - Live provider/worker experiments: 0 of 10 scenarios executed in the fixture; H0 is not complete.
 
-```mermaid
+~~~mermaid
 xychart-beta
   title "Phase 9 milestone contract delivery"
   x-axis ["B3 ingestion", "E3 ownership", "H0 experiment protocol"]
   y-axis "Contract artifacts (%)" 0 --> 100
   bar [100, 100, 100]
-```
+~~~
 
 The chart measures contract-artifact delivery only. It is not a runtime completion percentage. H0 cannot exit until real CLI/worker experiments produce evidence and a decision record.
 
@@ -225,13 +225,13 @@ Phase 10 adds a cross-cutting Agent Intelligence subsystem while preserving Agen
 - Provider compatibility tests: not executed by this contract slice.
 - Evaluation baselines: not implemented.
 
-```mermaid
+~~~mermaid
 xychart-beta
   title "Phase 10 milestone state"
   x-axis ["In progress", "Planned"]
   y-axis "Milestones" 0 --> 8
   bar [1, 7]
-```
+~~~
 
 This chart reports milestone state, not implementation effort. A1 is not complete until its registry/policy validation passes in CI and its provenance/review rules are accepted. No runtime completion is claimed.
 
@@ -272,23 +272,23 @@ Phase 11 adds a Claude Code subscription-only execution policy. It does not add 
 
 ### Phase 11 progress
 
-- Contract areas represented on this branch: **7/7**.
-- Runtime milestones with verified evidence: **0/7**.
-- Runtime model availability and account authentication: **not verified**.
-- Actual subscription allowance integration: **not connected**.
-- Golden-task benchmark: **not run**.
+- Contract areas represented on this branch: 7/7.
+- Runtime milestones with verified evidence: 0/7.
+- Runtime model availability and account authentication: not verified.
+- Actual subscription allowance integration: not connected.
+- Golden-task benchmark: not run.
 
-```mermaid
+~~~mermaid
 xychart-beta
   title "Phase 11 delivery evidence"
   x-axis ["Contracts on branch", "Runtime verified"]
   y-axis "Milestones" 0 --> 7
   bar [7, 0]
-```
+~~~
 
 The chart distinguishes artifacts present in this branch from working runtime behavior. It is not a release-readiness or overall platform-completion percentage.
 
-The integrated roadmap now tracks **46 milestones across Phases 1–11**: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Counts describe milestone states, not effort-weighted completion.
+The integrated roadmap now tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Counts describe milestone states, not effort-weighted completion.
 
 
 ## Phase 12 — Portable Claude Max machine kit
@@ -300,28 +300,29 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 | P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
 | P2 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
 | P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
-| P4 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
+| P4 | Cross-platform dependency bootstrap and upgrade | In progress | Git package-manager planner/apply command, dry-run, explicit confirmation and privilege boundaries; cross-platform CI pending |
 | P5 | Safe project attachment and native configuration projection | Planned | Reuse existing safe installer; preserve project-owned files and native settings |
 | P6 | Claude Code runtime compatibility and session evidence | Planned | Pinned CLI matrix and live smoke tests for sessions, subagents, worktrees and cancellation |
 | P7 | Usage-aware orchestration, pause/resume and recovery | Planned | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
 
 ### Phase 12 progress
 
-- Milestones: 3 of 7 in progress; 4 planned.
+- Milestones: 4 of 7 in progress; 3 planned.
 - Profile schema and preset: added in this branch; CI result pending.
 - Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
 - Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
-- Cross-platform installer, automated project attachment, live Claude Code runtime tests and quota-aware scheduler: not implemented.
+- Cross-platform bootstrap: planner and explicit Git install path implemented; cross-platform CI pending.
+- Live Claude Code runtime tests and quota-aware scheduler: not implemented.
 
-```mermaid
+~~~mermaid
 xychart-beta
   title "Phase 12 milestone state"
   x-axis ["In progress", "Planned"]
   y-axis "Milestones" 0 --> 7
-  bar [3, 4]
-```
+  bar [4, 3]
+~~~
 
-This chart reports milestone state, not effort-weighted completion. The three in-progress milestones remain open pending review and live-machine evidence; CI run #434 passed. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. The four in-progress milestones remain open pending review, cross-platform CI, and live-machine evidence. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 
@@ -329,8 +330,8 @@ This chart reports milestone state, not effort-weighted completion. The three in
 |---|---:|---:|
 | Merged | 1 | 1.9% |
 | Open stacked draft PR | 6 | 11.3% |
-| In progress | 18 | 34.0% |
-| Planned | 28 | 52.8% |
+| In progress | 19 | 35.8% |
+| Planned | 27 | 50.9% |
 | **Total** | **53** | **100%** |
 
 Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.

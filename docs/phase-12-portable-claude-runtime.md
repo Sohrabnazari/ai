@@ -25,7 +25,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P1 | Machine profile contract | In progress | Versioned schema and Claude Max profile; secret-bearing fields rejected |
 | P2 | Machine detection and doctor | In progress | OS/architecture/runtime discovery; missing-prerequisite report; no credential inspection |
 | P3 | Portable profile export/import | In progress | Integrity-checked archive; safe import; no secrets; overwrite refused unless explicit |
-| P4 | Cross-platform bootstrap | Planned | Idempotent Linux/macOS/Windows setup with dry-run, backups and explicit permission boundaries |
+| P4 | Cross-platform bootstrap | In progress | Git package-manager planner/apply command, dry-run, explicit confirmation and privilege boundaries; cross-platform CI pending |
 | P5 | Project attachment and config projection | Planned | Attach selected packs/skills and project-local config without overwriting native settings |
 | P6 | Claude runtime adapter evidence | Planned | Pinned CLI capability matrix for sessions, subagents, worktrees, cancellation and structured output |
 | P7 | Usage-aware orchestration and recovery | Planned | Bounded concurrency, resumable attempts, usage-limit pause behavior and audit evidence |
@@ -35,6 +35,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 - schemas/machine-profile.schema.json: machine profile contract.
 - profiles/claude-max.json: portable Claude-only profile with local interactive authentication.
 - installer/machine.py: detect, doctor, export and import commands.
+- installer/bootstrap.py: dry-run and explicit apply for Git on Linux, macOS and Windows.
 - tests/machine/test_machine.py: profile, archive integrity, secret rejection, unsafe member and overwrite tests.
 - CI runs the machine-profile regression suite.
 
@@ -90,6 +91,19 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: 3 are in progress and 4 are planned. The initial implementation slices are present but remain open until CI and review pass. Cross-platform dependency installation, project attachment, live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
+Phase 12 has 7 milestones: 4 are in progress and 3 are planned. The initial implementation slices are present but remain open until CI and review pass. Cross-platform dependency installation, project attachment, live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
+
+
+## P4 — Cross-platform dependency bootstrap
+
+The P4 implementation is in [phase-12-cross-platform-bootstrap.md](phase-12-cross-platform-bootstrap.md). The new installer/bootstrap.py utility detects a supported native package manager, emits a read-only plan, and installs Git only after apply --yes.
+
+- Linux: apt-get, dnf, pacman, or zypper.
+- macOS: Homebrew.
+- Windows: winget, Scoop, or Chocolatey.
+- No automatic elevation, shell execution, package upgrades, Claude installer scripts, credential reads, or project/provider configuration writes.
+- Python 3.10+ remains a prerequisite to run the utility; Claude Code installation and login remain separate.
+
+The bootstrap test suite is designed to run on Ubuntu, macOS, and Windows. P4 remains in progress until the matrix CI and a real-machine smoke test are reviewed.

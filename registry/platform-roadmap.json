@@ -388,11 +388,12 @@
         {
           "id": "P4",
           "title": "Cross-platform dependency bootstrap and upgrade",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "P1",
             "P2"
-          ]
+          ],
+          "evidence": "feat/portable-claude-bootstrap-phase-12-2026-11-29"
         },
         {
           "id": "P5",
@@ -427,7 +428,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 18,
-    "planned": 28
+    "in_progress": 19,
+    "planned": 27
   }
 }

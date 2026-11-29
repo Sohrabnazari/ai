@@ -35,3 +35,17 @@ jobs:
         run: python3 tests/platform/validate_agent_intelligence.py
       - name: Validate Claude subscription orchestration contracts
         run: python3 tests/platform/validate_claude_orchestration.py
+  bootstrap-cross-platform:
+    name: Bootstrap tests on matrix OS
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test cross-platform bootstrap planner (no packages installed)
+        run: python tests/machine/test_bootstrap.py
