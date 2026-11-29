@@ -11,6 +11,12 @@
   {"phase":7,"name":"Microservices","completion":0},
   {"phase":8,"name":"PHP/Node.js legacy and evaluation","completion":0}
  ],
- "ticket_workflow_progress_percent":12.2,
- "note":"Phase 1 tickets are in PR review (0.9 weight); no phase is verified and no architecture benchmark has been run."
+ "ticket_workflow_progress_percent":19.8,
+ "ticket_points_total":59,
+ "ticket_points_in_review":13,
+ "primary_variants_verified":0,
+ "primary_variants_total":7,
+ "shared_scenarios":16,
+ "benchmark_runs":0,
+ "note":"Phase 1 and LAB-004 are in PR review (0.9 ticket weight); Phase 2 tests are authored but not yet CI-verified. No phase is fully verified."
 }
