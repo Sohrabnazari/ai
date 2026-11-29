@@ -78,8 +78,10 @@
           }
         },
         "missing_fable_usage_action": "needs_human",
-        "unavailable_alias_action": "blocked"
-      }
+        "unavailable_alias_action": "blocked",
+        "p9_entitlement_mapping": "Normalize the entitlement request to fable for the P9 feature-specific usage gate, while separately retaining and verifying the exact runtime alias claude-fable-5-2 from /model."
+      },
+      "entitlement_alias": "fable"
     },
     {
       "id": "cloud-environment-setup",
