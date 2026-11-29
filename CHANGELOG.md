@@ -98,3 +98,5 @@
 - Explicitly disabled quota pooling, account identity switching, automatic account rotation, automatic plan upgrades, and unapproved API fallback.
 - Added a standard-library contract validator, safety regression tests, and a dedicated GitHub Actions workflow.
 - Real account inventory and provider entitlement adapters remain local-runtime work; no live account was queried and no real account details are committed.
+
+- Added the first provider-specific Claude account profile, published-plan entitlement catalog, local doctor/template/validate/recommend commands, and synthetic Free/Max/Ultra/unknown fixtures. Verified Ultra behavior is gated by explicit verification; plan tier never raises the two-session concurrency cap.
