@@ -20,6 +20,12 @@ Role files are specifications, not running agents. The host runtime must instant
 
 Employee orchestration and social publishing are separate concerns. See `docs/personal-visibility-integration-evaluation.md` for the source-linked comparison. The pack defines no mandatory provider. A future private runtime may implement the adapter contract in `schemas/social-publishing-adapter.schema.json` and must obtain an exact-payload approval matching `schemas/social-action-approval.schema.json` before any write.
 
+## Account entitlements and growth planning
+
+V10 adds an evidence-first account entitlement workflow. It records plan tier, granted scopes, individual platform capabilities, and usage limits separately. A Premium/Business/Enterprise label never implies a feature or API permission. Unknown stays unknown.
+
+See docs/personal-visibility-entitlement-aware-growth.md and schemas/social-account-entitlement.schema.json. The repository fixture is synthetic and deliberately unconnected; real account data belongs in private storage.
+
 ## Install
 
     python3 installer/manage.py plan /path/to/project personal-visibility
