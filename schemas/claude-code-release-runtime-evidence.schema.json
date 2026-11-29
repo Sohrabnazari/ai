@@ -246,7 +246,7 @@
             "null"
           ],
           "format": "date-time",
-          "description": "Null only when both billing observations are unknown."
+          "description": "Null only when both billing observations, source, and confidence are all unknown."
         },
         "source": {
           "enum": [
