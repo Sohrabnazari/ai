@@ -91,7 +91,7 @@ Only durable, relevant decisions, architecture records, runbooks, and verified l
 | 12.1 | Workspace discovery and repository/worktree inventory | Relative-path inventory contract, project-to-Brain links, symlink/worktree rules | Defined |
 | 12.2 | Provider-neutral role routing | Sol/Luna role contract and Claude/Codex mappings with model validation rules | Defined |
 | 12.3 | Brain access and privacy policy | Read-only defaults, allowlist indexing, exclusions, approval boundaries | Defined |
-| 12.4 | Local discovery and adapter capability probes | Read-only inventory CLI and temporary-workspace tests added; real local scan pending | Tool and unit tests added |
+| 12.4 | Local discovery and adapter capability probes | Read-only inventory CLI, private local root overrides, and temporary-workspace tests; real local scan pending | Tooling implemented |
 | 12.5 | Durable orchestration and isolated parallel execution | Working task DAG, worktree scheduler, independent review, evidence capture | Planned |
 | 12.6 | Controlled multi-repository pilot and rollout | Successful end-to-end pilot, rollback/install report, measured cost and reliability | Planned |
 
@@ -107,6 +107,31 @@ Run from the repository checkout:
     python3 tools/workspace_inventory.py --root /path/to/workspace
 
 The default command emits JSON to stdout, does not read project/Brain file contents, and only checks configured roots and Git markers. Add --probe-provider-versions to execute detected CLIs with --version (5-second timeout). Persisting an inventory requires an explicit --output Planning/agent-orchestration/inventory.json; other output paths are refused. The inventory contains relative paths and provider presence/version metadata only.
+
+### Private workspace-root overrides
+
+The tracked registry supplies portable defaults. A local JSON overlay can add or remove approved discovery roots without changing the public repository or weakening its security policy.
+
+Create a private file inside the workspace, for example `Planning/agent-orchestration/workspace-policy.json`:
+
+```json
+{
+  "workspace": {
+    "code_roots": ["Code", "Projects"],
+    "knowledge_roots": ["Brain", "Memory", "Planning", "Documentation"]
+  }
+}
+```
+
+Run:
+
+```bash
+python3 tools/workspace_inventory.py --root /path/to/workspace --config Planning/agent-orchestration/workspace-policy.json
+```
+
+The overlay can change only `code_roots` and `knowledge_roots`. It cannot override Brain access, sensitive-data exclusions, provider routing, Git safety, approvals, or write permissions. The config file must resolve inside the workspace; roots must be relative, unique, and traversal-free. External symlink escapes are rejected. Keep the local file private/ignored; never commit machine-specific paths or Brain data.
+
+The reusable overlay contract is `schemas/workspace-policy-overlay.schema.json`, with an example at `tests/platform/fixtures/workspace-policy-overlay.example.json`.
 
 ## Acceptance checklist
 

@@ -66,3 +66,6 @@
 - Added temporary-workspace tests for repository discovery, worktree markers, generated-directory pruning, external symlink blocking, and output-path enforcement.
 - Documented the six-phase rollout and separated contract progress from runtime verification.
 - No private Brain content, local absolute paths, credentials, live provider execution, or orchestration runtime is included.
+
+- Added a workspace-local JSON overlay for custom code/knowledge roots without changing tracked privacy, provider, Git, or approval policy.
+- Added strict relative-path, traversal, duplicate-root, and config-symlink validation plus regression coverage and an overlay schema/fixture.

@@ -71,6 +71,55 @@ class WorkspaceInventoryTests(unittest.TestCase):
             import shutil
             shutil.rmtree(outside)
 
+
+    def test_local_overlay_customizes_roots_without_overriding_security_policy(self):
+        extra_repo = self.root / "ExtraCode" / "repo-b" / ".git"
+        extra_repo.mkdir(parents=True)
+        config = self.root / "Planning" / "agent-orchestration" / "workspace-policy.json"
+        config.parent.mkdir(parents=True, exist_ok=True)
+        config.write_text(json.dumps({
+            "workspace": {
+                "code_roots": ["Code", "ExtraCode"],
+                "knowledge_roots": ["Brain", "Planning"],
+            }
+        }), encoding="utf-8")
+
+        policy = MODULE.load_policy(config.relative_to(self.root), self.root)
+        inventory = MODULE.build_inventory(self.root, policy)
+        paths = {item["relative_path"] for item in inventory["repositories"]}
+        self.assertIn("Code/repo-a", paths)
+        self.assertIn("ExtraCode/repo-b", paths)
+        self.assertEqual(policy["knowledge"]["default_access"], "read_only")
+        self.assertTrue(policy["knowledge"]["indexing"]["allowlist_only"])
+
+    def test_local_overlay_rejects_unsafe_roots_and_policy_overrides(self):
+        config = self.root / "Planning" / "workspace-policy.json"
+        config.parent.mkdir(parents=True, exist_ok=True)
+        invalid_overlays = [
+            {"workspace": {"code_roots": ["/etc"]}},
+            {"workspace": {"knowledge_roots": ["../outside"]}},
+            {"workspace": {"code_roots": ["Code"], "auto_deploy": True}},
+            {"workspace": {"code_roots": ["Code", "Code"]}},
+        ]
+        for overlay in invalid_overlays:
+            with self.subTest(overlay=overlay):
+                config.write_text(json.dumps(overlay), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    MODULE.load_policy(config.relative_to(self.root), self.root)
+
+    def test_local_overlay_refuses_config_symlink_escape(self):
+        outside = Path(tempfile.mkdtemp())
+        try:
+            target = outside / "workspace-policy.json"
+            target.write_text(json.dumps({"workspace": {"code_roots": ["Code"]}}), encoding="utf-8")
+            link = self.root / "Planning" / "external-policy.json"
+            link.symlink_to(target)
+            with self.assertRaises(ValueError):
+                MODULE.load_policy(link, self.root)
+        finally:
+            import shutil
+            shutil.rmtree(outside)
+
     def test_external_symlink_root_is_blocked(self):
         outside = Path(tempfile.mkdtemp())
         try:
