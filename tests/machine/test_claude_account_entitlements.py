@@ -125,6 +125,13 @@ class AccountEntitlementTests(unittest.TestCase):
         result = account.recommend(snapshot, catalog(), self.NOW)
         self.assertEqual(result["status"], "blocked")
 
+    def test_manual_usage_observation_never_authorizes_dispatch(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["usage_evidence"]["confidence"] = "observed"
+        snapshot["usage_evidence"]["capture_mode"] = "manual_observation"
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertEqual(result["status"], "needs_human")
+
     def test_unknown_or_estimated_usage_never_allows_dispatch(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
         snapshot["usage_evidence"]["confidence"] = "estimated"
