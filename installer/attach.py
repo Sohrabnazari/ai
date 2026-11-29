@@ -92,7 +92,10 @@ def skill_files(skill_id: str, registry: dict) -> dict[str, bytes]:
     if skill_id not in registry:
         raise AttachmentError(f"Unknown skill: {skill_id}")
     relative = safe_rel(registry[skill_id])
-    source_dir = (ROOT / relative).resolve()
+    source_path = ROOT / relative
+    if source_path.is_symlink():
+        raise AttachmentError(f"Refusing symlinked skill source: {skill_id}")
+    source_dir = source_path.resolve()
     skills_root = (ROOT / "skills").resolve()
     if skills_root not in source_dir.parents or not source_dir.is_dir():
         raise AttachmentError(f"Skill source escapes skills/: {skill_id}")
@@ -172,6 +175,8 @@ def build_plan(target: Path, packs: list[str], skills: list[str], profile_path: 
         desired.update({path: (content, "replace-if-unmodified") for path, content in skill_files(skill_id, registry).items()})
 
     lock = load_lock(target)
+    lock_path = target / LOCK
+    lock_file_hash = digest(lock_path.read_bytes()) if lock_path.is_file() else None
     operations = []
     conflicts = []
     for key, (content, strategy) in sorted(desired.items()):
@@ -194,7 +199,7 @@ def build_plan(target: Path, packs: list[str], skills: list[str], profile_path: 
             conflicts.append(key)
         operations.append({
             "path": key, "strategy": strategy, "action": action,
-            "sourceHash": source_hash, "content": content,
+            "sourceHash": source_hash, "currentHash": current_hash, "content": content,
         })
 
     pack_summary = {"resolved": resolved_packs, "operations": [], "conflicts": []}
@@ -235,6 +240,7 @@ def build_plan(target: Path, packs: list[str], skills: list[str], profile_path: 
         "_operations": operations,
         "_profile": profile,
         "_lock": lock,
+        "_lock_file_hash": lock_file_hash,
     }
 
 
@@ -265,6 +271,9 @@ def apply_plan(plan: dict, target: Path) -> dict:
     backup.mkdir(parents=True, exist_ok=False)
     old_lock = plan["_lock"]
     lock_path = target / LOCK
+    current_lock_hash = digest(lock_path.read_bytes()) if lock_path.is_file() else None
+    if current_lock_hash != plan["_lock_file_hash"]:
+        raise AttachmentError("Attachment lock changed after planning; rerun plan before applying")
     old_lock_hash = digest(lock_path.read_bytes()) if lock_path.is_file() else None
     records = []
     new_lock = json.loads(json.dumps(old_lock))
@@ -274,6 +283,9 @@ def apply_plan(plan: dict, target: Path) -> dict:
         for op in operations:
             destination = target / safe_rel(op["path"])
             assert_no_symlink(target, destination)
+            current_hash = digest(destination.read_bytes()) if destination.is_file() else None
+            if current_hash != op["currentHash"]:
+                raise AttachmentError("Project file changed after planning; rerun plan before applying: " + op["path"])
             existed = destination.is_file()
             record = {"path": op["path"], "existed": existed, "installedHash": op["sourceHash"]}
             if existed:
