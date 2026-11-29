@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "registry" / "claude-plan-entitlements.json"
-TIERS = {"free", "pro", "max", "ultra", "team_standard", "team_premium", "enterprise_seat", "enterprise_usage_based", "api_payg", "unknown"}
+TIERS = {"free", "pro", "max", "max_20x", "ultra", "team_standard", "team_premium", "enterprise_seat", "enterprise_usage_based", "api_payg", "unknown"}
 AUTH = {"claude_subscription", "api_key", "bedrock", "vertex", "foundry", "unknown"}
 SECRET_VALUE = re.compile(r"(sk-ant-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{12,})")
 EMAIL_VALUE = re.compile(r"(?i)\b[^\s@]+@[^\s@]+\.[^\s@]+\b")
@@ -81,7 +81,10 @@ def validate_snapshot(snapshot: dict, catalog: dict) -> None:
             "Unsupported account snapshot schema/provider.")
     require(re.fullmatch(r"[a-z0-9][a-z0-9-]{2,63}", snapshot["snapshot_id"]) is not None,
             "Invalid snapshot_id.")
-    require(snapshot["plan_tier"] in TIERS and snapshot["auth_method"] in AUTH,
+    legacy_aliases = catalog.get("legacy_tier_aliases", {})
+    require(snapshot["plan_tier"] in TIERS and
+            (snapshot["plan_tier"] in catalog["tiers"] or snapshot["plan_tier"] in legacy_aliases) and
+            snapshot["auth_method"] in AUTH,
             "Unknown plan tier or authentication method.")
     require(isinstance(snapshot["api_key_env_present"], bool), "api_key_env_present must be boolean.")
     require(snapshot["subscription_status"] in {"active", "trial", "expired", "suspended", "unknown"}, "Invalid subscription_status.")
@@ -130,11 +133,13 @@ def validate_snapshot(snapshot: dict, catalog: dict) -> None:
 def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dict:
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     validate_snapshot(snapshot, catalog)
-    tier = snapshot["plan_tier"]
+    observed_tier = snapshot["plan_tier"]
+    tier = catalog.get("legacy_tier_aliases", {}).get(observed_tier, {}).get("canonical_tier", observed_tier)
     entitlement = catalog["tiers"][tier]
     result = {
         "snapshot_id": snapshot["snapshot_id"],
-        "plan_tier": tier,
+        "plan_tier": observed_tier,
+        "canonical_plan_tier": tier,
         "status": "needs_human",
         "reason": "Account evidence has not been verified.",
         "workload_band": entitlement["workload_band"],
