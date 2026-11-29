@@ -17,6 +17,14 @@ npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
 ```
 
+Superpowers is a Claude Code plugin. It is not installed here. In a Claude Code session, user scope, then restart:
+
+```text
+/plugin install superpowers@claude-plugins-official
+```
+
+The marketplace form is `/plugin marketplace add obra/superpowers-marketplace` and then `/plugin install superpowers@superpowers-marketplace`. The workflow those skills reinforce is in `CONTEXT.md`.
+
 The full URL works the same way:
 
 ```bash

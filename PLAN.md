@@ -112,7 +112,7 @@ Rules:
 - The default branch is the branch `origin/HEAD` points at.
 - A checkout that is already a linked worktree opens the agent in that directory. A normal clone starts each independent ticket with `claude --worktree <branch>`.
 
-The four code repos this plan knows about are `Brain/Code/core-banking-portal`, `Brain/Code/core-banking`, `Brain/Code/sepandar-front`, and `Brain/Code/Sohrabnzr-Website`. Filling `SE-PLAN.md` and tickets for one of them is a later run, after you name the checkout. The first pass reads that repo's `package.json`, docs, and current diff. It does not invent tasks for a product that is not in that tree.
+Filling `SE-PLAN.md` and the tickets happens in the checkout passed to `copy-into.sh`. The first pass reads that repo's `package.json`, docs, and current diff. This kit does not store a folder per product.
 
 ## Jira-like ticket
 
@@ -173,7 +173,7 @@ These are already wrong on `9a74d50`. Fix them in this folder while adding `revi
 ## Out of scope
 
 - No copy into a live checkout.
-- No edits under `Brain/Planning`, `Brain/Project`, or `Brain/Code/Sohrabnzr-Website`.
+- No edits to personal notes, and no copy into a live checkout until you name the path.
 - No `claude.settings.local.json`.
 - No dashboard app, database, queue, or orchestrator service. The board is `tickets/BOARD.md`.
 - Third-party skills in `install-later.md` stay listed and uninstalled.

@@ -1,0 +1,20 @@
+---
+description: Superpowers-style workflow for ChatGPT in Cursor
+alwaysApply: true
+---
+
+This project uses the AI kit workflow. The builder model is Terra. The advisor model is Sol. Explore, review, and verify use Luna in a fresh read-only context.
+
+Before acting on a non-trivial task:
+
+1. Brainstorm the outcome and the constraints. Read `tickets/SE-PLAN.md` and the ticket when they exist.
+2. Write the plan and lock `owner_files`. Ask Sol to review the plan before editing.
+3. Implement on this ticket's branch, or delegate `module-worker` inside `owner_files`.
+4. When the repo has a test runner, write a failing test, make it pass, then refactor.
+5. Delegate `code-reviewer`. Apply findings at confidence 75 or above.
+6. Delegate `verifier`. Copy exit codes into `tickets/<id>.evidence.json`.
+7. Use one git worktree per ticket. Finish the branch only after Sol has seen the evidence and the required commands exited 0.
+
+Refuse these commands: `rm -rf`, `git push --force`, `git reset --hard`, and `sudo`. Ask before `git push` and `docker push`. Do not read `.env`, `.env.*`, `secrets/`, `~/.aws`, or `~/.ssh`.
+
+Cursor does not read Claude's `advisorModel` or `settings/claude/user.settings.json`. Pick Terra, Sol, or Luna in the model picker.

@@ -1,47 +1,130 @@
-# AI kit
+# AI templates and skills
 
-Two templates for a frontend repo. The session model is Sonnet. The advisor is Opus. Sub-agents are Haiku. `applications` in the agent configs is `deposit-portal` and `loc-portal` until a project changes that list.
+This folder is a generic kit. Copy it into another project when you want to test it there. It does not contain a folder per product. `copy-into.sh` generates the ticket files in the project you pass.
 
-`review-loop` is the second template. It adds Cursor agents, ChatGPT and Grok provider roles, a software-engineering plan, and an evidence file. The board stays `tickets/BOARD.md`.
+The session model is Sonnet. The advisor is Opus. Sub-agents are Haiku. ChatGPT uses Terra, Sol, and Luna. Grok uses `grok` for every role, with review in a fresh read-only pass. `applications` in the agent config is a default list. Replace it from the target repo.
 
-## Apply the files
+## Structure
+
+```text
+README.md                 this file
+copy-into.sh              plants a template into a target project
+install-later.md          skills and plugins to add later
+PLAN.md                   the review-loop plan
+settings/claude/          user settings, project settings, hook, claudeignore
+settings/chatgpt/         Terra / Sol / Luna workflow
+settings/grok/            Grok workflow
+skills/frontend-workflow/ frontend skill and the agent config JSON
+skills/review-loop/       review-loop skill
+template/                 frontend files copy-into writes
+templates/review-loop/    review-loop files copy-into writes
+```
+
+Running the review-loop on a target generates this inside that project. These paths are not product folders in this repo:
+
+```text
+<target>/
+  .claude/agents/ticket-explorer.md
+  .claude/agents/ticket-reviewer.md
+  .claude/agents/ticket-test-runner.md
+  .claude/skills/review-loop/SKILL.md
+  .claude/settings.json
+  .cursor/agents/read-only-explorer.md
+  .cursor/agents/module-worker.md
+  .cursor/agents/code-reviewer.md
+  .cursor/agents/verifier.md
+  .cursor/rules/review-loop.mdc
+  providers/claude.md
+  providers/chatgpt.md
+  providers/grok.md
+  prompts/orchestrator.md
+  prompts/ticket-worker.md
+  tickets/SE-PLAN.md
+  tickets/BOARD.md
+  tickets/PROJECT.md
+  tickets/TICKET.template.md
+  tickets/evidence.template.json
+  tickets/evidence.template.md
+  tickets/<id>.evidence.json    written per ticket, from the verifier
+  CLAUDE.md
+  AGENTS.md
+```
+
+The frontend command also writes `ai.config.json` (checks on, only when missing), `ai.config.quiet.json` (checks off), `.mcp.json` (only when missing), and the frontend skill.
+
+## Apply
 
 ```bash
 ./copy-into.sh /absolute/path/to/the/project
 ./copy-into.sh /absolute/path/to/the/project review-loop
 ```
 
-The first command copies the frontend kit. It writes `ai.config.json` from the checks-on example only when the project has none, and it always writes the checks-off file as `ai.config.quiet.json`. It writes `.mcp.json` only when the project has none. It merges the model settings into `.claude/settings.json` and adds the workflow blocks to `CLAUDE.md`.
+The first command is the frontend kit. The second is the review loop. Re-running either one does not duplicate the Claude or agents blocks. The review-loop command does not replace an existing `ai.config.json` or `.mcp.json`.
 
-The second command copies the review-loop agents, rules, providers, engineering plan, and evidence template. It does not replace an existing `ai.config.json` or `.mcp.json`.
+After `review-loop`, fill `tickets/PROJECT.md` from that checkout:
 
-| File | Role |
-| --- | --- |
-| `skills/frontend-workflow/template/ai.config.example.json` | Checks on. Also saved as `ai.config.no-storybook.example.json`. |
-| `skills/frontend-workflow/template/ai.config.json` | Checks off. Copied to the project as `ai.config.quiet.json`. |
-| `skills/frontend-workflow/template/mcp.json` | Docs, graphify, Playwright, Chrome DevTools, Next DevTools, Ant Design, Context7, and breaking-changes. |
-| `template/claude.settings.json` | Nx plugin and the `/tmp/.nx` sandbox. Applied only when the project has `nx.json`. |
-| `template/worktrees.md` | One checkout per ticket. |
-| `template/settings.json` | Sonnet, Opus advisor, Haiku sub-agents. |
-| `skills/frontend-workflow/SKILL.md` | The frontend workflow an agent follows. |
-| `templates/review-loop/` | Cursor and Claude review loop, evidence file, and engineering steps. |
-| `projects/` | Engineering plans for the checkouts this kit already knows. |
+- Use `pnpm` when `packageManager` starts with `pnpm`. Otherwise use `npm`.
+- `test` becomes `<pm> test`. No `test` script leaves the test command empty.
+- `lint` becomes `<pm> run lint`.
+- `type-check` or `type:check` becomes `<pm> run <that script>`. With neither, and TypeScript installed, use `<pm> exec tsc --noEmit`.
+- When `nx.json` exists, run Nx through those package scripts.
+- A `github.com` remote uses `gh pr create`. Any other host keeps an empty command, and the ticket stores the title and body.
+- The default branch is the branch `origin/HEAD` points at.
+- A linked worktree opens the agent in that directory. A normal clone uses `claude --worktree <branch>`.
 
-## Install a skill alone
+## Workflow
+
+Brainstorm, write the plan, implement, test-driven development, review, one worktree per ticket, then finish the branch.
+
+1. Brainstorm the outcome. Read `tickets/SE-PLAN.md`.
+2. Write the plan. Lock `owner_files`. The advisor sees it before implementation.
+3. Implement on that ticket's branch, only inside `owner_files`.
+4. When the repo has a test runner: failing test, then the change, then the refactor.
+5. Read-only review. Fix findings at confidence 75 or above.
+6. Run the commands in `tickets/PROJECT.md`. Write `tickets/<id>.evidence.json` from the exit codes.
+7. Open the pull request. `done` waits for the advisor and for required commands that exited 0.
+
+Two tickets run together only when their file lists do not overlap. The builder does not set `done`.
+
+| Role | Claude | ChatGPT | Grok |
+| --- | --- | --- | --- |
+| Builder | sonnet | Terra | grok |
+| Advisor | opus | Sol | grok, fresh read-only pass |
+| Explore, review, verify | haiku | Luna | grok, fresh read-only pass |
+
+Claude ids in `template/settings.json` are `sonnet`, `opus`, and `haiku`, with `CLAUDE_CODE_SUBAGENT_MODEL=haiku` and `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. Cursor and Grok do not read `advisorModel`.
+
+## Settings for later
+
+`settings/claude/user.settings.json` is the user-scope example. `settings/claude/project.settings.json` is the monorepo example. `copy-into.sh` does not merge those permission files.
+
+The user example allows routine git, Nx, npm, yarn, pnpm, Biome, and Docker commands. It asks before `git push` and `docker push`. `settings/claude/hooks/block-destructive.sh` exits 2 for `rm -rf`, `git push --force`, `git reset --hard`, and `sudo`. The ChatGPT rule and the Grok workflow use the same bans. They do not read `.env`, `secrets/`, `~/.aws`, or `~/.ssh`.
+
+Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, `SUPERPOWERS_DISABLE_TELEMETRY`.
+
+## Install a skill
 
 ```bash
-npx skills add Sohrabnazari/ai -y -a claude-code
+npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
 ```
 
-`Sohrabnazari/ai` is the short GitHub form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy the files instead of symlinking them. `copy-into.sh` still plants agents, tickets, and `CLAUDE.md`.
+`Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
 
-Commands for other skills, kept for later, are in `install-later.md`.
+Other skills, and Superpowers, are in `install-later.md`. Superpowers is not installed. In Claude Code, user scope, then restart:
 
-## Tickets
+```text
+/plugin install superpowers@claude-plugins-official
+```
 
-One session per ticket. A normal clone uses `claude --worktree <branch>`. A checkout that is already a linked worktree opens `claude` in that directory.
+Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install superpowers@superpowers-marketplace`. Its skills cover brainstorming, writing plans, test-driven development, sub-agents, git worktrees, and code review. That is the same order as the workflow above.
 
-`template/prompts/orchestrator.md` splits a feature into tickets. `template/prompts/ticket-worker.md` is the first message in each ticket session.
-
-Two tickets run at the same time only when their file lists do not overlap.
+| File | Role |
+| --- | --- |
+| `skills/frontend-workflow/template/ai.config.example.json` | Checks on. The no-storybook example is the same file. |
+| `skills/frontend-workflow/template/ai.config.json` | Checks off. Copied as `ai.config.quiet.json`. |
+| `skills/frontend-workflow/template/mcp.json` | Docs, graphify, Playwright, Chrome DevTools, Next DevTools, Ant Design, Context7, and breaking-changes. No `nx-mcp` server. |
+| `template/claude.settings.json` | Nx plugin and the `/tmp/.nx` sandbox. Applied only when the target has `nx.json`. |
+| `template/worktrees.md` | One checkout per ticket. |
+| `templates/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
+| `templates/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
