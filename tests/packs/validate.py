@@ -12,7 +12,7 @@ def read(p):
  try:return json.loads(p.read_text())
  except Exception as e:fail(f"{p}: {e}")
 def safe(p):
- q=Path(p);return bool(p) and not q.is_absolute() and all(x not in ("",".","..") for x in q.parts)
+ q=Path(p);return bool(p) and "\\" not in p and ":" not in p and not q.is_absolute() and all(x not in ("",".","..") for x in p.split("/"))
 def main():
  schema=read(ROOT/"schemas/pack.schema.json")
  if schema.get("$schema")!="https://json-schema.org/draft/2020-12/schema":fail("wrong schema draft")
@@ -25,7 +25,7 @@ def main():
   if folder.parent!=ROOT/"packs" or not folder.is_dir():fail(pid+": invalid registry path")
   d=read(folder/"manifest.json")
   required={"id","name","version","description","dependencies","providers","install","files"}
-  if set(d)-required-{"readsFromFrontend"} or not required<=set(d):fail(pid+": missing or unexpected manifest fields")
+  if set(d)-required-{"readsFromFrontend","projections"} or not required<=set(d):fail(pid+": missing or unexpected manifest fields")
   if d["id"]!=pid or not SEMVER.fullmatch(d["version"]):fail(pid+": invalid id/version")
   dep=d["dependencies"]
   if not isinstance(dep,dict) or set(dep)-{"core","packs","skills"} or not SEMVER.fullmatch(dep.get("core","")):fail(pid+": invalid dependencies")
@@ -46,6 +46,29 @@ def main():
    if "frontend" not in dep.get("packs",[]):fail(pid+": missing frontend dependency")
    for pat in d["readsFromFrontend"]:
     if not list((ROOT/reg["frontend"]).glob(pat)):fail(pid+": missing frontend file contract "+pat)
+  projection_destinations=set()
+  for projection in d.get("projections",[]):
+   if set(projection)-{"provider","kind","source","destination","strategy","includeKeys"} or not {"provider","kind","source","destination","strategy"}<=set(projection):fail(pid+": invalid projection fields")
+   if projection["provider"]!="claude":fail(pid+": unsupported projection provider")
+   src=projection["source"];dst=projection["destination"];kind=projection["kind"];strategy=projection["strategy"]
+   if not safe(src) or not (folder/src).is_file():fail(pid+": invalid projection source "+src)
+   if not safe(dst) or not dst.startswith(".claude/"):fail(pid+": projection destination must stay under .claude/")
+   if kind=="agent":
+    if not dst.startswith(".claude/agents/") or strategy!="create-if-missing" or "includeKeys" in projection:fail(pid+": invalid Claude agent projection")
+   elif kind=="settings":
+    if dst!=".claude/settings.json" or strategy!="json-merge-if-unmodified" or projection.get("includeKeys")!=["hooks"]:fail(pid+": settings projection must be hooks-only and target .claude/settings.json")
+    fragment=read(folder/src)
+    if not isinstance(fragment,dict) or not isinstance(fragment.get("hooks"),dict):fail(pid+": settings projection source must contain an object-valued hooks key")
+    for event,groups in fragment["hooks"].items():
+     if event!="Stop" or not isinstance(groups,list):fail(pid+": only the Stop reminder hook may be projected")
+     for group in groups:
+      if not isinstance(group,dict) or set(group)!={"hooks"} or not isinstance(group["hooks"],list):fail(pid+": invalid Stop hook group")
+      for hook in group["hooks"]:
+       command=hook.get("command") if isinstance(hook,dict) else None
+       if not isinstance(hook,dict) or set(hook)!={"type","command"} or hook.get("type")!="command" or not isinstance(command,str) or not re.fullmatch(r"echo '[A-Za-z0-9 .,/:_-]+'",command):fail(pid+": only a static echo reminder hook may be projected")
+   else:fail(pid+": unsupported projection kind")
+   if dst in projection_destinations:fail(pid+": duplicate projection destination")
+   projection_destinations.add(dst)
   manifests[pid]=d
  visiting=set();visited=set()
  def visit(pid):

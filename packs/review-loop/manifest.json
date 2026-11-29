@@ -116,5 +116,17 @@
       "destination": ".ai/vendor/packs/review-loop/tickets/evidence.template.md",
       "strategy": "replace-if-unmodified"
     }
+  ],
+  "projections": [
+    {
+      "provider": "claude",
+      "kind": "settings",
+      "source": "settings.claude.json",
+      "destination": ".claude/settings.json",
+      "strategy": "json-merge-if-unmodified",
+      "includeKeys": [
+        "hooks"
+      ]
+    }
   ]
 }

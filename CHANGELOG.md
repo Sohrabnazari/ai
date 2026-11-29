@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — Phase 12 P5 safe project attachment
+
+- Extended the existing safe installer with an explicit Claude project attach command; the default pack install behavior remains unchanged.
+- Added manifest-declared Claude agent projections using create-if-missing and a hooks-only JSON settings projection that preserves unowned settings and rejects drift in managed settings.
+- Included native projection files in the existing ownership lock, transaction backups, and all-or-nothing rollback.
+- Added manual skill CLI command reporting without executing npx or changing project skills automatically.
+- Added schema/manifest validation and installer integration coverage for dry-run, preservation, drift, symlink and rollback behavior.
+- No model selection, permissions, sandbox, MCP, global settings, or root project instruction files are automatically modified.
+
+
 ## Unreleased — Phase 12 Portable Claude Max machine kit
 
 - Added a cross-platform prerequisite bootstrap planner for Linux package managers, Homebrew, and WinGet.

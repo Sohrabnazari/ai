@@ -210,11 +210,15 @@ python3 installer/machine.py detect
 python3 installer/machine.py doctor
 python3 installer/machine.py export --output ./claude-max-portable.tar.gz
 python3 installer/machine.py import ./claude-max-portable.tar.gz
+
+# Attach packs and opt-in Claude project files (dry-run first)
+python3 installer/manage.py attach /absolute/path/to/project frontend review-loop --provider claude
+python3 installer/manage.py attach /absolute/path/to/project frontend review-loop --provider claude --apply
 ```
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P3 are in progress; P4–P7 remain planned. Cross-platform bootstrap, project attachment, live Claude CLI compatibility and usage-aware orchestration remain future work.
+Phase 12 tracks 7 milestones: P1–P5 are in progress; P6–P7 remain planned. P4 bootstrap and P5 safe project attachment are implemented as reviewable contract/code slices; real-host and target-project smoke tests remain pending.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -230,4 +234,18 @@ python3 installer/bootstrap.py upgrade
 
 The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#seven-milestones).
 
-P4 is now **in progress**; Phase 12 has 4/7 milestones in progress and 3/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
+P4 and P5 are **in progress**; Phase 12 has 5/7 milestones in progress and 2/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
+
+
+### Phase 12 P5 — safe project attachment
+
+Use the existing safe installer to stage pack files and, only when requested, project Claude agents and the hooks-only settings fragment:
+
+```bash
+python3 installer/manage.py attach /absolute/path/to/project frontend review-loop --provider claude
+python3 installer/manage.py attach /absolute/path/to/project frontend review-loop --provider claude --apply
+python3 installer/manage.py status /absolute/path/to/project
+python3 installer/manage.py rollback /absolute/path/to/project
+```
+
+The attach command never overwrites an unowned agent or settings file. Existing `.claude/settings.json` is preserved; hooks are merged only when the file is absent or already managed and unchanged. Skill CLI commands are printed for review and are not executed automatically.

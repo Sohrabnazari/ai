@@ -83,5 +83,28 @@
       "destination": ".ai/vendor/packs/frontend/worktrees.md",
       "strategy": "replace-if-unmodified"
     }
+  ],
+  "projections": [
+    {
+      "provider": "claude",
+      "kind": "agent",
+      "source": "agents/ticket-explorer.md",
+      "destination": ".claude/agents/ticket-explorer.md",
+      "strategy": "create-if-missing"
+    },
+    {
+      "provider": "claude",
+      "kind": "agent",
+      "source": "agents/ticket-reviewer.md",
+      "destination": ".claude/agents/ticket-reviewer.md",
+      "strategy": "create-if-missing"
+    },
+    {
+      "provider": "claude",
+      "kind": "agent",
+      "source": "agents/ticket-test-runner.md",
+      "destination": ".claude/agents/ticket-test-runner.md",
+      "strategy": "create-if-missing"
+    }
   ]
 }

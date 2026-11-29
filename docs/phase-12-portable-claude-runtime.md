@@ -26,7 +26,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P2 | Machine detection and doctor | In progress | OS/architecture/runtime discovery; missing-prerequisite report; no credential inspection |
 | P3 | Portable profile export/import | In progress | Integrity-checked archive; safe import; no secrets; overwrite refused unless explicit |
 | P4 | Cross-platform bootstrap | In progress | OS/package-manager detection, dry-run plan, allowlisted argv-only package installs, and explicit manual native-installer steps |
-| P5 | Project attachment and config projection | Planned | Attach selected packs/skills and project-local config without overwriting native settings |
+| P5 | Project attachment and config projection | In progress | Extend the existing safe installer with explicit Claude projections, hooks-only settings merge, skill command review, ownership lock and rollback |
 | P6 | Claude runtime adapter evidence | Planned | Pinned CLI capability matrix for sessions, subagents, worktrees, cancellation and structured output |
 | P7 | Usage-aware orchestration and recovery | Planned | Bounded concurrency, resumable attempts, usage-limit pause behavior and audit evidence |
 
@@ -36,7 +36,10 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 - profiles/claude-max.json: portable Claude-only profile with local interactive authentication.
 - installer/machine.py: detect, doctor, export and import commands.
 - tests/machine/test_machine.py: profile, archive integrity, secret rejection, unsafe member and overwrite tests.
-- CI runs the machine-profile regression suite.
+- installer/manage.py: added an attach command that stages selected packs and projects allowlisted Claude agents and hooks through the existing ownership lock and rollback transaction.
+- Pack manifests: declared Claude agent projections and a hooks-only settings projection; skill CLI commands are shown for manual review, not executed.
+- tests/installer/test_manage.py: added dry-run, non-overwrite, settings drift, symlink and rollback coverage for native projections.
+- CI runs machine-profile, pack-manifest and installer regression suites.
 - P4 adds `installer/bootstrap.py` with `detect`, `plan`, explicit `apply`, and read-only `upgrade` guidance plus cross-platform safety tests.
 
 The doctor reports whether Git and Claude Code executables are available. It deliberately does not inspect authentication; users authenticate locally with Claude Code. Import stores only the profile under the user's XDG configuration directory and never invokes a login flow.
@@ -64,6 +67,10 @@ On another machine, clone/pin this repository, then import:
 python3 installer/machine.py import ./claude-max-portable.tar.gz
 python3 installer/machine.py doctor
 claude
+
+# Attach packs and opt-in Claude project files (dry-run first)
+python3 installer/manage.py attach /absolute/path/to/project frontend review-loop --provider claude
+python3 installer/manage.py attach /absolute/path/to/project frontend review-loop --provider claude --apply
 ```
 
 The import default is ~/.config/ai-dev-kit/profiles (or $XDG_CONFIG_HOME/ai-dev-kit/profiles). It refuses to overwrite an existing profile unless --overwrite is explicitly passed; replacement preserves a timestamped backup. Provider login must be completed separately on each machine.
@@ -88,9 +95,13 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 - The profile uses a strict field allowlist; secret-like keys and known credential token patterns are rejected.
 - Authentication and provider quota are not inspected or represented as portable state.
 - Project configuration remains project-owned; global settings are never modified by this tool.
+- Native Claude projection is opt-in through the attach command. Agent files use create-if-missing; existing unowned files are preserved.
+- The only automatically merged settings key is hooks, and projected commands are restricted to a static single-quoted echo reminder. If .claude/settings.json already exists and is not owned by this installer, it is preserved and a manual-merge note is shown. A previously managed settings file must match its lock hash or the whole attach operation aborts.
+- Skills remain a separate CLI workflow: attach prints npx skills add commands for review and never runs them automatically.
+- Native projections are recorded in .ai/lock.json and backed up with pack files; rollback preflights all managed files before restoring anything.
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: 4 are in progress and 3 are planned. The initial implementation slices are present but remain open until CI and review pass. The bootstrap plan and allowlisted package-manager actions are implemented; update commands are printed for operator review and never executed automatically. Real-machine installation verification remains pending. Project attachment, live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
+Phase 12 has 7 milestones: 5 are in progress (P1–P5) and 2 are planned (P6–P7). The in-progress slices remain open until CI, review, and real-machine evidence pass. The project attachment and native projection contract is implemented, but target-project smoke tests remain pending. Live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
