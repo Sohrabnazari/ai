@@ -108,7 +108,7 @@ class PersonalVisibilityAccountCaptureTests(unittest.TestCase):
         self.assertIn("account_billing_ui", report)
         self.assertIn("Account fit score", report)
         self.assertIn("mermaid", report)
-        self.assertIn("conditional", report)
+        self.assertIn("manual_workflow", report)
         self.assertIn("blocked", report)
 
     def test_tier_label_is_reported_but_never_changes_fit_score(self):
