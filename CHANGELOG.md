@@ -139,3 +139,5 @@
 - Added fail-closed per-feature readiness checks for cloud environment setup, Fable 5.2, storage, usage, idle compaction, queued-message restoration, ultrathink, auto-mode trust, and other release capabilities.
 - Required exact Team Premium plan labeling for the Fable reset path; a generic Team or similar label cannot inherit Premium entitlement.
 - Added synthetic regression tests and wired schema validation plus account-aware tests into release CI. No live account was queried and no credentials or private snapshots were committed.
+
+- Tightened dispatch provenance: operator-asserted-only authentication, plan, or runtime-version evidence cannot authorize cloud or Fable dispatch; provider/CLI/manual-import evidence must be observed and fresh.
