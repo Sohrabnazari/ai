@@ -159,9 +159,11 @@ P8 extends Phase 12 beyond the portable Claude machine profile. It does not assu
 6. Prefer an already connected eligible subscription account. Keep API billing separate and disabled unless explicitly approved.
 7. Never pool quotas, switch identities to evade a limit, rotate accounts automatically, or upgrade a plan automatically.
 
-### Current account visibility
+### Account privacy and discovery boundary
 
-The current ChatGPT account context available to this session is **Free**. The GitHub integration does not expose the user's Claude or Grok subscription tier, and no provider login/account inspection was performed. This status is not written into the public repository. P8 is designed to discover those facts locally after the operator explicitly connects each account.
+No real account identity, plan tier, remaining allowance, or model-access snapshot is committed to this public repository. The checked-in account snapshots are synthetic fixtures only.
+
+This P8 slice provides a provider-neutral inventory contract and a Claude Code plan-specific local recommendation tool. The operator records facts from supported provider surfaces; the tool does not log in, inspect browser profiles, read credential stores, or call private account APIs. ChatGPT, Grok, Cursor, and other provider-specific discovery adapters remain future runtime work.
 
 The synthetic example in `tests/platform/fixtures/account-entitlement-snapshot.example.json` is test data only; it is not evidence that any real account has a Max plan or model entitlement.
 
