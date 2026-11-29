@@ -141,3 +141,6 @@
 - Added synthetic regression tests and wired schema validation plus account-aware tests into release CI. No live account was queried and no credentials or private snapshots were committed.
 
 - Tightened dispatch provenance: operator-asserted-only authentication, plan, or runtime-version evidence cannot authorize cloud or Fable dispatch; provider/CLI/manual-import evidence must be observed and fresh.
+
+- Added multi-account reporting by capability: each account is evaluated against its own paired runtime evidence, and multiple eligible accounts require operator choice without automatic selection or rotation.
+- Tightened account/runtime provenance so operator-asserted-only authentication, plan, and runtime-version observations cannot authorize dispatch.
