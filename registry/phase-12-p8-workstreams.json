@@ -3,8 +3,8 @@
   "schema_version": "1.0.0",
   "audit_snapshot": {
     "date": "2026-11-29",
-    "branch_count_at_latest_audit": 138,
-    "pull_request_count": 106,
+    "branch_count_at_latest_audit": 158,
+    "pull_request_count": 100,
     "p8_open_draft_prs": [
       90,
       91,
@@ -25,7 +25,8 @@
       89,
       103,
       106
-    ]
+    ],
+    "latest_pr_number_seen": 128
   },
   "ownership": {
     "inventory_source": "phase11-r3-provider-account-inventory",
@@ -155,6 +156,16 @@
       "role": "provider_auth_probe",
       "disposition": "port_unique_probe_as_stacked_follow_up_to_pr_93",
       "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-private-snapshot-writer-hardening",
+      "pr": 115,
+      "branch": "feat/phase-12-p8-private-snapshot-writer-hardening-2026-11-29",
+      "state": "open_draft",
+      "scope": "Narrow private snapshot writer hardening stacked on P8 PR #93",
+      "role": "p8_hardening_followup",
+      "disposition": "keep_stacked_on_pr_93",
+      "runtime_verified": false
     }
   ],
   "existing_follow_on_branches": [
@@ -175,7 +186,7 @@
       "related_pr": 107,
       "runtime_verified": false,
       "base_branch": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
-      "base_roadmap_state": "P12 has P1-P7 and integrated total 59; stale relative to P8 PR #93"
+      "base_roadmap_state": "P12 has P1-P7 and integrated total 59; stale relative to P8+P9"
     },
     {
       "id": "phase13-account-entitlement-report-ci",
@@ -194,7 +205,7 @@
       "runtime_verified": false,
       "risk": "Separate subscription usage multipliers from concurrent-session entitlements. provider_tier_max_sessions must have explicit concurrency evidence; a 5x/10x usage allowance does not imply 5x/10x parallel sessions. Reuse PR #98 inventory and PR #93 entitlement evidence instead of a second account snapshot schema.",
       "base_branch": "feat/phase-12-p7-usage-aware-recovery-2026-11-29",
-      "base_roadmap_state": "P12 has P1-P7 only; must stack on reviewed P8"
+      "base_roadmap_state": "P12 has P1-P7; must stack on P8+P9 before merge"
     },
     {
       "id": "phase13-provider-account-source-matrix",
@@ -204,7 +215,23 @@
       "related_pr": 110,
       "runtime_verified": false,
       "base_branch": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
-      "base_roadmap_state": "P12 has P1-P7 and integrated total 59; stale relative to P8 PR #93"
+      "base_roadmap_state": "P12 has P1-P7 and integrated total 59; stale relative to P8+P9"
+    },
+    {
+      "id": "phase13-free-tier-eligibility",
+      "branch": "feat/phase-13-free-tier-account-eligibility-2026-11-29",
+      "scope": "Explicit Free-tier eligibility and non-subscription billing semantics",
+      "state": "open_pr",
+      "related_pr": 114,
+      "runtime_verified": false
+    },
+    {
+      "id": "phase13-capacity-report-freshness",
+      "branch": "feat/phase-13-capacity-report-freshness-2026-11-29",
+      "scope": "Capacity/freshness reporting stacked on the subscription capacity engine",
+      "state": "open_pr",
+      "related_pr": 118,
+      "runtime_verified": false
     }
   ],
   "phase_plan": [
@@ -265,10 +292,65 @@
       {
         "pr": 125,
         "role": "advisor-worker model mapping variant",
-        "disposition": "keep role mapping optional and evidence-backed; do not hard-code model roles"
+        "disposition": "keep role mapping optional and evidence-backed"
       }
     ],
-    "canonical_reason": "PR #128 is explicitly ported onto the selected P8 contract and includes active/trial, auth, exact-model, usage freshness, no-fallback, and two-session-cap rules.",
+    "canonical_reason": "PR #128 is the current port onto P8; it has 26 tests but remains 8 commits behind and GitHub reports mergeable=false.",
     "runtime_verified": false
+  },
+  "p11_provider_probe_candidates": {
+    "inventory_pr": 98,
+    "candidates": [
+      {
+        "pr": 117,
+        "scope": "Codex authentication preflight",
+        "disposition": "codex_only_variant"
+      },
+      {
+        "pr": 120,
+        "scope": "Claude and Codex privacy-safe provider probes with operator plan capture",
+        "disposition": "preferred_broader_probe_candidate"
+      }
+    ],
+    "runtime_verified": false
+  },
+  "p8_hardening_followups": [
+    {
+      "pr": 115,
+      "base_pr": 93,
+      "scope": "Private snapshot writer hardening",
+      "state": "open_draft"
+    }
+  ],
+  "follow_up_scan": {
+    "date": "2026-11-29",
+    "branch_count": 158,
+    "latest_pr_number_seen": 128,
+    "p8_open_baseline_prs": [
+      90,
+      91,
+      93,
+      96,
+      97,
+      101,
+      104,
+      112
+    ],
+    "p9_evaluator_prs": [
+      122,
+      125,
+      128
+    ],
+    "p11_provider_probe_prs": [
+      117,
+      120
+    ],
+    "p13_followup_prs": [
+      105,
+      107,
+      110,
+      114,
+      118
+    ]
   }
 }
