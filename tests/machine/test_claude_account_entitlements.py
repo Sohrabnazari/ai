@@ -98,6 +98,16 @@ class AccountEntitlementTests(unittest.TestCase):
             self.assertEqual(result, 2)
             self.assertFalse(output.exists())
 
+    def test_template_refuses_symbolic_link_destinations(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary) / "target.json"
+            target.write_text("preserve", encoding="utf-8")
+            link = Path(temporary) / "claude.json"
+            link.symlink_to(target)
+            with self.assertRaisesRegex(account.AccountError, "symbolic link"):
+                account.write_template(link)
+            self.assertEqual(target.read_text(encoding="utf-8"), "preserve")
+
     def test_template_cli_does_not_overwrite_existing_files(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "claude.json"
