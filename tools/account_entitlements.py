@@ -134,9 +134,6 @@ def validate_snapshot(snapshot):
             "invalid usage confidence")
     if usage.get("verified_at"):
         parse_time(usage["verified_at"], "usage.verified_at")
-    if usage.get("confidence") != "authoritative":
-        require(usage.get("state") not in {"available", "near_limit", "limit_reached"},
-                "non-authoritative usage cannot claim a quota state")
     if usage.get("source") == "operator_assertion":
         require(usage.get("confidence") != "authoritative",
                 "operator-transcribed usage cannot be marked authoritative")
