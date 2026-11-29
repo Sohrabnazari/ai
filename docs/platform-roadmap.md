@@ -304,11 +304,12 @@ Phase 12 adds portable workstation setup, usage-aware recovery and provider-acco
 | P5 | Safe project attachment and native configuration projection | In progress | PRs #76/#78/#79: competing project attachment approaches; select one canonical implementation before merge |
 | P6 | Claude Code runtime compatibility and session evidence | In progress | PRs #77/#80: competing compatibility-evidence approaches; this P7 stack uses #77 |
 | P7 | Usage-aware orchestration, pause/resume and recovery | In progress | PR #81: authoritative usage gate and human-approved recovery contracts |
-| P8 | Account entitlement and premium-tier discovery | In progress | This PR: provider-neutral account snapshot, plan/capability evidence, eligibility policy and CI |
+| P8 | Account entitlement and premium-tier discovery | In progress | PR #93: provider-neutral account snapshot, plan/capability evidence, eligibility policy and CI |
+| P9 | Request-level account/model entitlement decision | In progress | This branch: strict model eligibility decision; P7 usage and Phase 13 capacity remain separate gates |
 
 ### Phase 12 progress
 
-- Milestones: 8 of 8 in progress; 0 planned; 0 accepted complete.
+- Milestones: 9 of 9 in progress; 0 planned; 0 accepted complete.
 - Profile schema and preset: added in this branch; CI result pending.
 - Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
 - Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
@@ -328,11 +329,11 @@ This chart reports milestone state, not effort-weighted completion. All eight mi
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged | 1 | 1.9% |
-| Open stacked draft PR | 6 | 11.1% |
-| In progress | 23 | 42.6% |
-| Planned | 24 | 44.4% |
-| **Total** | **54** | **100%** |
+| Merged | 1 | 1.8% |
+| Open stacked draft PR | 6 | 10.9% |
+| In progress | 24 | 43.6% |
+| Planned | 24 | 43.6% |
+| **Total** | **55** | **100%** |
 
 Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
 
@@ -342,7 +343,7 @@ xychart-beta
   title "Integrated roadmap milestones after P8"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 24
-  bar [1, 6, 23, 24]
+  bar [1, 6, 24, 24]
 ~~~
 
 
@@ -368,3 +369,10 @@ xychart-beta
 ```
 
 P8 has 6 sub-phases: 4 are staged in this draft PR and 2 are planned. No live provider account has been inspected. A plan tier is not treated as proof of model access. See [P8 implementation plan](phase-12-account-entitlements.md).
+
+
+## Phase 12 P9 — Request-level account/model entitlement decision
+
+P9 consumes the private P8 Claude snapshot and evaluates one exact model alias. It returns eligible, needs_human, paused, or blocked, with freshness and provenance reason codes. It never dispatches or assigns concurrency. The P7 usage/recovery gate and Phase 13 account-capacity decision are still required. See [the P9 guide](phase-12-p9-entitlement-dispatch-evaluator.md).
+
+P9 artifact delivery: 5/6 subphases (83.3%); accepted complete: 0/6; Hub runtime integration: 0/1. Phase 12 overall: 9 milestones (P1–P9), 0/9 accepted complete.
