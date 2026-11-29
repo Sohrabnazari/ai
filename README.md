@@ -20,6 +20,7 @@ The broader architecture also requires a self-hosted remote control plane, persi
 
 - [Remote hub architecture](docs/remote-ai-hub-architecture.md)
 - [Remote hub implementation plan](docs/remote-ai-hub-implementation-plan.md)
+- [Provider execution-mode matrix](docs/provider-execution-matrix.md)
 
 The hub should consume pinned versions of this kit. Keep server runtime code, secrets, databases, and worker images out of this template repository unless a separate monorepo decision is made.
 
