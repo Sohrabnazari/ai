@@ -53,7 +53,7 @@ The first slice is deliberately offline and safe:
 
 The template is created with owner-only permissions (0600) and refuses to overwrite an existing file. The report prints symbolic account references, provider/client, tier, auth state, capability evidence and usage state. It does not print identity or credential fields.
 
-No automatic provider login, web scraping, undocumented database parsing, network call, API invocation, or CLI command execution occurs. Provider-specific automatic probes are a later phase and must use documented, read-only interfaces with fixture-backed tests.
+The base inventory utility performs no provider login, web scraping, undocumented database parsing, network call, API invocation, or CLI command execution. The optional Codex preflight below is a separate provider-specific step: it invokes only the documented Codex CLI version and login-status commands, does not call provider APIs directly, and does not read credential stores. Provider-specific probes must use documented interfaces with fixture-backed tests.
 
 ## Routing eligibility
 
