@@ -75,6 +75,16 @@ Idle compaction is intended to preserve prompt-cache efficiency. The release not
 - permissions.blockWritesOutsideWorkingDirectories blocks Write/Edit/NotebookEdit outside working directories, but does not constrain shell commands, MCP tools or hooks. Those need independent permission boundaries.
 - Background subagent efficiency and all speed/usage claims remain vendor-reported until measured in a controlled benchmark.
 
+
+## Engineering workflow practices highlighted in the release notes
+
+The release also highlights two useful operating patterns that fit the existing Engineering OS workflow:
+
+- Delegate reversible implementation choices up front, record the choices made, and return for review. Keep irreversible actions, external communication, billing changes, production operations and trust-boundary changes behind explicit approval.
+- Test design extensibility with a throwaway implementation in a separate worktree. Keep it deliberately small, record where the design obstructs the experiment, then remove the worktree only after checking for uncommitted work. Do not merge the spike into the product branch by default.
+
+The repository already owns the shared review workflow; this release branch does not introduce a second review lifecycle.
+
 ## Evidence format and command
 
 Runtime evidence is separate from the P8 account snapshot. It records only a sanitized runtime version, surfaces, feature/model availability, usage state and billing opt-ins.
