@@ -72,90 +72,111 @@ def detect_local_environment() -> dict[str, Any]:
 
 def validate_snapshot(snapshot: dict[str, Any]) -> list[str]:
     errors: list[str] = []
+    if not isinstance(snapshot, dict):
+        return ["Snapshot must be a JSON object."]
     required = {
         "schema_version", "record_type", "provider", "product", "plan_tier",
         "subscription_auth_confirmed", "usage_credits_enabled", "ultra_verification",
         "weekly_usage_percent", "source", "local_preflight",
     }
+    optional = {
+        "current_session_bar_visible", "fable_weekly_usage_percent", "weekly_reset_at",
+        "decision", "reasons",
+    }
     missing = sorted(required - snapshot.keys())
+    unknown = sorted(snapshot.keys() - required - optional)
     if missing:
         errors.append("Missing required fields: " + ", ".join(missing))
         return errors
+    if unknown:
+        errors.append("Unknown fields: " + ", ".join(unknown))
     if snapshot["schema_version"] != SCHEMA_VERSION:
         errors.append("Unsupported schema_version.")
     if snapshot["record_type"] != "claude_subscription_entitlement_snapshot":
         errors.append("Invalid record_type.")
     if snapshot["provider"] != "anthropic" or snapshot["product"] != "claude_code":
         errors.append("Snapshot must describe Anthropic Claude Code.")
-    if snapshot["plan_tier"] not in {"pro", "max", "ultra", "team", "enterprise", "unknown"}:
+    if not isinstance(snapshot["plan_tier"], str) or snapshot["plan_tier"] not in {"pro", "max", "ultra", "team", "enterprise", "unknown"}:
         errors.append("Unsupported plan_tier.")
     if not isinstance(snapshot["subscription_auth_confirmed"], bool):
         errors.append("subscription_auth_confirmed must be boolean.")
-    if snapshot["usage_credits_enabled"] not in {True, False, "unknown"}:
+    credits = snapshot["usage_credits_enabled"]
+    if not (credits is True or credits is False or credits == "unknown"):
         errors.append("usage_credits_enabled must be true, false, or unknown.")
-    if snapshot["ultra_verification"] not in {"verified", "temporary_limit", "not_applicable", "unknown"}:
+    verification = snapshot["ultra_verification"]
+    if not isinstance(verification, str) or verification not in {"verified", "temporary_limit", "not_applicable", "unknown"}:
         errors.append("Invalid ultra_verification.")
+    bar_visible = snapshot.get("current_session_bar_visible")
+    if bar_visible is not None and not isinstance(bar_visible, bool):
+        errors.append("current_session_bar_visible must be boolean or null.")
+    if snapshot["plan_tier"] == "ultra":
+        if verification == "verified" and bar_visible is not False:
+            errors.append("Verified Ultra must record that the Current session bar is absent.")
+        if verification == "temporary_limit" and bar_visible is not True:
+            errors.append("Temporary Ultra limit must record that the Current session bar is visible.")
+    elif verification != "not_applicable":
+        errors.append("Non-Ultra plans must use not_applicable for ultra_verification.")
     for key in ("weekly_usage_percent", "fable_weekly_usage_percent"):
         value = snapshot.get(key)
         if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 100):
             errors.append(f"{key} must be a number from 0 to 100 or null.")
-    source = snapshot.get("source", {})
-    if source.get("kind") != "manual_claude_settings_usage" or source.get("url") != USAGE_URL:
-        errors.append("Usage source must be the official Settings > Usage page.")
-    try:
-        parse_time(source["observed_at"])
-    except (KeyError, TypeError, ValueError):
-        errors.append("source.observed_at must be a timezone-aware timestamp.")
+    source = snapshot.get("source")
+    if not isinstance(source, dict):
+        errors.append("source must be an object.")
+    else:
+        if set(source) != {"kind", "url", "observed_at"}:
+            errors.append("source must contain only kind, url, and observed_at.")
+        if source.get("kind") != "manual_claude_settings_usage" or source.get("url") != USAGE_URL:
+            errors.append("Usage source must be the official Settings > Usage page.")
+        try:
+            parse_time(source["observed_at"])
+        except (KeyError, TypeError, ValueError):
+            errors.append("source.observed_at must be a timezone-aware timestamp.")
     if snapshot.get("weekly_reset_at") is not None:
         try:
             parse_time(snapshot["weekly_reset_at"])
         except (TypeError, ValueError):
             errors.append("weekly_reset_at must be a timezone-aware timestamp or null.")
-    local = snapshot.get("local_preflight", {})
-    for key in ("claude_cli_found", "api_key_environment_present", "provider_override_environment_present"):
-        if not isinstance(local.get(key), bool):
-            errors.append(f"local_preflight.{key} must be boolean.")
-    if local.get("claude_cli_version") is not None and not isinstance(local.get("claude_cli_version"), str):
-        errors.append("local_preflight.claude_cli_version must be a string or null.")
-    if snapshot.get("decision") not in {None, "eligible", "needs_review", "pause", "blocked"}:
+    local = snapshot.get("local_preflight")
+    local_keys = {"claude_cli_found", "claude_cli_version", "api_key_environment_present", "provider_override_environment_present"}
+    if not isinstance(local, dict):
+        errors.append("local_preflight must be an object.")
+    else:
+        if set(local) != local_keys:
+            errors.append("local_preflight contains missing or unknown fields.")
+        for key in ("claude_cli_found", "api_key_environment_present", "provider_override_environment_present"):
+            if not isinstance(local.get(key), bool):
+                errors.append(f"local_preflight.{key} must be boolean.")
+        if local.get("claude_cli_version") is not None and not isinstance(local.get("claude_cli_version"), str):
+            errors.append("local_preflight.claude_cli_version must be a string or null.")
+        if isinstance(local.get("claude_cli_version"), str) and len(local["claude_cli_version"]) > 100:
+            errors.append("local_preflight.claude_cli_version exceeds 100 characters.")
+    decision = snapshot.get("decision")
+    if decision is not None and (not isinstance(decision, str) or decision not in {"eligible", "needs_review", "pause", "blocked"}):
         errors.append("Invalid decision.")
+    reasons = snapshot.get("reasons")
+    if reasons is not None and (not isinstance(reasons, list) or any(not isinstance(item, str) or len(item) > 240 for item in reasons)):
+        errors.append("reasons must be an array of strings no longer than 240 characters.")
     return errors
-
 
 def evaluate(snapshot: dict[str, Any], now: datetime | None = None) -> tuple[str, list[str]]:
     now = now or utc_now()
     local = snapshot["local_preflight"]
-    reasons: list[str] = []
+    blocked: list[str] = []
     if not snapshot["subscription_auth_confirmed"]:
-        reasons.append("Operator did not confirm Claude subscription authentication.")
+        blocked.append("Operator did not confirm Claude subscription authentication.")
     if local["api_key_environment_present"]:
-        reasons.append("An API-key/token environment variable is present; subscription-only execution is not proven.")
+        blocked.append("An API-key/token environment variable is present; subscription-only execution is not proven.")
     if local["provider_override_environment_present"]:
-        reasons.append("A provider override environment variable is present.")
+        blocked.append("A provider override environment variable is present.")
     if snapshot["usage_credits_enabled"] is True:
-        reasons.append("Usage credits can switch execution to pay-as-you-go billing.")
+        blocked.append("Usage credits can switch execution to pay-as-you-go billing.")
     if not local["claude_cli_found"]:
-        reasons.append("Claude Code CLI was not found on PATH.")
-    if reasons:
-        return "blocked", reasons
+        blocked.append("Claude Code CLI was not found on PATH.")
+    if blocked:
+        return "blocked", blocked
 
     review: list[str] = []
-    if snapshot["plan_tier"] != "ultra":
-        review.append("The observed plan is not Ultra; this profile is configured for one Ultra subscription only.")
-    if snapshot["ultra_verification"] != "verified":
-        review.append("Ultra verification is not confirmed as verified.")
-    if snapshot["usage_credits_enabled"] == "unknown":
-        review.append("Usage-credits status is unknown; pay-as-you-go fallback must be ruled out.")
-    usage = snapshot.get("weekly_usage_percent")
-    if usage is None:
-        review.append("Weekly plan usage is missing; no allowance is inferred from token telemetry.")
-    else:
-        if usage >= 95:
-            return "pause", ["Weekly plan usage is at or above the local 95% pause threshold."]
-        if usage >= 80:
-            review.append("Weekly plan usage reached the local 80% review threshold.")
-    if not local.get("claude_cli_version"):
-        review.append("Claude Code version could not be verified.")
     try:
         observed = parse_time(snapshot["source"]["observed_at"])
         age = now - observed
@@ -165,10 +186,24 @@ def evaluate(snapshot: dict[str, Any], now: datetime | None = None) -> tuple[str
             review.append("Usage observation is older than 24 hours.")
     except (KeyError, TypeError, ValueError):
         review.append("Usage observation timestamp is unavailable.")
+    if snapshot["plan_tier"] != "ultra":
+        review.append("The observed plan is not Ultra; this profile is configured for one Ultra subscription only.")
+    if snapshot["ultra_verification"] != "verified":
+        review.append("Ultra verification is not confirmed as verified.")
+    if snapshot["usage_credits_enabled"] == "unknown":
+        review.append("Usage-credits status is unknown; pay-as-you-go fallback must be ruled out.")
+    usage = snapshot.get("weekly_usage_percent")
+    if usage is None:
+        review.append("Weekly plan usage is missing; no allowance is inferred from token telemetry.")
+    if not local.get("claude_cli_version"):
+        review.append("Claude Code version could not be verified.")
     if review:
         return "needs_review", review
+    if usage >= 95:
+        return "pause", ["Weekly plan usage is at or above the local 95% pause threshold."]
+    if usage >= 80:
+        return "needs_review", ["Weekly plan usage reached the local 80% review threshold."]
     return "eligible", ["Ultra plan and local subscription-only preflight were manually confirmed; this is not a live quota guarantee."]
-
 
 def ask(prompt: str, allowed: set[str]) -> str:
     while True:
