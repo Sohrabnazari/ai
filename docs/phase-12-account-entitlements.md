@@ -40,7 +40,7 @@ A provider account snapshot records:
 - Exact model/tool/context/parallelism/usage capability evidence.
 - Usage state and evidence provenance, if the provider exposes it.
 
-**Plan tier is not capability.** A plan label such as Free, Plus, Pro, Max, Team, Business, Enterprise, Premium or Ultra is descriptive metadata. It never proves that a specific model, tool, context window, or quota is available. A dispatch decision requires fresh authentication and runtime evidence for the exact capability. If the provider does not expose plan/usage information, the state remains unknown.
+**Plan tier is not capability.** A plan label such as Free, Plus, Pro, Max, Team, Business, Enterprise, Premium or Ultra is descriptive metadata. It never proves that a specific model, tool, context window, or quota is available. A dispatch decision requires an active/trial subscription, authentication verified within 60 minutes, authoritative usage within 15 minutes, model availability within 24 hours, and plan evidence within 30 days. If the provider does not expose these facts, the state remains unknown.
 
 ## Routing and safety policy
 
@@ -61,7 +61,7 @@ The local inventory path and provider adapters are runtime implementation work. 
 |---:|---|---|
 | 1 | Provider-neutral account/plan/entitlement schema | Staged in this PR |
 | 2 | Local-private account inventory and opaque alias store | Planned |
-| 3 | Provider-specific plan catalog and guided local evidence capture | Claude Code profile staged; other provider adapters planned |
+| 3 | Provider-specific plan catalog and guided local evidence capture | Claude Code profile staged; automated adapters for other providers planned |
 | 4 | Entitlement-aware eligibility and subscription-first selection policy | Staged in this PR |
 | 5 | Synthetic fixtures, validator, regression tests and CI | Staged in this PR; CI pending |
 | 6 | Real account onboarding, freshness refresh and live Hub routing integration | Planned |
@@ -73,7 +73,7 @@ xychart-beta
   title "P8 account entitlement sub-phase state"
   x-axis ["Staged in PR", "Planned"]
   y-axis "Sub-phases" 0 --> 3
-  bar [3, 3]
+  bar [4, 2]
 ```
 
 ## First provider-specific profile: Claude Code
