@@ -1,3 +1,11 @@
+## Unreleased — Phase 10 V10 private social account inventory
+
+- Added an offline local CLI to create unknown-by-default social account inventories, add opaque account slots, validate plan/entitlement evidence, print a redacted report, and run the existing deterministic growth planner.
+- Private inventory files are created with POSIX mode 0600, refuse overwrite, reject paths inside the public repository, and use atomic updates when adding an account.
+- Added regression coverage for private permissions, repository-path rejection, no-overwrite behavior, alias uniqueness, report redaction, and premium-entitlement-aware planning.
+- Added the inventory CLI tests and synthetic fixture validation to the existing GitHub Actions workflow.
+- Added PV-30 as a V10 local-tooling task. Real social account inspection and growth experiments remain blocked pending explicit account authorization; no account was connected.
+
 ## Unreleased — Phase 10 account-aware social growth
 
 - Added a private social-account inventory and growth-plan schema using opaque account references.
