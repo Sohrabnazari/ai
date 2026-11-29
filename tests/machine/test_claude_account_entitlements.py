@@ -175,6 +175,66 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertEqual(result["recommended_default_model"], "haiku")
         self.assertFalse(result["advanced_model_available"])
 
+    def test_fable_5_2_exact_alias_requires_separate_usage_evidence(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["available_model_aliases"].append("claude-fable-5-2")
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertTrue(result["fable_available_by_plan_and_runtime"])
+        self.assertFalse(result["fable_available_with_current_usage"])
+        self.assertEqual(result["fable_usage_decision"], "needs_human")
+
+        snapshot["fable_usage"] = {
+            "state": "available",
+            "observed_at": "2026-11-29T10:05:00Z",
+            "evidence": {
+                "confidence": "authoritative",
+                "source": "claude_settings_usage",
+                "capture_mode": "provider_native"
+            }
+        }
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertTrue(result["fable_available_with_current_usage"])
+        self.assertEqual(result["fable_usage_decision"], "eligible")
+
+    def test_fable_5_2_pro_tier_does_not_gain_expired_promotion(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["plan_tier"] = "pro"
+        snapshot["available_model_aliases"].append("claude-fable-5-2")
+        snapshot["fable_usage"] = {
+            "state": "available",
+            "observed_at": "2026-11-29T10:05:00Z",
+            "evidence": {
+                "confidence": "authoritative",
+                "source": "claude_settings_usage",
+                "capture_mode": "provider_native"
+            }
+        }
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertEqual(result["fable_usage_decision"], "needs_human")
+        self.assertFalse(result["fable_available_with_current_usage"])
+
+    def test_stale_fable_usage_requires_refresh(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["available_model_aliases"].append("claude-fable-5-2")
+        snapshot["fable_usage"] = {
+            "state": "available",
+            "observed_at": "2026-11-29T09:00:00Z",
+            "evidence": {
+                "confidence": "authoritative",
+                "source": "claude_settings_usage",
+                "capture_mode": "provider_native"
+            }
+        }
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertEqual(result["fable_usage_decision"], "needs_human")
+        self.assertFalse(result["fable_available_with_current_usage"])
+
+    def test_account_snapshot_requires_usage_capture_mode(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        del snapshot["usage_evidence"]["capture_mode"]
+        with self.assertRaisesRegex(account.AccountError, "usage_evidence fields"):
+            account.validate_snapshot(snapshot, catalog())
+
     def test_team_plan_requires_admin_evidence(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
         snapshot["plan_tier"] = "team_premium"
