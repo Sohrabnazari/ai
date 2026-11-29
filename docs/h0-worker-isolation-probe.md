@@ -42,9 +42,13 @@ The image must already exist locally. The tool never pulls an image. It does not
 | `non_root_identity` | Container UID is non-zero; effective Linux capabilities are zero; no-new-privileges is set | Passed only if runtime checks succeed |
 | `no_docker_socket` | No Docker socket mount; conventional socket path absent in container | Passed only if both checks succeed |
 | `no_host_home` | Only the synthetic workspace bind mount is allowed; no host home/SSH mount | Passed only if Docker inspect confirms |
+| `workspace_boundary` | Only declared mount targets and a workspace write are checked | `not_supported`; adversarial path traversal/symlink tests remain unrun |
 | `read_only_base` | Root filesystem write attempt is rejected | Passed only if runtime check succeeds |
-| `resource_limits` | PID, memory, and CPU limits match the configured bounds | Configuration verified; resource exhaustion is not stress-tested |
-| `network_egress` | Network mode is configured as `none` | Marked `not_supported`; this probe does not test host-level egress or bypass attempts |
+| `resource_limits` | PID, memory, and CPU limits are inspected | `not_supported`; disk/wall-clock and exhaustion enforcement remain untested |
+| `network_egress` | Network mode is configured as `none` | `not_supported`; host-level egress and bypass attempts are not tested |
+| `worktree_lifecycle` | Persistent checkout, task worktree, cancellation, and cleanup | Not covered by this smoke probe |
+| `artifact_capture` | Redacted smoke artifact and scenario evidence files are written with mode 0600 | Passed only when `--evidence-dir` is supplied and files are created |
+| `crash_recovery` | Worker interruption, lease expiry, resume, and recovery | Not covered by this smoke probe |
 
 The container is created with network mode `none`, read-only root filesystem, current non-root UID/GID, all Linux capabilities dropped, no-new-privileges, PID/memory/CPU limits, a bounded tmpfs, and exactly one writable synthetic workspace bind mount.
 
@@ -52,9 +56,9 @@ The probe verifies configuration and a small in-container behavior test. It does
 
 ## Evidence
 
-When `--evidence-dir` is supplied, the utility writes one JSON record per scenario using the existing `schemas/h0-spike-evidence.schema.json` contract. Files are created exclusively with mode 0600; existing evidence files are never overwritten. Keep real evidence outside this public repository and review it before sharing.
+When `--evidence-dir` is supplied, the utility writes one JSON record per emitted scenario plus a redacted artifact under `artifacts/`, using the existing `schemas/h0-spike-evidence.schema.json` contract. Passed records link to the artifact by relative reference and SHA-256. Files are created exclusively with mode 0600; existing evidence files are never overwritten. Keep real evidence outside this public repository and review it before sharing.
 
-A successful smoke run is not H0 completion. H0-02 still requires the remaining scenarios in `docs/h0-spike-protocol.md`, including workspace boundary, worktree lifecycle, artifact capture, crash recovery, and a separate network-egress/bypass test. A disposable smoke result cannot establish container escape resistance.
+A successful smoke run is not H0 completion. H0-02 still requires the remaining scenarios in `docs/h0-spike-protocol.md`, including adversarial workspace boundary, resource exhaustion, worktree lifecycle, crash recovery, and a separate network-egress/bypass test. A disposable smoke result cannot establish container escape resistance.
 
 ## Offline tests and CI
 
