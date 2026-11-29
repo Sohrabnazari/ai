@@ -1,6 +1,6 @@
 # Remote AI Hub implementation plan
 
-Status: proposed execution plan. The architecture contract is in remote-ai-hub-architecture.md. No hub services are implemented by this document.
+Status: proposed execution plan. The architecture contract is in remote-ai-hub-architecture.md. The provider execution-mode preflight is in provider-execution-matrix.md. No hub services are implemented by these documents.
 
 ## Delivery strategy
 
@@ -8,12 +8,13 @@ Build a thin vertical slice first: one user, one project, one persistent worker,
 
 ## H0 — Technical spikes and deployment decisions
 
-- Validate provider headless execution, authentication, terms, cancellation, and structured output.
+- Use provider-execution-matrix.md as the starting point; verify every claim against exact pinned CLI versions.
+- Run one disposable fixture task for each candidate provider: read-only exploration, bounded file edit, denied action, structured output, session resume, cancellation, and credential isolation.
 - Validate Docker worker isolation and persistent Git worktree lifecycle.
 - Decide single-user vs multi-user, VPN vs public exposure, OIDC, secret storage, host OS, and concurrency target.
 - Benchmark a realistic repository task; record cost, latency, memory, and failure modes.
 
-Exit: evidence-backed decision record and documented adapter capability gaps.
+Exit: evidence-backed decision record, runtime evidence for at least one viable provider, and documented adapter capability gaps.
 
 ## H1 — Control-plane foundation
 
@@ -89,8 +90,8 @@ If a monorepo is preferred, isolate server code under a top-level hub/ with its 
 
 ## First implementation tickets
 
-1. H0-01: provider execution-mode spike and provider capability matrix.
-2. H0-02: worker isolation spike with disposable Git fixture.
+1. H0-01: run provider execution-mode fixture against Claude Code, Codex, Cursor, Gemini CLI, and Grok Build; record versions, output contracts, permissions, session resume, cancellation, and auth.
+2. H0-02: worker isolation spike with disposable Git fixture and adversarial repository scripts.
 3. H0-03: deployment/auth/secret-store decision record.
 4. H1-01: OpenAPI contract and domain state machine.
 5. H1-02: PostgreSQL schema, migrations, and audit event model.
