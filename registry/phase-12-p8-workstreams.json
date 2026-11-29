@@ -12,7 +12,9 @@
       96,
       97,
       101,
-      104
+      104,
+      111,
+      112
     ],
     "closed_duplicate_prs": [
       88,
@@ -21,7 +23,8 @@
     ],
     "closed_related_prs": [
       89,
-      103
+      103,
+      106
     ]
   },
   "ownership": {
@@ -132,6 +135,26 @@
       "role": "duplicate_entitlement_variant",
       "disposition": "compare_then_consolidate_against_pr_93",
       "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-offline-tier-routing-variant",
+      "pr": 111,
+      "branch": "feat/phase-12-p8-account-entitlements-2026-11-29",
+      "state": "open_draft",
+      "scope": "Offline-first account entitlement and premium-aware routing variant with task-class selection",
+      "role": "duplicate_entitlement_variant",
+      "disposition": "compare_then_consolidate_against_pr_93",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-native-claude-auth-probe",
+      "pr": 112,
+      "branch": "feat/phase-12-p8-claude-native-account-discovery-2026-11-29",
+      "state": "open_draft",
+      "scope": "Read-only claude auth status probe, API-key environment presence check, guided local plan/usage/model capture",
+      "role": "provider_auth_probe",
+      "disposition": "port_unique_probe_as_stacked_follow_up_to_pr_93",
+      "runtime_verified": false
     }
   ],
   "existing_follow_on_branches": [
@@ -164,14 +187,15 @@
       "scope": "Subscription account capacity, concurrency constraints and canary-gated scale-up",
       "state": "open_pr",
       "related_pr": 105,
-      "runtime_verified": false
+      "runtime_verified": false,
+      "risk": "Separate subscription usage multipliers from concurrent-session entitlements. provider_tier_max_sessions must have explicit concurrency evidence; a 5x/10x usage allowance does not imply 5x/10x parallel sessions. Reuse PR #98 inventory and PR #93 entitlement evidence instead of a second account snapshot schema."
     },
     {
-      "id": "phase13-account-entitlement-report-v2",
-      "branch": "feat/phase-13-account-entitlement-report-v2-2026-11-29",
-      "scope": "Plan-aware report and Free-tier account eligibility; quota remains authoritative and separate",
+      "id": "phase13-provider-account-source-matrix",
+      "branch": "feat/phase-13-account-entitlement-provider-sources-2026-11-29",
+      "scope": "Official provider account/usage source matrix for Claude, OpenAI/Codex, xAI, Google and Cursor; no public consumer account APIs confirmed",
       "state": "open_pr",
-      "related_pr": 106,
+      "related_pr": 110,
       "runtime_verified": false
     }
   ],
