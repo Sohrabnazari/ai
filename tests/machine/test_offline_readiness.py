@@ -62,6 +62,26 @@ class OfflineReadinessTests(unittest.TestCase):
             self.assertFalse(result["allowed_now"])
             self.assertFalse(result["allowed_without_network"])
 
+    def test_offline_preferred_remote_operation_requires_confirmed_connectivity(self):
+        blocked = offline.classify_operation("claude_subscription_inference", "offline_preferred")
+        allowed = offline.classify_operation("claude_subscription_inference", "offline_preferred", network_available=True)
+        self.assertFalse(blocked["allowed_now"])
+        self.assertTrue(allowed["allowed_now"])
+
+    def test_disabled_local_fallback_never_becomes_ready(self):
+        profile = sample()
+        profile["offline_policy"]["local_fallback"] = "disabled"
+        profile["local_inference"] = {
+            "runtime": "ollama", "model_id": "local-model:tag",
+            "smoke_test_status": "passed", "smoke_tested_at": "2026-11-29T10:00:00Z",
+            "evidence_sha256": "b" * 64,
+        }
+        with patch.object(offline, "detect_local_runtimes", return_value={
+            "ollama": {"executable_present": True, "model_store_present": True, "inference_verified": False}
+        }):
+            report = offline.build_report(profile)
+        self.assertFalse(report["local_inference"]["ready_for_fallback"])
+
     def test_unknown_operation_fails_closed(self):
         with self.assertRaises(offline.OfflineError):
             offline.classify_operation("shell_anything", "offline_only")
