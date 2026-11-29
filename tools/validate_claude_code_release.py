@@ -74,7 +74,10 @@ def validate(catalog: dict, schema: dict) -> None:
     promotions = [entry for entry in catalog["capabilities"] if entry["id"] == "fable_pro_team_standard_promotion"]
     require(len(promotions) == 1 and promotions[0]["evidence_state"] == "expired_promotion", "expired Fable promotion must not be counted as current allowance")
     require("promotion_ended_2026_11_16" in promotions[0]["safety_controls"], "promotion end date must be explicit")
-    require(catalog["source"]["verified"] is False, "operator-supplied release notes must remain unverified until cross-checked")
+    if source.get("kind") == "operator_supplied_release_note":
+        require(source.get("verified") is False, "operator-supplied release notes must remain unverified until cross-checked")
+    else:
+        require(source.get("verified") is True, "official documentation or runtime evidence must be explicitly verified")
 
 
 def main() -> None:
