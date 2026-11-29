@@ -165,6 +165,11 @@ def provider_projection_plan(target: Path, providers: list[str]) -> list[dict]:
                 raise TemplateError(f"Cannot safely merge JSON projection {key}: {exc}") from exc
             if not isinstance(current_json, dict) or not isinstance(incoming_json, dict):
                 raise TemplateError(f"JSON projection must contain objects: {key}")
+            incoming_context = incoming_json.get("context", {})
+            current_context = current_json.get("context", {})
+            if isinstance(incoming_context, dict) and "fileName" in incoming_context:
+                if not isinstance(current_context, dict) or ("fileName" in current_context and not isinstance(current_context["fileName"], list)):
+                    raise TemplateError(f"Cannot merge Gemini context.fileName because the existing value is not an array: {key}")
             desired = (json.dumps(merge_json(current_json, incoming_json), indent=2) + "\n").encode("utf-8")
             action = "unchanged" if desired == before else "merge"
         else:
