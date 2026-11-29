@@ -343,3 +343,28 @@ xychart-beta
   y-axis "Milestones" 0 --> 24
   bar [1, 6, 22, 24]
 ~~~
+
+
+## Phase 12 P8 — Offline-first account entitlements
+
+P8 adds a local entitlement snapshot and premium-aware capability intersection after P7. Plan tier, runtime model availability, and remaining usage are independent evidence domains.
+
+| Step | State |
+|---|---|
+| Entitlement schema and privacy boundary | Implemented |
+| Offline snapshot policy and expiry | Implemented |
+| Plan/runtime capability intersection | Implemented |
+| P7 authoritative usage-gate boundary | Contracted; runtime pending |
+| Validator, synthetic fixture and regression tests | Implemented in branch; CI pending |
+| Private local snapshot reader/writer and official source adapter | Planned |
+| Real account and host verification | Blocked on local operator verification |
+
+P8 artifacts: 5/7 (71.4%). Runtime verification: 0/2. Phase 12 now has 8 milestones (P1–P8); all 8 are in progress and none is accepted complete. Integrated roadmap count increases from 53 to 54 milestones: 1 merged, 6 open stacked draft PR, 23 in progress, 24 planned.
+
+~~~mermaid
+xychart-beta
+  title "Integrated roadmap milestones after Phase 12 P8"
+  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
+  y-axis "Milestones" 0 --> 24
+  bar [1, 6, 23, 24]
+~~~
