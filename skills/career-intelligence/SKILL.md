@@ -5,7 +5,7 @@ description: Maintain a private, evidence-backed career profile and achievement 
 
 # Career Intelligence
 
-Use this skill when the user is managing their professional profile, evaluating roles, preparing international job applications, improving LinkedIn positioning, or reviewing application outcomes.
+Use this skill when the user is managing their professional profile, evaluating roles, preparing international job applications, improving LinkedIn positioning, planning professional development, or reviewing application outcomes.
 
 ## Read first
 
@@ -22,6 +22,16 @@ Use this skill when the user is managing their professional profile, evaluating 
 - Convert work into achievement records with scope, action, result, metric context, and evidence reference.
 - Distinguish verified facts, user-reported facts, estimates, and unknowns.
 - Keep confidential employer/customer information private; sanitize before sharing externally.
+
+### Career development planning
+
+- Read docs/engineering-career-growth-path.md for the reusable engineering role progression and six-month learning sequence.
+- Start from the user's verified skills and actual job advertisements; do not treat a generic pathway as a mandatory curriculum.
+- Keep explicit role exclusions and preferences (such as excluding mobile roles) in the private profile.
+- Prioritize one primary backend framework and one complementary framework based on the user's background and target ads.
+- Convert each gap into a deliverable with tests, evidence, and a review date.
+- Do not upgrade a skill to production-level proficiency based only on tutorials or an unshipped prototype.
+- Keep completed personal plans in the private Career Brain, not in this public repository.
 
 ### Job evaluation
 
