@@ -4,7 +4,7 @@ Status: consolidated roadmap. Phase states distinguish merged work, open draft P
 
 ## Current repository delivery status
 
-The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. This branch begins implementation of the first four Global Brain / Engineering OS contract milestones.
+The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. Phase 9 adds B3/E3/H0 contract and experiment protocols; this Phase 10 branch adds Agent Intelligence research governance and registry foundations.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
@@ -50,7 +50,7 @@ Global Brain and Engineering OS contracts can progress in parallel with H0. Prod
 |---|---|---|---|
 | B1 | Brain domain taxonomy and source-of-truth policy | Knowledge, skills, agents, policies, templates, evaluations, sources, and project scope are distinct | In progress |
 | B2 | Canonical metadata and provenance schema | Every item has stable ID, type, scope, source, timestamps, confidence, and review state | In progress |
-| B3 | Immutable source ingestion and deduplication | Imports are immutable, source-linked, hash-addressed and idempotent | Planned |
+| B3 | Immutable source ingestion and deduplication | Imports are immutable, source-linked, hash-addressed and idempotent | In progress |
 | B4 | Replaceable retrieval and indexing abstraction | Keyword-first retrieval works; semantic/vector index is optional and replaceable | Planned |
 | B5 | Project Brain contract and isolation | Project context is isolated and owned by its project repository | Planned |
 | B6 | Reviewed knowledge harvesting and promotion | Project learnings require review and sanitization before global promotion | Planned |
@@ -65,7 +65,7 @@ B1 is specified in [brain-taxonomy.md](brain-taxonomy.md) and [knowledge-taxonom
 |---|---|---|---|
 | E1 | Project/initiative registry | Links Git repo, default branch, Project Brain, template pin, and policy profile | In progress |
 | E2 | Task/dependency state machine | Uses canonical task/evidence contracts; transitions are validated and auditable | In progress |
-| E3 | Ownership and concurrency scheduler | Rejects overlapping write scopes or serializes them explicitly | Planned |
+| E3 | Ownership and concurrency scheduler | Rejects overlapping write scopes or serializes them explicitly | In progress |
 | E4 | Planning and advisor review | Acceptance criteria and owner files are approved before implementation | Planned |
 | E5 | Evidence and verification pipeline | Exact commands, exit codes, artifacts, and criterion evidence are captured | Planned |
 | E6 | Approval inbox | Decisions bind to immutable action payloads with actor and timestamp | Planned |
@@ -239,11 +239,11 @@ This chart reports milestone state, not implementation effort. A1 is not complet
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged | 1 | 2.6% |
-| Open stacked draft PR | 6 | 15.4% |
-| In progress | 8 | 20.5% |
-| Planned | 24 | 61.5% |
-| **Total** | **39** | **100%** |
+| Merged | 1 | 2.2% |
+| Open stacked draft PR | 6 | 13.0% |
+| In progress | 15 | 32.6% |
+| Planned | 24 | 52.2% |
+| **Total** | **46** | **100%** |
 
 Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
 
@@ -288,4 +288,4 @@ xychart-beta
 
 The chart distinguishes artifacts present in this branch from working runtime behavior. It is not a release-readiness or overall platform-completion percentage.
 
-The roadmap now has **46 milestones across Phases 1–11**: 31 existing platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Counts describe milestone states, not effort-weighted completion.
+The integrated roadmap now tracks **46 milestones across Phases 1–11**: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Counts describe milestone states, not effort-weighted completion.
