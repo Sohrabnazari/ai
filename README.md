@@ -281,3 +281,14 @@ The template starts with unknown values and does not inspect or connect an accou
 The release-note-driven capability catalog and safe adoption plan cover cloud environment setup, `/storage`, `/usage`, one-turn `ultrathink`, `/auto-mode-setup`, write-boundary permissions, idle compaction, incremental prompt updates, queued-message restoration, and Fable 5.2. See [the release adoption plan](docs/claude-code-2.1.321-release-adoption.md), [capability schema](schemas/claude-code-release-capability.schema.json), and [versioned capability catalog](registry/claude-code-release-capabilities.json).
 
 The catalog is explicitly based on operator-supplied release notes and remains unverified pending official-source cross-check and local runtime probes. The Pro/Team Standard Fable promotion ended November 16, 2026 and is not counted as current allowance. Plan labels never prove exact model access or remaining usage; account authentication, model availability, and current usage must be independently evidenced. Real account data and credentials stay outside this repository.
+
+### Claude Code 2.1.321 account-aware readiness
+
+Use the offline readiness evaluator to join the existing private P8 account snapshot with a separately captured runtime-evidence file:
+
+```bash
+python3 tools/claude_code_release_readiness.py validate-runtime-evidence /path/to/claude-runtime-evidence.json
+python3 tools/claude_code_release_readiness.py report --account-snapshot /path/to/private-claude-account.json --runtime-evidence /path/to/private-claude-runtime-evidence.json
+```
+
+The report evaluates cloud setup eligibility, Fable 5.2 billing/model access, and release features by installed CLI version and runtime surface. It never logs in, reads credentials, enables usage credits, starts sessions, changes settings, deletes worktrees, or selects between multiple accounts. Keep both populated evidence files outside Git.
