@@ -1,6 +1,6 @@
 # Claude Code 2.1.321 release adoption
 
-Status: release-note-driven contract and adoption plan. The supplied release notes have not yet been independently verified against the official changelog, and no live Claude account or desktop/cloud runtime was inspected.
+Status: release-note-driven contract and adoption plan. Selected CLI/model/offer claims are cross-checked against official sources; several desktop-specific claims remain unverified. No live Claude account or desktop/cloud runtime was inspected.
 
 ## Scope and ownership
 
@@ -18,20 +18,20 @@ The machine-readable catalog is `registry/claude-code-release-capabilities.json`
 | Area | Capability | Minimum version from supplied notes | Account/plan rule |
 |---|---|---:|---|
 | Cloud sessions | Guided cloud environment setup: missing dependency/network/API-key detection, approved domain access, protected secret form, saved environment, app preview | 2.1.321 | Pro, Max, Ultra stated; verify each signed-in account and capability |
-| Cloud sessions | No-repository cloud session | 2.1.318 | Feature availability still needs runtime confirmation |
-| Cloud sessions | Setup script failure no longer prevents session start | 2.1.314 | Surface failure; never report setup as successful |
+| Cloud sessions | No-repository cloud session | 2.1.321 Anthropic-hosted; 2.1.318 self-hosted | Officially documented; feature/account availability still needs runtime confirmation |
+| Cloud sessions | Setup script failure no longer prevents session start | 2.1.314 | Officially documented; surface failure and never report setup as successful |
 | Storage | `/storage` and Settings dialog; inspect/remove inactive worktrees and tasks | 2.1.321 | Dirty worktrees need a separate explicit decision; uncommitted changes are lost with the worktree |
 | Usage | `/usage` diagnostics; press `f` to request a repair, including `/effort auto` and a proposed `CLAUDE.md` diff | 2.1.321 | Review the generated prompt and exact diff; no automatic file edit without approval |
-| Model effort | `ultrathink` requests xhigh effort for one turn | 2.1.321 | Do not change the session's default effort |
-| Trust | `/auto-mode-setup` proposes trusted repos/domains/storage | 2.1.321 | Proposal only until operator accepts |
+| Model effort | `ultrathink` requests xhigh effort for one turn | 2.1.311 | Officially documented for Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.1; do not infer Fable 5.2 support |
+| Trust | `/auto-mode-setup` proposes trusted repos/domains/storage | 2.1.304 | Command documented; proposal only until operator accepts |
 | Permissions | `permissions.blockWritesOutsideWorkingDirectories` | 2.1.314 | Applies to Write/Edit/NotebookEdit; does not constrain shell, MCP, or hooks |
-| Session efficiency | Idle compaction after cache expiry (about one hour), incremental prompts, and summarize-before-model-switch | 2.1.314 | Preserve queued messages and visible notice; disable idle compaction in `/config` if desired |
+| Session efficiency | Idle compaction after prompt-cache expiry; incremental prompts and summarize-before-model-switch are separate claims | 2.1.314 | Idle compaction documented for idle 200K+ conversations; exact one-hour timing, `/config` toggle and prompt/model-switch details remain unverified |
 | Desktop | Restore queued local messages after restart; IDE extension is no longer auto-installed from an IDE terminal | 2.1.321 / 2.1.318 | Preserve ordering and prevent duplicate submission; install/update the extension explicitly via the IDE or `/ide` from an external terminal |
 | Model | Fable 5.2 alias `claude-fable-5-2`; reported up to 30% faster than Fable 5.1 | 2.1.321 | Require exact alias and separate usage evidence; Opus 5.5 remains the suggested starting point for typical coding |
 | Session efficiency | Lower background-subagent overhead | 2.1.316 | Vendor's ~5% test result is not a per-account guarantee |
-| Cloud routines | Per-routine effort selection | 2.1.312 | Record model and effort with each routine revision |
+| Cloud routines | Per-routine effort selection | 2.1.312 | Officially documented; record model and effort with each routine revision |
 
-The catalog deliberately marks these claims `documented_unverified` until an official source or local runtime probe confirms them.
+The catalog records evidence per capability: official-source-confirmed CLI behavior is `documented_verified`; desktop newsletter claims without a public source match remain `documented_unverified`; account eligibility still requires fresh per-account runtime evidence.
 
 ## Account and premium-tier policy
 
