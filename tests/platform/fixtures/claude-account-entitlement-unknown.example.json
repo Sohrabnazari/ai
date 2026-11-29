@@ -5,6 +5,7 @@
   "plan_tier": "unknown",
   "auth_method": "unknown",
   "api_key_env_present": false,
+  "authentication_observed_at": null,
   "plan_evidence": {
     "state": "unverified",
     "source": "unknown",
