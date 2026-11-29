@@ -256,3 +256,57 @@ These are milestone counts, not effort-weighted completion percentages. "In prog
 - Runtime metrics, model usage, publishing credentials, personal knowledge, and private source data stay outside this public template repository.
 
 See [Brain Agent Workforce architecture](brain-agent-workforce-architecture.md), [agent registry](../registry/brain-agent-workforce.json), and [workflow registry](../registry/brain-workflows.json).
+
+## Phase 11 — Personal AI Toolchain Integration
+
+Phase 11 connects an existing developer environment to the AI Native platform without copying private settings, changing native provider files, or creating a second configuration source of truth.
+
+| Milestone | Deliverable | State | Evidence |
+|---|---|---|---|
+| T11 | Sanitized local toolchain profile and schema | In progress | Example profile, JSON Schema, deterministic validator |
+| T12 | Instruction/configuration precedence | In progress | Global → repository → worktree → workflow → task policy |
+| T13 | Skill discovery and selection | In progress | Existing 26-skill inventory, lockfile reference, task-relevance policy |
+| T14 | MCP inventory and least privilege | In progress | Nine-server inventory, source normalization, deny-unknown default |
+| T15 | Provider account slots and capability probes | In progress | Two Claude slots, one Grok slot; all runtime probes remain not_run |
+| T16 | Autonomy, approvals, worktrees, observability | In progress | Semi-autonomous default and protected-action approval contract |
+
+### Phase 11 contract progress
+
+- Contract milestones represented: **6/6**.
+- Profile/schema/fixture validation: wired into GitHub Actions; execution result pending.
+- Provider CLI/authentication probes: **0/3 account slots verified**.
+- Skill directories discovered on a live machine: **not run**; 26 is the supplied inventory count.
+- MCP process health checks: **0/9 executed**.
+- Provider adapters, durable scheduler, dashboard, and remote runtime: **not implemented by this contract slice**.
+
+```mermaid
+xychart-beta
+  title "Phase 11 contract artifacts vs live runtime evidence"
+  x-axis ["Profile", "Config", "Skills", "MCP", "Providers", "Policy"]
+  y-axis "Milestones" 0 --> 6
+  bar [1, 1, 1, 1, 1, 1]
+```
+
+The chart shows that all six contract areas have artifacts in this branch. It does not imply six completed runtime components. Live provider and MCP probes must be executed on the user's machine before those integrations can be marked verified.
+
+### Integrated milestone snapshot after Phase 11
+
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). It now tracks **49 milestones**:
+
+| State | Count | Share |
+|---|---:|---:|
+| Merged | 1 | 2.0% |
+| Open draft PR | 6 | 12.2% |
+| In progress | 25 | 51.0% |
+| Planned | 17 | 34.7% |
+| **Total** | **49** | **100%** |
+
+```mermaid
+xychart-beta
+  title "49 platform milestones by delivery state"
+  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
+  y-axis "Milestones" 0 --> 25
+  bar [1, 6, 25, 17]
+```
+
+Milestone counts are not effort-weighted progress. Open draft PR and in-progress work are not merged or production-ready. Phase 11's six contract artifacts are reviewable; its runtime integrations remain unverified.
