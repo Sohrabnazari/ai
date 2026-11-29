@@ -79,7 +79,7 @@
 ## Unreleased — Phase 10 V10.5 private social-account capture
 
 - Added an offline, operator-guided CLI to capture one or more social-platform accounts using opaque local references.
-- Added strict schema validation, secret/email rejection, and account-UI evidence requirements for verified plan tiers and individual premium entitlements.
+- Added strict schema validation, secret/email/handle/URL/numeric-ID rejection, and account-UI evidence requirements for verified plan tiers and individual premium entitlements.
 - Added private file handling (0600 files, 0700 newly created parent directories), no-overwrite-by-default, explicit append, duplicate-alias rejection, and symlink-input rejection.
 - Extended growth-plan output to preserve plan and premium-entitlement verification source/time; evidence expires after 30 days and stale features become unknown/conditional.
 - Added Markdown/JSON reports showing account plan tier, evidence, eligibility, fit scores, premium dependencies, and a Mermaid chart.
