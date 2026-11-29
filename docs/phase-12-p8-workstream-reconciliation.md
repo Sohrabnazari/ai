@@ -9,12 +9,12 @@ The repository now has several concurrent P8 drafts that solve substantially ove
 The audit was performed against the P7 base branch `feat/phase-12-p7-usage-aware-recovery-2026-11-29`. Its README, ARCHITECTURE, P7 recovery guide, CI workflow and roadmap were read before selecting this coordination task.
 
 At the audit snapshot:
-- 126 branches and 94 pull-request records were present.
-- P8 had seven open draft PR variants (#90, #91, #93, #96, #97, #100 and #101).
+- Latest scan: 138 branches and 106 pull-request records.
+- P8 has seven open draft PR variants (#90, #91, #93, #96, #97, #101 and #104). PR #100 has since been closed.
 - PR #98 separately implements the Phase 11 R3 private provider-account inventory.
 - PR #92 was created during the audit, then closed without merging after the competing P8 work was discovered.
 - The P9 entitlement dispatch evaluator already exists as branch `feat/phase-12-p9-entitlement-dispatch-evaluator-2026-11-29`; its tool, decision schema, policy and regression tests are present.
-- Phase 13 account-discovery and subscription-capacity branches also exist without a corresponding open PR in the audited PR inventory.
+- Phase 13 now has follow-on PRs: #105 (subscription capacity), #106 (plan-aware report/Free-tier semantics), and #107 (local CLI and guided plan-tier capture). PR #103 was closed as superseded.
 
 ## Existing work and proposed ownership
 
@@ -26,11 +26,11 @@ At the audit snapshot:
 | Operator-attested local plan capture | [PR #91](https://github.com/Sohrabnazari/ai/pull/91) | Offline local capture, plan evidence and conservative single-session eligibility | Port only the useful capture behavior into the canonical inventory; do not keep a second account schema |
 | Offline-first local capability policy | [PR #96](https://github.com/Sohrabnazari/ai/pull/96) | Local runtime detection and offline operation classification | Keep separate from subscription entitlement; do not merge its local-model policy into P8 |
 | Offline account entitlement discovery | [PR #90](https://github.com/Sohrabnazari/ai/pull/90) | Another offline-first account snapshot/evaluator variant | Compare against #93; do not merge as a second evaluator |
-| Entitlement-aware routing variant | [PR #100](https://github.com/Sohrabnazari/ai/pull/100) | Snapshot/policy/evaluator and P8 routing evidence | Compare against #93/#97; port unique tests only |
+| Entitlement-aware routing variant | [PR #100](https://github.com/Sohrabnazari/ai/pull/100) | Snapshot/policy/evaluator and P8 routing evidence | Closed; do not revive without a unique delta |\n| Provider-neutral entitlement v2 | [PR #104](https://github.com/Sohrabnazari/ai/pull/104) | Snapshot, explicit capability evidence, freshness and fail-closed evaluator | Compare against #93; consolidate, do not keep parallel contracts |
 | Claude Ultra-specific preflight | [PR #101](https://github.com/Sohrabnazari/ai/pull/101) | Local Ultra plan/usage observation and conservative thresholds | Treat as an optional Claude profile, not a generic default; do not assume the user's plan is Ultra |
 | Earlier account preflight draft | [PR #92](https://github.com/Sohrabnazari/ai/pull/92) | Generic local preflight and a Claude auth-method probe | Closed without merge as duplicate; its auth probe is a candidate enhancement only |
 | Earlier plan-gating draft | [PR #88](https://github.com/Sohrabnazari/ai/pull/88) | Claude plan-aware gating | Closed; do not revive without a unique delta |
-| Earlier R3 routing draft | [PR #89](https://github.com/Sohrabnazari/ai/pull/89) | Provider-neutral account entitlement routing | Closed; reuse its useful policy ideas through the canonical stack |
+| Earlier R3 routing draft | [PR #89](https://github.com/Sohrabnazari/ai/pull/89) | Provider-neutral account entitlement routing | Closed; reuse its useful policy ideas through the canonical stack |\n| Earlier offline-first routing variant | [PR #100](https://github.com/Sohrabnazari/ai/pull/100) | Offline-first account entitlement routing | Closed; superseded by the consolidated P8 direction |
 
 ## Recommended canonical stack
 
@@ -79,7 +79,7 @@ xychart-beta
   bar [2, 3]
 ```
 
-## CI and verification status
+## Updated audit counts\n\nThe latest scan after the additional draft PRs appeared found **138 branches and 106 PR records**. P8 currently has **7 open draft variants**, plus the separate Phase 11 R3 inventory PR #98. The P13 follow-ons now have open PRs #105, #106 and #107; the first report draft #103 is closed.\n\n## CI and verification status
 
 The P8/P7 draft workflows inspected during this audit repeatedly ended in `startup_failure` with zero jobs created. This means no test steps ran; it is neither a code-level failure nor a passing test result. The consolidation gate must rerun CI successfully after the canonical branch is selected.
 
