@@ -1,0 +1,54 @@
+{
+  "$schema": "../schemas/account-entitlement.schema.json",
+  "schema_version": "1.0.0",
+  "description": "Generic sanitized example. All plan and authentication values are unknown until verified on the provider account.",
+  "accounts": [
+    {
+      "provider": "claude-code",
+      "plan_tier": "unknown",
+      "plan_verified": false,
+      "plan_source": "not-verified",
+      "auth_method": "unknown",
+      "auth_status": "not_probed"
+    },
+    {
+      "provider": "chatgpt",
+      "plan_tier": "unknown",
+      "plan_verified": false,
+      "plan_source": "not-verified",
+      "auth_method": "unknown",
+      "auth_status": "not_probed"
+    },
+    {
+      "provider": "grok",
+      "plan_tier": "unknown",
+      "plan_verified": false,
+      "plan_source": "not-verified",
+      "auth_method": "unknown",
+      "auth_status": "not_probed"
+    },
+    {
+      "provider": "codex",
+      "plan_tier": "unknown",
+      "plan_verified": false,
+      "plan_source": "not-verified",
+      "auth_method": "unknown",
+      "auth_status": "not_probed"
+    },
+    {
+      "provider": "cursor",
+      "plan_tier": "unknown",
+      "plan_verified": false,
+      "plan_source": "not-verified",
+      "auth_method": "unknown",
+      "auth_status": "not_probed"
+    }
+  ],
+  "policy_defaults": {
+    "unknown_plan_disables_paid_capabilities": true,
+    "api_billing_enabled": false,
+    "account_rotation_allowed": false,
+    "quota_pooling_allowed": false,
+    "automatic_fallback_allowed": false
+  }
+}
