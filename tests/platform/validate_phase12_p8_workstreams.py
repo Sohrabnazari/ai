@@ -55,6 +55,13 @@ def main():
         fail("closed duplicate list must match the audit snapshot")
     if registry["audit_snapshot"]["closed_related_prs"] != [89, 103, 106]:
         fail("closed related workstream list must match the audit snapshot")
+    roadmap = registry.get("roadmap_reconciliation", {})
+    if roadmap.get("canonical_p8_milestones") != 54 or roadmap.get("phase12_milestones") != 8:
+        fail("canonical P8 roadmap must include eight Phase 12 milestones")
+    if roadmap.get("phase13_branch_reported_milestones") != 59 or roadmap.get("phase13_branch_phase12_count") != 7:
+        fail("Phase 13 branch drift snapshot changed; refresh reconciliation")
+    if roadmap.get("expected_combined_milestones_after_p8_stack") != 60:
+        fail("P8 + P13 combined roadmap should reconcile to 60 milestones")
     if any(item.get("runtime_verified") for item in streams):
         fail("no candidate PR is allowed to claim runtime verification from this audit")
     print("Validated P8 reconciliation: 12 tracked PRs, 5 phases, 2 phases complete, P7 remains usage authority.")
