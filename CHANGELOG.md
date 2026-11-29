@@ -5,6 +5,13 @@
 - Added offline mocked-Docker regression tests and CI coverage. CI does not launch containers or provider tasks.
 - Network egress is deliberately recorded as not supported by this narrow probe; H0 remains incomplete pending full worker and provider evidence.
 
+## Unreleased — H0 evidence bundle validator
+
+- Added a local-only validator/report tool for one-record-per-scenario H0 provider and worker evidence bundles.
+- Enforced schema/provenance, timezone-aware timestamps, duplicate detection, redaction of secret-like values/account identifiers/private paths, and passed/failed status requirements.
+- Added same-version H0-01 minimum-gate and H0-02 worker-gate aggregation; records from different CLI versions cannot be combined to manufacture a pass.
+- Added offline regression tests and CI validation using only the existing synthetic `not_run` fixtures. No provider or worker was executed.
+
 ## Unreleased — H0 redacted host inventory collector
 
 - Added a standard-library, read-only inventory utility for OS/kernel/architecture, CPU/RAM, allowlisted storage mount points, Docker availability/version, and installed provider CLI versions.
