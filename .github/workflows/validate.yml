@@ -29,5 +29,9 @@ jobs:
         run: python3 tests/platform/validate_contracts.py
       - name: Test ownership path conflict rules
         run: PYTHONPATH=. python3 -m unittest discover -s tests/platform -p 'test_ownership_policy.py'
+      - name: Test redacted H0 inventory collector
+        run: python3 -m unittest discover -s tests/platform -p 'test_h0_inventory.py' -v
+      - name: Smoke-test H0 inventory JSON output
+        run: python3 tools/h0_inventory.py > /tmp/h0-inventory.json
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
