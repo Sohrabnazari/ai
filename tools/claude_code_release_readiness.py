@@ -28,6 +28,10 @@ FEATURES = {
     "cloud_environment_setup", "storage_dialog", "usage_insights",
     "idle_compaction", "queued_message_restore", "ultrathink",
     "auto_mode_setup", "block_writes_outside_working_directories",
+    "cloud_session_no_repository", "model_switch_summarization",
+    "incremental_conversation_requests", "cloud_routine_effort_picker",
+    "ide_extension_manual_install", "fork_subagents_default",
+    "background_subagent_efficiency",
 }
 
 
@@ -123,13 +127,13 @@ def account_gate(snapshot: dict, now: datetime) -> tuple[bool, list[str], str]:
     if snapshot.get("account_state") != "available":
         reasons.append("account_not_verified_available")
     auth = snapshot.get("authentication", {})
-    if auth.get("state") != "authenticated" or not fresh(auth.get("verified_at"), MAX_AUTH_AGE, now):
-        reasons.append("authentication_missing_or_stale")
+    if auth.get("state") != "authenticated" or auth.get("confidence") == "unknown" or not fresh(auth.get("verified_at"), MAX_AUTH_AGE, now):
+        reasons.append("authentication_missing_stale_or_unverified")
     plan = snapshot.get("plan", {})
-    if plan.get("status") not in {"active", "trial"} or plan.get("tier") in {None, "unknown", "other"}:
-        reasons.append("active_known_plan_required")
-    if not fresh(plan.get("verified_at"), MAX_PLAN_AGE, now):
-        reasons.append("plan_evidence_missing_or_stale")
+    if plan.get("status") not in {"active", "trial"} or plan.get("tier") in {None, "unknown", "other", "free"}:
+        reasons.append("active_paid_known_plan_required")
+    if plan.get("confidence") == "unknown" or plan.get("evidence_source") == "unknown" or not fresh(plan.get("verified_at"), MAX_PLAN_AGE, now):
+        reasons.append("plan_evidence_missing_stale_or_unverified")
     if snapshot.get("billing_mode") != "subscription":
         reasons.append("claude_subscription_billing_required")
     return not reasons, reasons, str(plan.get("tier", "unknown"))
@@ -236,6 +240,37 @@ def evaluate(snapshot: dict, evidence: dict, now: datetime | None = None) -> dic
             and "terminal" in evidence["surfaces"]
             and feature_observed(evidence, "auto_mode_setup", now),
             "current_runtime_terminal_command_and_feature_observation_required"
+        ),
+        "cloud_session_no_repository": (
+            release_surface and "cloud" in evidence["surfaces"]
+            and feature_observed(evidence, "cloud_session_no_repository", now),
+            "current_cloud_surface_and_no_repository_feature_observation_required"
+        ),
+        "model_switch_summarization": (
+            release_surface and feature_observed(evidence, "model_switch_summarization", now),
+            "current_model_switch_summarization_observation_required"
+        ),
+        "incremental_conversation_requests": (
+            release_surface and feature_observed(evidence, "incremental_conversation_requests", now),
+            "current_incremental_request_behavior_observation_required"
+        ),
+        "cloud_routine_effort_picker": (
+            release_surface and "cloud" in evidence["surfaces"]
+            and feature_observed(evidence, "cloud_routine_effort_picker", now),
+            "current_cloud_routine_effort_picker_observation_required"
+        ),
+        "ide_extension_manual_install": (
+            release_surface and feature_observed(evidence, "ide_extension_manual_install", now),
+            "current_ide_extension_install_behavior_observation_required"
+        ),
+        "fork_subagents_default": (
+            release_surface and bool({"desktop", "vscode"} & set(evidence["surfaces"]))
+            and feature_observed(evidence, "fork_subagents_default", now),
+            "desktop_or_vscode_fork_subagent_behavior_observation_required"
+        ),
+        "background_subagent_efficiency": (
+            release_surface and feature_observed(evidence, "background_subagent_efficiency", now),
+            "current_background_subagent_efficiency_observation_required"
         ),
     }
     for name, (ok, reason) in local_checks.items():
