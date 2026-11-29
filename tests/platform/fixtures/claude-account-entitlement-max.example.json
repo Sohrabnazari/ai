@@ -5,6 +5,7 @@
   "plan_tier": "max",
   "auth_method": "claude_subscription",
   "api_key_env_present": false,
+  "authentication_observed_at": "2026-11-29T10:01:00Z",
   "plan_evidence": {
     "state": "verified",
     "source": "claude_settings_billing",
