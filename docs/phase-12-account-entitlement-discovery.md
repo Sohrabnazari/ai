@@ -33,7 +33,7 @@ P8 extends Phase 12 without changing the existing P1–P7 work. It reuses Phase 
 3. If the provider does not expose the plan name or entitlement, record `unknown` / `unavailable`. Do not infer Max/Pro/Plus/Business from model names, CLI presence, token counts, pricing, or user assumptions.
 4. A plan tier is descriptive metadata. It does not grant every premium feature. Each capability requires its own verified evidence and a passing runtime compatibility check.
 5. The account must be connected, explicitly selected, and pinned to a run. No automatic account switching or identity fallback is permitted.
-6. The provider must also be enabled by the existing provider-routing registry. An account snapshot cannot enable a disabled provider.
+6. The provider must also be enabled by the existing Claude subscription routing policy. An account snapshot cannot enable a disabled provider.
 
 ## Account and capability model
 
