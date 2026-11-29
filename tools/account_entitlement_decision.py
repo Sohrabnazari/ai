@@ -88,6 +88,8 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy):
     if snapshot["api_key_env_present"] is not False:
         return decision(snapshot, model_alias, "needs_human", "api_key_environment_state_unknown", tier=tier)
 
+    if tier in {"enterprise_usage_based", "api_payg"}:
+        return decision(snapshot, model_alias, "blocked", "separately_billed_plan_not_allowed", tier=tier)
     if tier_facts.get("claude_code_included") is False:
         return decision(snapshot, model_alias, "blocked", "plan_does_not_include_claude_code", tier=tier)
     if tier_facts.get("claude_code_included") is not True:
@@ -107,21 +109,22 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy):
     if not is_fresh(plan_evidence.get("observed_at"), now, plan_age):
         return decision(snapshot, model_alias, "needs_human", "plan_evidence_stale", tier=tier)
 
-    # Usage is a hard gate. Estimates and token counts are never quota evidence.
+    # Validate provenance and freshness before trusting any usage state.
+    # Estimates and token counts are never quota evidence.
     usage_state = snapshot["usage_state"]
     usage_evidence = snapshot["usage_evidence"]
-    if usage_state == "limit_reached":
-        return decision(snapshot, model_alias, "paused", "authoritative_usage_limit_reached", tier=tier)
-    if usage_state == "near_limit":
-        return decision(snapshot, model_alias, "needs_human", "usage_near_limit", tier=tier)
-    if usage_state != "available":
-        return decision(snapshot, model_alias, "needs_human", "usage_unknown_or_unavailable", tier=tier)
     if not isinstance(usage_evidence, dict) or usage_evidence.get("confidence") != "authoritative":
         return decision(snapshot, model_alias, "needs_human", "usage_not_authoritative", tier=tier)
     if usage_evidence.get("source") not in {"claude_code_usage", "claude_settings_usage", "team_admin"}:
         return decision(snapshot, model_alias, "needs_human", "usage_source_not_authoritative", tier=tier)
     if not is_fresh(snapshot["usage_observed_at"], now, usage_age):
         return decision(snapshot, model_alias, "needs_human", "usage_evidence_stale_or_missing", tier=tier)
+    if usage_state == "limit_reached":
+        return decision(snapshot, model_alias, "paused", "authoritative_usage_limit_reached", tier=tier)
+    if usage_state == "near_limit":
+        return decision(snapshot, model_alias, "needs_human", "usage_near_limit", tier=tier)
+    if usage_state != "available":
+        return decision(snapshot, model_alias, "needs_human", "usage_unknown_or_unavailable", tier=tier)
 
     # Plan tier never proves access to a specific model. The installed runtime does.
     if snapshot["models_source"] != "claude_code_model":
