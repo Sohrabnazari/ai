@@ -255,3 +255,17 @@ python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
 Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+
+
+### Phase 12 P8 — Offline-first operation and entitlement-aware capabilities
+
+The offline-first contract keeps local repository work available without network access and pauses cloud inference, remote Git, web search, and remote MCP operations when offline. It detects local Ollama, llama.cpp, and LM Studio installations without starting services or contacting networks.
+
+\`\`\`bash
+python3 tools/offline_readiness.py status
+python3 tools/offline_readiness.py classify git_status --mode offline_only
+python3 tools/offline_readiness.py classify claude_subscription_inference --mode offline_only
+python3 tests/machine/test_offline_readiness.py
+\`\`\`
+
+The example profile labels Claude Max as operator-declared, not account-verified. A plan label never implies model access, quota, concurrency, or premium features. Local inference fallback requires a detected runtime, local model store, and a recorded successful smoke test. See [offline-first mode](docs/offline-first-mode.md). P8 has 5/6 sub-phases implemented (83.3%); real-host offline acceptance and local-model smoke evidence remain pending.
