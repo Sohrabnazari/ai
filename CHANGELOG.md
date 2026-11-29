@@ -2,6 +2,11 @@
 
 ## Unreleased — Project template engine
 
+- Added a provider projection registry and schema for Claude Code, Codex, Cursor, Gemini CLI, and Grok.
+- Project bootstrap now creates shared AGENTS.md and selected native instruction bridges without overwriting existing files.
+- Added additive Gemini settings merge that preserves existing keys and array values; malformed or incompatible settings fail during planning.
+- Recorded provider projection actions and file hashes in the project-owned `.ai/project.json`.
+
 - Added a versioned project-template catalog and JSON Schema.
 - Added generic, frontend, and frontend-review templates that compose the existing safe capability-pack installer.
 - Added visible but non-installable backend, fullstack, monorepo, distributed-systems, and AI-native production archetypes.
