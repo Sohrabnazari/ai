@@ -1,0 +1,13 @@
+{
+  "schema_version":"1.0.0",
+  "snapshot_id":"synthetic-entitlement-example-001",
+  "provider":"claude-code",
+  "plan_tier":"max_20x",
+  "status":"active",
+  "source":"operator_confirmed",
+  "confidence":"manual",
+  "observed_at":"2026-11-29T00:00:00Z",
+  "expires_at":"2026-11-30T00:00:00Z",
+  "entitlements":{"claude_code_access":true,"subagents_access":true,"agent_teams_access":false,"declared_model_tiers":["haiku","sonnet","opus"]},
+  "privacy":{"raw_account_id_saved":false,"credentials_saved":false,"session_ids_saved":false,"raw_usage_saved":false}
+}
