@@ -1,0 +1,41 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://github.com/Sohrabnazari/ai/schemas/claude-account-entitlement.schema.json",
+  "title":"Claude subscription account entitlement snapshot",
+  "type":"object","additionalProperties":false,
+  "required":["schema_version","snapshot_id","provider","plan_tier","status","source","confidence","observed_at","expires_at","entitlements","privacy"],
+  "properties":{
+    "schema_version":{"const":"1.0.0"},
+    "snapshot_id":{"type":"string","minLength":1},
+    "provider":{"const":"claude-code"},
+    "plan_tier":{"enum":["free","pro","max_5x","max_20x","team","enterprise","unknown"]},
+    "status":{"enum":["active","expired","unknown"]},
+    "source":{"enum":["official_account_source","claude_cli","operator_confirmed","unknown"]},
+    "confidence":{"enum":["authoritative","observed","manual","unknown"]},
+    "observed_at":{"type":"string","format":"date-time"},
+    "expires_at":{"type":"string","format":"date-time"},
+    "entitlements":{"type":"object","additionalProperties":false,
+      "required":["claude_code_access","subagents_access","agent_teams_access","declared_model_tiers"],
+      "properties":{
+        "claude_code_access":{"type":"boolean"},
+        "subagents_access":{"type":"boolean"},
+        "agent_teams_access":{"type":"boolean"},
+        "declared_model_tiers":{"type":"array","uniqueItems":true,"items":{"enum":["haiku","sonnet","opus"]}}
+      }
+    },
+    "privacy":{"type":"object","additionalProperties":false,
+      "required":["raw_account_id_saved","credentials_saved","session_ids_saved","raw_usage_saved"],
+      "properties":{
+        "raw_account_id_saved":{"const":false},
+        "credentials_saved":{"const":false},
+        "session_ids_saved":{"const":false},
+        "raw_usage_saved":{"const":false}
+      }
+    }
+  },
+  "allOf":[
+    {"if":{"properties":{"source":{"const":"official_account_source"}},"required":["source"]},"then":{"properties":{"confidence":{"const":"authoritative"}}}},
+    {"if":{"properties":{"source":{"const":"operator_confirmed"}},"required":["source"]},"then":{"properties":{"confidence":{"const":"manual"}}}},
+    {"if":{"properties":{"source":{"const":"unknown"}},"required":["source"]},"then":{"properties":{"confidence":{"const":"unknown"},"plan_tier":{"const":"unknown"},"status":{"const":"unknown"}}}}
+  ]
+}
