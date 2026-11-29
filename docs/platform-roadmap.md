@@ -111,7 +111,7 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 20
+  y-axis "Milestones" 0 --> 18
   bar [1, 6, 7, 17]
 ~~~
 
@@ -177,11 +177,3 @@ The Personal Visibility Agency is a capability pack, not a separate runtime or s
 ### Updated roadmap counts
 
 The machine-readable registry contains 39 milestones across five tracks: 1 merged, 6 draft PR, 14 in progress, and 18 planned. Counts represent milestone states, not effort-weighted completion. Phase 10 kit milestones are on a review branch; V8 requires authorized real account data.
-
-```mermaid
-xychart-beta
-  title "AI Native roadmap milestones by delivery state"
-  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 18
-  bar [1, 6, 14, 18]
-```
