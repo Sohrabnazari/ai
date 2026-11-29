@@ -13,8 +13,9 @@ This five-phase workstream extends the existing agent-team research with four ad
 ## Progress
 
 ```text
-Complete  [##...]  2/5  40%
-Planned   [###..]  3/5  60%
+Complete     [##...]  2/5  40%
+In progress  [#....]  1/5  20%
+Planned      [##...]  2/5  40%
 ```
 
 ```mermaid
