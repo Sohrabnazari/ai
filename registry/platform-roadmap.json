@@ -365,7 +365,7 @@
     },
     {
       "id": "portable-claude-runtime",
-      "name": "Portable Claude Max machine kit (Phase 12)",
+      "name": "Portable Claude workstation and account entitlements (Phase 12)",
       "items": [
         {
           "id": "P1",
@@ -428,20 +428,20 @@
         {
           "id": "P8",
           "title": "Provider account entitlement, premium-tier discovery, and capability-aware eligibility",
-          "state": "draft_pr",
+          "state": "in_progress",
           "depends_on": [
             "P6",
             "P7"
           ],
-          "evidence": "PR #112"
+          "evidence": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29"
         }
       ]
     }
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 7,
-    "in_progress": 22,
+    "draft_pr": 6,
+    "in_progress": 23,
     "planned": 24
   }
 }
