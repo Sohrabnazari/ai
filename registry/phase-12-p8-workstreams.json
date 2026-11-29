@@ -16,9 +16,12 @@
     ],
     "closed_duplicate_prs": [
       88,
-      89,
       92,
       100
+    ],
+    "closed_related_prs": [
+      89,
+      103
     ]
   },
   "ownership": {
