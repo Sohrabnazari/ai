@@ -8,13 +8,13 @@ A pack is a versioned, independently selectable set of engineering capabilities 
 | --- | --- | --- | --- |
 | `frontend` | Frontend workflow, agents, prompts, and ticket templates | Core; `frontend-workflow` skill | Implemented |
 | `review-loop` | Independent review, verification, and evidence workflow | Core; `frontend` pack; `review-loop` skill | Implemented with a declared frontend dependency |
-| `production-engineering` | End-to-end engineering team, delivery and operations workflows, policies, and templates | Core only | Phase 8 implementation candidate; registered |
+| `production-engineering` | End-to-end engineering team, 15-stage project lifecycle, delivery and operations workflows, policies, and templates | Core only | Registered |
 
 The machine-readable catalog is [`registry/packs.json`](../registry/packs.json). Each registered pack must have a `manifest.json`.
 
 ## Production engineering
 
-See [the production-engineering pack](production-engineering/README.md) and [Phase 8 delivery plan](production-engineering/PHASES.md). It defines 20 specialist roles across eight departments, seven workflows, five policies, evidence contracts, and project/task/release/runbook/incident templates. It is a reusable project capability pack, not the Remote AI Hub runtime.
+See [the production-engineering pack](production-engineering/README.md) and [Phase 8 delivery plan](production-engineering/PHASES.md). It defines 20 specialist roles across eight departments, eight workflows including the configurable 15-stage software engineering lifecycle, five policies, evidence contracts, and project/task/release/runbook/incident templates. It is a reusable project capability pack, not the Remote AI Hub runtime.
 
 ## Pack boundaries
 
