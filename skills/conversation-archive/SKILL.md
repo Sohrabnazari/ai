@@ -44,6 +44,10 @@ Use this skill when planning imports, implementing provider adapters, searching 
 
 Create an extraction proposal containing proposed knowledge type, target scope, source conversation/message IDs, exact supporting spans, transformation method/version, sensitivity, confidence and review state. Project-to-global promotion is a reviewed copy requiring explicit human approval. Do not move or silently expose source records.
 
+## Project handoff to Codex
+
+When a user wants Codex to continue from a ChatGPT conversation, use the reviewed handoff workflow documented in docs/codex-context-handoff.md. Create a structured bundle from only content available in the current session or user-provided local files. Keep confirmed decisions separate from proposals and open questions. Require user review and sensitive-data review before building. Do not claim a private conversation URL gives Codex access, do not include raw transcripts, and do not put task-specific context into AGENTS.md.
+
 ## Provider adapter rule
 
 A provider is not supported until its adapter has versioned fixtures, documented source limitations, idempotent import/capture tests, privacy review and a reproducible verification report. A registry entry marked planned is not an implemented integration.

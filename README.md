@@ -173,5 +173,15 @@ The Conversation Archive track defines provider-neutral contracts for preserving
 - [Provider/client capability registry](registry/conversation-providers.json)
 - [Machine-readable delivery roadmap](registry/conversation-archive-roadmap.json)
 - [Conversation Archive skill](skills/conversation-archive/SKILL.md)
+- [ChatGPT-to-Codex context handoff](docs/codex-context-handoff.md)
+- [Codex context handoff skill](skills/codex-context-handoff/SKILL.md)
+- [Codex handoff schema](schemas/codex-context-handoff.schema.json)
 
-Run `python3 tests/platform/validate_conversation_archive.py` to validate the new synthetic fixtures, provider registry and eight-phase roadmap. Provider adapters are all marked planned until source formats, permissions, tests and versioned evidence are verified.
+Create a reviewed handoff from a conversation, then validate and render it locally:
+
+~~~bash
+python3 tools/codex_context_handoff.py validate /path/to/handoff.json
+python3 tools/codex_context_handoff.py build /path/to/handoff.json --output /path/to/project/.ai/context-handoffs/<handoff-id>
+~~~
+
+Run python3 tests/platform/validate_conversation_archive.py and python3 -m unittest discover -s tests/platform -p 'test_codex_context_handoff.py' -v to validate the archive contracts and handoff tooling. The handoff is a local reviewed summary, not direct ChatGPT synchronization. Provider adapters remain planned until source formats, permissions, tests and versioned evidence are verified.

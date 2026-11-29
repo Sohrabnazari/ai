@@ -31,5 +31,7 @@ jobs:
         run: python3 tests/platform/validate_next_phase.py
       - name: Validate conversation archive contracts and roadmap
         run: python3 tests/platform/validate_conversation_archive.py
+      - name: Test Codex context handoff
+        run: python3 -m unittest discover -s tests/platform -p 'test_codex_context_handoff.py' -v
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py

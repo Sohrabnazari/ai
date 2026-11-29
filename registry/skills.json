@@ -1,4 +1,6 @@
 {
   "frontend-workflow": "skills/frontend-workflow",
-  "review-loop": "skills/review-loop"
+  "review-loop": "skills/review-loop",
+  "conversation-archive": "skills/conversation-archive",
+  "codex-context-handoff": "skills/codex-context-handoff"
 }

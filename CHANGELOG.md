@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Codex context handoff
+
+- Added a reviewed JSON contract for carrying task-relevant context from ChatGPT conversations into Codex workspaces.
+- Added a standard-library CLI to validate and render local CONTEXT, DECISIONS, TASK, and SOURCES files with provenance.
+- Added a Codex provider workflow and reusable codex-context-handoff skill; kept AGENTS.md separate from transient task context.
+- Added privacy gates requiring user review, sensitive-data review, and exclusion of raw transcripts; output creation refuses to overwrite existing directories.
+- Added synthetic fixtures and CI unit tests. No direct ChatGPT sync, export parser, archive runtime, or personal transcript storage is implemented.
+
 ## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
 
 - Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.

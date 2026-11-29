@@ -12,7 +12,7 @@ Status: implementation roadmap. The repository currently contains reusable contr
 | 4 | Historical importers | ChatGPT and Claude export importers with fixtures, resumability, deduplication, attachment references and import reports | Planned |
 | 5 | Local/live session collectors | Verified adapters for Claude Code, Codex CLI, Cursor, OpenCode and Grok; graceful fallback and documented limitations | Planned |
 | 6 | Search and MCP access | Authorized keyword search, bounded retrieval, coding-session filters, provenance and access-control tests | Planned |
-| 7 | Brain extraction and project handoff | Reviewable extraction proposals, source spans, project mapping, private-by-default and human approval for global promotion | Planned |
+| 7 | Brain extraction and project handoff | Reviewable extraction proposals, source spans, project mapping, private-by-default and human approval for global promotion; reviewed local Codex context handoff | In progress — local Codex handoff slice delivered; Brain extraction remains planned |
 | 8 | Operations, analytics and dashboard | Retention/deletion/export, backup/restore, observability, usage analytics, quality evaluation and operator UI | Planned |
 
 ## Dependencies
@@ -69,6 +69,12 @@ Existing provider manifests describe instruction/configuration compatibility, no
 6. Enforce scope authorization before any deduplication lookup.
 7. Decide whether Second Brain capture receives curated knowledge only or restricted source references. Do not assume it is a transcript archive.
 8. Verify provider terms, export formats and versioned fixtures before each adapter.
+
+## Phase 7 initial delivery: Codex context handoff
+
+The first Phase 7 slice is a local, user-reviewed handoff for continuing work in Codex. It includes a versioned JSON schema, standard-library validator/renderer, Codex provider guidance, a reusable skill, synthetic fixtures, and CI tests. It does not implement Brain extraction, a ChatGPT API connection, an account-export parser, or continuous synchronization.
+
+The generated files are task-scoped context. AGENTS.md remains the durable instruction file. The handoff defaults to private scope, rejects raw transcripts, requires explicit user review and sensitive-data review, preserves source provenance, refuses to overwrite an existing output directory, and never edits the target project's files other than creating the selected output directory.
 
 ## Progress semantics
 
