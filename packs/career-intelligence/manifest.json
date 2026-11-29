@@ -1,19 +1,67 @@
 {
   "id": "career-intelligence",
   "name": "Career Intelligence",
-  "version": "0.1.0",
-  "description": "Private, evidence-backed career knowledge, job evaluation, application preparation, LinkedIn positioning, and application tracking workflows.",
+  "version": "0.2.0",
+  "description": "Private, evidence-backed career knowledge with provenance-aware source imports, interview stories, job evaluation, application preparation, and tracking workflows.",
   "dependencies": {
     "core": "0.3.0",
-    "skills": ["career-intelligence"]
+    "skills": [
+      "career-intelligence"
+    ]
   },
-  "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
   "install": "python3 installer/manage.py install /path career-intelligence --apply",
   "files": [
-    {"source": "workflows/career-intelligence.md", "destination": ".ai/vendor/packs/career-intelligence/workflows/career-intelligence.md", "strategy": "replace-if-unmodified"},
-    {"source": "templates/career-profile.template.json", "destination": ".ai/vendor/packs/career-intelligence/templates/career-profile.template.json", "strategy": "create-if-missing"},
-    {"source": "templates/achievement-bank.template.md", "destination": ".ai/vendor/packs/career-intelligence/templates/achievement-bank.template.md", "strategy": "create-if-missing"},
-    {"source": "templates/job-scorecard.template.md", "destination": ".ai/vendor/packs/career-intelligence/templates/job-scorecard.template.md", "strategy": "create-if-missing"},
-    {"source": "templates/application-record.template.json", "destination": ".ai/vendor/packs/career-intelligence/templates/application-record.template.json", "strategy": "create-if-missing"}
+    {
+      "source": "workflows/career-intelligence.md",
+      "destination": ".ai/vendor/packs/career-intelligence/workflows/career-intelligence.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/career-profile.template.json",
+      "destination": ".ai/vendor/packs/career-intelligence/templates/career-profile.template.json",
+      "strategy": "create-if-missing"
+    },
+    {
+      "source": "templates/achievement-bank.template.md",
+      "destination": ".ai/vendor/packs/career-intelligence/templates/achievement-bank.template.md",
+      "strategy": "create-if-missing"
+    },
+    {
+      "source": "templates/job-scorecard.template.md",
+      "destination": ".ai/vendor/packs/career-intelligence/templates/job-scorecard.template.md",
+      "strategy": "create-if-missing"
+    },
+    {
+      "source": "templates/application-record.template.json",
+      "destination": ".ai/vendor/packs/career-intelligence/templates/application-record.template.json",
+      "strategy": "create-if-missing"
+    },
+    {
+      "source": "templates/career-source.template.json",
+      "destination": ".ai/vendor/packs/career-intelligence/templates/career-source.template.json",
+      "strategy": "create-if-missing"
+    },
+    {
+      "source": "templates/interview-story.template.json",
+      "destination": ".ai/vendor/packs/career-intelligence/templates/interview-story.template.json",
+      "strategy": "create-if-missing"
+    },
+    {
+      "source": "templates/import-batch.template.json",
+      "destination": ".ai/vendor/packs/career-intelligence/templates/import-batch.template.json",
+      "strategy": "create-if-missing"
+    },
+    {
+      "source": "templates/engineering-career-growth-plan.template.md",
+      "destination": ".ai/vendor/packs/career-intelligence/templates/engineering-career-growth-plan.template.md",
+      "strategy": "create-if-missing"
+    }
   ]
 }
