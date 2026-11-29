@@ -76,3 +76,16 @@ xychart-beta
 6. Treat unknown/unverified features as conditional, never available; block unconnected accounts.
 7. Prefer growth experiments on already available accounts. Do not recommend buying a subscription upgrade to improve a score.
 8. Define baseline, target, reporting window, and stop condition before any experiment. External writes remain human-approved and exact-payload-bound.
+
+## V10 local inventory implementation
+
+V10 now includes a local-only account inventory utility (PV-30) alongside the account/entitlement schemas and deterministic growth planner:
+
+- Create an unknown-by-default inventory with POSIX mode 0600; refuse overwrite and repository-local storage.
+- Add opaque account slots without connecting accounts or reading credentials.
+- Validate operator-entered plan and entitlement evidence.
+- Produce a redacted account report and invoke the existing offline growth planner.
+- Run CLI regression tests and synthetic-fixture validation in CI.
+
+**V10 artifact delivery: 5/5 steps (100% staged across PR #116 and this follow-up).** CI acceptance remains pending. Actual social accounts inspected: 0; verified real plan tiers: 0; external writes: 0. PV-28/PV-29 remain blocked until account scope and read-only evidence are explicitly authorized. PV-30 does not add an eleventh Phase 10 subphase.
+
