@@ -15,7 +15,10 @@
   "eligibility": {
     "require_authenticated_account": true,
     "require_model_access_capability_available": true,
-    "require_model_access_evidence_confidence": ["authoritative", "observed"],
+    "require_model_access_evidence_confidence": [
+      "authoritative",
+      "observed"
+    ],
     "require_active_plan_for_subscription_billing": true,
     "unknown_usage_action": "needs_human",
     "near_limit_action": "pause_or_human",
@@ -24,7 +27,11 @@
   },
   "selection": {
     "prefer_existing_eligible_subscription_accounts": true,
-    "rank_by": ["verified_task_capability", "remaining_authoritative_allowance", "effective_cost", "latency"],
+    "rank_by": [
+      "verified_task_capability",
+      "authoritative_usage_state",
+      "billing_mode_preference"
+    ],
     "use_plan_tier_as_capability_proxy": false,
     "allow_quota_pooling": false,
     "allow_subscription_identity_switching": false,
@@ -32,7 +39,10 @@
     "allow_automatic_plan_upgrade": false,
     "allow_api_fallback": false,
     "api_fallback_requires_explicit_human_approval": true,
-    "separate_subscription_and_api_budgets": true
+    "separate_subscription_and_api_budgets": true,
+    "plan_tier_numeric_ranking": false,
+    "multiple_eligible_subscriptions_action": "human_select_without_automatic_rotation",
+    "api_candidate_action": "list_for_human_approval_only"
   },
   "privacy": {
     "inventory_storage": "local_private",
