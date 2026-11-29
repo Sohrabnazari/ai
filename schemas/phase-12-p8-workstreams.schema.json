@@ -76,7 +76,8 @@
         "provider_mapping",
         "usage_authority",
         "routing_authority",
-        "dispatch_evaluator"
+        "dispatch_evaluator",
+        "provider_evidence_sources"
       ],
       "properties": {
         "inventory_source": {
@@ -95,6 +96,9 @@
           "type": "string"
         },
         "dispatch_evaluator": {
+          "type": "string"
+        },
+        "provider_evidence_sources": {
           "type": "string"
         }
       }
@@ -211,6 +215,7 @@
           "state": {
             "enum": [
               "complete",
+              "in_progress",
               "planned"
             ]
           }

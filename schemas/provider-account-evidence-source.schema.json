@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/provider-account-evidence-source.schema.json",
+  "title": "Provider account and usage evidence source catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "catalog_id", "checked_at", "principles", "providers"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "catalog_id": { "const": "provider-account-evidence-sources-v1" },
+    "checked_at": { "type": "string", "format": "date" },
+    "principles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manual_ui_is_valid_evidence", "undocumented_apis_are_disabled", "plan_does_not_prove_capability", "unknown_usage_blocks_dispatch", "no_credential_or_cookie_access"],
+      "properties": {
+        "manual_ui_is_valid_evidence": { "const": true },
+        "undocumented_apis_are_disabled": { "const": true },
+        "plan_does_not_prove_capability": { "const": true },
+        "unknown_usage_blocks_dispatch": { "const": true },
+        "no_credential_or_cookie_access": { "const": true }
+      }
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["provider_id", "products", "plan_source", "usage_source", "machine_readable", "billing_relationship", "limitations"],
+        "properties": {
+          "provider_id": { "enum": ["openai", "anthropic", "xai", "cursor", "google"] },
+          "products": { "type": "array", "minItems": 1, "items": { "type": "string" }, "uniqueItems": true },
+          "plan_source": { "$ref": "#/$defs/uiSource" },
+          "usage_source": { "$ref": "#/$defs/uiSource" },
+          "machine_readable": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "command", "documentation_url", "captures", "does_not_prove"],
+            "properties": {
+              "status": { "enum": ["documented_auth_only", "documented_account_data", "not_documented", "unknown"] },
+              "command": { "type": ["string", "null"] },
+              "documentation_url": { "type": ["string", "null"], "format": "uri" },
+              "captures": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+              "does_not_prove": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+            }
+          },
+          "billing_relationship": { "enum": ["separate", "shared_pool", "mixed", "unknown"] },
+          "limitations": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "uiSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "surface", "urls", "evidence_fields", "refresh"],
+      "properties": {
+        "kind": { "const": "provider_ui" },
+        "surface": { "type": "string", "minLength": 1 },
+        "urls": { "type": "array", "minItems": 1, "items": { "type": "string", "format": "uri" }, "uniqueItems": true },
+        "evidence_fields": { "type": "array", "minItems": 1, "items": { "type": "string" }, "uniqueItems": true },
+        "refresh": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

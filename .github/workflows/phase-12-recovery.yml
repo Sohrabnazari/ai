@@ -26,3 +26,8 @@ jobs:
 
       - name: Validate Phase 12 P8 workstream reconciliation
         run: python3 tests/platform/validate_phase12_p8_workstreams.py
+
+      - name: Validate official provider account evidence sources
+        run: python3 tools/validate_account_evidence_sources.py
+      - name: Test provider account evidence source catalog
+        run: python3 -m unittest discover -s tests/platform -p 'test_account_evidence_sources.py' -v

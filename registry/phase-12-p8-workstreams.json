@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "audit_snapshot": {
     "date": "2026-11-29",
-    "branch_count_at_latest_audit": 138,
+    "branch_count_at_latest_audit": 140,
     "pull_request_count": 106,
     "p8_open_draft_prs": [
       90,
@@ -21,7 +21,8 @@
     ],
     "closed_related_prs": [
       89,
-      103
+      103,
+      106
     ]
   },
   "ownership": {
@@ -30,7 +31,8 @@
     "provider_mapping": "phase12-p8-claude-feature-evidence",
     "usage_authority": "phase12-p7-usage-recovery",
     "routing_authority": "phase11-provider-routing",
-    "dispatch_evaluator": "phase12-p9-entitlement-dispatch"
+    "dispatch_evaluator": "phase12-p9-entitlement-dispatch",
+    "provider_evidence_sources": "provider-account-evidence-sources"
   },
   "workstreams": [
     {
@@ -145,7 +147,7 @@
     {
       "id": "phase13-local-account-discovery",
       "branch": "feat/phase-13-local-account-entitlement-discovery-2026-11-29",
-      "scope": "Local CLI presence discovery and guided operator plan-tier capture",
+      "scope": "Local CLI presence discovery and guided operator plan-tier capture; manual UI evidence, no live account API",
       "state": "open_pr",
       "related_pr": 107,
       "runtime_verified": false
@@ -161,7 +163,7 @@
     {
       "id": "phase13-subscription-account-capacity",
       "branch": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
-      "scope": "Subscription account capacity, concurrency constraints and canary-gated scale-up",
+      "scope": "Subscription account capacity, concurrency constraints and canary-gated scale-up; consumes entitlement/usage evidence but does not own account inventory",
       "state": "open_pr",
       "related_pr": 105,
       "runtime_verified": false
@@ -169,9 +171,16 @@
     {
       "id": "phase13-account-entitlement-report-v2",
       "branch": "feat/phase-13-account-entitlement-report-v2-2026-11-29",
-      "scope": "Plan-aware report and Free-tier account eligibility; quota remains authoritative and separate",
-      "state": "open_pr",
+      "scope": "Superseded plan-aware report-v2 draft; closed after broader U6 capture/report work in PR #107",
+      "state": "closed_pr",
       "related_pr": 106,
+      "runtime_verified": false
+    },
+    {
+      "id": "phase13-account-entitlement-discovery-base",
+      "branch": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
+      "scope": "Phase 13 U1-U6 account inventory, evidence, evaluator and local report foundation; PR #107 extends U6",
+      "state": "branch_exists_pr_not_found",
       "runtime_verified": false
     }
   ],
@@ -189,7 +198,7 @@
     {
       "id": 3,
       "name": "Consolidate inventory, entitlement and provider mapping",
-      "state": "planned"
+      "state": "in_progress"
     },
     {
       "id": 4,

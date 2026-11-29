@@ -34,6 +34,10 @@ def main():
     completed = sum(item.get("state") == "complete" for item in registry["phase_plan"])
     if completed != 2:
         fail("audit and ownership proposal are the only complete phases")
+    in_progress = sum(item.get("state") == "in_progress" for item in registry["phase_plan"])
+    planned = sum(item.get("state") == "planned" for item in registry["phase_plan"])
+    if (in_progress, planned) != (1, 2):
+        fail("source mapping must be the only in-progress phase; two phases remain planned")
 
     ownership = registry["ownership"]
     if ownership["usage_authority"] != "phase12-p7-usage-recovery":
@@ -53,11 +57,11 @@ def main():
         fail("open P8 draft list must match the audit snapshot")
     if registry["audit_snapshot"]["closed_duplicate_prs"] != [88, 92, 100]:
         fail("closed duplicate list must match the audit snapshot")
-    if registry["audit_snapshot"]["closed_related_prs"] != [89, 103]:
+    if registry["audit_snapshot"]["closed_related_prs"] != [89, 103, 106]:
         fail("closed related workstream list must match the audit snapshot")
     if any(item.get("runtime_verified") for item in streams):
         fail("no candidate PR is allowed to claim runtime verification from this audit")
-    print("Validated P8 reconciliation: 10 tracked PRs, 5 phases, 2 phases complete, P7 remains usage authority.")
+    print("Validated P8 reconciliation: 10 tracked PRs, 5 phases, 2 complete, 1 in progress, 2 planned; P7 remains usage authority.")
 
 
 if __name__ == "__main__":

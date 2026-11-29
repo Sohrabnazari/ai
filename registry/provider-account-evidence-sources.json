@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "provider-account-evidence-sources-v1",
+  "checked_at": "2026-11-29",
+  "principles": {
+    "manual_ui_is_valid_evidence": true,
+    "undocumented_apis_are_disabled": true,
+    "plan_does_not_prove_capability": true,
+    "unknown_usage_blocks_dispatch": true,
+    "no_credential_or_cookie_access": true
+  },
+  "providers": [
+    {
+      "provider_id": "openai",
+      "products": ["ChatGPT", "ChatGPT Work", "Codex"],
+      "plan_source": {
+        "kind": "provider_ui",
+        "surface": "ChatGPT Settings > Billing",
+        "urls": ["https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform"],
+        "evidence_fields": ["provider_plan_label", "subscription_status", "billing_period"],
+        "refresh": "At onboarding and after any plan or workspace change"
+      },
+      "usage_source": {
+        "kind": "provider_ui",
+        "surface": "ChatGPT Settings > Usage; ChatGPT Desktop Settings > Usage & billing or Usage",
+        "urls": [
+          "https://help.openai.com/en/articles/20001478-reviewing-work-and-codex-usage-and-using-personal-analytics-in-chatgpt-desktop",
+          "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits"
+        ],
+        "evidence_fields": ["usage_window", "remaining_allowance_or_percentage", "reset_at"],
+        "refresh": "Immediately before a quota-sensitive run; preserve the UI observation timestamp"
+      },
+      "machine_readable": {
+        "status": "not_documented",
+        "command": null,
+        "documentation_url": null,
+        "captures": [],
+        "does_not_prove": ["ChatGPT plan", "Codex allowance", "remaining usage", "model access"]
+      },
+      "billing_relationship": "separate",
+      "limitations": [
+        "ChatGPT subscription billing and API platform billing are separate.",
+        "API credits are not ChatGPT or Codex subscription allowance.",
+        "A ChatGPT plan does not by itself prove a particular Codex model or feature is available."
+      ]
+    },
+    {
+      "provider_id": "anthropic",
+      "products": ["Claude", "Claude Code", "Claude Desktop"],
+      "plan_source": {
+        "kind": "provider_ui",
+        "surface": "Claude account settings > plan and billing",
+        "urls": [
+          "https://claude.com/pricing",
+          "https://support.claude.com/en/articles/11049741-what-is-the-max-plan"
+        ],
+        "evidence_fields": ["provider_plan_label", "subscription_status", "verified_ultra_status_if_applicable"],
+        "refresh": "At onboarding and after any plan, seat, or billing change"
+      },
+      "usage_source": {
+        "kind": "provider_ui",
+        "surface": "Claude Settings > Usage",
+        "urls": [
+          "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+          "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans"
+        ],
+        "evidence_fields": ["current_session_usage", "weekly_usage", "reset_at", "usage_credit_mode_if_enabled"],
+        "refresh": "Immediately before a quota-sensitive run and after a usage warning"
+      },
+      "machine_readable": {
+        "status": "documented_auth_only",
+        "command": "claude auth status",
+        "documentation_url": "https://code.claude.com/docs/en/cli-reference",
+        "captures": ["authentication_method", "coarse_authenticated_status"],
+        "does_not_prove": ["subscription_plan", "model_entitlements", "remaining_quota", "usage_reset"]
+      },
+      "billing_relationship": "separate",
+      "limitations": [
+        "The CLI auth-status probe returns JSON by default; discard configDirectory and retain only the allowlisted authMethod and exit status. It is not a plan or quota API.",
+        "Claude, Claude Code, and Claude Desktop usage can draw from shared plan limits.",
+        "Usage credits and Anthropic API credits are distinct accounting categories."
+      ]
+    },
+    {
+      "provider_id": "xai",
+      "products": ["Grok", "Grok Build", "Grok Bot", "X Subscription"],
+      "plan_source": {
+        "kind": "provider_ui",
+        "surface": "Grok account billing settings",
+        "urls": [
+          "https://docs.x.ai/grok/faq",
+          "https://x.ai/pricing"
+        ],
+        "evidence_fields": ["provider_plan_label", "subscription_status", "workspace_or_seat_type"],
+        "refresh": "At onboarding and after a subscription or workspace change"
+      },
+      "usage_source": {
+        "kind": "provider_ui",
+        "surface": "Grok Settings > Usage",
+        "urls": ["https://docs.x.ai/grok/faq"],
+        "evidence_fields": ["weekly_pool_used_or_remaining", "product_breakdown", "reset_at", "extra_usage_credit_state"],
+        "refresh": "Immediately before a quota-sensitive run; weekly pool is shared across supported product surfaces"
+      },
+      "machine_readable": {
+        "status": "not_documented",
+        "command": null,
+        "documentation_url": null,
+        "captures": [],
+        "does_not_prove": ["consumer subscription plan", "weekly included usage", "remaining pool"]
+      },
+      "billing_relationship": "mixed",
+      "limitations": [
+        "Consumer subscription usage and xAI API billing must not be conflated.",
+        "The X Subscription uses a shared weekly included pool across supported Grok and Cursor surfaces.",
+        "Top-ups or extra usage credits are separate from included subscription allowance."
+      ]
+    },
+    {
+      "provider_id": "cursor",
+      "products": ["Cursor", "Cursor Agents", "X Subscription"],
+      "plan_source": {
+        "kind": "provider_ui",
+        "surface": "Cursor account billing dashboard or X Subscription billing settings",
+        "urls": [
+          "https://cursor.com/pricing",
+          "https://prod.cursor.com/help/account-and-billing/pricing"
+        ],
+        "evidence_fields": ["provider_plan_label", "legacy_or_x_subscription", "subscription_status", "seat_type"],
+        "refresh": "At onboarding and after any plan migration or seat change"
+      },
+      "usage_source": {
+        "kind": "provider_ui",
+        "surface": "X Subscription: grok.com/dashboard Usage; legacy Cursor: dashboard Spending tab",
+        "urls": [
+          "https://prod.cursor.com/help/models-and-usage/usage-limits",
+          "https://prod.cursor.com/help/account-and-billing/overages"
+        ],
+        "evidence_fields": ["included_usage_pool", "legacy_usage_pool_if_applicable", "reset_at", "prepaid_or_on_demand_credit_state"],
+        "refresh": "Immediately before a quota-sensitive run; distinguish legacy Cursor plans from X Subscription"
+      },
+      "machine_readable": {
+        "status": "not_documented",
+        "command": null,
+        "documentation_url": null,
+        "captures": [],
+        "does_not_prove": ["plan tier", "included usage", "third-party model entitlement", "remaining allowance"]
+      },
+      "billing_relationship": "mixed",
+      "limitations": [
+        "X Subscription and legacy Cursor plans have different usage-pool semantics.",
+        "Under X Subscription, supported Grok and Cursor models share an included weekly pool.",
+        "Third-party models in Cursor are not included in that pool and can incur separate usage charges."
+      ]
+    },
+    {
+      "provider_id": "google",
+      "products": ["Gemini Apps", "Google AI plans"],
+      "plan_source": {
+        "kind": "provider_ui",
+        "surface": "Gemini Apps / Google One plan management",
+        "urls": ["https://support.google.com/gemini/answer/14517446?hl=en-Documentation"],
+        "evidence_fields": ["provider_plan_label", "subscription_status", "account_or_family_entitlement_scope"],
+        "refresh": "At onboarding and after any plan, family, or billing change"
+      },
+      "usage_source": {
+        "kind": "provider_ui",
+        "surface": "Gemini Apps Settings > Usage limits",
+        "urls": [
+          "https://support.google.com/gemini/answer/16275805?hl=en-MP",
+          "https://support.google.com/gemini/answer/14517446?hl=en-Documentation"
+        ],
+        "evidence_fields": ["feature_usage_limit", "reset_or_refresh_state", "AI_credit_balance_if_enabled"],
+        "refresh": "Immediately before a quota-sensitive run and after a usage warning"
+      },
+      "machine_readable": {
+        "status": "not_documented",
+        "command": null,
+        "documentation_url": null,
+        "captures": [],
+        "does_not_prove": ["consumer AI plan", "Gemini Apps usage limit", "remaining included allowance"]
+      },
+      "billing_relationship": "mixed",
+      "limitations": [
+        "Gemini Apps plan limits and purchased AI credits are separate evidence fields.",
+        "AI credits may be consumed at API-equivalent rates and must not be counted as included subscription allowance.",
+        "Published plan limits can change and do not replace account-specific usage observations."
+      ]
+    }
+  ]
+}
