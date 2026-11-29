@@ -40,4 +40,4 @@ jobs:
       - name: Validate provider account entitlement inventory
         run: python3 tests/platform/validate_provider_account_inventory.py
       - name: Test provider account inventory safety
-        run: python3 -m unittest tests/platform/test_provider_account_inventory.py
+        run: python3 tests/platform/test_provider_account_inventory.py
