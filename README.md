@@ -294,3 +294,18 @@ python3 tools/claude_release_account.py --capability fable_5_2_model --cli-versi
 ```
 
 The evaluator checks plan label, billing mode, authentication freshness, exact model/feature entitlement, Fable credit opt-in where required, and authoritative usage freshness independently. The Pro/Team Standard Fable promotion ended November 16, 2026; after that, those tiers need usage credits enabled. Max, Ultra and Team Premium include Fable with a separate weekly limit; eligible resets are a separate, expiring benefit. It never rotates accounts, pools quotas, switches identities, or falls back to API billing.
+
+### Claude Code 2.1.321 account-aware readiness
+
+Use the offline readiness evaluator to join the existing private P8 account snapshot with a separately captured runtime-evidence file:
+
+```bash
+python3 tools/claude_code_release_readiness.py validate-runtime-evidence /path/to/claude-runtime-evidence.json
+python3 tools/claude_code_release_readiness.py report \
+  --account-snapshot /path/to/claude-primary.json --runtime-evidence /path/to/claude-primary-runtime.json \
+  --account-snapshot /path/to/claude-secondary.json --runtime-evidence /path/to/claude-secondary-runtime.json
+```
+
+The report evaluates cloud setup eligibility, Fable 5.2 billing/model access, and release features by installed CLI version and runtime surface. It never logs in, reads credentials, enables usage credits, starts sessions, changes settings, deletes worktrees, or selects between multiple accounts. Keep both populated evidence files outside Git.
+
+**Input boundary:** the readiness CLI currently expects P8 account snapshots plus matching runtime evidence. The separate Phase 11 inventory and Claude-specific account template have different schemas; the adapter is intentionally deferred until PR #109 finishes canonicalizing the private inventory/P8 contract. Do not commit or manually duplicate populated account inventories between schemas.
