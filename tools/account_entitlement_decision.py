@@ -47,12 +47,12 @@ def decision(snapshot, model_alias, status, reason, tier=None, workload_band=Non
     snapshot = snapshot if isinstance(snapshot, dict) else {}
     return {
         "schema_version": "1.0.0",
-        "snapshot_id": snapshot.get("snapshot_id", "unknown"),
+        "snapshot_id": snapshot.get("snapshot_id") or "unknown",
         "decision": status,
         "provider": "claude-code",
-        "plan_tier": tier or snapshot.get("plan_tier", "unknown"),
-        "requested_model": model_alias if isinstance(model_alias, str) and model_alias else "unknown",
-        "requested_role": role,
+        "plan_tier": tier or snapshot.get("plan_tier") or "unknown",
+        "requested_model": model_alias.strip() if isinstance(model_alias, str) and model_alias.strip() else "unknown",
+        "requested_role": role if isinstance(role, str) and role in {"advisor", "worker"} else None,
         "workload_band": workload_band,
         "effective_usage_window": usage_window,
         "reason_codes": [reason] if reason else ["eligible"],
@@ -79,7 +79,7 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy, role=None):
 
     try:
         account.validate_snapshot(snapshot, plan_catalog)
-    except (account.AccountError, KeyError, TypeError, ValueError):
+    except (account.AccountError, AttributeError, KeyError, TypeError, ValueError):
         return decide(snapshot, model_alias, "needs_human", "snapshot_invalid_or_incomplete")
 
     model_alias = model_alias.strip()
