@@ -135,3 +135,8 @@ The profile is configuration metadata; it is not a credential vault, a runtime d
 - No silent rewrite of `AGENTS.md`, `CLAUDE.md`, `ai.config.json`, MCP configs, hooks, or native provider settings.
 - No Codex/GPT/Gemini model execution in the example profile.
 - No claim that provider authentication, Agent Teams, MCP server startup, or remote worker isolation has been tested by this contract.
+
+
+## Account entitlement preflight
+
+Before enabling a declared account slot, run the [account entitlement preflight](account-entitlement-preflight.md). Account-slot references in this document do not prove the plan tier, current authentication transport, remaining usage, model access, or concurrency. Only a verified provider account/usage setting can establish the plan tier. The preflight's Claude auth probe is read-only and does not extract credentials. Keep unknown slots disabled and do not infer API credits from a consumer subscription.
