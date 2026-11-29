@@ -17,13 +17,13 @@ Read `tickets/SE-PLAN.md`, `tickets/PROJECT.md`, the ticket, and `providers/` fo
 | Test runner | Haiku | Independent verification in the exact task worktree |
 | Reviewer | Haiku | Read-only diff review in the exact task worktree |
 
-The project's Claude settings set `model: opus` and force all subagents to Haiku with `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. Launch with `claude --model opus` when you need an explicit override. Check `/model` and `/tasks`. The force setting requires Claude Code v2.1.257 or newer.
+The project's Claude settings set `model: opus` and force standard subagents to Haiku with `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`; do not use forked or `model: inherit` subagents in this workflow. Launch with `claude --model opus` when you need an explicit override. Check `/model` and `/tasks`. The force setting requires Claude Code v2.1.257 or newer.
 
 ## Workflow
 
 1. Opus reads the project lifecycle, repository instructions, architecture, CI, and current state.
 2. Opus creates or updates project phases and a Jira-like backlog. Every task needs acceptance criteria, dependencies, verification commands, base SHA, and locked `owner_files`.
-3. Opus schedules only dependency-ready tasks with non-conflicting write ownership and side effects. Start with at most three workers by default.
+3. Opus schedules only dependency-ready tasks with non-conflicting write ownership and side effects. Start with at most three workers by default. This is an Opus policy limit, not a hard Claude Code semaphore; the runtime scheduler must enforce hard caps.
 4. One `ticket-worker` Haiku subagent runs per eligible task with `isolation: worktree`. Each task has one worktree and branch. Workers commit locally but do not push or create PRs.
 5. A separate test-runner executes required commands against the exact worker worktree and commit. A separate read-only reviewer checks the exact diff.
 6. Opus reviews evidence, publishes one PR per task after verification, and updates the board. The human owner approves protected merges.
