@@ -148,7 +148,7 @@ P8 extends Phase 12 beyond the portable Claude machine profile. It does not assu
 | 5 | Synthetic fixtures, safety validator, regression tests and CI | Added in this branch; CI pending |
 | 6 | Real account onboarding, stale-state refresh and live routing integration | Planned for Hub runtime |
 
-**P8 progress: 0/6 accepted complete; 3/6 have staged artifacts in this branch (50% staged).** Runtime account discovery is 0%: the contract layer does not log in to providers, inspect browser profiles, read credentials, or call account APIs.
+**P8 progress: 0/6 accepted complete; 4/6 have staged artifacts in this branch (66.7% staged).** The Claude-specific tier catalog and guided local profile are included, but do not automatically inspect account state. Other provider adapters, local inventory management, and live Hub integration remain planned.
 
 ### Account selection rules
 
