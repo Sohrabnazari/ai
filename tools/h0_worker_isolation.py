@@ -195,7 +195,7 @@ def write_evidence(directory: Path, records: list[dict[str, Any]],
         raise ProbeError("refusing to overwrite existing evidence or artifact files")
 
     import hashlib
-    artifact_bytes = (json.dumps(artifact_payload, indent=2, sort_keys=True) + "\\n").encode("utf-8")
+    artifact_bytes = (json.dumps(artifact_payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
     artifact_digest = hashlib.sha256(artifact_bytes).hexdigest()
     for record in records:
         if record["status"] == "passed":
