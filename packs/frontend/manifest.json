@@ -1,0 +1,12 @@
+{
+  "id": "frontend",
+  "name": "Frontend",
+  "version": "0.3.0",
+  "description": "Frontend workflow, Claude agents, and ticket templates.",
+  "dependencies": {
+    "core": "0.3.0",
+    "skills": ["frontend-workflow"]
+  },
+  "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+  "install": "copy-into.sh /path"
+}

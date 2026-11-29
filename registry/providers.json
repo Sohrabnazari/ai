@@ -1,0 +1,7 @@
+{
+  "claude": "providers/claude",
+  "codex": "providers/codex",
+  "cursor": "providers/cursor",
+  "gemini": "providers/gemini",
+  "grok": "providers/grok"
+}

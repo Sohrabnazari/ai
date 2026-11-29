@@ -1,0 +1,4 @@
+{
+  "frontend": "packs/frontend",
+  "review-loop": "packs/review-loop"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "review-loop",
+  "name": "Review loop",
+  "version": "0.3.0",
+  "description": "Review, verify, and evidence on top of the frontend agents.",
+  "dependencies": {
+    "core": "0.3.0",
+    "packs": ["frontend"],
+    "skills": ["review-loop"]
+  },
+  "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+  "install": "copy-into.sh /path review-loop",
+  "readsFromFrontend": [
+    "agents/*.md",
+    "tickets/PROJECT.md",
+    "CLAUDE.workflow.md"
+  ]
+}

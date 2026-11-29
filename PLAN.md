@@ -22,7 +22,7 @@ Current tree on `main`:
 
 ## Two templates in this folder
 
-Leave the frontend kit in place. Add `review-loop` beside it.
+Leave the frontend kit in place. Add `review-loop` beside it. Those trees now live at `packs/frontend/` and `packs/review-loop/`. The sketch below is the original file list, not a second copy.
 
 ```text
 AI/

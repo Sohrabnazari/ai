@@ -17,4 +17,4 @@ Before acting on a non-trivial task:
 
 Refuse these commands: `rm -rf`, `git push --force`, `git reset --hard`, and `sudo`. Ask before `git push` and `docker push`. Do not read `.env`, `.env.*`, `secrets/`, `~/.aws`, or `~/.ssh`.
 
-Cursor does not read Claude's `advisorModel` or `settings/claude/user.settings.json`. Pick Terra, Sol, or Luna in the model picker.
+Cursor does not read Claude's `advisorModel` or `providers/claude/settings/user.settings.json`. Pick Terra, Sol, or Luna in the model picker.
