@@ -7,6 +7,11 @@
     "owner_approved": false,
     "h1_authorized": false
   },
+  "owner_constraints": {
+    "deployment_model": { "value": "self_hosted", "status": "owner_confirmed" },
+    "autonomy_mode": { "value": "semi_autonomous", "status": "owner_confirmed" },
+    "integration_model": { "value": "unified_orchestration_separate_boundaries", "status": "owner_confirmed" }
+  },
   "host_inventory": {
     "state": "unknown",
     "evidence": [],
