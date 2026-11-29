@@ -78,6 +78,15 @@ class ProjectTemplateTests(unittest.TestCase):
             self.assertEqual(second.returncode, 2)
             self.assertIn("refusing to overwrite", second.stderr.lower())
 
+    def test_apply_refuses_symlinked_ai_directory(self):
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as external:
+            target = Path(directory)
+            (target / ".ai").symlink_to(external, target_is_directory=True)
+            result = self.run_cli("apply", target, "generic")
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("symlinked .ai directory", result.stderr)
+            self.assertFalse((Path(external) / "project.json").exists())
+
     def test_planned_template_cannot_be_installed(self):
         with tempfile.TemporaryDirectory() as directory:
             result = self.run_cli("apply", directory, "backend")
