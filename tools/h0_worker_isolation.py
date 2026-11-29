@@ -207,7 +207,7 @@ def write_evidence(directory: Path, records: list[dict[str, Any]],
     created: list[Path] = []
     payloads = [(artifact_path, artifact_bytes)]
     payloads.extend(
-        (record_path, (json.dumps(record, indent=2, sort_keys=True) + "\\n").encode("utf-8"))
+        (record_path, (json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8"))
         for record_path, record in zip(record_paths, records)
     )
     try:
@@ -253,7 +253,7 @@ def run_smoke(image: str) -> tuple[list[dict[str, Any]], dict[str, bool], dict[s
             start_result = run_docker(["start", "--attach", container_id], timeout=60)
             started = True
             output = (workspace / "probe.txt").read_text(encoding="utf-8")
-            if output != "h0-worker-probe-ok\n":
+            if output != "h0-worker-probe-ok\n" or start_result.stdout != "h0-worker-probe-ok\n":
                 raise ProbeError("worker could not write the declared workspace mount")
         finally:
             # Cleanup only the uniquely named container created by this invocation.
