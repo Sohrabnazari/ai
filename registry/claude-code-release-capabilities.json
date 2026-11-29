@@ -235,7 +235,8 @@
         "max",
         "ultra",
         "team_standard",
-        "team_premium"
+        "team_premium",
+        "enterprise"
       ],
       "minimum_cli_version": "2.1.321",
       "evidence_state": "documented_unverified",
@@ -245,7 +246,9 @@
         "require_separate_fable_usage_signal",
         "do_not_infer_from_plan_tier",
         "reported_up_to_30_percent_faster_than_fable_5_1_is_not_a_guarantee",
-        "verify_current_plan_promotion_and_usage_separately"
+        "verify_current_plan_promotion_and_usage_separately",
+        "team_and_enterprise_require_organization_enablement",
+        "enterprise_seat_must_include_fable"
       ]
     },
     {
