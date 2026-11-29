@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 includes reusable Personal Visibility roles, workflows, privacy/approval contracts, and evaluated replaceable publisher adapters; live account audit and runtime publishing are not included.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 includes reusable Personal Visibility roles, workflows, privacy/approval contracts, evaluated publisher adapters, OpenCompany runtime contracts, and account-aware social growth planning; live account audit and publishing are not included.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -323,6 +323,15 @@
           "depends_on": [
             "V7"
           ]
+        },
+        {
+          "id": "V10",
+          "title": "Account inventory, verified social plan entitlements, and account-aware growth planning",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-account-aware-growth-planning-rebased-2026-11-29",
+          "depends_on": [
+            "V9"
+          ]
         }
       ]
     }
@@ -330,7 +339,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 15,
+    "in_progress": 16,
     "planned": 18
   }
 }
