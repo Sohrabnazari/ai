@@ -22,18 +22,20 @@ Dify is not the system-wide model gateway, Engineering OS, Git worker, or source
 
 ## Target integration
 
-    flowchart TB
-      DEV[Claude Code / Cursor / Codex / OpenCode] -->|MCP tools| DIFY[Dify workflow apps]
-      OS[Engineering OS] -->|approved task context| HUB[AI Coding Hub]
-      HUB -->|policy-checked workflow call| DIFY
-      HUB --> GW[Model gateway: LiteLLM or provider adapters]
-      DIFY -->|model API calls| GW
-      DIFY -->|scoped read-only retrieval| BRAIN[Global / Project Brain]
-      HUB -->|approved coding task| WORKER[Isolated coding worker]
-      WORKER --> REPO[Project Git repository]
-      HUB --> TRACE[OpenTelemetry / Langfuse]
-      DIFY --> TRACE
-      HUB --> DB[(Hub PostgreSQL: task/run/approval source of truth)]
+```mermaid
+flowchart TB
+  DEV[Claude Code / Cursor / Codex / OpenCode] -->|MCP tools| DIFY[Dify workflow apps]
+  OS[Engineering OS] -->|approved task context| HUB[AI Coding Hub]
+  HUB -->|policy-checked workflow call| DIFY
+  HUB --> GW[Model gateway: LiteLLM or provider adapters]
+  DIFY -->|model API calls| GW
+  DIFY -->|scoped read-only retrieval| BRAIN[Global / Project Brain]
+  HUB -->|approved coding task| WORKER[Isolated coding worker]
+  WORKER --> REPO[Project Git repository]
+  HUB --> TRACE[OpenTelemetry / Langfuse]
+  DIFY --> TRACE
+  HUB --> DB[(Hub PostgreSQL: task/run/approval source of truth)]
+```
 
 Dify may call a model provider directly for a simple workflow or use the Hub gateway where centralized policy and usage attribution are required. This choice must be explicit per workflow.
 
