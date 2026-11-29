@@ -193,7 +193,7 @@ def ask_percent(prompt: str, optional: bool = False) -> float | None:
 
 
 def capture(output: Path, overwrite: bool) -> int:
-    print("Open Claude Settings > Usage: " + USAGE_URL)
+    print("Confirm your plan on the Claude account plan page; read usage at: " + USAGE_URL)
     print("This capture is manual and local. Do not paste credentials, email addresses, or account IDs.")
     tier = ask("Observed plan [ultra/max/pro/team/enterprise/unknown]: ", {"ultra", "max", "pro", "team", "enterprise", "unknown"})
     auth = ask("Confirm Claude Code is signed in with this Claude subscription (not Console/API)? [yes/no]: ", {"yes", "no"}) == "yes"
