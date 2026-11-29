@@ -127,12 +127,14 @@ def account_gate(snapshot: dict, now: datetime) -> tuple[bool, list[str], str]:
     if snapshot.get("account_state") != "available":
         reasons.append("account_not_verified_available")
     auth = snapshot.get("authentication", {})
-    if auth.get("state") != "authenticated" or auth.get("confidence") == "unknown" or not fresh(auth.get("verified_at"), MAX_AUTH_AGE, now):
+    if auth.get("state") != "authenticated" or auth.get("confidence") not in {"authoritative", "observed"} or not fresh(auth.get("verified_at"), MAX_AUTH_AGE, now):
         reasons.append("authentication_missing_stale_or_unverified")
     plan = snapshot.get("plan", {})
     if plan.get("status") not in {"active", "trial"} or plan.get("tier") in {None, "unknown", "other", "free"}:
         reasons.append("active_paid_known_plan_required")
-    if plan.get("confidence") == "unknown" or plan.get("evidence_source") == "unknown" or not fresh(plan.get("verified_at"), MAX_PLAN_AGE, now):
+    if (plan.get("confidence") not in {"authoritative", "observed"}
+            or plan.get("evidence_source") not in {"provider_account_api", "provider_cli", "manual_import"}
+            or not fresh(plan.get("verified_at"), MAX_PLAN_AGE, now)):
         reasons.append("plan_evidence_missing_stale_or_unverified")
     if snapshot.get("billing_mode") != "subscription":
         reasons.append("claude_subscription_billing_required")
@@ -162,6 +164,9 @@ def evaluate(snapshot: dict, evidence: dict, now: datetime | None = None) -> dic
     usage_ok, usage_reason = usage_gate(evidence, now)
     runtime_ok = version_tuple(evidence["runtime"]["version"]) >= MIN_RELEASE
     runtime_fresh = fresh(evidence["captured_at"], MAX_RUNTIME_AGE, now)
+    runtime_source_verified = evidence["runtime"]["source"] in {
+        "claude_cli_version", "desktop_about", "vscode_extension"
+    }
     features = {}
 
     def result(state: str, reasons: list[str], dispatch: bool = False) -> dict:
@@ -172,7 +177,7 @@ def evaluate(snapshot: dict, evidence: dict, now: datetime | None = None) -> dic
         cloud_reasons.append("published_cloud_setup_tiers_are_pro_max_ultra")
     if not account_ok:
         cloud_reasons.extend(account_reasons)
-    if not runtime_ok or not runtime_fresh:
+    if not runtime_ok or not runtime_fresh or not runtime_source_verified:
         cloud_reasons.append("runtime_version_or_evidence_not_current")
     if not feature_observed(evidence, "cloud_environment_setup", now):
         cloud_reasons.append("cloud_environment_setup_not_verified_available")
@@ -187,7 +192,7 @@ def evaluate(snapshot: dict, evidence: dict, now: datetime | None = None) -> dic
     fable_reasons = []
     if not account_ok:
         fable_reasons.extend(account_reasons)
-    if not runtime_ok or not runtime_fresh:
+    if not runtime_ok or not runtime_fresh or not runtime_source_verified:
         fable_reasons.append("runtime_version_or_evidence_not_current")
     if not model or model["state"] != "available" or not fresh(model.get("verified_at"), MAX_RUNTIME_AGE, now):
         fable_reasons.append("fable_model_alias_not_verified_in_model_picker")
@@ -208,7 +213,7 @@ def evaluate(snapshot: dict, evidence: dict, now: datetime | None = None) -> dic
         "available" if not fable_reasons else "needs_human_or_blocked", fable_reasons, fable_dispatch
     )
 
-    release_surface = runtime_ok and runtime_fresh
+    release_surface = runtime_ok and runtime_fresh and runtime_source_verified
     local_checks = {
         "storage_dialog": (
             release_surface and "/storage" in evidence["commands"]
