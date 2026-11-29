@@ -190,3 +190,14 @@ Phase 10 adds reusable contracts for specialist agent roles, research-to-knowled
 Phase 11 connects existing local provider settings, skills, MCP servers, instructions, agent definitions, and worktrees to the platform through a normalized, auditable profile. The example is limited to Claude Code and Grok, with two isolated Claude account slots and one Grok slot. Cursor remains an IDE; Codex configuration is preserved as inactive legacy input. The profile contains no credentials and marks provider authentication/concurrency as unprobed.
 
 The Phase 11 plan has six contract milestones (T11–T16). The profile/schema, configuration precedence, skill selection, MCP policy, provider-slot routing, and autonomy/worktree policies are represented in this branch. Live CLI probes, adapter execution, remote scheduling, and dashboard/runtime integration remain future work.
+
+
+### Phase 11.7 — Account entitlement preflight
+
+- [Account entitlement preflight guide](docs/account-entitlement-preflight.md)
+- [Sanitized account registry example](registry/account-entitlements.example.json)
+- [Account entitlement schemas](schemas/account-entitlement.schema.json)
+
+The preflight records provider authentication transport separately from a manually verified plan tier and actual remaining usage. Its optional Claude probe uses the documented read-only `claude auth status --json` command, retains only the allowlisted auth method, and detects API-key/custom-endpoint environment overrides without storing their values. Unknown plans keep paid capabilities unverified; API billing, account rotation, quota pooling, and automatic fallback remain disabled.
+
+The five-step workstream has two implementation phases represented in this branch (2/5, 40% by phase count). No local account has been probed and no provider runtime entitlement has been verified by this PR.
