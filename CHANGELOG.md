@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Brain and Engineering OS contracts
+
+- Added the Global Brain knowledge taxonomy, scope/trust lifecycle, and source-of-truth policy (B1).
+- Added JSON Schema contracts for knowledge items, immutable source records, projects, initiatives, engineering tasks, and task transition events (B2/E1/E2).
+- Added a machine-readable Engineering OS task state machine with explicit approval gates and terminal-state rules.
+- Added representative fixtures and a standard-library contract validator to CI.
+- Updated roadmap milestone states and chart: B1, B2, E1, and E2 are in progress on the implementation branch.
+- No Brain ingestion service, Engineering OS database/API, scheduler, or remote worker runtime is claimed as implemented.
+
 ## Unreleased — AI Native platform integration
 
 - Added the integrated Global Brain / Project Brain / Engineering OS / AI Coding Hub architecture and explicit ownership boundaries.
@@ -23,12 +32,12 @@
 
 - Added dependency-aware pack resolution.
 - Added explicit per-file install mappings to pack manifests.
-- Added `installer/manage.py` with plan, dry-run, apply, status, and rollback commands.
+- Added installer/manage.py with plan, dry-run, apply, status, and rollback commands.
 - Added project lockfile ownership records and SHA-256 drift detection.
 - Added backup/restore and path traversal protections.
 - Added temporary-repository integration tests.
-- Kept legacy `copy-into.sh` behavior intact during migration.
-- Limited the new manager to `.ai/vendor/`; native provider wiring and managed project files remain out of scope until their merge strategies are separately tested.
+- Kept legacy copy-into.sh behavior intact during migration.
+- Limited the new manager to .ai/vendor/; native provider wiring and managed project files remain out of scope until their merge strategies are separately tested.
 
 ### Phase 4 — Capability pack contracts
 

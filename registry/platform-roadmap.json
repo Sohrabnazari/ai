@@ -84,12 +84,14 @@
         {
           "id": "B1",
           "title": "Domain taxonomy and source-of-truth policy",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "B2",
           "title": "Knowledge metadata and provenance schema",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "B3",
@@ -130,12 +132,14 @@
         {
           "id": "E1",
           "title": "Project and initiative registry",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "E2",
           "title": "Task and dependency state machine",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "E3",
@@ -240,6 +244,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "planned": 24
+    "in_progress": 4,
+    "planned": 20
   }
 }
