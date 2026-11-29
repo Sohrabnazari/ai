@@ -117,3 +117,10 @@ See [P7 pause/resume and recovery contracts](phase-12-recovery-and-pause-resume.
 - Every resume requires human approval and checkpoint/workspace revalidation.
 
 P7 contract artifacts: phases 1–4 complete (4/6, 66.7%); phase 5 validation pending CI; phase 6 runtime planned. Runtime verification: 0/5 scenarios. The runtime scheduler, encrypted checkpoint store, and live pause/resume tests remain future work.
+
+
+## P8 — Offline-first account entitlement discovery
+
+P8 adds a sanitized account entitlement snapshot distinguishing first-party subscription authentication from API/third-party authentication. It records plan tier and per-capability evidence; unknown and conditional capabilities remain disabled until verified. It does not inspect credentials or infer remaining quota. See [P8 guide](phase-12-account-entitlement-discovery.md).
+
+Phase 12 now tracks eight milestones (P1–P8): 0/8 accepted complete, 8/8 in progress or draft. P8 contract delivery is 4/5 (80%); real account evidence is 0/1.
