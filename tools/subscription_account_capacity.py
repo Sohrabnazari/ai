@@ -105,9 +105,13 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
     reasons = []
     if not account["enabled"]:
         reasons.append("disabled")
-    if account["authentication"]["state"] != "authenticated":
+    auth = account["authentication"]
+    auth_fresh = (now - timestamp(auth["observed_at"])).total_seconds() <= policy["discovery"]["stale_observation_minutes"] * 60
+    if auth["state"] != "authenticated" or auth["source"] not in {"native_cli_status", "official_account_source"} or not auth_fresh:
         reasons.append("authentication_unverified")
-    if account["subscription"]["state"] != "active":
+    subscription = account["subscription"]
+    subscription_fresh = (now - timestamp(subscription["observed_at"])).total_seconds() <= policy["discovery"]["stale_observation_minutes"] * 60
+    if subscription["state"] != "active" or not subscription_fresh:
         reasons.append("subscription_inactive")
 
     plan = account["plan"]
