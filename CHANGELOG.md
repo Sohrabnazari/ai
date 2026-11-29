@@ -14,7 +14,7 @@
 
 - Added the integrated Global Brain / Project Brain / Engineering OS / AI Coding Hub architecture and explicit ownership boundaries.
 - Added the platform data model, including task/run/approval/usage/audit and knowledge provenance entities.
-- Added a 31-milestone machine-readable roadmap, dependency graph, and milestone-state chart.
+- Added a 37-milestone machine-readable roadmap, dependency graph, and milestone-state chart.
 - Added a standard-library roadmap validator and CI coverage.
 - Documented the separate runtime repository boundary and preserved the existing safe installer and remote-hub H0-H6 plan.
 
