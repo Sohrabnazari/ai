@@ -6,7 +6,7 @@ Reusable, human-governed workflows for professional profile audits, evidence-bas
 
 Brand Strategist; Content Researcher; Content Creator; Editor and Fact Checker; Community Researcher; Distribution and Analytics Analyst.
 
-Role files are specifications, not running agents. The host runtime must instantiate them and provide authorized tools.
+Role files are specifications, not running agents. The host runtime must instantiate them and provide authorized tools. The optional OpenCompany runtime mapping in runtime/opencompany-adapter.md defines an execution adapter; it is not a required dependency or system of record.
 
 ## Workflows
 
@@ -25,7 +25,11 @@ Employee orchestration and social publishing are separate concerns. See `docs/pe
     python3 installer/manage.py plan /path/to/project personal-visibility
     python3 installer/manage.py install /path/to/project personal-visibility --apply
 
-The installer stages files under .ai/vendor/packs/personal-visibility/. It does not connect accounts or publish content.
+The installer stages files under .ai/vendor/packs/personal-visibility/. It does not install OpenCompany, connect accounts, or publish content.
+
+## Optional employee runtime
+
+OpenCompany may execute research, planning, draft and review assignments through runtime/opencompany-adapter.md. It is optional and is not installed by this pack. BrainSystem owns canonical identity and memory; Engineering OS owns tasks, schedules and approvals. Direct social publishing is disabled in the initial integration.
 
 ## Safety
 
