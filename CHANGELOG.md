@@ -1,3 +1,12 @@
+## Unreleased — Second Brain Core workstation storage foundation
+
+- Added the Ubuntu ext4 HDD / SSD workspace placement contract and non-destructive mount/migration runbook.
+- Added a reusable storage configuration schema, generic example, and read-only HDD mount/UUID preflight script.
+- Expanded existing SBC Phase 1 with storage discovery, stable mount, safe symlink, fail-closed writes, and encrypted outbox work packages.
+- Expanded ingestion planning to cover documents, media, databases, archives, source code, and datasets with source-specific locators.
+- Defined multi-provider cloud AI routing with deny-by-default uploads, secret scanning, and explicit private/restricted-data policy.
+- Runtime completion remains 0/6; this change adds public contracts and runbooks, not a live storage service or host configuration.
+
 # Changelog
 
 ## Unreleased — Second Brain Core architecture and delivery plan
