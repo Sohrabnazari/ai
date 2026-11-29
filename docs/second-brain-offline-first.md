@@ -74,7 +74,7 @@ The reference helper at examples/second-brain-offline-outbox.py uses only Python
 Properties:
 - Stores opaque age-v1 ciphertext only; plaintext payloads are rejected. The helper checks the age envelope header, not cryptographic authenticity; the producer must encrypt with age and the receiving side must verify decryption/authentication before accepting the payload.
 - Stores a ciphertext SHA-256 digest and a non-secret key reference, never the encryption identity/passphrase.
-- Uses SQLite transactions with synchronous=FULL, a unique idempotency key, and restrictive local file permissions.
+- Uses SQLite transactions with synchronous=FULL, a unique idempotency key, and restrictive local file permissions. Queue metadata (stable references, scope, timestamps, and digests) is not encrypted by the helper; protect the database and its backups with full-disk/filesystem encryption and keep the DB inside the private local data root.
 - Supports pending → leased → acknowledged/retry_wait/dead_letter transitions.
 - Expired leases can be reclaimed after process/worker crashes.
 - Acknowledgement requires a durable server receipt ID and is idempotent.
