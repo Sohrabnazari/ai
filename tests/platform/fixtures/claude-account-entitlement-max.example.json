@@ -24,5 +24,10 @@
   "models_observed_at": "2026-11-29T10:04:00Z",
   "ultra_verification": "not_applicable",
   "notes": "Synthetic fixture only; no real account or quota data.",
-  "models_source": "claude_code_model"
+  "models_source": "claude_code_model",
+  "auth_evidence": {
+    "state": "authenticated",
+    "source": "claude_code_status",
+    "observed_at": "2026-11-29T10:03:00Z"
+  }
 }
