@@ -45,14 +45,13 @@ Only use an account the operator explicitly connected. Prefer an eligible existi
 
 A Pro/Max/Ultra/Team label does not prove Fable availability, cloud entitlement, model access, remaining usage, or concurrency. Use `/model` for the exact currently available model, `/usage` and Settings > Usage for the current usage state, and the provider's billing surface/admin evidence for plan status. Unknown or stale observations require human review. P9 decides account/model eligibility; Phase 13 alone owns concurrency/capacity.
 
-### Fable 5.2 dates in the supplied release note
+### Fable 5.2 dates and plan treatment
 
-- Pro and Team Standard promotional inclusion ended **November 16, 2026**. As of the catalog capture date (November 29, 2026), this promotion is expired; it must not be counted as current allowance.
-- The described legacy-subscriber reset required a paid subscription before **November 9, 2026 at 10:00 PT**. The supplied note gives **March 8, 2027** as the Max/Ultra/Team Premium use-by date. Verify the reset in Settings > Usage; never assume it exists.
-- The note says Max, Ultra and Team Premium can have a reset through March 8, 2027. It does not prove that any particular account is eligible.
-- Usage credits are distinct from included subscription allowance and require explicit opt-in. API credits are a separate billing dimension.
-
-These are transcribed from the operator-supplied notes and remain unverified until checked against the official release/changelog and the account's own Usage screen.
+The [official launch-offer terms](https://support.claude.com/en/articles/17506494-claude-fable-5-2-launch-offers) confirm:
+- Pro and Team Standard: Fable included up to 50% of weekly usage from November 9 through November 16, 2026 at 23:59 PT, plus one reset for accounts meeting the paid-billing cutoff. After the week, Fable uses usage credits if enabled; the Pro/Team Standard reset also expired November 16.
+- Max, Ultra and Team Premium: one to three Fable resets based on subscription duration, if paid billing was in place before November 9, 2026 at 10:00 PT. Resets expire March 8, 2027 at 23:59 PT.
+- Team and Enterprise resets also require the organization's billing cutoff and the seat holder to have joined before the cutoff. Only premium seats on legacy seat-based Enterprise qualify; standard legacy seats, self-serve Enterprise, usage-based Enterprise and HIPAA-ready Enterprise are excluded.
+- A reset restores previously spent Fable usage; it does not increase the plan limit. Check Settings > Usage for the actual reset.
 
 ## Safe behavior requirements
 
@@ -140,30 +139,38 @@ No account credentials, browser sessions, API keys, or private account data were
 
 ## Official-source cross-check (November 29, 2026)
 
-The supplied newsletter combines changes from several CLI releases and product surfaces; it should not be treated as a single 2.1.321 changelog entry. The official [Claude Code changelog](https://code.claude.com/docs/en/changelog) and Anthropic's [Fable 5.2 announcement](https://www.anthropic.com/claude-fable-and-mythos-5-2) were checked after this catalog was drafted.
+Sources checked: the [official Claude Code changelog](https://code.claude.com/docs/en/changelog), Anthropic's [Fable 5.2 announcement](https://www.anthropic.com/claude-fable-and-mythos-5-2), and the [Fable 5.2 launch-offer terms](https://support.claude.com/en/articles/17506494-claude-fable-5-2-launch-offers).
 
 | Claim | Public-source result | Catalog treatment |
 |---|---|---|
-| Fable 5.2 and `claude-fable-5-2` | Confirmed in CLI 2.1.321 (November 9, 2026); Anthropic's model announcement also confirms the model and alias | Model identity confirmed; account entitlement and the supplied “up to 30% faster” comparison still require separate evidence |
-| No-repository cloud sessions | Confirmed in CLI 2.1.318 | Versioned feature claim confirmed; plan availability and account enablement remain runtime checks |
-| IDE extension no longer auto-installs from an IDE terminal | Confirmed in CLI 2.1.318 | Versioned behavior confirmed |
-| `permissions.blockWritesOutsideWorkingDirectories` | Confirmed in the official changelog (2.1.314) | Setting and stated Write/Edit/NotebookEdit scope confirmed; shell, MCP and hook exceptions must remain explicit |
-| One-turn `ultrathink` / xhigh behavior | Official changelog documents xhigh behavior and the VS Code rollout/fix across 2.1.311–2.1.316 | Feature direction confirmed; exact supported models and current runtime behavior still require local probe |
-| Background-subagent usage reduction | Official changelog documents the optimization in 2.1.316; the approximately 5% figure is a vendor test result | Do not treat 5% as a user/account guarantee |
-| Cloud routine effort selector | Confirmed in CLI 2.1.312 | Versioned feature claim confirmed |
-| `/auto-mode-setup` | Official changelog documents its introduction and later behavior | Command existence confirmed; the exact supplied setup summary and proposed trust list still require runtime review |
-| Cloud environment dependency/domain/secret-form wizard; `/storage`; `/usage` press-`f` repair; idle compaction details; incremental prompt-only transmission; summarize-before-model-switch; queued-message restoration; setup-script nonfatal startup | Not independently matched to a public changelog entry during this review | Keep operator-supplied / documented-unverified; do not promote to verified capability |
-| Fable promotional dates and legacy reset deadline | The model announcement confirms launch-period extra usage, but the supplied exact cutoff and reset deadlines were not independently confirmed from the sources checked | Expired Pro/Team Standard promotion remains a conservative date-based policy from the supplied note; account-specific reset eligibility stays unknown until Settings > Usage confirms it |
+| Fable 5.2 and `claude-fable-5-2` | Confirmed in CLI 2.1.321 and Anthropic's announcement | Documented verified; exact model visibility and current allowance still require account evidence |
+| Fable speed and model recommendation | Anthropic reports outputs up to 30% faster than Fable 5.1 and recommends Opus 5.5 as the daily starting point for most coding/knowledge tasks | Vendor-reported benchmark, not an individual workload guarantee |
+| Fable launch offer | Help Center confirms the Nov 9 paid-billing cutoff, Pro/Team Standard inclusion through Nov 16 at 23:59 PT, reset counts, and Mar 8, 2027 reset expiry | Verified date policy; each account's reset must still appear in Settings > Usage |
+| No-repository cloud sessions | CLI 2.1.321 for Anthropic-hosted environments; CLI 2.1.318 for self-hosted environments | Documented verified with host-specific version boundary |
+| IDE extension install behavior | CLI 2.1.318 no longer auto-installs/updates the IDE extension from an IDE terminal | Documented verified |
+| `permissions.blockWritesOutsideWorkingDirectories` | Confirmed in CLI 2.1.314 | Documented verified; does not constrain shell commands, MCP tools or hooks |
+| Idle compaction | CLI 2.1.314 documents idle compaction for conversations over 200K tokens after prompt-cache expiry | Documented verified; the supplied approximately-one-hour timing and `/config` toggle remain unverified |
+| One-turn `ultrathink` | CLI 2.1.311 documents xhigh for that turn on Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.1 | Documented verified for listed models; do not infer Fable 5.2 support from the Fable 5.1 entry |
+| Cloud setup script failure | CLI 2.1.314 lets web/desktop/mobile cloud sessions start even when setup scripts exit with an error | Documented verified; session start does not mean environment setup succeeded |
+| Cloud routine effort selector | CLI 2.1.312 adds effort selection when creating/editing cloud routines | Documented verified |
+| `/auto-mode-setup` | CLI 2.1.304 documents the guided setup that reads project/recent sessions | Command verified; the exact generated trust proposal must be reviewed before saving |
+| Background-subagent summaries | CLI 2.1.316 documents short-note summaries instead of rereading full progress conversations | Behavior verified; the newsletter's approximately 5% usage saving remains a vendor test, not a guarantee |
+| Guided cloud environment wizard, domain approval, protected API-key form; desktop `/storage`; `/usage` press-`f`; exact idle timing/toggle; incremental prompts; summarize-before-switch; queued-message restoration | Not matched to a public CLI changelog entry in this review | Keep documented-unverified until the official desktop changelog or local runtime confirms them |
 
-This cross-check is deliberately granular. It does **not** change the catalog-wide `source.verified=false` flag: several newsletter claims, promotional dates, and account-specific entitlements remain unverified. A public changelog entry proves that a product behavior shipped, not that a particular Pro/Max/Ultra/Team/Enterprise account has it enabled or has remaining usage.
+The catalog-wide `source.verified=false` remains intentional because the supplied newsletter contains both confirmed CLI changes and desktop claims that were not matched to a public changelog entry. Each capability carries its own evidence state and, when documented-verified, an official source reference. A public source proves that a feature shipped; it does not prove that a specific account has the feature enabled or remaining usage.
 
-### Account-tier implications
+### Verified Fable tier/usage matrix
 
-- Anthropic's Fable 5.2 announcement lists Pro, Max, Ultra, Team, and Enterprise availability at the product level. This is not proof of an individual seat's entitlement or remaining Fable allowance.
-- The exact model alias must still appear in the signed-in runtime's `/model` output, and current usage must be checked independently.
-- Never use the public plan list to upgrade a local account snapshot, increase concurrency, or bypass a usage limit.
-- Keep account records private; this source review used public documentation only and inspected zero personal provider accounts.
+| Account tier | Fable 5.2 model entitlement | Current usage gate |
+|---|---|---|
+| Pro | Fable included only during the expired launch week; afterward usage credits only | Explicit usage-credit opt-in plus fresh authoritative usage |
+| Max | Included with a separate Fable weekly limit | Exact model alias plus current authoritative usage; eligible legacy reset is an optional bonus |
+| Ultra | Included with a separate Fable weekly limit | Exact model alias plus current authoritative usage; verified Ultra status affects five-hour limits, not Fable model visibility |
+| Team Standard | Fable included only during the expired launch week; afterward usage credits only | Exact Team Standard label, admin/organization evidence, usage-credit opt-in and fresh usage |
+| Team Premium | Included with a separate Fable weekly limit | Exact Team Premium label, admin/organization evidence and fresh usage; eligible legacy reset is an optional bonus |
+| Enterprise | Organization/seat-contract specific | This subscription evaluator does not dispatch Enterprise billing; premium legacy seat reset must be verified separately |
 
+The official launch offer confirms: Pro and Team Standard received Fable inclusion up to 50% of weekly usage from November 9 through November 16, 2026 at 23:59 PT, plus one reset for eligible paid accounts. After November 16, those tiers require usage credits to be enabled. Max, Ultra and Team Premium receive one to three resets based on subscription duration, expiring March 8, 2027 at 23:59 PT. Eligibility requires paid billing before November 9, 2026 at 10:00 PT; Team and Enterprise also require the organization's billing cutoff and seat membership cutoff. Premium seats on legacy seat-based Enterprise are included; standard legacy seats, self-serve Enterprise, usage-based Enterprise and HIPAA-ready Enterprise are excluded. A reset restores previously used allowance; it does not raise plan limits.
 
 ## Review requested
 
