@@ -2,41 +2,33 @@
 
 ## Unreleased
 
-### Phase 8 — Architecture Learning Lab
+### Architecture Learning Lab — Phase 1
+- Added the approved generic Order Management System reference project under examples/architecture-learning-lab/.
+- Added domain invariants, order state machine, idempotency, transaction, consistency, and error rules.
+- Added OpenAPI 3.1 contract, 16 language-neutral behavioral scenarios, deterministic fixtures, architecture matrix, and ADR-0001.
+- Added dependency-free contract validation and a GitHub Actions validation step.
+- Added progress board and chart data; Phase 1 is in review, with no architecture implementation or benchmark claimed complete.
+- Clarified the approved educational-example exception while keeping reusable core/providers/packs/skills generic.
 
-- Added a reusable architecture-learning-lab skill and capability pack.
-- Specified an Order Management System domain for comparing monolith, layered, hexagonal, CQRS, event-driven, modular-monolith, and microservices implementations.
-- Added an eight-phase target-project roadmap, architecture advisor and legacy PHP/Node.js analyst prompts, and project-generation templates.
-- Defined shared domain invariants, evidence requirements, and reproducible benchmark data rules.
-- Kept generated application source, target-specific tickets, and benchmark results outside this generic kit repository.
-- Target-project generation and executable architecture implementations remain pending target repository selection.
+### Phase 8 — Architecture Learning Lab capability
+- Added reusable architecture-learning-lab capability pack and skill.
+- Added eight-phase roadmap, architecture advisor, legacy PHP/Node.js analyst, project templates, comparison record, and benchmark CSV schema.
+- Kept real legacy source, credentials, customer data, and target-specific artifacts out of reusable kit directories.
 
 ## 0.3.0
 
 ### Phase 6 — Regression hardening
-
 - Expanded installer integration coverage from 6 to 11 tests.
 - Added idempotent re-installation, upgrade rollback, post-install file drift, lockfile drift, and symlink-path regression tests.
-- Made rollback verify the transaction lockfile, installed file hashes, and backup hashes before restoring any file.
+- Made rollback verify transaction lockfile, installed file hashes, and backup hashes before restoring.
 - Made rollback abort without partial restoration when project files changed after installation.
-- Removed the installer-created lockfile when rolling back a first-time installation.
-- Added a provider-by-provider runtime smoke-test matrix with evidence requirements for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.
+- Added provider-by-provider runtime smoke-test matrix for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.
 - GitHub Actions passed provider validation, pack validation, and all 11 installer tests on the Phase 6 branch.
 
 ### Phase 5 — Safe installer foundation
-
-- Added dependency-aware pack resolution.
-- Added explicit per-file install mappings to pack manifests.
-- Added installer/manage.py with plan, dry-run, apply, status, and rollback commands.
-- Added project lockfile ownership records and SHA-256 drift detection.
-- Added backup/restore and path traversal protections.
-- Added temporary-repository integration tests.
-- Kept legacy copy-into.sh behavior intact during migration.
-- Limited the new manager to .ai/vendor/; native provider wiring and managed project files remain out of scope until their merge strategies are separately tested.
+- Added dependency-aware pack resolution, per-file install mappings, lockfile ownership, SHA-256 drift detection, backup/restore, path traversal protections, and temporary-repository tests.
+- Kept legacy copy-into.sh behavior intact; new manager stages .ai/vendor only.
 
 ### Phase 4 — Capability pack contracts
-
-- Added a Draft 2020-12 JSON Schema for pack manifests.
-- Documented pack boundaries, dependencies, supported providers, and installation expectations.
-- Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
+- Added pack manifest schema, catalog validator, dependency checks, and provider/skill reference validation.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
