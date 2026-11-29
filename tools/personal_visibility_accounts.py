@@ -308,14 +308,15 @@ def build_report(inventory: dict, objective: str, capabilities: list[str], entit
         "- Unknown/unverified capabilities are not treated as available.",
         "- No external writes, account changes, or plan upgrades are performed.",
         "",
-        "| Platform | Plan tier | Verification | Eligibility | Fit score | Premium dependency |",
+        "| Platform | Plan tier | Verification | Evidence | Eligibility | Fit score | Premium dependency |",
         "|---|---|---|---|---:|---|",
     ]
     for item in rankings:
         tier = item["plan_tier"]
         lines.append(
             f"| {item['platform']} | {tier['tier_label']} ({tier['tier_class']}) | "
-            f"{tier['verification_state']} | {item['eligibility']} | {item['score']:.1f} | "
+            f"{tier['verification_state']} | {tier.get('verification_source', 'unknown')} "
+            f"({tier.get('verified_at', 'no timestamp')}) | {item['eligibility']} | {item['score']:.1f} | "
             f"{item['premium_dependency']} |"
         )
     labels = [item["platform"] for item in rankings]
