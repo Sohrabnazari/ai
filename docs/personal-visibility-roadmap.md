@@ -17,7 +17,9 @@ Phase 10 is a reusable, human-governed personal visibility capability. It remain
 | V9 | Evaluate employee runtimes and publishing adapters | Source-linked capability/license matrix, provider-neutral adapter and exact-action approval contracts | Implemented as draft PR #82; Actions startup failure, no jobs executed |
 | **V10** | **Account inventory, verified plan entitlements, and account-aware growth planning** | **Private account schema, separate tier/entitlement/API-access evidence, deterministic planner, synthetic tests** | **Artifacts added in this review branch; CI pending** |
 
-V8A's synthetic 30-day rehearsal exists on the separate branch `feat/phase-10-personal-visibility-v8a-dry-run-2026-11-29`; it is not live account evidence and is not merged into this V9-based stack.
+V8A's synthetic 30-day rehearsal is in draft PR #83, based on PR #54; it is a sibling stack and is not included in this V9-based branch. It is not live account evidence.
+
+The provider-account subscription entitlement workstream (Phase 11/12 PRs #91, #93, #97, #98, #100, and #101) is separate from this social-platform account inventory. PR #92 was closed as a duplicate of that provider-account work; this V10 branch does not duplicate those AI coding account contracts.
 
 ## Progress snapshot
 
