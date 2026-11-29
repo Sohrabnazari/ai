@@ -113,15 +113,15 @@ The detailed H0-H6 implementation plan remains in [remote-ai-hub-implementation-
 The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts are milestone counts, not code-completion percentages:
 
 - 1 merged foundation milestone.
-- 6 open draft-PR milestones (Phases 2–7).
-- 24 planned milestones across Global Brain (8), Engineering OS (9), and Hub runtime (7).
+- 9 draft-PR milestones: six existing stacked phases (2–7) and P1–P3 of the project-template engine.
+- 27 planned milestones across Global Brain (8), Engineering OS (9), Hub runtime (7), and template-engine follow-up (P4–P6).
 
 ```mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "Planned"]
-  y-axis "Milestones" 0 --> 24
-  bar [1, 6, 24]
+  y-axis "Milestones" 0 --> 27
+  bar [1, 9, 27]
 ```
 
 The chart counts roadmap items only. It does not claim that 1/37 of all engineering effort is complete or that each milestone has equal effort. Update the JSON registry when a milestone's state changes; regenerate or update the table/chart in the same change.
