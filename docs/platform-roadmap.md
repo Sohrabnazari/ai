@@ -363,7 +363,7 @@ xychart-beta
   title "Phase 12 P8 sub-phase delivery"
   x-axis ["In PR", "Planned"]
   y-axis "Sub-phases" 0 --> 3
-  bar [3, 3]
+  bar [4, 2]
 ```
 
-P8 has 6 sub-phases: 3 are staged in this draft PR and 3 are planned. No live provider account has been inspected. A plan tier is not treated as proof of model access. See [P8 implementation plan](phase-12-account-entitlements.md).
+P8 has 6 sub-phases: 4 are staged in this draft PR and 2 are planned. No live provider account has been inspected. A plan tier is not treated as proof of model access. See [P8 implementation plan](phase-12-account-entitlements.md).
