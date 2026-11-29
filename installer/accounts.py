@@ -154,7 +154,7 @@ def validate_snapshot(snapshot: object) -> dict:
                 parse_timestamp(capability[field], f"{prefix}.{field}")
 
     usage = snapshot.get("usage")
-    if usage is not None:
+    if "usage" in snapshot:
         require(isinstance(usage, dict) and set(usage) <= {
             "state", "source", "confidence", "remaining_units", "reset_at", "verified_at"
         } and {"state", "source", "confidence"} <= set(usage), "Invalid usage object")
@@ -283,9 +283,10 @@ def add_snapshot(snapshot_path: Path, data_dir: Path) -> dict:
 
 
 def list_accounts(data_dir: Path) -> list[dict]:
+    require(not data_dir.is_symlink(), "Refusing a symlinked account inventory directory")
     if not data_dir.exists():
         return []
-    require(not data_dir.is_symlink(), "Refusing a symlinked account inventory directory")
+    require(data_dir.is_dir(), "Account inventory path is not a directory")
     rows = []
     for path in sorted(data_dir.glob("*.json")):
         if path.is_symlink():
@@ -319,10 +320,11 @@ def show_account(account_ref: str, data_dir: Path) -> dict:
 
 
 def doctor(data_dir: Path) -> dict:
+    require(not data_dir.is_symlink(), "Refusing a symlinked account inventory directory")
     exists = data_dir.exists()
     mode = None
     if exists:
-        require(not data_dir.is_symlink() and data_dir.is_dir(), "Account inventory path is not a safe directory")
+        require(data_dir.is_dir(), "Account inventory path is not a safe directory")
         if os.name == "posix":
             mode = oct(stat.S_IMODE(data_dir.stat().st_mode))
     return {
