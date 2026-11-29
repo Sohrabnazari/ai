@@ -1,0 +1,19 @@
+{
+  "source_id": "src_template",
+  "source_kind": "resume",
+  "label": "Blank private source metadata example",
+  "storage_ref": "private://career/sources/source_template",
+  "source_uri": null,
+  "media_type": "application/pdf",
+  "checksum_sha256": null,
+  "captured_at": "2000-01-01T00:00:00Z",
+  "imported_at": "2000-01-01T00:00:00Z",
+  "trust_level": "user_supplied_unverified",
+  "confidentiality": "private",
+  "consent_state": "user_provided",
+  "retention": "retain",
+  "review_after": null,
+  "extraction_state": "not_started",
+  "supersedes_source_id": null,
+  "notes": "Template only. Store the actual source file in private storage, never in this repository."
+}
