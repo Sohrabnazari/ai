@@ -230,7 +230,7 @@ python3 installer/bootstrap.py upgrade
 
 The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#eight-milestones).
 
-P4 is now **in progress**; Phase 12 has 4/7 milestones in progress and 3/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
+P4 is **in progress**; Phase 12 has 8/8 milestones in progress and 0/8 accepted complete. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
 
 
 ### Phase 12 P6 — Claude Code runtime compatibility
