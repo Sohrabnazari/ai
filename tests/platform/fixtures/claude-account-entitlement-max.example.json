@@ -5,12 +5,24 @@
   "plan_tier": "max",
   "auth_method": "claude_subscription",
   "api_key_env_present": false,
-  "plan_evidence": {"state": "verified", "source": "claude_settings_billing", "observed_at": "2026-11-29T10:00:00Z"},
-  "usage_evidence": {"confidence": "authoritative", "source": "claude_code_usage"},
+  "plan_evidence": {
+    "state": "verified",
+    "source": "claude_settings_billing",
+    "observed_at": "2026-11-29T10:00:00Z"
+  },
+  "usage_evidence": {
+    "confidence": "authoritative",
+    "source": "claude_code_usage"
+  },
   "usage_state": "available",
   "usage_observed_at": "2026-11-29T10:05:00Z",
-  "available_model_aliases": ["haiku", "sonnet", "opus"],
+  "available_model_aliases": [
+    "haiku",
+    "sonnet",
+    "opus"
+  ],
   "models_observed_at": "2026-11-29T10:04:00Z",
   "ultra_verification": "not_applicable",
-  "notes": "Synthetic fixture only; no real account or quota data."
+  "notes": "Synthetic fixture only; no real account or quota data.",
+  "models_source": "claude_code_model"
 }
