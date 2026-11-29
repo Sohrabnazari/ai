@@ -5,13 +5,14 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schema_version", "snapshot_id", "provider_id", "account_ref",
+    "schema_version", "snapshot_kind", "snapshot_id", "provider_id", "account_ref",
     "account_state", "selected_for_execution", "auth_mode", "billing_mode",
     "plan", "entitlements", "runtime_compatibility", "observed_at",
     "expires_at", "privacy"
   ],
   "properties": {
     "schema_version": { "const": "1.0.0" },
+    "snapshot_kind": { "enum": ["observed", "synthetic"] },
     "snapshot_id": { "type": "string", "minLength": 1 },
     "provider_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
     "account_ref": { "type": "string", "pattern": "^acct_[a-z0-9]{8,32}$" },
