@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "claude-account-entitlement-conservative-v1",
+  "provider": "claude-code",
+  "plan_discovery": {
+    "source_of_truth": "operator_confirmed_account_settings",
+    "unknown_plan_action": "baseline_only",
+    "stale_snapshot_action": "baseline_only",
+    "max_snapshot_age_hours": 168
+  },
+  "capability_gating": {
+    "require_explicit_capability_evidence": true,
+    "plan_implies_model_availability": false,
+    "plan_implies_agent_teams_availability": false,
+    "plan_implies_concurrency_allowance": false,
+    "plan_implies_remaining_usage": false,
+    "model_capability_requires_p6_runtime_evidence": true,
+    "unknown_capability_action": "disable_optional_capability"
+  },
+  "usage_boundary": {
+    "usage_source_of_truth": "phase-12-p7-authoritative-usage-gate",
+    "plan_tier_is_usage_allowance": false,
+    "estimated_tokens_are_subscription_quota": false,
+    "max_concurrent_sessions": 2,
+    "automatic_account_switching": false,
+    "api_billing_fallback": false,
+    "external_provider_fallback": false
+  },
+  "privacy": {
+    "store_account_email": false,
+    "store_account_id": false,
+    "store_oauth_or_session_data": false,
+    "store_billing_payment_data": false,
+    "store_raw_account_page_or_screenshot": false,
+    "allow_hashed_non_reversible_evidence_digest": true
+  }
+}
