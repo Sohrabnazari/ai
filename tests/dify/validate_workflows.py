@@ -143,6 +143,12 @@ def run_cases(workflows):
         "max_budget_usd": 1.0, "allowed_aliases_json": '["root"]'
     })
     assert result["status"] == "invalid_policy"
+    result = execute_workflow(route, {
+        "task_id": "T-5", "domain": "security", "risk": "high",
+        "context_size": "small", "requires_repo_tools": "true",
+        "max_budget_usd": 4.0, "allowed_aliases_json": '["reasoning"]'
+    })
+    assert result["recommended_alias"] == "reasoning" and result["requires_human_approval"] is True
 
     review = by_id["review-pull-request"]
     base_review = {
@@ -196,6 +202,8 @@ def run_cases(workflows):
     assert result["verification_status"] == "incomplete"
     result = execute_workflow(summary, dict(summary_input, verification_evidence_json='[{"command":"pnpm test","exit_code":"0"}]'))
     assert result["status"] == "invalid_evidence"
+    result = execute_workflow(summary, dict(summary_input, verification_evidence_json="not-json"))
+    assert result["status"] == "invalid_input"
 
 
 def main():
