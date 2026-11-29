@@ -56,3 +56,34 @@ python3 tools/personal_visibility_growth.py tests/platform/fixtures/social-accou
 ```
 
 The fixture is explicitly synthetic and is not a representation of the user's accounts or subscriptions. Real-account V8 remains blocked until account scope and read-only data access are separately authorized.
+
+
+## Private local account inventory utility
+
+Use the local-only CLI to create a private inventory, add opaque account slots, validate the evidence you entered, inspect a redacted summary, and run the existing growth planner:
+
+```bash
+# Create a 0600 inventory with an unknown-by-default LinkedIn slot.
+python3 tools/personal_visibility_inventory.py template \\
+  --platform linkedin --account-ref acct_linkedin_primary
+
+# Add other account slots without overwriting existing records.
+python3 tools/personal_visibility_inventory.py add-account \\
+  ~/.config/ai-native/personal-visibility/accounts.json \\
+  --platform github --account-ref acct_github_personal
+
+# After checking each account's own settings, fill the local JSON and validate it.
+python3 tools/personal_visibility_inventory.py validate \\
+  ~/.config/ai-native/personal-visibility/accounts.json
+python3 tools/personal_visibility_inventory.py report \\
+  ~/.config/ai-native/personal-visibility/accounts.json
+
+# Rank only accounts with verified access for the selected growth objective.
+python3 tools/personal_visibility_inventory.py plan \\
+  ~/.config/ai-native/personal-visibility/accounts.json \\
+  --require-capability profile_read \\
+  --require-capability analytics_read \\
+  --require-entitlement advanced_audience_insights
+```
+
+The template starts with Unknown connection, plan, and feature states. It never logs in, reads browser cookies/tokens, calls platform APIs, or changes any account. The private file is created with POSIX mode 0600, refuses overwrite, and is never added to Git. The report omits evidence references and free-form notes. The growth planner keeps tier out of the direct score: a premium plan only matters when the specific required entitlement and operational access are separately verified. The existing human-approval gate still controls publishing and other external writes.
