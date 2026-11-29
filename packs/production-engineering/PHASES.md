@@ -2,8 +2,6 @@
 
 This plan is separate from the Remote AI Hub runtime H0–H6 plan.
 
-<text-placeholder />
-
 | Subphase | Scope | Exit criteria | Status |
 |---|---|---|---|
 | P8.1 | Repository and architecture alignment | Pack boundary, dependencies, base branch confirmed | Complete |
