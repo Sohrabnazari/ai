@@ -85,7 +85,8 @@ def validate_snapshot(snapshot: object) -> dict:
         "account_state", "authentication", "billing_mode", "plan", "capabilities", "source",
     }
     require(isinstance(snapshot, dict), "Snapshot must be a JSON object")
-    require(set(snapshot) == required, "Snapshot fields must exactly match the account entitlement schema")
+    allowed = required | {"usage"}
+    require(required <= set(snapshot) and set(snapshot) <= allowed, "Snapshot fields must match the account entitlement schema")
     require(snapshot["schema_version"] == "1.0.0", "Unsupported snapshot schema version")
     require(isinstance(snapshot["snapshot_id"], str) and re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", snapshot["snapshot_id"]) is not None,
             "snapshot_id must be a non-empty opaque slug")
@@ -178,6 +179,7 @@ def validate_snapshot(snapshot: object) -> dict:
 
 def load_snapshot(path: Path) -> dict:
     try:
+        require(not path.is_symlink(), "Refusing a symlinked snapshot input")
         require(path.stat().st_size <= MAX_SNAPSHOT_BYTES, "Snapshot exceeds the 256 KiB limit")
         raw = path.read_text(encoding="utf-8")
         return validate_snapshot(json.loads(raw))
@@ -215,6 +217,7 @@ def write_exclusive(path: Path, data: bytes) -> None:
         flags |= os.O_NOFOLLOW
     fd = None
     created = False
+    completed = False
     try:
         fd = os.open(path, flags, 0o600)
         created = True
@@ -225,6 +228,7 @@ def write_exclusive(path: Path, data: bytes) -> None:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
+        completed = True
     except FileExistsError as exc:
         raise InventoryError(f"Refusing to overwrite existing file: {path.name}") from exc
     except OSError as exc:
@@ -232,7 +236,7 @@ def write_exclusive(path: Path, data: bytes) -> None:
     finally:
         if fd is not None:
             os.close(fd)
-        if created and path.exists() and path.stat().st_size == 0:
+        if created and not completed:
             path.unlink(missing_ok=True)
 
 
@@ -302,6 +306,7 @@ def list_accounts(data_dir: Path) -> list[dict]:
 
 def show_account(account_ref: str, data_dir: Path) -> dict:
     require(ACCOUNT_REF.fullmatch(account_ref) is not None, "Invalid opaque account alias")
+    require(not data_dir.is_symlink() and data_dir.is_dir(), "Account inventory directory is missing or unsafe")
     path = data_dir / f"{account_ref}.json"
     require(not path.is_symlink(), "Refusing a symlinked account snapshot")
     snapshot = load_snapshot(path)
@@ -313,7 +318,7 @@ def doctor(data_dir: Path) -> dict:
     exists = data_dir.exists()
     mode = None
     if exists:
-        require(not data_dir.is_symlink(), "Refusing a symlinked account inventory directory")
+        require(not data_dir.is_symlink() and data_dir.is_dir(), "Account inventory path is not a safe directory")
         if os.name == "posix":
             mode = oct(stat.S_IMODE(data_dir.stat().st_mode))
     return {
