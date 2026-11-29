@@ -70,7 +70,7 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy, role=None):
     """Return eligible, needs_human, paused, or blocked; never dispatch."""
     def decide(*args, **kwargs):
         kwargs["role"] = role
-        return decide(*args, **kwargs)
+        return decision(*args, **kwargs)
 
     if not isinstance(snapshot, dict) or not isinstance(model_alias, str) or not model_alias.strip():
         return decide(snapshot, model_alias, "needs_human", "snapshot_or_model_missing")
