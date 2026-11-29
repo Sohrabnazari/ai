@@ -311,9 +311,8 @@ def main(argv=None) -> int:
             print(json.dumps(doctor(), indent=2))
             return 0
         if args.command == "template":
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(json.dumps(make_template(), indent=2) + "\n", encoding="utf-8")
-            print(json.dumps({"template": str(args.output), "account_inspected": False}, indent=2))
+            output = write_template(args.output)
+            print(json.dumps({"template": str(output), "account_inspected": False}, indent=2))
             return 0
         snapshot = load_json(args.snapshot.expanduser())
         catalog = load_json(CATALOG)
