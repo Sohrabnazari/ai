@@ -14,6 +14,12 @@
   "allow_credential_export": false,
   "human_approval_required_for_account_linking": true,
   "human_approval_required_for_plan_or_billing_changes": true,
-  "allowed_subscription_states": ["active", "trial"],
-  "allowed_billing_modes": ["subscription", "included", "local"]
+  "allowed_subscription_states": [
+    "active",
+    "trial"
+  ],
+  "allowed_billing_modes": [
+    "subscription",
+    "included"
+  ]
 }
