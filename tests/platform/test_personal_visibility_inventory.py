@@ -27,7 +27,7 @@ class PersonalVisibilityInventoryCliTests(unittest.TestCase):
     def test_template_is_unknown_by_default_private_and_no_overwrite(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "private" / "accounts.json"
-            result = self.run_cli("template", "--output", str(path), "--platform", "linkedin", "--account-ref", "acct_linkedin_primary")
+            result = self.run_cli("template", "--output", str(path), "--platform", "linkedin", "--account-ref", "acct_linkedin-primary")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads(path.read_text())["accounts"][0]["plan"]["tier_class"], "unknown")
             if os.name == "posix":
@@ -40,14 +40,14 @@ class PersonalVisibilityInventoryCliTests(unittest.TestCase):
     def test_add_account_preserves_existing_inventory_and_rejects_duplicate_alias(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "accounts.json"
-            created = self.run_cli("template", "--output", str(path), "--platform", "linkedin", "--account-ref", "acct_linkedin_primary")
+            created = self.run_cli("template", "--output", str(path), "--platform", "linkedin", "--account-ref", "acct_linkedin-primary")
             self.assertEqual(created.returncode, 0, created.stderr)
-            added = self.run_cli("add-account", str(path), "--platform", "github", "--account-ref", "acct_github_personal")
+            added = self.run_cli("add-account", str(path), "--platform", "github", "--account-ref", "acct_github-personal")
             self.assertEqual(added.returncode, 0, added.stderr)
             inventory = json.loads(path.read_text())
             self.assertEqual(len(inventory["accounts"]), 2)
             self.assertEqual(inventory["accounts"][1]["plan"]["verification_state"], "unknown")
-            duplicate = self.run_cli("add-account", str(path), "--platform", "github", "--account-ref", "acct_github_personal")
+            duplicate = self.run_cli("add-account", str(path), "--platform", "github", "--account-ref", "acct_github-personal")
             self.assertEqual(duplicate.returncode, 2)
             self.assertEqual(len(json.loads(path.read_text())["accounts"]), 2)
 
@@ -56,7 +56,7 @@ class PersonalVisibilityInventoryCliTests(unittest.TestCase):
             self.skipTest("POSIX file permission semantics only")
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "accounts.json"
-            created = self.run_cli("template", "--output", str(path), "--account-ref", "acct_local_primary")
+            created = self.run_cli("template", "--output", str(path), "--account-ref", "acct_local-primary")
             self.assertEqual(created.returncode, 0, created.stderr)
             path.chmod(0o644)
             result = self.run_cli("validate", str(path))
