@@ -96,11 +96,11 @@ python3 installer/account.py validate ~/.config/ai-dev-kit/accounts/claude-prima
 python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-primary.json
 ```
 
-The profile never raises P7's two-session concurrency cap based on plan tier. Verified Ultra may remove the five-hour session gate only after explicit account verification; weekly limits and the P7 authoritative usage gate still apply. Monthly API credits and usage credits remain separate from included Claude Code subscription allowance.
+The profile never raises P7's two-session concurrency cap based on plan tier. A dispatch recommendation requires an active/trial subscription, authentication verified within 60 minutes, authoritative usage within 15 minutes, model availability within 24 hours, and plan evidence within 30 days. Verified Ultra may remove the five-hour session gate only after explicit account verification; weekly limits and the P7 authoritative usage gate still apply. Monthly API credits and usage credits remain separate from included Claude Code subscription allowance.
 
 ## Account visibility and review boundary
 
-The ChatGPT account context available to this session is Free. The connected GitHub integration does not reveal Claude or Grok subscription tiers, and no provider login/account inspection was performed. No real account status is included in the committed fixture or public registry. After review, local runtime discovery should enumerate the user's actual connected accounts and report only the fields that providers expose.
+No real account status is included in the committed fixtures or public registry. The connected GitHub integration does not reveal provider subscription tiers, and no provider login/account inspection was performed. After review, local runtime discovery should enumerate only explicitly connected accounts and report only the fields that providers expose.
 
 ## Acceptance criteria for runtime implementation
 
