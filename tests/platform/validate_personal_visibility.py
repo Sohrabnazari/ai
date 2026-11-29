@@ -3,12 +3,15 @@
 from __future__ import annotations
 import json
 import re
+import sys
 from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMAS = ROOT / "schemas"
 FIXTURES = ROOT / "tests" / "platform" / "fixtures"
+sys.path.insert(0, str(ROOT))
+from tools.personal_visibility_growth import evaluate_inventory  # noqa: E402
 
 
 def fail(message: str) -> None:
@@ -34,6 +37,8 @@ def validate(value, schema, path="$"):
     }
     if expected and not checks[expected](value):
         raise ValueError(f"{path}: expected {expected}")
+    if "const" in schema and value != schema["const"]:
+        raise ValueError("expected constant " + repr(schema["const"]) + " at " + path)
     if "enum" in schema and value not in schema["enum"]:
         raise ValueError(f"{path}: invalid enum value {value!r}")
     if isinstance(value, str):
@@ -91,7 +96,20 @@ def fixture(name: str, schema_name: str):
         validate(value, schema, name)
     except (ValueError, TypeError, KeyError, OverflowError) as error:
         fail(f"{name}: {error}")
+    reject_sensitive_keys(value, name)
     return value
+
+
+def reject_sensitive_keys(value, path="$"):
+    forbidden_keys = {"token", "access_token", "refresh_token", "password", "cookie", "secret", "client_secret"}
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key.lower() in forbidden_keys:
+                fail(f"{path}: credential-like key {key!r} is forbidden")
+            reject_sensitive_keys(item, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            reject_sensitive_keys(item, f"{path}[{index}]")
 
 
 def main() -> None:
@@ -100,6 +118,7 @@ def main() -> None:
     approval = fixture("social-action-approval.json", "social-action-approval.schema.json")
     adapter = fixture("social-publishing-adapter.json", "social-publishing-adapter.schema.json")
     runtime = fixture("personal-visibility-employee-runtime.json", "personal-visibility-employee-runtime.schema.json")
+    inventory = fixture("social-account-inventory.synthetic.json", "social-account-inventory.schema.json")
 
     if content["status"] in {"approved", "scheduled", "published"} and content["review"]["state"] != "approved":
         fail("approved/scheduled/published content requires approved review")
@@ -138,11 +157,29 @@ def main() -> None:
             fail("fixture must not claim native LinkedIn or Instagram publishing")
         if any(runtime["operational_state"][key] for key in ("installed", "account_connected", "published")):
             fail("source-review fixture must not claim installation, account connection, or publication")
+    plan = evaluate_inventory(
+        inventory,
+        required_capabilities=["profile_read", "analytics_read"],
+        required_entitlements=["advanced_audience_insights"],
+    )
+    try:
+        validate(plan, load(SCHEMAS / "social-growth-plan.schema.json"), "growth_plan")
+    except (ValueError, TypeError, KeyError, OverflowError) as error:
+        fail(f"generated growth plan: {error}")
+    if not plan["safety"]["no_upgrade_assumption"] or not plan["safety"]["no_external_writes"]:
+        fail("growth planner must never upsell or perform external writes")
+    by_platform = {item["platform"]: item for item in plan["account_rankings"]}
+    if by_platform["linkedin"]["eligibility"] != "eligible":
+        fail("synthetic verified account should be eligible")
+    if by_platform["github"]["premium_dependency"] != "unavailable":
+        fail("verified unavailable entitlement must not be treated as available")
+    if by_platform["x"]["eligibility"] != "blocked":
+        fail("unconnected account must remain blocked")
     forbidden = {"token", "access_token", "password", "cookie", "secret"}
-    for name, value in (("content", content), ("audit", audit), ("approval", approval), ("adapter", adapter), ("runtime", runtime)):
+    for name, value in (("content", content), ("audit", audit), ("approval", approval), ("adapter", adapter), ("runtime", runtime), ("inventory", inventory)):
         if forbidden.intersection(key.lower() for key in value):
             fail(f"{name} fixture must not contain credentials")
-    print("Validated Personal Visibility content, account audit, publisher adapter, exact-action approval, OpenCompany runtime boundaries, provenance, and safety gates.")
+    print("Validated Personal Visibility content, account audit, publisher adapter, exact-action approval, OpenCompany runtime boundaries, account inventory, verified entitlements, and growth ranking.")
 
 
 if __name__ == "__main__":
