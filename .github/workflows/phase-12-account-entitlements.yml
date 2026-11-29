@@ -2,9 +2,8 @@ name: Phase 12 account entitlement contract validation
 
 on:
   pull_request:
-  push:
-    branches:
-      - "feat/phase-12-p8-*"
+    types: [opened, reopened, ready_for_review]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,7 +22,7 @@ jobs:
         run: python3 tools/claude_recovery_contracts.py
       - name: Test inherited P7 pause/resume and usage gates
         run: python3 tests/machine/test_claude_recovery_contracts.py
-      - name: Compile validator and tests
+      - name: Compile account entitlement contracts and tests
         run: python3 -m py_compile tools/account_entitlements.py tests/machine/test_account_entitlements.py
       - name: Validate policy and synthetic account snapshot
         run: python3 tools/account_entitlements.py
@@ -33,4 +32,7 @@ jobs:
         run: python3 tests/machine/test_claude_account_entitlements.py
       - name: Run account entitlement safety tests
         run: python3 tests/machine/test_account_entitlements.py
-\n      - name: Compile guided account capture and tests\n        run: python3 -m py_compile installer/capture_account.py tests/machine/test_account_capture.py\n      - name: Test guided account capture and private storage\n        run: python3 tests/machine/test_account_capture.py\n
+      - name: Compile guided account capture and tests
+        run: python3 -m py_compile installer/capture_account.py tests/machine/test_account_capture.py
+      - name: Test guided account capture and private storage
+        run: python3 tests/machine/test_account_capture.py
