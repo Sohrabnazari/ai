@@ -168,8 +168,9 @@ def run_smoke(args: argparse.Namespace) -> int:
                 raise ValueError("JSON output must be an object")
         except (json.JSONDecodeError, ValueError):
             evidence = {
+                "evidence_kind": "operator_preflight",
                 "provider": "claude-code",
-                "model": "haiku",
+                "model": args.model,
                 "scenario": "bounded_workspace_edit",
                 "status": "failed",
                 "reason": "malformed_json_output",
@@ -186,8 +187,9 @@ def run_smoke(args: argparse.Namespace) -> int:
         actual = result_file.read_text(encoding="utf-8") if result_file.is_file() else ""
         passed = result.returncode == 0 and actual == MARKER + "\n"
         evidence = {
+            "evidence_kind": "operator_preflight",
             "provider": "claude-code",
-            "model": "haiku",
+            "model": args.model,
             "scenario": "bounded_workspace_edit",
             "status": "passed" if passed else "failed",
             "cli_version": version,

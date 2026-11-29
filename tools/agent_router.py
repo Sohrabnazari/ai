@@ -88,6 +88,10 @@ def resolve_route(role: str, evidence_paths: list[Path], policy: dict[str, Any])
         status, reason_code, reason, selected = (
             "blocked", "role_not_configured", "The requested role is not configured in this profile.", None
         )
+    elif invalid_count:
+        status, reason_code, reason, selected = (
+            "blocked", "invalid_preflight_evidence", "At least one supplied evidence file is invalid or not operator-generated.", None
+        )
     elif matched:
         status, reason_code, reason, selected = (
             "allowed", "runtime_preflight_passed",
@@ -97,11 +101,6 @@ def resolve_route(role: str, evidence_paths: list[Path], policy: dict[str, Any])
         status, reason_code, reason, selected = (
             "blocked", "runtime_preflight_missing",
             "No operator preflight evidence was supplied; no route is enabled.", None
-        )
-    elif invalid_count:
-        status, reason_code, reason, selected = (
-            "blocked", "invalid_preflight_evidence",
-            "At least one supplied evidence file is invalid or not operator-generated.", None
         )
     else:
         status, reason_code, reason, selected = (
