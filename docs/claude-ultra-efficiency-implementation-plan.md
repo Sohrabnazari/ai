@@ -4,7 +4,7 @@
 
 One Claude Ultra subscription, one Anthropic account, Claude Code execution, no other AI subscriptions, no separately billed API agents. This repository contains reusable contracts and policy; the separate AI Coding Hub runtime implements collectors, orchestration, storage, and UI.
 
-## Seven phases
+## Eight phases
 
 | Phase | Milestone | Deliverables | Exit criteria | Initial state |
 |---|---|---|---|---|
@@ -15,6 +15,7 @@ One Claude Ultra subscription, one Anthropic account, Claude Code execution, no 
 | C5 | Agent orchestration and concurrency | Native Claude Code subagent orchestration, dependency DAG, ownership checks, worktree lifecycle, retry/cancellation | Two-worker baseline validated first; three-worker mode enabled only with evidence; no overlapping write scopes | Planned |
 | C6 | Benchmarking and performance analytics | Golden task suite, baseline/optimized runner, quality scoring, usage aggregation, report/chart data | Repeatable runs compare equivalent tasks and include quality, rework, latency, and sample size | Planned |
 | C7 | Operational rollout and continuous optimization | Usage guardrails, alerts, runbooks, rollback, dashboard integration, monthly calibration | Subscription-only mode verified; budget/allowance controls tested; human approvals enforced | Planned |
+| C8 | Claude Code 2.1.321+ release capability integration | Fable 5.2 account gates, cloud environment approvals, `/storage`, `/usage`, session continuity, one-turn xhigh, auto-mode trust controls, capability registry | Nine feature contracts validate; P8/P9 evidence remains authoritative; runtime behavior is verified only in the separate Hub/Claude Code environment | In progress — contract artifacts staged |
 
 ## Dependencies
 
@@ -25,6 +26,13 @@ One Claude Ultra subscription, one Anthropic account, Claude Code execution, no 
 - C5 depends on Engineering OS ownership/concurrency contracts (E2/E3) and Hub worker preflight (H0).
 - C6 depends on C2–C5 and the Agent Intelligence evaluation workstream (A7).
 - C7 depends on C6 and the Hub runtime foundations (H1–H6).
+- C8 consumes P8/P9 account/model/feature-usage decisions, P7 usage recovery, and Phase 13 capacity evidence; it does not duplicate those authorities.
+
+## C8 release capability scope
+
+C8 has nine contract subphases: (1) versioned release capability registry and schema; (2) Fable 5.2 routing with exact alias, plan-aware promotion windows, and separate usage evidence; (3) cloud environment approval, domain allowlisting, and host-managed secret form; (4) local storage cleanup and dirty-worktree safeguards; (5) usage recommendations with diff-before-write approval; (6) idle compaction, model-switch summaries, and queued-message recovery; (7) one-turn xhigh `ultrathink` without session-wide effort mutation; (8) `/auto-mode-setup` narrow trust scopes and explicit settings approval; and (9) synthetic validation, pack/skill integration, and runtime handoff.
+
+C8 contract artifacts are delivered in this PR (9/9); CI and owner review remain pending. Runtime feature verification remains 0/9. Fable eligibility is never inferred from a paid plan label: exact model visibility and separate Fable usage are required. The Pro/Team Standard promotional window ended 2026-11-16; Max/Ultra/Team Premium reset availability is bounded by 2027-03-08 and must be confirmed in the selected account's Usage UI. Team entitlements require explicit organization evidence.
 
 ## C1 implementation included in this repository branch
 
