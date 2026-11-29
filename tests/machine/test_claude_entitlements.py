@@ -34,6 +34,11 @@ class ClaudeEntitlementTests(unittest.TestCase):
         self.assertEqual(result["reason"],"snapshot_expired")
         self.assertEqual(result["enabled_model_tiers"],[])
 
+    def test_snapshot_cannot_exceed_24_hour_cache_window(self):
+        snapshot=copy.deepcopy(self.example); snapshot["expires_at"]="2026-11-30T00:00:01Z"
+        with self.assertRaisesRegex(entitlements.EntitlementError,"24-hour"):
+            entitlements.validate_snapshot(snapshot)
+
     def test_unknown_plan_cannot_grant_capabilities(self):
         snapshot=copy.deepcopy(self.example)
         snapshot.update({"plan_tier":"unknown","status":"unknown","source":"unknown","confidence":"unknown"})
