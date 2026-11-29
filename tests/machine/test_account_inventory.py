@@ -34,6 +34,10 @@ class AccountInventoryTests(unittest.TestCase):
         with self.assertRaises(MODULE.InventoryError):
             MODULE.validate_snapshot(snapshot)
 
+    def test_camel_case_private_key_normalization_is_rejected(self):
+        with self.assertRaises(MODULE.InventoryError):
+            MODULE.reject_private_fields({"accessToken": "placeholder"})
+
     def test_nested_account_identity_fields_are_rejected(self):
         snapshot = copy.deepcopy(self.snapshot)
         snapshot["plan"]["account_id"] = "private"
@@ -86,6 +90,15 @@ class AccountInventoryTests(unittest.TestCase):
             self.assertEqual(data_dir.stat().st_mode & 0o777, 0o700)
             stored = data_dir / f"{self.snapshot['account_ref']}.json"
             self.assertEqual(stored.stat().st_mode & 0o777, 0o600)
+
+    def test_symlinked_snapshot_input_is_refused(self):
+        if not hasattr(os, "symlink"):
+            self.skipTest("Symlinks are unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            link = Path(directory) / "snapshot.json"
+            link.symlink_to(FIXTURE)
+            with self.assertRaises(MODULE.InventoryError):
+                MODULE.load_snapshot(link)
 
     def test_repository_storage_is_refused(self):
         with self.assertRaises(MODULE.InventoryError):
