@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Career Intelligence has a separate six-phase C1-C6 delivery track.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Career Intelligence has a separate six-phase C1-C6 delivery track; C2 contracts are in progress.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -261,12 +261,13 @@
         {
           "id": "C2",
           "title": "Private career Brain, source ingestion, and achievement evidence bank",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "C1",
             "B3",
             "B5"
-          ]
+          ],
+          "evidence": "feat/career-private-brain-c2-evidence-bank-2026-11-29"
         },
         {
           "id": "C3",
@@ -307,7 +308,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 7,
-    "in_progress": 7,
-    "planned": 22
+    "in_progress": 8,
+    "planned": 21
   }
 }
