@@ -40,7 +40,7 @@ The catalog at `registry/project-templates.json` defines versioned archetypes. E
 - Existing project metadata is never silently overwritten.
 - Planned templates are visible but rejected by the installer until their packs and tests exist.
 
-The project record is a pin and bootstrap contract, not a claim that every declared role or workflow has a generated provider-native agent. Provider projections and MCP wiring remain separate future work requiring explicit merge strategies and tests. Do not add a second pack copy engine.
+The project record is a pin and bootstrap contract, not a claim that every declared role or workflow has a generated provider-native agent. `registry/provider-projections.json` maps shared and provider-specific instruction files to native target paths. The project generator applies `create-if-missing` for instruction bridges and additive `merge-json` for Gemini context settings; it preserves existing provider files and rejects unsafe paths. Native settings, permissions, hooks, MCP servers, and agent definitions remain opt-in until separately reviewed and tested. Do not add a second pack copy engine.
 
 ## Pack catalog and dependencies
 
