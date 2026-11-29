@@ -249,10 +249,11 @@
         {
           "id": "D2",
           "title": "Version-pinned Dify workflow prototypes",
-          "state": "planned",
+          "state": "draft_pr",
           "depends_on": [
             "D1"
-          ]
+          ],
+          "evidence": "feat/dify-workflow-prototypes-phase-2-2026-11-29"
         },
         {
           "id": "D3",
@@ -287,7 +288,7 @@
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 7,
-    "planned": 28
+    "draft_pr": 8,
+    "planned": 27
   }
 }
