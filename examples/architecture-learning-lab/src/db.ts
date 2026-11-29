@@ -6,8 +6,8 @@ export const pool = new Pool({
   idleTimeoutMillis: 30_000
 });
 
-export async function inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
-  const client = await pool.connect();
+export async function inTransaction<T>(work: (client: PoolClient) => Promise<T>, connectionPool: Pool = pool): Promise<T> {
+  const client = await connectionPool.connect();
   try {
     await client.query("BEGIN");
     const result = await work(client);
