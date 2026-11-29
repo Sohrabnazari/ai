@@ -62,7 +62,9 @@ def iso_now(now: datetime | None = None) -> str:
 
 def read_json(path: Path) -> Any:
     try:
-        return json.loads(path.expanduser().read_text(encoding="utf-8"))
+        path = path.expanduser()
+        require(not path.is_symlink(), f"Refusing symlinked account/schema input: {path}")
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise CaptureError(f"Cannot read JSON file {path}: {error}") from error
 
