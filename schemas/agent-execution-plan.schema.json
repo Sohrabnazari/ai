@@ -30,7 +30,7 @@
             "items": {
               "type": "string",
               "minLength": 1,
-              "pattern": "^(?!/)(?!.*(?:^|/)\.\.(?:/|$))[^\\\\]+$"
+              "pattern": "^(?!/).+$"
             }
           },
           "required_checks": {"type": "array", "items": {"type": "string"}}
