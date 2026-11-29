@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P7 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. This branch stacks on P6 variant #77 and adds P7 recovery contracts; consolidate the competing P5/P6 drafts before merge.
+Phase 12 tracks 8 milestones: P1–P8 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. This branch stacks on P6 variant #77 and adds P7 recovery contracts; consolidate the competing P5/P6 drafts before merge.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -255,3 +255,20 @@ python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
 Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+
+
+### Phase 12 P8 — Offline-first account entitlements and premium-aware routing
+
+P8 adds a strict local account-plan entitlement snapshot and intersects its declared capabilities with P6 runtime evidence. P7 remains the only authority for remaining usage and rate-limit decisions. Manual plan confirmation is never treated as authoritative quota.
+
+- [P8 design, contracts, and progress](docs/phase-12-entitlement-aware-routing.md)
+- Schema: schemas/claude-account-entitlement.schema.json
+- Policy: registry/claude-entitlement-policy.json
+- Synthetic example: registry/claude-account-entitlement.example.json
+
+~~~bash
+python3 tools/claude_entitlements.py
+python3 tests/machine/test_claude_entitlements.py
+~~~
+
+The public fixture is synthetic. A real account snapshot must stay in private local configuration; no account IDs, credentials, session IDs, raw usage exports, API fallback, or account switching are allowed.
