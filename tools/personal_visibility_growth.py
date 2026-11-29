@@ -116,6 +116,8 @@ def score_account(
             "tier_label": plan.get("tier_label", "Unknown"),
             "tier_class": plan.get("tier_class", "unknown"),
             "verification_state": plan.get("verification_state", "unknown"),
+            **({"verification_source": plan["verification_source"]} if plan.get("verification_source") else {}),
+            **({"verified_at": plan["verified_at"]} if plan.get("verified_at") else {}),
         },
         "verified_entitlements": verified_entitlements,
         "score": score,
