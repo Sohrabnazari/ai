@@ -1,10 +1,17 @@
 {
   "schema_version": "1.0.0",
   "policy_id": "subscription-account-capacity-default-v1",
-  "providers": ["claude-code", "grok-cli"],
+  "providers": [
+    "claude-code",
+    "grok-cli"
+  ],
   "discovery": {
     "read_only": true,
-    "allowed_sources": ["official_entitlement_source", "provider_cli", "operator_attestation"],
+    "allowed_sources": [
+      "official_entitlement_source",
+      "provider_cli",
+      "operator_attestation"
+    ],
     "web_account_scraping_allowed": false,
     "credential_export_allowed": false,
     "unknown_tier_action": "do_not_scale",
@@ -21,7 +28,7 @@
   "capacity": {
     "initial_global_sessions": 1,
     "max_global_sessions_until_live_validation": 2,
-    "max_per_account_sessions_until_live_validation": 1,
+    "max_per_account_sessions_until_live_validation": 2,
     "max_policy_ceiling": 2,
     "usage_near_limit_ratio": 0.15,
     "usage_caps": {
