@@ -295,7 +295,8 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor")
     template = sub.add_parser("template")
-    template.add_argument("--output", type=Path, required=True,\n                          help="Create a private snapshot outside the repository; existing files are never overwritten.")
+    template.add_argument("--output", type=Path, required=True,
+                          help="Create a private snapshot outside the repository; existing files are never overwritten.")
     for command in ("validate", "recommend"):
         item = sub.add_parser(command)
         item.add_argument("snapshot", type=Path)
