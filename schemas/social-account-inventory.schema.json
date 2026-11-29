@@ -126,7 +126,17 @@
                   "required": [
                     "verification_source",
                     "verified_at"
-                  ]
+                  ],
+                  "properties": {
+                    "tier_class": {
+                      "enum": [
+                        "free",
+                        "paid",
+                        "business",
+                        "enterprise"
+                      ]
+                    }
+                  }
                 }
               }
             ]
@@ -259,7 +269,15 @@
                     "required": [
                       "source",
                       "verified_at"
-                    ]
+                    ],
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "available",
+                          "unavailable"
+                        ]
+                      }
+                    }
                   }
                 }
               ]
