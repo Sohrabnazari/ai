@@ -1,21 +1,106 @@
 {
   "schema_version": "1.0.0",
   "captured_at": "2026-11-29T12:00:00Z",
-  "runtime": {"version": "2.1.321", "source": "claude_cli_version"},
-  "surfaces": ["terminal", "desktop", "cloud"],
-  "commands": ["/storage", "/usage", "/auto-mode-setup", "/model", "/config"],
-  "effort_levels": ["low", "medium", "high", "xhigh"],
-  "features": {
-    "cloud_environment_setup": {"state": "available", "verified_at": "2026-11-29T11:55:00Z"},
-    "storage_dialog": {"state": "available", "verified_at": "2026-11-29T11:55:00Z"},
-    "usage_insights": {"state": "available", "verified_at": "2026-11-29T11:55:00Z"},
-    "idle_compaction": {"state": "available", "verified_at": "2026-11-29T11:55:00Z"},
-    "queued_message_restore": {"state": "available", "verified_at": "2026-11-29T11:55:00Z"},
-    "ultrathink": {"state": "available", "verified_at": "2026-11-29T11:55:00Z"},
-    "auto_mode_setup": {"state": "available", "verified_at": "2026-11-29T11:55:00Z"},
-    "block_writes_outside_working_directories": {"state": "available", "verified_at": "2026-11-29T11:55:00Z"}
+  "runtime": {
+    "version": "2.1.321",
+    "source": "claude_cli_version"
   },
-  "model_aliases": [{"alias": "claude-fable-5-2", "state": "available", "verified_at": "2026-11-29T11:55:00Z"}],
-  "usage": {"state": "available", "source": "provider_usage_ui", "confidence": "authoritative", "verified_at": "2026-11-29T11:57:00Z"},
-  "billing": {"usage_credits": "disabled", "fable_reset_eligibility": "unknown", "verified_at": "2026-11-29T11:55:00Z"}
+  "surfaces": [
+    "terminal",
+    "desktop",
+    "cloud"
+  ],
+  "commands": [
+    "/storage",
+    "/usage",
+    "/auto-mode-setup",
+    "/model",
+    "/config"
+  ],
+  "effort_levels": [
+    "low",
+    "medium",
+    "high",
+    "xhigh"
+  ],
+  "features": {
+    "cloud_environment_setup": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    "storage_dialog": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    "usage_insights": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    "idle_compaction": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    "queued_message_restore": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    "ultrathink": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    "auto_mode_setup": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    "block_writes_outside_working_directories": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    "cloud_session_no_repository": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    "model_switch_summarization": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    "incremental_conversation_requests": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    "cloud_routine_effort_picker": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    "ide_extension_manual_install": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    "fork_subagents_default": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    "background_subagent_efficiency": {
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    }
+  },
+  "model_aliases": [
+    {
+      "alias": "claude-fable-5-2",
+      "state": "available",
+      "verified_at": "2026-11-29T11:55:00Z"
+    }
+  ],
+  "usage": {
+    "state": "available",
+    "source": "provider_usage_ui",
+    "confidence": "authoritative",
+    "verified_at": "2026-11-29T11:57:00Z"
+  },
+  "billing": {
+    "usage_credits": "disabled",
+    "fable_reset_eligibility": "unknown",
+    "verified_at": "2026-11-29T11:55:00Z"
+  }
 }
