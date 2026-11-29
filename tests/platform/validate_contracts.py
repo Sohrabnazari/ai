@@ -92,6 +92,28 @@ def validate(instance: Any, schema: dict[str, Any], path: str) -> None:
             validate(instance, rule.get("then", {}), path)
 
 
+
+def assert_acyclic(graph: dict[str, list[str]]) -> None:
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def visit(node: str) -> None:
+        if node in visiting:
+            raise ValueError(f"dependency cycle includes {node}")
+        if node in visited:
+            return
+        if node not in graph:
+            raise ValueError(f"unknown dependency {node}")
+        visiting.add(node)
+        for dependency in graph[node]:
+            visit(dependency)
+        visiting.remove(node)
+        visited.add(node)
+
+    for node in graph:
+        visit(node)
+
+
 def validate_fixture(filename: str, schema_filename: str) -> dict[str, Any]:
     instance = load(FIXTURES / filename)
     schema = load(SCHEMAS / schema_filename)
@@ -99,7 +121,7 @@ def validate_fixture(filename: str, schema_filename: str) -> dict[str, Any]:
         fail(f"{schema_filename}: expected JSON Schema Draft 2020-12")
     try:
         validate(instance, schema, filename)
-    except (ValueError, ValueError.__class__) as error:
+    except (ValueError, TypeError, OverflowError) as error:
         fail(f"{filename}: {error}")
     return instance
 
@@ -132,8 +154,16 @@ def main() -> None:
         fail("scoped_write tasks require at least one owner_file")
     if task["execution_policy"]["write_mode"] == "read_only" and task["owner_files"]:
         fail("read_only tasks cannot claim writable owner_files")
-    if task["id"] in task["depends_on"]:
-        fail("a task cannot depend on itself")
+    try:
+        assert_acyclic({task["id"]: task["depends_on"]})
+    except ValueError as error:
+        fail(str(error))
+    try:
+        assert_acyclic({"tsk_cycle-a": ["tsk_cycle-b"], "tsk_cycle-b": ["tsk_cycle-a"]})
+    except ValueError:
+        pass
+    else:
+        fail("dependency-cycle regression fixture was not rejected")
     if initiative["project_id"] != project["id"] or task["project_id"] != project["id"]:
         fail("initiative and task fixtures must belong to the fixture project")
     if source["id"] not in knowledge["source_ids"]:
@@ -157,7 +187,7 @@ def main() -> None:
         fail("transition fixture is not an allowed state-machine edge")
     if edges[(transition["from_state"], transition["to_state"])] != transition["action"]:
         fail("transition fixture action does not match the state-machine registry")
-    if set(task["status"] for _ in [0]) - states:
+    if task["status"] not in states:
         fail("task fixture status is not a declared state")
 
     print("Validated taxonomy, state machine, 6 contract fixtures, and cross-record invariants.")

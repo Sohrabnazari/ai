@@ -149,7 +149,9 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Platform data model and ownership](docs/platform-data-model.md)
 - [Implementation boundaries](docs/platform-implementation-boundaries.md)
 - [Machine-readable roadmap](registry/platform-roadmap.json)
+- [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
+- [Canonical task state machine](docs/task-state-machine.md)
 
-The roadmap records the foundation as merged, Phases 2–7 as open draft PR milestones, and Global Brain / Engineering OS / hub runtime milestones as planned. CI validates it with `python3 tests/platform/validate_roadmap.py`.
+The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
