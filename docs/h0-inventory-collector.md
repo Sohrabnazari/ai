@@ -23,7 +23,7 @@ The Cursor probe intentionally uses cursor-agent, not the ambiguous agent alias,
 ## Explicit exclusions
 
 - No environment dump, hostname, username, IP address, disk serial, filesystem UUID, process list, SSH material, cloud metadata, API key, OAuth/session file, cookie, or provider account/billing data.
-- No provider authentication check, model invocation, test task, worker launch, Docker container creation, network request, service change, package installation, or filesystem mutation.
+- No provider authentication check, model invocation, test task, worker launch, Docker container creation, network request, service change, or package installation. The optional output file is a new owner-only file.
 - Child version probes receive only a minimal environment allowlist (PATH, locale, and Windows system roots); secrets and proxy variables are not forwarded.
 - Docker probing is limited to docker --version with a three-second timeout; daemon status must be checked separately by the operator.
 
@@ -40,5 +40,5 @@ The output contract is schemas/h0-inventory.schema.json. A synthetic example is 
 - Standard-library-only Python; no shell invocation.
 - Child processes receive no credential or proxy environment variables.
 - Output creation is exclusive and uses mode 0600.
-- Missing commands and unavailable daemons are explicit statuses, never success.
+- Missing commands and unavailable version probes are explicit statuses, never success; Docker daemon health is not checked.
 - Provider execution, worker isolation, and H0 exit criteria still require real tests and owner review.
