@@ -1,0 +1,25 @@
+name: Phase 13 subscription account capacity validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - "feat/phase-13-subscription-account-capacity-*"
+
+permissions:
+  contents: read
+
+jobs:
+  account-capacity-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile account capacity engine and tests
+        run: python3 -m py_compile tools/subscription_account_capacity.py tests/platform/test_subscription_account_capacity.py
+      - name: Validate synthetic account snapshot and capacity decision
+        run: python3 tools/subscription_account_capacity.py
+      - name: Run account entitlement and scaling regression tests
+        run: python3 -m unittest tests/platform/test_subscription_account_capacity.py
