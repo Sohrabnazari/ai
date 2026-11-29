@@ -128,3 +128,6 @@
 - Added an explicit account-by-account entitlement checklist: plan tier, billing mode, cloud setup access, exact model alias, current usage/reset evidence, and operational connectivity are independent checks.
 
 - Cross-checked the Fable model and selected 2.1.314/2.1.318/2.1.321 changes against the official changelog; recorded unmatched desktop-newsletter claims as unverified and added Team/Enterprise organization-entitlement gates.
+
+- Added a private P8-backed release account evaluator, explicit Fable credit/reset evidence gates, and expanded the Claude account entitlement helper's validation/tests.
+- Verified Fable launch-offer dates and Team/Max/Ultra plan treatment against Anthropic's official help-center terms; per-capability release evidence now distinguishes documented from unverified desktop claims.
