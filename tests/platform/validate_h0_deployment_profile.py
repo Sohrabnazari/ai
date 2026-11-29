@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +51,7 @@ def _reject_sensitive_keys(value: Any, path: str = "$") -> None:
 
 
 def validate_profile(profile: dict[str, Any], schema: dict[str, Any]) -> None:
+    _reject_sensitive_keys(profile)
     required = set(schema.get("required", []))
     properties = schema.get("properties", {})
     if set(profile) != set(properties):
@@ -93,10 +95,6 @@ def validate_profile(profile: dict[str, Any], schema: dict[str, Any]) -> None:
     if len(profile.get("owner_inputs_required", [])) < 5:
         raise ValueError("owner input checklist is incomplete")
 
-    try:
-        _reject_sensitive_keys(profile)
-    except ValueError as error:
-        raise ValueError(str(error)) from error
 
 
 def main() -> None:
