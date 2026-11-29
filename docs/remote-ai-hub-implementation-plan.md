@@ -8,6 +8,8 @@ Build a thin vertical slice first: one user, one project, one persistent worker,
 
 ## H0 — Technical spikes and deployment decisions
 
+Owner-confirmed product constraints are self-hosted deployment, semi-autonomous operation, and unified orchestration with separate project/data/permission boundaries. These do not approve the deployment topology or authorize H1; see the [H0-03 deployment ADR](adr/ADR-H0-004-initial-deployment-identity-secrets.md).
+
 Execution protocol: [h0-spike-protocol.md](h0-spike-protocol.md). Infrastructure decision template: [hub-h0-decision-record.md](hub-h0-decision-record.md). Record each provider/version/scenario using `schemas/h0-spike-evidence.schema.json`; CI validates the provider and worker examples through `tests/platform/validate_contracts.py`. H0 remains planned until actual runtime evidence and owner approval exist.
 
 - Use provider-execution-matrix.md as the starting point; verify every claim against exact pinned CLI versions.
