@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Validate Career Intelligence schemas, fixtures, pack registration, and privacy-safe templates."""
-
 from __future__ import annotations
-
 import json
 import re
 from datetime import date, datetime
@@ -13,17 +11,14 @@ ROOT = Path(__file__).resolve().parents[2]
 SCHEMAS = ROOT / "schemas"
 FIXTURES = ROOT / "tests" / "career" / "fixtures"
 
-
 def fail(message: str) -> None:
     raise SystemExit(f"career contract validation failed: {message}")
-
 
 def load(path: Path):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         fail(f"cannot load {path.relative_to(ROOT)}: {error}")
-
 
 def validate(value, schema, path="$"):
     expected = schema.get("type")
@@ -81,13 +76,12 @@ def validate(value, schema, path="$"):
             if key in properties:
                 validate(item, properties[key], f"{path}.{key}")
 
-
 def main():
     schema_files = [
-        "career-profile.schema.json",
-        "career-achievement.schema.json",
-        "career-opportunity.schema.json",
-        "career-application.schema.json",
+        "career-profile.schema.json", "career-achievement.schema.json",
+        "career-opportunity.schema.json", "career-application.schema.json",
+        "career-source.schema.json", "career-interview-story.schema.json",
+        "career-import-batch.schema.json",
     ]
     schemas = {}
     for filename in schema_files:
@@ -96,14 +90,29 @@ def main():
             fail(f"{filename}: wrong JSON Schema draft")
         schemas[filename] = schema
 
+    templates = ROOT / "packs/career-intelligence/templates"
     fixtures = [
-        ("career-profile.template.json", "career-profile.schema.json", ROOT / "packs/career-intelligence/templates"),
-        ("application-record.template.json", "career-application.schema.json", ROOT / "packs/career-intelligence/templates"),
-        ("career-achievement.json", "career-achievement.schema.json", FIXTURES),
-        ("career-opportunity.json", "career-opportunity.schema.json", FIXTURES),
+        (templates / "career-profile.template.json", "career-profile.schema.json"),
+        (templates / "application-record.template.json", "career-application.schema.json"),
+        (FIXTURES / "career-achievement.json", "career-achievement.schema.json"),
+        (FIXTURES / "career-opportunity.json", "career-opportunity.schema.json"),
+        (templates / "career-source.template.json", "career-source.schema.json"),
+        (templates / "interview-story.template.json", "career-interview-story.schema.json"),
+        (templates / "import-batch.template.json", "career-import-batch.schema.json"),
     ]
-    for filename, schema_name, folder in fixtures:
-        validate(load(folder / filename), schemas[schema_name], filename)
+    values = {}
+    for path, schema_name in fixtures:
+        value = load(path)
+        validate(value, schemas[schema_name], path.name)
+        values[path.name] = value
+
+    source_id = values["career-source.template.json"]["source_id"]
+    story = values["interview-story.template.json"]
+    batch = values["import-batch.template.json"]
+    if source_id not in story["source_refs"] or source_id not in batch["source_refs"]:
+        fail("story/import template source references do not resolve to source template")
+    if any(source_id not in item["source_refs"] for item in batch["items"]):
+        fail("import item references a source absent from its batch")
 
     packs = load(ROOT / "registry/packs.json")
     skills = load(ROOT / "registry/skills.json")
@@ -127,8 +136,7 @@ def main():
         if destination.is_absolute() or ".." in destination.parts or not str(destination).startswith(".ai/vendor/"):
             fail(f"unsafe pack destination: {mapping['destination']}")
 
-    print("Validated 4 Career Intelligence schemas, 4 fixtures/templates, pack registration, and skill registration.")
-
+    print("Validated 7 Career Intelligence schemas, 7 fixtures/templates, provenance links, pack registration, and skill registration.")
 
 if __name__ == "__main__":
     main()
