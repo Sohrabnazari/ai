@@ -1,0 +1,15 @@
+{
+  "event_id": "ing_fixture-ingest-001",
+  "source_id": "src_fixture-source-001",
+  "scope": "project",
+  "owner_project_id": "prj_fixture-project-001",
+  "canonical_uri": "repo://fixture/docs/architecture.md",
+  "raw_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "normalized_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "idempotency_key": "fixture-project-source-content-v1",
+  "disposition": "created",
+  "captured_at": "2026-11-29T10:00:00Z",
+  "ingested_at": "2026-11-29T10:01:00Z",
+  "content_ref": "sha256/aa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "license_state": "known_permitted"
+}

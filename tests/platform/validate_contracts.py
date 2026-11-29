@@ -141,6 +141,9 @@ def main() -> None:
     initiative = validate_fixture("initiative.json", "initiative.schema.json")
     task = validate_fixture("engineering-task.json", "engineering-task.schema.json")
     transition = validate_fixture("task-transition.json", "task-transition.schema.json")
+    ingest_event = validate_fixture("source-ingest-event.json", "source-ingest-event.schema.json")
+    ownership_claim = validate_fixture("ownership-claim.json", "ownership-claim.schema.json")
+    validate_fixture("h0-spike-evidence.example.json", "h0-spike-evidence.schema.json")
 
     if knowledge["scope"] == "project" and "owner_project_id" not in knowledge:
         fail("project-scoped knowledge requires owner_project_id")
@@ -166,6 +169,12 @@ def main() -> None:
         fail("dependency-cycle regression fixture was not rejected")
     if initiative["project_id"] != project["id"] or task["project_id"] != project["id"]:
         fail("initiative and task fixtures must belong to the fixture project")
+    if ingest_event["source_id"] != source["id"] or ingest_event["raw_content_sha256"] != source["content_sha256"]:
+        fail("ingestion event must bind to its immutable source record and raw content hash")
+    if ownership_claim["project_id"] != task["project_id"] or ownership_claim["task_id"] != task["id"]:
+        fail("ownership claim must belong to the task and project fixture")
+    if ownership_claim["access_mode"] == "exclusive_write" and not ownership_claim["paths"]:
+        fail("exclusive write claims require paths")
     if source["id"] not in knowledge["source_ids"]:
         fail("knowledge fixture must reference its source fixture")
 
@@ -190,7 +199,7 @@ def main() -> None:
     if task["status"] not in states:
         fail("task fixture status is not a declared state")
 
-    print("Validated taxonomy, state machine, 6 contract fixtures, and cross-record invariants.")
+    print("Validated taxonomy, state machine, 9 contract fixtures, and cross-record invariants.")
 
 
 if __name__ == "__main__":
