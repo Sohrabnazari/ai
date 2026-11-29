@@ -90,8 +90,8 @@
     },
     "features": {
       "type": "array",
-      "minItems": 9,
-      "maxItems": 9,
+      "minItems": 16,
+      "maxItems": 16,
       "items": {
         "type": "object",
         "required": [
