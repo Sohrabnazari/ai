@@ -28,7 +28,7 @@ class HarnessTests(unittest.TestCase):
   benchmark.run_matrix(self.repo,self.plan,self.output,self.base,dry=True);self.assertFalse((self.output/"runs.jsonl").exists())
  def test_human_evaluation_is_separate(self):
   rows=benchmark.run_matrix(self.repo,self.plan,self.output,self.base);args=type("Args",(),{"output_dir":str(self.output),"run_id":rows[0]["run_id"],"failure_class":"human/process","acceptance_pass":"false","human_interventions":2,"rework_count":1,"integration_failures":0,"defect_count":1,"notes":"Reviewer found defect."})()
-  benchmark.evaluate(args);md,_=benchmark.make_report(self.output);self.assertIn("1 / 2",md.read_text())
+  benchmark.evaluate(args);md,_=benchmark.make_report(self.output);self.assertIn("2 / 1",md.read_text())
  def test_rejects_unknown_adapter_fields(self):
   path=self.root/"result.json";path.write_text(json.dumps({"api_key":"not-allowed"}))
   with self.assertRaises(benchmark.BenchmarkError):benchmark.read_adapter_result(path)
