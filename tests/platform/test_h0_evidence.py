@@ -120,6 +120,12 @@ class H0EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(MODULE.EvidenceError, "pinned worker image digest"):
             MODULE.validate_record(record, SCHEMA, "worker.json")
 
+    def test_worker_pass_rejects_mutable_image_tags(self):
+        record = passed("docker-worker", "docker-27.0", "non_root_identity")
+        record["environment"]["worker_image_digest"] = "alpine:latest"
+        with self.assertRaisesRegex(MODULE.EvidenceError, "name@sha256"):
+            MODULE.validate_record(record, SCHEMA, "worker.json")
+
     def test_worker_gate_does_not_combine_different_image_digests(self):
         scenarios = sorted(MODULE.WORKER_GATE)
         records = [passed("docker-worker", "docker-27.0", item) for item in scenarios]
