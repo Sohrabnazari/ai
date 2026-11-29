@@ -18,7 +18,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 6. Existing skills, MCP definitions, AGENTS.md, CLAUDE.md, provider settings, project templates and worktree conventions retain their current ownership layers.
 7. Machine profiles are portable preferences, not a backup of a developer home directory or runtime state.
 
-## Eight milestones
+## Nine milestones
 
 | ID | Milestone | State | Deliverable / exit gate |
 |---|---|---|---|
@@ -30,6 +30,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P6 | Claude runtime adapter evidence | In progress — PRs #77/#80 | Competing compatibility-evidence drafts; this P7 branch stacks on #77; live runs pending |
 | P7 | Usage-aware orchestration and recovery | In progress — PR #81 / parent branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
 | P8 | Account entitlement and premium-tier discovery | In progress — this branch | Local account evidence, plan/capability eligibility, privacy policy and CI; live discovery pending |
+| P9 | Tier-aware dispatch decision evaluator | In progress — this branch | Exact-model eligibility decision using fresh account, plan, usage and runtime evidence; no dispatch side effects |
 
 ## Implemented in this branch
 
@@ -93,7 +94,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 8 milestones: all 8 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement and tier-aware eligibility are in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5. P8 account discovery/runtime integration remains unimplemented.
+Phase 12 has 9 milestones: all 9 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement and tier-aware eligibility are in the parent branch; P9 dispatch decision evaluation is in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5. P8 real account discovery/runtime integration remains unimplemented; P9 adds a local decision evaluator but does not dispatch work.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
@@ -180,3 +181,17 @@ The synthetic example in `tests/platform/fixtures/account-entitlement-snapshot.e
 
 
 The first provider-specific P8 implementation is a Claude Code local profile: `installer/account.py`, `schemas/claude-account-entitlement.schema.json`, `registry/claude-plan-entitlements.json`, and synthetic Max/Ultra/unknown fixtures. It supports local doctor, template, validate and recommend commands. It does not automatically log in or query account state. Other provider adapters remain planned.
+
+
+## P9 — Tier-aware dispatch decision evaluator
+
+P9 consumes the P8 local account snapshot and returns a deterministic eligibility decision for one requested model. It reuses P8 validation, plan evidence, usage freshness and workload-band mapping. It does not launch a model session or dispatch a task.
+
+- Exact model alias must be confirmed by the current `/model` observation.
+- Authentication, plan, usage and model evidence must meet configured freshness windows.
+- Only fresh authoritative `limit_reached` usage pauses dispatch as a fact; estimated or stale signals require human review.
+- Pro/Max/Ultra select bounded/balanced/sustained workload bands; verified Ultra is required for long-running tasks and the weekly-only usage window.
+- Plan tier never raises the fixed two-session concurrency ceiling.
+- API billing, external-provider fallback, quota pooling and account rotation remain disabled.
+
+P9 has four delivery artifacts: schema, evaluator, regression tests, and CI/documentation. All four are staged; accepted completion remains 0/4 pending CI and review. Live account inspection remains 0.
