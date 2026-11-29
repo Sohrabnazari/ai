@@ -29,8 +29,8 @@
     "state_counts": {
       "merged": 1,
       "draft_pr": 6,
-      "in_progress": 27,
-      "planned": 25
+      "in_progress": 28,
+      "planned": 24
     },
     "note": "The seven AC capacity work items are nested under U5 and are not additional top-level roadmap milestones."
   },
