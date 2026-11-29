@@ -4,7 +4,7 @@ import json,re,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 ID=re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-SEMVER=re.compile(r"^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?$")
+SEMVER=re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$")
 PROVIDERS={"claude","codex","cursor","gemini","grok"}
 def fail(msg):
  print("ERROR: "+msg,file=sys.stderr); raise SystemExit(1)
