@@ -141,7 +141,7 @@ export function buildApp(options: { dbPool?: Pool } = {}): FastifyInstance {
         const body = await loadOrder(client,orderId);
         return {statusCode:201,body};
       }
-    ));
+    ), dbPool);
     return reply.code(result.statusCode).send(result.body);
   });
 
@@ -172,7 +172,7 @@ export function buildApp(options: { dbPool?: Pool } = {}): FastifyInstance {
         await client.query("INSERT INTO payment_attempts(order_id,operation,outcome,amount_minor,currency) VALUES($1,'AUTHORIZE','AUTHORIZED',$2,$3)",[orderId,order.total_minor,order.currency]);
         return {statusCode:200,body:{orderId,status:"PAYMENT_AUTHORIZED"}};
       }
-    ));
+    ), dbPool);
     return reply.code(result.statusCode).send(result.body);
   });
 
@@ -194,7 +194,7 @@ export function buildApp(options: { dbPool?: Pool } = {}): FastifyInstance {
         await client.query("INSERT INTO payment_attempts(order_id,operation,outcome,amount_minor,currency) VALUES($1,'CAPTURE','CAPTURED',$2,$3)",[orderId,order.total_minor,order.currency]);
         return {statusCode:200,body:{orderId,status:"PAID"}};
       }
-    ));
+    ), dbPool);
     return reply.code(result.statusCode).send(result.body);
   });
 
@@ -218,7 +218,7 @@ export function buildApp(options: { dbPool?: Pool } = {}): FastifyInstance {
         await client.query("UPDATE orders SET status='CANCELLED',reservation_released_at=COALESCE(reservation_released_at,NOW()),updated_at=NOW() WHERE id=$1",[orderId]);
         return {statusCode:200,body:{orderId,status:"CANCELLED"}};
       }
-    ));
+    ), dbPool);
     return reply.code(result.statusCode).send(result.body);
   });
 
