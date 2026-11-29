@@ -30,4 +30,4 @@ jobs:
       - name: Validate synthetic runtime evidence
         run: python tools/claude_code_release_readiness.py validate-runtime-evidence tests/platform/fixtures/claude-code-runtime-evidence.example.json
       - name: Run release readiness regression tests
-        run: python -m unittest tests.platform.test_claude_code_release_readiness -v
+        run: python -m unittest discover -s tests/platform -p 'test_claude_code_release_readiness.py' -v
