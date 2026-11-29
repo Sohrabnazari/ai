@@ -102,7 +102,8 @@
         {
           "id": "B4",
           "title": "Replaceable retrieval and indexing abstraction",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "feat/second-brain-retrieval-context-assembly-2026-11-29"
         },
         {
           "id": "B5",
@@ -247,7 +248,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 7,
-    "planned": 17
+    "in_progress": 8,
+    "planned": 16
   }
 }

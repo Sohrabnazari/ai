@@ -1,3 +1,10 @@
+## Unreleased — Second Brain retrieval and context contracts (B4 / SBC-4)
+
+- Added versioned retrieval request/result, ranking configuration, context capsule, and evaluation JSON Schemas.
+- Added a PostgreSQL FTS starter profile with pgvector disabled by default, deterministic RRF, bounded reranking controls, and explicit token budgets.
+- Added four synthetic evaluation cases covering project-only, global-plus-project, exact-identifier, and private/other-project exclusion.
+- Added a standard-library retrieval validator and CI coverage. Runtime search, embeddings, context API, and production metrics remain unimplemented; runtime completion stays 0/6.
+
 ## Unreleased — Second Brain Core workstation storage foundation
 
 - Added the Ubuntu ext4 HDD / SSD workspace placement contract and non-destructive mount/migration runbook.

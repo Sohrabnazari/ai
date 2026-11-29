@@ -154,10 +154,12 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Second Brain Core API and adapter contracts](docs/second-brain-core-api-contract.md)
 - [Second Brain Core workstation storage and Phase 1 setup](docs/second-brain-core-workstation-storage.md)
 - [Second Brain Core implementation plan and progress](docs/second-brain-core-implementation-plan.md)
+- [Second Brain retrieval and context contract (B4/SBC-4)](docs/second-brain-retrieval-contract.md)
+- [Versioned retrieval profile](registry/retrieval-config.json)
 - [Second Brain Core machine-readable roadmap](registry/second-brain-core-roadmap.json)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The platform roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 7 active contract milestones (B1, B2, B3, E1, E2, E3, H0), and 17 planned milestones. The Second Brain Core sub-plan has 7 delivery phases (SBC-0 through SBC-6): its design baseline now includes the Ubuntu SSD/HDD workstation storage contract, while all 6 private-runtime phases remain planned (0% runtime completion). The storage example is generic; host UUIDs, personal paths, source files, and credentials stay outside this public repository. CI validates the platform, Second Brain roadmap, and workstation storage contracts.
+The platform roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 8 active contract milestones (B1, B2, B3, B4, E1, E2, E3, H0), and 16 planned milestones. The Second Brain Core sub-plan has 7 delivery phases (SBC-0 through SBC-6): its design baseline now includes the Ubuntu SSD/HDD workstation storage contract, while the B4 retrieval contract package is specified and all 6 private-runtime phases remain incomplete (0% runtime completion). The storage example is generic; host UUIDs, personal paths, source files, and credentials stay outside this public repository. CI validates the platform, Second Brain roadmap, workstation storage, and retrieval contracts.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 

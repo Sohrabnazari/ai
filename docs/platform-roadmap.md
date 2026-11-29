@@ -51,7 +51,7 @@ Global Brain and Engineering OS contracts can progress in parallel with H0. Prod
 | B1 | Brain domain taxonomy and source-of-truth policy | Knowledge, skills, agents, policies, templates, evaluations, sources, and project scope are distinct | In progress |
 | B2 | Canonical metadata and provenance schema | Every item has stable ID, type, scope, source, timestamps, confidence, and review state | In progress |
 | B3 | Immutable source ingestion and deduplication | Imports are immutable, source-linked, hash-addressed and idempotent | Planned |
-| B4 | Replaceable retrieval and indexing abstraction | Keyword-first retrieval works; semantic/vector index is optional and replaceable | Planned |
+| B4 | Replaceable retrieval and indexing abstraction | Scope-first lexical/hybrid retrieval contracts, versioned ranking, context capsules, and golden evaluation fixtures | In progress |
 | B5 | Project Brain contract and isolation | Project context is isolated and owned by its project repository | Planned |
 | B6 | Reviewed knowledge harvesting and promotion | Project learnings require review and sanitization before global promotion | Planned |
 | B7 | Versioned skill, agent, and template registries | Versioned, composable, dependency-aware, and validated | Planned |
@@ -104,15 +104,15 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 7 active milestones across the contract implementation branches (B1, B2, B3, E1, E2, E3, H0).
+- 8 active milestones across the contract implementation branches (B1, B2, B3, B4, E1, E2, E3, H0).
 - 17 planned milestones.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 20
-  bar [1, 6, 7, 17]
+  y-axis "Milestones" 0 --> 16
+  bar [1, 6, 8, 16]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
@@ -171,3 +171,10 @@ The private, engineering-first Second Brain Core is a delivery sub-plan within t
 The sub-plan has **7 phases (SBC-0 through SBC-6)**: 1 design/boundary phase delivered by the documentation branch and 6 runtime phases planned for a separate private runtime repository. Runtime completion is **0/6 (0%)**; documentation delivery is not runtime delivery.
 
 The plan reuses B1/B2/B3 taxonomy, metadata, and ingestion contracts; maps retrieval to B4, Project Brain isolation to B5, reviewed knowledge harvesting to B6, registry integration to B7, and backup/export/lifecycle to B8. The runtime does not duplicate Engineering OS task state or AI Coding Hub execution state.
+
+
+## B4 — Retrieval and context contract
+
+B4 contract artifacts are available in [the retrieval contract](second-brain-retrieval-contract.md), [request schema](../schemas/retrieval-request.schema.json), [starter profile](../registry/retrieval-config.json), and [synthetic evaluation fixture](../tests/platform/fixtures/retrieval-evaluation.json).
+
+The milestone is in progress at the contract layer. The private retrieval runtime is not implemented and remains dependent on SBC-2 and SBC-3. No runtime completion or benchmark result is implied by the schemas and fixtures.
