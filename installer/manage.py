@@ -53,9 +53,12 @@ def plan(target,requested):
    key=dst.as_posix()
    if key in entries:raise Error("Duplicate destination: "+key)
    entries[key]=(pid,m,source,dst,f["strategy"])
+ if (target/".ai").is_symlink():raise Error("Refusing .ai directory symlink")
  lock=loadlock(target);ops=[];conflicts=[]
  for key,(pid,m,source,dst,strategy) in sorted(entries.items()):
-  dest=target/dst;current=sha(dest.read_bytes()) if dest.is_file() else None
+  dest=target/dst
+  if target.resolve() not in dest.resolve().parents:raise Error("Destination resolves outside target: "+key)
+  current=sha(dest.read_bytes()) if dest.is_file() else None
   previous=lock["files"].get(key);source_hash=sha(source.read_bytes())
   if current is None:action="create"
   elif strategy=="create-if-missing":action="skip-existing"
@@ -73,7 +76,7 @@ def show(packs,ops,conflicts):
 def atomic_json(path,data):
  path.parent.mkdir(parents=True,exist_ok=True)
  fd,tmp=tempfile.mkstemp(prefix=".ai-tmp-",dir=path.parent)
- with os.fdopen(fd,"w") as f:json.dump(data,f,indent=2);f.write("\\n");f.flush();os.fsync(f.fileno())
+ with os.fdopen(fd,"w") as f:json.dump(data,f,indent=2);f.write("\n");f.flush();os.fsync(f.fileno())
  os.replace(tmp,path)
 def apply(target,packs,ops,conflicts,oldlock):
  if conflicts:raise Error("Install aborted due to conflicts")
@@ -95,7 +98,7 @@ def apply(target,packs,ops,conflicts,oldlock):
    with os.fdopen(fd,"wb") as f:f.write(o["source"].read_bytes());f.flush();os.fsync(f.fileno())
    staged.append((Path(tmp),dst,o))
   (backup/"backup.json").parent.mkdir(parents=True,exist_ok=True)
-  (backup/"backup.json").write_text(json.dumps({"createdAt":stamp,"files":records,"previousLock":oldlock},indent=2)+"\\n")
+  (backup/"backup.json").write_text(json.dumps({"createdAt":stamp,"files":records,"previousLock":oldlock},indent=2)+"\n")
   for tmp,dst,o in staged:
    os.replace(tmp,dst)
    new["files"][o["path"]]={"pack":o["pack"],"version":o["version"],"strategy":o["strategy"],"installedHash":o["sourceHash"]}
