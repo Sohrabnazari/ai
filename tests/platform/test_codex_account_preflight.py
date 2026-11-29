@@ -115,6 +115,11 @@ class CodexAccountPreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "non-identifying"):
             preflight.probe_codex(account_ref="sohrab@example.com", which=lambda _: None)
 
+    def test_output_inside_repository_is_rejected(self):
+        path = ROOT / "tests" / "platform" / "codex-account-private.json"
+        with self.assertRaisesRegex(ValueError, "inside the public repository"):
+            preflight.write_private_json(path, preflight.probe_codex(which=lambda _: None))
+
     def test_private_output_is_mode_600_and_no_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "private" / "codex-probe.json"
