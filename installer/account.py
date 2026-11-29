@@ -75,7 +75,7 @@ def validate_snapshot(snapshot: dict, catalog: dict) -> None:
         "usage_observed_at", "available_model_aliases", "models_observed_at",
         "models_source", "ultra_verification"
     }
-    require(isinstance(snapshot, dict) and set(snapshot) <= required | {"notes"} and required <= set(snapshot),
+    require(isinstance(snapshot, dict) and set(snapshot) <= required | {"notes", "fable_usage"} and required <= set(snapshot),
             "Account snapshot fields do not match the supported contract.")
     require(snapshot["schema_version"] == "1.0.0" and snapshot["provider"] == "claude-code",
             "Unsupported account snapshot schema/provider.")
@@ -99,7 +99,7 @@ def validate_snapshot(snapshot: dict, catalog: dict) -> None:
     }, "Invalid plan evidence.")
     parse_time(plan["observed_at"])
     usage = snapshot["usage_evidence"]
-    require(set(usage) == {"confidence", "source"}, "Invalid usage_evidence fields.")
+    require(set(usage) == {"confidence", "source", "capture_mode"}, "Invalid usage_evidence fields.")
     require(usage["confidence"] in {"authoritative", "observed", "estimated", "unknown"}, "Invalid usage confidence.")
     require(usage["source"] in {"claude_code_usage", "claude_settings_usage", "team_admin", "unknown"}, "Invalid usage source.")
     require(usage["capture_mode"] in {"manual_observation", "provider_native", "admin_console"}, "Invalid usage capture mode.")
@@ -107,6 +107,29 @@ def validate_snapshot(snapshot: dict, catalog: dict) -> None:
         require(usage["confidence"] != "authoritative", "Manually transcribed usage cannot be authoritative.")
     require(snapshot["usage_state"] in {"available", "near_limit", "limit_reached", "unknown", "unavailable"},
             "Invalid usage_state.")
+    fable_usage = snapshot.get("fable_usage")
+    if fable_usage is not None:
+        require(isinstance(fable_usage, dict) and set(fable_usage) == {"state", "observed_at", "evidence"},
+                "Invalid fable_usage fields.")
+        require(fable_usage["state"] in {"available", "near_limit", "limit_reached", "unknown", "unavailable"},
+                "Invalid fable_usage state.")
+        require(fable_usage["observed_at"] is None or isinstance(fable_usage["observed_at"], str),
+                "fable_usage.observed_at must be a timestamp or null.")
+        if fable_usage["observed_at"] is not None:
+            parse_time(fable_usage["observed_at"])
+        feature_evidence = fable_usage["evidence"]
+        require(isinstance(feature_evidence, dict) and
+                set(feature_evidence) == {"confidence", "source", "capture_mode"},
+                "Invalid fable_usage evidence fields.")
+        require(feature_evidence["confidence"] in {"authoritative", "observed", "estimated", "unknown"},
+                "Invalid fable_usage confidence.")
+        require(feature_evidence["source"] in {"claude_code_usage", "claude_settings_usage", "team_admin", "unknown"},
+                "Invalid fable_usage source.")
+        require(feature_evidence["capture_mode"] in {"manual_observation", "provider_native", "admin_console"},
+                "Invalid fable_usage capture mode.")
+        if feature_evidence["capture_mode"] == "manual_observation":
+            require(feature_evidence["confidence"] != "authoritative",
+                    "Manually transcribed Fable usage cannot be authoritative.")
     if snapshot["usage_observed_at"] is not None:
         parse_time(snapshot["usage_observed_at"])
     require(isinstance(snapshot["available_model_aliases"], list) and len(set(snapshot["available_model_aliases"])) == len(snapshot["available_model_aliases"]),
@@ -225,10 +248,41 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
         result["advanced_model_available"] = True
     else:
         result["advanced_model_available"] = False
-    if "fable" in aliases and entitlement["fable_entitlement"] == "included_with_separate_weekly_limit":
-        result["fable_available_by_plan_and_runtime"] = True
-    else:
-        result["fable_available_by_plan_and_runtime"] = False
+    fable_alias_present = bool({"fable", "claude-fable-5-2"} & aliases)
+    fable_entitlement = entitlement.get("fable_entitlement", "unknown")
+    result["fable_available_by_plan_and_runtime"] = (
+        fable_alias_present and fable_entitlement == "included_with_separate_weekly_limit"
+    )
+    fable_decision = "not_available"
+    if fable_alias_present:
+        if fable_entitlement == "not_included":
+            fable_decision = "blocked"
+        elif fable_entitlement != "included_with_separate_weekly_limit":
+            fable_decision = "needs_human"
+        else:
+            fable_usage = snapshot.get("fable_usage")
+            if not isinstance(fable_usage, dict):
+                fable_decision = "needs_human"
+            else:
+                feature_evidence = fable_usage["evidence"]
+                observed_at = fable_usage["observed_at"]
+                if (feature_evidence["confidence"] != "authoritative" or
+                        feature_evidence["capture_mode"] not in {"provider_native", "admin_console"} or
+                        feature_evidence["source"] not in {"claude_code_usage", "claude_settings_usage", "team_admin"} or
+                        not observed_at):
+                    fable_decision = "needs_human"
+                else:
+                    feature_age = now - parse_time(observed_at)
+                    if feature_age < timedelta(minutes=-5) or feature_age > MAX_USAGE_AGE:
+                        fable_decision = "needs_human"
+                    elif fable_usage["state"] == "limit_reached":
+                        fable_decision = "paused"
+                    elif fable_usage["state"] == "available":
+                        fable_decision = "eligible"
+                    else:
+                        fable_decision = "needs_human"
+    result["fable_usage_decision"] = fable_decision
+    result["fable_available_with_current_usage"] = fable_decision == "eligible"
     result.update(status="eligible", reason="Verified subscription tier, current authoritative usage, and runtime model availability are present. P7 usage gate must still be re-evaluated before every run.")
     return result
 
@@ -248,6 +302,15 @@ def make_template() -> dict:
         "usage_evidence": {"confidence": "unknown", "source": "unknown", "capture_mode": "manual_observation"},
         "usage_state": "unknown",
         "usage_observed_at": None,
+        "fable_usage": {
+            "state": "unknown",
+            "observed_at": None,
+            "evidence": {
+                "confidence": "unknown",
+                "source": "unknown",
+                "capture_mode": "manual_observation"
+            }
+        },
         "available_model_aliases": [],
         "models_observed_at": None,
         "models_source": "unknown",
