@@ -157,3 +157,12 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 | **Total** | **31** | **100%** |
 
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
+
+
+## Separate framework-evaluation workstream
+
+The LangChain / LangGraph evaluation is tracked independently from the 31 platform milestones and the nine numbered repository delivery phases. It must not inflate the core platform completion counts.
+
+See [LangChain / LangGraph assessment](langchain-adoption-assessment.md), [workflow contract](langgraph-workflow-contract.md), [six-phase adoption roadmap](langgraph-adoption-roadmap.md), and [benchmark protocol](langgraph-benchmark-protocol.md).
+
+Current state: **2/6 workstream phases complete (33.3%)**; runtime implementation 0%; benchmark execution 0/30 valid runs. The machine-readable source is [registry/langgraph-adoption-roadmap.json](../registry/langgraph-adoption-roadmap.json). The current SQLite workflow engine remains the baseline. The first prototype, if approved after this review, must invoke the existing Claude Code CLI executor and preserve the existing task, routing, policy, workspace, and billing boundaries.
