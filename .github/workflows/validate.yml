@@ -33,5 +33,9 @@ jobs:
         run: python3 -m unittest discover -s tests/platform -p 'test_h0_inventory.py' -v
       - name: Smoke-test H0 inventory JSON output
         run: python3 tools/h0_inventory.py > /tmp/h0-inventory.json
+      - name: Validate H0 deployment decisions
+        run: python3 tests/platform/validate_h0_decisions.py
+      - name: Test H0 deployment decision safety invariants
+        run: python3 -m unittest tests/platform/test_h0_decisions.py -v
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
