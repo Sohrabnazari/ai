@@ -50,10 +50,10 @@ class CaptureAccountTests(unittest.TestCase):
         answers = self.max_answers()
         snapshot = capture_account.capture_snapshot(
             input_fn=lambda _prompt: next(answers), now=self.NOW,
-            environ={"ANTHROPIC_API_KEY": "never-store-this-value"},
+            environ={"ANTHROPIC_API_KEY": ""},
         )
         self.assertIs(snapshot["api_key_env_present"], True)
-        self.assertNotIn("never-store-this-value", json.dumps(snapshot))
+        self.assertNotIn("ANTHROPIC_API_KEY", json.dumps(snapshot))
         result = account.recommend(snapshot, account.load_json(account.CATALOG), self.NOW)
         self.assertEqual(result["status"], "blocked")
 
@@ -64,6 +64,16 @@ class CaptureAccountTests(unittest.TestCase):
             self.assertEqual(saved.stat().st_mode & 0o777, 0o600)
             self.assertEqual(saved.parent.stat().st_mode & 0o777, 0o700)
             self.assertEqual(json.loads(saved.read_text())["plan_tier"], "max")
+
+    def test_permissive_existing_parent_is_rejected_without_chmod(self):
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory) / "shared"
+            parent.mkdir()
+            parent.chmod(0o755)
+            output = parent / "account.json"
+            with self.assertRaisesRegex(account.AccountError, "mode 0700"):
+                capture_account.write_private_snapshot({"plan_tier": "max"}, output)
+            self.assertEqual(parent.stat().st_mode & 0o777, 0o755)
 
     def test_existing_output_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as directory:
