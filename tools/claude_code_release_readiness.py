@@ -220,9 +220,7 @@ def evaluate(snapshot: dict, evidence: dict, now: datetime | None = None) -> dic
         and billing.get("source") in {"provider_usage_ui", "team_admin"}
         and billing.get("confidence") in {"authoritative", "observed"}
     )
-    if not billing_verified:
-        fable_reasons.append("fable_billing_evidence_missing_stale_or_unverified")
-    elif tier in {"pro"} or team_standard:
+    if tier == "pro" or team_standard:
         if not billing_verified:
             fable_reasons.append("fable_billing_evidence_missing_stale_or_unverified")
         elif billing["usage_credits"] != "enabled":
