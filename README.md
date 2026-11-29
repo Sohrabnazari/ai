@@ -27,8 +27,10 @@ The script copies agents, prompts, tickets, and both agent configs. It writes `a
 ## Install the skill alone
 
 ```bash
-npx skills add Sohrabnazari/ai-template --skill frontend-workflow
+npx skills add Sohrabnazari/ai -y -a claude-code
 ```
+
+`Sohrabnazari/ai` is the short GitHub form of https://github.com/Sohrabnazari/ai. The repo has one skill, so `--skill frontend-workflow` is optional. Add `--copy` to copy the files instead of symlinking them.
 
 Commands for other skills, kept for later, are in `install-later.md`.
 
