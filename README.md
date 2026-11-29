@@ -266,14 +266,15 @@ Run the read-only local CLI doctor, then record exact plan details from each pro
 ```bash
 python3 tools/account_entitlement_discovery.py doctor
 python3 tools/account_entitlement_discovery.py capture --provider openai
-python3 tools/account_entitlement_discovery.py capture --provider anthropic
+python3 tools/account_entitlement_discovery.py probe-auth --provider anthropic
+python3 tools/account_entitlement_discovery.py capture --provider anthropic --probe-auth
 python3 tools/account_entitlement_discovery.py capture --provider xai
 python3 tools/account_entitlement_discovery.py capture --provider cursor
 python3 tools/account_entitlement_discovery.py capture --provider google
 python3 tools/account_entitlement_discovery.py report
 ```
 
-The doctor checks executable presence only. It does not run CLIs, inspect authentication, read credentials, or infer plan tiers. The guided capture records operator-observed plan/model evidence, self-reported authentication, and unknown quota by default. The report separates account eligibility from dispatch eligibility; a paid tier does not prove available quota.
+The doctor checks executable presence only. It does not run CLIs, inspect authentication, read credentials, or infer plan tiers. For Anthropic only, the opt-in `probe-auth` command runs `claude auth status` and retains a sanitized authentication summary; it does not inspect plan tier, model access, billing mode, or quota. Use `capture --probe-auth` to combine that local auth evidence with plan/model facts entered from the account UI. The report separates account eligibility from dispatch eligibility; a paid tier does not prove available quota.
 
 The default local inventory is `~/.config/ai-dev-kit/account-entitlements.json`. Never commit a populated inventory. See [account entitlement discovery](docs/account-entitlement-discovery.md).
 
