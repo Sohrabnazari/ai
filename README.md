@@ -202,3 +202,15 @@ Several open draft PRs cover overlapping Claude subscription routing, model/skil
 - [Machine-readable workstream registry](registry/phase-11-workstreams.json)
 
 The coordination registry is a snapshot, not a merge-status source. Draft PR artifacts are not counted as merged, and runtime implementation remains in the separate AI Coding Hub repository.
+
+
+## Provider account entitlement inventory
+
+Phase 11 R3 follow-up: a private, evidence-backed inventory for available provider accounts, subscription/API billing mode, plan tier, authentication, model capabilities and usage confidence. Reuses PR #50 routing, PR #29 symbolic account slots, PR #26 usage accounting and PR #81's fail-closed unknown-usage gate.
+
+- [Provider account entitlement guide](docs/provider-account-entitlement-inventory.md)
+- [Inventory schema](schemas/provider-account-inventory.schema.json)
+- [Synthetic inventory example](registry/provider-account-inventory.example.json)
+- [Offline inventory CLI](tools/provider_account_inventory.py)
+
+The populated inventory belongs in the operator's private config directory, not this repository. The initial CLI does not log in, inspect credentials, scrape provider websites, or claim real account tiers. Provider-specific read-only probes remain a later phase.
