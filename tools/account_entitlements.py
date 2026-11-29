@@ -70,7 +70,7 @@ def validate_snapshot(snapshot):
     require(snapshot.get("provider") in {"claude_code", "openai", "openai_codex", "xai", "google", "cursor", "other"},
             "invalid provider")
     require(snapshot.get("account_state") in {"available", "unavailable", "unknown"}, "invalid account state")
-    require(snapshot.get("billing_mode") in {"subscription", "api", "managed_workspace", "local", "unknown"},
+    require(snapshot.get("billing_mode") in {"subscription", "free", "api", "managed_workspace", "local", "unknown"},
             "invalid billing mode")
     auth = snapshot.get("authentication", {})
     require(auth.get("state") in {"authenticated", "not_authenticated", "expired", "unknown"},
@@ -97,11 +97,8 @@ def validate_snapshot(snapshot):
         parse_time(plan["verified_at"], "plan.verified_at")
     if plan.get("expires_at"):
         parse_time(plan["expires_at"], "plan.expires_at")
-    expected_auth_method = {"subscription": "native_subscription", "api": "provider_api",
-                            "managed_workspace": "managed_workspace", "local": "local_runtime"}
-    if snapshot.get("billing_mode") in expected_auth_method:
-        require(auth.get("method") == expected_auth_method[snapshot["billing_mode"]],
-                "authentication method does not match billing mode")
+    # Billing mode and authentication method are separate evidence fields.
+    # A mismatch is rejected by the evaluator, not inferred during validation.
     if snapshot.get("billing_mode") == "subscription":
         require(plan.get("status") in {"active", "trial", "unknown"},
                 "inactive subscription cannot be considered eligible")
@@ -159,6 +156,10 @@ def evaluate_subscription_eligibility(snapshot, requested_model, now):
     auth = snapshot.get("authentication", {})
     if auth.get("state") != "authenticated" or auth.get("confidence") not in {"authoritative", "observed"}:
         return "ineligible_authentication_unverified"
+    if auth.get("method") == "unknown":
+        return "ineligible_authentication_method_unknown"
+    if auth.get("method") != "native_subscription":
+        return "ineligible_authentication_method_mismatch"
     if not _fresh(auth.get("verified_at"), MAX_AUTH_AGE, now):
         return "needs_human_authentication_stale"
     if snapshot.get("billing_mode") != "subscription":
@@ -209,8 +210,12 @@ def evaluate_api_candidate(snapshot, requested_model, now):
         return "ineligible_authentication_unverified"
     if not _fresh(auth.get("verified_at"), MAX_AUTH_AGE, now):
         return "needs_human_authentication_stale"
-    if snapshot.get("billing_mode") != "api" or auth.get("method") != "provider_api":
+    if snapshot.get("billing_mode") != "api":
         return "ineligible_billing_mode"
+    if auth.get("method") == "unknown":
+        return "ineligible_authentication_method_unknown"
+    if auth.get("method") != "provider_api":
+        return "ineligible_api_authentication_method_mismatch"
     matching = [item for item in snapshot.get("capabilities", [])
                 if item.get("key") == "model_access" and item.get("value") == requested_model]
     if not matching or matching[0].get("state") != "available" or matching[0].get("confidence") not in {"authoritative", "observed"}:
