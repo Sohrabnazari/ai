@@ -286,3 +286,8 @@ xychart-beta
 The stage chart is not effort-weighted. R1 is not complete until CI and review pass. Runtime progress is zero until provider/worker behavior is exercised in the separate AI Coding Hub.
 
 See [provider routing architecture](provider-routing-architecture.md) and [Phase 11 implementation plan](provider-routing-implementation-plan.md). The machine-readable state is in [platform-roadmap.json](../registry/platform-roadmap.json).
+
+
+## Phase 11 cross-PR coordination
+
+The provider-routing workstream has related open draft PRs for Claude subscription orchestration (#37), Claude efficiency (#51), model/skill routing (#43), cost-aware usage (#26), and orchestration contracts (#53). These are overlapping or dependent workstreams, not additional independent global Phase 11 phases. Use the [reconciliation map](phase-11-workstream-reconciliation.md) before creating another routing/usage/orchestration branch. Do not count any open draft PR as merged.
