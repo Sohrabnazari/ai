@@ -12,8 +12,8 @@ Anthropic currently documents Ultra as 10x Pro weekly usage. Verified Ultra acco
 
 ## Source of truth and limits
 
-- Open [Claude Settings > Usage](https://claude.ai/settings/usage) while signed in to the account used by Claude Code.
-- Confirm the displayed plan is Ultra and record the weekly usage percentage/reset.
+- Confirm the subscription tier on your Claude account plan/billing page.
+- Open [Claude Settings > Usage](https://claude.ai/settings/usage) while signed in to the same account and record weekly usage/reset and the Ultra verification indicator.
 - For Ultra verification, the absence of a Current session bar indicates verified Ultra status. A visible bar means a temporary limit still applies.
 - Record whether Usage credits are enabled. Usage credits switch to pay-as-you-go pricing after included limits are exhausted; P8 blocks that path.
 - Monthly API credits are separate from subscription usage and are never counted as included Claude Code allowance.
