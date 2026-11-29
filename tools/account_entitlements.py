@@ -18,7 +18,7 @@ FORBIDDEN_KEYS = {
     "secret", "password", "billing_address", "payment_method"
 }
 SECRET_VALUE = re.compile(r"(sk-ant-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{12,})")
-EMAIL_VALUE = re.compile(r"(?i)\\b[^\\s@]+@[^\\s@]+\\.[^\\s@]+\\b")
+EMAIL_VALUE = re.compile(r"(?i)\b[^\s@]+@[^\s@]+\.[^\s@]+\b")
 MAX_AUTH_AGE = timedelta(minutes=60)
 MAX_PLAN_AGE = timedelta(days=7)
 MAX_CAPABILITY_AGE = timedelta(hours=24)
@@ -47,7 +47,7 @@ def parse_time(value, field):
 def walk_private_data(value, path="$"):
     if isinstance(value, dict):
         for key, child in value.items():
-            normalized = re.sub(r"([a-z0-9])([A-Z])", r"\\1_\\2", str(key)).lower().replace("-", "_")
+            normalized = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", str(key)).lower().replace("-", "_")
             require(normalized not in FORBIDDEN_KEYS, "sensitive field is forbidden: " + path + "." + key)
             yield from walk_private_data(child, path + "." + key)
     elif isinstance(value, list):
@@ -59,7 +59,12 @@ def walk_private_data(value, path="$"):
 
 
 def validate_snapshot(snapshot):
+    required = {"schema_version", "snapshot_id", "account_ref", "provider", "captured_at", "account_state", "authentication", "billing_mode", "plan", "capabilities", "source"}
+    require(set(snapshot) == required | ({"usage"} if "usage" in snapshot else set()), "snapshot fields do not match the contract")
     require(snapshot.get("schema_version") == "1.0.0", "unsupported snapshot version")
+    require(isinstance(snapshot.get("snapshot_id"), str) and snapshot["snapshot_id"], "snapshot_id is required")
+    parse_time(snapshot.get("captured_at"), "captured_at")
+    require(isinstance(snapshot.get("source"), str) and 1 <= len(snapshot["source"]) <= 160, "source provenance is required")
     require(re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", snapshot.get("account_ref", "")) is not None,
             "account_ref must be an opaque local alias")
     require(snapshot.get("provider") in {"claude_code", "openai", "openai_codex", "xai", "google", "cursor", "other"},
@@ -74,6 +79,7 @@ def validate_snapshot(snapshot):
             "invalid authentication method")
     require(auth.get("confidence") in {"authoritative", "observed", "operator_asserted", "unknown"},
             "invalid authentication confidence")
+    require(set(auth) <= {"state", "method", "confidence", "verified_at"}, "unexpected authentication fields")
     if auth.get("verified_at"):
         parse_time(auth["verified_at"], "authentication.verified_at")
     plan = snapshot.get("plan", {})
@@ -85,8 +91,17 @@ def validate_snapshot(snapshot):
             "invalid plan evidence source")
     require(plan.get("confidence") in {"authoritative", "observed", "operator_asserted", "unknown"},
             "invalid plan confidence")
+    require(set(plan) <= {"tier", "label", "status", "evidence_source", "confidence", "verified_at", "expires_at"},
+            "unexpected plan fields")
     if plan.get("verified_at"):
         parse_time(plan["verified_at"], "plan.verified_at")
+    if plan.get("expires_at"):
+        parse_time(plan["expires_at"], "plan.expires_at")
+    expected_auth_method = {"subscription": "native_subscription", "api": "provider_api",
+                            "managed_workspace": "managed_workspace", "local": "local_runtime"}
+    if snapshot.get("billing_mode") in expected_auth_method:
+        require(auth.get("method") == expected_auth_method[snapshot["billing_mode"]],
+                "authentication method does not match billing mode")
     if snapshot.get("billing_mode") == "subscription":
         require(plan.get("status") in {"active", "trial", "unknown"},
                 "inactive subscription cannot be considered eligible")
@@ -103,6 +118,13 @@ def validate_snapshot(snapshot):
         if capability.get("verified_at"):
             parse_time(capability["verified_at"], "capability.verified_at")
     usage = snapshot.get("usage", {})
+    require(set(usage) <= {"state", "source", "confidence", "remaining_units", "reset_at", "verified_at"},
+            "unexpected usage fields")
+    if "remaining_units" in usage:
+        require(isinstance(usage["remaining_units"], (int, float)) and usage["remaining_units"] >= 0,
+                "remaining_units must be non-negative")
+    if usage.get("reset_at"):
+        parse_time(usage["reset_at"], "usage.reset_at")
     require(usage.get("state") in {"available", "near_limit", "limit_reached", "unknown", "unavailable"},
             "invalid usage state")
     require(usage.get("source") in {"provider_account_api", "provider_cli", "runtime_signal",
@@ -112,9 +134,12 @@ def validate_snapshot(snapshot):
             "invalid usage confidence")
     if usage.get("verified_at"):
         parse_time(usage["verified_at"], "usage.verified_at")
-    if usage.get("confidence") != "authoritative":
-        require(usage.get("state") not in {"available", "near_limit", "limit_reached"},
-                "non-authoritative usage cannot claim a quota state")
+    if usage.get("source") == "operator_assertion":
+        require(usage.get("confidence") != "authoritative",
+                "operator-transcribed usage cannot be marked authoritative")
+    if usage.get("confidence") == "authoritative":
+        require(usage.get("source") in {"provider_account_api", "provider_cli", "runtime_signal"},
+                "authoritative usage must come from a provider-native or runtime source")
     for _ in walk_private_data(snapshot):
         pass
 
@@ -160,7 +185,7 @@ def evaluate_subscription_eligibility(snapshot, requested_model, now):
         return "needs_human_capability_stale"
 
     usage = snapshot.get("usage", {})
-    if usage.get("confidence") != "authoritative" or usage.get("state") in {"unknown", "unavailable"}:
+    if usage.get("source") not in {"provider_account_api", "provider_cli", "runtime_signal"} or usage.get("confidence") != "authoritative" or usage.get("state") in {"unknown", "unavailable"}:
         return "needs_human_usage_unknown"
     if usage.get("state") == "near_limit":
         return "pause_or_human_usage_near_limit"
@@ -184,7 +209,7 @@ def evaluate_api_candidate(snapshot, requested_model, now):
         return "ineligible_authentication_unverified"
     if not _fresh(auth.get("verified_at"), MAX_AUTH_AGE, now):
         return "needs_human_authentication_stale"
-    if snapshot.get("billing_mode") != "api":
+    if snapshot.get("billing_mode") != "api" or auth.get("method") != "provider_api":
         return "ineligible_billing_mode"
     matching = [item for item in snapshot.get("capabilities", [])
                 if item.get("key") == "model_access" and item.get("value") == requested_model]
@@ -193,7 +218,7 @@ def evaluate_api_candidate(snapshot, requested_model, now):
     if not _fresh(matching[0].get("verified_at"), MAX_CAPABILITY_AGE, now):
         return "needs_human_capability_stale"
     usage = snapshot.get("usage", {})
-    if usage.get("confidence") != "authoritative" or usage.get("state") != "available" or not _fresh(usage.get("verified_at"), MAX_USAGE_AGE, now):
+    if usage.get("source") not in {"provider_account_api", "provider_cli", "runtime_signal"} or usage.get("confidence") != "authoritative" or usage.get("state") != "available" or not _fresh(usage.get("verified_at"), MAX_USAGE_AGE, now):
         return "needs_human_budget_review"
     return "api_candidate_requires_explicit_human_approval"
 
@@ -202,6 +227,7 @@ def select_accounts(snapshots, requested_model, now):
     """Prefer existing eligible subscriptions; expose API candidates without selecting them."""
     subscriptions, api_candidates, rejected = [], [], []
     for snapshot in snapshots:
+        validate_snapshot(snapshot)
         if snapshot.get("billing_mode") == "api":
             decision = evaluate_api_candidate(snapshot, requested_model, now)
             if decision == "api_candidate_requires_explicit_human_approval":
@@ -248,6 +274,12 @@ def validate_policy(policy):
             "existing eligible subscriptions should be preferred")
     require(selection["api_fallback_requires_explicit_human_approval"] is True,
             "API fallback requires human approval")
+    require(selection["plan_tier_numeric_ranking"] is False,
+            "plan tier must not be used as a numeric account ranking")
+    require(selection["multiple_eligible_subscriptions_action"] == "human_select_without_automatic_rotation",
+            "multiple eligible subscriptions require an explicit operator choice")
+    require(selection["api_candidate_action"] == "list_for_human_approval_only",
+            "API candidates must not be selected automatically")
     require(policy["privacy"]["public_repository_may_contain_real_account_snapshots"] is False,
             "real account snapshots must remain private")
     require(policy["freshness"]["authentication_max_age_minutes"] == 60 and
