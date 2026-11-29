@@ -35,5 +35,7 @@ jobs:
         run: python3 tools/h0_inventory.py > /tmp/h0-inventory.json
       - name: Validate H0 deployment proposal
         run: python3 tests/platform/validate_h0_deployment_profile.py
+      - name: Test H0 deployment profile invariants
+        run: python3 -m unittest discover -s tests/platform -p 'test_h0_deployment_profile.py' -v
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
