@@ -86,6 +86,10 @@ def enqueue(database: str | Path, *, event_type: str, source_id: str, source_typ
         raise ValueError("idempotency_key must contain at least 8 characters")
     if not key_ref or not canonical_ref or not source_id:
         raise ValueError("key_ref, canonical_ref, and source_id are required")
+    if source_type not in ("markdown_note", "json_record", "conversation", "repository", "document", "media", "other"):
+        raise ValueError("unsupported source_type")
+    if canonical_ref.startswith(("/", "\\\\")) or "\\\\" in canonical_ref or ".." in canonical_ref.split("/"):
+        raise ValueError("canonical_ref must be a stable non-absolute reference without traversal")
     ciphertext = Path(payload_path).read_bytes()
     if not ciphertext.startswith(AGE_HEADER):
         raise ValueError("payload must be an age-v1 encrypted file; plaintext is never accepted")
@@ -97,14 +101,14 @@ def enqueue(database: str | Path, *, event_type: str, source_id: str, source_typ
         db.execute("BEGIN IMMEDIATE")
         try:
             existing = db.execute(
-                "SELECT event_id,ciphertext_sha256 FROM outbox_events WHERE idempotency_key=?",
+                "SELECT event_id,ciphertext_sha256,state FROM outbox_events WHERE idempotency_key=?",
                 (idempotency_key,),
             ).fetchone()
             if existing:
                 if existing["ciphertext_sha256"] != digest:
                     raise ValueError("idempotency key already exists with a different ciphertext digest")
                 db.execute("COMMIT")
-                return {"event_id": existing["event_id"], "state": "pending", "duplicate": True}
+                return {"event_id": existing["event_id"], "state": existing["state"], "duplicate": True}
             db.execute("""
                 INSERT INTO outbox_events (
                     event_id,idempotency_key,event_type,source_id,source_type,scope,classification,
