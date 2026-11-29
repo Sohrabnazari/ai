@@ -29,7 +29,7 @@ V1–V7 artifacts exist on the parent review branch; V9 adds employee/publisher 
 - CI: GitHub Actions run #1429 ended in `startup_failure` before any jobs were created; no tests ran.
 - Merge/release: not merged.
 
-The 90% figure counts subphases with repository artifacts; it is not effort-weighted, production readiness, or evidence of account growth. Live social account audit and measured growth remain 0/1.
+The 100% figure counts repository artifacts across all ten subphases; it is not effort-weighted, production readiness, or evidence of account growth. Live social account audit and measured growth remain 0/1.
 
 ## OpenCompany employee-runtime subtrack within V9
 
