@@ -21,6 +21,14 @@ class ProjectTemplateTests(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertTrue(all(item["status"] in {"available", "planned"} for item in catalog["templates"]))
         self.assertTrue({"generic", "frontend", "frontend-review", "backend", "fullstack", "monorepo", "microservices", "ai-native-production"} <= set(ids))
+        schema = json.loads((ROOT / "schemas/project-template.schema.json").read_text())
+        self.assertEqual(schema["properties"]["schema_version"]["const"], catalog["schema_version"])
+        pack_ids = set(json.loads((ROOT / "registry/packs.json").read_text()))
+        for item in catalog["templates"]:
+            self.assertTrue(set(item["packs"]) <= pack_ids, item["id"])
+            self.assertTrue(set(item["providers"]) <= {"claude", "codex", "cursor", "gemini", "grok"}, item["id"])
+            self.assertTrue(item["roles"])
+            self.assertTrue(item["workflows"])
 
     def test_list_shows_available_and_planned_templates(self):
         result = self.run_cli("list")
