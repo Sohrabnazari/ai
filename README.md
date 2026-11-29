@@ -192,7 +192,7 @@ Phase 11 adds provider-independent task routing, subscription-aware budgets, pro
 - [Provider adapter schema](schemas/provider-adapter.schema.json)
 - [Routing policy registry](registry/provider-routing.json)
 
-Phase 11 has 8 stages: 0 complete, 1 in progress (R1 contract foundation), and 7 planned. Runtime provider routing and handoff execution remain unimplemented; this repository change supplies contracts and CI validation only.
+Phase 11 has 8 stages: 0 complete, 1 in progress (R1 contract foundation), and 7 planned. Runtime provider routing and handoff execution remain unimplemented; this repository change supplies contracts and CI validation only. The R3 account-entitlement extension defines credential-free account snapshots, verified plan tiers, discovered model/features, authoritative usage windows, and no-rotation selection rules: [account entitlement routing](docs/account-entitlement-aware-routing.md).
 
 
 ## Phase 11 workstream reconciliation
