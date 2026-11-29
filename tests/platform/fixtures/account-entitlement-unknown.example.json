@@ -1,5 +1,6 @@
 {
   "schema_version": "1.0.0",
+  "snapshot_kind": "synthetic",
   "snapshot_id": "snapshot-example-unknown-001",
   "provider_id": "claude-code",
   "account_ref": "acct_0f1e2d3c4b5a",
