@@ -2,7 +2,7 @@
 
 One row per independently executable work item. Parent initiatives, epics, and stories group tasks; they are not implementation workers themselves.
 
-## Status and progress weights
+## Status weights
 
 | Status | Kanban | Weight |
 | --- | --- | ---: |
@@ -12,20 +12,16 @@ One row per independently executable work item. Parent initiatives, epics, and s
 | review, document, pr | In review | 0.9 |
 | done | Done | 1 |
 
-A blocked task retains its last valid weight. A worker's self-reported percentage never changes progress. Project progress is size-weighted:
-
-`sum(size × status_weight) / sum(size)`
-
-Report phase completion separately from task progress. A phase exits only when its deliverables and exit criteria are met.
+A blocked task retains its last valid weight. Progress is `sum(size × weight) / sum(size)`. Phase/category progress uses the same formula over the matching tasks. Agent-reported percentages do not change status weights.
 
 ## Scheduling rules
 
-- Only tasks with completed dependencies can start.
-- Each task has one worker, one isolated worktree, one branch, and normally one PR.
-- Default concurrency is three implementation workers; lower it for shared resources or constrained machines.
-- `owner_files` must not overlap, including parent/child paths. Also check migrations, generated files, package locks, public contracts, shared test resources, ports, and external side effects.
-- Unknown conflicts fail closed. Do not infer that disjoint files guarantee safe parallelism.
-- The worker cannot set `done`. The Opus lead verifies evidence and the human owner approves protected merges.
+- Only dependency-ready tasks can start.
+- Each task gets one Haiku worker, one isolated worktree, one branch, and normally one PR.
+- Default concurrency is three; reduce it for shared resources or machine limits.
+- Check file overlap, parent/child paths, migrations, generated files, package locks, public contracts, shared test resources, ports, and external side effects.
+- Unknown conflicts fail closed. The worker cannot expand `owner_files` or mark a task done.
+- Opus owns planning, scheduling, evidence review, and PR publication. Human owner approves protected merges.
 
 ## Task board
 
