@@ -1,3 +1,12 @@
+## Unreleased — Phase 13 account entitlement reporting and validation
+
+- Extended the local report to show provider/product, exact recorded plan tier/name, subscription state, billing mode, authentication status, model evidence, quota provenance, and separate account/dispatch eligibility.
+- Added explicit Free-tier semantics: a verified Free account with no paid subscription can be account-eligible for evidenced features, but missing authoritative quota still blocks automated dispatch.
+- Kept report output allowlisted; raw evidence references, credentials, account IDs, emails, cookies, and session IDs are not emitted.
+- Added regression coverage for synthetic Free and paid tiers, plan-aware report fields, unknown quota, and privacy exclusions.
+- Extended the isolated Phase 13 workflow to render the synthetic plan/quota report after validation and tests.
+- No real account inventory, account credentials, or provider account API was accessed.
+
 ## Unreleased — Phase 13 provider account entitlement discovery
 
 - Added a provider-neutral, strict account entitlement inventory schema and empty local-private template.
@@ -41,7 +50,6 @@
 - Added regression tests for profile validation, secret rejection, archive integrity, unsafe archive entries and overwrite behavior.
 - Kept project pack installation, provider-native settings and the remote AI Hub runtime within their existing ownership boundaries.
 - No subscription credential transfer, API entitlement, quota pooling, cross-platform dependency bootstrap or live orchestration runtime is claimed.
-
 
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
 
