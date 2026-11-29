@@ -17,9 +17,9 @@ class ReleaseReadinessTests(unittest.TestCase):
         cls.evidence = json.loads((ROOT / "tests/platform/fixtures/claude-code-runtime-evidence.example.json").read_text())
         cls.now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
 
-    def account(self, tier="pro"):
+    def account(self, tier="pro", account_ref="claude-primary"):
         return {
-            "schema_version": "1.0.0", "snapshot_id": "synthetic-claude", "account_ref": "claude-primary",
+            "schema_version": "1.0.0", "snapshot_id": "synthetic-claude", "account_ref": account_ref,
             "provider": "claude_code", "captured_at": "2026-11-29T11:50:00Z", "account_state": "available",
             "authentication": {"state": "authenticated", "method": "native_subscription",
                                "confidence": "authoritative", "verified_at": "2026-11-29T11:50:00Z"},
@@ -180,6 +180,33 @@ class ReleaseReadinessTests(unittest.TestCase):
         account["authentication"]["confidence"] = "operator_asserted"
         result = readiness.evaluate(account, self.evidence, self.now)
         self.assertFalse(result["features"]["cloud_environment_setup"]["dispatch_ready"])
+
+
+    def test_multiple_eligible_accounts_require_operator_choice(self):
+        report = readiness.evaluate_many(
+            [self.account("pro", "claude-primary"), self.account("max", "claude-secondary")],
+            [self.evidence, self.evidence],
+            self.now,
+        )
+        self.assertEqual(report["state"], "operator_must_choose")
+        self.assertEqual(report["eligible_account_refs"], ["claude-primary", "claude-secondary"])
+        self.assertIsNone(report["recommended_account_ref"])
+        self.assertFalse(report["automatic_account_selection"])
+        self.assertFalse(report["automatic_rotation"])
+
+    def test_one_eligible_account_is_reported_without_starting_dispatch(self):
+        report = readiness.evaluate_many(
+            [self.account("pro", "claude-primary"), self.account("free", "claude-free")],
+            [self.evidence, self.evidence],
+            self.now,
+        )
+        self.assertEqual(report["state"], "one_eligible_account")
+        self.assertEqual(report["recommended_account_ref"], "claude-primary")
+        self.assertFalse(report["automatic_account_selection"])
+
+    def test_account_and_runtime_evidence_files_must_be_paired(self):
+        with self.assertRaisesRegex(ValueError, "one matching runtime-evidence file"):
+            readiness.evaluate_many([self.account()], [], self.now)
 
 if __name__ == "__main__":
     unittest.main()
