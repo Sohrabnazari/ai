@@ -57,6 +57,24 @@ class InstallerTests(unittest.TestCase):
   source.write_text("base v2");self.runcli("install",self.target,"base","--apply")
   dest=self.target/".ai/vendor/packs/base/payload.txt";self.assertEqual(dest.read_text(),"base v2")
   self.runcli("rollback",self.target);self.assertEqual(dest.read_text(),"base content")
+
+ def test_registered_multi_agent_pack_install_and_rollback(self):
+  # Exercise the real registered pack against a temporary target, not a mocked catalog.
+  env=dict(os.environ,AI_TEMPLATE_ROOT=str(SCRIPT.parents[2]))
+  def run_real(*args):
+   r=subprocess.run(["python3",str(SCRIPT),*map(str,args)],env=env,text=True,capture_output=True)
+   if r.returncode:self.fail(r.stdout+r.stderr)
+   return r
+  self.assertIn("multi-agent-orchestration",run_real("plan",self.target,"multi-agent-orchestration").stdout)
+  run_real("install",self.target,"multi-agent-orchestration","--apply")
+  pack_root=self.target/".ai/vendor/packs/multi-agent-orchestration"
+  expected={"README.md","team-operating-model.md","benchmark-protocol.md","research-assessment.md","roadmap.md"}
+  self.assertEqual({p.name for p in pack_root.iterdir()},expected)
+  lock=json.loads((self.target/".ai/lock.json").read_text())
+  self.assertIn("multi-agent-orchestration",lock["packs"])
+  run_real("rollback",self.target)
+  self.assertFalse(pack_root.exists())
+  self.assertFalse((self.target/".ai/lock.json").exists())
  def test_symlinked_vendor_directory_is_rejected(self):
   outside=self.root/"outside";outside.mkdir()
   vendor=self.target/".ai/vendor";vendor.parent.mkdir();vendor.symlink_to(outside,target_is_directory=True)
