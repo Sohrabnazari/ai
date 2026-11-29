@@ -8,8 +8,12 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+
+MAX_ACCOUNT_EVIDENCE_AGE = timedelta(days=30)
+MAX_FUTURE_SKEW = timedelta(minutes=5)
 
 WEIGHTS = {
     "objective_fit": 0.30,
@@ -20,12 +24,27 @@ WEIGHTS = {
 }
 
 
-def _verified_entitlement(account: dict[str, Any], feature_id: str) -> str:
+def _evidence_is_fresh(value: str | None, now: datetime) -> bool:
+    if not value:
+        return False
+    try:
+        observed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if observed.tzinfo is None:
+        return False
+    age = now - observed
+    return -MAX_FUTURE_SKEW <= age <= MAX_ACCOUNT_EVIDENCE_AGE
+
+
+def _verified_entitlement(account: dict[str, Any], feature_id: str, now: datetime) -> str:
     matches = [item for item in account.get("entitlements", []) if item["feature_id"] == feature_id]
     if not matches:
         return "unknown"
     item = matches[-1]
-    if item["verification_state"] != "verified":
+    if item["verification_state"] != "verified" or not _evidence_is_fresh(item.get("verified_at"), now):
+        return "unknown"
+    if item.get("source") not in {"account_billing_ui", "platform_account_ui"}:
         return "unknown"
     return item["state"]
 
@@ -34,7 +53,9 @@ def score_account(
     account: dict[str, Any],
     required_capabilities: list[str] | None = None,
     required_entitlements: list[str] | None = None,
+    now: datetime | None = None,
 ) -> dict[str, Any]:
+    now = now or datetime.now(timezone.utc)
     required_capabilities = required_capabilities or ["profile_read", "analytics_read"]
     required_entitlements = required_entitlements or []
     fit = account.get("fit", {})
@@ -74,7 +95,7 @@ def score_account(
         eligibility = "conditional"
         reasons.append("Required capabilities are unverified: " + ", ".join(unknown_capabilities))
 
-    premium_states = [_verified_entitlement(account, feature) for feature in required_entitlements]
+    premium_states = [_verified_entitlement(account, feature, now) for feature in required_entitlements]
     if "unavailable" in premium_states:
         eligibility = "manual_workflow" if eligibility not in {"blocked"} else eligibility
         reasons.append("A required premium entitlement is verified as unavailable.")
@@ -104,10 +125,22 @@ def score_account(
         "blocked": "Do not plan account actions until the account is explicitly connected and verified.",
     }[eligibility]
     plan = account.get("plan", {})
+    plan_fresh = (
+        plan.get("verification_state") == "verified"
+        and plan.get("verification_source") in {"account_billing_ui", "platform_account_ui"}
+        and _evidence_is_fresh(plan.get("verified_at"), now)
+    )
+    plan_verification_state = "verified" if plan_fresh else (
+        "unknown" if plan.get("verification_state") in {"unknown", "not_applicable"} else "unverified"
+    )
+    if plan.get("verification_state") == "verified" and not plan_fresh:
+        reasons.append("Plan-tier evidence is stale or lacks account UI provenance; recheck Billing/Plan.")
     verified_entitlements = [
         {"feature_id": item["feature_id"], "state": item["state"], "verification_state": "verified"}
         for item in account.get("entitlements", [])
         if item.get("verification_state") == "verified"
+        and item.get("source") in {"account_billing_ui", "platform_account_ui"}
+        and _evidence_is_fresh(item.get("verified_at"), now)
     ]
     return {
         "account_ref": account["account_ref"],
@@ -115,7 +148,7 @@ def score_account(
         "plan_tier": {
             "tier_label": plan.get("tier_label", "Unknown"),
             "tier_class": plan.get("tier_class", "unknown"),
-            "verification_state": plan.get("verification_state", "unknown"),
+            "verification_state": plan_verification_state,
             **({"verification_source": plan["verification_source"]} if plan.get("verification_source") else {}),
             **({"verified_at": plan["verified_at"]} if plan.get("verified_at") else {}),
         },
@@ -133,9 +166,11 @@ def evaluate_inventory(
     objective: str = "professional_visibility",
     required_capabilities: list[str] | None = None,
     required_entitlements: list[str] | None = None,
+    now: datetime | None = None,
 ) -> dict[str, Any]:
+    now = now or datetime.now(timezone.utc)
     rankings = [
-        score_account(account, required_capabilities, required_entitlements)
+        score_account(account, required_capabilities, required_entitlements, now)
         for account in inventory["accounts"]
     ]
     rankings.sort(key=lambda item: (item["eligibility"] != "eligible", -item["score"], item["platform"]))
