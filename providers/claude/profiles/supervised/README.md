@@ -44,8 +44,26 @@ if [ ! -e .claude/settings.json ]; then
 else
   echo "Existing project settings preserved; merge reviewed keys manually."
 fi
+
+for src in providers/claude/profiles/supervised/agents/*.md; do
+  dst=".claude/agents/$(basename "$src")"
+  if [ -e "$dst" ]; then echo "SKIP existing: $dst"; else install -m 644 "$src" "$dst"; fi
+done
+if [ ! -e .claude/hooks/audit-event.py ]; then
+  install -m 755 providers/claude/profiles/supervised/hooks/audit-event.py .claude/hooks/audit-event.py
+fi
+if [ ! -e .claude/hooks/block-destructive.sh ]; then
+  install -m 755 providers/claude/settings/hooks/block-destructive.sh .claude/hooks/block-destructive.sh
+fi
 ```
-Copy individual agent files only after checking that their destination names do not already exist. Copy the audit hook and the existing destructive hook into the target's `.claude/hooks/`. Never overwrite custom agents or hooks.
+
+Install skills separately (this does not install agents or settings):
+```bash
+npx skills add Sohrabnazari/ai --skill supervised-feature-development -y -a claude-code
+npx skills add Sohrabnazari/ai --skill supervised-bug-investigation -y -a claude-code
+npx skills add Sohrabnazari/ai --skill supervised-code-review -y -a claude-code
+npx skills add Sohrabnazari/ai --skill supervised-release-readiness -y -a claude-code
+```
 
 Add `.claude/.runtime/` to the target `.gitignore` manually if absent; do not replace an existing ignore file.
 
