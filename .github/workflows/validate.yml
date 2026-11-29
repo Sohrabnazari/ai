@@ -31,3 +31,5 @@ jobs:
         run: python3 tests/platform/validate_roadmap.py
       - name: Validate Agent Intelligence contracts and research registry
         run: python3 tests/platform/validate_agent_intelligence.py
+      - name: Validate model routing and usage contracts
+        run: python3 tests/platform/validate_cost_routing.py
