@@ -32,6 +32,38 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertEqual(result["account_count"], 1)
         self.assertEqual(result["providers"], ["openai"])
 
+    def test_report_exposes_plan_capability_and_quota_provenance(self):
+        account = fixture()["accounts"][0]
+        report = entitlements.build_account_report(
+            account, "example-model",
+            now=datetime(2026, 11, 29, 17, 5, tzinfo=timezone.utc),
+        )
+        self.assertEqual(report["plan_tier"], "paid_individual")
+        self.assertEqual(report["plan_name"], "Synthetic paid plan")
+        self.assertEqual(report["billing_mode"], "subscription")
+        self.assertEqual(report["authentication_status"], "verified")
+        self.assertEqual(report["model_capability"]["status"], "enabled")
+        self.assertEqual(report["quota"]["state"], "unknown")
+        self.assertTrue(report["account_eligible"])
+        self.assertFalse(report["dispatch_eligible"])
+        self.assertNotIn("email", report)
+        self.assertNotIn("account_id", report)
+        self.assertNotIn("api_key", report)
+
+    def test_free_tier_without_subscription_can_be_account_eligible(self):
+        account = fixture()["accounts"][0]
+        account["plan_tier"] = "free"
+        account["plan_name"] = "Synthetic Free"
+        account["subscription_status"] = "not_applicable"
+        account["billing_mode"] = "included"
+        result = entitlements.evaluate_account(
+            account, "example-model",
+            now=datetime(2026, 11, 29, 17, 5, tzinfo=timezone.utc),
+        )
+        self.assertTrue(result["account_eligible"])
+        self.assertFalse(result["dispatch_eligible"])
+        self.assertIn("authoritative_available_quota_missing", result["reasons"])
+
     def test_unknown_plan_tier_is_never_account_eligible(self):
         data = fixture()["accounts"][0]
         data["plan_tier"] = "unknown"
