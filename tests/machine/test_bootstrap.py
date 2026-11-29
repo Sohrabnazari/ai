@@ -67,6 +67,14 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(runner.call_args.kwargs["shell"], False)
         self.assertEqual(runner.call_args.args[0], ["brew", "install", "git"])
 
+    def test_apply_rejects_modified_command_plan(self):
+        plan = bootstrap.build_plan("Darwin", lambda name: "/brew" if name == "brew" else None, False)
+        plan["commands"] = [["python", "-c", "print('unexpected')"]]
+        runner = Mock()
+        with self.assertRaisesRegex(bootstrap.BootstrapError, "allowlisted"):
+            bootstrap.apply_plan(plan, True, False, runner=runner, which=lambda name: "/brew")
+        runner.assert_not_called()
+
     def test_apply_fails_when_git_does_not_appear_after_install(self):
         plan = bootstrap.build_plan("Darwin", lambda name: "/brew" if name == "brew" else None, False)
         runner = Mock(return_value=subprocess.CompletedProcess(["brew", "install", "git"], 0))

@@ -113,6 +113,18 @@ def apply_plan(plan: dict, confirmed: bool, is_admin: bool,
         raise BootstrapError("No supported package installation plan is available.")
     if plan.get("requiresAdministrator") and not is_admin:
         raise BootstrapError("This package manager requires administrator privileges. Re-run explicitly from an elevated terminal; no elevation is attempted.")
+    manager = plan.get("packageManager")
+    allowed_managers = {
+        "Linux": LINUX_MANAGERS,
+        "Darwin": {"brew": ["brew", "install", "git"]},
+        "Windows": WINDOWS_MANAGERS,
+    }.get(plan.get("platform"), {})
+    expected = allowed_managers.get(manager)
+    if expected is None or commands[0] != expected:
+        raise BootstrapError("Plan does not match an allowlisted platform/package-manager command.")
+    expected_admin = manager in LINUX_MANAGERS or manager == "choco"
+    if bool(plan.get("requiresAdministrator")) != expected_admin:
+        raise BootstrapError("Plan privilege metadata does not match the selected package manager.")
     command = commands[0]
     if not isinstance(command, list) or not command or not all(isinstance(part, str) for part in command):
         raise BootstrapError("Invalid package-manager command.")
