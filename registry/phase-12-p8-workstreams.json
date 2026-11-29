@@ -112,7 +112,7 @@
     {
       "id": "phase12-p9-entitlement-dispatch",
       "branch": "feat/phase-12-p9-entitlement-dispatch-evaluator-2026-11-29",
-      "scope": "Deterministic eligibility/dispatch decision evaluator and tests",
+      "scope": "Deterministic eligibility/dispatch decision evaluator and tests; branch diverges from P8 PR #93 by 14 commits and is 45 commits behind that PR head",
       "state": "branch_exists_pr_not_found",
       "runtime_verified": false
     },
