@@ -146,11 +146,19 @@ def eligible_capabilities(snapshot: dict, policy: dict, provider_policy: dict, n
     if snapshot["snapshot_kind"] != "observed":
         return []
     max_age = int(policy["snapshot_max_age_hours"])
+    if observed > now.astimezone(timezone.utc):
+        return []
     if (now.astimezone(timezone.utc) - observed).total_seconds() > max_age * 3600:
         return []
     if now.astimezone(timezone.utc) >= expires:
         return []
     if snapshot["account_state"] != "connected" or not snapshot["selected_for_execution"]:
+        return []
+    execution_constraint = policy.get("provider_execution_constraints", {}).get(snapshot["provider_id"])
+    if execution_constraint and (
+        snapshot["auth_mode"] != execution_constraint["auth_mode"]
+        or snapshot["billing_mode"] != execution_constraint["billing_mode"]
+    ):
         return []
     if snapshot["runtime_compatibility"]["evidence_state"] != "passed":
         return []
@@ -164,6 +172,8 @@ def eligible_capabilities(snapshot: dict, policy: dict, provider_policy: dict, n
         if item["status"] == "available"
         and item["evidence_state"] == "verified"
         and item["evidence_source"] in policy["allowed_evidence_sources"]
+        and _timestamp(item["observed_at"]) <= now.astimezone(timezone.utc)
+        and (now.astimezone(timezone.utc) - _timestamp(item["observed_at"])).total_seconds() <= max_age * 3600
     )
 
 
