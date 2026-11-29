@@ -17,7 +17,9 @@ The reusable template foundation is on main. Six follow-on phases exist as open 
 | Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
 | Global Brain | 8 | 3 in progress, 5 planned | B1–B3 active; B4–B8 planned |
 | Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 active; E4–E9 planned |
-| Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 planned |\n| Agent Intelligence | 8 | 1 in progress, 7 planned | A1 source governance active; A2–A8 planned |\n| Provider routing and handoff | 8 | 1 in progress, 7 planned | R1 contracts active; R2–R8 planned |
+| Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 planned |
+| Agent Intelligence | 8 | 1 in progress, 7 planned | A1 source governance active; A2–A8 planned |
+| Provider routing and handoff | 8 | 1 in progress, 7 planned | R1 contracts active; R2–R8 planned |
 
 ## Delivery dependency graph
 
