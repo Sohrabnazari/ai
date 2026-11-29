@@ -4,52 +4,263 @@
   "title": "Claude account entitlement snapshot",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "snapshot_id", "observed_at", "provider", "plan_tier", "plan_source", "subscription_status", "cli", "assessment", "execution", "usage", "privacy"],
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "observed_at",
+    "provider",
+    "plan_tier",
+    "plan_source",
+    "subscription_status",
+    "cli",
+    "assessment",
+    "execution",
+    "usage",
+    "privacy"
+  ],
   "properties": {
-    "schema_version": { "const": "1.0.0" },
-    "snapshot_id": { "type": "string", "minLength": 1 },
-    "observed_at": { "type": "string", "format": "date-time" },
-    "provider": { "const": "claude-code" },
-    "plan_tier": { "enum": ["unknown", "free", "pro", "max", "team", "enterprise"] },
-    "plan_source": { "enum": ["unknown", "operator_attested", "admin_confirmed"] },
-    "subscription_status": { "enum": ["unknown", "active", "inactive"] },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "provider": {
+      "const": "claude-code"
+    },
+    "plan_tier": {
+      "enum": [
+        "unknown",
+        "free",
+        "pro",
+        "max",
+        "team",
+        "enterprise"
+      ]
+    },
+    "plan_source": {
+      "enum": [
+        "unknown",
+        "operator_attested",
+        "admin_confirmed"
+      ]
+    },
+    "subscription_status": {
+      "enum": [
+        "unknown",
+        "active",
+        "inactive"
+      ]
+    },
     "cli": {
-      "type": "object", "additionalProperties": false,
-      "required": ["available", "version"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "version"
+      ],
       "properties": {
-        "available": { "type": "boolean" },
-        "version": { "type": ["string", "null"] }
+        "available": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
-    "assessment": { "enum": ["eligible", "blocked", "unknown"] },
+    "assessment": {
+      "enum": [
+        "eligible",
+        "blocked",
+        "unknown"
+      ]
+    },
     "execution": {
-      "type": "object", "additionalProperties": false,
-      "required": ["mode", "max_concurrent_sessions", "model_capabilities_verified", "api_fallback_allowed", "external_provider_fallback_allowed"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "max_concurrent_sessions",
+        "model_capabilities_verified",
+        "api_fallback_allowed",
+        "external_provider_fallback_allowed"
+      ],
       "properties": {
-        "mode": { "enum": ["supervised", "needs_human"] },
-        "max_concurrent_sessions": { "const": 1 },
-        "model_capabilities_verified": { "const": false },
-        "api_fallback_allowed": { "const": false },
-        "external_provider_fallback_allowed": { "const": false }
+        "mode": {
+          "enum": [
+            "supervised",
+            "needs_human"
+          ]
+        },
+        "max_concurrent_sessions": {
+          "const": 1
+        },
+        "model_capabilities_verified": {
+          "const": false
+        },
+        "api_fallback_allowed": {
+          "const": false
+        },
+        "external_provider_fallback_allowed": {
+          "const": false
+        }
       }
     },
     "usage": {
-      "type": "object", "additionalProperties": false,
-      "required": ["state", "source", "confidence"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "source",
+        "confidence"
+      ],
       "properties": {
-        "state": { "const": "unknown" },
-        "source": { "const": "unknown" },
-        "confidence": { "const": "unknown" }
+        "state": {
+          "const": "unknown"
+        },
+        "source": {
+          "const": "unknown"
+        },
+        "confidence": {
+          "const": "unknown"
+        }
       }
     },
     "privacy": {
-      "type": "object", "additionalProperties": false,
-      "required": ["account_identifiers_saved", "credentials_saved", "raw_usage_saved"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_identifiers_saved",
+        "credentials_saved",
+        "raw_usage_saved"
+      ],
       "properties": {
-        "account_identifiers_saved": { "const": false },
-        "credentials_saved": { "const": false },
-        "raw_usage_saved": { "const": false }
+        "account_identifiers_saved": {
+          "const": false
+        },
+        "credentials_saved": {
+          "const": false
+        },
+        "raw_usage_saved": {
+          "const": false
+        }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "assessment": {
+            "const": "eligible"
+          }
+        },
+        "required": [
+          "assessment"
+        ]
+      },
+      "then": {
+        "properties": {
+          "plan_tier": {
+            "enum": [
+              "pro",
+              "max",
+              "team",
+              "enterprise"
+            ]
+          },
+          "plan_source": {
+            "enum": [
+              "operator_attested",
+              "admin_confirmed"
+            ]
+          },
+          "subscription_status": {
+            "const": "active"
+          },
+          "cli": {
+            "properties": {
+              "available": {
+                "const": true
+              },
+              "version": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "plan_tier": {
+                "const": "free"
+              }
+            },
+            "required": [
+              "plan_tier"
+            ]
+          },
+          {
+            "properties": {
+              "subscription_status": {
+                "const": "inactive"
+              }
+            },
+            "required": [
+              "subscription_status"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "assessment": {
+            "const": "blocked"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "cli": {
+            "properties": {
+              "available": {
+                "const": false
+              }
+            },
+            "required": [
+              "available"
+            ]
+          }
+        },
+        "required": [
+          "cli"
+        ]
+      },
+      "then": {
+        "properties": {
+          "cli": {
+            "properties": {
+              "version": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
