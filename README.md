@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
+The integrated roadmap tracks 47 milestones across the template, Brain, Engineering OS, Remote Hub, Agent Intelligence, and provider-routing tracks: 1 merged, 6 in open draft PRs, 9 in progress, and 31 planned. Counts describe milestone state, not effort-weighted completion.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -181,3 +181,15 @@ Phase 10 adds a provider-independent agent registry, instruction/pattern governa
 - [Research source registry](registry/agent-research-sources.json)
 
 Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source catalog, governance policy, schemas, and CI validator. A2–A8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
+
+
+## Phase 11 — Adaptive Provider Routing & Cross-Provider Handoff
+
+Phase 11 adds provider-independent task routing, subscription-aware budgets, provider adapter contracts, and checkpointed cross-provider handoff. Claude Code native subscription authentication is the only enabled provider in the initial policy; Codex, Gemini, Grok, and Cursor remain registered but disabled until compatibility evidence, authentication, and explicit budget approval exist.
+
+- [Provider routing architecture](docs/provider-routing-architecture.md)
+- [Eight-stage implementation plan and progress](docs/provider-routing-implementation-plan.md)
+- [Provider adapter schema](schemas/provider-adapter.schema.json)
+- [Routing policy registry](registry/provider-routing.json)
+
+Phase 11 has 8 stages: 0 complete, 1 in progress (R1 contract foundation), and 7 planned. Runtime provider routing and handoff execution remain unimplemented; this repository change supplies contracts and CI validation only.
