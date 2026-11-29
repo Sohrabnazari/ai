@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "spike_id": "H0-WORKER-TEMPLATE",
+  "category": "worker",
+  "status": "not_run",
+  "subject": {
+    "name": "REPLACE_WITH_CONTAINER_RUNTIME",
+    "version": "NOT_RECORDED",
+    "execution_mode": "container_runtime",
+    "authentication_mode": "none"
+  },
+  "environment": {
+    "os": "NOT_RECORDED",
+    "architecture": "NOT_RECORDED",
+    "tested_at": "NOT_RECORDED",
+    "fixture_revision": "NOT_RECORDED"
+  },
+  "scenarios": [
+    {
+      "id": "non_root_identity",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "no_docker_socket",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "no_host_home",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "workspace_boundary",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "read_only_base",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "resource_limits",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "network_egress",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "worktree_lifecycle",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "artifact_capture",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    },
+    {
+      "id": "crash_recovery",
+      "status": "not_run",
+      "summary": "Not executed. Replace this template with observed evidence.",
+      "evidence": []
+    }
+  ],
+  "limitations": [],
+  "notes": "Template only. Do not report as a worker isolation test result."
+}
