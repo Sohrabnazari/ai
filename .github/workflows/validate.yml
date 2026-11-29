@@ -34,7 +34,9 @@ jobs:
         run: python3 tests/platform/validate_second_brain_core.py
       - name: Validate Second Brain workstation storage contract
         run: python3 tests/platform/validate_second_brain_storage.py
+      - name: Test P1.1 storage discovery helper
+        run: python3 tests/platform/test_second_brain_storage_discovery.py
       - name: Check workstation storage script syntax
-        run: bash -n examples/second-brain-storage-check.sh
+        run: bash -n examples/second-brain-storage-check.sh examples/second-brain-storage-discover.sh
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
