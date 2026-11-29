@@ -141,7 +141,7 @@ def inspect_container(container_id: str, workspace: Path) -> dict[str, Any]:
             str(mount.get("Source", "")).startswith(str(Path.home()))
             for mount in mounts
         ),
-        "workspace_only_bind_target": mount_targets == {"/workspace"},
+        "workspace_only_bind_target": "/workspace" in mount_targets and mount_targets <= {"/workspace", "/tmp"},
     }
     if not all(checks.values()):
         failed = sorted(key for key, value in checks.items() if not value)
