@@ -1,0 +1,156 @@
+{
+  "$schema": "../schemas/phase-12-p8-workstreams.schema.json",
+  "schema_version": "1.0.0",
+  "audit_snapshot": {
+    "date": "2026-11-29",
+    "branch_count_before_reconciliation_branch": 126,
+    "pull_request_count": 94,
+    "p8_open_draft_prs": [90, 91, 93, 96, 97, 100, 101],
+    "closed_duplicate_prs": [88, 89, 92]
+  },
+  "ownership": {
+    "inventory_source": "phase11-r3-provider-account-inventory",
+    "entitlement_contract": "phase12-p8-provider-neutral-entitlement",
+    "provider_mapping": "phase12-p8-claude-feature-evidence",
+    "usage_authority": "phase12-p7-usage-recovery",
+    "routing_authority": "phase11-provider-routing",
+    "dispatch_evaluator": "phase12-p9-entitlement-dispatch"
+  },
+  "workstreams": [
+    {
+      "id": "phase11-r3-provider-account-inventory",
+      "pr": 98,
+      "branch": "feat/phase-11-provider-account-entitlement-inventory-2026-11-29",
+      "state": "open_draft",
+      "scope": "Private provider account inventory, symbolic aliases, plan/auth evidence, offline template and validator",
+      "role": "inventory_source",
+      "disposition": "retain_candidate",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-provider-neutral-entitlement",
+      "pr": 93,
+      "branch": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29",
+      "state": "open_draft",
+      "scope": "Provider-neutral account entitlement snapshot, policy, validator and deterministic eligibility/dispatch evaluator",
+      "role": "entitlement_contract",
+      "disposition": "preferred_baseline_candidate",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-claude-feature-evidence",
+      "pr": 97,
+      "branch": "feat/phase-12-p8-verified-account-entitlements-2026-11-29",
+      "state": "open_draft",
+      "scope": "Claude-specific plan and per-feature evidence, freshness and fail-closed eligibility",
+      "role": "provider_mapping",
+      "disposition": "integrate_unique_capability_mapping",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-operator-plan-capture",
+      "pr": 91,
+      "branch": "feat/phase-12-p8-account-entitlement-discovery-implementation-2026-11-29",
+      "state": "open_draft",
+      "scope": "Operator-attested local plan capture and offline validation",
+      "role": "operator_capture",
+      "disposition": "port_unique_capture_behavior",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-offline-capability",
+      "pr": 96,
+      "branch": "feat/phase-12-p8-offline-first-entitlements-2026-11-29",
+      "state": "open_draft",
+      "scope": "Local model/runtime detection and offline-first operation classification",
+      "role": "offline_policy",
+      "disposition": "keep_separate_from_entitlements",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-offline-entitlement-variant",
+      "pr": 90,
+      "branch": "feat/phase-12-p8-offline-entitlement-discovery-2026-11-29",
+      "state": "open_draft",
+      "scope": "Offline account entitlement snapshot and policy variant",
+      "role": "duplicate_entitlement_variant",
+      "disposition": "compare_then_consolidate",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-routing-variant",
+      "pr": 100,
+      "branch": "feat/phase-12-p8-entitlement-aware-routing-2026-11-29",
+      "state": "open_draft",
+      "scope": "Offline-first entitlement snapshot, policy and capability routing",
+      "role": "duplicate_entitlement_variant",
+      "disposition": "compare_then_consolidate",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-claude-ultra-profile",
+      "pr": 101,
+      "branch": "feat/phase-12-p8-claude-ultra-entitlement-preflight-2026-11-29",
+      "state": "open_draft",
+      "scope": "Claude Ultra-specific plan and usage observation with local thresholds",
+      "role": "provider_profile",
+      "disposition": "optional_profile_not_generic_default",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase11-r3-account-preflight-duplicate",
+      "pr": 92,
+      "branch": "feat/account-entitlement-preflight-phase-11-2026-11-29",
+      "state": "closed",
+      "scope": "Generic local account preflight with Claude auth-method probe",
+      "role": "duplicate_preflight",
+      "disposition": "closed_without_merge",
+      "runtime_verified": false
+    }
+  ],
+  "existing_follow_on_branches": [
+    {
+      "id": "phase12-p9-entitlement-dispatch",
+      "branch": "feat/phase-12-p9-entitlement-dispatch-evaluator-2026-11-29",
+      "scope": "Deterministic eligibility/dispatch decision evaluator and tests",
+      "state": "branch_exists_pr_not_found",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase13-local-account-discovery",
+      "branch": "feat/phase-13-local-account-entitlement-discovery-2026-11-29",
+      "scope": "Local account entitlement discovery CLI and synthetic tests",
+      "state": "branch_exists_pr_not_found",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase13-account-entitlement-report-ci",
+      "branch": "feat/phase-13-account-entitlement-report-ci-2026-11-29",
+      "scope": "Account entitlement report and CI",
+      "state": "branch_exists_pr_not_found",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase13-subscription-account-capacity",
+      "branch": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+      "scope": "Subscription account capacity and scheduling constraints",
+      "state": "branch_exists_pr_not_found",
+      "runtime_verified": false
+    }
+  ],
+  "phase_plan": [
+    {"id": 1, "name": "Branch and PR audit", "state": "complete"},
+    {"id": 2, "name": "Ownership and canonical-stack proposal", "state": "complete"},
+    {"id": 3, "name": "Consolidate inventory, entitlement and provider mapping", "state": "planned"},
+    {"id": 4, "name": "Validate consolidated CI and regression suite", "state": "planned"},
+    {"id": 5, "name": "Private account verification and supervised runtime tests", "state": "planned"}
+  ],
+  "safety": {
+    "usage_authority": "phase12-p7-only",
+    "api_billing_enabled_by_default": false,
+    "account_rotation_allowed": false,
+    "quota_pooling_allowed": false,
+    "automatic_plan_upgrade_allowed": false,
+    "real_account_data_in_public_repository": false
+  }
+}
