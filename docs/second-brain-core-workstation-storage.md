@@ -353,7 +353,7 @@ findmnt --mountpoint /mnt/brain-data -o TARGET,SOURCE,FSTYPE,UUID
 df -hT /mnt/brain-data
 # Create only the dedicated SBC directories.
 # Create the SSD symlink only after inspecting its destination.
-./examples/second-brain-storage-check.sh
+bash examples/second-brain-storage-check.sh
 ```
 
 The exact host-specific UUID and paths belong in an untracked local configuration. No setup command in this public template should format a disk or move/delete an existing corpus.
