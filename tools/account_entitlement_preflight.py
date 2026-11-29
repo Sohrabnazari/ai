@@ -16,7 +16,7 @@ TIMEOUT_SECONDS = 5
 PROVIDERS = ("claude-code", "chatgpt", "codex", "grok", "cursor")
 PLAN_TIERS = ("free", "pro", "max", "ultra", "team_standard", "team_premium",
               "enterprise", "supergrok", "business", "unknown")
-PLAN_SOURCES = ("provider-account-settings", "provider-usage-settings",
+PLAN_SOURCES = ("not-verified", "provider-account-settings", "provider-usage-settings",
                 "provider-admin-settings", "operator-attestation")
 AUTH_METHODS = ("claude.ai", "api_key", "api_key_helper", "third_party",
                 "oauth_token", "subscription", "api_billing", "none", "unknown")
@@ -41,7 +41,27 @@ def normalize_claude_auth(payload: object, exit_code: int) -> tuple[str, str]:
     return str(method), "authenticated"
 
 
+def apply_claude_environment_overrides(method: str, status: str, environ: dict[str, str] | None = None) -> tuple[str, str]:
+    """Detect override variable presence without reading, copying, or printing values."""
+    source = os.environ if environ is None else environ
+    if source.get("ANTHROPIC_API_KEY"):
+        return "api_key", "authenticated"
+    if source.get("ANTHROPIC_AUTH_TOKEN") or source.get("CLAUDE_CODE_OAUTH_TOKEN"):
+        return "oauth_token", "authenticated"
+    if source.get("ANTHROPIC_BASE_URL"):
+        return "third_party", "authenticated"
+    return method, status
+
+
 def probe_claude_auth(executable: str = "claude") -> tuple[str, str]:
+    # A non-empty API-key override takes precedence over a saved Claude
+    # subscription login. Detect presence only; never pass or print its value.
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return "api_key", "authenticated"
+    if os.environ.get("ANTHROPIC_AUTH_TOKEN") or os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+        return "oauth_token", "authenticated"
+    if os.environ.get("ANTHROPIC_BASE_URL"):
+        return "third_party", "authenticated"
     resolved = shutil.which(executable)
     if not resolved:
         return "unknown", "unknown"
@@ -84,7 +104,7 @@ def resolve_capabilities(provider: str, plan_tier: str, plan_verified: bool,
 
     if provider == "claude-code":
         capabilities["interactive_chat"] = "available"
-        paid_tiers = {"pro", "max", "ultra", "team_standard", "team_premium", "enterprise"}
+        paid_tiers = {"pro", "max", "ultra", "team_standard", "team_premium"}
         if plan_tier == "free":
             capabilities["subscription_coding_cli"] = "unavailable"
         elif plan_tier in paid_tiers and auth_status == "authenticated" and auth_method == "claude.ai":
