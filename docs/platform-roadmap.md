@@ -263,15 +263,15 @@ This is an eight-phase, single-selected-account optimization workstream under Ag
 | C5 | Bounded Claude subagents, dependency scheduling, isolated worktrees | Planned | Two-worker baseline; third worker only after benchmark evidence |
 | C6 | Controlled benchmark runner, quality metrics, usage analytics and chart data | Planned | Repeatable same-task baseline/optimized comparisons with sample size |
 | C7 | Allowance guardrails, runbooks, dashboard integration and continuous calibration | Planned | Subscription-only execution and human approval gates verified |
-| C8 | Claude Code 2.1.321+ release capability integration | In progress | Nine feature contracts, tier-aware Fable gates, cloud/storage/usage/session/effort/auto-mode safety; runtime verification remains pending |
+| C8 | Claude Code 2.1.321+ release capability integration | In progress | 16 release feature contracts across 12 subphases, tier-aware Fable gates, cloud/storage/usage/session/effort/auto-mode/write-boundary safety; runtime verification remains pending |
 
 ### C1 and C8 progress and implementation boundary
 
 - Contract/documentation delivery: C1 is complete and C8 artifacts are staged; 2 of 8 phases have artifacts (25%), with 1 of 8 fully complete (12.5%).
 - Runtime/evidence delivery: 0 of 8 phases complete (0%).
-- C8 subphase contract coverage: 9/9 (100%); runtime feature verification: 0/9.
+- C8 subphase contract coverage: 12/12 (100%); runtime feature verification: 0/16.
 - C1 does not claim a live collector, subscription quota API, router, scheduler, or dashboard.
-- C8 adds nine release-feature contracts, but no Anthropic desktop/CLI feature is implemented by this repository.
+- C8 adds 16 release-feature contracts across 12 subphases, but no Anthropic desktop/CLI feature is implemented by this repository.
 - Fable 5.2 requires v2.1.321+, exact `claude-fable-5-2` visibility, and separate Fable usage. Pro/Team Standard promo expiry is 2026-11-16; Max/Ultra/Team Premium reset window is no later than 2027-03-08 and remains account-verified.
 - Cloud API keys are collected only by a host-managed form that the model cannot read; storage deletion, settings writes, and trust-scope expansion remain approval-gated.
 - Historical workload proportions are normalized and redacted; absolute token counts and spend are not committed.
