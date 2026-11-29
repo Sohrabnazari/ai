@@ -46,6 +46,8 @@ def validate(instance: Any, schema: dict[str, Any], path: str) -> None:
     if expected_type and not type_checks[expected_type](instance):
         raise ValueError(f"{path}: expected {expected_type}")
 
+    if "not" in schema and matches(instance, schema["not"]):
+        raise ValueError(f"{path}: matched a forbidden schema")
     if "const" in schema and instance != schema["const"]:
         raise ValueError(f"{path}: expected constant {schema['const']!r}")
     if "enum" in schema and instance not in schema["enum"]:

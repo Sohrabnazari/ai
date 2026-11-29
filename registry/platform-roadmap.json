@@ -96,7 +96,8 @@
         {
           "id": "B3",
           "title": "Immutable source ingestion and deduplication",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "PR #13; contract only, runtime pending"
         },
         {
           "id": "B4",
@@ -144,7 +145,8 @@
         {
           "id": "E3",
           "title": "Ownership claims and concurrency scheduler",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "PR #13; contract only, runtime pending"
         },
         {
           "id": "E4",
@@ -244,7 +246,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 4,
-    "planned": 20
+    "in_progress": 6,
+    "planned": 18
   }
 }
