@@ -11,7 +11,12 @@
     "workstreams",
     "existing_follow_on_branches",
     "phase_plan",
-    "safety"
+    "safety",
+    "p9_evaluator_candidates",
+    "p11_provider_probe_candidates",
+    "p8_hardening_followups",
+    "roadmap_reconciliation",
+    "follow_up_scan"
   ],
   "properties": {
     "$schema": {
@@ -64,6 +69,10 @@
           "items": {
             "type": "integer"
           }
+        },
+        "latest_pr_number_seen": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -183,6 +192,15 @@
           "related_pr": {
             "type": "integer",
             "minimum": 1
+          },
+          "base_branch": {
+            "type": "string"
+          },
+          "base_roadmap_state": {
+            "type": "string"
+          },
+          "history_state": {
+            "type": "string"
           }
         }
       }
@@ -247,6 +265,238 @@
         },
         "real_account_data_in_public_repository": {
           "const": false
+        }
+      }
+    },
+    "p9_evaluator_candidates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_pr",
+        "canonical_branch",
+        "alternatives",
+        "canonical_reason",
+        "runtime_verified"
+      ],
+      "properties": {
+        "canonical_pr": {
+          "type": "integer",
+          "const": 128
+        },
+        "canonical_branch": {
+          "type": "string"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pr",
+              "role",
+              "disposition"
+            ],
+            "properties": {
+              "pr": {
+                "type": "integer"
+              },
+              "role": {
+                "type": "string"
+              },
+              "disposition": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "canonical_reason": {
+          "type": "string"
+        },
+        "runtime_verified": {
+          "const": false
+        }
+      }
+    },
+    "p11_provider_probe_candidates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inventory_pr",
+        "candidates",
+        "runtime_verified",
+        "preferred_pr"
+      ],
+      "properties": {
+        "inventory_pr": {
+          "type": "integer",
+          "const": 98
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pr",
+              "scope",
+              "disposition"
+            ],
+            "properties": {
+              "pr": {
+                "type": "integer"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "disposition": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "preferred_pr": {
+          "type": "integer",
+          "const": 120
+        },
+        "runtime_verified": {
+          "const": false
+        }
+      }
+    },
+    "p8_hardening_followups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pr",
+          "base_pr",
+          "scope",
+          "state"
+        ],
+        "properties": {
+          "pr": {
+            "type": "integer"
+          },
+          "base_pr": {
+            "type": "integer",
+            "const": 93
+          },
+          "scope": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "open_draft",
+              "closed"
+            ]
+          }
+        }
+      }
+    },
+    "roadmap_reconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_p8_branch",
+        "canonical_p8_milestones",
+        "p9_milestones",
+        "phase12_milestones",
+        "canonical_p8_p9_total",
+        "phase13_branch_reported_milestones",
+        "phase13_branch_phase12_count",
+        "expected_combined_milestones_after_p8_p9_stack",
+        "merge_gate"
+      ],
+      "properties": {
+        "canonical_p8_branch": {
+          "type": "string"
+        },
+        "canonical_p8_milestones": {
+          "type": "integer",
+          "const": 54
+        },
+        "p9_milestones": {
+          "type": "integer",
+          "const": 1
+        },
+        "phase12_milestones": {
+          "type": "integer",
+          "const": 9
+        },
+        "canonical_p8_p9_total": {
+          "type": "integer",
+          "const": 55
+        },
+        "phase13_branch_reported_milestones": {
+          "type": "integer",
+          "const": 59
+        },
+        "phase13_branch_phase12_count": {
+          "type": "integer",
+          "const": 7
+        },
+        "expected_combined_milestones_after_p8_p9_stack": {
+          "type": "integer",
+          "const": 61
+        },
+        "merge_gate": {
+          "type": "string"
+        }
+      }
+    },
+    "follow_up_scan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "branch_count",
+        "latest_pr_number_seen",
+        "p8_open_baseline_prs",
+        "p9_evaluator_prs",
+        "p11_provider_probe_prs",
+        "p13_followup_prs"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "branch_count": {
+          "type": "integer",
+          "const": 158
+        },
+        "latest_pr_number_seen": {
+          "type": "integer",
+          "const": 128
+        },
+        "p8_open_baseline_prs": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "uniqueItems": true
+        },
+        "p9_evaluator_prs": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "uniqueItems": true
+        },
+        "p11_provider_probe_prs": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "uniqueItems": true
+        },
+        "p13_followup_prs": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "uniqueItems": true
         }
       }
     }
