@@ -114,7 +114,7 @@ These subscriptions are not API credits. The local-first runtime must:
 - Treat account plan names as eligibility hints, not guaranteed quota. Use authoritative provider-reported limits only; token estimates are not subscription allowance.
 - Never scrape, export, or store session cookies, OAuth tokens, browser profiles, or provider credentials in the vault/outbox.
 - If a subscription or capability is unavailable, remain in offline mode; do not substitute an unapproved provider.
-- Route Claude/Grok work through the existing subscription orchestration profile (PR #27) and provider preflight (PR #85), instead of creating another model router. Account-entitlement discovery proposals already exist in PRs #88, #90, #91, #92, and #93; this outbox branch does not duplicate them. Select one canonical entitlement implementation before merging that stack.
+- Route Claude/Grok work through the existing subscription orchestration profile (PR #27) and provider preflight (PR #85), instead of creating another model router. Account-entitlement work already exists: PR #93 is the strongest provider-neutral P8 candidate; PRs #90/#91 are Claude-focused offline variants; PR #92 is a separate local preflight; PR #89 covers provider-routing entitlement contracts; PR #85 covers Claude/Grok CLI preflight. PR #88 was marked duplicate of #93. This outbox branch does not duplicate account discovery; reuse the reviewed canonical implementation when the account-aware online mode is integrated.
 - Do not enable ChatGPT/Codex/Gemini, API providers, local inference, or GPU-dependent features in this initial offline-first slice.
 
 Cloud processing is separate from capture:
