@@ -34,3 +34,5 @@ jobs:
         run: python3 tests/platform/validate_brain_workforce.py
       - name: Validate workspace agent and Brain orchestration policy
         run: python3 tests/platform/validate_workspace_orchestration.py
+      - name: Test read-only workspace inventory
+        run: python3 tests/platform/test_workspace_inventory.py
