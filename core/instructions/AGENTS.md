@@ -4,15 +4,15 @@ Shared rules for every coding agent. Claude, Codex, Cursor, Gemini, and Grok rea
 
 ## Shared engineering standards
 
-Apply the provider-neutral standards in this order:
+The provider-neutral reference standards are maintained in this kit:
 
-1. `core/instructions/engineering-principles.md`
-2. `core/instructions/coding-standards.md`
-3. `core/instructions/security.md`
-4. `core/instructions/testing.md`
-5. `core/instructions/git-workflow.md`
+- `core/instructions/engineering-principles.md`
+- `core/instructions/coding-standards.md`
+- `core/instructions/security.md`
+- `core/instructions/testing.md`
+- `core/instructions/git-workflow.md`
 
-Follow the workflow documents in `core/workflows/` for non-trivial work: brainstorm, planning, implementation, TDD, code review, verification, and branch completion. The active pack may add steps, but may not weaken security, ownership, or evidence requirements.
+The reusable workflow definitions are maintained in `core/workflows/`; role, task, and evidence contracts are in `core/contracts/`. These are source documents in the template repository. Do not assume they exist in a target checkout unless the selected pack or installer has explicitly installed them. The rules below remain the minimum portable instructions for a target project.
 
 ## Commands
 
