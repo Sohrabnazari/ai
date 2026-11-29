@@ -116,6 +116,16 @@ def main() -> None:
     if len(provider_ids) != len(set(provider_ids)):
         fail("provider IDs must be unique")
 
+    # The preflight must verify mount identity and must not perform destructive setup.
+    check_script = (ROOT / "examples" / "second-brain-storage-check.sh").read_text(encoding="utf-8")
+    for marker in ("mountpoint -q", "findmnt", "ACTUAL_UUID", '== "ext4"', "readlink -f"):
+        if marker not in check_script:
+            fail(f"storage preflight is missing required guard: {marker}")
+    lowered_script = check_script.lower()
+    for forbidden in ("mkfs.", "wipefs", "rm -rf", "rsync --delete"):
+        if forbidden in lowered_script:
+            fail(f"storage preflight contains forbidden destructive command: {forbidden}")
+
     # Public examples must not encode a real host's home path, mount UUID, or credentials.
     serialized = json.dumps(example)
     if "/home/" in serialized or "/run/media/" in serialized or re.search(r"[0-9a-f]{8}-[0-9a-f-]{27,}", serialized):
