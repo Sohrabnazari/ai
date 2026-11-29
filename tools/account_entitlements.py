@@ -165,7 +165,12 @@ def evaluate_account(account: dict, capability_name: str, *, now: datetime | Non
     if auth["status"] != "verified":
         account_ok = False
         reasons.append("authentication_unverified")
-    if account["subscription_status"] not in {"active", "trial"}:
+    subscription_ok = account["subscription_status"] in {"active", "trial"}
+    free_plan_without_subscription = (
+        account["plan_tier"] == "free"
+        and account["subscription_status"] == "not_applicable"
+    )
+    if not (subscription_ok or free_plan_without_subscription):
         account_ok = False
         reasons.append("subscription_not_active")
     if account["billing_mode"] not in {"subscription", "included"}:
@@ -196,6 +201,52 @@ def evaluate_account(account: dict, capability_name: str, *, now: datetime | Non
     }
 
 
+def build_account_report(account: dict, capability_name: str, *, now: datetime | None = None) -> dict:
+    """Expose plan and entitlement facts without returning identifiers or evidence payloads."""
+    capability = next(
+        (item for item in account["capabilities"]
+         if item["kind"] == "model" and item["name"] == capability_name),
+        None,
+    )
+    quota = account["quota"]
+    result = evaluate_account(account, capability_name, now=now)
+    result.update({
+        "provider": account["provider"],
+        "product": account["product"],
+        "plan_tier": account["plan_tier"],
+        "plan_name": account["plan_name"],
+        "subscription_status": account["subscription_status"],
+        "billing_mode": account["billing_mode"],
+        "authentication_status": account["authentication"]["status"],
+        "tier_evidence": {
+            "source": account["tier_evidence"]["source"],
+            "confidence": account["tier_evidence"]["confidence"],
+            "observed_at": account["tier_evidence"]["observed_at"],
+        },
+        "model_capability": None if capability is None else {
+            "name": capability["name"],
+            "status": capability["status"],
+            "evidence_source": capability["evidence"]["source"],
+            "evidence_confidence": capability["evidence"]["confidence"],
+            "observed_at": capability["evidence"]["observed_at"],
+        },
+        "quota": {
+            key: quota[key] for key in ("state", "source", "confidence", "observed_at", "remaining_units", "unit", "reset_at")
+            if key in quota
+        },
+    })
+    return result
+
+
+def build_report(data: dict, *, now: datetime | None = None) -> dict:
+    rows = []
+    for account in data["accounts"]:
+        model_names = [item["name"] for item in account["capabilities"] if item["kind"] == "model"]
+        for model_name in model_names or ["(no model recorded)"]:
+            rows.append(build_account_report(account, model_name, now=now))
+    return {"inventory_valid": True, "account_count": len(data["accounts"]), "accounts": rows}
+
+
 def load_json(path: Path) -> object:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -219,9 +270,8 @@ def write_template(path: Path) -> None:
         }
     }
     path.parent.mkdir(parents=True, exist_ok=True)
-    flags = "x"
     try:
-        with path.open(flags, encoding="utf-8") as handle:
+        with path.open("x", encoding="utf-8") as handle:
             handle.write(json.dumps(template, indent=2) + "\n")
     except FileExistsError as exc:
         raise InventoryError(f"Refusing to overwrite existing file: {path}") from exc
@@ -247,12 +297,7 @@ def main() -> int:
         if args.command == "validate":
             print(json.dumps(summary, indent=2))
             return 0
-        rows = []
-        for account in data["accounts"]:
-            model_names = [c["name"] for c in account["capabilities"] if c["kind"] == "model"]
-            for model in model_names or ["(no model recorded)"]:
-                rows.append(evaluate_account(account, model))
-        print(json.dumps({"inventory_valid": True, "accounts": rows}, indent=2))
+        print(json.dumps(build_report(data), indent=2))
         return 0
     except InventoryError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
