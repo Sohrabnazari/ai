@@ -141,7 +141,10 @@ def build_inventory(workspace_root: Path, policy: dict, probe_versions: bool = F
 
 
 def write_inventory(output: Path, workspace_root: Path, payload: dict) -> None:
-    allowed = (workspace_root / "Planning" / "agent-orchestration").resolve()
+    allowed_path = workspace_root / "Planning" / "agent-orchestration"
+    if not contained(allowed_path, workspace_root):
+        raise ValueError("Planning/agent-orchestration/ must not resolve outside the workspace")
+    allowed = allowed_path.resolve()
     destination = output if output.is_absolute() else workspace_root / output
     resolved = destination.resolve(strict=False)
     if not contained(resolved, allowed):
