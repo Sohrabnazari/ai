@@ -1,14 +1,14 @@
+- Repository audit at 2026-11-29: 164 branches and 129 PR records (106 open, 23 closed, 0 merged); no live provider account was queried.
+
+## Unreleased — Phase 12 P8 canonical account entitlement projection
+
+- Connected the PR #98 private inventory, PR #93 provider-neutral entitlement contract and PR #97 Claude feature evidence through a one-way offline projection.
+- Kept P7 as the sole usage authority; inventory usage is never copied into the P8 snapshot.
+- Added explicit Free billing representation and separated billing mode from authentication method; unknown auth methods fail closed for subscription/API dispatch.
+- Added alias-digest matching, explicit provider/feature maps, expiry handling, private no-overwrite output, synthetic fixtures and consolidated CI coverage.
+- Phase 12 P8 reconciliation: 2/5 phases complete, Phase 3 in progress, 2/5 planned. No live account or runtime verification is claimed.
+
 # Changelog
-
-## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
-
-- Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
-- Added fail-closed eligibility checks for account state, authentication freshness, plan evidence, exact model capability, and authoritative usage freshness.
-- Added account selection rules: one eligible subscription may be recommended; multiple eligible subscriptions require operator choice; API candidates are approval-gated and never selected automatically.
-- Explicitly prohibited plan-tier-as-capability inference, quota pooling, identity switching, automatic rotation, automatic upgrades, and silent API fallback.
-- Added an Anthropic/Claude plan catalog and operator-guided local evidence helper for /status, /usage, /model, and Settings > Billing. No provider login, private API call, or credential read is performed.
-- Added synthetic Max/Ultra/unknown fixtures, privacy/freshness/selection regression tests, and a dedicated CI workflow that also re-runs inherited P7 recovery tests.
-- P8 remains a draft contract slice: local-private inventory storage, provider-specific discovery adapters, and live Hub routing remain future runtime work.
 
 ## Unreleased — Phase 12 P7 usage-aware recovery
 
@@ -99,18 +99,3 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
-
-
-## Unreleased — Phase 12 P8 account entitlement discovery
-
-- Added a provider-neutral, privacy-safe account entitlement snapshot schema and a synthetic fixture.
-- Added a tier-aware eligibility policy that prefers already connected eligible accounts but requires fresh authentication and runtime model/tool capability evidence.
-- Explicitly disabled quota pooling, account identity switching, automatic account rotation, automatic plan upgrades, and unapproved API fallback.
-- Added a standard-library contract validator, safety regression tests, and a dedicated GitHub Actions workflow.
-- Real account inventory and provider entitlement adapters remain local-runtime work; no live account was queried and no real account details are committed.
-
-- Added the first provider-specific Claude account profile, published-plan entitlement catalog, local doctor/template/validate/recommend commands, and synthetic Free/Max/Ultra/unknown fixtures. Verified Ultra behavior is gated by explicit verification; plan tier never raises the two-session concurrency cap.
-- Added explicit active/trial/expired/suspended subscription status and fresh authentication evidence; stale authentication, expired/suspended plans, unknown status, stale usage, and unverified model access fail closed.
-- Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
-- Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
-- Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
