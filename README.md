@@ -42,7 +42,7 @@ See [the pack catalog](packs/README.md) and [the pack authoring contract](docs/p
 
 ## Production engineering team
 
-The [production-engineering pack](packs/production-engineering/README.md) provides Sol and Luna coordination roles plus 20 specialist roles across eight departments. It includes project, feature, bug-fix, security, release, incident, and maintenance workflows, plus reusable policies and templates. It is a project-local capability pack, not the Remote AI Hub server. Installation does not provision infrastructure, install monitoring, access production secrets, or autonomously deploy.
+The [production-engineering pack](packs/production-engineering/README.md) provides Sol and Luna coordination roles plus 20 specialist roles across eight departments. It includes project, feature, bug-fix, security, release, incident, and maintenance workflows, plus reusable policies and templates. It includes the configurable 15-stage software engineering lifecycle and is a project-local capability pack, not the Remote AI Hub server. Installation does not provision infrastructure, install monitoring, access production secrets, or autonomously deploy.
 
 ## Safe pack installation
 
