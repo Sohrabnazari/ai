@@ -15,9 +15,9 @@ The reusable template foundation is on main. Six follow-on phases exist as open 
 | Safe installer | 1 | Draft PR | #4, depends on #3 |
 | Installer regression/release | 1 | Draft PR | #5, depends on #4 |
 | Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
-| Global Brain | 8 | 2 in progress, 6 planned | B1–B2 in this branch; B3–B8 planned |
-| Engineering OS | 9 | 2 in progress, 7 planned | E1–E2 in this branch; E3–E9 planned |
-| Remote hub runtime | 7 | Planned | H0–H6 in remote-hub implementation plan |
+| Global Brain | 8 | 3 in progress, 5 planned | B1–B3 in this branch; B4–B8 planned |
+| Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 in this branch; E4–E9 planned |
+| Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol/contract work is in this branch; runtime experiments remain not run |
 
 ## Delivery dependency graph
 
@@ -100,7 +100,7 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **31 milestones**, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **39 milestones**, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
@@ -157,3 +157,31 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 | **Total** | **31** | **100%** |
 
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
+
+
+## Personal Visibility Agency — Phase 10
+
+| ID | Deliverable | Acceptance gate | State |
+|---|---|---|---|
+| V1 | AI employee and agent-team research | Source-linked comparison and license boundaries | In progress |
+| V2 | Agency architecture and privacy boundary | Clear ownership across Brain, Engineering OS, and runtime | In progress |
+| V3 | Specialist roles and publishing policy | Role contracts and human approval gates | In progress |
+| V4 | Profile, content, and community workflows | Reusable procedures with exit criteria | In progress |
+| V5 | Task board and ticket templates | Dependencies, blockers, and evidence fields | In progress |
+| V6 | Social content and profile audit contracts | Schemas, synthetic fixtures, safety validation | In progress |
+| V7 | Pack registration, installer, and CI validation | Safe install and CI evidence | In progress |
+| V8 | Real profile audit and 30-day improvement cycle | Authorized account baseline and measured outcomes | Planned |
+
+The Personal Visibility Agency is a capability pack, not a separate runtime or sixth platform plane. Account data stays in private/project storage. See [Phase 10 architecture](personal-visibility-agency.md), [research](personal-visibility-research.md), and [roadmap](personal-visibility-roadmap.md).
+
+### Updated roadmap counts
+
+The machine-readable registry contains 39 milestones across five tracks: 1 merged, 6 draft PR, 14 in progress, and 18 planned. Counts represent milestone states, not effort-weighted completion. Phase 10 kit milestones are on a review branch; V8 requires authorized real account data.
+
+```mermaid
+xychart-beta
+  title "AI Native roadmap milestones by delivery state"
+  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
+  y-axis "Milestones" 0 --> 18
+  bar [1, 6, 14, 18]
+```
