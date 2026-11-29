@@ -11,6 +11,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+FABLE_MODEL_ALIASES = {"fable", "claude-fable-5-2"}
 
 
 def load_json(path):
@@ -116,6 +117,8 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy):
         return decision(snapshot, model_alias, "needs_human", "plan_evidence_unverified", tier=tier)
     if not is_fresh(plan_evidence.get("observed_at"), now, plan_age):
         return decision(snapshot, model_alias, "needs_human", "plan_evidence_stale", tier=tier)
+    if tier in {"team_standard", "team_premium"} and plan_evidence.get("source") != "team_admin":
+        return decision(snapshot, model_alias, "needs_human", "team_plan_requires_admin_evidence", tier=tier)
 
     # Validate provenance and freshness before trusting any usage state.
     # Estimates and token counts are never quota evidence.
@@ -145,12 +148,32 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy):
     if not isinstance(aliases, list) or model_alias not in aliases:
         return decision(snapshot, model_alias, "blocked", "requested_model_not_available", tier=tier)
 
-    if model_alias == "fable":
+    if model_alias in FABLE_MODEL_ALIASES:
         fable = tier_facts.get("fable_entitlement", "unknown")
         if fable == "not_included":
             return decision(snapshot, model_alias, "blocked", "feature_not_included_in_plan", tier=tier)
-        if fable in {"usage_credits_only", "unknown", "not_documented"}:
+        if fable != "included_with_separate_weekly_limit":
             return decision(snapshot, model_alias, "needs_human", "separate_feature_entitlement_unverified", tier=tier)
+
+        # Fable has a separate allowance. General account usage cannot stand in for it.
+        fable_usage = snapshot.get("fable_usage")
+        if not isinstance(fable_usage, dict):
+            return decision(snapshot, model_alias, "needs_human", "fable_usage_evidence_missing", tier=tier)
+        fable_evidence = fable_usage["evidence"]
+        if fable_evidence.get("confidence") != "authoritative":
+            return decision(snapshot, model_alias, "needs_human", "fable_usage_not_authoritative", tier=tier)
+        if fable_evidence.get("capture_mode") not in {"provider_native", "admin_console"}:
+            return decision(snapshot, model_alias, "needs_human", "fable_usage_not_provider_native", tier=tier)
+        if fable_evidence.get("source") not in {"claude_code_usage", "claude_settings_usage", "team_admin"}:
+            return decision(snapshot, model_alias, "needs_human", "fable_usage_source_not_authoritative", tier=tier)
+        if not is_fresh(fable_usage.get("observed_at"), now, usage_age):
+            return decision(snapshot, model_alias, "needs_human", "fable_usage_stale_or_missing", tier=tier)
+        if fable_usage["state"] == "limit_reached":
+            return decision(snapshot, model_alias, "paused", "authoritative_fable_usage_limit_reached", tier=tier)
+        if fable_usage["state"] == "near_limit":
+            return decision(snapshot, model_alias, "needs_human", "fable_usage_near_limit", tier=tier)
+        if fable_usage["state"] != "available":
+            return decision(snapshot, model_alias, "needs_human", "fable_usage_unknown_or_unavailable", tier=tier)
 
     usage_window = tier_facts.get("usage_window")
     if tier == "ultra" and snapshot["ultra_verification"] != "verified":
