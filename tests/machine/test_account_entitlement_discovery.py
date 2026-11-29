@@ -61,6 +61,14 @@ class AccountEntitlementDiscoveryTests(unittest.TestCase):
         self.assertNotIn("email", json.dumps(record).lower())
         self.assertNotIn("token", json.dumps(record).lower())
 
+    def test_api_key_cannot_be_recorded_as_subscription_auth(self):
+        with self.assertRaisesRegex(inventory_tools.InventoryError, "API-key authentication"):
+            discovery.build_account_record(
+                provider="openai", account_ref="openai-primary", plan_tier="paid_individual",
+                plan_name="Plus", subscription_status="active", billing_mode="subscription",
+                auth_method="api_key", auth_status="verified", models=["gpt-example"],
+            )
+
     def test_email_like_plan_name_is_rejected(self):
         with self.assertRaisesRegex(inventory_tools.InventoryError, "no email/account identifier"):
             discovery.build_account_record(
