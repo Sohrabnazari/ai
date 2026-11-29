@@ -229,6 +229,7 @@ def make_template() -> dict:
         "plan_tier": "unknown",
         "auth_method": "unknown",
         "api_key_env_present": False,
+        "auth_evidence": {"state": "unknown", "source": "unknown", "observed_at": datetime.now(timezone.utc).isoformat()},
         "plan_evidence": {"state": "unverified", "source": "unknown", "observed_at": datetime.now(timezone.utc).isoformat()},
         "usage_evidence": {"confidence": "unknown", "source": "unknown"},
         "usage_state": "unknown",
@@ -247,14 +248,103 @@ def doctor() -> dict:
         "anthropic_api_key_env_present": bool(os.environ.get("ANTHROPIC_API_KEY")),
         "account_or_authentication_inspected": False,
         "instructions": [
-            "Inside Claude Code run /status and record only the auth method.",
-            "Run /usage and record the current status (available, near_limit, limit_reached, or unknown).",
+            "Inside Claude Code run /status and record the authentication state/method and current usage status.",
+            "Use Settings > Usage when the exact session/weekly reset state is needed; do not estimate remaining quota.",
             "Run /model and record only model aliases actually listed for this account.",
             "Confirm plan/seat tier in Claude Settings > Billing or with the organization admin.",
             "Do not paste raw terminal output, emails, account IDs, tokens, or credentials into the snapshot."
         ]
     }
 
+
+
+def ask_choice(input_fn, label: str, choices: set[str], default: str) -> str:
+    options = ", ".join(sorted(choices))
+    value = input_fn(f"{label} ({options}) [{default}]: ").strip() or default
+    require(value in choices, f"Invalid {label}: {value!r}")
+    return value
+
+
+def capture_snapshot(input_fn=input, now: datetime | None = None) -> dict:
+    """Build a redacted snapshot from operator-entered facts; never reads provider state."""
+    now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    observed_at = now.isoformat()
+    snapshot_id = input_fn("Local account alias (not email, username, or account ID): ").strip()
+    require(re.fullmatch(r"[a-z0-9][a-z0-9-]{2,63}", snapshot_id) is not None,
+            "Use a lowercase local alias containing 3-64 letters, digits, or hyphens.")
+    plan_tier = ask_choice(input_fn, "Plan tier", TIERS, "unknown")
+    auth_method = ask_choice(input_fn, "Authentication method", AUTH, "unknown")
+    auth_state = ask_choice(input_fn, "Authentication state from /status",
+                            {"authenticated", "not_authenticated", "unknown"}, "unknown")
+    auth_source = ask_choice(input_fn, "Authentication evidence source",
+                              {"claude_code_status", "operator_confirmation", "unknown"},
+                              "claude_code_status" if auth_state != "unknown" else "unknown")
+    plan_state = ask_choice(input_fn, "Plan evidence state", {"verified", "unverified"}, "unverified")
+    plan_source = ask_choice(input_fn, "Plan evidence source",
+                             {"claude_settings_billing", "team_admin", "manual_confirmation", "unknown"},
+                             "claude_settings_billing" if plan_state == "verified" else "unknown")
+    usage_state = ask_choice(input_fn, "Current usage state from /status or Settings > Usage",
+                             {"available", "near_limit", "limit_reached", "unknown", "unavailable"}, "unknown")
+    usage_source = ask_choice(input_fn, "Usage evidence source",
+                              {"claude_code_status", "claude_code_usage", "claude_settings_usage", "team_admin", "unknown"},
+                              "claude_code_status" if usage_state != "unknown" else "unknown")
+    aliases_raw = input_fn("Model aliases shown by /model (comma-separated; blank if unknown): ").strip()
+    aliases = sorted({item.strip() for item in aliases_raw.split(",") if item.strip()})
+    require(all(re.fullmatch(r"[a-zA-Z0-9._-]{1,80}", item) for item in aliases),
+            "Model aliases may contain only letters, digits, dot, underscore, and hyphen.")
+    ultra_verification = "not_applicable"
+    if plan_tier == "ultra":
+        ultra_verification = ask_choice(input_fn, "Ultra no-five-hour-limit verification",
+                                         {"verified", "unverified"}, "unverified")
+    usage_confidence = "authoritative" if usage_source != "unknown" else "unknown"
+    return {
+        "schema_version": "1.0.0",
+        "snapshot_id": snapshot_id,
+        "provider": "claude-code",
+        "plan_tier": plan_tier,
+        "auth_method": auth_method,
+        "api_key_env_present": bool(os.environ.get("ANTHROPIC_API_KEY")),
+        "auth_evidence": {"state": auth_state, "source": auth_source, "observed_at": observed_at},
+        "plan_evidence": {
+            "state": plan_state if plan_tier != "unknown" else "unverified",
+            "source": plan_source,
+            "observed_at": observed_at
+        },
+        "usage_evidence": {"confidence": usage_confidence, "source": usage_source},
+        "usage_state": usage_state,
+        "usage_observed_at": observed_at if usage_source != "unknown" else None,
+        "available_model_aliases": aliases,
+        "models_observed_at": observed_at if aliases else None,
+        "models_source": "claude_code_model" if aliases else "unknown",
+        "ultra_verification": ultra_verification,
+        "notes": "Local-only operator capture. Raw command output, account identifiers, credentials, and billing details are intentionally excluded."
+    }
+
+
+def write_private_json(path: Path, value: dict, overwrite: bool = False) -> None:
+    path = path.expanduser()
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    flags = os.O_WRONLY | os.O_CREAT
+    flags |= os.O_TRUNC if overwrite else os.O_EXCL
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    fd = os.open(path, flags, 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            fd = -1
+            json.dump(value, handle, indent=2)
+            handle.write("\n")
+    finally:
+        if fd >= 0:
+            os.close(fd)
+
+
+def require_private_output_path(path: Path) -> Path:
+    resolved = path.expanduser().resolve()
+    require(resolved != ROOT and ROOT not in resolved.parents,
+            "Account snapshots must be stored outside the public repository checkout.")
+    return resolved
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
