@@ -110,6 +110,8 @@ def build_account_record(
         raise inventory_tools.InventoryError("Invalid plan tier, subscription status, or billing mode.")
     if auth_method not in AUTH_METHODS or auth_status not in AUTH_STATUSES:
         raise inventory_tools.InventoryError("Invalid authentication method or status.")
+    if auth_method == "api_key" and billing_mode != "api_metered":
+        raise inventory_tools.InventoryError("API-key authentication must be recorded as api_metered, never as subscription access.")
     plan_name = _safe_text(plan_name or "", "plan_name", allow_empty=True)
     tier_known = plan_tier != "unknown"
     evidence = {
