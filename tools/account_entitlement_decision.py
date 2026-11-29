@@ -159,7 +159,15 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy):
         fable_usage = snapshot.get("fable_usage")
         if not isinstance(fable_usage, dict):
             return decision(snapshot, model_alias, "needs_human", "fable_usage_evidence_missing", tier=tier)
-        fable_evidence = fable_usage["evidence"]
+        if set(fable_usage) != {"state", "observed_at", "evidence"} or fable_usage.get("state") not in {
+            "available", "near_limit", "limit_reached", "unknown", "unavailable"
+        }:
+            return decision(snapshot, model_alias, "needs_human", "fable_usage_evidence_invalid", tier=tier)
+        fable_evidence = fable_usage.get("evidence")
+        if not isinstance(fable_evidence, dict) or set(fable_evidence) != {
+            "confidence", "source", "capture_mode"
+        }:
+            return decision(snapshot, model_alias, "needs_human", "fable_usage_evidence_invalid", tier=tier)
         if fable_evidence.get("confidence") != "authoritative":
             return decision(snapshot, model_alias, "needs_human", "fable_usage_not_authoritative", tier=tier)
         if fable_evidence.get("capture_mode") not in {"provider_native", "admin_console"}:
