@@ -18,8 +18,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile validator and tests
-        run: python3 -m py_compile tools/account_entitlements.py tests/machine/test_account_entitlements.py
+        run: python3 -m py_compile tools/account_entitlements.py installer/accounts.py tests/machine/test_account_entitlements.py tests/machine/test_account_inventory.py
       - name: Validate policy and synthetic account snapshot
         run: python3 tools/account_entitlements.py
       - name: Run account entitlement safety tests
         run: python3 tests/machine/test_account_entitlements.py
+      - name: Run local-private account inventory tests
+        run: python3 tests/machine/test_account_inventory.py
