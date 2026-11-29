@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P7 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. This branch stacks on P6 variant #77 and adds P7 recovery contracts; consolidate the competing P5/P6 drafts before merge.
+Phase 12 now tracks 8 milestones (P1–P8). All 8 have implementation tracks in progress; 0/8 are accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. P7 usage-aware recovery is in PR #81. P8 entitlement discovery is a stacked extension; consolidate competing P5/P6 drafts before merge.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -266,3 +266,17 @@ P8 adds privacy-safe contracts for discovering which provider accounts are alrea
 - [Account entitlement routing policy](registry/account-entitlement-routing-policy.json)
 
 The initial policy prefers existing eligible subscription entitlements, keeps subscription and API budgets separate, and forbids quota pooling, identity switching, automatic account rotation, or automatic plan upgrades.
+
+
+### Phase 12 P8 — account entitlement and premium-tier discovery
+
+The local tool records a redacted account snapshot from operator-confirmed Claude Code `/status`, `/model`, Settings → Billing, and Settings → Usage evidence. It does not query private provider endpoints, inspect browser credentials, or enumerate accounts automatically.
+
+```bash
+python3 installer/account.py doctor
+python3 installer/account.py capture --output "$HOME/.local/state/ai-dev-kit/accounts/primary.json"
+python3 installer/account.py validate "$HOME/.local/state/ai-dev-kit/accounts/primary.json"
+python3 installer/account.py recommend "$HOME/.local/state/ai-dev-kit/accounts/primary.json"
+```
+
+Snapshots are local-private (0600 files, 0700 new parent directories) and must remain outside this repository. Authentication expires after 60 minutes, plan evidence after 7 days, usage after 15 minutes, and model evidence after 24 hours. Model/task eligibility is derived from runtime-observed aliases, never inferred from the subscription tier. See [P8 guide](docs/phase-12-account-entitlements.md).
