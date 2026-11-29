@@ -40,6 +40,9 @@ SENSITIVE_KEYS = {
     "payment_method", "raw_export", "raw_output", "screenshot_data"
 }
 EMAIL_RE = re.compile(r"(?i)\b[^\s@]+@[^\s@]+\.[^\s@]+\b")
+HANDLE_RE = re.compile(r"(?<![\w])@[A-Za-z0-9_.-]{2,}")
+URL_RE = re.compile(r"(?i)(?:https?://|www\.)")
+LONG_ID_RE = re.compile(r"(?<!\d)\d{8,}(?!\d)")
 SECRET_RE = re.compile(r"(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{12,})")
 
 
