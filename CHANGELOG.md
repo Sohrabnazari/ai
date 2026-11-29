@@ -1,3 +1,11 @@
+## Unreleased — Second Brain Core P1.7 offline-first outbox
+
+- Defined offline-first vault ownership: local Markdown/JSON remains canonical; private, shared, and published roots stay distinct.
+- Added an age-v1 ciphertext-only SQLite outbox reference with idempotent enqueue, transactional leases, crash recovery, receipt-gated acknowledgement, bounded retry, and dead-letter handling.
+- Added an outbox record schema, synthetic fixture, and offline regression tests; no provider/API/network dependency is required for capture or queueing.
+- Preserved the existing Claude Pro + Grok subscription-only online expansion path via PR #27; no API billing, local inference, or GPU dependency is introduced.
+- Production sync, vault integration, and real provider-account verification remain pending in the private runtime; SBC runtime completion remains 0/6.
+
 ## Unreleased — Second Brain Core P1.1 storage discovery
 
 - Added a read-only Ubuntu storage discovery helper for block devices, filesystem/mount identity, exact mount-point detection, and capacity.
