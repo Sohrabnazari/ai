@@ -94,7 +94,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 - Import rejects extra members, links, oversized files and malformed bundles without extracting archive paths.
 - Existing local profiles are not overwritten by default.
 - Bootstrap is dry-run by default; --apply is required for installation or upgrade.
-- Git installation requires a second explicit --allow-system-packages flag. Linux package-manager elevation is visible in the plan; macOS Homebrew and Windows WinGet are user-selected prerequisites.
+- Git installation requires a second explicit --allow-system-packages flag. Linux package-manager elevation is visible in the plan; macOS Homebrew and Windows WinGet are explicit, user-selected installation methods.
 - The official Claude native installer is downloaded to a temporary file before execution on Linux/macOS; the Windows PowerShell installer uses Anthropic's documented endpoint. No installer script is stored in the repository.
 - Bootstrap never edits shell startup files, global Claude settings, MCP configuration, project files, or authentication state.
 - The bootstrap state file records only installer method, executable path, version, and timestamp. Existing state is backed up before replacement; installed binaries are managed by their package manager and are not rolled back by this tool.
