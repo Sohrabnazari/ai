@@ -106,3 +106,8 @@ The machine profile and export/import utility are distribution tooling, not a re
 ### Usage-aware run recovery (Phase 12 P7)
 
 The recovery contracts define checkpoints, authoritative subscription-usage decisions, and append-only run events. The AI Coding Hub runtime owns checkpoint persistence and execution. Raw prompts, model outputs, credentials, session IDs, and private paths are excluded. Unknown usage pauses for human review; token/API-equivalent estimates are never treated as subscription allowance. Same-session resume requires P6 runtime evidence, and all resume operations require explicit human approval.
+
+
+## Provider account entitlements and premium-tier routing
+
+The AI Coding Hub owns live provider account discovery, authentication, usage checks, and run dispatch. This repository defines a sanitized offline snapshot and selection contract only. Account aliases are local labels, not provider identities. Plan tiers are provider-specific and do not imply model/tool capabilities. Cached snapshots may support planning but never authorize execution; execution requires fresh authenticated connection, explicit capability evidence, and authoritative available usage. Account identity is fixed per run; automatic account rotation and quota evasion are prohibited. See [P8 account entitlement policy](docs/account-entitlements-and-tier-aware-routing.md).

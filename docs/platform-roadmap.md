@@ -343,3 +343,42 @@ xychart-beta
   y-axis "Milestones" 0 --> 24
   bar [1, 6, 22, 24]
 ~~~
+
+
+## Phase 12 P8 — account entitlements and tier-aware routing
+
+P8 adds a local-only account entitlement snapshot and deterministic premium-tier-aware selection. It reuses Phase 11 routing/usage contracts and Phase 12 P7's authoritative usage gate; it does not add account scraping, credential storage, or automatic account rotation.
+
+| ID | Deliverable | State | Evidence / next gate |
+|---|---|---|---|
+| P8 | Offline-first account entitlement inventory and premium-tier routing | In progress | Snapshot/task/preflight schemas, local selector, validator, fixtures and CI; real provider probes pending |
+
+Phase 12 now tracks **8 milestones (P1–P8)**. All 8 have active implementation artifacts; none is accepted complete pending review and real-machine/runtime evidence. P8 has 5/6 subphase artifacts (83.3%); runtime verification is 0/6.
+
+### P8 selection semantics
+
+- Plan tier is provider-specific and is not a capability grant.
+- Provider order is explicit; tier rank is compared only within one provider.
+- lowest_sufficient preserves premium tiers for tasks that need them; highest_available is an explicit task preference.
+- Cached snapshots support planning only. Live dispatch requires fresh authenticated connection, capability evidence, and authoritative available usage.
+- No account switching or quota-evasion rotation occurs during a run.
+
+### Integrated roadmap after P8
+
+| State | Milestones | Share |
+|---|---:|---:|
+| Merged | 1 | 1.9% |
+| Open stacked draft PR | 6 | 11.1% |
+| In progress | 23 | 42.6% |
+| Planned | 24 | 44.4% |
+| **Total** | **54** | **100%** |
+
+~~~mermaid
+xychart-beta
+  title "Integrated roadmap milestone state after P8"
+  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
+  y-axis "Milestones" 0 --> 24
+  bar [1, 6, 23, 24]
+~~~
+
+These are milestone counts, not effort-weighted completion or runtime-readiness percentages.

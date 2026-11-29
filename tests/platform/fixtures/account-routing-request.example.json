@@ -1,0 +1,10 @@
+{
+  "task_id": "synthetic-advanced-task",
+  "provider_order": [
+    "claude-code"
+  ],
+  "required_capabilities": [
+    "feature:advanced"
+  ],
+  "tier_strategy": "lowest_sufficient"
+}

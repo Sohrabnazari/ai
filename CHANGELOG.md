@@ -89,3 +89,12 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+## Unreleased — Phase 12 P8 account entitlements
+
+- Added offline-first provider account entitlement, routing-request, and live-preflight schemas.
+- Added provider-local premium-tier ranking with explicit capability checks and lowest-sufficient/highest-available strategies.
+- Added a local-only validator/evaluator, synthetic fixtures, and regression tests.
+- Required live authenticated preflight and authoritative account-usage evidence before dispatch; cached snapshots remain planning-only.
+- Prohibited credential/account-identifier storage, account scraping, mid-run account switching, and quota-evasion rotation.

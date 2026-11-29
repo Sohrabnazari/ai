@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "account_alias": "claude-premium",
+  "provider": "claude-code",
+  "checked_at": "2026-11-29T17:04:00Z",
+  "connection": {
+    "state": "available",
+    "auth_state": "authenticated",
+    "source": "provider_cli",
+    "confidence": "observed",
+    "observed_at": "2026-11-29T17:04:00Z"
+  },
+  "capabilities": [
+    {
+      "id": "feature:advanced",
+      "state": "available",
+      "source": "provider_cli",
+      "confidence": "observed",
+      "observed_at": "2026-11-29T17:04:00Z"
+    }
+  ],
+  "usage": {
+    "state": "available",
+    "source": "official_account_api",
+    "confidence": "authoritative",
+    "observed_at": "2026-11-29T17:04:00Z"
+  }
+}

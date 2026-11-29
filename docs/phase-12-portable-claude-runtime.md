@@ -18,7 +18,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 6. Existing skills, MCP definitions, AGENTS.md, CLAUDE.md, provider settings, project templates and worktree conventions retain their current ownership layers.
 7. Machine profiles are portable preferences, not a backup of a developer home directory or runtime state.
 
-## Seven milestones
+## Eight milestones
 
 | ID | Milestone | State | Deliverable / exit gate |
 |---|---|---|---|
@@ -28,7 +28,8 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P4 | Cross-platform bootstrap | In progress | OS/package-manager detection, dry-run plan, allowlisted argv-only package installs, and explicit manual native-installer steps |
 | P5 | Project attachment and config projection | In progress — PRs #76/#78/#79 | Competing attachment/config-projection drafts; select one canonical implementation before merge |
 | P6 | Claude runtime adapter evidence | In progress — PRs #77/#80 | Competing compatibility-evidence drafts; this P7 branch stacks on #77; live runs pending |
-| P7 | Usage-aware orchestration and recovery | In progress — this branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
+| P7 | Usage-aware orchestration and recovery | In progress — PR #81 | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
+| P8 | Offline-first account entitlements and premium-tier routing | In progress — this branch | Local entitlement snapshot, provider-specific tier selection, live-preflight gate, and privacy-safe account aliases; provider probes pending |
 
 ## Implemented in this branch
 
@@ -92,7 +93,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: all 7 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
+Phase 12 has 8 milestones: all 8 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in PR #81; P8 adds offline-first account entitlement and tier-aware routing contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
@@ -117,3 +118,19 @@ See [P7 pause/resume and recovery contracts](phase-12-recovery-and-pause-resume.
 - Every resume requires human approval and checkpoint/workspace revalidation.
 
 P7 contract artifacts: phases 1–4 complete (4/6, 66.7%); phase 5 validation pending CI; phase 6 runtime planned. Runtime verification: 0/5 scenarios. The runtime scheduler, encrypted checkpoint store, and live pause/resume tests remain future work.
+
+
+## P8 — offline-first account entitlements and premium-tier routing
+
+P8 extends the machine profile with a local inventory of user-configured account aliases. It records provider-specific plan labels/tier ranks, explicit capability observations, connection/authentication evidence, and usage-source confidence. It does not inspect account credentials or infer capabilities from a plan name.
+
+- Snapshot schema: schemas/provider-account-entitlements.schema.json
+- Task schema: schemas/account-routing-request.schema.json
+- Live preflight schema: schemas/account-live-preflight.schema.json
+- Policy: registry/account-entitlement-policy.json
+- Local evaluator: tools/account_entitlements.py
+- Design and acceptance gates: [account entitlements and tier-aware routing](account-entitlements-and-tier-aware-routing.md)
+
+lowest_sufficient is the default to preserve higher tiers for demanding work. highest_available is an explicit task preference. Provider preference is evaluated before tier rank; ranks are compared only within a provider. The account alias is bound to the run and cannot be switched automatically.
+
+Offline snapshots are used for planning only. Live dispatch requires a fresh authenticated connection, explicit runtime capability evidence, and authoritative available usage. Unknown or estimated usage cannot authorize execution. Real provider probes and account-specific validation remain unimplemented.

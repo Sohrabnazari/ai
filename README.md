@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The integrated roadmap tracks 39 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, and 24 planned across the template, Brain, Engineering OS, Hub, and Agent Intelligence tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
+The integrated roadmap tracks 54 milestones: 1 merged, 6 represented by open stacked draft PRs, 23 in progress, and 24 planned across the template, Brain, Engineering OS, Hub, Agent Intelligence, provider routing, and portable runtime tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -194,7 +194,7 @@ The Claude-only execution profile routes tasks across runtime-verified Haiku, So
 
 Phase 11 contains 7 milestones (C1–C7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
 
-The integrated roadmap tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Contract delivery and runtime evidence are reported separately.
+The integrated roadmap tracks 54 milestones across 12 numbered phases/workstreams: platform foundation, Brain/Engineering OS/Hub, Phase 10 Agent Intelligence, Phase 11 subscription orchestration, and Phase 12 portable runtime. Contract delivery and runtime evidence are reported separately.
 
 
 ## Phase 12 — Portable Claude Max machine kit
@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P7 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. This branch stacks on P6 variant #77 and adds P7 recovery contracts; consolidate the competing P5/P6 drafts before merge.
+Phase 12 tracks 8 milestones: P1–P8 have active implementation artifacts; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. This branch stacks on P6 variant #77 and adds P7 recovery contracts; consolidate the competing P5/P6 drafts before merge.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -254,4 +254,19 @@ python3 tools/claude_recovery_contracts.py
 python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
-Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+Phase 12 now has 8/8 milestones in progress and 0/8 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+
+
+### Phase 12 P8 — offline-first account entitlements and premium-tier routing
+
+P8 inventories user-configured provider accounts by local alias, plan tier, explicit capabilities, connection evidence, and usage-source confidence. It selects the lowest sufficient tier by default or the highest configured tier when a task explicitly requests premium capacity.
+
+~~~bash
+python3 tools/account_entitlements.py validate tests/platform/fixtures/account-entitlements.example.json
+python3 tools/account_entitlements.py evaluate --snapshot tests/platform/fixtures/account-entitlements.example.json --task tests/platform/fixtures/account-routing-request.example.json --mode planning
+python3 tests/platform/test_account_entitlements.py
+~~~
+
+A cached snapshot supports offline planning only. It cannot authorize execution: dispatch requires a fresh authenticated live preflight, explicit capability evidence, and authoritative available account usage. Tier labels do not grant capabilities; provider tier ranks are not compared across vendors. No account IDs, emails, credentials, session state, account scraping, or quota-evasion rotation are supported.
+
+See [P8 architecture and progress](docs/account-entitlements-and-tier-aware-routing.md). P8 has 5/6 contract/artifact subphases represented (83.3%) and 0/6 runtime subphases verified. All sample account data is synthetic.

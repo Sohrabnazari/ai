@@ -1,0 +1,31 @@
+name: Phase 12 account entitlement validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - "feat/phase-12-p8-*"
+
+permissions:
+  contents: read
+
+jobs:
+  account-entitlements:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile entitlement validator and tests
+        run: python3 -m py_compile tools/account_entitlements.py tests/platform/test_account_entitlements.py
+      - name: Validate synthetic account entitlement snapshot
+        run: python3 tools/account_entitlements.py validate tests/platform/fixtures/account-entitlements.example.json
+      - name: Evaluate lowest-sufficient account selection
+        run: python3 tools/account_entitlements.py evaluate --snapshot tests/platform/fixtures/account-entitlements.example.json --task tests/platform/fixtures/account-routing-request.example.json --mode planning
+      - name: Evaluate explicit premium-tier selection
+        run: python3 tools/account_entitlements.py evaluate --snapshot tests/platform/fixtures/account-entitlements.example.json --task tests/platform/fixtures/account-routing-request-highest.example.json --mode planning
+      - name: Verify live preflight contract
+        run: python3 tools/account_entitlements.py evaluate --snapshot tests/platform/fixtures/account-entitlements.example.json --task tests/platform/fixtures/account-routing-request.example.json --mode execution --live-preflight tests/platform/fixtures/account-live-preflight.example.json
+      - name: Run account entitlement regression tests
+        run: python3 tests/platform/test_account_entitlements.py

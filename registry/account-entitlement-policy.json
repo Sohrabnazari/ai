@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "offline-first-account-entitlements-v1",
+  "account_selection": {
+    "default_tier_strategy": "lowest_sufficient",
+    "tier_rank_scope": "within_provider_only",
+    "plan_label_grants_capabilities": false,
+    "account_binding": "fixed_for_run",
+    "account_switching_during_run": false,
+    "automatic_account_rotation": false,
+    "automatic_switch_after_usage_limit": false
+  },
+  "freshness": {
+    "planning_snapshot_max_age_seconds": 604800,
+    "execution_preflight_max_age_seconds": 300,
+    "cached_snapshot_can_authorize_execution": false
+  },
+  "execution_gate": {
+    "requires_live_authenticated_connection": true,
+    "requires_explicit_capability_evidence": true,
+    "requires_authoritative_available_usage": true,
+    "unknown_or_unavailable_usage": "needs_human",
+    "near_limit_usage": "needs_human",
+    "limit_reached_usage": "pause",
+    "api_equivalent_cost_is_subscription_allowance": false
+  },
+  "privacy": {
+    "store_account_aliases_only": true,
+    "store_account_ids": false,
+    "store_emails": false,
+    "store_credentials": false,
+    "store_oauth_or_session_state": false,
+    "store_raw_provider_exports": false,
+    "local_snapshot_is_user_owned": true
+  }
+}

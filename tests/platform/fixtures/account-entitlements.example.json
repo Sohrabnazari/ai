@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_id": "synthetic-account-entitlements-v1",
+  "generated_at": "2026-11-29T17:00:00Z",
+  "freshness_policy": {
+    "planning_max_age_seconds": 604800,
+    "execution_max_age_seconds": 300
+  },
+  "accounts": [
+    {
+      "account_alias": "claude-standard",
+      "provider": "claude-code",
+      "transport": "subscription_cli",
+      "billing_mode": "subscription",
+      "plan": {
+        "label": "Synthetic standard tier",
+        "tier_class": "standard",
+        "tier_rank": 1,
+        "source": "operator_declared",
+        "confidence": "operator_asserted",
+        "observed_at": "2026-11-29T17:00:00Z"
+      },
+      "connection": {
+        "state": "unknown",
+        "auth_state": "unknown",
+        "source": "unknown",
+        "confidence": "unknown",
+        "observed_at": "2026-11-29T17:00:00Z"
+      },
+      "capabilities": [
+        {
+          "id": "feature:basic",
+          "state": "available",
+          "source": "operator_declared",
+          "confidence": "operator_asserted",
+          "observed_at": "2026-11-29T17:00:00Z"
+        },
+        {
+          "id": "feature:fast",
+          "state": "available",
+          "source": "operator_declared",
+          "confidence": "operator_asserted",
+          "observed_at": "2026-11-29T17:00:00Z"
+        }
+      ],
+      "usage": {
+        "state": "unknown",
+        "source": "unknown",
+        "confidence": "unknown",
+        "observed_at": "2026-11-29T17:00:00Z"
+      }
+    },
+    {
+      "account_alias": "claude-premium",
+      "provider": "claude-code",
+      "transport": "subscription_cli",
+      "billing_mode": "subscription",
+      "plan": {
+        "label": "Synthetic premium tier",
+        "tier_class": "premium",
+        "tier_rank": 2,
+        "source": "operator_declared",
+        "confidence": "operator_asserted",
+        "observed_at": "2026-11-29T17:00:00Z"
+      },
+      "connection": {
+        "state": "unknown",
+        "auth_state": "unknown",
+        "source": "unknown",
+        "confidence": "unknown",
+        "observed_at": "2026-11-29T17:00:00Z"
+      },
+      "capabilities": [
+        {
+          "id": "feature:basic",
+          "state": "available",
+          "source": "operator_declared",
+          "confidence": "operator_asserted",
+          "observed_at": "2026-11-29T17:00:00Z"
+        },
+        {
+          "id": "feature:fast",
+          "state": "available",
+          "source": "operator_declared",
+          "confidence": "operator_asserted",
+          "observed_at": "2026-11-29T17:00:00Z"
+        },
+        {
+          "id": "feature:advanced",
+          "state": "available",
+          "source": "operator_declared",
+          "confidence": "operator_asserted",
+          "observed_at": "2026-11-29T17:00:00Z"
+        }
+      ],
+      "usage": {
+        "state": "unknown",
+        "source": "unknown",
+        "confidence": "unknown",
+        "observed_at": "2026-11-29T17:00:00Z"
+      }
+    },
+    {
+      "account_alias": "claude-max",
+      "provider": "claude-code",
+      "transport": "subscription_cli",
+      "billing_mode": "subscription",
+      "plan": {
+        "label": "Synthetic max tier",
+        "tier_class": "max",
+        "tier_rank": 3,
+        "source": "operator_declared",
+        "confidence": "operator_asserted",
+        "observed_at": "2026-11-29T17:00:00Z"
+      },
+      "connection": {
+        "state": "unknown",
+        "auth_state": "unknown",
+        "source": "unknown",
+        "confidence": "unknown",
+        "observed_at": "2026-11-29T17:00:00Z"
+      },
+      "capabilities": [
+        {
+          "id": "feature:basic",
+          "state": "available",
+          "source": "operator_declared",
+          "confidence": "operator_asserted",
+          "observed_at": "2026-11-29T17:00:00Z"
+        },
+        {
+          "id": "feature:fast",
+          "state": "available",
+          "source": "operator_declared",
+          "confidence": "operator_asserted",
+          "observed_at": "2026-11-29T17:00:00Z"
+        },
+        {
+          "id": "feature:advanced",
+          "state": "available",
+          "source": "operator_declared",
+          "confidence": "operator_asserted",
+          "observed_at": "2026-11-29T17:00:00Z"
+        },
+        {
+          "id": "feature:premium",
+          "state": "available",
+          "source": "operator_declared",
+          "confidence": "operator_asserted",
+          "observed_at": "2026-11-29T17:00:00Z"
+        }
+      ],
+      "usage": {
+        "state": "unknown",
+        "source": "unknown",
+        "confidence": "unknown",
+        "observed_at": "2026-11-29T17:00:00Z"
+      }
+    }
+  ]
+}
