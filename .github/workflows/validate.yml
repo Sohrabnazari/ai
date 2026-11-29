@@ -24,3 +24,5 @@ jobs:
         run: python3 tests/packs/validate.py
       - name: Test safe installer
         run: python3 tests/installer/test_manage.py
+      - name: Validate Architecture Learning Lab contracts
+        run: python3 examples/architecture-learning-lab/scripts/validate_contract.py
