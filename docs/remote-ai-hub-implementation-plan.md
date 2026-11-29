@@ -78,7 +78,7 @@ Exit: documented support matrix, recovery procedure, known limitations, and pass
 
 ## Recommended implementation order
 
-H0 → H1 → H2 → H3 → H4 → H5 → H6.
+H0 → H1 → H3 → H2 → H4 → H5 → H6. H2 and H3 may proceed in parallel after H1; prioritize the model gateway milestone before moving normal coding execution to remote workers.
 
 Some UI work can run alongside H1/H2, but do not build a broad UI before task/run APIs and the state machine are stable. Do not implement multi-tenant isolation until the requirement is confirmed.
 
