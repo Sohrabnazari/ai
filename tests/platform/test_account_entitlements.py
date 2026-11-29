@@ -45,6 +45,12 @@ class AccountEntitlementTests(unittest.TestCase):
         result = MODULE.evaluate(self.snapshot, self.task, mode="execution", live_preflight=live, now=NOW)
         self.assertEqual(result["decision"], "needs_human")
         self.assertFalse(result["execution_allowed"])
+    def test_authoritative_usage_limit_pauses_run(self):
+        live = json.loads(json.dumps(self.live))
+        live["usage"] = {"state":"limit_reached","source":"official_account_api","confidence":"authoritative","observed_at":"2026-11-29T17:04:00Z"}
+        result = MODULE.evaluate(self.snapshot, self.task, mode="execution", live_preflight=live, now=NOW)
+        self.assertEqual(result["decision"], "pause")
+        self.assertFalse(result["execution_allowed"])
     def test_stale_live_preflight_is_rejected(self):
         live = json.loads(json.dumps(self.live))
         live["checked_at"] = "2026-11-29T16:00:00Z"

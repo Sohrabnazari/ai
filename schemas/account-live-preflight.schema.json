@@ -1,1 +1,153 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://github.com/Sohrabnazari/ai/schemas/account-live-preflight.schema.json","title":"Ephemeral provider account live preflight","type":"object","additionalProperties":false,"required":["schema_version","account_alias","provider","checked_at","connection","capabilities","usage"],"properties":{"schema_version":{"const":"1.0.0"},"account_alias":{"type":"string","pattern":"^[a-z][a-z0-9-]{2,63}$"},"provider":{"enum":["claude-code","chatgpt","codex","cursor","gemini","grok","opencode"]},"checked_at":{"type":"string","format":"date-time"},"connection":{"type":"object","additionalProperties":false,"required":["state","auth_state","source","confidence","observed_at"],"properties":{"state":{"const":"available"},"auth_state":{"const":"authenticated"},"source":{"enum":["official_account_api","provider_cli"]},"confidence":{"enum":["authoritative","observed"]},"observed_at":{"type":"string","format":"date-time"}}},"capabilities":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","state","source","confidence","observed_at"],"properties":{"id":{"type":"string"},"state":{"const":"available"},"source":{"enum":["official_account_api","provider_cli"]},"confidence":{"enum":["authoritative","observed"]},"observed_at":{"type":"string","format":"date-time"}}}},"usage":{"type":"object","additionalProperties":false,"required":["state","source","confidence","observed_at"],"properties":{"state":{"const":"available"},"source":{"const":"official_account_api"},"confidence":{"const":"authoritative"},"observed_at":{"type":"string","format":"date-time"}}}}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/account-live-preflight.schema.json",
+  "title": "Ephemeral provider account live preflight",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "account_alias",
+    "provider",
+    "checked_at",
+    "connection",
+    "capabilities",
+    "usage"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "account_alias": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,63}$"
+    },
+    "provider": {
+      "enum": [
+        "claude-code",
+        "chatgpt",
+        "codex",
+        "cursor",
+        "gemini",
+        "grok",
+        "opencode"
+      ]
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "auth_state",
+        "source",
+        "confidence",
+        "observed_at"
+      ],
+      "properties": {
+        "state": {
+          "const": "available"
+        },
+        "auth_state": {
+          "const": "authenticated"
+        },
+        "source": {
+          "enum": [
+            "official_account_api",
+            "provider_cli"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "authoritative",
+            "observed"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "state",
+          "source",
+          "confidence",
+          "observed_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "const": "available"
+          },
+          "source": {
+            "enum": [
+              "official_account_api",
+              "provider_cli"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "authoritative",
+              "observed"
+            ]
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "source",
+        "confidence",
+        "observed_at"
+      ],
+      "properties": {
+        "state": {
+          "const": "available",
+          "enum": [
+            "available",
+            "near_limit",
+            "limit_reached",
+            "unknown",
+            "unavailable"
+          ]
+        },
+        "source": {
+          "const": "official_account_api",
+          "enum": [
+            "official_account_api",
+            "unknown"
+          ]
+        },
+        "confidence": {
+          "const": "authoritative",
+          "enum": [
+            "authoritative",
+            "unknown"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

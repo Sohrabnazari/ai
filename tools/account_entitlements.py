@@ -114,10 +114,10 @@ def _candidate_accounts(snapshot: dict[str, Any], task: dict[str, Any], now: dat
     for account in snapshot["accounts"]:
         if account["provider"] not in provider_order or account["connection"]["state"] == "unavailable":
             continue
-        if account["plan"]["tier_class"] == "unknown":
+        if account["plan"]["tier_class"] == "unknown" or _age_seconds(account["plan"]["observed_at"], now) > snapshot["freshness_policy"]["planning_max_age_seconds"]:
             continue
         by_id = {cap["id"]: cap for cap in account["capabilities"]}
-        if any(by_id.get(cap, {}).get("state") != "available" for cap in required):
+        if any(by_id.get(cap, {}).get("state") != "available" or _age_seconds(by_id.get(cap, {}).get("observed_at", ""), now) > snapshot["freshness_policy"]["planning_max_age_seconds"] for cap in required):
             continue
         candidates.append(account)
     provider_index = {provider: index for index, provider in enumerate(provider_order)}
@@ -140,8 +140,12 @@ def _validate_live_preflight(preflight: dict[str, Any], account: dict[str, Any],
     available = {c["id"] for c in preflight.get("capabilities", []) if c.get("state") == "available" and c.get("source") in TRUSTED_SOURCES and c.get("confidence") in {"authoritative", "observed"} and 0 <= _age_seconds(c.get("observed_at"), now) <= snapshot["freshness_policy"]["execution_max_age_seconds"]}
     _require(set(task.get("required_capabilities", [])).issubset(available), "required capabilities lack fresh runtime evidence")
     usage = preflight.get("usage", {})
+    usage_age = _age_seconds(usage.get("observed_at"), now)
+    _require(0 <= usage_age <= snapshot["freshness_policy"]["execution_max_age_seconds"], "authoritative usage evidence is stale")
+    if usage.get("state") == "limit_reached":
+        _require(usage.get("source") == "official_account_api" and usage.get("confidence") == "authoritative", "limit state requires authoritative account usage evidence")
+        raise ContractError("authoritative usage limit reached; pause run")
     _require(usage.get("state") == "available" and usage.get("source") == "official_account_api" and usage.get("confidence") == "authoritative", "execution requires authoritative available account usage; unknown usage cannot authorize execution")
-    _require(0 <= _age_seconds(usage.get("observed_at"), now) <= snapshot["freshness_policy"]["execution_max_age_seconds"], "authoritative usage evidence is stale")
 
 def evaluate(snapshot: dict[str, Any], task: dict[str, Any], mode: str = "planning", live_preflight: dict[str, Any] | None = None, now: datetime | None = None) -> dict[str, Any]:
     now = now or datetime.now(timezone.utc)
@@ -161,7 +165,7 @@ def evaluate(snapshot: dict[str, Any], task: dict[str, Any], mode: str = "planni
     try:
         _validate_live_preflight(live_preflight, selected, task, snapshot, now)
     except ContractError as exc:
-        result["decision"] = "needs_human"
+        result["decision"] = "pause" if str(exc).startswith("authoritative usage limit reached") else "needs_human"
         result["reason"] = str(exc)
         return result
     result["execution_allowed"] = True
