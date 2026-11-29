@@ -23,6 +23,38 @@ def catalog():
 class AccountEntitlementTests(unittest.TestCase):
     NOW = datetime(2026, 11, 29, 10, 10, tzinfo=timezone.utc)
 
+    def test_expired_subscription_is_blocked(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["subscription_status"] = "expired"
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertEqual(result["status"], "blocked")
+
+    def test_unknown_subscription_status_requires_human_review(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["subscription_status"] = "unknown"
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertEqual(result["status"], "needs_human")
+
+    def test_unverified_authentication_requires_human_review(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["authentication_state"] = "unverified"
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertEqual(result["status"], "needs_human")
+
+    def test_stale_authentication_requires_status_refresh(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["authentication_observed_at"] = "2026-11-29T08:00:00Z"
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertEqual(result["status"], "needs_human")
+        self.assertIn("Authentication evidence is stale", result["reason"])
+
+    def test_pro_plan_opus_access_uses_runtime_model_evidence(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["plan_tier"] = "pro"
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertEqual(result["status"], "eligible")
+        self.assertTrue(result["advanced_model_available"])
+
     def test_max_subscription_is_eligible_with_fresh_authoritative_evidence(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
         result = account.recommend(snapshot, catalog(), self.NOW)
