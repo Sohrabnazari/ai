@@ -36,7 +36,8 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 - profiles/claude-max.json: portable Claude-only profile with local interactive authentication.
 - installer/machine.py: detect, doctor, export and import commands.
 - tests/machine/test_machine.py: profile, archive integrity, secret rejection, unsafe member and overwrite tests.
-- CI runs the machine-profile regression suite.\n- P4 adds `installer/bootstrap.py` with `detect`, `plan`, explicit `apply`, and read-only `upgrade` guidance plus cross-platform safety tests.
+- CI runs the machine-profile regression suite.
+- P4 adds `installer/bootstrap.py` with `detect`, `plan`, explicit `apply`, and read-only `upgrade` guidance plus cross-platform safety tests.
 
 The doctor reports whether Git and Claude Code executables are available. It deliberately does not inspect authentication; users authenticate locally with Claude Code. Import stores only the profile under the user's XDG configuration directory and never invokes a login flow.
 

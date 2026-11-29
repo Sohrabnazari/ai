@@ -57,6 +57,7 @@ python3 installer/bootstrap.py upgrade
 - macOS: Homebrew can install missing Git/Python and the Claude Code cask.
 - Windows: WinGet can install Git, Python 3.12, and the Anthropic Claude Code package.
 - `plan` never mutates the host. `apply` is explicit and invokes only fixed argv arrays with `shell=False`; it stops after the first failed package-manager command.
-- `upgrade` prints method-specific update commands for operator review; it never runs them. Use only the command matching the existing install method.\n- No authentication, OAuth/session files, API keys, shell environment, MCP secrets, project settings, or private data are read or transferred.
+- `upgrade` prints method-specific update commands for operator review; it never runs them. Use only the command matching the existing install method.
+- No authentication, OAuth/session files, API keys, shell environment, MCP secrets, project settings, or private data are read or transferred.
 
 Linux package actions are planned for root sessions only. When not root, the tool prints a manual administrator command; it never invokes `sudo` or elevates privileges. Real-machine smoke tests are still required for each supported platform.
