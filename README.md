@@ -139,3 +139,16 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/frontend/worktrees.md` | One checkout per ticket. |
 | `packs/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
+
+
+## React frontend engineering standards
+
+The `react-frontend-engineering` skill provides practical React and TypeScript guidance for component boundaries, feature-oriented architecture, state ownership, server-state fetching, performance, testing, accessibility, and documentation. It is separate from the ticket-based `frontend-workflow`.
+
+Install it with:
+
+```bash
+npx skills add Sohrabnazari/ai --skill react-frontend-engineering -y -a claude-code
+```
+
+The full reference guide lives in [docs/frontend-engineering/](docs/frontend-engineering/README.md), with architecture examples, quality gates, and a phased adoption plan.
