@@ -18,6 +18,18 @@ class DeploymentProfileTests(unittest.TestCase):
     def test_proposed_profile_is_valid(self):
         validate_profile(self.profile, self.schema)
 
+    def test_owner_confirmed_product_constraints_are_preserved(self):
+        constraints = self.profile["owner_constraints"]
+        self.assertEqual(constraints["deployment_model"]["value"], "self_hosted")
+        self.assertEqual(constraints["autonomy_mode"]["value"], "semi_autonomous")
+        self.assertEqual(constraints["integration_model"]["value"], "unified_orchestration_separate_boundaries")
+
+    def test_owner_constraints_cannot_drift(self):
+        profile = copy.deepcopy(self.profile)
+        profile["owner_constraints"]["autonomy_mode"]["value"] = "fully_autonomous"
+        with self.assertRaisesRegex(ValueError, "owner-confirmed"):
+            validate_profile(profile, self.schema)
+
     def test_owner_approval_cannot_be_inferred(self):
         profile = copy.deepcopy(self.profile)
         profile["approval"]["owner_approved"] = True
