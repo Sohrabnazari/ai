@@ -1,0 +1,55 @@
+{
+  "$schema": "../schemas/provider-account-inventory.schema.json",
+  "schema_version": "1.0.0",
+  "inventory_id": "inv_synthetic-example",
+  "generated_at": "2026-11-29T12:00:00Z",
+  "accounts": [
+    {
+      "account_ref": "acct_claude-primary",
+      "provider_id": "anthropic",
+      "client_id": "claude-code",
+      "label": "Synthetic Claude Max account",
+      "auth_state": "connected",
+      "auth_evidence": {"level": "operator_verified", "source": "official_account_portal", "verified_at": "2026-11-29T11:00:00Z"},
+      "plan": {"billing_mode": "subscription", "tier_id": "max", "tier_label": "Synthetic Max tier", "evidence": {"level": "operator_verified", "source": "official_account_portal", "verified_at": "2026-11-29T11:00:00Z"}},
+      "capabilities": [
+        {"capability_id": "coding_agent.cli", "state": "available", "models": ["model-family-a"], "evidence": {"level": "operator_verified", "source": "provider_cli", "verified_at": "2026-11-29T11:05:00Z"}},
+        {"capability_id": "model.opus", "state": "available", "models": ["model-family-a"], "evidence": {"level": "operator_verified", "source": "provider_cli", "verified_at": "2026-11-29T11:05:00Z"}}
+      ],
+      "usage": {"state": "unknown", "confidence": "unknown", "source": "unknown", "observed_at": null}
+    },
+    {
+      "account_ref": "acct_chatgpt-personal",
+      "provider_id": "openai",
+      "client_id": "chatgpt-web",
+      "label": "Synthetic Free account",
+      "auth_state": "unknown",
+      "auth_evidence": {"level": "unknown", "source": "unknown", "verified_at": null},
+      "plan": {"billing_mode": "free", "tier_id": "free", "tier_label": "Synthetic Free tier", "evidence": {"level": "operator_verified", "source": "official_account_portal", "verified_at": "2026-11-29T10:00:00Z"}},
+      "capabilities": [
+        {"capability_id": "chatgpt.web", "state": "available", "evidence": {"level": "operator_verified", "source": "official_account_portal", "verified_at": "2026-11-29T10:00:00Z"}},
+        {"capability_id": "api.access", "state": "unknown", "evidence": {"level": "unknown", "source": "unknown", "verified_at": null}}
+      ],
+      "usage": {"state": "unavailable", "confidence": "unknown", "source": "unknown", "observed_at": null}
+    },
+    {
+      "account_ref": "acct_grok-secondary",
+      "provider_id": "xai",
+      "client_id": "grok-cli",
+      "label": "Synthetic unverified account",
+      "auth_state": "unknown",
+      "auth_evidence": {"level": "unknown", "source": "unknown", "verified_at": null},
+      "plan": {"billing_mode": "unknown", "tier_id": "unknown", "tier_label": "Not verified", "evidence": {"level": "unknown", "source": "unknown", "verified_at": null}},
+      "capabilities": [{"capability_id": "coding_agent.cli", "state": "unknown", "evidence": {"level": "unknown", "source": "unknown", "verified_at": null}}],
+      "usage": {"state": "unknown", "confidence": "unknown", "source": "unknown", "observed_at": null}
+    }
+  ],
+  "policy": {
+    "allow_api_billing": false,
+    "allow_external_provider_fallback": false,
+    "allow_account_rotation_for_quota": false,
+    "require_connected_auth": true,
+    "require_verified_capability": true,
+    "unknown_usage_action": "needs_human_review"
+  }
+}
