@@ -300,10 +300,11 @@ The evaluator checks plan label, billing mode, authentication freshness, exact m
 Use the offline readiness evaluator to join the existing private P8 account snapshot with a separately captured runtime-evidence file:
 
 ```bash
-python3 tools/claude_code_release_readiness.py validate-runtime-evidence /path/to/claude-runtime-evidence.json
+python3 tools/claude_code_release_readiness.py template --output ~/.local/share/ai-dev-kit/runtime-evidence/claude-primary.json
+python3 tools/claude_code_release_readiness.py validate-runtime-evidence ~/.local/share/ai-dev-kit/runtime-evidence/claude-primary.json
 python3 tools/claude_code_release_readiness.py report \
   --account-snapshot /path/to/claude-primary.json --runtime-evidence /path/to/claude-primary-runtime.json \
   --account-snapshot /path/to/claude-secondary.json --runtime-evidence /path/to/claude-secondary-runtime.json
 ```
 
-The report evaluates cloud setup eligibility, Fable 5.2 billing/model access, and release features by installed CLI version and runtime surface. It never logs in, reads credentials, enables usage credits, starts sessions, changes settings, deletes worktrees, or selects between multiple accounts. Keep both populated evidence files outside Git.
+The template probes only `claude --version` with a restricted environment and stores only the parsed version. All feature, model, usage and billing observations remain unknown until sanitized local evidence is added. It writes outside Git with mode 0600 in a mode-0700 directory and refuses symlinks and overwrites. The report evaluates cloud setup eligibility, Fable 5.2 billing/model access, and release features by installed CLI version and runtime surface. It never logs in, reads credentials, enables usage credits, starts sessions, changes settings, deletes worktrees, or selects between multiple accounts. Keep both populated evidence files outside Git.
