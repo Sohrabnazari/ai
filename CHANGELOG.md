@@ -6,7 +6,9 @@
 - Added candidate capability/ownership matrix, adapter contract, five-phase adoption plan, and benchmark protocol.
 - Added machine-readable integration registry and standard-library CI validation.
 - Registered the pack with the safe installer; no upstream runtime is vendored or deployed.
-- Marked research and contract phases complete; adapter spikes and live benchmark runs remain planned.
+- Marked research and contract phases complete; adapter spike tooling is now in progress.
+- Added read-only Loop Engineering report, deterministic Agent Squad routing baseline, and Open SWE/Ruflo preflight tools.
+- Added temporary-repository smoke tests and CI coverage; no upstream runtime validation is claimed.
 
 # Changelog
 
