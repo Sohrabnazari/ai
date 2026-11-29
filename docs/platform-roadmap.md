@@ -282,8 +282,8 @@ Phase 11 adds a Claude Code subscription-only execution policy. It does not add 
 xychart-beta
   title "Phase 11 delivery evidence"
   x-axis ["Contracts on branch", "Runtime verified"]
-  y-axis "Milestones" 0 --> 7
-  bar [7, 0]
+  y-axis "Milestones" 0 --> 8
+  bar [8, 0]
 ```
 
 The chart distinguishes artifacts present in this branch from working runtime behavior. It is not a release-readiness or overall platform-completion percentage.
@@ -291,9 +291,9 @@ The chart distinguishes artifacts present in this branch from working runtime be
 The integrated roadmap now tracks **46 milestones across Phases 1–11**: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Counts describe milestone states, not effort-weighted completion.
 
 
-## Phase 12 — Portable Claude Max machine kit
+## Phase 12 — Portable Claude workstation and account entitlements
 
-Phase 12 adds a portable machine profile and credential-safe migration path for Claude Code users. It follows Phase 11's Claude-only subscription orchestration policy; it does not transfer a subscription login, create an API entitlement, or implement the separate AI Coding Hub runtime.
+Phase 12 adds portable workstation setup, usage-aware recovery and provider-account entitlement evidence. It does not transfer subscription logins, create API entitlements, or implement the separate AI Coding Hub runtime.
 
 | ID | Deliverable | State | Evidence / next gate |
 |---|---|---|---|
@@ -303,15 +303,16 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 | P4 | Cross-platform dependency bootstrap and upgrade | In progress | Dry-run, backups, idempotent setup and explicit permission boundary |
 | P5 | Safe project attachment and native configuration projection | In progress | PRs #76/#78/#79: competing project attachment approaches; select one canonical implementation before merge |
 | P6 | Claude Code runtime compatibility and session evidence | In progress | PRs #77/#80: competing compatibility-evidence approaches; this P7 stack uses #77 |
-| P7 | Usage-aware orchestration, pause/resume and recovery | In progress | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
+| P7 | Usage-aware orchestration, pause/resume and recovery | In progress | PR #81: authoritative usage gate and human-approved recovery contracts |
+| P8 | Account entitlement and premium-tier discovery | In progress | This PR: provider-neutral account snapshot, plan/capability evidence, eligibility policy and CI |
 
 ### Phase 12 progress
 
-- Milestones: 7 of 7 in progress; 0 planned; 0 accepted complete.
+- Milestones: 8 of 8 in progress; 0 planned; 0 accepted complete.
 - Profile schema and preset: added in this branch; CI result pending.
 - Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
 - Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
-- P4 cross-platform bootstrap is in PR #60; P5 has competing drafts in PRs #76/#78/#79; P6 has competing drafts in PRs #77/#80; P7 recovery contracts are in this branch. Real-host installation, live CLI scenarios, and the runtime scheduler remain unverified.
+- P4 cross-platform bootstrap is in PR #60; P5 has competing drafts #76/#78/#79; P6 has competing drafts #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement contracts and a Claude-specific local evidence helper are in this branch. Real-host installation, live CLI scenarios, provider account adapters, and the runtime scheduler remain unverified.
 
 ```mermaid
 xychart-beta
@@ -321,7 +322,7 @@ xychart-beta
   bar [7, 0]
 ```
 
-This chart reports milestone state, not effort-weighted completion. All seven milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. All eight milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 
