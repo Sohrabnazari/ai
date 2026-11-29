@@ -49,22 +49,29 @@ def main():
         if safety[key] is not False:
             fail(key + " must remain false")
 
-    if registry["audit_snapshot"]["p8_open_draft_prs"] != [90, 91, 93, 96, 97, 101, 104, 111, 112]:
+    if registry["audit_snapshot"]["p8_open_draft_prs"] != [90, 91, 93, 96, 97, 101, 104, 112]:
         fail("open P8 draft list must match the audit snapshot")
-    if registry["audit_snapshot"]["closed_duplicate_prs"] != [88, 92, 100]:
+    if registry["audit_snapshot"]["closed_duplicate_prs"] != [88, 92, 100, 111]:
         fail("closed duplicate list must match the audit snapshot")
     if registry["audit_snapshot"]["closed_related_prs"] != [89, 103, 106]:
         fail("closed related workstream list must match the audit snapshot")
     roadmap = registry.get("roadmap_reconciliation", {})
-    if roadmap.get("canonical_p8_milestones") != 54 or roadmap.get("phase12_milestones") != 8:
+    if roadmap.get("canonical_p8_milestones") != 54 or roadmap.get("phase12_milestones") != 9:
         fail("canonical P8 roadmap must include eight Phase 12 milestones")
     if roadmap.get("phase13_branch_reported_milestones") != 59 or roadmap.get("phase13_branch_phase12_count") != 7:
         fail("Phase 13 branch drift snapshot changed; refresh reconciliation")
-    if roadmap.get("expected_combined_milestones_after_p8_stack") != 60:
+    if roadmap.get("expected_combined_milestones_after_p8_p9_stack") != 61:
         fail("P8 + P13 combined roadmap should reconcile to 60 milestones")
+    p9 = registry.get("p9_evaluator_candidates", {})
+    if p9.get("canonical_pr") != 128:
+        fail("PR #128 must remain the selected P9 evaluator candidate")
+    if p9.get("runtime_verified") is not False:
+        fail("P9 evaluator cannot claim live runtime verification")
+    if registry.get("roadmap_reconciliation", {}).get("canonical_p8_p9_total") != 55:
+        fail("canonical P8+P9 milestone total must remain 55 before Phase 13")
     if any(item.get("runtime_verified") for item in streams):
         fail("no candidate PR is allowed to claim runtime verification from this audit")
-    print("Validated P8 reconciliation: 12 tracked PRs, 5 phases, 2 phases complete, P7 remains usage authority.")
+    print("Validated P8/P9 reconciliation: 12 tracked PRs, 5 phases, 2 phases complete, P7 remains usage authority.")
 
 
 if __name__ == "__main__":
