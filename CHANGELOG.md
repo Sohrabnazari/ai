@@ -98,3 +98,13 @@
 - Explicitly disabled quota pooling, account identity switching, automatic account rotation, automatic plan upgrades, and unapproved API fallback.
 - Added a standard-library contract validator, safety regression tests, and a dedicated GitHub Actions workflow.
 - Real account inventory and provider entitlement adapters remain local-runtime work; no live account was queried and no real account details are committed.
+
+
+## Unreleased — Phase 12 P8.1 guided account capture and evidence hardening
+
+- Added a guided local capture command for one opaque Claude Code account alias; it records normalized operator-confirmed `/status`, `/model`, Billing, and Usage facts without querying provider endpoints or reading credential stores.
+- Added timestamped authentication evidence and a 60-minute authentication freshness gate; aligned plan evidence freshness to seven days and usage freshness to 15 minutes.
+- Changed task/model eligibility to derive from runtime-observed model aliases rather than plan tier, preventing a paid tier from implying Opus access.
+- Added private output-path enforcement, 0600 snapshot files, 0700 new parent directories, no-overwrite-by-default behavior, and secret/email redaction regression coverage.
+- Added tests for stale/unknown authentication, Pro-tier runtime Opus availability, Max without Opus access, API-key environment blocking, and private file permissions.
+- Refreshed the Claude plan registry references and clarified that `/status`/Settings → Usage are usage evidence sources. No real account was inspected; provider-specific discovery and Hub integration remain pending.
