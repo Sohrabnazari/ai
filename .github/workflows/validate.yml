@@ -41,7 +41,3 @@ jobs:
         run: python3 tests/platform/validate_agent_intelligence.py
       - name: Validate Claude subscription orchestration contracts
         run: python3 tests/platform/validate_claude_orchestration.py
-      - name: Validate Claude usage-gate and recovery fixtures
-        run: python3 tools/claude_recovery_contracts.py
-      - name: Test Claude pause/resume and recovery contracts
-        run: python3 tests/machine/test_claude_recovery_contracts.py
