@@ -1,7 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { pool as defaultPool, inTransaction } from "./db.js";
 import { runIdempotent } from "./idempotency.js";
 import { DomainError } from "./errors.js";
@@ -34,7 +34,7 @@ function orderDto(order: OrderRow, lines: LineRow[]) {
   };
 }
 
-async function loadOrder(client: { query: Pool["query"] }, orderId: string) {
+async function loadOrder(client: Pool | PoolClient, orderId: string) {
   const orderResult = await client.query("SELECT * FROM orders WHERE id=$1", [orderId]);
   const order = orderResult.rows[0] as OrderRow | undefined;
   if (!order) return null;
@@ -98,7 +98,9 @@ export function buildApp(options: { dbPool?: Pool } = {}): FastifyInstance {
           "SELECT p.id,p.sku,p.name,p.currency,p.unit_price_minor,p.active,i.on_hand,i.reserved FROM products p JOIN inventory i ON i.product_id=p.id WHERE p.id = ANY($1::uuid[]) ORDER BY p.id FOR UPDATE OF i,p",
           [ids]
         );
-        const products = new Map<string, Record<string,unknown>>(productRows.rows.map((p: Record<string,unknown>) => [String(p.id),p]));
+        const products = new Map<string, Record<string,unknown>>(
+          productRows.rows.map((p: Record<string,unknown>) => [String(p.id),p] as const)
+        );
         const quantities = new Map<string,number>();
         for (const line of input.lines) quantities.set(line.productId,(quantities.get(line.productId) ?? 0)+line.quantity);
         for (const [productId,quantity] of quantities) {
@@ -116,6 +118,7 @@ export function buildApp(options: { dbPool?: Pool } = {}): FastifyInstance {
           const product = products.get(line.productId)!;
           return sum + Number(product.unit_price_minor)*line.quantity;
         },0);
+        if (!Number.isSafeInteger(totalMinor)) throw new DomainError(400,"VALIDATION_ERROR","Order total exceeds the supported integer range");
         await client.query(
           "INSERT INTO orders(id,customer_id,status,currency,total_minor) VALUES($1,$2,'PENDING_PAYMENT',$3,$4)",
           [orderId,input.customerId,currency,totalMinor]
@@ -123,6 +126,7 @@ export function buildApp(options: { dbPool?: Pool } = {}): FastifyInstance {
         for (const line of input.lines) {
           const product = products.get(line.productId)!;
           const lineTotal = Number(product.unit_price_minor)*line.quantity;
+          if (!Number.isSafeInteger(lineTotal)) throw new DomainError(400,"VALIDATION_ERROR","Order line total exceeds the supported integer range");
           await client.query(
             "INSERT INTO order_lines(order_id,product_id,sku_snapshot,name_snapshot,unit_price_minor,quantity,line_total_minor) VALUES($1,$2,$3,$4,$5,$6,$7)",
             [orderId,line.productId,product.sku,product.name,product.unit_price_minor,line.quantity,lineTotal]
