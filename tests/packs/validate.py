@@ -34,12 +34,12 @@ def main():
    if s not in skills or not (ROOT/skills[s]/"SKILL.md").is_file():fail(pid+": unknown skill "+s)
   if not isinstance(d["providers"],list) or not d["providers"] or not set(d["providers"])<=providers:fail(pid+": invalid providers")
   seen=set()
-  for f in d["files"]:
-   if set(f)!={"source","destination","strategy"}:fail(pid+": invalid file mapping")
-   src,dst=f["source"],f["destination"]
+  for item in d["files"]:
+   if set(item)!={"source","destination","strategy"}:fail(pid+": invalid file mapping")
+   src,dst=item["source"],item["destination"]
    if not safe(src) or not (folder/src).is_file():fail(pid+": invalid source "+src)
    if not safe(dst) or not dst.startswith(".ai/vendor/"):fail(pid+": destination outside .ai/vendor")
-   if f["strategy"] not in ("create-if-missing","replace-if-unmodified"):fail(pid+": invalid strategy")
+   if item["strategy"] not in ("create-if-missing","replace-if-unmodified"):fail(pid+": invalid strategy")
    if dst in seen:fail(pid+": duplicate destination")
    seen.add(dst)
   if "readsFromFrontend" in d:
@@ -52,9 +52,15 @@ def main():
   if pid in visiting:fail("dependency cycle at "+pid)
   if pid in visited:return
   visiting.add(pid)
-  for x in manifests[pid]["dependencies"].get("packs",[]):visit(x)
+  for depid in manifests[pid]["dependencies"].get("packs",[]):visit(depid)
   visiting.remove(pid);visited.add(pid)
  for pid in manifests:visit(pid)
- if "production-engineering" in reg:fail("production-engineering is not ready to register")
+ if "production-engineering" in manifests:
+  if manifests["production-engineering"]["dependencies"].get("packs"):fail("production-engineering must not depend on another pack")
+  roles=list((ROOT/"packs/production-engineering/agents").glob("*.md"))
+  if len(roles)!=18:fail(f"production-engineering expected 18 specialist roles, found {len(roles)}")
+  expected={"project-initialization","feature-delivery","bug-fix","security-assessment","release","incident-response","maintenance"}
+  actual={p.stem for p in (ROOT/"packs/production-engineering/workflows").glob("*.md")}
+  if not expected<=actual:fail("production-engineering missing workflows: "+", ".join(sorted(expected-actual)))
  print("Validated packs: "+", ".join(sorted(manifests)))
 if __name__=="__main__":main()
