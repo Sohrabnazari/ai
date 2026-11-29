@@ -75,7 +75,8 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy):
     if snapshot["provider"] != "claude-code":
         return decision(snapshot, model_alias, "blocked", "provider_not_supported")
 
-    tier = snapshot["plan_tier"]
+    observed_tier = snapshot["plan_tier"]
+    tier = plan_catalog.get("legacy_tier_aliases", {}).get(observed_tier, {}).get("canonical_tier", observed_tier)
     tier_facts = plan_catalog.get("tiers", {}).get(tier)
     if tier == "unknown" or tier_facts is None:
         return decision(snapshot, model_alias, "needs_human", "plan_tier_unknown", tier=tier)
