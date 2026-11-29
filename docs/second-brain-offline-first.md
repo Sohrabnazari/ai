@@ -100,7 +100,7 @@ A sync worker claims due events only when online, uploads ciphertext, verifies t
 
 ## Privacy and provider account policy
 
-Offline mode does not require a premium AI account, API key, local model, or GPU.
+Offline mode does not require a premium AI account, API key, local model, or GPU. PR #96 already defines offline-safe versus network-required AI operations and local-model readiness checks; this branch does not duplicate that operation classifier. The current owner environment has no local inference/GPU capability, so the local inference fallback remains disabled.
 
 The current online expansion profile is constrained by the owner's confirmed subscriptions (user-reported on 2026-11-28; account authentication and entitlement have not been independently inspected):
 - Claude Pro: USD 20/month.
@@ -114,7 +114,7 @@ These subscriptions are not API credits. The local-first runtime must:
 - Treat account plan names as eligibility hints, not guaranteed quota. Use authoritative provider-reported limits only; token estimates are not subscription allowance.
 - Never scrape, export, or store session cookies, OAuth tokens, browser profiles, or provider credentials in the vault/outbox.
 - If a subscription or capability is unavailable, remain in offline mode; do not substitute an unapproved provider.
-- Route Claude/Grok work through the existing subscription orchestration profile (PR #27) and provider preflight (PR #85), instead of creating another model router. Account-entitlement work already exists: PR #93 is the strongest provider-neutral P8 candidate; PRs #90/#91 are Claude-focused offline variants; PR #92 is a separate local preflight; PR #89 covers provider-routing entitlement contracts; PR #85 covers Claude/Grok CLI preflight. PR #88 was marked duplicate of #93. This outbox branch does not duplicate account discovery; reuse the reviewed canonical implementation when the account-aware online mode is integrated.
+- Route Claude/Grok work through the existing subscription orchestration profile (PR #27) and provider preflight (PR #85), instead of creating another model router. Offline operation classification is already proposed in PR #96; do not copy its Claude Max example profile because the currently confirmed user profile is Claude Pro plus Grok subscription. Account-entitlement work is active in PRs #89, #90, #91, #92, #93, #97, #98, and #100–#103; PR #88 was closed as a duplicate of #93. These remain unmerged proposals and need consolidation. This outbox branch does not duplicate account discovery; reuse the selected, reviewed implementation when online mode is integrated.
 - Do not enable ChatGPT/Codex/Gemini, API providers, local inference, or GPU-dependent features in this initial offline-first slice.
 
 Cloud processing is separate from capture:
