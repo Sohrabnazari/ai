@@ -24,11 +24,7 @@ from typing import Any
 VERSION = "1.0.0"
 TIMEOUT = 20
 IMAGE_REF = re.compile(r"^.+@sha256:[0-9a-f]{64}$")
-ENV_ALLOWLIST = (
-    "PATH", "HOME", "DOCKER_CONFIG", "DOCKER_HOST", "DOCKER_CONTEXT",
-    "DOCKER_TLS_VERIFY", "DOCKER_CERT_PATH", "LANG", "LC_ALL",
-    "SYSTEMROOT", "WINDIR",
-)
+ENV_ALLOWLIST = ("PATH", "HOME", "LANG", "LC_ALL", "SYSTEMROOT", "WINDIR")
 SMOKE_SCRIPT = r"""
 set -eu
 test "$(id -u)" -ne 0
@@ -50,8 +46,21 @@ class ProbeError(RuntimeError):
 
 
 def minimal_env() -> dict[str, str]:
-    """Environment for the host Docker CLI only; never passed into the container."""
-    return {key: os.environ[key] for key in ENV_ALLOWLIST if key in os.environ}
+    """Use only the local Docker daemon; never inherit remote contexts or TLS endpoints."""
+    context = os.environ.get("DOCKER_CONTEXT")
+    if context not in (None, "", "default"):
+        raise ProbeError("custom Docker contexts are disabled; select the local default context")
+    host = os.environ.get("DOCKER_HOST")
+    if host and not host.startswith("unix://"):
+        raise ProbeError("remote Docker hosts are disabled; only a local Unix socket is allowed")
+
+    env = {key: os.environ[key] for key in ENV_ALLOWLIST if key in os.environ}
+    if host:
+        env["DOCKER_HOST"] = host
+    else:
+        # Override any currentContext stored in the user's Docker config.
+        env["DOCKER_CONTEXT"] = "default"
+    return env
 
 
 def validate_image_ref(image: str) -> None:
