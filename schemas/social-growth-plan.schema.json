@@ -82,6 +82,8 @@
         "required": [
           "account_ref",
           "platform",
+          "plan_tier",
+          "verified_entitlements",
           "score",
           "eligibility",
           "reasons",
@@ -124,6 +126,64 @@
           },
           "recommended_next_step": {
             "type": "string"
+          },
+          "plan_tier": {
+            "type": "object",
+            "required": [
+              "tier_label",
+              "tier_class",
+              "verification_state"
+            ],
+            "properties": {
+              "tier_label": {
+                "type": "string"
+              },
+              "tier_class": {
+                "enum": [
+                  "free",
+                  "paid",
+                  "business",
+                  "enterprise",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "verification_state": {
+                "enum": [
+                  "verified",
+                  "unverified",
+                  "unknown",
+                  "not_applicable"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "verified_entitlements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "feature_id",
+                "state",
+                "verification_state"
+              ],
+              "properties": {
+                "feature_id": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "available",
+                    "unavailable"
+                  ]
+                },
+                "verification_state": {
+                  "const": "verified"
+                }
+              },
+              "additionalProperties": false
+            }
           }
         },
         "additionalProperties": false
