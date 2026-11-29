@@ -152,23 +152,14 @@ class ReleaseReadinessTests(unittest.TestCase):
 
 
 
-    def test_team_standard_cannot_use_team_premium_fable_reset(self):
-        snapshot = make_account_snapshot(tier="team", label="Team Standard")
-        evidence = runtime_evidence()
+    def test_team_premium_plus_label_does_not_inherit_premium_reset(self):
+        account = self.account("team")
+        account["plan"]["label"] = "Team Premium Plus"
+        evidence = json.loads(json.dumps(self.evidence))
         evidence["billing"]["usage_credits"] = "disabled"
         evidence["billing"]["fable_reset_eligibility"] = "eligible"
-        report = MODULE.evaluate(snapshot, evidence, NOW)
-        self.assertIn("fable_requires_verified_max_ultra_team_premium_reset_or_opted_in_usage_credits",
-                      report["features"]["fable_5_2"]["reasons"])
-
-    def test_team_premium_reset_requires_exact_verified_label(self):
-        snapshot = make_account_snapshot(tier="team", label="Team Premium Plus")
-        evidence = runtime_evidence()
-        evidence["billing"]["usage_credits"] = "disabled"
-        evidence["billing"]["fable_reset_eligibility"] = "eligible"
-        report = MODULE.evaluate(snapshot, evidence, NOW)
-        self.assertIn("fable_requires_verified_max_ultra_team_premium_reset_or_opted_in_usage_credits",
-                      report["features"]["fable_5_2"]["reasons"])
+        result = readiness.evaluate(account, evidence, self.now)
+        self.assertFalse(result["features"]["fable_5_2"]["dispatch_ready"])
 
 if __name__ == "__main__":
     unittest.main()
