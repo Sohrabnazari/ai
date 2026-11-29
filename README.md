@@ -152,6 +152,7 @@ This is an opt-in profile; existing provider packs and generic templates remain 
 - [Autonomy modes](packs/subscription-orchestration/autonomy-modes.md)
 - [Dashboard specification and sample metrics](packs/subscription-orchestration/dashboard/README.md)
 - [Seven-phase roadmap and progress](docs/subscription-orchestration-roadmap.md)
+- [Phase 3 provider preflight and account-verification boundary](docs/subscription-provider-preflight.md)
 - [Installable skill](skills/subscription-orchestration/SKILL.md)
 
 Install the skill with:
