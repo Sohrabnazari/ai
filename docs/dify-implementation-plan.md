@@ -46,8 +46,11 @@ The decision must be adopt for selected workflows, keep as an optional developer
 
 ## Progress chart
 
-    xychart-beta
-      title "Dify integration phases"
-      x-axis ["Complete", "Planned"]
-      y-axis "Phases" 0 --> 5
-      bar [1, 4]
+```mermaid
+xychart-beta
+  title "Dify integration phases"
+  x-axis ["Complete", "Planned"]
+  y-axis "Phases" 0 --> 5
+  bar [1, 4]
+
+```
