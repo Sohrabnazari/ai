@@ -35,6 +35,7 @@ class ClaudeAuthProbeTests(unittest.TestCase):
             which=lambda name: "/usr/bin/claude",
             run=run,
             environ={"PATH": "/usr/bin", "HOME": "/home/private-user", "ANTHROPIC_API_KEY": "do-not-forward"},
+            now=discovery.datetime(2026, 11, 29, 0, 0, tzinfo=discovery.timezone.utc),
         )
         self.assertEqual(result["status"], "authenticated")
         self.assertTrue(result["command_executed"])
@@ -158,6 +159,12 @@ class ClaudeAuthProbeTests(unittest.TestCase):
         self.assertEqual(inventory_tools.validate_inventory({
             **discovery.empty_inventory(), "accounts": [record]
         })["account_count"], 1)
+
+    def test_api_key_probe_cannot_be_saved_as_subscription_billing(self):
+        answers = iter(["claude-primary", "paid_individual", "Max", "active", "subscription", "sonnet"])
+        probe = {"status": "authenticated", "auth_method": "api_key", "login_expires_at": None}
+        with self.assertRaisesRegex(inventory_tools.InventoryError, "API-key authentication"):
+            discovery.prompt_capture("anthropic", input_fn=lambda _prompt: next(answers), auth_probe=probe)
 
     def test_unknown_auth_method_blocks_account_eligibility(self):
         record = discovery.build_account_record(
