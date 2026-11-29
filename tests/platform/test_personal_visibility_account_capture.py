@@ -111,13 +111,37 @@ class PersonalVisibilityAccountCaptureTests(unittest.TestCase):
         self.assertIn("manual_workflow", report)
         self.assertIn("blocked", report)
 
+
+    def test_stale_plan_tier_is_downgraded_to_unverified(self):
+        inventory = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        inventory["accounts"][0]["plan"]["verified_at"] = "2026-10-01T11:00:00Z"
+        report = build_report(inventory, "professional_visibility", [], [], "json", NOW)
+        data = json.loads(report)
+        linkedin = next(item for item in data["account_rankings"] if item["platform"] == "linkedin")
+        self.assertEqual(linkedin["plan_tier"]["verification_state"], "unverified")
+
+    def test_stale_premium_entitlement_is_not_available(self):
+        from tools.personal_visibility_growth import evaluate_inventory
+        inventory = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        inventory["accounts"][0]["entitlements"][0]["verified_at"] = "2026-10-01T11:00:00Z"
+        result = evaluate_inventory(
+            inventory,
+            required_capabilities=["profile_read", "analytics_read"],
+            required_entitlements=["advanced_audience_insights"],
+            now=NOW,
+        )
+        linkedin = next(item for item in result["account_rankings"] if item["platform"] == "linkedin")
+        self.assertEqual(linkedin["eligibility"], "conditional")
+        self.assertEqual(linkedin["premium_dependency"], "unknown")
+        self.assertEqual(linkedin["verified_entitlements"], [])
+
     def test_tier_label_is_reported_but_never_changes_fit_score(self):
         inventory = json.loads(FIXTURE.read_text(encoding="utf-8"))
-        first = build_report(inventory, "professional_visibility", [], [], "json")
+        first = build_report(inventory, "professional_visibility", [], [], "json", NOW)
         changed = json.loads(json.dumps(inventory))
         changed["accounts"][0]["plan"]["tier_label"] = "Free"
         changed["accounts"][0]["plan"]["tier_class"] = "free"
-        second = build_report(changed, "professional_visibility", [], [], "json")
+        second = build_report(changed, "professional_visibility", [], [], "json", NOW)
         first_data = json.loads(first)
         second_data = json.loads(second)
         self.assertEqual(first_data["account_rankings"][0]["score"], second_data["account_rankings"][0]["score"])
