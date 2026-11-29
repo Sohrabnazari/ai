@@ -209,3 +209,35 @@ For every account the operator chooses to evaluate, keep separate fields for:
 - operational capability and whether the account is actually connected/usable.
 
 A plan tier alone must never promote an account to eligible. Eligibility requires the capability needed by the task plus fresh account and usage evidence. Unknown, stale, or ambiguous values remain conditional and require operator review. No real account was inspected while updating this PR.
+
+
+## Official-source cross-check and claim status
+
+Cross-checked against the [official Claude Code changelog](https://code.claude.com/docs/en/changelog) and Anthropic's [Fable 5.2 announcement](https://www.anthropic.com/claude-fable-and-mythos-5-2).
+
+**Confirmed by official public sources**
+- CLI 2.1.321 adds Fable 5.2 as the default Fable model and the `claude-fable-5-2` alias. Saved Fable 5.1 picks move to Fable on Pro and Max; Team and Enterprise depend on organization enablement. The changelog also describes the Enterprise-seat usage-credit display correction.
+- CLI 2.1.321 adds a no-repository option for cloud sessions on Anthropic-hosted environments; CLI 2.1.318 adds it for self-hosted environments.
+- CLI 2.1.318 stops automatically installing/updating the IDE extension when launched from an IDE terminal; use `/ide` from an external terminal or the editor's extension view.
+- CLI 2.1.314 documents `permissions.blockWritesOutsideWorkingDirectories` and idle compaction for idle 200K+ conversations after prompt-cache expiry.
+- Anthropic's November 9 Fable announcement reports up to 30% faster output than Fable 5.1. This is a vendor comparison, not a guaranteed speedup for a specific workload or account.
+
+**Not independently matched to an official public changelog entry in this review**
+- Guided cloud-environment setup wizard, per-domain approval and protected API-key form.
+- Desktop `/storage` inventory/cleanup and `/usage` press-`f` repair flow.
+- Exact idle-cache timing, the `/config` toggle, incremental prompt-only transmission, summarize-before-model-switch, and queued-message restoration.
+- Nonfatal cloud setup-script failure, `/auto-mode-setup`, cloud-routine effort selector, and the newsletter's exact Fable promotion/reset dates.
+
+Those items remain supplied-note claims and must stay `documented_unverified` until the corresponding official desktop changelog or runtime evidence is available. The catalog-level source remains unverified because only part of the supplied newsletter was confirmed.
+
+### Plan and entitlement cross-check
+
+| Account plan | Fable model baseline | Important restriction |
+|---|---|---|
+| Pro | Official changelog moves saved Fable 5.1 picks to Fable | Current model picker and usage state still required; temporary promotion is expired |
+| Max | Official changelog moves saved Fable 5.1 picks to Fable | Current model picker and usage state still required |
+| Ultra | Do not infer from the name alone | Require the signed-in account's model and usage evidence |
+| Team Standard / Team Premium | Organization must allow Fable | Promotion/reset is a separate, dated usage entitlement |
+| Enterprise | Only when the organization/seat plan includes Fable | Admin/seat entitlement plus exact model and usage evidence required |
+
+The release newsletter's Pro/Team Standard promotion and legacy reset deadlines are not promoted to verified plan policy by the Fable announcement. Use the individual account's Settings > Usage and organization policy as the deciding evidence.
