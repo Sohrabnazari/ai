@@ -102,6 +102,6 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: 5 are in progress (P1–P5) and 2 are planned (P6–P7). The in-progress slices remain open until CI, review, and real-machine evidence pass. The project attachment and native projection contract is implemented, but target-project smoke tests remain pending. Live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
+Phase 12 has 7 milestones: 5 are in progress (P1–P5) and 2 are planned (P6–P7). GitHub Actions run #586 passed the current validator suite, including all 18 installer integration tests. Review and real-machine evidence remain pending; target-project attachment smoke tests have not been run. Live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
