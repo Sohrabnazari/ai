@@ -307,21 +307,21 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 
 ### Phase 12 progress
 
-- Milestones: 3 of 7 in progress; 4 planned.
+- Milestones: 7 of 7 in progress; 0 planned; 0 accepted complete.
 - Profile schema and preset: added in this branch; CI result pending.
 - Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
 - Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
-- Cross-platform installer, automated project attachment, live Claude Code runtime tests and quota-aware scheduler: not implemented.
+- P4 cross-platform bootstrap is in PR #60; P5 project attachment is in PR #76; P6 compatibility evidence is in PR #77; P7 recovery contracts are in this branch. Real-host installation, live CLI scenarios, and the runtime scheduler remain unverified.
 
 ```mermaid
 xychart-beta
   title "Phase 12 milestone state"
   x-axis ["In progress", "Planned"]
   y-axis "Milestones" 0 --> 7
-  bar [3, 4]
+  bar [7, 0]
 ```
 
-This chart reports milestone state, not effort-weighted completion. The three in-progress milestones remain open pending review and live-machine evidence; CI run #434 passed. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. All seven milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 
@@ -329,8 +329,17 @@ This chart reports milestone state, not effort-weighted completion. The three in
 |---|---:|---:|
 | Merged | 1 | 1.9% |
 | Open stacked draft PR | 6 | 11.3% |
-| In progress | 18 | 34.0% |
-| Planned | 28 | 52.8% |
+| In progress | 22 | 41.5% |
+| Planned | 24 | 45.3% |
 | **Total** | **53** | **100%** |
 
 Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
+
+
+~~~mermaid
+xychart-beta
+  title "Integrated roadmap milestones after P7"
+  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
+  y-axis "Milestones" 0 --> 24
+  bar [1, 6, 22, 24]
+~~~

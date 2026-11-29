@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Phase 12 P7 usage-aware recovery
+
+- Added versioned checkpoint, authoritative subscription-usage gate, and append-only recovery-event schemas.
+- Added a policy registry that bounds concurrency to two sessions and retries to two, prohibits API/external-provider fallback, and requires human approval for resume.
+- Added synthetic checkpoint/usage/event fixtures, a standard-library consistency validator, and regression tests for unknown usage, estimated quota, invalid transitions, approval gates, and privacy exclusions.
+- Reused the Phase 11 usage-event contract and Phase 12 P6 runtime capability ledger; no duplicate usage ledger or live scheduler is introduced.
+- P7 contract work is in progress; runtime checkpoint storage and live pause/resume evidence remain pending.
+
 ## Unreleased — Phase 12 P6 Claude Code runtime compatibility evidence
 
 - Added a versioned capability evidence schema and an explicitly unverified example for sessions, subagents, worktrees, cancellation, and structured output.

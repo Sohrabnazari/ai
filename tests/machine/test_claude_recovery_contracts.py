@@ -72,7 +72,7 @@ class RecoveryContractTests(unittest.TestCase):
     def test_raw_session_or_prompt_fields_are_rejected(self):
         checkpoint, _, _, _ = fixtures()
         checkpoint["resume"]["session_id"] = "must-not-be-stored"
-        with self.assertRaisesRegex(contracts.ContractError, "Unexpected") as ctx:
+        with self.assertRaisesRegex(contracts.ContractError, "Forbidden sensitive field"):
             contracts.validate_checkpoint(checkpoint)
 
     def test_retry_and_concurrency_limits_are_fixed(self):

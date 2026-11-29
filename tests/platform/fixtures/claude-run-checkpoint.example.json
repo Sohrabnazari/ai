@@ -6,7 +6,7 @@
   "task_id": "task-example-001",
   "project_id": "project-example",
   "attempt": 1,
-  "state": "needs_review",
+  "state": "paused",
   "pause_reason": "usage_unknown",
   "runtime": {
     "provider": "claude-code",

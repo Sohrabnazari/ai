@@ -91,6 +91,7 @@ def validate_usage_decision(data):
     _require(isinstance(data, dict) and set(data) == required, "Usage decision top-level fields do not match the contract.")
     _require(data["schema_version"] == "1.0.0" and _timestamp(data["evaluated_at"]), "Invalid usage decision version or timestamp.")
     signal = data["usage_signal"]
+    _require(set(signal) <= {"state", "source", "confidence", "availability", "observed_remaining_units", "source_event_id", "observed_at"} and {"state", "source", "confidence", "availability", "observed_at"} <= set(signal), "Usage signal fields do not match the contract.")
     _require(_timestamp(signal.get("observed_at")), "Usage observation timestamp must include a timezone.")
     state, source, confidence, availability = signal.get("state"), signal.get("source"), signal.get("confidence"), signal.get("availability")
     _require(state in {"available", "near_limit", "limit_reached", "unknown", "unavailable"}, "Invalid usage state.")
@@ -119,7 +120,12 @@ def validate_events(events, run_id, task_id):
     _require(isinstance(events, list) and events, "Recovery journal must contain at least one event.")
     seen_ids, seen_keys = set(), set()
     previous_state = "queued"
+    required_event_fields = {"schema_version", "event_id", "sequence", "occurred_at", "run_id", "task_id", "event_type", "from_state", "to_state", "actor", "reason", "idempotency_key", "payload_sha256", "privacy"}
+    allowed_event_types = {"run_started", "usage_evaluated", "checkpoint_created", "paused", "resume_requested", "resumed", "retry_scheduled", "review_required", "completed", "failed", "cancelled"}
+    allowed_states = {"queued", "running", "paused", "resume_pending", "needs_review", "completed", "failed", "cancelled"}
     for index, event in enumerate(events, start=1):
+        _require(set(event) <= required_event_fields | {"approval_ref", "checkpoint_id", "usage_decision_id"} and required_event_fields <= set(event), "Recovery event fields do not match the contract.")
+        _require(event.get("schema_version") == "1.0.0" and event.get("event_type") in allowed_event_types and event.get("actor") in {"system", "operator", "human"} and event.get("from_state") in allowed_states and event.get("to_state") in allowed_states, "Invalid recovery event schema, type, actor, or state.")
         _require(event.get("sequence") == index, "Recovery event sequence must be contiguous and append-only.")
         _require(event.get("run_id") == run_id and event.get("task_id") == task_id, "Recovery event belongs to a different run/task.")
         _require(_timestamp(event.get("occurred_at")), "Recovery event timestamp must include a timezone.")
@@ -142,9 +148,10 @@ def validate_all(checkpoint, usage, events, policy):
     validate_usage_decision(usage)
     _require(checkpoint["run_id"] == usage["run_id"] and checkpoint["task_id"] == usage["task_id"], "Checkpoint and usage decision must refer to the same run/task.")
     _require(checkpoint["attempt"] == usage["attempt"], "Checkpoint and usage decision attempt mismatch.")
-    _require(usage["decision"] == "needs_human" and checkpoint["state"] == "needs_review" if usage["usage_signal"]["state"] in {"unknown", "unavailable"} else True, "Unknown usage must have a needs_review checkpoint.")
+    _require(usage["decision"] == "needs_human" and checkpoint["state"] in {"needs_review", "paused"} if usage["usage_signal"]["state"] in {"unknown", "unavailable"} else True, "Unknown usage must remain paused or needs_review.")
     _require(policy.get("provider") == "claude-code" and policy.get("billing_mode") == "subscription", "Recovery policy must remain Claude subscription-only.")
     _require(policy.get("max_concurrent_sessions") == 2 and policy.get("max_retries_per_run") == 2, "Recovery concurrency/retry bounds changed.")
+    _require(policy.get("usage_gate") == {"continue_requires_authoritative_available_signal": True, "limit_reached_action": "pause", "unknown_or_unavailable_action": "needs_human", "estimated_usage_can_trigger_subscription_limit": False, "api_equivalent_estimate_is_allowance": False}, "Recovery policy weakens the authoritative usage gate.")
     _require(policy.get("billing_boundary") == {"api_fallback_allowed": False, "external_provider_fallback_allowed": False, "subscription_identity_switching_allowed": False}, "Recovery policy allows a billing/provider fallback.")
     _require(policy.get("recovery", {}).get("automatic_resume_after_limit") is False and policy.get("recovery", {}).get("human_approval_after_limit") is True, "Recovery policy weakens the usage-limit approval gate.")
     final_state = validate_events(events, checkpoint["run_id"], checkpoint["task_id"])

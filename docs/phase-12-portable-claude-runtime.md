@@ -26,9 +26,9 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P2 | Machine detection and doctor | In progress | OS/architecture/runtime discovery; missing-prerequisite report; no credential inspection |
 | P3 | Portable profile export/import | In progress | Integrity-checked archive; safe import; no secrets; overwrite refused unless explicit |
 | P4 | Cross-platform bootstrap | In progress | OS/package-manager detection, dry-run plan, allowlisted argv-only package installs, and explicit manual native-installer steps |
-| P5 | Project attachment and config projection | Planned — reuse PR #10 | The project-template engine already provides safe pack attachment and native instruction projections; Phase 12 integration/review remains pending |
+| P5 | Project attachment and config projection | In progress — PR #76 | Safe project-local attachment and Claude configuration projection are under review |
 | P6 | Claude runtime adapter evidence | In progress | Version-pinned evidence ledger and operator test matrix for sessions, subagents, worktrees, cancellation and structured output; live runs pending |
-| P7 | Usage-aware orchestration and recovery | Planned | Bounded concurrency, resumable attempts, usage-limit pause behavior and audit evidence |
+| P7 | Usage-aware orchestration and recovery | In progress — this branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
 
 ## Implemented in this branch
 
@@ -92,7 +92,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: 5 are in progress and 2 are planned. P1–P4 have implementation artifacts; P5 reuses the safe project-template engine in PR #10 but still needs integration/review; P6 now has a versioned capability ledger and test runbook. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 remains planned.
+Phase 12 has 7 milestones: all 7 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 is under review in PR #76; P6 has a versioned capability ledger in PR #77; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
@@ -102,3 +102,18 @@ Contract delivery and runtime evidence are separate. Actual Claude login, model 
 See [P6 runbook](phase-12-runtime-compatibility.md), [evidence schema](../schemas/claude-cli-compatibility-evidence.schema.json), and [unverified example](../registry/claude-cli-compatibility.example.json).
 
 The matrix captures five capabilities. It does not run paid model tasks in CI. The local \`init\` command reads only \`claude --version\`; the operator runs each test in a disposable repository and records a SHA-256 digest of a sanitized evidence file. The committed example remains 0/5 verified.
+
+
+## P7 — Usage-aware orchestration and recovery
+
+See [P7 pause/resume and recovery contracts](phase-12-recovery-and-pause-resume.md). P7 reuses the existing Phase 11 usage-event schema and P6 capability evidence. It adds checkpoint, usage-gate, and append-only recovery-event schemas, a policy registry, synthetic fixtures, a standard-library validator, and regression tests.
+
+- Maximum concurrent Claude sessions: 2.
+- Maximum retries per run: 2; each retry requires a classified failure and changed corrective action.
+- Continue requires authoritative, available account-usage evidence. Unknown or unavailable usage requires human review.
+- Token counts and API-equivalent estimates never stand in for subscription allowance.
+- No API-key fallback, external-provider fallback, subscription identity switching, or automatic resume after a limit.
+- Same-session resume requires P6 session capability evidence marked passed and a local-private session reference digest; raw session IDs are prohibited.
+- Every resume requires human approval and checkpoint/workspace revalidation.
+
+P7 contract artifacts: 5/6 implementation phases represented (83.3%); runtime verification: 0/5 scenarios. The runtime scheduler, encrypted checkpoint store, and live pause/resume tests remain future work.

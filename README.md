@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P4 and P6 are in progress; P5 and P7 remain planned. P5 can reuse the project attachment and provider projection implementation in PR #10, pending integration/review; P6 now has an evidence ledger, while live CLI capability runs remain pending.
+Phase 12 tracks 7 milestones: P1–P7 are in progress; none is accepted complete. P5 is implemented in review in PR #76, P6 has its runtime evidence ledger in PR #77, and this branch adds P7 recovery contracts; live runtime verification remains pending.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -243,3 +243,15 @@ python3 tools/claude_cli_compatibility.py report ~/.local/share/ai-dev-kit/runti
 \`\`\`
 
 See [P6 test scenarios and evidence rules](docs/phase-12-runtime-compatibility.md). Existing [PR #61 Haiku preflight](https://github.com/Sohrabnazari/ai/pull/61) is reused for its bounded JSON smoke test; this matrix adds the remaining capability evidence. The committed example is intentionally unverified (0/5).
+
+
+### Phase 12 P7 — Usage-aware orchestration and recovery
+
+P7 adds versioned run checkpoints, an authoritative subscription-usage gate, and an append-only recovery event contract. It reuses Phase 11 usage events and P6 runtime capability evidence; it does not add a runtime scheduler or store credentials/session IDs.
+
+~~~bash
+python3 tools/claude_recovery_contracts.py
+python3 tests/machine/test_claude_recovery_contracts.py
+~~~
+
+Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.

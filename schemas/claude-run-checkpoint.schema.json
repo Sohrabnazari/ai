@@ -4,95 +4,305 @@
   "title": "Claude subscription run checkpoint",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "checkpoint_id", "created_at", "run_id", "task_id", "attempt", "state", "pause_reason", "runtime", "execution", "workspace", "resume", "artifacts", "privacy"],
+  "required": [
+    "schema_version",
+    "checkpoint_id",
+    "created_at",
+    "run_id",
+    "task_id",
+    "attempt",
+    "state",
+    "pause_reason",
+    "runtime",
+    "execution",
+    "workspace",
+    "resume",
+    "artifacts",
+    "privacy",
+    "project_id"
+  ],
   "properties": {
-    "schema_version": { "const": "1.0.0" },
-    "checkpoint_id": { "type": "string", "minLength": 1 },
-    "created_at": { "type": "string", "format": "date-time" },
-    "run_id": { "type": "string", "minLength": 1 },
-    "task_id": { "type": "string", "minLength": 1 },
-    "project_id": { "type": "string", "minLength": 1 },
-    "attempt": { "type": "integer", "minimum": 1, "maximum": 3 },
-    "state": { "enum": ["paused", "needs_review", "resume_pending"] },
-    "pause_reason": { "enum": ["usage_limit", "usage_unknown", "user_pause", "provider_unavailable", "context_limit", "interruption", "retry_exhausted", "validation_failure", "workspace_drift"] },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "checkpoint_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "state": {
+      "enum": [
+        "paused",
+        "needs_review",
+        "resume_pending"
+      ]
+    },
+    "pause_reason": {
+      "enum": [
+        "usage_limit",
+        "usage_unknown",
+        "user_pause",
+        "provider_unavailable",
+        "context_limit",
+        "interruption",
+        "retry_exhausted",
+        "validation_failure",
+        "workspace_drift"
+      ]
+    },
     "runtime": {
-      "type": "object", "additionalProperties": false,
-      "required": ["provider", "billing_mode", "cli_version", "capability_snapshot_id"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "billing_mode",
+        "cli_version",
+        "capability_snapshot_id"
+      ],
       "properties": {
-        "provider": { "const": "claude-code" },
-        "billing_mode": { "const": "subscription" },
-        "cli_version": { "type": "string", "minLength": 1 },
-        "capability_snapshot_id": { "type": "string", "minLength": 1 }
+        "provider": {
+          "const": "claude-code"
+        },
+        "billing_mode": {
+          "const": "subscription"
+        },
+        "cli_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capability_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "execution": {
-      "type": "object", "additionalProperties": false,
-      "required": ["requested_model_alias", "retry_count", "max_concurrent_sessions"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested_model_alias",
+        "retry_count",
+        "max_concurrent_sessions"
+      ],
       "properties": {
-        "requested_model_alias": { "enum": ["haiku", "sonnet", "opus"] },
-        "resolved_model": { "type": "string" },
-        "retry_count": { "type": "integer", "minimum": 0, "maximum": 2 },
-        "max_concurrent_sessions": { "const": 2 }
+        "requested_model_alias": {
+          "enum": [
+            "haiku",
+            "sonnet",
+            "opus"
+          ]
+        },
+        "resolved_model": {
+          "type": "string"
+        },
+        "retry_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "max_concurrent_sessions": {
+          "const": 2
+        }
       }
     },
     "workspace": {
-      "type": "object", "additionalProperties": false,
-      "required": ["base_commit_sha", "head_commit_sha", "branch_name", "owner_files_sha256", "dirty"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_commit_sha",
+        "head_commit_sha",
+        "branch_name",
+        "owner_files_sha256",
+        "dirty"
+      ],
       "properties": {
-        "base_commit_sha": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
-        "head_commit_sha": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
-        "branch_name": { "type": "string", "minLength": 1 },
-        "owner_files_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-        "patch_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-        "dirty": { "type": "boolean" }
+        "base_commit_sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "head_commit_sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "branch_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner_files_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "patch_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "dirty": {
+          "type": "boolean"
+        }
       }
     },
     "resume": {
-      "type": "object", "additionalProperties": false,
-      "required": ["strategy", "session_resume_capability", "requires_human_approval", "reference_storage"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy",
+        "session_resume_capability",
+        "requires_human_approval",
+        "reference_storage"
+      ],
       "properties": {
-        "strategy": { "enum": ["same_session", "fresh_session_with_checkpoint", "manual_only"] },
-        "session_resume_capability": { "enum": ["passed", "not_verified", "failed"] },
-        "session_reference_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-        "reference_storage": { "const": "local_private" },
-        "requires_human_approval": { "const": true }
+        "strategy": {
+          "enum": [
+            "same_session",
+            "fresh_session_with_checkpoint",
+            "manual_only"
+          ]
+        },
+        "session_resume_capability": {
+          "enum": [
+            "passed",
+            "not_verified",
+            "failed"
+          ]
+        },
+        "session_reference_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reference_storage": {
+          "const": "local_private"
+        },
+        "requires_human_approval": {
+          "const": true
+        }
       },
       "allOf": [
         {
-          "if": { "properties": { "strategy": { "const": "same_session" } }, "required": ["strategy"] },
+          "if": {
+            "properties": {
+              "strategy": {
+                "const": "same_session"
+              }
+            },
+            "required": [
+              "strategy"
+            ]
+          },
           "then": {
-            "required": ["session_reference_sha256"],
-            "properties": { "session_resume_capability": { "const": "passed" } }
+            "required": [
+              "session_reference_sha256"
+            ],
+            "properties": {
+              "session_resume_capability": {
+                "const": "passed"
+              }
+            }
           }
         },
         {
-          "if": { "properties": { "strategy": { "enum": ["fresh_session_with_checkpoint", "manual_only"] } }, "required": ["strategy"] },
-          "then": { "properties": { "requires_human_approval": { "const": true } } }
+          "if": {
+            "properties": {
+              "strategy": {
+                "enum": [
+                  "fresh_session_with_checkpoint",
+                  "manual_only"
+                ]
+              }
+            },
+            "required": [
+              "strategy"
+            ]
+          },
+          "then": {
+            "properties": {
+              "requires_human_approval": {
+                "const": true
+              }
+            }
+          }
         }
       ]
     },
     "artifacts": {
       "type": "array",
       "items": {
-        "type": "object", "additionalProperties": false,
-        "required": ["kind", "sha256", "size_bytes", "storage_scope"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "sha256",
+          "size_bytes",
+          "storage_scope"
+        ],
         "properties": {
-          "kind": { "enum": ["checkpoint_summary", "diff", "test_report", "usage_event"] },
-          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-          "size_bytes": { "type": "integer", "minimum": 0 },
-          "storage_scope": { "const": "local_private" }
+          "kind": {
+            "enum": [
+              "checkpoint_summary",
+              "diff",
+              "test_report",
+              "usage_event"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "storage_scope": {
+            "const": "local_private"
+          }
         }
       }
     },
     "privacy": {
-      "type": "object", "additionalProperties": false,
-      "required": ["raw_prompts_saved", "raw_outputs_saved", "credentials_saved", "raw_session_ids_saved", "private_paths_saved"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_prompts_saved",
+        "raw_outputs_saved",
+        "credentials_saved",
+        "raw_session_ids_saved",
+        "private_paths_saved"
+      ],
       "properties": {
-        "raw_prompts_saved": { "const": false },
-        "raw_outputs_saved": { "const": false },
-        "credentials_saved": { "const": false },
-        "raw_session_ids_saved": { "const": false },
-        "private_paths_saved": { "const": false }
+        "raw_prompts_saved": {
+          "const": false
+        },
+        "raw_outputs_saved": {
+          "const": false
+        },
+        "credentials_saved": {
+          "const": false
+        },
+        "raw_session_ids_saved": {
+          "const": false
+        },
+        "private_paths_saved": {
+          "const": false
+        }
       }
     }
   }

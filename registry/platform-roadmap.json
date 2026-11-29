@@ -398,11 +398,12 @@
         {
           "id": "P5",
           "title": "Safe project attachment and native configuration projection",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "P1",
             "P4"
-          ]
+          ],
+          "evidence": "feat/phase-12-p5-project-attachment-2026-11-29 (PR #76)"
         },
         {
           "id": "P6",
@@ -417,11 +418,12 @@
         {
           "id": "P7",
           "title": "Usage-aware orchestration, pause/resume and recovery",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "P5",
             "P6"
-          ]
+          ],
+          "evidence": "feat/phase-12-p7-usage-aware-recovery-2026-11-29"
         }
       ]
     }
@@ -429,7 +431,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 20,
-    "planned": 26
+    "in_progress": 22,
+    "planned": 24
   }
 }
