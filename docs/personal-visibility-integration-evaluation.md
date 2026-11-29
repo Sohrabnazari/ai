@@ -5,6 +5,8 @@ Research snapshot: 2026-11-29. This is a repository-level evaluation of public p
 ## Decision summary
 
 - Keep this repository's Personal Visibility pack as the provider-neutral control plane for roles, workflows, task contracts, identity evidence, and approval policy.
+- Treat OpenCompany as an optional employee execution runtime: borrow delegation, durable task, Temporal schedule, scoped-memory, and approval patterns; do not make it the BrainSystem or task/approval system of record.
+- Keep OpenCompany's native X publisher disabled in the first pilot. It does not replace a cross-platform publisher and the inspected connector set has no native LinkedIn or Instagram publishing.
 - Reuse OpenLabor's role/skill/missions as source material for role design, not as a required runtime.
 - Study Markus for task dependencies, persistent memory, and peer review; study Suparagent for Ask-first permissions and MCP/tool orchestration. Do not add either as a mandatory dependency.
 - Evaluate TryPost first for an agent-facing publishing adapter; benchmark Postiz as the more established all-in-one scheduling/analytics alternative. Evaluate Postmill if blog distribution and cross-channel content operations become a requirement.
@@ -15,6 +17,7 @@ Research snapshot: 2026-11-29. This is a repository-level evaluation of public p
 
 | Project | Actual documented capabilities | Memory | Scheduling | Approval controls | Integrations / social support | Setup burden | License / maturity assessment |
 |---|---|---|---|---|---|---|---|
+| [OpenCompany](https://github.com/zeenie-ai/OpenCompany) | Managed employee teams, delegated tasks, durable Temporal workflows, schedules, scoped memory, isolated browser, MCP/plugins | Explicit owner/workflow/node-scoped memory; not a canonical BrainSystem | Temporal schedules; application must remain available | Read/write/send/money action classes; public social writes still require separate owner approval | Native X search/publish; TikHub public-data research; no native LinkedIn/Instagram publishing connector found | Medium: Python 3.12+, Bun 1.4+, Temporal; SQLite local, PostgreSQL distributed | MIT; pre-1.0 (0.3.2 snapshot); substantial architecture, but no independent security audit or Personal Visibility production evidence |
 | [OpenLabor](https://github.com/OpenLabor/openlabor) | Employee/skill/mission catalog; social media, X, content writer and CMO role definitions | Local skill files; shared runtime memory belongs to hosted product | Mission definitions include recurring schedules; local CLI alone is not a durable scheduler | Human task/mission workflow depends on hosted runtime | Skills mention Instagram, LinkedIn, Reddit, YouTube; not a complete local publisher | Low to inspect/import Markdown; hosted runtime needed for full employee execution | MIT; useful role library, early local CLI/runtime boundary |
 | [Markus](https://github.com/markus-global/markus) | Goal-oriented multi-agent teams, dependencies, parallel tasks, peer review, content repurposing | Persistent/consolidating memory | Scheduled monitoring/routines | Peer review and delivery gates; verify exact external-write policy before use | MCP/communication bridges; no dedicated social publishing suite | Medium; Node/TypeScript, SQLite, model-provider configuration | Apache-2.0; pre-1.0, active but smaller adoption |
 | [Suparagent](https://github.com/Anil-matcha/suparagent) | Specialized agents, teams, delegation, skills and routines; supports Claude Code, Codex, Gemini CLI and API engines | Editable persistent memory | Scheduled and webhook routines | Ask-first permissions and task approvals | MCP marketplace and Composio; not a native social scheduler | Medium/high; self-hosted server, model and integration setup | Apache-2.0; substantial project, some features documented as experimental |
@@ -24,7 +27,7 @@ Research snapshot: 2026-11-29. This is a repository-level evaluation of public p
 
 ### Adoption decision
 
-These projects solve orchestration and employee execution, not the complete social distribution problem. Import role/skill ideas as provider-neutral files. Do not run multiple employee runtimes in parallel as competing task databases. Engineering OS remains the source of task and approval state; Global/Project Brain remains the source of approved identity and work evidence.
+These projects solve orchestration and employee execution, not the complete social distribution problem. Import role/skill ideas as provider-neutral files. Do not run multiple employee runtimes in parallel as competing task databases. Engineering OS remains the source of task and approval state; Global/Project Brain remains the source of approved identity and work evidence. OpenCompany is the preferred optional employee-runtime candidate for a controlled, mock-only Personal Visibility pilot because it has durable delegation and scheduling; its public-action capability remains disabled until separately reviewed.
 
 ## Social publishing and analytics candidates
 
