@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — Second Brain Core architecture and delivery plan
+
+- Added the private hybrid Second Brain Core architecture, explicitly aligned with the existing Global Brain and Project Brain ownership contracts.
+- Defined AgentMemory as a replaceable local session-capture adapter, not the canonical knowledge store.
+- Added REST/MCP, connector, retrieval, context assembly, hybrid deployment, security, migration, and operational contracts.
+- Added a seven-phase machine-readable delivery plan and progress validator.
+- Progress is reported separately: 1/1 design phase delivered; 0/6 private runtime phases complete. No runtime service or deployment is claimed.
+
+
+
 ## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
 
 - Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.
