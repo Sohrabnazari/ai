@@ -123,3 +123,6 @@
 - Marked supplied release notes as unverified pending official-source cross-check and local runtime probes; no provider account was queried.
 - Marked the Pro/Team Standard Fable promotion as expired after November 16, 2026; Fable access and reset eligibility still require account-specific evidence.
 - Added standard-library catalog validation and regression tests; no live provider integration or account data is included.
+
+- Expanded the 2.1.321 adoption contract with the exact `/storage` inactive-task and dirty-worktree behavior, `/usage` repair prompt/diff flow, configurable idle compaction, summarize-before-model-switch, Fable performance caveat, and 2.1.318 IDE extension behavior.
+- Added an explicit account-by-account entitlement checklist: plan tier, billing mode, cloud setup access, exact model alias, current usage/reset evidence, and operational connectivity are independent checks.
