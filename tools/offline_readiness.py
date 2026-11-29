@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime
 import re
 import shutil
 import sys
@@ -47,12 +48,16 @@ def validate_profile(profile):
     account_fields = {"plan_tier", "plan_variant", "evidence_status", "observed_at", "evidence_sha256"}
     if not isinstance(account, dict) or set(account) != account_fields:
         raise OfflineError("Account fields do not match the contract")
-    if account["plan_tier"] not in PLAN_TIERS:
+    if not isinstance(account["plan_tier"], str) or account["plan_tier"] not in PLAN_TIERS:
         raise OfflineError("Unknown account plan tier")
-    if account["evidence_status"] not in {"unknown", "operator_declared", "authoritative"}:
+    if not isinstance(account["evidence_status"], str) or account["evidence_status"] not in {"unknown", "operator_declared", "authoritative"}:
         raise OfflineError("Invalid account evidence status")
     if account["evidence_status"] == "authoritative":
-        if not account["observed_at"] or not re.fullmatch(r"[a-f0-9]{64}", account["evidence_sha256"] or ""):
+        try:
+            observed_at = datetime.fromisoformat(account["observed_at"].replace("Z", "+00:00"))
+        except (AttributeError, TypeError, ValueError):
+            observed_at = None
+        if observed_at is None or observed_at.tzinfo is None or not re.fullmatch(r"[a-f0-9]{64}", account["evidence_sha256"] or ""):
             raise OfflineError("Authoritative plan evidence requires a timestamp and SHA-256 evidence digest")
     elif account["evidence_sha256"] is not None:
         raise OfflineError("Unverified plan declarations cannot carry an authoritative evidence digest")
@@ -76,10 +81,14 @@ def validate_profile(profile):
         raise OfflineError("Local inference fields do not match the contract")
     if local["runtime"] not in {"none", "ollama", "llama.cpp", "lm-studio"}:
         raise OfflineError("Unsupported local runtime")
-    if local["smoke_test_status"] not in {"not_run", "passed", "failed"}:
+    if not isinstance(local["smoke_test_status"], str) or local["smoke_test_status"] not in {"not_run", "passed", "failed"}:
         raise OfflineError("Invalid local inference smoke-test status")
     if local["smoke_test_status"] == "passed":
-        if not local["model_id"] or not local["smoke_tested_at"] or not re.fullmatch(r"[a-f0-9]{64}", local["evidence_sha256"] or ""):
+        try:
+            smoke_tested_at = datetime.fromisoformat(local["smoke_tested_at"].replace("Z", "+00:00"))
+        except (AttributeError, TypeError, ValueError):
+            smoke_tested_at = None
+        if not local["model_id"] or smoke_tested_at is None or smoke_tested_at.tzinfo is None or not re.fullmatch(r"[a-f0-9]{64}", local["evidence_sha256"] or ""):
             raise OfflineError("Passed local inference requires model, timestamp, and evidence digest")
     elif local["evidence_sha256"] is not None:
         raise OfflineError("Unverified local inference cannot carry a passing evidence digest")
@@ -136,9 +145,9 @@ def load_policy(path=DEFAULT_POLICY):
         raise OfflineError("Policy operations must be unique and belong to exactly one network class")
     if policy["billing_boundary"] != {"api_billing_fallback_allowed": False, "external_provider_fallback_allowed": False, "subscription_identity_switching_allowed": False}:
         raise OfflineError("Offline policy weakens the no-fallback billing boundary")
-    if policy["entitlement_rules"].get("plan_name_implies_model_access") is not False or policy["entitlement_rules"].get("plan_name_implies_quota") is not False:
+    if not isinstance(policy["entitlement_rules"], dict) or policy["entitlement_rules"].get("plan_name_implies_model_access") is not False or policy["entitlement_rules"].get("plan_name_implies_quota") is not False:
         raise OfflineError("Plan labels cannot imply model access or quota")
-    if policy["local_inference"].get("account_plan_grants_local_inference") is not False:
+    if not isinstance(policy["local_inference"], dict) or policy["local_inference"].get("account_plan_grants_local_inference") is not False:
         raise OfflineError("Account plan cannot grant local inference")
     return policy
 
@@ -174,6 +183,7 @@ def classify_operation(operation, mode="offline_preferred", network_available=Fa
 
 def build_report(profile, home=None, path=None):
     validate_profile(profile)
+    policy = load_policy()
     runtimes = detect_local_runtimes(home=home, path=path)
     local = profile["local_inference"]
     local_smoke_passed = local["smoke_test_status"] == "passed"
@@ -189,6 +199,7 @@ def build_report(profile, home=None, path=None):
     local_ready = bool(profile["offline_policy"]["local_fallback"] == "verified_local_runtime_only" and runtime_found and model_found and local_smoke_passed)
     return {
         "profile_id": profile["profile_id"],
+        "policy_id": policy["policy_id"],
         "mode": profile["offline_policy"]["default_mode"],
         "account_plan": {
             "tier": profile["account"]["plan_tier"],
@@ -238,7 +249,8 @@ def main(argv=None):
             return 0 if result["allowed_now"] else 3
         else:
             profile = load_profile(args.profile)
-            print(json.dumps({"valid": True, "profile_id": profile["profile_id"]}, indent=2))
+            policy = load_policy()
+            print(json.dumps({"valid": True, "profile_id": profile["profile_id"], "policy_id": policy["policy_id"]}, indent=2))
         return 0
     except OfflineError as exc:
         print("ERROR: " + str(exc), file=sys.stderr)
