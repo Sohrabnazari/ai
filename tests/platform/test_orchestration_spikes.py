@@ -74,7 +74,7 @@ class OrchestrationSpikeTests(unittest.TestCase):
             fake_npx = bin_dir / "npx"
             fake_npx.write_text(f"#!/bin/sh\\ntouch '{marker}'\\n", encoding="utf-8")
             fake_npx.chmod(0o755)
-            result = self.run_tool("ruflo_preflight.py", "--repo", str(root), env={"PATH": str(bin_dir)})
+            result = self.run_tool("ruflo_preflight.py", "--repo", str(root), env={"PATH": str(bin_dir) + os.pathsep + os.environ.get("PATH", "")})
             self.assertEqual(result.returncode, 0, result.stderr)
             report = json.loads(result.stdout)
             self.assertTrue(report["node_toolchain"]["npx"])
