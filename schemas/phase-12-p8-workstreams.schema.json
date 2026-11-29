@@ -28,7 +28,8 @@
         "branch_count_at_latest_audit",
         "pull_request_count",
         "p8_open_draft_prs",
-        "closed_duplicate_prs"
+        "closed_duplicate_prs",
+        "closed_related_prs"
       ],
       "properties": {
         "date": {
@@ -56,6 +57,13 @@
         "branch_count_at_latest_audit": {
           "type": "integer",
           "minimum": 1
+        },
+        "closed_related_prs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer"
+          }
         }
       }
     },
