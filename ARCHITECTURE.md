@@ -94,4 +94,6 @@ Claude Ultra Engineering Efficiency is a provider-specific policy and measuremen
 - AI Coding Hub owns actual Claude Code session ingestion, task/run correlation, usage ledger, allowance observations, routing execution, orchestration, and dashboard.
 - Engineering OS owns task state and approvals.
 - Token telemetry is not subscription quota telemetry. Quota observations require supported source, timestamp, and provenance.
+- Claude Code release compatibility is catalogued in `registry/claude-code-release-capabilities.json`; C8 consumes P8/P9 evidence and does not infer Fable or cloud-session access from plan names.
+- Desktop storage cleanup, cloud secret forms, usage auto-fixes, session recovery, one-turn effort overrides, and auto-mode trust writes remain explicit-approval or host-runtime responsibilities.
 - API billing and Claude Code subscription usage remain separate; no silent fallback is permitted.
