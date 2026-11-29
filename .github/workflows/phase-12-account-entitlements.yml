@@ -2,9 +2,8 @@ name: Phase 12 account entitlement contract validation
 
 on:
   pull_request:
-  push:
-    branches:
-      - "feat/phase-12-p8-*"
+    types: [opened, reopened, ready_for_review]
+  workflow_dispatch:
 
 permissions:
   contents: read
