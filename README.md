@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P7 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. This branch stacks on P6 variant #77 and adds P7 recovery contracts; consolidate the competing P5/P6 drafts before merge.
+Phase 12 now tracks 9 milestones (P1–P9): P1–P7 cover the portable Claude runtime and recovery contracts; P8 covers account entitlements; P9 covers tier-aware dispatch decisions. No Phase 12 milestone is accepted complete yet. P8's internal reconciliation plan has 5 phases; see the P8 section below. P9 evaluator/role-gate work remains in draft PRs #122/#128/#130.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -254,7 +254,7 @@ python3 tools/claude_recovery_contracts.py
 python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
-Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+P1–P7 contract artifacts are present in draft workstreams; P7 usage-aware checkpoint/recovery contracts are not runtime-verified. Phase 12 as a whole now has 9 milestones (P1–P9), with P8/P9 tracked separately below.
 
 
 ## Phase 12 P8 — account entitlement workstream reconciliation
@@ -264,3 +264,17 @@ Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contra
 - [Registry schema](schemas/phase-12-p8-workstreams.schema.json)
 
 The repository contains multiple overlapping P8 account-entitlement drafts. Reconciliation keeps one private inventory source, one provider-neutral entitlement evaluator, provider-specific evidence adapters, P7 as the sole usage authority, and the existing routing policy as the sole router. This is a coordination contract; no live account was queried.
+
+### P8 Phase 3 — canonical entitlement projection
+
+The follow-up connects the PR #98 private provider inventory, PR #93 provider-neutral entitlement contract, and PR #97 Claude-specific feature evidence through a one-way offline projection. P7 remains the sole usage authority; the projection never copies inventory usage.
+
+- [Canonical projection mapping and privacy boundary](docs/phase-12-p8-canonical-projection.md)
+- [P8 reconciliation plan and progress](docs/phase-12-p8-workstream-reconciliation.md)
+
+~~~bash
+python3 tools/p8_entitlement_projection.py hash-ref --account-ref acct_claude-primary
+python3 tools/p8_entitlement_projection.py project --inventory /path/to/private/provider-account-inventory.json --account-ref acct_claude-primary --claude-evidence /path/to/private/claude-account-entitlements.json --output "$HOME/.local/share/ai-dev-kit/p8/claude-primary.json"
+~~~
+
+P8 reconciliation has 5 phases: 2/5 complete (40%), Phase 3 in progress, 2/5 planned. Three source components are connected in code; acceptance remains 0/3 pending CI and owner review. Free billing is represented separately from paid subscription billing, and unknown auth, plan status, model access or usage never becomes eligible by inference.
