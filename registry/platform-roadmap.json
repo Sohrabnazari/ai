@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is an additional Agent Intelligence track; runtime implementation is tracked separately from contract delivery.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -96,7 +96,7 @@
         {
           "id": "B3",
           "title": "Immutable source ingestion and deduplication",
-          "state": "planned"
+          "state": "in_progress"
         },
         {
           "id": "B4",
@@ -144,7 +144,7 @@
         {
           "id": "E3",
           "title": "Ownership claims and concurrency scheduler",
-          "state": "planned"
+          "state": "in_progress"
         },
         {
           "id": "E4",
@@ -185,7 +185,7 @@
         {
           "id": "H0",
           "title": "Provider execution and worker isolation spikes",
-          "state": "planned"
+          "state": "in_progress"
         },
         {
           "id": "H1",
@@ -239,12 +239,87 @@
           ]
         }
       ]
+    },
+    {
+      "id": "agent-intelligence",
+      "name": "Agent Intelligence & Compatibility (Phase 10)",
+      "items": [
+        {
+          "id": "A1",
+          "title": "Research source catalog and governance",
+          "state": "in_progress",
+          "evidence": "feat/agent-intelligence-compatibility-phase-10-2026-11-29"
+        },
+        {
+          "id": "A2",
+          "title": "Versioned provider-independent agent profiles",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "A3",
+          "title": "Instruction and prompt-pattern registry",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "A4",
+          "title": "Scope-safe context compiler contract",
+          "state": "planned",
+          "depends_on": [
+            "B2",
+            "B4"
+          ]
+        },
+        {
+          "id": "A5",
+          "title": "Provider-neutral workflow catalog",
+          "state": "planned",
+          "depends_on": [
+            "F2",
+            "F3"
+          ]
+        },
+        {
+          "id": "A6",
+          "title": "Provider compatibility and version registry",
+          "state": "planned",
+          "depends_on": [
+            "F3"
+          ]
+        },
+        {
+          "id": "A7",
+          "title": "Agent evaluation and regression harness",
+          "state": "planned",
+          "depends_on": [
+            "A2",
+            "A3",
+            "A4",
+            "A6"
+          ]
+        },
+        {
+          "id": "A8",
+          "title": "Research ingestion and reviewed promotion pipeline",
+          "state": "planned",
+          "depends_on": [
+            "A1",
+            "B3",
+            "B6"
+          ]
+        }
+      ]
     }
   ],
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 4,
-    "planned": 20
+    "in_progress": 8,
+    "planned": 24
   }
 }
