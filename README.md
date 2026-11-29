@@ -204,6 +204,8 @@ Phase 12 makes the Claude Code setup reusable across machines without transferri
 - Implementation plan and progress: docs/phase-12-portable-claude-runtime.md
 - Machine profile schema: schemas/machine-profile.schema.json
 - Portable Claude Max profile: profiles/claude-max.json
+- Account entitlement and premium-tier discovery: docs/phase-12-account-entitlements.md
+- Tier-aware dispatch evaluator: tools/account_entitlement_decision.py
 
 ```bash
 python3 installer/machine.py detect
@@ -214,7 +216,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 8 milestones: P1–P8 are in progress; none is accepted complete. P8 adds local-private account entitlement evidence and premium-tier-aware eligibility; live account discovery remains pending. P5 has competing drafts #76/#78/#79; P6 has competing evidence drafts #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement is in this branch stacked on P7. Consolidate the competing P5/P6 drafts before merging.
+Phase 12 tracks 9 milestones: P1–P9 are in progress; none is accepted complete. P8 adds local-private account entitlement evidence and premium-tier-aware eligibility; live account discovery remains pending. P5 has competing drafts #76/#78/#79; P6 has competing evidence drafts #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement is in this branch stacked on P7. Consolidate the competing P5/P6 drafts before merging.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -228,7 +230,7 @@ python3 installer/bootstrap.py apply
 python3 installer/bootstrap.py upgrade
 ```
 
-The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#eight-milestones).
+The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#nine-milestones).
 
 P4 is now **in progress**. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
 
@@ -254,7 +256,7 @@ python3 tools/claude_recovery_contracts.py
 python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
-Phase 12 now has 8/8 milestones in progress and 0/8 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+Phase 12 now has 9/9 milestones in progress and 0/9 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
 
 
 ## Phase 12 P8 — account entitlement and premium-tier discovery
@@ -281,3 +283,10 @@ python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-prim
 
 The template starts with unknown values and does not inspect or connect an account. Populate it only from sanitized facts in `/status`, `/usage`, `/model`, and account Settings. Keep the resulting snapshot outside Git.
 
+
+
+### Phase 12 P9 — tier-aware dispatch decision
+
+`tools/account_entitlement_decision.py` evaluates a private account snapshot against the verified plan tier, current usage, authentication freshness, and the exact model alias reported by Claude Code. It returns `eligible`, `needs_human`, `paused`, or `blocked`; it never dispatches work.
+
+Pro selects a bounded workload, Max a balanced workload, and Ultra a sustained workload. Long-running tasks and the weekly-only usage window require verified Ultra status. The plan tier does not raise the fixed two-session concurrency ceiling. Estimated usage, stale evidence, missing model access, and separately billed API plans cannot authorize subscription dispatch.
