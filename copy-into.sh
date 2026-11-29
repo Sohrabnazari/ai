@@ -1,89 +1,46 @@
 #!/usr/bin/env bash
-# Copy this template into one project. Safe to re-run.
-# Usage: ./copy-into.sh /path/to/project [profile]
-# The default profile is projects/frontend, the combined frontend template.
-# Other profiles live under projects/. See projects/README.md.
+# Copy the generic frontend template into one project. Safe to re-run.
+# Usage: ./copy-into.sh /path/to/project
 set -euo pipefail
 
-if [[ $# -lt 1 || $# -gt 2 || ! -d $1 ]]; then
-  echo "Usage: ./copy-into.sh /path/to/project [profile]" >&2
+if [[ $# -ne 1 || ! -d $1 ]]; then
+  echo "Usage: ./copy-into.sh /path/to/project" >&2
   exit 1
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="$(cd "$1" && pwd)"
-PROFILE="${2:-frontend}"
+TEMPLATE="$ROOT/template"
 
 if [[ $TARGET == "$ROOT" ]]; then
   echo "Refusing to copy the template onto itself." >&2
   exit 1
 fi
 
-PROFILE_DIR=""
-if [[ -n $PROFILE ]]; then
-  PROFILE_DIR="$ROOT/projects/$PROFILE"
-  if [[ ! -d $PROFILE_DIR ]]; then
-    echo "Unknown profile: $PROFILE" >&2
-    echo "Profiles live under $ROOT/projects" >&2
-    exit 1
-  fi
-fi
-
-mkdir -p "$TARGET/.claude/agents" "$TARGET/.claude/skills/parallel-tickets" \
+mkdir -p "$TARGET/.claude/agents" "$TARGET/.claude/skills/frontend-workflow" \
   "$TARGET/tickets" "$TARGET/prompts"
 
-cp -f "$ROOT/agents/"*.md "$TARGET/.claude/agents/"
-cp -f "$ROOT/skills/parallel-tickets/SKILL.md" "$TARGET/.claude/skills/parallel-tickets/SKILL.md"
-cp -f "$ROOT/prompts/"*.md "$TARGET/prompts/"
-cp -f "$ROOT/tickets/TICKET.template.md" "$TARGET/tickets/TICKET.template.md"
+cp -f "$TEMPLATE/agents/"*.md "$TARGET/.claude/agents/"
+cp -f "$ROOT/skills/frontend-workflow/SKILL.md" "$TARGET/.claude/skills/frontend-workflow/SKILL.md"
+cp -f "$TEMPLATE/prompts/"*.md "$TARGET/prompts/"
+cp -f "$TEMPLATE/tickets/TICKET.template.md" "$TARGET/tickets/TICKET.template.md"
+cp -f "$TEMPLATE/ai.config.review.json" "$TARGET/ai.config.review.json"
+cp -f "$TEMPLATE/ai.config.quiet.json" "$TARGET/ai.config.quiet.json"
 
-# Board and project notes are filled in by hand. Leave an existing copy alone.
 if [[ ! -f $TARGET/tickets/BOARD.md ]]; then
-  cp "$ROOT/tickets/BOARD.md" "$TARGET/tickets/BOARD.md"
+  cp "$TEMPLATE/tickets/BOARD.md" "$TARGET/tickets/BOARD.md"
 fi
 if [[ ! -f $TARGET/tickets/PROJECT.md ]]; then
-  cp "$ROOT/tickets/PROJECT.md" "$TARGET/tickets/PROJECT.md"
+  cp "$TEMPLATE/tickets/PROJECT.md" "$TARGET/tickets/PROJECT.md"
+fi
+if [[ ! -f $TARGET/ai.config.json ]]; then
+  cp "$TEMPLATE/ai.config.review.json" "$TARGET/ai.config.json"
+fi
+if [[ ! -f $TARGET/.mcp.json ]]; then
+  cp "$TEMPLATE/mcp.json" "$TARGET/.mcp.json"
 fi
 
-if [[ -n $PROFILE_DIR ]]; then
-  python3 - "$TARGET" "$PROFILE_DIR" <<'PY'
-import json
-import sys
-from pathlib import Path
-
-target = Path(sys.argv[1])
-profile = Path(sys.argv[2])
-
-project_md = target / "tickets" / "PROJECT.md"
-profile_md = profile / "PROJECT.md"
-if profile_md.exists():
-    current = project_md.read_text() if project_md.exists() else ""
-    if (not project_md.exists()) or ("Fill this in once per repo." in current):
-        project_md.write_text(profile_md.read_text())
-
-settings_fragment = profile / "claude.settings.json"
-dest_settings = target / ".claude" / "settings.json"
-# The Nx marketplace and /tmp/.nx sandbox apply only to an Nx workspace.
-if settings_fragment.exists() and (target / "nx.json").exists():
-    extra = json.loads(settings_fragment.read_text())
-    current = json.loads(dest_settings.read_text()) if dest_settings.exists() else {}
-    for key in ("extraKnownMarketplaces", "enabledPlugins", "sandbox"):
-        if key in extra:
-            current[key] = extra[key]
-    dest_settings.parent.mkdir(parents=True, exist_ok=True)
-    dest_settings.write_text(json.dumps(current, indent=2) + "\n")
-
-ai_config = profile / "ai.config.json"
-if ai_config.exists() and not (target / "ai.config.json").exists():
-    (target / "ai.config.json").write_text(ai_config.read_text())
-
-mcp = profile / "mcp.json"
-if mcp.exists() and not (target / ".mcp.json").exists():
-    (target / ".mcp.json").write_text(mcp.read_text())
-PY
-fi
-
-python3 - "$TARGET/.claude/settings.json" "$ROOT/settings.json" <<'PY'
+python3 - "$TARGET/.claude/settings.json" "$TEMPLATE/settings.json" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -103,57 +60,34 @@ if not isinstance(env, dict):
     env = {}
 env.update(fragment.get("env", {}))
 current["env"] = env
+dest.parent.mkdir(parents=True, exist_ok=True)
 dest.write_text(json.dumps(current, indent=2) + "\n")
 PY
 
-python3 - "$TARGET/CLAUDE.md" "$ROOT/CLAUDE.workflow.md" <<'PY'
+python3 - "$TARGET/CLAUDE.md" "$TEMPLATE/CLAUDE.workflow.md" "$TEMPLATE/CLAUDE.frontend.md" <<'PY'
 import sys
 from pathlib import Path
 
 dest = Path(sys.argv[1])
-block = Path(sys.argv[2]).read_text().strip() + "\n"
-start = "<!-- parallel-dev:start -->"
-end = "<!-- parallel-dev:end -->"
-if dest.exists():
-    text = dest.read_text()
-else:
-    text = "# Project notes for Claude\n\n"
-if start in text and end in text:
-    before, rest = text.split(start, 1)
-    _, after = rest.split(end, 1)
-    text = before.rstrip() + "\n\n" + block + after.lstrip("\n")
-else:
-    if text and not text.endswith("\n"):
-        text += "\n"
-    text = text.rstrip() + "\n\n" + block
-dest.write_text(text)
-PY
-
-if [[ -f $PROFILE_DIR/CLAUDE.frontend.md ]]; then
-  python3 - "$TARGET/CLAUDE.md" "$PROFILE_DIR/CLAUDE.frontend.md" <<'PY'
-import sys
-from pathlib import Path
-
-dest = Path(sys.argv[1])
-block = Path(sys.argv[2]).read_text().strip() + "\n"
-start = "<!-- frontend-dev:start -->"
-end = "<!-- frontend-dev:end -->"
+blocks = [Path(path).read_text().strip() + "\n" for path in sys.argv[2:]]
 text = dest.read_text() if dest.exists() else "# Project notes for Claude\n\n"
-if start in text and end in text:
-    before, rest = text.split(start, 1)
-    _, after = rest.split(end, 1)
-    text = before.rstrip() + "\n\n" + block + after.lstrip("\n")
-else:
+
+def upsert(text: str, block: str) -> str:
+    start = block.splitlines()[0]
+    end = block.strip().splitlines()[-1]
+    if start in text and end in text:
+        before, rest = text.split(start, 1)
+        _, after = rest.split(end, 1)
+        return before.rstrip() + "\n\n" + block + after.lstrip("\n")
     if text and not text.endswith("\n"):
         text += "\n"
-    text = text.rstrip() + "\n\n" + block
+    return text.rstrip() + "\n\n" + block
+
+for block in blocks:
+    text = upsert(text, block)
 dest.write_text(text)
 PY
-fi
 
 echo "Installed into $TARGET"
-if [[ -n $PROFILE ]]; then
-  echo "Profile: $PROFILE"
-fi
-echo "Next: check $TARGET/tickets/PROJECT.md, then open claude in that project."
+echo "Active config: ai.config.json (review). Quiet config: ai.config.quiet.json"
 echo "Check /model (sonnet) and /advisor (opus)."

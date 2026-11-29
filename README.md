@@ -1,90 +1,39 @@
-# AI template: parallel tickets
+# Frontend template
 
-Copy this folder into a project when you want Claude Code to plan work as Jira-like tickets, then build independent tickets at the same time. Each ticket gets its own git worktree, branch, and pull request.
+Generic files for a frontend repo. Nothing here names a product or a remote.
 
-This folder is the source. It does not change a project until you run `copy-into.sh`.
+The session model is Sonnet. The advisor is Opus. Sub-agents are Haiku.
 
-## Roles
-
-| Role | Model | What it does |
-| --- | --- | --- |
-| Orchestrator | Sonnet | Owns the board, writes code, commits, opens the PR |
-| Advisor | Opus | Plan lock, architecture, a test that fails twice, final check before done |
-| Sub-agents | Haiku | Explore, run tests, review the diff |
-
-Haiku sub-agents inherit the Opus advisor. Opus is called at the decision points in the workflow, not on every edit.
-
-Your user settings stay as they are. Inside a project that has this template, `.claude/settings.json` sets `model` to `sonnet`, `advisorModel` to `opus`, and forces every sub-agent onto `haiku`.
-
-## Install into one project
-
-From this folder:
+## Apply the files
 
 ```bash
-./copy-into.sh /absolute/path/to/the/frontend
+./copy-into.sh /absolute/path/to/the/project
 ```
 
-That applies the `frontend` profile, which is the combined template for a Next.js or Nx frontend. The script:
+The script copies agents, prompts, tickets, and both agent configs. It writes `ai.config.json` from the review config only when the project has none. It writes `.mcp.json` only when the project has none. It merges the model settings into `.claude/settings.json` and adds the workflow blocks to `CLAUDE.md`.
 
-- merges the model, advisor, sub-agent, and worktree keys into `.claude/settings.json` and leaves every other key in place
-- copies `.claude/agents/` and `.claude/skills/parallel-tickets/`
-- copies `tickets/` only when those files are not already there
-- adds the workflow block and the frontend block to `CLAUDE.md`
-- fills `tickets/PROJECT.md` from the profile when that file is missing or still blank
-- adds `ai.config.json` and `.mcp.json` when the checkout does not already have them
-- adds the Nx plugin settings when the checkout has `nx.json`
-
-The per-project notes that this profile was built from are in `projects/README.md`. Pass one of those names as the second argument to install that snapshot instead.
-
-Open the project and confirm:
-
-```bash
-claude
-```
-
-In the session, `/model` should show Sonnet and `/advisor` should show Opus.
-
-## Run several tickets at once
-
-One Claude session per ticket. Each session uses its own checkout, so the agents can edit, test, and open a pull request together.
-
-Normal clone (GitHub or a single working tree):
-
-```bash
-claude --worktree feat-auth
-claude --worktree feat-payments
-claude --worktree feat-dashboard
-```
-
-`worktree.baseRef` is `head`, so each new worktree starts from the commit you are on, including unpushed commits.
-
-Portal bare repo (`core-banking-portal`): open Claude inside the existing worktree directory, for example `Code/core-banking-portal/fix/<branch>/`. That layout already isolates the checkout. A second `--worktree` on top of it is unnecessary.
-
-Paste `prompts/ticket-worker.md` as the first message in each session, with the ticket id filled in. In the lead session, paste `prompts/orchestrator.md` to split a feature into tickets first.
-
-`claude agents` lists background sessions. Agent teams are already enabled in your user settings (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS`). Use a team when the sessions must share one task list. Use separate `--worktree` sessions when each ticket should end as its own pull request.
-
-## What each ticket goes through
-
-The steps live in `CLAUDE.workflow.md`. After install they also live in the project's `CLAUDE.md`.
-
-1. Explore (Haiku `ticket-explorer`)
-2. Plan, then consult Opus before the plan is locked
-3. Implement on that ticket's branch. Write the failing test first when the repo already has a test runner
-4. Test (Haiku `ticket-test-runner`, in this checkout)
-5. Self-review (Haiku `ticket-reviewer`)
-6. Document when behavior changed
-7. Commit and open the pull request
-
-Two tickets may run at the same time only when their `owner_files` lists do not overlap. Shared files stay on one ticket.
-
-## Files
-
-| Path | Lands in the project as |
+| File | Role |
 | --- | --- |
-| `settings.json` | merged into `.claude/settings.json` |
-| `agents/*.md` | `.claude/agents/` |
-| `skills/parallel-tickets/SKILL.md` | `.claude/skills/parallel-tickets/SKILL.md` |
-| `CLAUDE.workflow.md` | the `parallel-dev` block in `CLAUDE.md` |
-| `tickets/` | `tickets/` |
-| `prompts/` | `prompts/` |
+| `template/ai.config.review.json` | Skills and MCP on. Lint, test, build, and typecheck on. One automatic test retry. |
+| `template/ai.config.quiet.json` | Skills and MCP on. Quality checks off. Test failures are warnings. |
+| `template/mcp.json` | Docs, graphify, Playwright, Chrome DevTools, Next DevTools, Ant Design, Context7, breaking-changes, and Nx. |
+| `template/settings.json` | Sonnet, Opus advisor, Haiku sub-agents. |
+| `skills/frontend-workflow/SKILL.md` | The workflow an agent follows. |
+
+`applications` starts empty. The Frontend section tells the agent to fill it from the repo.
+
+## Install the skill alone
+
+```bash
+npx skills add Sohrabnazari/ai-template --skill frontend-workflow
+```
+
+Commands for other skills, kept for later, are in `install-later.md`.
+
+## Tickets
+
+One session per ticket. A normal clone uses `claude --worktree <branch>`. A checkout that is already a linked worktree opens `claude` in that directory.
+
+`template/prompts/orchestrator.md` splits a feature into tickets. `template/prompts/ticket-worker.md` is the first message in each ticket session.
+
+Two tickets run at the same time only when their file lists do not overlap.

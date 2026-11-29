@@ -9,6 +9,10 @@
       "command": "npx",
       "args": ["-y", "mcp-docs-service", "./docs"]
     },
+    "graphify": {
+      "command": "node",
+      "args": ["./tools/ai/run-graphify-mcp.mjs"]
+    },
     "playwright": {
       "command": "npx",
       "args": [
@@ -40,10 +44,6 @@
     "breaking-changes": {
       "command": "npx",
       "args": ["-y", "breaking-changes-mcp"]
-    },
-    "storybook": {
-      "type": "http",
-      "url": "http://localhost:6006/mcp"
     }
   }
 }
