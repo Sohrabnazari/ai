@@ -85,14 +85,22 @@ def validate_runtime_evidence(data: dict) -> None:
     if not isinstance(data["features"], dict) or not set(data["features"]) <= FEATURES:
         raise ValueError("invalid feature observation")
     for name, observation in data["features"].items():
-        if set(observation) != {"state", "verified_at"} or observation["state"] not in {"available", "unavailable", "unknown"}:
+        if set(observation) != {"state", "verified_at", "source", "confidence"} or observation["state"] not in {"available", "unavailable", "unknown"}:
             raise ValueError(f"invalid feature observation: {name}")
+        if observation["source"] not in {"claude_cli_command", "desktop_ui", "vscode_extension", "cloud_session", "operator_assertion", "unknown"}:
+            raise ValueError(f"invalid feature evidence source: {name}")
+        if observation["confidence"] not in {"authoritative", "observed", "operator_asserted", "unknown"}:
+            raise ValueError(f"invalid feature evidence confidence: {name}")
         parse_time(observation["verified_at"], f"features.{name}.verified_at")
     if not isinstance(data["model_aliases"], list):
         raise ValueError("model_aliases must be an array")
     for model in data["model_aliases"]:
-        if set(model) != {"alias", "state", "verified_at"} or model["state"] not in {"available", "unavailable", "unknown"}:
+        if set(model) != {"alias", "state", "verified_at", "source", "confidence"} or model["state"] not in {"available", "unavailable", "unknown"}:
             raise ValueError("invalid model alias observation")
+        if model["source"] not in {"claude_model_command", "provider_model_picker", "operator_assertion", "unknown"}:
+            raise ValueError("invalid model alias evidence source")
+        if model["confidence"] not in {"authoritative", "observed", "operator_asserted", "unknown"}:
+            raise ValueError("invalid model alias evidence confidence")
         if not isinstance(model["alias"], str) or not model["alias"]:
             raise ValueError("model alias is required")
         parse_time(model["verified_at"], "model_aliases.verified_at")
@@ -163,7 +171,12 @@ def usage_gate(evidence: dict, now: datetime) -> tuple[bool, str]:
 
 def feature_observed(evidence: dict, name: str, now: datetime) -> bool:
     observation = evidence["features"].get(name, {})
-    return observation.get("state") == "available" and fresh(observation.get("verified_at"), MAX_RUNTIME_AGE, now)
+    return (
+        observation.get("state") == "available"
+        and observation.get("source") in {"claude_cli_command", "desktop_ui", "vscode_extension", "cloud_session"}
+        and observation.get("confidence") in {"authoritative", "observed"}
+        and fresh(observation.get("verified_at"), MAX_RUNTIME_AGE, now)
+    )
 
 
 def evaluate(snapshot: dict, evidence: dict, now: datetime | None = None) -> dict:
@@ -203,7 +216,10 @@ def evaluate(snapshot: dict, evidence: dict, now: datetime | None = None) -> dic
         fable_reasons.extend(account_reasons)
     if not runtime_ok or not runtime_fresh or not runtime_source_verified:
         fable_reasons.append("runtime_version_or_evidence_not_current")
-    if not model or model["state"] != "available" or not fresh(model.get("verified_at"), MAX_RUNTIME_AGE, now):
+    if (not model or model["state"] != "available"
+            or model.get("source") not in {"claude_model_command", "provider_model_picker"}
+            or model.get("confidence") not in {"authoritative", "observed"}
+            or not fresh(model.get("verified_at"), MAX_RUNTIME_AGE, now)):
         fable_reasons.append("fable_model_alias_not_verified_in_model_picker")
 
     plan_label = str(snapshot.get("plan", {}).get("label", "")).strip().casefold()
