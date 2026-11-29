@@ -255,3 +255,20 @@ python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
 Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+
+
+### Phase 12 P8 — Account-plan-aware Claude capability gating
+
+P8 adds an offline-first account plan snapshot and conservative capability evaluator. It uses an operator-confirmed plan label, requires separate evidence for optional features, and falls back to baseline when the plan is unknown or stale. It does not infer model access, Agent Teams, concurrency or remaining usage from Max 5x/20x.
+
+- P8 guide: docs/phase-12-p8-account-entitlements.md
+- Plan snapshot schema: schemas/claude-account-entitlement.schema.json
+- Conservative policy: registry/claude-account-entitlement-policy.json
+
+~~~bash
+python3 tools/claude_entitlements.py validate registry/claude-account-entitlement.example.json
+python3 tools/claude_entitlements.py evaluate registry/claude-account-entitlement.example.json
+python3 tests/machine/test_claude_entitlements.py
+~~~
+
+Phase 12 now has 8 milestones (P1–P8), all in progress and none accepted complete. The integrated roadmap has 54 milestones: 1 merged, 6 represented by open draft PRs, 23 in progress and 24 planned. These are state counts, not effort-weighted completion.
