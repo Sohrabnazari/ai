@@ -114,12 +114,14 @@ Capture and outbox tasks:
 - Verify capture for Claude Code, Codex, Cursor, and OpenCode individually.
 - Verify supported REST/MCP/export paths; do not read internal SQLite tables.
 - Capture stable session IDs, timestamps, repository/worktree identity, and source locators.
-- Implement local encrypted durable outbox and bounded exponential retry.
-- Test offline operation, process restart, duplicate replay, and durable acknowledgment.
+- Use the offline-first vault contract: Markdown/JSON canonical files, Obsidian local access, and private/shared/published roots.
+- Use the reference outbox at examples/second-brain-offline-outbox.py as the P1.7 conformance baseline: age-v1 ciphertext only, SQLite durability, unique idempotency keys, leases, receipt-gated acknowledgement, bounded retry, and dead-letter review.
+- Implement the production TypeScript outbox/sync adapter in the private runtime; the public Python tool is a local reference utility, not the production daemon.
+- Test offline capture, process restart, duplicate replay, lease recovery, and durable acknowledgment.
 - Ensure originals are read-only by default and generated derivatives are written to SSD.
 - Confirm a missing or wrong HDD mount stops ingestion writers without writing into the mount-point directory.
 
-P1.1 tooling status: the generic discovery helper and mocked-command regression tests are delivered in the public template repository. Operator evidence (real device, filesystem UUID, exact mount target, and capacity) has not been captured; therefore Phase 1 remains planned and runtime completion remains 0%.
+P1.1 tooling status: the generic discovery helper and mocked-command regression tests are delivered in the public template repository. P1.7 reference status: the age-encrypted local SQLite outbox reference utility, record schema, synthetic fixture, and deterministic offline/replay tests are added by this PR; this does not complete Phase 1 runtime acceptance. Operator evidence (real device, filesystem UUID, exact mount target, and capacity) has not been captured; therefore Phase 1 remains planned and runtime completion remains 0%.
 
 | Phase 1 work package | Tooling / contract status | Operator or runtime evidence |
 |---|---|---|
