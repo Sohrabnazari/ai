@@ -85,6 +85,15 @@ class ClaudeReleaseAccountTests(unittest.TestCase):
         data["usage"]["confidence"] = "observed"
         self.assertEqual(self.evaluate(data)["reason"], "authoritative_usage_not_available")
 
+    def test_fable_pro_requires_usage_credit_opt_in_after_expired_promotion(self):
+        data = snapshot()
+        self.assertEqual(self.evaluate(data, "fable_5_2_model")["reason"], "fable_usage_credit_opt_in_not_verified")
+        data["capabilities"].append({
+            "key": "tool_access", "value": "fable_usage_credits_opted_in", "state": "available",
+            "source": "provider_cli", "confidence": "authoritative", "verified_at": STAMP
+        })
+        self.assertEqual(self.evaluate(data, "fable_5_2_model")["status"], "eligible")
+
     def test_fable_requires_exact_model_alias(self):
         data = snapshot()
         data["capabilities"] = [item for item in data["capabilities"] if item.get("value") != "claude-fable-5-2"]
@@ -99,6 +108,10 @@ class ClaudeReleaseAccountTests(unittest.TestCase):
         data = snapshot(tier="team", label="Team")
         self.assertEqual(self.evaluate(data)["reason"], "exact_plan_tier_unknown")
         data["plan"]["label"] = "Team Standard"
+        data["capabilities"].append({
+            "key": "tool_access", "value": "fable_usage_credits_opted_in", "state": "available",
+            "source": "provider_cli", "confidence": "authoritative", "verified_at": STAMP
+        })
         self.assertEqual(self.evaluate(data, "fable_5_2_model")["status"], "eligible")
 
     def test_multiple_eligible_accounts_require_operator_choice(self):

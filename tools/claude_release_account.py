@@ -123,6 +123,12 @@ def evaluate(snapshot: dict, capability_id: str, release_catalog: dict,
     # is never used as a proxy for a model or feature.
     if capability_id == "fable_5_2_model":
         evidence = capability_record(snapshot, "model_access", release_catalog["release"]["model_alias"])
+        if tier in {"pro", "team_standard"}:
+            credits = capability_record(snapshot, "tool_access", "fable_usage_credits_opted_in")
+            if credits is None or credits.get("state") != "available" or credits.get("confidence") not in {"authoritative", "observed"}:
+                return decision(snapshot, capability_id, "conditional", "fable_usage_credit_opt_in_not_verified")
+            if not fresh(credits.get("verified_at"), MAX_CAPABILITY_AGE, now):
+                return decision(snapshot, capability_id, "conditional", "fable_usage_credit_opt_in_stale")
     else:
         evidence = capability_record(snapshot, "tool_access", capability_id)
     if evidence is None:

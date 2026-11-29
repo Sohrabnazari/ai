@@ -229,7 +229,9 @@ conditions are true:
    the verified plan label must be exactly Team Standard or Team Premium.
 4. The exact feature is separately evidenced as available within 24 hours. Fable uses
    the exact `claude-fable-5-2` model alias; other features use a matching
-   `tool_access` capability ID. A Pro/Max/Ultra label never substitutes for this evidence.
+   `tool_access` capability ID. Pro and Team Standard additionally require a fresh,
+   explicit `fable_usage_credits_opted_in` capability because their temporary promotion
+   has expired. A Pro/Max/Ultra label never substitutes for this evidence.
 5. Current usage is authoritative, available, and no older than 15 minutes.
 6. The installed CLI version meets the capability's minimum version.
 
@@ -243,7 +245,7 @@ Example (run locally against private snapshot files):
 ```bash
 python3 tools/claude_release_account.py \
   --capability cloud_environment_setup \
-  --cli-version "$(claude --version | grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' | head -1)" \
+  --cli-version "$(claude --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)" \
   "$HOME/.config/ai-dev-kit/accounts/claude-primary.json"
 
 python3 tools/claude_release_account.py \
