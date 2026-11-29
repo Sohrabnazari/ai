@@ -143,7 +143,16 @@ def main() -> None:
     transition = validate_fixture("task-transition.json", "task-transition.schema.json")
     ingest_event = validate_fixture("source-ingest-event.json", "source-ingest-event.schema.json")
     ownership_claim = validate_fixture("ownership-claim.json", "ownership-claim.schema.json")
-    validate_fixture("h0-spike-evidence.example.json", "h0-spike-evidence.schema.json")
+    h0_provider = validate_fixture("h0-spike-evidence.example.json", "h0-spike-evidence.schema.json")
+    h0_worker = validate_fixture("h0-worker-spike.example.json", "h0-spike-evidence.schema.json")
+    for evidence in (h0_provider, h0_worker):
+        if evidence["status"] == "passed":
+            if evidence.get("exit_code") != 0 or not evidence.get("evidence_refs"):
+                fail("passed H0 evidence requires exit_code 0 and evidence_refs")
+        if evidence["status"] == "failed" and not (evidence.get("evidence_refs") or evidence.get("notes")):
+            fail("failed H0 evidence requires evidence_refs or diagnostic notes")
+    if h0_provider["provider"] == "docker-worker" or h0_worker["provider"] != "docker-worker":
+        fail("H0 provider and worker fixtures must use their matching provider identities")
 
     if knowledge["scope"] == "project" and "owner_project_id" not in knowledge:
         fail("project-scoped knowledge requires owner_project_id")
@@ -177,7 +186,6 @@ def main() -> None:
         fail("exclusive write claims require paths")
     if source["id"] not in knowledge["source_ids"]:
         fail("knowledge fixture must reference its source fixture")
-        fail("knowledge fixture must reference its source fixture")
 
     states = set(state_machine["states"])
     terminal = set(state_machine["terminal_states"])
@@ -200,7 +208,7 @@ def main() -> None:
     if task["status"] not in states:
         fail("task fixture status is not a declared state")
 
-    print("Validated taxonomy, state machine, 9 contract fixtures, and cross-record invariants.")
+    print("Validated taxonomy, state machine, 10 contract fixtures, H0 evidence rules, and cross-record invariants.")
 
 
 if __name__ == "__main__":
