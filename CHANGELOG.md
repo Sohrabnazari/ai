@@ -1,3 +1,10 @@
+## Unreleased — Phase 13 Free-tier eligibility correction
+
+- Treats a verified Free plan with `subscription_status=not_applicable` and `billing_mode=included` as account-eligible when authentication and model access evidence are present.
+- Keeps dispatch blocked unless the account has a fresh, authoritative available-quota signal; Free plans are not treated as unlimited.
+- Adds a guided-capture regression test for the Free account state and documents the eligibility rule.
+- Does not inspect or commit any real provider account data.
+
 ## Unreleased — Phase 13 local provider CLI and plan-tier discovery
 
 - Added an executable-presence-only doctor for OpenAI Codex, Claude Code, Grok, Cursor Agent, and Gemini CLI candidates; no provider command is executed.
@@ -49,7 +56,6 @@
 - Added regression tests for profile validation, secret rejection, archive integrity, unsafe archive entries and overwrite behavior.
 - Kept project pack installation, provider-native settings and the remote AI Hub runtime within their existing ownership boundaries.
 - No subscription credential transfer, API entitlement, quota pooling, cross-platform dependency bootstrap or live orchestration runtime is claimed.
-
 
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
 
