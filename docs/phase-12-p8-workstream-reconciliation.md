@@ -40,7 +40,8 @@ At the audit snapshot:
 | Phase 13 Free-tier eligibility | [PR #114](https://github.com/Sohrabnazari/ai/pull/114) | Free-tier eligibility handling | Keep as a provider-specific policy extension |
 | Phase 13 capacity report | [PR #118](https://github.com/Sohrabnazari/ai/pull/118) | Capacity/freshness report stacked on #105 | Keep stacked on #105; preserve concurrency evidence requirements |
 | Earlier plan-gating draft | [PR #88](https://github.com/Sohrabnazari/ai/pull/88) | Claude plan-aware gating | Closed; do not revive without a unique delta |
-| Earlier R3 routing draft | [PR #89](https://github.com/Sohrabnazari/ai/pull/89) | Provider-neutral account entitlement routing | Closed related Phase 11 draft; reuse useful policy ideas through the canonical stack |\n
+| Earlier R3 routing draft | [PR #89](https://github.com/Sohrabnazari/ai/pull/89) | Provider-neutral account entitlement routing | Closed related Phase 11 draft; reuse useful policy ideas through the canonical stack |
+
 
 ## Recommended canonical stack
 
@@ -89,7 +90,11 @@ xychart-beta
   bar [2, 3]
 ```
 
-## Updated audit counts\n\nThe initial scan recorded 138 branches and 106 PR records; the follow-up scan recorded 158 branches and observed PR #128. Current open P8 baseline variants are **#90, #91, #93, #96, #97, #101, #104 and #112 (8 total)**, plus hardening follow-up #115 and Phase 11 R3 inventory #98. P13 follow-ons are #105, #107, #110, #114 and #118; #103 and #106 are closed. Phase 11 provider probes #117 and #120 extend #98.\n\n## Phase 13 roadmap dependency drift
+## Updated audit counts
+
+The initial scan recorded 138 branches and 106 PR records; the follow-up scan recorded 158 branches and observed PR #128. Current open P8 baseline variants are **#90, #91, #93, #96, #97, #101, #104 and #112 (8 total)**, plus hardening follow-up #115 and Phase 11 R3 inventory #98. P13 follow-ons are #105, #107, #110, #114 and #118; #103 and #106 are closed. Phase 11 provider probes #117 and #120 extend #98.
+
+## Phase 13 roadmap dependency drift
 
 The Phase 13 account-entitlement base branch `feat/phase-13-account-entitlement-discovery-routing-2026-11-29` has its own README and roadmap, but that snapshot still counts Phase 12 as **P1–P7 (7 milestones)** and reports **59 total milestones**. The canonical P8+P9 branch updates Phase 12 to **P1–P9 (9 milestones)** and reports **55 milestones before Phase 13 is added**.
 
