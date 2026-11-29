@@ -213,6 +213,24 @@
       ],
       "plan_gate": "runtime_feature_evidence",
       "summary": "Fork subagents inherit the full conversation and are the default in desktop and VS Code; terminal already used this default."
+    },
+    {
+      "id": "fable_5_2",
+      "introduced": "2.1.321",
+      "surfaces": [
+        "terminal",
+        "desktop",
+        "vscode"
+      ],
+      "command": "/model claude-fable-5-2",
+      "plan_gate": "exact_model_alias_and_billing_evidence",
+      "summary": "Fable 5.2 is intended for large, open-ended tasks; the release notes recommend Opus 5.5 as the starting point for most coding.",
+      "safety": [
+        "Require exact model alias visibility in /model.",
+        "The Pro and Team Standard promotional window ended 2026-11-16.",
+        "Use the Max/Ultra/Team Premium reset only when Settings > Usage confirms eligibility; otherwise require explicitly enabled usage credits.",
+        "Do not infer remaining allowance from plan tier or model availability."
+      ]
     }
   ],
   "policy": {
