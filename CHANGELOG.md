@@ -1,3 +1,11 @@
+## Unreleased — Phase 10 account-aware growth planning
+
+- Added private account inventory and growth-plan schemas with opaque account references.
+- Separated subscription tier, verified plan entitlements, and operational/API access.
+- Added an offline deterministic channel-ranking tool with explicit fit weights and fail-closed eligibility.
+- Added synthetic account fixtures, regression tests, roadmap V10, and account authorization blockers.
+- No real account, plan tier, credentials, analytics, or publishing access was inspected or stored.
+
 ## Unreleased — Phase 10 Personal Visibility Agency
 
 - Added a reusable personal-visibility capability pack and distributable skill.
