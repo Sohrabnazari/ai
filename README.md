@@ -33,9 +33,10 @@ The sample uses one Order Management System domain and shared contracts to compa
 - Specification: docs/architecture-learning-lab.md
 - Eight-phase plan: docs/architecture-learning-lab-plan.md
 - Sample app: examples/architecture-learning-lab/README.md
-- Progress: examples/architecture-learning-lab/docs/PROGRESS.md
+- Progress and chart data: examples/architecture-learning-lab/docs/PROGRESS.md and PROGRESS-CHART.json
+- Phase 2 architecture and runbook: examples/architecture-learning-lab/docs/PHASE-2-TRADITIONAL-MONOLITH.md
 
-The in-repository example is the approved exception; it is not installed into user projects.
+The in-repository example is the approved exception; it is not installed into user projects. Phase 2 currently has a review branch with a PostgreSQL-backed Fastify monolith and a shared-scenario integration suite.
 
 ## Core workflow
 
