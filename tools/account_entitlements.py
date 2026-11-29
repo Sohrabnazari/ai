@@ -189,7 +189,7 @@ def eligible_capabilities(snapshot: dict, policy: dict, claude_policy: dict, now
     )
 
 
-def evaluate(snapshot: dict, capability_id: str, policy: dict, provider_policy: dict, now: datetime | None = None) -> dict:
+def evaluate(snapshot: dict, capability_id: str, policy: dict, claude_policy: dict, now: datetime | None = None) -> dict:
     available = eligible_capabilities(snapshot, policy, claude_policy, now)
     allowed = capability_id in available
     return {
@@ -217,7 +217,7 @@ def main() -> int:
         if args.capability:
             result = evaluate(snapshot, args.capability, policy, claude_policy, now)
         else:
-            result = {"provider_id": snapshot["provider_id"], "account_ref": snapshot["account_ref"], "eligible_capabilities": eligible_capabilities(snapshot, policy, provider_policy, now)}
+            result = {"provider_id": snapshot["provider_id"], "account_ref": snapshot["account_ref"], "eligible_capabilities": eligible_capabilities(snapshot, policy, claude_policy, now)}
         print(json.dumps(result, indent=2))
         return 0
     except (OSError, json.JSONDecodeError, ContractError, KeyError, TypeError) as error:
