@@ -36,7 +36,7 @@ Do not start H1 control-plane implementation based only on CLI documentation or 
 
 ## H0-01 — Provider execution-mode spike
 
-Candidate providers are Claude Code, OpenAI Codex, Cursor Agent, Gemini CLI, and Grok Build. The current [provider execution-mode matrix](provider-execution-matrix.md) is a hypothesis list, not runtime evidence.
+Candidate providers are Claude Code, OpenAI Codex, Cursor Agent, Gemini CLI, Grok Build, and OpenCode. The current [provider execution-mode matrix](provider-execution-matrix.md) covers the first five; OpenCode is included because it is part of the broader runtime evaluation and must receive its own pinned-version/authentication test rather than being assumed compatible.
 
 ### 1. Capture the environment
 
@@ -93,6 +93,7 @@ Create one row per tested provider/version/authentication combination. Do not co
 | Cursor Agent | Not run | Not run | NOT RUN | — | — |
 | Gemini CLI | Not run | Not run | NOT RUN | — | — |
 | Grok Build | Not run | Not run | NOT RUN | — | — |
+| OpenCode | Not run | Not run | NOT RUN | — | — |
 
 Allowed result values: `PASS`, `FAIL`, `PARTIAL`, `NOT RUN`. A result must link to a dated evidence record.
 
