@@ -343,3 +343,65 @@ xychart-beta
   y-axis "Milestones" 0 --> 24
   bar [1, 6, 22, 24]
 ~~~
+
+
+## Phase 13 — Subscription Account Entitlement and Capacity Discovery
+
+Phase 13 closes the gap between subscription usage gates (Phase 11/12) and actual account-level capacity. It inventories available provider accounts, verifies the provider-defined plan tier, checks authoritative usage windows, and scales concurrency only when entitlement and runtime evidence support it.
+
+| ID | Deliverable | Contract state | Runtime evidence |
+|---|---|---|---|
+| AC1 | Privacy-safe account inventory | Added | No live accounts probed |
+| AC2 | Provider-defined plan/tier discovery | Added | No live tier verified |
+| AC3 | Authoritative usage-window and reset observation | Added | No live usage source connected |
+| AC4 | Runtime-tested per-account concurrency | Added | No live concurrency probe |
+| AC5 | Evidence-based account/global capacity calculator | Added | Synthetic fixture only |
+| AC6 | Canary-gated scaling and explicit account assignment | Added | No live scale-up |
+| AC7 | Operator visibility, privacy validation and CI | Added | CI pending |
+
+### Capacity policy
+
+`effective_account_cap = min(provider_tier_cap, runtime_tested_cap, operator_cap, policy_cap, usage_cap)`
+
+`effective_global_cap = min(sum(eligible_account_caps), global_policy_cap)`
+
+The initial policy starts at one session and caps the rollout at two global sessions and two per account. Premium tier alone does not grant more concurrency. Scale-up requires a verified tier, fresh authoritative usage, passed concurrency evidence, two consecutive usage observations, three successful canary tasks, and operator approval.
+
+Unknown or stale usage means zero automatic capacity and human review. Automatic identity rotation, quota failover, API billing fallback and mid-task account switching remain disabled.
+
+### Phase 13 progress
+
+- Subphases with contract artifacts: **7/7**.
+- Live account authentication/tier/usage probes: **0**.
+- Runtime concurrency evidence: **0/7 verified**.
+- Approved live capacity increases: **0**.
+
+```mermaid
+xychart-beta
+  title "Phase 13 contract coverage vs live runtime evidence"
+  x-axis ["Contract areas", "Runtime verified"]
+  y-axis "Subphases" 0 --> 7
+  bar [7, 0]
+```
+
+### Integrated roadmap snapshot after Phase 13
+
+The machine-readable registry now tracks **60 milestones across 13 numbered phases/workstreams**:
+
+| State | Count | Share |
+|---|---:|---:|
+| Merged | 1 | 1.7% |
+| Open stacked draft PR | 6 | 10.0% |
+| In progress | 29 | 48.3% |
+| Planned | 24 | 40.0% |
+| **Total** | **60** | **100%** |
+
+```mermaid
+xychart-beta
+  title "60 platform milestones by delivery state"
+  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
+  y-axis "Milestones" 0 --> 29
+  bar [1, 6, 29, 24]
+```
+
+These are roadmap item counts, not effort-weighted completion. The 7/7 figure refers to Phase 13 contract artifacts, not live account integration. The canonical snapshot is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
