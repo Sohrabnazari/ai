@@ -18,10 +18,14 @@ WORKER_FIXTURE = MODULE.load_json(ROOT / "tests/platform/fixtures/h0-worker-spik
 
 
 def passed(provider, version, scenario):
+    environment = {"os": "linux", "architecture": "x86_64"}
+    if provider == "docker-worker":
+        environment["runtime_version"] = "docker-27.0"
+        environment["worker_image_digest"] = "sha256:" + ("b" * 64)
     return {
         "provider": provider,
         "provider_version": version,
-        "environment": {"os": "linux", "architecture": "x86_64"},
+        "environment": environment,
         "scenario": scenario,
         "status": "passed",
         "command": "provider-cli [prompt redacted]",
@@ -109,6 +113,26 @@ class H0EvidenceTests(unittest.TestCase):
                 paths.append(path)
             with self.assertRaisesRegex(MODULE.EvidenceError, "no provider/version"):
                 MODULE.validate_bundle(paths, require_provider_gate=True)
+
+    def test_worker_pass_requires_runtime_version_and_pinned_image(self):
+        record = passed("docker-worker", "docker-27.0", "non_root_identity")
+        record["environment"].pop("worker_image_digest")
+        with self.assertRaisesRegex(MODULE.EvidenceError, "pinned worker image digest"):
+            MODULE.validate_record(record, SCHEMA, "worker.json")
+
+    def test_worker_gate_does_not_combine_different_image_digests(self):
+        scenarios = sorted(MODULE.WORKER_GATE)
+        records = [passed("docker-worker", "docker-27.0", item) for item in scenarios]
+        for record in records[len(records) // 2:]:
+            record["environment"]["worker_image_digest"] = "sha256:" + ("c" * 64)
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = []
+            for index, record in enumerate(records):
+                path = Path(tmp) / f"worker-{index}.json"
+                path.write_text(json.dumps(record), encoding="utf-8")
+                paths.append(path)
+            with self.assertRaisesRegex(MODULE.EvidenceError, "no docker-worker version"):
+                MODULE.validate_bundle(paths, require_worker_gate=True)
 
     def test_worker_gate_requires_every_scenario(self):
         record = copy.deepcopy(WORKER_FIXTURE)
