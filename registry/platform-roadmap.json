@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is an additional Agent Intelligence track; runtime implementation is tracked separately from contract delivery.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is an additional Agent Intelligence track; runtime implementation is tracked separately from contract delivery. Cost-aware model routing and usage accounting is tracked as a separate five-milestone workstream; runtime delivery remains in the separate AI Coding Hub.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -314,12 +314,62 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cost-aware-routing",
+      "name": "Cost-aware model routing and usage accounting",
+      "items": [
+        {
+          "id": "C1",
+          "title": "Historical usage baseline and routing requirements",
+          "state": "in_progress",
+          "evidence": "feat/cost-aware-model-routing-usage-ledger-2026-11-29"
+        },
+        {
+          "id": "C2",
+          "title": "Normalized append-only usage-event and pricing contracts",
+          "state": "in_progress",
+          "evidence": "feat/cost-aware-model-routing-usage-ledger-2026-11-29",
+          "depends_on": [
+            "C1"
+          ]
+        },
+        {
+          "id": "C3",
+          "title": "Role-based model routing, escalation, and budget policy",
+          "state": "in_progress",
+          "evidence": "feat/cost-aware-model-routing-usage-ledger-2026-11-29",
+          "depends_on": [
+            "C1",
+            "C2"
+          ]
+        },
+        {
+          "id": "C4",
+          "title": "Runtime router, pricing snapshots, budget enforcement, and usage ledger",
+          "state": "planned",
+          "depends_on": [
+            "H3",
+            "C2",
+            "C3"
+          ]
+        },
+        {
+          "id": "C5",
+          "title": "Evaluation harness, cost dashboard, and controlled rollout",
+          "state": "planned",
+          "depends_on": [
+            "C4",
+            "H5"
+          ]
+        }
+      ]
     }
   ],
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 8,
-    "planned": 24
+    "in_progress": 11,
+    "planned": 26
   }
 }
