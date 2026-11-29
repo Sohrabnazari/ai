@@ -343,3 +343,26 @@ xychart-beta
   y-axis "Milestones" 0 --> 24
   bar [1, 6, 22, 24]
 ~~~
+
+
+## Phase 12 P8 — Claude account plan and entitlement-aware capability gating
+
+P8 adds an offline-first plan snapshot and capability evaluator. It records only an operator-confirmed plan label and evidence-backed feature flags; it does not inspect credentials or scrape undocumented account endpoints.
+
+| P8 sub-phase | Deliverable | State |
+|---|---|---|
+| 1 | Versioned plan/entitlement schema | In progress |
+| 2 | Conservative capability policy | In progress |
+| 3 | Offline validator/evaluator | In progress |
+| 4 | Synthetic fixture, regression tests and CI | In progress |
+| 5 | Local account-status integration and real-machine verification | Planned |
+
+~~~mermaid
+xychart-beta
+  title "Phase 12 P8 sub-phase state"
+  x-axis ["In progress", "Planned"]
+  y-axis "Sub-phases" 0 --> 5
+  bar [4, 1]
+~~~
+
+Phase 12 now contains 8 milestones (P1–P8): 8 in progress, 0 accepted complete. The integrated roadmap contains 54 milestones: 1 merged, 6 open draft PR, 23 in progress, and 24 planned. Counts describe state, not effort-weighted completion.
