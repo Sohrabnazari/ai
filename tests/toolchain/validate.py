@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 EXPECTED = {"ecc", "rtk", "caveman", "claude-mem"}
-REPOSITORY = re.compile(r"^https://github\\.com/[^/]+/[^/]+/?$")
+REPOSITORY = re.compile(r"^https://github\.com/[^/]+/[^/]+/?$")
 
 
 def fail(message):
