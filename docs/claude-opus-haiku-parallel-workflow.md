@@ -5,7 +5,7 @@
 The default Claude Code operating model is:
 
 - **Main session: Opus.** The persistent engineering lead, advisor, planner, scheduler, integration owner, and final evidence reviewer.
-- **Subagents: Haiku.** Every subagent is forced to Haiku by `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`; the ticket worker also declares `model: haiku` explicitly.
+- **Subagents: Haiku.** Every normal subagent is forced to Haiku by `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`; the ticket worker also declares `model: haiku` explicitly. This workflow does not use forked or `model: inherit` subagents, which can retain the parent model.
 - **One ticket worker per task.** Each implementation worker uses `isolation: worktree`, receives one approved task, and owns one task branch/worktree.
 - **Independent verification.** A separate read-only reviewer and a separate test-runner inspect the worker's worktree. The Opus lead checks the evidence.
 - **One task, one PR by default.** The Opus lead publishes a PR only after verification and review. Workers do not push or merge.
@@ -51,7 +51,7 @@ The ticket hierarchy is initiative/project → epic → story → task → subta
 ## Concurrency rules
 
 - Start only tasks whose dependencies are complete.
-- Start with a maximum of three concurrent implementation workers; tune upward only after observing conflict rate, memory/CPU pressure, test contention, and review capacity.
+- Start with a policy limit of three concurrent implementation workers; tune upward only after observing conflict rate, memory/CPU pressure, test contention, and review capacity. Claude Code does not provide a hard semaphore through this settings field, so strict enforcement belongs in the separate orchestration runtime.
 - Write ownership claims must not overlap. Parent/child paths overlap too.
 - File disjointness alone is not enough: serialize tasks that share migrations, package lockfiles, generated outputs, public API contracts, central configuration, test databases, ports, or external mutable resources.
 - Unknown ownership or shared side effects fail closed.
@@ -90,7 +90,7 @@ A task is not `done` until required checks pass on the reviewed commit, evidence
 | 5 | Independent verification and PR gates | Evidence, review, PR, human merge policy |
 | 6 | Installer, regression, and provider validation | Pack validator, installer tests, CI and runtime smoke evidence |
 
-Phases 1–5 are delivered as repository artifacts in this branch. Phase 6 is pending CI and a real Claude Code smoke test. This is an artifact-delivery progress measure, not proof of production runtime readiness.
+Phases 1–5 are delivered as repository artifacts in this branch. Phase 6 is pending CI and a real Claude Code smoke test. The three-worker limit is an Opus orchestration policy, not a hard runtime-enforced semaphore. The future Engineering OS scheduler must enforce hard concurrency limits. This is an artifact-delivery progress measure, not proof of production runtime readiness.
 
 ## Ownership boundaries
 
