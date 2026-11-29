@@ -16,16 +16,20 @@ SPEC.loader.exec_module(MODULE)
 NOW = datetime(2026, 11, 29, 10, 10, tzinfo=timezone.utc)
 
 
-def fixture(name):
-    with (ROOT / "tests/platform/fixtures" / name).open(encoding="utf-8") as handle:
+def load_repo_json(path):
+    with (ROOT / path).open(encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def fixture(name):
+    return load_repo_json("tests/platform/fixtures/" + name)
 
 
 class AccountEntitlementDecisionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.catalog = fixture("../../../../registry/claude-plan-entitlements.json")
-        cls.policy = fixture("../../../../registry/account-entitlement-routing-policy.json")
+        cls.catalog = load_repo_json("registry/claude-plan-entitlements.json")
+        cls.policy = load_repo_json("registry/account-entitlement-routing-policy.json")
         cls.max_snapshot = fixture("claude-account-entitlement-max.example.json")
         cls.ultra_snapshot = fixture("claude-account-entitlement-ultra.example.json")
 
@@ -99,10 +103,21 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         snapshot["usage_state"] = "near_limit"
         self.assertEqual(self.evaluate(snapshot)["decision"], "needs_human")
 
-    def test_limit_reached_pauses(self):
+    def test_limit_reached_pauses_only_with_fresh_authoritative_usage(self):
         snapshot = copy.deepcopy(self.max_snapshot)
         snapshot["usage_state"] = "limit_reached"
         self.assertEqual(self.evaluate(snapshot)["decision"], "paused")
+
+    def test_unverified_limit_signal_requires_human_instead_of_pausing_as_fact(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["usage_state"] = "limit_reached"
+        snapshot["usage_evidence"]["confidence"] = "estimated"
+        self.assertEqual(self.evaluate(snapshot)["decision"], "needs_human")
+
+    def test_separately_billed_plan_is_not_subscription_eligible(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["plan_tier"] = "enterprise_usage_based"
+        self.assertEqual(self.evaluate(snapshot)["decision"], "blocked")
 
     def test_verified_ultra_uses_weekly_window(self):
         result = self.evaluate(self.ultra_snapshot, "opus")
