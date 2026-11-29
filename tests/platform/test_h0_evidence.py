@@ -21,7 +21,7 @@ def passed(provider, version, scenario):
     environment = {"os": "linux", "architecture": "x86_64"}
     if provider == "docker-worker":
         environment["runtime_version"] = "docker-27.0"
-        environment["worker_image_digest"] = "sha256:" + ("b" * 64)
+        environment["worker_image_digest"] = "registry.example/worker@sha256:" + ("b" * 64)
     return {
         "provider": provider,
         "provider_version": version,
@@ -117,7 +117,7 @@ class H0EvidenceTests(unittest.TestCase):
     def test_worker_pass_requires_runtime_version_and_pinned_image(self):
         record = passed("docker-worker", "docker-27.0", "non_root_identity")
         record["environment"].pop("worker_image_digest")
-        with self.assertRaisesRegex(MODULE.EvidenceError, "pinned worker image digest"):
+        with self.assertRaisesRegex(MODULE.EvidenceError, "name@sha256"):
             MODULE.validate_record(record, SCHEMA, "worker.json")
 
     def test_worker_pass_rejects_mutable_image_tags(self):
@@ -130,7 +130,7 @@ class H0EvidenceTests(unittest.TestCase):
         scenarios = sorted(MODULE.WORKER_GATE)
         records = [passed("docker-worker", "docker-27.0", item) for item in scenarios]
         for record in records[len(records) // 2:]:
-            record["environment"]["worker_image_digest"] = "sha256:" + ("c" * 64)
+            record["environment"]["worker_image_digest"] = "registry.example/worker@sha256:" + ("c" * 64)
         with tempfile.TemporaryDirectory() as tmp:
             paths = []
             for index, record in enumerate(records):
