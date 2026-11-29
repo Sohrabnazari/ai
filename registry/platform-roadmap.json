@@ -403,7 +403,7 @@
             "P1",
             "P4"
           ],
-          "evidence": "feat/phase-12-p5-project-attachment-2026-11-29 (PR #76)"
+          "evidence": "parallel draft variants: PR #76, #78, #79"
         },
         {
           "id": "P6",
@@ -413,7 +413,7 @@
             "P2",
             "P3"
           ],
-          "evidence": "feat/phase-12-claude-runtime-compatibility-p6-2026-11-29"
+          "evidence": "parallel draft variants: PR #77, #80; P7 stacks on #77"
         },
         {
           "id": "P7",

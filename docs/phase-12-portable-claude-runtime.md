@@ -26,8 +26,8 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P2 | Machine detection and doctor | In progress | OS/architecture/runtime discovery; missing-prerequisite report; no credential inspection |
 | P3 | Portable profile export/import | In progress | Integrity-checked archive; safe import; no secrets; overwrite refused unless explicit |
 | P4 | Cross-platform bootstrap | In progress | OS/package-manager detection, dry-run plan, allowlisted argv-only package installs, and explicit manual native-installer steps |
-| P5 | Project attachment and config projection | In progress — PR #76 | Safe project-local attachment and Claude configuration projection are under review |
-| P6 | Claude runtime adapter evidence | In progress | Version-pinned evidence ledger and operator test matrix for sessions, subagents, worktrees, cancellation and structured output; live runs pending |
+| P5 | Project attachment and config projection | In progress — PRs #76/#78/#79 | Competing attachment/config-projection drafts; select one canonical implementation before merge |
+| P6 | Claude runtime adapter evidence | In progress — PRs #77/#80 | Competing compatibility-evidence drafts; this P7 branch stacks on #77; live runs pending |
 | P7 | Usage-aware orchestration and recovery | In progress — this branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
 
 ## Implemented in this branch
@@ -92,7 +92,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: all 7 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 is under review in PR #76; P6 has a versioned capability ledger in PR #77; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
+Phase 12 has 7 milestones: all 7 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
