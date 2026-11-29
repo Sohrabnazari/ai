@@ -142,7 +142,7 @@ class H0EvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(MODULE.EvidenceError, "no docker-worker version"):
                 MODULE.validate_bundle([path], require_worker_gate=True)
 
-    def test_directory_input_rejects_symlink(self):
+    def test_directory_input_rejects_symlinked_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             target = root / "target.json"
