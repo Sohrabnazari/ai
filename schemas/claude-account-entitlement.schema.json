@@ -45,7 +45,8 @@
         "enterprise_seat",
         "enterprise_usage_based",
         "api_payg",
-        "unknown"
+        "unknown",
+        "max_20x"
       ]
     },
     "auth_method": {
