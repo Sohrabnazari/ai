@@ -33,3 +33,8 @@ jobs:
         run: python3 tests/platform/validate_brain_workforce.py
       - name: Validate personal AI toolchain profile
         run: python3 tests/platform/validate_personal_ai_toolchain.py
+
+      - name: Validate account entitlement registry
+        run: python3 tests/platform/validate_account_entitlements.py
+      - name: Test account entitlement preflight
+        run: python3 -m unittest discover -s tests/platform -p 'test_account_entitlement_preflight.py' -v
