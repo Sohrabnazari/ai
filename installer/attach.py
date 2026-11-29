@@ -37,7 +37,7 @@ def canonical_json(value) -> bytes:
 
 def safe_relative(value: str) -> Path:
     path = PurePosixPath(value)
-    if not value or "\\\\" in value or path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+    if not value or "\\" in value or path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
         raise AttachError("Unsafe relative path: " + value)
     return Path(*path.parts)
 
