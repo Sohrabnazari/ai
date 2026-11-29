@@ -270,7 +270,7 @@ The repository contains multiple overlapping P8 account-entitlement drafts. Reco
 The follow-up connects the PR #98 private provider inventory, PR #93 provider-neutral entitlement contract, and PR #97 Claude-specific feature evidence through a one-way offline projection. P7 remains the sole usage authority; the projection never copies inventory usage.
 
 - [Canonical projection mapping and privacy boundary](docs/phase-12-p8-canonical-projection.md)
-- [P8 reconciliation plan and progress](docs/phase-12-p8-workstream-reconciliation.md)
+- [P8 reconciliation plan and progress](https://github.com/Sohrabnazari/ai/pull/109)
 
 ~~~bash
 python3 tools/p8_entitlement_projection.py hash-ref --account-ref acct_claude-primary
