@@ -15,137 +15,330 @@
     {
       "id": "cloud_environment_setup",
       "area": "cloud_sessions",
-      "availability": ["pro", "max", "ultra"],
+      "availability": [
+        "pro",
+        "max",
+        "ultra"
+      ],
       "minimum_cli_version": "2.1.321",
       "evidence_state": "documented_unverified",
       "runtime_owner": "claude_cloud",
-      "safety_controls": ["show_environment_diff_before_apply", "explicit_domain_approval", "collect_secrets_in_provider_form", "never_expose_secret_to_model", "persist_approved_environment_only"]
+      "safety_controls": [
+        "show_environment_diff_before_apply",
+        "explicit_domain_approval",
+        "collect_secrets_in_provider_form",
+        "never_expose_secret_to_model",
+        "persist_approved_environment_only",
+        "identify_missing_dependency_network_and_api_key",
+        "open_running_app_in_preview_after_health_check",
+        "persist_approved_environment_for_next_session"
+      ]
     },
     {
       "id": "cloud_session_without_repository",
       "area": "cloud_sessions",
-      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "availability": [
+        "pro",
+        "max",
+        "ultra",
+        "team_standard",
+        "team_premium",
+        "enterprise"
+      ],
       "minimum_cli_version": "2.1.318",
       "evidence_state": "documented_unverified",
       "runtime_owner": "claude_cloud",
-      "safety_controls": ["explicit_no_repository_mode", "no_implicit_checkout"]
+      "safety_controls": [
+        "explicit_no_repository_mode",
+        "no_implicit_checkout"
+      ]
     },
     {
       "id": "cloud_setup_script_failure_is_nonfatal",
       "area": "cloud_sessions",
-      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "availability": [
+        "pro",
+        "max",
+        "ultra",
+        "team_standard",
+        "team_premium",
+        "enterprise"
+      ],
       "minimum_cli_version": "2.1.314",
       "evidence_state": "documented_unverified",
       "runtime_owner": "claude_cloud",
-      "safety_controls": ["surface_setup_failure", "do_not_claim_environment_ready", "allow_manual_recovery"]
+      "safety_controls": [
+        "surface_setup_failure",
+        "do_not_claim_environment_ready",
+        "allow_manual_recovery"
+      ]
     },
     {
       "id": "storage_worktree_inventory_and_cleanup",
       "area": "storage",
-      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "availability": [
+        "pro",
+        "max",
+        "ultra",
+        "team_standard",
+        "team_premium",
+        "enterprise"
+      ],
       "minimum_cli_version": "2.1.321",
       "evidence_state": "documented_unverified",
       "runtime_owner": "claude_code_desktop",
-      "safety_controls": ["preview_disk_usage_and_age", "warn_uncommitted_changes", "require_explicit_removal", "preserve_sessions_conversations_and_branches", "refresh_totals_after_removal"]
+      "safety_controls": [
+        "preview_disk_usage_and_age",
+        "warn_uncommitted_changes",
+        "require_explicit_removal",
+        "preserve_sessions_conversations_and_branches",
+        "refresh_totals_after_removal",
+        "support_storage_command_and_settings_dialog",
+        "list_inactive_tasks_for_explicit_removal",
+        "dirty_worktree_requires_separate_confirmation"
+      ]
     },
     {
       "id": "usage_diagnostics_and_fix_suggestions",
       "area": "usage",
-      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "availability": [
+        "pro",
+        "max",
+        "ultra",
+        "team_standard",
+        "team_premium",
+        "enterprise"
+      ],
       "minimum_cli_version": "2.1.321",
       "evidence_state": "documented_unverified",
       "runtime_owner": "claude_code_cli",
-      "safety_controls": ["show_usage_contributors", "preview_recommended_changes", "require_confirmation_before_file_edits", "never_edit_credentials"]
+      "safety_controls": [
+        "show_usage_contributors",
+        "preview_recommended_changes",
+        "require_confirmation_before_file_edits",
+        "never_edit_credentials",
+        "f_key_submits_usage_repair_prompt",
+        "recommend_effort_auto_when_appropriate",
+        "show_claude_md_diff_before_edit"
+      ]
     },
     {
       "id": "one_turn_ultrathink_effort",
       "area": "model_effort",
-      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "availability": [
+        "pro",
+        "max",
+        "ultra",
+        "team_standard",
+        "team_premium",
+        "enterprise"
+      ],
       "minimum_cli_version": "2.1.321",
       "evidence_state": "documented_unverified",
       "runtime_owner": "claude_code_cli",
-      "safety_controls": ["scope_xhigh_to_current_turn", "do_not_change_session_default_effort", "require_model_effort_support"]
+      "safety_controls": [
+        "scope_xhigh_to_current_turn",
+        "do_not_change_session_default_effort",
+        "require_model_effort_support"
+      ]
     },
     {
       "id": "auto_mode_trust_setup",
       "area": "trust",
-      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "availability": [
+        "pro",
+        "max",
+        "ultra",
+        "team_standard",
+        "team_premium",
+        "enterprise"
+      ],
       "minimum_cli_version": "2.1.321",
       "evidence_state": "documented_unverified",
       "runtime_owner": "local_operator",
-      "safety_controls": ["generate_trust_proposal_only", "show_repositories_domains_and_storage", "operator_approval_before_settings_write", "never_expand_trust_silently"]
+      "safety_controls": [
+        "generate_trust_proposal_only",
+        "show_repositories_domains_and_storage",
+        "operator_approval_before_settings_write",
+        "never_expand_trust_silently"
+      ]
     },
     {
       "id": "block_writes_outside_working_directories",
       "area": "permissions",
-      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "availability": [
+        "pro",
+        "max",
+        "ultra",
+        "team_standard",
+        "team_premium",
+        "enterprise"
+      ],
       "minimum_cli_version": "2.1.314",
       "evidence_state": "documented_unverified",
       "runtime_owner": "claude_code_cli",
-      "safety_controls": ["apply_to_write_edit_notebookedit", "document_shell_mcp_hook_scope_exceptions", "test_all_permission_modes"]
+      "safety_controls": [
+        "apply_to_write_edit_notebookedit",
+        "document_shell_mcp_hook_scope_exceptions",
+        "test_all_permission_modes"
+      ]
     },
     {
       "id": "idle_compaction_and_incremental_prompt_updates",
       "area": "session_efficiency",
-      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "availability": [
+        "pro",
+        "max",
+        "ultra",
+        "team_standard",
+        "team_premium",
+        "enterprise"
+      ],
       "minimum_cli_version": "2.1.314",
       "evidence_state": "documented_unverified",
       "runtime_owner": "claude_code_cli",
-      "safety_controls": ["compact_only_after_idle_cache_expiry", "preserve_user_visible_compaction_notice", "compare_context_hashes", "never_drop_unacknowledged_user_messages"]
+      "safety_controls": [
+        "compact_only_after_idle_cache_expiry",
+        "preserve_user_visible_compaction_notice",
+        "compare_context_hashes",
+        "never_drop_unacknowledged_user_messages",
+        "idle_threshold_about_one_hour_after_cache_expiry",
+        "allow_disable_in_config",
+        "summarize_before_model_switch_when_context_exceeds_target"
+      ]
     },
     {
       "id": "queued_local_messages_restore_after_restart",
       "area": "desktop",
-      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "availability": [
+        "pro",
+        "max",
+        "ultra",
+        "team_standard",
+        "team_premium",
+        "enterprise"
+      ],
       "minimum_cli_version": "2.1.321",
       "evidence_state": "documented_unverified",
       "runtime_owner": "claude_code_desktop",
-      "safety_controls": ["restore_only_local_queued_messages", "preserve_order", "deduplicate_replayed_submission"]
+      "safety_controls": [
+        "restore_only_local_queued_messages",
+        "preserve_order",
+        "deduplicate_replayed_submission"
+      ]
     },
     {
       "id": "fable_5_2_model",
       "area": "model_effort",
-      "availability": ["pro", "max", "ultra", "team_standard", "team_premium"],
+      "availability": [
+        "pro",
+        "max",
+        "ultra",
+        "team_standard",
+        "team_premium"
+      ],
       "minimum_cli_version": "2.1.321",
       "evidence_state": "documented_unverified",
       "runtime_owner": "claude_code_cli",
-      "safety_controls": ["require_exact_model_alias_in_model_list", "require_separate_fable_usage_signal", "do_not_infer_from_plan_tier"]
+      "safety_controls": [
+        "require_exact_model_alias_in_model_list",
+        "require_separate_fable_usage_signal",
+        "do_not_infer_from_plan_tier",
+        "reported_up_to_30_percent_faster_than_fable_5_1_is_not_a_guarantee",
+        "verify_current_plan_promotion_and_usage_separately"
+      ]
     },
     {
       "id": "fable_pro_team_standard_promotion",
       "area": "usage",
-      "availability": ["pro", "team_standard"],
+      "availability": [
+        "pro",
+        "team_standard"
+      ],
       "minimum_cli_version": "2.1.321",
       "evidence_state": "expired_promotion",
       "runtime_owner": "claude_code_cli",
-      "safety_controls": ["promotion_ended_2026_11_16", "do_not_count_as_current_allowance", "usage_credits_require_opt_in"]
+      "safety_controls": [
+        "promotion_ended_2026_11_16",
+        "do_not_count_as_current_allowance",
+        "usage_credits_require_opt_in"
+      ]
     },
     {
       "id": "fable_reset_for_eligible_legacy_subscribers",
       "area": "usage",
-      "availability": ["max", "ultra", "team_premium"],
+      "availability": [
+        "max",
+        "ultra",
+        "team_premium"
+      ],
       "minimum_cli_version": "2.1.321",
       "evidence_state": "documented_unverified",
       "runtime_owner": "claude_code_desktop",
-      "safety_controls": ["eligibility_requires_paid_before_2026_11_09T10_00_00-08_00", "max_ultra_team_premium_deadline_2027_03_08", "verify_reset_in_settings_usage", "do_not_assume_reset_exists"]
+      "safety_controls": [
+        "eligibility_requires_paid_before_2026_11_09T10_00_00-08_00",
+        "max_ultra_team_premium_deadline_2027_03_08",
+        "verify_reset_in_settings_usage",
+        "do_not_assume_reset_exists"
+      ]
     },
     {
       "id": "background_subagent_usage_optimization",
       "area": "session_efficiency",
-      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "availability": [
+        "pro",
+        "max",
+        "ultra",
+        "team_standard",
+        "team_premium",
+        "enterprise"
+      ],
       "minimum_cli_version": "2.1.316",
       "evidence_state": "documented_unverified",
       "runtime_owner": "claude_code_cli",
-      "safety_controls": ["treat_reported_five_percent_as_vendor_test_not_user_guarantee", "measure_before_and_after", "preserve_subagent_context_integrity"]
+      "safety_controls": [
+        "treat_reported_five_percent_as_vendor_test_not_user_guarantee",
+        "measure_before_and_after",
+        "preserve_subagent_context_integrity"
+      ]
     },
     {
       "id": "cloud_routine_effort_selector",
       "area": "cloud_sessions",
-      "availability": ["pro", "max", "ultra", "team_standard", "team_premium", "enterprise"],
+      "availability": [
+        "pro",
+        "max",
+        "ultra",
+        "team_standard",
+        "team_premium",
+        "enterprise"
+      ],
       "minimum_cli_version": "2.1.312",
       "evidence_state": "documented_unverified",
       "runtime_owner": "claude_cloud",
-      "safety_controls": ["pin_effort_per_routine_revision", "record_model_and_effort_evidence"]
+      "safety_controls": [
+        "pin_effort_per_routine_revision",
+        "record_model_and_effort_evidence"
+      ]
+    },
+    {
+      "id": "ide_extension_manual_install",
+      "area": "desktop",
+      "availability": [
+        "pro",
+        "max",
+        "ultra",
+        "team_standard",
+        "team_premium",
+        "enterprise"
+      ],
+      "minimum_cli_version": "2.1.318",
+      "evidence_state": "documented_unverified",
+      "runtime_owner": "claude_code_cli",
+      "safety_controls": [
+        "do_not_auto_install_ide_extension_from_ide_terminal",
+        "install_or_update_via_ide_or_slash_ide_from_external_terminal"
+      ]
     }
   ],
   "account_policy": {
