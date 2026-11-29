@@ -189,6 +189,12 @@ def write_evidence(directory: Path, records: list[dict[str, Any]],
     if artifact_dir.is_symlink() or not artifact_dir.is_dir():
         raise ProbeError("artifact path must be a real directory")
     artifact_path = artifact_dir / "worker-smoke-artifact.json"
+    if not any(record["scenario"] == "artifact_capture" for record in records):
+        records.append(evidence_record(
+            "artifact_capture", "passed", artifact_payload["docker_server_version"],
+            artifact_payload["worker_image_ref"], 0,
+            "Captured a redacted smoke summary and bounded container/workspace output in the referenced mode-0600 artifact.",
+        ))
     record_paths = [directory / f"{record['scenario']}.json" for record in records]
     all_paths = [artifact_path, *record_paths]
     if any(path.exists() or path.is_symlink() for path in all_paths):
@@ -263,10 +269,18 @@ def run_smoke(image: str) -> tuple[list[dict[str, Any]], dict[str, bool], dict[s
             ("no_docker_socket", "Docker inspect found no Docker socket mount; container also checked the conventional socket path."),
             ("no_host_home", "Only the declared synthetic workspace bind mount was present; no host home was mounted."),
             ("read_only_base", "Container verified that its root filesystem rejected a write."),
-            ("resource_limits", "Docker inspect confirmed the configured PID, memory, and CPU limits; exhaustion was not stress-tested."),
         ]
         for scenario, note in scenarios:
             records.append(evidence_record(scenario, "passed", docker_version, image, 0, note))
+        # These configuration observations are not full adversarial/runtime gates.
+        records.append(evidence_record(
+            "workspace_boundary", "not_supported", docker_version, image, 0,
+            "Only the declared mount targets and workspace write were checked; adversarial path traversal and symlink boundary tests remain unrun.",
+        ))
+        records.append(evidence_record(
+            "resource_limits", "not_supported", docker_version, image, 0,
+            "PID, memory, and CPU limits were inspected, but disk/wall-clock enforcement and resource-exhaustion tests remain unrun.",
+        ))
         # NetworkMode=none is verified, but this narrow smoke does not attempt
         # arbitrary destinations or prove host-level egress policy.
         records.append(evidence_record(
