@@ -29,5 +29,7 @@ jobs:
         run: python3 tests/platform/validate_contracts.py
       - name: Validate Phase 9 ingestion, ownership, and H0 contracts
         run: python3 tests/platform/validate_next_phase.py
+      - name: Validate conversation archive contracts and roadmap
+        run: python3 tests/platform/validate_conversation_archive.py
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
