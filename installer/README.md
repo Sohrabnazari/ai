@@ -55,7 +55,7 @@ python3 installer/bootstrap.py upgrade --apply
 
 - Every mutating operation is dry-run unless `--apply` is present.
 - Git package installation additionally requires `--allow-system-packages`; Linux elevation is explicit in the printed plan.
-- Claude Code uses Anthropic's native installer by default (Linux/macOS/Windows), with optional Homebrew and WinGet methods.
+- Claude Code uses Anthropic's native installer by default (Linux/macOS/Windows), with optional macOS Homebrew and Windows WinGet methods.
 - Upgrades use the recorded method in the local `~/.config/ai-dev-kit/bootstrap.json` state file. If the installation origin is unknown, pass `--method` explicitly.
 - The state file contains only method, executable path, version, and timestamp. Existing state is backed up before replacement. The tool does not back up or roll back application binaries.
 - No authentication, shell profile, global Claude settings, MCP config, or project files are read or changed.
