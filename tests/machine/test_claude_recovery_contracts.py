@@ -22,6 +22,12 @@ def fixtures():
 
 
 class RecoveryContractTests(unittest.TestCase):
+    def test_json_schemas_are_valid_and_versioned(self):
+        for name in ("claude-run-checkpoint.schema.json", "claude-usage-gate-decision.schema.json", "claude-run-recovery-event.schema.json"):
+            schema = json.loads((ROOT / "schemas" / name).read_text(encoding="utf-8"))
+            self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
+            self.assertFalse(schema["additionalProperties"])
+
     def test_synthetic_fixture_is_valid_but_not_runtime_evidence(self):
         checkpoint, usage, events, policy = fixtures()
         result = contracts.validate_all(checkpoint, usage, events, policy)

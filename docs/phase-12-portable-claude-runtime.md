@@ -116,4 +116,4 @@ See [P7 pause/resume and recovery contracts](phase-12-recovery-and-pause-resume.
 - Same-session resume requires P6 session capability evidence marked passed and a local-private session reference digest; raw session IDs are prohibited.
 - Every resume requires human approval and checkpoint/workspace revalidation.
 
-P7 contract artifacts: 5/6 implementation phases represented (83.3%); runtime verification: 0/5 scenarios. The runtime scheduler, encrypted checkpoint store, and live pause/resume tests remain future work.
+P7 contract artifacts: phases 1–4 complete (4/6, 66.7%); phase 5 validation pending CI; phase 6 runtime planned. Runtime verification: 0/5 scenarios. The runtime scheduler, encrypted checkpoint store, and live pause/resume tests remain future work.
