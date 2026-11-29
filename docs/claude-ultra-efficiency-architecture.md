@@ -7,7 +7,7 @@ Status: Phase C1 contract foundation. This is a Claude Code subscription-only op
 Increase verified engineering output from one Claude Ultra subscription by reducing avoidable work per successful task, routing work to the least-capable suitable Claude model, preserving useful prompt-cache reuse, and measuring outcomes.
 
 Scope is deliberately single-provider:
-- One Anthropic Claude Ultra subscription.
+- One explicitly selected Anthropic Claude subscription account per run. The original C1-C7 efficiency baseline is Ultra-oriented; C8 adds release compatibility for other tiers only when P8/P9 evidence verifies the selected account.
 - Claude Code is the execution surface.
 - No Grok, Codex, second Claude account, or separately billed API execution.
 - Local scripts, Claude Code hooks, session metadata, and repository contracts may be used.
@@ -23,7 +23,7 @@ Engineering OS remains the authority for task state, dependencies, approvals, an
 
 ## Operating invariants
 
-1. One Ultra account is the only subscription execution identity.
+1. One explicitly selected Claude subscription account is the execution identity for a run; no account rotation or quota pooling is allowed.
 2. Claude Code subscription usage and Anthropic API billing are separate modes; never silently fall back from one to the other.
 3. API credits, if present, are not treated as Claude Code subscription allowance.
 4. Token counts are workload telemetry, not a direct measurement of subscription quota consumption.
@@ -43,8 +43,9 @@ Use logical aliases that are verified at runtime.
 | Task class | Preferred route | Examples |
 |---|---|---|
 | Mechanical / low risk | Haiku | symbol lookup, bounded file discovery, simple summaries, metadata extraction |
-| Routine implementation | Sonnet | components, ordinary API integration, tests, straightforward refactors |
-| High complexity or high impact | Opus | cross-module debugging, architecture decisions, security-sensitive review |
+| Most coding and high-impact implementation | Opus (resolve the current release at runtime) | default coding recommendation when the selected account exposes the exact alias |
+| Large, open-ended tasks | Fable 5.2 (`claude-fable-5-2`) | requires CLI v2.1.321+, exact `/model` evidence, and separate Fable usage evidence |
+| Routine lower-risk work | Sonnet or Haiku | only when explicitly selected by task policy and observed in `/model` |
 | Exceptional unresolved work | Manual escalation to strongest currently available Claude model | only after a documented failed attempt and advisor approval |
 
 The router considers task complexity, risk, scope size, repository familiarity, acceptance criteria, and prior failure evidence. It must not route solely from estimated file count.
@@ -102,6 +103,14 @@ A prior user-provided report showed a cache-heavy workload. For public repositor
 | Output | 0.36% |
 
 This is a historical workload-shape observation, not an Anthropic quota model or a target distribution. The initial optimization hypothesis is to reduce repeated exploration and avoidable context while preserving useful cache reuse.
+
+## Claude Code 2.1.321+ release compatibility (C8)
+
+C8 consumes the existing Phase 12 P8/P9 account-entitlement decision. It does not create another account inventory or usage evaluator. The exact model alias must be visible in `/model`; Fable additionally requires a separate Fable usage observation. P7 remains the usage pause/recovery authority and Phase 13 remains the capacity authority.
+
+The release capability catalog covers Fable 5.2 and its time-limited tier-specific usage/reset conditions; guided cloud environment setup with approved domains and model-invisible secret forms; local `/storage` cleanup with dirty-worktree loss warnings; `/usage` recommendations with approval before policy edits; idle compaction and summary-before-model-switch behavior; idempotent recovery of queued local messages; one-turn xhigh `ultrathink`; and reviewed, narrow `/auto-mode-setup` trust allowlists.
+
+The catalog is release-note-derived. Runtime version, account, model, feature usage, and UI state must be observed on the operator's machine. This repository does not implement Claude Code desktop or the AI Coding Hub runtime.
 
 ## Phase boundaries
 
