@@ -28,7 +28,7 @@ The command asks for structured values, validates them against registry/claude-p
 $XDG_CONFIG_HOME/ai-dev-kit/account-entitlements/
 ```
 
-When XDG_CONFIG_HOME is unset, it uses ~/.config/ai-dev-kit/account-entitlements/. The directory is restricted to mode 0700; snapshot files are mode 0600. Existing files and symlink outputs are refused. Explicit output paths inside the repository are rejected.
+When XDG_CONFIG_HOME is unset, it uses ~/.config/ai-dev-kit/account-entitlements/. A newly created snapshot directory is mode 0700; an existing directory must already be private (no group/other permissions) and is never chmodded by the tool. Snapshot files are mode 0600. Existing files and symlink outputs are refused. Explicit output paths inside the repository are rejected.
 
 To choose an explicit private path:
 
