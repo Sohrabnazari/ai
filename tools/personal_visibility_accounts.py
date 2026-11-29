@@ -246,7 +246,9 @@ def capture_account(input_fn=input, now: datetime | None = None) -> dict:
 
 
 def require_private_path(path: Path) -> Path:
-    resolved = path.expanduser().resolve()
+    expanded = path.expanduser()
+    require(not expanded.is_symlink(), "Refusing symlinked private inventory/report paths.")
+    resolved = expanded.resolve()
     require(resolved != ROOT and ROOT not in resolved.parents,
             "Private account inventories/reports must be stored outside this repository checkout.")
     return resolved
