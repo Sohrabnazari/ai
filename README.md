@@ -309,3 +309,14 @@ python3 tools/claude_code_release_readiness.py report \
 The report evaluates cloud setup eligibility, Fable 5.2 billing/model access, and release features by installed CLI version and runtime surface. It never logs in, reads credentials, enables usage credits, starts sessions, changes settings, deletes worktrees, or selects between multiple accounts. Keep both populated evidence files outside Git.
 
 **Input boundary:** the readiness CLI currently expects P8 account snapshots plus matching runtime evidence. The separate Phase 11 inventory and Claude-specific account template have different schemas; the adapter is intentionally deferred until PR #109 finishes canonicalizing the private inventory/P8 contract. Do not commit or manually duplicate populated account inventories between schemas.
+
+### Create a private runtime-evidence template
+
+~~~bash
+python3 tools/claude_code_release_readiness.py template-runtime-evidence \
+  --output "$HOME/.config/ai-dev-kit/accounts/claude-runtime-evidence.json"
+python3 tools/claude_code_release_readiness.py validate-runtime-evidence \
+  "$HOME/.config/ai-dev-kit/accounts/claude-runtime-evidence.json"
+~~~
+
+The template starts unknown, uses mode 0600, and refuses overwrite or repository paths. It does not inspect accounts or enable any capability.
