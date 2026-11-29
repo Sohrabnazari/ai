@@ -47,10 +47,10 @@ def decision(snapshot, model_alias, status, reason, tier=None, workload_band=Non
     snapshot = snapshot if isinstance(snapshot, dict) else {}
     return {
         "schema_version": "1.0.0",
-        "snapshot_id": snapshot.get("snapshot_id", "unknown"),
+        "snapshot_id": snapshot.get("snapshot_id") or "unknown",
         "decision": status,
         "provider": "claude-code",
-        "plan_tier": tier or snapshot.get("plan_tier", "unknown"),
+        "plan_tier": tier or snapshot.get("plan_tier") or "unknown",
         "requested_model": model_alias if isinstance(model_alias, str) and model_alias else "unknown",
         "workload_band": workload_band,
         "effective_usage_window": usage_window,
@@ -69,12 +69,13 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy):
     """Return eligible, needs_human, paused, or blocked; never dispatch."""
     if not isinstance(snapshot, dict) or not isinstance(model_alias, str) or not model_alias.strip():
         return decision(snapshot, model_alias, "needs_human", "snapshot_or_model_missing")
+    model_alias = model_alias.strip()
     if not isinstance(now, datetime) or now.tzinfo is None:
         return decision(snapshot, model_alias, "needs_human", "evaluation_time_invalid")
 
     try:
         account.validate_snapshot(snapshot, plan_catalog)
-    except (account.AccountError, KeyError, TypeError, ValueError):
+    except (account.AccountError, AttributeError, KeyError, TypeError, ValueError):
         return decision(snapshot, model_alias, "needs_human", "snapshot_invalid_or_incomplete")
 
     if snapshot["provider"] != "claude-code":
@@ -107,7 +108,9 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy):
     if auth_state != "verified":
         return decision(snapshot, model_alias, "needs_human", "authentication_not_verified", tier=tier)
 
-    freshness = policy.get("freshness", {})
+    if not isinstance(policy, dict) or not isinstance(policy.get("freshness"), dict):
+        return decision(snapshot, model_alias, "needs_human", "policy_invalid", tier=tier)
+    freshness = policy["freshness"]
     try:
         auth_age = timedelta(minutes=freshness["authentication_max_age_minutes"])
         plan_age = timedelta(hours=freshness["plan_max_age_hours"])
