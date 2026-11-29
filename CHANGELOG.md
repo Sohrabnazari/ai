@@ -126,3 +126,11 @@
 
 - Expanded the 2.1.321 adoption contract with the exact `/storage` inactive-task and dirty-worktree behavior, `/usage` repair prompt/diff flow, configurable idle compaction, summarize-before-model-switch, Fable performance caveat, and 2.1.318 IDE extension behavior.
 - Added an explicit account-by-account entitlement checklist: plan tier, billing mode, cloud setup access, exact model alias, current usage/reset evidence, and operational connectivity are independent checks.
+
+## Unreleased — Claude 2.1.321 account evidence hardening
+
+- Fixed Claude account snapshot validation to require the complete usage-evidence shape, including capture mode.
+- Matched Fable 5.2 against the exact claude-fable-5-2 runtime alias; separated model visibility from included plan allowance.
+- Kept Pro Fable usage-credit access distinct from Max/Ultra included weekly allowance; Team Fable entitlement remains undocumented unless verified.
+- Routed CLI template creation through the private writer: repository paths and overwrites are refused, and snapshots use mode 0600.
+- Added regression coverage for exact model alias, plan-tier allowance distinctions, incomplete evidence, and CLI template safety.
