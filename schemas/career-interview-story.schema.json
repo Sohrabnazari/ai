@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/career-interview-story.schema.json",
+  "title": "Evidence-backed career interview story",
+  "description": "A reusable STAR-style story. It references private evidence and must not contain confidential details in shareable variants.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["story_id", "title", "situation", "task", "actions", "result", "learning", "achievement_refs", "source_refs", "confidence", "confidentiality", "review_state", "updated_at"],
+  "properties": {
+    "story_id": {"type": "string", "pattern": "^story_[a-z0-9][a-z0-9-]{2,63}$"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 200},
+    "situation": {"type": "string", "minLength": 1},
+    "task": {"type": "string", "minLength": 1},
+    "actions": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "result": {"type": "string", "minLength": 1},
+    "learning": {"type": "string"},
+    "competencies": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "target_roles": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "achievement_refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "source_refs": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+    "confidence": {"enum": ["verified", "user_reported", "estimated", "unknown"]},
+    "confidentiality": {"enum": ["private", "sanitized_shareable", "restricted"]},
+    "review_state": {"enum": ["draft", "needs_review", "approved", "rejected"]},
+    "updated_at": {"type": "string", "format": "date"}
+  }
+}
