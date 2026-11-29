@@ -27,7 +27,7 @@ def main():
     prs = [item.get("pr") for item in streams]
     if len(ids) != len(set(ids)) or len(prs) != len(set(prs)):
         fail("workstream IDs and PR numbers must be unique")
-    if set(prs) != {90, 91, 92, 93, 96, 97, 98, 100, 101, 104}:
+    if set(prs) != {90, 91, 92, 93, 96, 97, 98, 100, 101, 104, 111, 112}:
         fail("audited account-entitlement PR set changed; update the reconciliation")
     if len(registry.get("phase_plan", [])) != 5:
         fail("the reconciliation must retain five explicit phases")
@@ -49,15 +49,15 @@ def main():
         if safety[key] is not False:
             fail(key + " must remain false")
 
-    if registry["audit_snapshot"]["p8_open_draft_prs"] != [90, 91, 93, 96, 97, 101, 104]:
+    if registry["audit_snapshot"]["p8_open_draft_prs"] != [90, 91, 93, 96, 97, 101, 104, 111, 112]:
         fail("open P8 draft list must match the audit snapshot")
     if registry["audit_snapshot"]["closed_duplicate_prs"] != [88, 92, 100]:
         fail("closed duplicate list must match the audit snapshot")
-    if registry["audit_snapshot"]["closed_related_prs"] != [89, 103]:
+    if registry["audit_snapshot"]["closed_related_prs"] != [89, 103, 106]:
         fail("closed related workstream list must match the audit snapshot")
     if any(item.get("runtime_verified") for item in streams):
         fail("no candidate PR is allowed to claim runtime verification from this audit")
-    print("Validated P8 reconciliation: 10 tracked PRs, 5 phases, 2 phases complete, P7 remains usage authority.")
+    print("Validated P8 reconciliation: 12 tracked PRs, 5 phases, 2 phases complete, P7 remains usage authority.")
 
 
 if __name__ == "__main__":
