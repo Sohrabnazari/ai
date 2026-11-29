@@ -166,4 +166,4 @@ python3 installer/project.py plan /absolute/path/to/project frontend
 python3 installer/project.py apply /absolute/path/to/project frontend
 ```
 
-The generator reuses `installer/manage.py`, writes project-owned `.ai/project.json`, and refuses to overwrite existing project metadata. Generic, frontend, and frontend-review templates are available; backend, fullstack, monorepo, distributed-systems, and AI-native production templates remain planned until their capability packs and tests are ready.
+The generator reuses `installer/manage.py` for packs, writes project-owned `.ai/project.json`, and projects shared `AGENTS.md` plus selected Claude, Codex, Cursor, Gemini, and Grok instruction bridges using safe create-if-missing and additive JSON merge strategies. Select providers with repeated `--provider` flags. Generic, frontend, and frontend-review templates are available; backend, fullstack, monorepo, distributed-systems, and AI-native production templates remain planned until their capability packs and tests are ready.
