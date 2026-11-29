@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Tests for tier-aware Claude account entitlement evidence and recommendations."""
 import copy
-import io
 import json
+import io
 import sys
 import tempfile
 import stat
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import redirect_stdout, redirect_stderr
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -117,6 +117,7 @@ class AccountEntitlementTests(unittest.TestCase):
             self.assertEqual(result, 2)
             self.assertEqual(output.read_text(encoding="utf-8"), "preserve")
 
+
     def test_max_subscription_is_eligible_with_fresh_authoritative_evidence(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
         result = account.recommend(snapshot, catalog(), self.NOW)
@@ -165,6 +166,13 @@ class AccountEntitlementTests(unittest.TestCase):
         snapshot["api_key_env_present"] = True
         result = account.recommend(snapshot, catalog(), self.NOW)
         self.assertEqual(result["status"], "blocked")
+
+    def test_manual_usage_observation_never_authorizes_dispatch(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["usage_evidence"]["confidence"] = "observed"
+        snapshot["usage_evidence"]["capture_mode"] = "manual_observation"
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertEqual(result["status"], "needs_human")
 
     def test_unknown_or_estimated_usage_never_allows_dispatch(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
