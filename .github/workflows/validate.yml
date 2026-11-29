@@ -33,3 +33,5 @@ jobs:
         run: python3 tests/platform/validate_roadmap.py
       - name: Validate Personal Visibility contracts
         run: python3 tests/platform/validate_personal_visibility.py
+      - name: Test account-aware Personal Visibility growth planner
+        run: python3 -m unittest discover -s tests/platform -p 'test_personal_visibility_growth.py'
