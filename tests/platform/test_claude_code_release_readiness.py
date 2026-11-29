@@ -210,6 +210,8 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertEqual(data["usage"]["state"], "unknown")
             self.assertIsNone(data["usage"]["verified_at"])
             self.assertEqual(data["billing"]["usage_credits"], "unknown")
+            self.assertEqual(data["billing"]["source"], "unknown")
+            self.assertEqual(data["billing"]["confidence"], "unknown")
             self.assertIsNone(data["billing"]["verified_at"])
             self.assertEqual(data["features"], {})
             self.assertEqual(data["model_aliases"], [])
@@ -274,6 +276,12 @@ class ReleaseReadinessTests(unittest.TestCase):
         with patch.object(readiness, "probe_cli_version", return_value=("0.0.0", "unknown")):
             data = readiness.runtime_evidence_template()
         data["billing"].update(usage_credits="disabled")
+        with self.assertRaisesRegex(ValueError, "billing.verified_at may be null"):
+            readiness.validate_runtime_evidence(data)
+
+        with patch.object(readiness, "probe_cli_version", return_value=("0.0.0", "unknown")):
+            data = readiness.runtime_evidence_template()
+        data["billing"]["source"] = "provider_usage_ui"
         with self.assertRaisesRegex(ValueError, "billing.verified_at may be null"):
             readiness.validate_runtime_evidence(data)
 
