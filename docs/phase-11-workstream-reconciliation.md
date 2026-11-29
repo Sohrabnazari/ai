@@ -126,3 +126,10 @@ The next runtime task is therefore blocked on H0 execution evidence and the AI C
 - Validator: [`tests/platform/validate_phase11_workstreams.py`](../tests/platform/validate_phase11_workstreams.py)
 
 The registry records the PR/branch snapshot and workstream relationships. It deliberately does not mark any draft PR merged or any runtime stage complete.
+
+
+## R3 follow-up: provider account entitlement inventory
+
+The next non-duplicative R3 contract/tooling slice is tracked on `feat/phase-11-provider-account-entitlement-inventory-2026-11-29`. It reuses the account-slot model from PR #29, provider eligibility contracts from PR #50, shared usage accounting from PR #26, and unknown-usage review gate from PR #81.
+
+It adds a private inventory schema and offline validator/report CLI. It does not introduce a second router or usage ledger, and it does not claim that any real account was inspected. Provider-specific auth/plan probes remain blocked until documented read-only interfaces are verified. See [the account entitlement inventory guide](provider-account-entitlement-inventory.md).
