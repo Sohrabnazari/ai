@@ -131,3 +131,17 @@ Reuse the existing Claude Code Haiku preflight harness from [PR #61](https://git
 The existing bounded Haiku smoke can verify model selection, headless JSON, a bounded edit, structured output and (if returned) a session identifier. It does not verify subagents, worktree isolation, cancellation, resume, or permission-denial behavior. Those remain not_run until separate live tests are recorded. The importer never copies raw prompts, output, environment variables, session identifiers, or credentials.
 
 P6 remains in progress until the required live scenarios pass on a pinned CLI version. See the [P6 compatibility and evidence plan](phase-12-claude-runtime-compatibility.md).
+
+
+## Phase 12 P6 — Claude runtime compatibility evidence
+
+Reuse the existing Claude Code Haiku preflight harness from PR #61 rather than adding a duplicate smoke runner. This P6 stack adds a versioned capability snapshot and a sanitized importer for that harness's evidence. The preflight command itself is available on PR #61's branch until that PR is merged.
+
+- Snapshot schema: schemas/claude-runtime-compatibility.schema.json
+- Unverified example: registry/claude-runtime-compatibility.example.json
+- Evidence importer: installer/runtime.py
+- Offline validator and synthetic fixture: tests/platform/validate_claude_runtime_compatibility.py
+
+The existing bounded Haiku smoke can verify model selection by requested alias, headless JSON, a bounded edit, structured output and (if returned) a session identifier. It does not verify subagents, worktree isolation, cancellation, resume, or permission-denial behavior. Those remain not_run until separate live tests are recorded. The importer never copies raw prompts, output, environment variables, session identifiers, or credentials.
+
+P6 remains in progress until the required live scenarios pass on a pinned CLI version. See the P6 compatibility and evidence plan at docs/phase-12-claude-runtime-compatibility.md.

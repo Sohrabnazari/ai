@@ -85,3 +85,9 @@
 - Reused the existing Haiku preflight harness rather than creating a duplicate runtime smoke runner.
 - Added explicit per-capability evidence status; untested subagent/worktree/cancellation/resume behavior remains not_run.
 - Added schema, synthetic fixture, validator, CI step, and Phase 12 P6 documentation.
+
+
+- Added a versioned Claude Code runtime compatibility snapshot and sanitized evidence importer.
+- Reused the existing Haiku preflight harness rather than creating a duplicate runtime smoke runner.
+- Added explicit per-capability evidence status; untested subagent/worktree/cancellation/resume behavior remains not_run.
+- Added schema, synthetic fixture, validator, CI step, and Phase 12 P6 documentation.

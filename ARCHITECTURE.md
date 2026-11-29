@@ -113,3 +113,8 @@ The attachment lock and backup journal track hashes. Unowned files, symlinks, co
 ### Claude Code runtime compatibility evidence (Phase 12 P6)
 
 The installer/runtime.py tool imports sanitized evidence from the existing local Claude Code preflight harness. It records capability-level results against a CLI version without executing a model call, reading credentials, or storing raw output. A bounded Haiku smoke does not prove subagent, worktree, cancellation, resume, or permission-denial behavior. Runtime snapshots and real operator evidence remain local; synthetic CI fixtures never count as live subscription evidence.
+
+
+### Claude Code runtime compatibility evidence (Phase 12 P6)
+
+The installer/runtime.py tool imports sanitized evidence from the existing local Claude Code preflight harness. It records capability-level results against a CLI version without executing a model call, reading credentials, or storing raw output. A bounded Haiku smoke does not prove subagent, worktree, cancellation, resume, or permission-denial behavior. Runtime snapshots and real operator evidence remain local; synthetic CI fixtures never count as live subscription evidence.

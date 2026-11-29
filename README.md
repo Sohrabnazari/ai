@@ -263,3 +263,16 @@ python3 installer/runtime.py validate /tmp/claude-runtime-evidence.json
 The importer never stores session IDs, raw prompts/output, credentials or environment variables. A passing preflight verifies only the capabilities it actually exercises; subagents, worktrees, cancellation, session resume and permission denial remain unverified. See the P6 compatibility plan at docs/phase-12-claude-runtime-compatibility.md.
 
 P6 is in progress; Phase 12 has 6/7 milestones in progress and 1/7 planned. CI fixtures are synthetic and do not count as live runtime evidence.
+
+
+### Phase 12 P6 — Claude runtime compatibility evidence
+
+Reuse the bounded Haiku preflight harness from PR #61. Its command is on that PR's branch until merged. Import its sanitized evidence into a versioned compatibility snapshot:
+
+    python3 installer/runtime.py init --output /tmp/claude-runtime.json
+    python3 installer/runtime.py record-preflight --snapshot /tmp/claude-runtime.json --evidence /tmp/claude-haiku-preflight.json --output /tmp/claude-runtime-evidence.json
+    python3 installer/runtime.py validate /tmp/claude-runtime-evidence.json
+
+The importer never stores session IDs, raw prompts/output, credentials or environment variables. A passing preflight verifies only the capabilities it actually exercises; subagents, worktrees, cancellation, session resume and permission denial remain unverified. See docs/phase-12-claude-runtime-compatibility.md.
+
+P6 is in progress; Phase 12 has 6/7 milestones in progress and 1/7 planned. CI fixtures are synthetic and do not count as live runtime evidence.
