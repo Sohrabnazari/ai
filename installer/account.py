@@ -285,12 +285,16 @@ def probe_claude_auth(*, runner=None, which=None, environ=None, now=None) -> dic
     except (TypeError, json.JSONDecodeError):
         result["probe_status"] = "invalid_response"
         return result
-    if not isinstance(payload, dict) or not isinstance(payload.get("loggedIn"), bool):
+    if not isinstance(payload, dict):
         result["probe_status"] = "invalid_response"
         return result
 
-    logged_in = payload["loggedIn"]
-    if (logged_in and completed.returncode != 0) or (not logged_in and completed.returncode != 1):
+    # The CLI documents exit code 0 for logged in and 1 for logged out.
+    logged_in = completed.returncode == 0
+    reported_logged_in = payload.get("loggedIn")
+    if reported_logged_in is not None and (
+        not isinstance(reported_logged_in, bool) or reported_logged_in != logged_in
+    ):
         result["probe_status"] = "invalid_response"
         return result
     method = payload.get("authMethod")
