@@ -1,0 +1,41 @@
+name: Phase 12 account entitlement contract validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - "feat/phase-12-p8-*"
+
+permissions:
+  contents: read
+
+jobs:
+  account-entitlements:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile inherited P7 recovery contracts
+        run: python3 -m py_compile tools/claude_recovery_contracts.py tests/machine/test_claude_recovery_contracts.py
+      - name: Validate inherited P7 recovery fixtures
+        run: python3 tools/claude_recovery_contracts.py
+      - name: Test inherited P7 pause/resume and usage gates
+        run: python3 tests/machine/test_claude_recovery_contracts.py
+      - name: Compile canonical inventory, entitlement and projection tools
+        run: python3 -m py_compile tools/provider_account_inventory.py tools/account_entitlements.py tools/claude_entitlements.py tools/p8_entitlement_projection.py tests/platform/test_provider_account_inventory.py tests/platform/validate_provider_account_inventory.py tests/platform/validate_phase12_p8_workstreams.py tests/machine/test_account_entitlements.py tests/machine/test_claude_entitlements.py tests/machine/test_p8_entitlement_projection.py
+      - name: Validate Phase 12 P8 reconciliation registry
+        run: python3 tests/platform/validate_phase12_p8_workstreams.py
+      - name: Validate synthetic provider inventory
+        run: python3 tests/platform/validate_provider_account_inventory.py
+      - name: Run provider inventory privacy tests
+        run: python3 tests/platform/test_provider_account_inventory.py
+      - name: Validate P8 policy and synthetic account snapshot
+        run: python3 tools/account_entitlements.py
+      - name: Run P8 entitlement eligibility tests
+        run: python3 tests/machine/test_account_entitlements.py
+      - name: Run Claude-specific entitlement evidence tests
+        run: python3 tests/machine/test_claude_entitlements.py
+      - name: Run canonical P8 projection tests
+        run: python3 tests/machine/test_p8_entitlement_projection.py
