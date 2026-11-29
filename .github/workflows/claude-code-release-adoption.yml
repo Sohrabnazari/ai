@@ -1,0 +1,30 @@
+name: Claude Code release adoption validation
+
+on:
+  pull_request:
+    paths:
+      - "schemas/claude-code-release-capability.schema.json"
+      - "registry/claude-code-release-capabilities.json"
+      - "tools/validate_claude_code_release.py"
+      - "tests/machine/test_claude_code_release.py"
+      - "docs/claude-code-2.1.321-release-adoption.md"
+      - ".github/workflows/claude-code-release-adoption.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-adoption:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile validator and tests
+        run: python3 -m py_compile tools/validate_claude_code_release.py tests/machine/test_claude_code_release.py
+      - name: Validate release catalog
+        run: python3 tools/validate_claude_code_release.py
+      - name: Run release policy regression tests
+        run: python3 tests/machine/test_claude_code_release.py
