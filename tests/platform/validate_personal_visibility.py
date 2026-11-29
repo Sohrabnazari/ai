@@ -99,6 +99,7 @@ def main() -> None:
     audit = fixture("social-account-audit.json", "social-account-audit.schema.json")
     approval = fixture("social-action-approval.json", "social-action-approval.schema.json")
     adapter = fixture("social-publishing-adapter.json", "social-publishing-adapter.schema.json")
+    entitlement = fixture("social-account-entitlement.json", "social-account-entitlement.schema.json")
 
     if content["status"] in {"approved", "scheduled", "published"} and content["review"]["state"] != "approved":
         fail("approved/scheduled/published content requires approved review")
@@ -116,11 +117,39 @@ def main() -> None:
         required = adapter["approval"]
         if not all(required.get(key) is True for key in ("approval_required", "payload_bound", "fail_closed")):
             fail("publishing adapter must require fail-closed, payload-bound human approval")
+    verification = entitlement["verification"]
+    if verification["state"] == "verified":
+        if verification["source"] not in {"official_account_ui", "official_api"}:
+            fail("verified entitlement requires official account UI or API evidence")
+        if not verification.get("evidence_ref") or not verification.get("verified_at"):
+            fail("verified entitlement requires private evidence reference and timestamp")
+    elif any(item["availability"] != "unknown" for item in entitlement["capabilities"]):
+        fail("unverified entitlement cannot assert available or unavailable capabilities")
+    if entitlement["access"]["mode"] == "not_connected" and entitlement["access"]["scopes"]:
+        fail("not_connected entitlement cannot claim access scopes")
+    write_scopes = {"content_schedule", "content_publish", "comments_write"}
+    if entitlement["access"]["mode"] == "read_only" and write_scopes.intersection(entitlement["access"]["scopes"]):
+        fail("read_only access cannot include write scopes")
+    for capability in entitlement["capabilities"]:
+        if capability["availability"] != "unknown":
+            if verification["state"] != "verified" or not capability.get("evidence_ref") or not capability.get("checked_at"):
+                fail("known capability state requires verified, timestamped evidence")
+    for limit in entitlement["limits"]:
+        if limit["state"] == "known" and ("value" not in limit or not limit.get("evidence_ref")):
+            fail("known limits require a value and evidence reference")
+        if limit["state"] == "unknown" and "value" in limit:
+            fail("unknown limits must not contain a guessed value")
     forbidden = {"token", "access_token", "password", "cookie", "secret"}
-    for name, value in (("content", content), ("audit", audit), ("approval", approval), ("adapter", adapter)):
-        if forbidden.intersection(key.lower() for key in value):
+    def has_credential_key(value):
+        if isinstance(value, dict):
+            return any(key.lower() in forbidden or has_credential_key(item) for key, item in value.items())
+        if isinstance(value, list):
+            return any(has_credential_key(item) for item in value)
+        return False
+    for name, value in (("content", content), ("audit", audit), ("approval", approval), ("adapter", adapter), ("entitlement", entitlement)):
+        if has_credential_key(value):
             fail(f"{name} fixture must not contain credentials")
-    print("Validated Personal Visibility content, account audit, publisher adapter, exact-action approval, provenance, and safety gates.")
+    print("Validated Personal Visibility content, account audit, publisher adapter, exact-action approval, account entitlements, provenance, and safety gates.")
 
 
 if __name__ == "__main__":
