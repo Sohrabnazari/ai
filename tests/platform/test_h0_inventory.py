@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regression tests for the secret-safe H0 inventory collector."""
-import importlib.util, json, os, tempfile, unittest
+import importlib.util, json, os, tempfile, unittest\nfrom datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -9,6 +9,44 @@ SPEC = importlib.util.spec_from_file_location("h0_inventory", ROOT / "tools" / "
 MODULE = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader
 SPEC.loader.exec_module(MODULE)
+
+def validate_schema(value, schema, root, path="$"):
+    if "$ref" in schema:
+        target = root
+        for part in schema["$ref"].removeprefix("#/").split("/"):
+            target = target[part]
+        return validate_schema(value, target, root, path)
+    expected = schema.get("type")
+    expected_types = expected if isinstance(expected, list) else [expected] if expected else []
+    checks = {"object": lambda x: isinstance(x, dict), "array": lambda x: isinstance(x, list),
+              "string": lambda x: isinstance(x, str), "integer": lambda x: isinstance(x, int) and not isinstance(x, bool),
+              "boolean": lambda x: isinstance(x, bool), "null": lambda x: x is None}
+    if expected_types and not any(checks[t](value) for t in expected_types):
+        raise AssertionError(f"{path}: unexpected type")
+    if "const" in schema:
+        assert value == schema["const"], path
+    if "enum" in schema:
+        assert value in schema["enum"], path
+    if isinstance(value, str):
+        assert len(value) >= schema.get("minLength", 0), path
+        assert len(value) <= schema.get("maxLength", 10**9), path
+        if schema.get("format") == "date-time":
+            datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if isinstance(value, int) and not isinstance(value, bool):
+        assert value >= schema.get("minimum", -10**30), path
+    if isinstance(value, list):
+        for index, item in enumerate(value):
+            validate_schema(item, schema.get("items", {}), root, f"{path}[{index}]")
+    if isinstance(value, dict):
+        for key in schema.get("required", []):
+            assert key in value, f"{path}.{key} required"
+        properties = schema.get("properties", {})
+        if schema.get("additionalProperties") is False:
+            assert set(value) <= set(properties), f"{path}: unexpected keys"
+        for key, item in value.items():
+            if key in properties:
+                validate_schema(item, properties[key], root, f"{path}.{key}")
+
 
 class H0InventoryTests(unittest.TestCase):
     def test_child_environment_excludes_secrets_and_proxies(self):
@@ -45,6 +83,13 @@ class H0InventoryTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 MODULE.write_exclusive(path, '{"overwrite":true}')
             self.assertEqual(path.read_text(), "{}\n")
+
+    def test_fixture_and_collector_output_match_schema(self):
+        schema = json.loads((ROOT / "schemas/h0-inventory.schema.json").read_text())
+        fixture = json.loads((ROOT / "tests/platform/fixtures/h0-inventory.example.json").read_text())
+        validate_schema(fixture, schema, schema)
+        live = MODULE.collect_inventory()
+        validate_schema(live, schema, schema)
 
     def test_fixture_has_explicit_non_execution_boundary(self):
         fixture = json.loads((ROOT / "tests/platform/fixtures/h0-inventory.example.json").read_text())
