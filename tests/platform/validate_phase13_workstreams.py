@@ -84,6 +84,11 @@ def main():
     require(milestone_count == 59, "canonical global milestone count changed")
     expected_states = {"merged": 1, "draft_pr": 6, "in_progress": 28, "planned": 24}
     require(roadmap["state_counts"] == expected_states, "roadmap state counts do not match reconciled U4 status")
+    require(data["roadmap_snapshot"]["top_level_tracks"] == 9
+            and data["roadmap_snapshot"]["total_milestones"] == 59,
+            "reconciliation snapshot must match the canonical roadmap track/milestone count")
+    require(data["roadmap_snapshot"]["state_counts"] == expected_states,
+            "reconciliation registry and platform roadmap state counts differ")
     p13 = next((track for track in roadmap_tracks if track["id"] == "provider-account-entitlements"), None)
     require(p13 is not None, "Phase 13 roadmap track missing")
     u4 = next((item for item in p13["items"] if item["id"] == "U4"), None)
