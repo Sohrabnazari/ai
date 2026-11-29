@@ -203,6 +203,20 @@ class ReleaseReadinessTests(unittest.TestCase):
         self.assertFalse(result["features"]["fable_5_2"]["dispatch_ready"])
 
 
+    def test_operator_asserted_feature_observation_cannot_authorize_dispatch(self):
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["features"]["cloud_environment_setup"]["source"] = "operator_assertion"
+        evidence["features"]["cloud_environment_setup"]["confidence"] = "operator_asserted"
+        result = readiness.evaluate(self.account("pro"), evidence, self.now)
+        self.assertFalse(result["features"]["cloud_environment_setup"]["dispatch_ready"])
+
+    def test_operator_asserted_model_alias_cannot_authorize_fable(self):
+        evidence = json.loads(json.dumps(self.evidence))
+        evidence["model_aliases"][0]["source"] = "operator_assertion"
+        evidence["model_aliases"][0]["confidence"] = "operator_asserted"
+        result = readiness.evaluate(self.account("max"), evidence, self.now)
+        self.assertFalse(result["features"]["fable_5_2"]["dispatch_ready"])
+
     def test_operator_asserted_runtime_source_cannot_authorize_dispatch(self):
         evidence = json.loads(json.dumps(self.evidence))
         evidence["runtime"]["source"] = "operator_assertion"
