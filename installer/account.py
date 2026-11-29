@@ -248,6 +248,19 @@ def make_template() -> dict:
     }
 
 
+def write_template(path: Path) -> Path:
+    """Write an unknown-only account template outside the public repository."""
+    output = path.expanduser().resolve()
+    repository_root = ROOT.resolve()
+    require(not output.is_relative_to(repository_root),
+            "Account snapshots must be stored outside the public repository.")
+    output.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(make_template(), indent=2) + "\\n")
+    return output
+
+
 def doctor() -> dict:
     return {
         "claude_cli_available": bool(shutil.which("claude")),
@@ -283,7 +296,7 @@ def main(argv=None) -> int:
             args.output.write_text(json.dumps(make_template(), indent=2) + "\n", encoding="utf-8")
             print(json.dumps({"template": str(args.output), "account_inspected": False}, indent=2))
             return 0
-        snapshot = load_json(args.snapshot)
+        snapshot = load_json(args.snapshot.expanduser())
         catalog = load_json(CATALOG)
         now = parse_time(args.now) if args.now else None
         if args.command == "validate":
