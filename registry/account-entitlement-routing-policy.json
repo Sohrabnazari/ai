@@ -10,7 +10,8 @@
     "plan_tier_alone_proves_model_access": false,
     "unknown_plan_is_not_assumed_paid": true,
     "stale_entitlements_are_ineligible": true,
-    "credentials_or_account_identifiers_may_be_exported": false
+    "credentials_or_account_identifiers_may_be_exported": false,
+    "free_tier_is_metadata_only_for_subscription_dispatch": true
   },
   "eligibility": {
     "require_authenticated_account": true,
@@ -23,7 +24,9 @@
     "unknown_usage_action": "needs_human",
     "near_limit_action": "pause_or_human",
     "limit_reached_action": "pause",
-    "estimated_usage_is_authoritative_quota": false
+    "estimated_usage_is_authoritative_quota": false,
+    "require_native_subscription_auth_for_subscription_dispatch": true,
+    "require_provider_api_auth_for_api_candidate": true
   },
   "selection": {
     "prefer_existing_eligible_subscription_accounts": true,
