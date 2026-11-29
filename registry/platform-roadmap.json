@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is an additional Agent Intelligence track; runtime implementation is tracked separately from contract delivery. Claude Ultra efficiency is tracked separately from runtime delivery; C1 complete means repository contracts only.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is an additional Agent Intelligence track; runtime implementation is tracked separately from contract delivery. Claude Ultra efficiency is tracked separately from runtime delivery; C1 complete means repository contracts only. Claude Code 2.1.321+ release capability contracts are tracked as C8; runtime feature verification is separate.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -386,6 +386,18 @@
             "H4",
             "H5",
             "H6"
+          ]
+        },
+        {
+          "id": "C8",
+          "title": "Claude Code 2.1.321+ release capability integration",
+          "state": "in_progress",
+          "evidence": "feat/claude-code-2-1-321-release-capabilities-2026-11-29",
+          "depends_on": [
+            "C1",
+            "C2",
+            "C3",
+            "C7"
           ]
         }
       ]
