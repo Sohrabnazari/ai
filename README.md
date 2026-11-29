@@ -162,3 +162,21 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
 The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Phase 9 — Brain ingestion, concurrency, and Hub preflight
+
+The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
+
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Brain agent workforce, learning, and content
+
+- [Brain Agent Workforce architecture](docs/brain-agent-workforce-architecture.md)
+- [Agent role registry](registry/brain-agent-workforce.json)
+- [Durable Brain workflows](registry/brain-workflows.json)
+- [Learning journey schema](schemas/learning-journey.schema.json)
+- [Content brief schema](schemas/content-brief.schema.json)
+
+Phase 10 adds reusable contracts for specialist agent roles, research-to-knowledge ingestion, goal-to-learning journeys, and knowledge-to-content production. These are validated definitions and fixtures, not a deployed Brain runtime or automatic publishing service. See the Phase 10 section in [the platform roadmap](docs/platform-roadmap.md) and the [machine-readable roadmap](registry/platform-roadmap.json).

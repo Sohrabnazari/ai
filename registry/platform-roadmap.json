@@ -242,12 +242,137 @@
           ]
         }
       ]
+    },
+    {
+      "id": "brain-agent-workforce",
+      "name": "Brain agent workforce and orchestration contracts",
+      "items": [
+        {
+          "id": "A1",
+          "title": "Provider-neutral agent registry and role contracts",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29"
+        },
+        {
+          "id": "A2",
+          "title": "Durable workflow definitions and dependency validation",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "A1"
+          ]
+        },
+        {
+          "id": "A3",
+          "title": "Least-privilege tools, human gates, and action-bound approvals",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "A1",
+            "A2"
+          ]
+        },
+        {
+          "id": "A4",
+          "title": "Agent/workflow fixtures and governance regression validation",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "A2",
+            "A3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "learning-journeys",
+      "name": "Knowledge-to-learning journey contracts",
+      "items": [
+        {
+          "id": "L1",
+          "title": "Learning journey and module schema",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29"
+        },
+        {
+          "id": "L2",
+          "title": "Goal-to-curriculum workflow and prerequisite sequencing",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "A2",
+            "L1"
+          ]
+        },
+        {
+          "id": "L3",
+          "title": "Exercises, assessment rubrics, and evidence-backed progress",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "L1",
+            "L2"
+          ]
+        },
+        {
+          "id": "L4",
+          "title": "Learning workflow fixtures and validation",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "L3",
+            "A4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knowledge-content",
+      "name": "Knowledge-to-content and publication contracts",
+      "items": [
+        {
+          "id": "C1",
+          "title": "Source-grounded content brief and claim schema",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29"
+        },
+        {
+          "id": "C2",
+          "title": "Multi-channel content generation workflow",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "A2",
+            "C1"
+          ]
+        },
+        {
+          "id": "C3",
+          "title": "Editorial, attribution, privacy, and license review gates",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "C2",
+            "A3"
+          ]
+        },
+        {
+          "id": "C4",
+          "title": "Revision-hash-bound publication approval and receipt",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "C3",
+            "A4"
+          ]
+        }
+      ]
     }
   ],
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 7,
+    "in_progress": 19,
     "planned": 17
   }
 }
