@@ -80,7 +80,7 @@ xychart-beta
 
 The Claude-specific profile adds:
 - `installer/account.py doctor`: checks whether the Claude CLI exists and whether the `ANTHROPIC_API_KEY` environment variable is present; it does not inspect authentication or read the key value.
-- `installer/account.py template --output <local-file>`: creates a blank, local-only account snapshot.
+- `installer/account.py template --output <local-file>`: creates a blank, local-only account snapshot. The CLI uses exclusive creation, stores the file with mode `0600` inside a private `0700` directory, refuses repository paths and symbolic-link destinations, and never overwrites an existing snapshot.
 - `installer/account.py validate <snapshot>`: validates the snapshot and rejects credential-like or personal identity fields.
 - `installer/account.py recommend <snapshot>`: recommends a workload band only when plan evidence, current authoritative usage, and runtime model availability are present.
 - `registry/claude-plan-entitlements.json`: dated published-plan baseline for Free, Pro, Max, Ultra, Team seats, Enterprise seat-based/usage-based, and API pay-as-you-go.
