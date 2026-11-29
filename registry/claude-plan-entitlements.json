@@ -6,14 +6,20 @@
     "https://claude.com/pricing",
     "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
     "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code",
-    "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
+    "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+    "https://support.claude.com/en/articles/9266767-what-is-the-team-plan",
+    "https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan",
+    "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-and-team-plans"
   ],
   "important": [
     "Plan facts describe published baseline entitlements, not guaranteed remaining quota or concurrency.",
     "The /model command is authoritative for models available to the currently authenticated account.",
     "The /usage command and Settings > Usage are the current usage evidence sources; stale or missing observations block automatic continuation.",
     "Verified Ultra accounts have no five-hour limit; unverified Ultra accounts must retain the normal conservative session-window policy.",
-    "Monthly API credits included with Max or Ultra are separate from Claude Code subscription usage and cannot be treated as Claude Code allowance."
+    "Monthly API credits included with Max or Ultra are separate from Claude Code subscription usage and cannot be treated as Claude Code allowance.",
+    "Team Standard seats have 1.25x Pro per-session usage; Team Premium seats have 6.25x Pro per-session usage. Weekly limits are separate and must be read from current account usage rather than inferred from the per-session multiplier.",
+    "Usage-based Enterprise is consumption-billed at API rates; do not model it as a prepaid subscription allowance.",
+    "Monthly API credits (where included) are separate from Claude Code subscription usage and from usage credits."
   ],
   "tiers": {
     "free": {
@@ -33,44 +39,54 @@
     "max": {
       "claude_code_included": true,
       "usage_window": "five_hour_and_weekly",
-      "weekly_relative_allowance": "5x_pro_baseline",
+      "weekly_relative_allowance": "5x_pro_per_week",
       "fable_entitlement": "included_with_separate_weekly_limit",
-      "workload_band": "balanced"
+      "workload_band": "balanced",
+      "monthly_api_credit_usd": 100,
+      "session_relative_allowance": "5x_pro_per_session"
     },
     "ultra": {
       "claude_code_included": true,
       "usage_window": "weekly_only_when_verified_otherwise_five_hour_and_weekly",
-      "weekly_relative_allowance": "10x_pro_baseline",
+      "weekly_relative_allowance": "10x_pro_per_week",
       "fable_entitlement": "included_with_separate_weekly_limit",
-      "workload_band": "sustained"
+      "workload_band": "sustained",
+      "monthly_api_credit_usd": 200,
+      "session_relative_allowance": "no_five_hour_limit_only_for_verified_accounts"
     },
     "team_standard": {
       "claude_code_included": true,
       "usage_window": "organization_managed",
-      "weekly_relative_allowance": "greater_than_pro_baseline_unspecified",
+      "weekly_relative_allowance": "team_weekly_limit_account_specific",
       "fable_entitlement": "organization_managed",
-      "workload_band": "organization_bounded"
+      "workload_band": "organization_bounded",
+      "session_relative_allowance": "1.25x_pro_per_session",
+      "monthly_api_credit_usd": "20_per_seat_subject_to_500_usd_team_pool_cap"
     },
     "team_premium": {
       "claude_code_included": true,
       "usage_window": "organization_managed",
-      "weekly_relative_allowance": "5x_team_standard",
+      "weekly_relative_allowance": "team_weekly_limit_account_specific",
       "fable_entitlement": "organization_managed",
-      "workload_band": "organization_balanced"
+      "workload_band": "organization_balanced",
+      "session_relative_allowance": "6.25x_pro_per_session",
+      "monthly_api_credit_usd": "100_per_seat_subject_to_500_usd_team_pool_cap"
     },
     "enterprise_seat": {
       "claude_code_included": true,
       "usage_window": "organization_managed",
-      "weekly_relative_allowance": "organization_defined",
+      "weekly_relative_allowance": "seat_type_and_contract_specific",
       "fable_entitlement": "organization_managed",
-      "workload_band": "organization_bounded"
+      "workload_band": "organization_bounded",
+      "session_relative_allowance": "seat_type_and_contract_specific"
     },
     "enterprise_usage_based": {
       "claude_code_included": true,
       "usage_window": "consumption_billed",
-      "weekly_relative_allowance": "not_a_subscription_allowance",
+      "weekly_relative_allowance": "consumption_billed_no_included_allowance",
       "fable_entitlement": "organization_defined",
-      "workload_band": "separately_budgeted"
+      "workload_band": "separately_budgeted",
+      "session_relative_allowance": "consumption_billed_no_included_allowance"
     },
     "api_payg": {
       "claude_code_included": true,
