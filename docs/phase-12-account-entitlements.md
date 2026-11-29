@@ -1,0 +1,100 @@
+# Phase 12 P8 — provider account entitlement and premium-tier discovery
+
+## Goal
+
+Use the provider accounts the operator already has access to, determine what each account is actually entitled to use, and route work only to capabilities verified for that account. Prefer eligible existing subscription entitlements before considering separately billed API access.
+
+This is a contract-first extension of Phase 12 P7. It does not add a competing usage ledger, inspect browser credentials, log in to providers, or claim live account discovery.
+
+## Repository audit and non-duplication
+
+- PR #27 already defines an opt-in Claude Pro + Grok subscription profile. It is a fixed two-provider workflow and does not provide a general entitlement inventory or runtime plan/capability discovery.
+- PR #37 defines Claude-only subscription orchestration and separates subscription usage from API-equivalent cost. It does not implement account inventory across provider accounts.
+- PR #43 and #50 define provider-neutral routing and capability-first eligibility. P8 consumes those principles rather than creating a second model router.
+- PR #57 defines a portable Claude Max machine profile but deliberately does not inspect authentication or subscription quota.
+- PR #81 (P7) defines authoritative usage gates, pause/resume, and no identity switching. P8 reuses P7 and adds account plan/capability provenance; it does not duplicate usage events or recovery.
+- PR #26 adds cost-aware model policy and usage contracts. P8 does not duplicate its token ledger or pricing snapshot.
+
+## Deliverables in this PR
+
+| Area | Deliverable | Purpose |
+|---|---|---|
+| Contract | `schemas/account-entitlement-snapshot.schema.json` | Strict account, plan, billing, authentication and capability evidence |
+| Policy | `registry/account-entitlement-routing-policy.json` | Prefer existing eligible accounts; deny quota evasion and silent paid fallback |
+| Fixture | `tests/platform/fixtures/account-entitlement-snapshot.example.json` | Synthetic example only |
+| Validator | `tools/account_entitlements.py` | Standard-library policy and fixture invariants |
+| Tests | `tests/machine/test_account_entitlements.py` | Privacy, freshness/eligibility and no-rotation regressions |
+| CI | `.github/workflows/phase-12-account-entitlements.yml` | Compile, validate and run regression checks |
+| Docs | README, architecture, Phase 12 plan, roadmap, changelog | Ownership, phase tracking and operator behavior |
+
+## Entitlement model
+
+A provider account snapshot records:
+
+- Provider and opaque local alias.
+- Account availability and authentication state/method/confidence.
+- Billing mode: subscription, API, managed workspace, local, or unknown.
+- Plan tier, provider plan label, status, evidence source, confidence and timestamps.
+- Exact model/tool/context/parallelism/usage capability evidence.
+- Usage state and evidence provenance, if the provider exposes it.
+
+**Plan tier is not capability.** A plan label such as Free, Plus, Pro, Max, Team, Business, Enterprise, Premium or Ultra is descriptive metadata. It never proves that a specific model, tool, context window, or quota is available. A dispatch decision requires fresh authentication and runtime evidence for the exact capability. If the provider does not expose plan/usage information, the state remains unknown.
+
+## Routing and safety policy
+
+1. Discover only provider accounts explicitly connected by the operator.
+2. Keep real account identity in the provider's native credential store; use opaque aliases in local runtime metadata.
+3. Prefer an existing eligible subscription account with verified capability evidence.
+4. Rank eligible accounts by task capability first, then authoritative remaining allowance, effective cost, and latency.
+5. Treat subscription and API billing as separate budgets and transports.
+6. Unknown/stale usage is not interpreted as available quota; P7's human-review/pause policy applies.
+7. Do not pool quotas, switch identities, rotate accounts to evade limits, or upgrade a plan automatically.
+8. API fallback or a paid upgrade requires explicit human approval and a separate budget.
+
+The local inventory path and provider adapters are runtime implementation work. Real account snapshots must never be committed to this public repository.
+
+## Six P8 sub-phases and progress
+
+| # | Sub-phase | State |
+|---:|---|---|
+| 1 | Provider-neutral account/plan/entitlement schema | Staged in this PR |
+| 2 | Local-private account inventory and opaque alias store | Planned |
+| 3 | Provider-specific plan/auth/model capability discovery adapters | Planned |
+| 4 | Entitlement-aware eligibility and subscription-first selection policy | Staged in this PR |
+| 5 | Synthetic fixtures, validator, regression tests and CI | Staged in this PR; CI pending |
+| 6 | Real account onboarding, freshness refresh and live Hub routing integration | Planned |
+
+**P8: 0/6 accepted complete; 3/6 sub-phases have artifacts staged (50%).** The contract work becomes accepted only after CI and review. Runtime account discovery is 0%; no provider account was queried by this PR.
+
+```mermaid
+xychart-beta
+  title "P8 account entitlement sub-phase state"
+  x-axis ["Staged in PR", "Planned"]
+  y-axis "Sub-phases" 0 --> 3
+  bar [3, 3]
+```
+
+## Account visibility and review boundary
+
+The ChatGPT account context available to this session is Free. The connected GitHub integration does not reveal Claude or Grok subscription tiers, and no provider login/account inspection was performed. No real account status is included in the committed fixture or public registry. After review, local runtime discovery should enumerate the user's actual connected accounts and report only the fields that providers expose.
+
+## Acceptance criteria for runtime implementation
+
+- [ ] List only explicitly connected accounts; no opportunistic account scraping.
+- [ ] Never read/export browser cookies, OAuth state, API keys, raw account IDs, emails, payment details or passwords.
+- [ ] Record plan evidence source and freshness; do not infer a paid tier.
+- [ ] Verify model/tool access separately from plan label.
+- [ ] Keep subscription/API/managed-workspace/local transports distinct.
+- [ ] Use authoritative usage evidence; unknown/stale usage requires human review.
+- [ ] Verify no quota pooling, account switching, automatic rotation, or automatic upgrades.
+- [ ] Require human approval for any API fallback or paid plan change.
+- [ ] Add provider-specific contract tests only for documented, supported discovery interfaces.
+
+## Review requested
+
+1. Confirm the provider set that should be enabled after local account discovery (Claude Code, Codex, ChatGPT, Grok, Gemini, Cursor).
+2. Confirm whether operator-entered plan labels are acceptable when providers do not expose plan metadata.
+3. Confirm that the runtime should prefer existing subscriptions and keep API billing disabled by default.
+4. Confirm that no real account inventory or account identity should ever be committed to this public repository.
+
+Keep this PR draft and unmerged pending review.
