@@ -175,7 +175,7 @@
     {
       "id": "phase12-p8-private-snapshot-hardening",
       "pr": 115,
-      "branch": "fix/phase-12-private-account-snapshot-storage-2026-11-29",
+      "branch": "fix/phase-12-p8-private-snapshot-cli-hardening-2026-11-29",
       "state": "open_draft",
       "scope": "Owner-only local snapshot paths and no-overwrite protections",
       "role": "privacy_hardening",
@@ -272,7 +272,7 @@
     },
     {
       "id": "phase13-account-capacity-report",
-      "branch": "feat/phase-13-verified-account-capacity-report-2026-11-29",
+      "branch": "feat/phase-13-account-capacity-report-freshness-2026-11-29",
       "scope": "All-account capacity report and freshness layer stacked on capacity PR #105",
       "state": "open_pr",
       "related_pr": 118,
@@ -280,7 +280,7 @@
     },
     {
       "id": "phase13-free-tier-account-semantics",
-      "branch": "feat/phase-13-free-tier-account-eligibility-2026-11-29",
+      "branch": "fix/phase-13-free-tier-eligibility-2026-11-29",
       "scope": "Free-tier account capture and non-dispatch eligibility semantics",
       "state": "open_pr",
       "related_pr": 114,
