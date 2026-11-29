@@ -26,7 +26,7 @@ V1–V7 artifacts exist on the parent review branch; V9 adds employee/publisher 
 - Actual social accounts inspected: **0**; real plan tiers/entitlements verified: **0**.
 - Real social-media improvement: 0 / 1 profile-audit cycle verified.
 - Adapter runtime tests: 0 / 1; no provider connected.
-- CI: pending until GitHub Actions runs on this branch.
+- CI: GitHub Actions run #1429 ended in `startup_failure` before any jobs were created; no tests ran.
 - Merge/release: not merged.
 
 The 90% figure counts subphases with repository artifacts; it is not effort-weighted, production readiness, or evidence of account growth. Live social account audit and measured growth remain 0/1.
