@@ -100,12 +100,12 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **47 milestones** across six delivery tracks, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **47 milestones** across seven delivery tracks, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A1).
-- 24 planned milestones.
+- 9 active milestones across Phase 9, Phase 10, and Phase 11 (B1–B3, E1–E3, H0, A1, R1).
+- 31 planned milestones.
 
 ~~~mermaid
 xychart-beta
