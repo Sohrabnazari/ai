@@ -59,11 +59,27 @@ def main():
         fail("closed duplicate list must match the audit snapshot")
     if registry["audit_snapshot"]["closed_related_prs"] != [89, 103, 106]:
         fail("closed related workstream list must match the audit snapshot")
+    roadmap = registry.get("roadmap_reconciliation", {})
+    if roadmap.get("canonical_p8_milestones") != 54 or roadmap.get("phase12_milestones") != 9:
+        fail("canonical Phase 12 roadmap must include nine milestones (P1-P9)")
+    if roadmap.get("phase13_branch_reported_milestones") != 59 or roadmap.get("phase13_branch_phase12_count") != 7:
+        fail("Phase 13 branch drift snapshot changed; refresh reconciliation")
+    if roadmap.get("expected_combined_milestones_after_p8_p9_stack") != 61:
+        fail("P8 + P9 stack should reconcile the Phase 13 branch snapshot from 59 to 61 milestones")
+    p9 = registry.get("p9_evaluator_candidates", {})
+    if p9.get("canonical_pr") != 128:
+        fail("PR #128 must remain the selected P9 evaluator candidate")
+    if p9.get("canonical_branch") != "feat/phase-12-p9-dispatch-evaluator-on-canonical-p8-2026-11-29":
+        fail("PR #128 canonical P9 branch reference changed")
+    if p9.get("runtime_verified") is not False:
+        fail("P9 evaluator cannot claim live runtime verification")
+    if registry.get("roadmap_reconciliation", {}).get("canonical_p8_p9_total") != 55:
+        fail("canonical P8+P9 milestone total must remain 55 before Phase 13")
     if any(item.get("runtime_verified") for item in streams):
         fail("no candidate PR is allowed to claim runtime verification from this audit")
     if registry["audit_snapshot"]["branch_count_at_latest_audit"] != 161 or registry["audit_snapshot"]["pull_request_count"] != 127:
         fail("audit snapshot counts are stale")
-    print("Validated P8 reconciliation: 17 tracked PRs, 5 phases, 2 complete, 1 in progress, P7 remains usage authority.")
+    print("Validated P8/P9 reconciliation: 17 tracked PRs, 5 phases, 2 complete, 1 in progress, P7 remains usage authority.")
 
 
 if __name__ == "__main__":
