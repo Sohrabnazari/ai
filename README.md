@@ -267,16 +267,4 @@ P8 adds privacy-safe contracts for discovering which provider accounts are alrea
 
 The initial policy prefers existing eligible subscription entitlements, keeps subscription and API budgets separate, and forbids quota pooling, identity switching, automatic account rotation, or automatic plan upgrades.
 
-
-### Phase 12 P8 — account entitlement and premium-tier discovery
-
-The local tool records a redacted account snapshot from operator-confirmed Claude Code `/status`, `/model`, Settings → Billing, and Settings → Usage evidence. It does not query private provider endpoints, inspect browser credentials, or enumerate accounts automatically.
-
-```bash
-python3 installer/account.py doctor
-python3 installer/account.py capture --output "$HOME/.local/state/ai-dev-kit/accounts/primary.json"
-python3 installer/account.py validate "$HOME/.local/state/ai-dev-kit/accounts/primary.json"
-python3 installer/account.py recommend "$HOME/.local/state/ai-dev-kit/accounts/primary.json"
-```
-
-Snapshots are local-private (0600 files, 0700 new parent directories) and must remain outside this repository. Authentication expires after 60 minutes, plan evidence after 7 days, usage after 15 minutes, and model evidence after 24 hours. Model/task eligibility is derived from runtime-observed aliases, never inferred from the subscription tier. See [P8 guide](docs/phase-12-account-entitlements.md).
+Use `installer/account.py doctor` and `installer/account.py capture --output "$HOME/.local/state/ai-dev-kit/accounts/primary.json"` to record operator-confirmed local evidence. Then run `validate` and `recommend` against the private snapshot. Capture never reads provider credentials or browser profiles; it writes 0600 files outside the repository and refuses stale authentication/plan/usage/model evidence. See [P8 guide](docs/phase-12-account-entitlements.md).
