@@ -15,9 +15,9 @@ The reusable template foundation is on main. Six template-engineering milestones
 | Safe installer | 1 | Draft PR | #4, depends on #3 |
 | Installer regression/release | 1 | Draft PR | #5, depends on #4 |
 | Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
-| Global Brain | 8 | 2 in progress, 6 planned | B1–B2 in this branch; B3–B8 planned |
-| Engineering OS | 9 | 2 in progress, 7 planned | E1–E2 in this branch; E3–E9 planned |
-| Remote hub runtime | 7 | Planned | H0–H6 in remote-hub implementation plan |
+| Global Brain | 8 | 3 in progress, 5 planned | B1–B3 in progress; B4–B8 planned |
+| Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 in progress; E4–E9 planned |
+| Remote hub runtime | 7 | 1 in progress, 6 planned | H0 in progress; H1–H6 planned |
 
 ## Delivery dependency graph
 
@@ -104,8 +104,8 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 7 open draft-PR milestones (F2–F7 and C1).
-- 7 active milestones across the contract implementation branches (B1, B2, B3, E1, E2, E3, H0).
-- 22 planned milestones.
+- 8 active milestones across the contract implementation branches (B1, B2, B3, E1, E2, E3, H0, C2).
+- 21 planned milestones.
 
 ~~~mermaid
 xychart-beta
