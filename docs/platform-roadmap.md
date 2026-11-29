@@ -300,7 +300,7 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 | P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
 | P2 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
 | P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
-| P4 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
+| P4 | Cross-platform dependency bootstrap and upgrade | In progress | PR #60: dry-run, cross-platform package planning and explicit apply boundary; real-host smoke tests pending |
 | P5 | Safe project attachment and native configuration projection | In progress | PRs #76/#78/#79: competing project attachment approaches; select one canonical implementation before merge |
 | P6 | Claude Code runtime compatibility and session evidence | In progress | PRs #77/#80: competing compatibility-evidence approaches; this P7 stack uses #77 |
 | P7 | Usage-aware orchestration, pause/resume and recovery | In progress | PR #81: authoritative usage gate, checkpoints and human-approved recovery; runtime pending |
@@ -322,7 +322,7 @@ xychart-beta
   bar [8, 0]
 ```
 
-This chart reports milestone state, not effort-weighted completion. All seven milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. All eight milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 
