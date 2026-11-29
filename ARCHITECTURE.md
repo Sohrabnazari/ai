@@ -115,3 +115,8 @@ The account inventory is a local-private runtime input, not portable machine-pro
 A provider plan label (Free/Plus/Pro/Max/Team/Business/Enterprise/Premium/Ultra or another provider-defined label) is not proof that a particular model, tool, context window, or quota is available. Dispatch requires current authentication plus runtime-discovered model/tool capability. When a provider does not expose plan or quota data, preserve the value as unknown; do not infer it from token counts, API-equivalent cost, or marketing tier names.
 
 Prefer the user's already connected, eligible subscription account before separately billed API routes. Subscription and API budgets remain separate. Quota pooling, identity switching, automatic account rotation to bypass limits, and automatic plan upgrades are prohibited. Any API fallback or paid upgrade requires explicit human approval. See [P8 account entitlement plan](docs/phase-12-account-entitlements.md).
+
+
+### Tier-aware entitlement decision evaluation (Phase 12 P9)
+
+The local decision evaluator consumes an explicitly supplied, private Claude account snapshot plus the versioned plan catalog and freshness policy. It returns an eligibility decision only; it does not authenticate, read credentials, inspect environment variables, dispatch work, switch accounts, pool quotas, upgrade plans, or fall back to API billing. The AI Coding Hub runtime remains responsible for collecting account evidence and enforcing decisions before dispatch. See docs/phase-12-account-entitlements.md.
