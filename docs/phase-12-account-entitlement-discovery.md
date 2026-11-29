@@ -20,7 +20,7 @@ P8 extends Phase 12 without changing the existing P1–P7 work. It reuses Phase 
 |---|---|---|
 | Snapshot contract | `schemas/account-entitlement-snapshot.schema.json` | Provider account state, opaque account reference, plan evidence, entitlements, runtime compatibility, expiry, privacy |
 | Policy | `registry/account-entitlement-policy.json` | Allowed discovery sources, account pinning, freshness, fail-closed capability rules |
-| Validator/evaluator | `tools/account_entitlements.py` | Validate snapshots and evaluate explicit capabilities against provider policy |
+| Validator/evaluator | `tools/account_entitlements.py` | Validate snapshots and evaluate explicit capabilities against the Phase 12 Claude subscription routing policy |
 | Fixtures | `tests/platform/fixtures/account-entitlement-*.example.json` | Synthetic verified-premium and unknown-plan examples |
 | Regression tests | `tests/machine/test_account_entitlements.py` | Plan evidence, entitlement gating, stale data, disabled providers, and privacy tests |
 | Documentation | This guide plus Phase 12 plan and README | Adoption boundaries and phase progress |
@@ -77,7 +77,7 @@ These commands validate synthetic examples. They do not connect to a real accoun
 | 2 | Versioned account-entitlement snapshot schema and privacy policy | Complete |
 | 3 | Synthetic verified-premium and unknown fixtures | Complete |
 | 4 | Fail-closed capability evaluator and account pinning rules | Complete |
-| 5 | Regression tests and CI integration | In progress pending workflow result |
+| 5 | Regression tests and CI integration | In progress — GitHub Actions startup failure before jobs; tests not executed |
 | 6 | Live provider-native discovery adapter and local private snapshot store | Planned; separate runtime integration |
 
 **P8 contract delivery: 4/6 complete (66.7%), 1/6 in progress, 1/6 planned.**  
