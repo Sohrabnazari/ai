@@ -4,7 +4,7 @@ Status: consolidated roadmap. Phase states distinguish merged work, open draft P
 
 ## Current repository delivery status
 
-The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. This branch begins implementation of the first four Global Brain / Engineering OS contract milestones.
+The reusable template foundation is on main. Six template-engineering milestones remain in the stacked draft-PR sequence. Global Brain, Engineering OS, and Hub contracts are progressing on implementation branches; this branch adds the Career Intelligence C1 foundation as a separate private-domain capability.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
@@ -112,7 +112,7 @@ xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 22
-  bar [1, 6, 7, 17]
+  bar [1, 7, 7, 22]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
