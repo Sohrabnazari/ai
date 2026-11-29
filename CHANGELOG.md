@@ -89,3 +89,10 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+## Unreleased — Phase 12 P8
+
+- Add offline-first Claude subscription entitlement schema, policy, synthetic fixture, evaluator, and regression tests.
+- Require intersection of plan-declared capabilities with P6 runtime evidence; preserve P7 as the only remaining-usage gate.
+- Fail closed for expired/unknown snapshots and prohibit account identifiers, credentials, session IDs, quota values, API fallback, and account switching.
