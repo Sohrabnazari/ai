@@ -132,7 +132,7 @@ def validate_runtime_evidence(data: dict) -> None:
     if billing["confidence"] not in {"authoritative", "observed", "operator_asserted", "unknown"}:
         raise ValueError("invalid billing evidence confidence")
     if billing["verified_at"] is None:
-        if (billing["usage_credits"], billing["fable_reset_eligibility"]) != ("unknown", "unknown"):
+        if (billing["usage_credits"], billing["fable_reset_eligibility"], billing["source"], billing["confidence"]) != ("unknown", "unknown", "unknown", "unknown"):
             raise ValueError("billing.verified_at may be null only for unknown billing evidence")
     else:
         parse_time(billing["verified_at"], "billing.verified_at")
@@ -192,7 +192,9 @@ def runtime_evidence_template() -> dict:
         "billing": {
             "usage_credits": "unknown",
             "fable_reset_eligibility": "unknown",
-            "verified_at": None
+            "verified_at": None,
+            "source": "unknown",
+            "confidence": "unknown"
         }
     }
 
