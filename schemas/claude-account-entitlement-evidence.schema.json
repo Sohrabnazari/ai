@@ -1,0 +1,30 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"https://github.com/Sohrabnazari/ai/schemas/claude-account-entitlement-evidence.schema.json",
+ "title":"Claude account entitlement evidence",
+ "description":"Redacted, operator-confirmed plan and feature eligibility. Never contains credentials or quota amounts.",
+ "type":"object","additionalProperties":false,
+ "required":["schema_version","provider","account_mode","plan_tier","plan_verified","plan_source","observed_at","capabilities","privacy"],
+ "properties":{
+  "schema_version":{"const":"1.0.0"},"provider":{"const":"anthropic"},
+  "account_mode":{"enum":["claude_subscription","api_key","third_party_provider","unknown"]},
+  "plan_tier":{"enum":["free","pro","max","ultra","team","enterprise","console","unknown"]},
+  "plan_verified":{"type":"boolean"},
+  "plan_source":{"enum":["claude_account_settings","claude_code_status","organization_admin","operator_attestation","unknown"]},
+  "account_ref_sha256":{"type":["string","null"],"pattern":"^[a-f0-9]{64}$"},
+  "observed_at":{"type":"string","format":"date-time"},
+  "capabilities":{"type":"array","items":{"type":"object","additionalProperties":false,
+   "required":["name","state","evidence_source","observed_at","verified"],
+   "properties":{
+    "name":{"type":"string","pattern":"^[a-z][a-z0-9_]{1,63}$"},
+    "state":{"enum":["eligible","ineligible","unknown"]},
+    "evidence_source":{"enum":["claude_account_settings","claude_code_status","organization_admin","runtime_probe","operator_attestation","unknown"]},
+    "observed_at":{"type":"string","format":"date-time"},"expires_at":{"type":["string","null"],"format":"date-time"},
+    "verified":{"type":"boolean"}
+   }}},
+  "privacy":{"type":"object","additionalProperties":false,
+   "required":["credentials_saved","raw_account_identifiers_saved","usage_amounts_saved","raw_cli_output_saved"],
+   "properties":{"credentials_saved":{"const":false},"raw_account_identifiers_saved":{"const":false},"usage_amounts_saved":{"const":false},"raw_cli_output_saved":{"const":false}}
+  }
+ }
+}
