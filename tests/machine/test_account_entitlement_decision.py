@@ -125,6 +125,11 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         snapshot["plan_tier"] = "enterprise_usage_based"
         self.assertEqual(self.evaluate(snapshot)["decision"], "blocked")
 
+    def test_enterprise_seat_usage_billing_is_not_subscription_eligible(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["plan_tier"] = "enterprise_seat"
+        self.assertEqual(self.evaluate(snapshot)["decision"], "blocked")
+
     def test_verified_ultra_uses_weekly_window(self):
         result = self.evaluate(self.ultra_snapshot, "opus")
         self.assertEqual(result["decision"], "eligible")
