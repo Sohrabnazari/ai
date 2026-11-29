@@ -132,6 +132,9 @@ def reject_sensitive(value: Any, path: str = "$") -> None:
             reject_sensitive(item, f"{path}[{index}]")
     elif isinstance(value, str):
         require(not EMAIL_RE.search(value), f"Email-like values are forbidden: {path}")
+        require(not HANDLE_RE.search(value), f"Handle-like values are forbidden: {path}")
+        require(not URL_RE.search(value), f"Profile/credential URLs are forbidden: {path}")
+        require(not LONG_ID_RE.search(value), f"Long numeric identifiers are forbidden: {path}")
         require(not SECRET_RE.search(value), f"Credential-like values are forbidden: {path}")
 
 
