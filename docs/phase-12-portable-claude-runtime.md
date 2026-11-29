@@ -28,7 +28,8 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P4 | Cross-platform bootstrap | In progress | OS/package-manager detection, dry-run plan, allowlisted argv-only package installs, and explicit manual native-installer steps |
 | P5 | Project attachment and config projection | In progress — PRs #76/#78/#79 | Competing attachment/config-projection drafts; select one canonical implementation before merge |
 | P6 | Claude runtime adapter evidence | In progress — PRs #77/#80 | Competing compatibility-evidence drafts; this P7 branch stacks on #77; live runs pending |
-| P7 | Usage-aware orchestration and recovery | In progress — this branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
+| P7 | Usage-aware orchestration and recovery | In progress — PR #81 | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
+| P8 | Account plan entitlement discovery and capability gating | In progress — this branch | Operator-confirmed plan snapshot, stale/unknown fallback, evidence-gated optional capabilities; live account integration pending |
 
 ## Implemented in this branch
 
@@ -92,7 +93,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: all 7 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
+Phase 12 has 8 milestones: all 8 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5. P8 has synthetic contract/test evidence only; live account-plan capture remains 0/1.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
@@ -117,3 +118,16 @@ See [P7 pause/resume and recovery contracts](phase-12-recovery-and-pause-resume.
 - Every resume requires human approval and checkpoint/workspace revalidation.
 
 P7 contract artifacts: phases 1–4 complete (4/6, 66.7%); phase 5 validation pending CI; phase 6 runtime planned. Runtime verification: 0/5 scenarios. The runtime scheduler, encrypted checkpoint store, and live pause/resume tests remain future work.
+
+
+## P8 — account-plan-aware capability gating
+
+See the P8 account entitlement guide (phase-12-p8-account-entitlements.md). P8 records an operator-confirmed Claude plan tier in an offline-first snapshot. Unknown or expired snapshots fall back to baseline. Optional capabilities require explicit evidence; model aliases require P6 runtime evidence. Plan names do not imply remaining usage, concurrency, or Agent Teams access. P7 remains the authoritative usage gate.
+
+~~~bash
+python3 tools/claude_entitlements.py validate registry/claude-account-entitlement.example.json
+python3 tools/claude_entitlements.py evaluate registry/claude-account-entitlement.example.json
+python3 tests/machine/test_claude_entitlements.py
+~~~
+
+P8 is 4/5 sub-phases in progress and 1 planned. No real account was queried; live account capture and verification remain pending.
