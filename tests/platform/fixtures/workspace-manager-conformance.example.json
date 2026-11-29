@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "workspace-manager-conformance-not-run",
+  "repository": "fixture-project",
+  "environment": {
+    "runtime_repository": "separate-ai-coding-hub-runtime",
+    "runtime_version": "not_available",
+    "os": "not_run",
+    "git_version": "not_run"
+  },
+  "records": [
+    {"scenario": "isolated_worktree_creation", "status": "not_run", "request": {"task_id": "TASK-A", "workspace_root": "/tmp/ai-hub-workspaces", "base_sha": "0123456789abcdef0123456789abcdef01234567", "owner_files": ["src/api/handler.ts"]}, "observed": {}, "evidence_refs": [], "notes": "Template only; no runtime execution was performed."},
+    {"scenario": "distinct_workspaces", "status": "not_run", "request": {"task_ids": ["TASK-A", "TASK-B"], "base_sha": "0123456789abcdef0123456789abcdef01234567"}, "observed": {}, "evidence_refs": [], "notes": "Requires two concurrently provisioned disposable workspaces."},
+    {"scenario": "dirty_workspace_preservation", "status": "not_run", "request": {"task_id": "TASK-A", "cleanup_requested": true}, "observed": {}, "evidence_refs": [], "notes": "A dirty worktree must not be removed by cleanup."},
+    {"scenario": "failed_workspace_preservation", "status": "not_run", "request": {"task_id": "TASK-B", "terminal_state": "failed"}, "observed": {}, "evidence_refs": [], "notes": "Failed or cancelled workspaces remain available until artifacts are captured or an operator explicitly removes them."},
+    {"scenario": "owner_scope_detection", "status": "not_run", "request": {"task_id": "TASK-A", "owner_files": ["src/api/handler.ts"]}, "observed": {}, "evidence_refs": [], "notes": "Out-of-scope paths must be reported, not silently accepted."},
+    {"scenario": "artifact_gated_cleanup", "status": "not_run", "request": {"task_id": "TASK-A", "cleanup_requested": true}, "observed": {}, "evidence_refs": [], "notes": "Removal is allowed only after artifact capture and a clean workspace check."},
+    {"scenario": "publication_boundary", "status": "not_run", "request": {"task_id": "TASK-A"}, "observed": {}, "evidence_refs": [], "notes": "Workspace Manager must not push branches or create pull requests."}
+  ]
+}
