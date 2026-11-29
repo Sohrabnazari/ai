@@ -160,7 +160,7 @@ Run it against a private local snapshot:
 ```bash
 python3 tools/account_entitlement_decision.py \
   --snapshot ~/.local/share/ai-dev-kit/private/claude-entitlement.json \
-  --model sonnet
+  --model opus
 python3 tests/machine/test_account_entitlement_decision.py
 ```
 
@@ -174,9 +174,20 @@ A Claude subscription dispatch is eligible only when all of the following are tr
 4. The installed Claude Code `/model` output contains the exact requested alias and is at most 24 hours old.
 5. Usage evidence is authoritative, comes from a supported usage surface, and is at most 15 minutes old.
 6. Usage near limit requires human review; limit reached pauses dispatch.
-7. Fable is not authorized by the main Claude Code usage state; a separate Fable usage signal is required.
+7. Fable 5.2 requires Claude Code v2.1.321 or later, the exact `claude-fable-5-2` alias in `/model`, and a separate, authoritative `feature_usage_evidence.fable` observation no older than 15 minutes. Ordinary Claude `/usage` cannot prove its weekly allowance.
 
 The evaluator distinguishes `eligible`, `needs_human`, `paused`, and `blocked`. It never treats token counts or API-equivalent cost as subscription allowance.
+
+### Fable 5.2 feature-usage gate
+
+| Verified tier | Allowance after the supplied promotion window | Required evidence |
+|---|---|---|
+| Pro | Usage credits only after 2026-11-16 | Separate Fable usage + credits enabled + explicit spend approval |
+| Team Standard | Usage credits only after 2026-11-16 | Team-admin plan evidence + separate Fable usage + credits enabled + explicit spend approval |
+| Max / Ultra | Separate weekly Fable limit | Exact alias + authoritative Fable-specific weekly allowance state |
+| Team Premium | Separate weekly Fable limit | Team-admin plan evidence + exact alias + authoritative Fable-specific weekly allowance state |
+
+The P8 snapshot's `feature_usage_evidence.fable` record contains state, source, confidence, capture mode, billing mode, timestamp, and credit opt-in/approval. Missing, stale, manual-only, near-limit, or exhausted Fable evidence fails closed. A legacy generic `fable` alias is not accepted as proof of Fable 5.2. The one-time reset described in the release notes is not added to baseline entitlement; P9 evaluates only the current allowance shown in the selected account's Usage UI.
 
 ### Premium-tier workload growth
 

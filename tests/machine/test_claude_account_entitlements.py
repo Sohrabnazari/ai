@@ -56,6 +56,7 @@ class AccountEntitlementTests(unittest.TestCase):
         result = account.recommend(snapshot, catalog(), self.NOW)
         self.assertEqual(result["status"], "eligible")
         self.assertTrue(result["advanced_model_available"])
+        self.assertEqual(result["recommended_default_model"], "opus")
 
     def test_template_is_private_and_written_outside_repository(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -92,6 +93,7 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertIn("long_running", result["eligible_task_classes"])
         self.assertTrue(result["ultra_no_five_hour_limit_applies"])
         self.assertEqual(result["max_concurrent_sessions"], 2)
+        self.assertTrue(result["fable_available_by_plan_and_runtime"])
 
     def test_unverified_ultra_does_not_remove_five_hour_guard(self):
         snapshot = load_fixture("claude-account-entitlement-ultra.example.json")
@@ -167,6 +169,73 @@ class AccountEntitlementTests(unittest.TestCase):
         result = account.recommend(snapshot, catalog(), self.NOW)
         self.assertEqual(result["status"], "eligible")
 
+    def test_fable_requires_exact_runtime_alias_and_separate_usage_evidence(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["cli_version"] = "2.1.321"
+        snapshot["available_model_aliases"].append("claude-fable-5-2")
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertFalse(result["fable_available_by_plan_and_runtime"])
+        snapshot["feature_usage_evidence"] = load_fixture("claude-account-entitlement-ultra.example.json")["feature_usage_evidence"]
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertTrue(result["fable_usage_evidence_available"])
+        self.assertTrue(result["fable_available_by_plan_and_runtime"])
+
+    def test_pro_fable_requires_enabled_and_approved_usage_credits(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["plan_tier"] = "pro"
+        snapshot["cli_version"] = "2.1.321"
+        snapshot["available_model_aliases"].append("claude-fable-5-2")
+        evidence = load_fixture("claude-account-entitlement-ultra.example.json")["feature_usage_evidence"]["fable"]
+        evidence["billing_mode"] = "usage_credits"
+        evidence["usage_credits_enabled"] = True
+        evidence["usage_credits_approved"] = True
+        snapshot["feature_usage_evidence"] = {"fable": evidence}
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertTrue(result["fable_available_by_plan_and_runtime"])
+        self.assertEqual(result["fable_entitlement_mode"], "usage_credits")
+
+    def test_team_standard_fable_requires_team_admin_and_usage_credit_approval(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["plan_tier"] = "team_standard"
+        snapshot["plan_evidence"]["source"] = "team_admin"
+        snapshot["cli_version"] = "2.1.321"
+        snapshot["available_model_aliases"].append("claude-fable-5-2")
+        evidence = load_fixture("claude-account-entitlement-ultra.example.json")["feature_usage_evidence"]["fable"]
+        evidence["billing_mode"] = "usage_credits"
+        evidence["usage_credits_enabled"] = True
+        evidence["usage_credits_approved"] = True
+        evidence["source"] = "team_admin"
+        evidence["capture_mode"] = "admin_console"
+        snapshot["feature_usage_evidence"] = {"fable": evidence}
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertTrue(result["fable_available_by_plan_and_runtime"])
+
+    def test_fable_credits_without_approval_are_not_ready(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["plan_tier"] = "pro"
+        snapshot["available_model_aliases"].append("claude-fable-5-2")
+        evidence = load_fixture("claude-account-entitlement-ultra.example.json")["feature_usage_evidence"]["fable"]
+        evidence["billing_mode"] = "usage_credits"
+        evidence["usage_credits_enabled"] = True
+        evidence["usage_credits_approved"] = False
+        snapshot["feature_usage_evidence"] = {"fable": evidence}
+        self.assertFalse(account.recommend(snapshot, catalog(), self.NOW)["fable_available_by_plan_and_runtime"])
+    def test_manual_usage_capture_cannot_be_authoritative(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["usage_evidence"]["capture_mode"] = "manual_observation"
+        with self.assertRaisesRegex(account.AccountError, "cannot be authoritative"):
+            account.validate_snapshot(snapshot, catalog())
+
+    def test_account_template_includes_separate_fable_usage_slot(self):
+        template = account.make_template()
+        self.assertEqual(template["feature_usage_evidence"], {})
+        self.assertEqual(template["usage_evidence"]["capture_mode"], "unknown")
+
+    def test_schema_requires_capture_mode_and_declares_feature_usage_evidence(self):
+        schema = json.loads((ROOT / "schemas/claude-account-entitlement.schema.json").read_text(encoding="utf-8"))
+        self.assertIn("capture_mode", schema["properties"]["usage_evidence"]["required"])
+        self.assertIn("feature_usage_evidence", schema["properties"])
+        self.assertIn("cli_version", schema["properties"])
     def test_tier_never_increases_p7_concurrency_cap(self):
         for name in ("claude-account-entitlement-max.example.json", "claude-account-entitlement-ultra.example.json"):
             result = account.recommend(load_fixture(name), catalog(), self.NOW)

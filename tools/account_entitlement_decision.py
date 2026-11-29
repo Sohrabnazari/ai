@@ -172,12 +172,54 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy, role=None):
         return decide(snapshot, model_alias, "blocked", "requested_model_not_available", tier=tier)
 
     if model_alias == "fable":
+        return decide(snapshot, model_alias, "blocked", "fable_5_2_exact_alias_required", tier=tier)
+
+    if model_alias == "claude-fable-5-2":
+        cli_version = snapshot.get("cli_version")
+        if not cli_version:
+            return decide(snapshot, model_alias, "needs_human", "cli_version_evidence_missing", tier=tier)
+        if tuple(int(part) for part in cli_version.split(".")) < (2, 1, 321):
+            return decide(snapshot, model_alias, "blocked", "minimum_cli_version_not_met", tier=tier)
         entitlement = facts.get("fable_entitlement", "unknown")
-        if entitlement == "not_included":
+        evidence = snapshot.get("feature_usage_evidence", {}).get("fable")
+        if not isinstance(evidence, dict):
+            return decide(snapshot, model_alias, "needs_human", "feature_specific_usage_evidence_missing", tier=tier)
+        if evidence.get("confidence") != "authoritative":
+            return decide(snapshot, model_alias, "needs_human", "feature_specific_usage_not_authoritative", tier=tier)
+        if evidence.get("source") not in {"claude_code_usage", "claude_settings_usage", "team_admin"} or evidence.get("capture_mode") not in {"provider_native", "admin_console"}:
+            return decide(snapshot, model_alias, "needs_human", "feature_specific_usage_source_not_authoritative", tier=tier)
+        if not is_fresh(evidence.get("observed_at"), now, usage_age):
+            return decide(snapshot, model_alias, "needs_human", "feature_specific_usage_evidence_stale_or_missing", tier=tier)
+        feature_state = evidence.get("state")
+        if feature_state == "limit_reached":
+            return decide(snapshot, model_alias, "paused", "feature_specific_usage_limit_reached", tier=tier)
+        if feature_state == "near_limit":
+            return decide(snapshot, model_alias, "needs_human", "feature_specific_usage_near_limit", tier=tier)
+        if feature_state != "available":
+            return decide(snapshot, model_alias, "needs_human", "feature_specific_usage_unknown_or_unavailable", tier=tier)
+
+        billing_mode = evidence.get("billing_mode")
+        if entitlement == "included_with_separate_weekly_limit":
+            if billing_mode != "included_weekly_limit":
+                return decide(snapshot, model_alias, "needs_human", "feature_usage_billing_mode_mismatch", tier=tier)
+            usage_window = "fable_separate_weekly"
+        elif entitlement == "usage_credits_only" or (tier == "team_standard" and entitlement == "not_included"):
+            if billing_mode != "usage_credits":
+                return decide(snapshot, model_alias, "blocked", "feature_not_included_in_plan", tier=tier)
+            if evidence.get("usage_credits_enabled") is not True:
+                return decide(snapshot, model_alias, "blocked", "usage_credits_not_enabled", tier=tier)
+            if evidence.get("usage_credits_approved") is not True:
+                return decide(snapshot, model_alias, "needs_human", "usage_credits_approval_required", tier=tier)
+            usage_window = "fable_usage_credits"
+        elif entitlement == "unknown":
+            return decide(snapshot, model_alias, "needs_human", "feature_entitlement_unknown", tier=tier)
+        else:
             return decide(snapshot, model_alias, "blocked", "feature_not_included_in_plan", tier=tier)
-        # The snapshot has no separate Fable weekly-usage observation. Never
-        # infer its remaining allowance from the general Claude Code /usage signal.
-        return decide(snapshot, model_alias, "needs_human", "feature_specific_usage_evidence_missing", tier=tier)
+
+        return decide(
+            snapshot, model_alias, "eligible", None, tier=tier,
+            workload_band=facts.get("workload_band"), usage_window=usage_window,
+        )
 
     usage_window = facts.get("usage_window")
     if tier == "ultra":

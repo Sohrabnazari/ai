@@ -133,7 +133,7 @@ See [P8 account entitlement plan](docs/phase-12-account-entitlements.md), [snaps
 
 ### Tier-aware dispatch evaluator (Phase 12 P9)
 
-`tools/account_entitlement_decision.py` consumes an explicitly supplied local Claude snapshot, P8's plan catalog/routing policy, P6 runtime model evidence and P7's authoritative usage state. It emits a privacy-safe decision only; it does not dispatch, rotate identities, or perform billing. Unknown/stale authentication, subscription, plan, model or usage evidence fails closed. Fable requires its own usage evidence and cannot reuse Claude Code allowance.
+`tools/account_entitlement_decision.py` consumes an explicitly supplied local Claude snapshot, P8's plan catalog/routing policy, P6 runtime model evidence and P7's authoritative usage state. It emits a privacy-safe decision only; it does not dispatch, rotate identities, or perform billing. Unknown/stale authentication, subscription, plan, model or usage evidence fails closed. Fable 5.2 requires Claude Code v2.1.321+, the exact `claude-fable-5-2` runtime alias, and a separate, fresh `feature_usage_evidence.fable` observation; ordinary Claude `/usage` cannot prove its weekly allowance. Pro/Team Standard usage credits require explicit opt-in and spend approval; Max/Ultra/Team Premium require an authoritative separate-weekly allowance observation.
 
 P9 does not set concurrency and never authorizes dispatch by itself. It returns `capacity_check_required=true` and identifies Phase 13 as the capacity authority. A higher tier changes only the catalog workload band; Phase 13's minimum-of-caps evaluator controls any scale-up using tested runtime capacity, authoritative usage observations, canaries and explicit approval.
 

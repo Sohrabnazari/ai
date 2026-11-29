@@ -102,7 +102,20 @@
           "authentication_method_unknown",
           "role_policy_invalid",
           "unsupported_agent_role",
-          "role_model_mismatch"
+          "role_model_mismatch",
+          "fable_5_2_exact_alias_required",
+          "feature_specific_usage_not_authoritative",
+          "feature_specific_usage_source_not_authoritative",
+          "feature_specific_usage_evidence_stale_or_missing",
+          "feature_specific_usage_limit_reached",
+          "feature_specific_usage_near_limit",
+          "feature_specific_usage_unknown_or_unavailable",
+          "feature_usage_billing_mode_mismatch",
+          "usage_credits_not_enabled",
+          "usage_credits_approval_required",
+          "feature_entitlement_unknown",
+          "cli_version_evidence_missing",
+          "minimum_cli_version_not_met"
         ]
       }
     },
