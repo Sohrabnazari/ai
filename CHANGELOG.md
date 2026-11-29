@@ -126,3 +126,5 @@
 
 - Expanded the 2.1.321 adoption contract with the exact `/storage` inactive-task and dirty-worktree behavior, `/usage` repair prompt/diff flow, configurable idle compaction, summarize-before-model-switch, Fable performance caveat, and 2.1.318 IDE extension behavior.
 - Added an explicit account-by-account entitlement checklist: plan tier, billing mode, cloud setup access, exact model alias, current usage/reset evidence, and operational connectivity are independent checks.
+
+- Cross-checked the Fable model and selected 2.1.314/2.1.318/2.1.321 changes against the official changelog; recorded unmatched desktop-newsletter claims as unverified and added Team/Enterprise organization-entitlement gates.
