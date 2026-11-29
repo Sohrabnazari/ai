@@ -16,6 +16,32 @@ Keep immutable source material separate from normalized profile facts. Record so
 6. **Review and apply.** Require user approval before any external submission, profile edit, message, connection request, or publication. Verify submission receipt and record the result.
 7. **Learn from outcomes.** Track stage conversion, response time, interview feedback, and which evidence/resume variants correlate with outcomes. Do not treat correlation as causation.
 
+## C2 — private Career Brain import and evidence lifecycle
+
+Use docs/career-private-brain-c2.md as the domain contract. Reuse Global Brain source-record, ingestion-event, ingestion-receipt, and knowledge-item contracts; do not create a parallel ingestion store.
+
+1. Import only into private scope and bind every source/record to the private owner.
+2. Store raw documents in encrypted private object storage; keep only opaque refs and hashes in metadata.
+3. Create immutable source records and append-only ingestion receipts. Deduplicate only after authorization and within the same private owner scope.
+4. Extract facts into staging records with source refs, source locators, confidence, and review state.
+5. Require user review before a fact becomes verified or updates the canonical profile/achievement bank.
+6. Create versioned resume variants pinned to profile and achievement refs. Every claim must have evidence refs and explicit review state.
+7. Reuse verified achievements for interview stories; do not create unsupported parallel facts.
+8. Export source objects, normalized records, relationships, checksums, and schema versions. Deletion must cover originals and derived data.
+
+The public repository includes only generic contracts and synthetic fixtures. It never contains completed personal records.
+
+## Engineering career development
+
+Use [the engineering career growth pathway](../../../docs/engineering-career-growth-path.md) when the user wants a structured progression across software engineering, frontend leadership, and frontend-led full-stack roles. Copy [the blank growth-plan template](../templates/engineering-career-growth-plan.template.md) into the private Career Brain before filling it with personal facts.
+
+- Keep frontend as the deepest specialization when that matches the user's evidence and target roles.
+- Add backend depth through a primary framework and shipped project evidence; treat additional frameworks as complementary, not equal parallel tracks.
+- Explicitly record excluded role families and user-confirmed constraints.
+- Separate learning completion from job readiness. A course or prototype is not equivalent to production ownership.
+- Use a time-boxed roadmap with deliverables, test evidence, and review gates.
+- Keep personal role targets, employer history, skills assessment, and achievements in private Brain storage.
+
 ## Job-fit scoring
 
 Use a 0–100 score with explicit evidence and missing-information notes:
