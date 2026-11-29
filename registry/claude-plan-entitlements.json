@@ -5,15 +5,17 @@
   "source_urls": [
     "https://claude.com/pricing",
     "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
-    "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code",
-    "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
+    "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+    "https://support.claude.com/en/articles/11049741-what-is-the-max-plan"
   ],
   "important": [
     "Plan facts describe published baseline entitlements, not guaranteed remaining quota or concurrency.",
-    "The /model command is authoritative for models available to the currently authenticated account.",
-    "The /usage command and Settings > Usage are the current usage evidence sources; stale or missing observations block automatic continuation.",
-    "Verified Ultra accounts have no five-hour limit; unverified Ultra accounts must retain the normal conservative session-window policy.",
-    "Monthly API credits included with Max or Ultra are separate from Claude Code subscription usage and cannot be treated as Claude Code allowance."
+    "The /model command is the runtime evidence source for model aliases available to the currently authenticated account; plan tier alone never proves model access.",
+    "Claude Code /status can show current account and usage information; Settings > Usage is the source for session and weekly usage/reset details. Stale or missing observations block automatic continuation.",
+    "Current published individual baselines: Pro is the 1x reference; Max is 5x Pro; Ultra is 10x Pro weekly. Verified Ultra accounts have no five-hour limit; preserve the conservative session-window gate unless verification is explicit.",
+    "Claude usage is shared across Claude product surfaces; Claude Code usage is not an independent allowance.",
+    "Monthly API credits included with Max or Ultra are separate from Claude/Claude Code subscription usage and cannot be treated as subscription allowance.",
+    "Plan names and limits can change; revalidate this catalog against the linked official sources before changing routing policy."
   ],
   "tiers": {
     "free": {
