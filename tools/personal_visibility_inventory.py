@@ -162,6 +162,15 @@ def is_synthetic(value: dict[str, Any]) -> bool:
     return "synthetic" in value.get("source_note", "").lower()
 
 
+def require_private_location(path: Path, value: dict[str, Any], allow_synthetic_fixture: bool = False) -> None:
+    resolved = path.resolve()
+    fixture_root = (ROOT / "tests" / "platform" / "fixtures").resolve()
+    if resolved.is_relative_to(ROOT.resolve()):
+        if allow_synthetic_fixture and is_synthetic(value) and resolved.is_relative_to(fixture_root):
+            return
+        raise InventoryError("private account inventories must stay outside the Git repository")
+
+
 def require_private_permissions(path: Path, value: dict[str, Any]) -> None:
     fixture_root = (ROOT / "tests" / "platform" / "fixtures").resolve()
     if os.name != "posix" or (is_synthetic(value) and path.resolve().is_relative_to(fixture_root)):
@@ -173,6 +182,7 @@ def require_private_permissions(path: Path, value: dict[str, Any]) -> None:
 
 def write_new_private(path: Path, value: dict[str, Any]) -> None:
     path = path.expanduser()
+    require_private_location(path, value)
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     payload = json.dumps(value, indent=2, ensure_ascii=False) + "\n"
     try:
@@ -195,6 +205,7 @@ def write_new_private(path: Path, value: dict[str, Any]) -> None:
 
 def write_private_update(path: Path, value: dict[str, Any]) -> None:
     path = path.expanduser()
+    require_private_location(path, value)
     require_private_permissions(path, load_json(path))
     payload = json.dumps(value, indent=2, ensure_ascii=False) + "\n"
     descriptor, temp_name = tempfile.mkstemp(prefix=".accounts-", suffix=".tmp", dir=path.parent)
@@ -297,6 +308,7 @@ def main() -> int:
         path = args.inventory.expanduser()
         value = load_json(path)
         validate_inventory(value)
+        require_private_location(path, value, allow_synthetic_fixture=args.command in {"validate", "report", "plan"})
         require_private_permissions(path, value)
 
         if args.command == "validate":
