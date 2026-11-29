@@ -1,0 +1,12 @@
+{
+  "schema_version":"1.0.0",
+  "policy_id":"claude-offline-first-entitlement-default",
+  "provider":"claude-code",
+  "billing_mode":"subscription",
+  "accepted_plan_tiers":["free","pro","max_5x","max_20x","team","enterprise","unknown"],
+  "snapshot":{"maximum_age_hours":24,"offline_cache_allowed":true,"expired_snapshot_action":"needs_human","unknown_snapshot_action":"needs_human","manual_confirmation_is_authoritative":false},
+  "routing":{"require_claude_code_access":true,"require_runtime_capability_intersection":true,"plan_tier_does_not_imply_model_availability":true,"plan_tier_does_not_imply_remaining_usage":true,"runtime_model_tiers_are_source_of_truth":"phase_12_p6_runtime_evidence"},
+  "usage":{"source_of_truth":"phase_12_p7_authoritative_usage_gate","token_telemetry_is_allowance":false,"api_equivalent_cost_is_allowance":false,"manual_plan_confirmation_can_authorize_usage":false},
+  "billing_boundary":{"api_fallback_allowed":false,"external_provider_fallback_allowed":false,"subscription_identity_switching_allowed":false},
+  "privacy":{"raw_account_id_saved":false,"credentials_saved":false,"session_ids_saved":false,"raw_usage_saved":false,"private_snapshot_storage_required":true}
+}
