@@ -276,10 +276,32 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertEqual(snapshot["plan_evidence"]["source"], "claude_settings_billing")
         self.assertEqual(snapshot["subscription_status"], "active")
         self.assertEqual(snapshot["ultra_verification"], "verified")
-        self.assertEqual(snapshot["usage_evidence"]["confidence"], "authoritative")
+        self.assertEqual(snapshot["usage_evidence"]["confidence"], "observed")
         self.assertEqual(snapshot["models_source"], "claude_code_model")
         self.assertEqual(snapshot["available_model_aliases"], ["haiku", "opus", "sonnet"])
         account.validate_snapshot(snapshot, catalog())
+
+    def test_manual_usage_observation_never_authorizes_automated_dispatch(self):
+        probe = {
+            "probe_status": "authenticated", "cli_available": True, "logged_in": True,
+            "auth_kind": "claude_account", "api_key_env_present": False,
+            "authentication_state": "verified", "authentication_observed_at": self.NOW.isoformat(),
+        }
+        answers = iter(["max", "yes", "active", "yes", "available", "yes", "haiku, sonnet"])
+        snapshot = account.capture_account_snapshot(
+            probe, "claude-primary", input_fn=lambda prompt: next(answers), now=self.NOW
+        )
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertEqual(snapshot["usage_evidence"]["confidence"], "observed")
+        self.assertEqual(result["status"], "needs_human")
+        self.assertIn("not authoritatively available", result["reason"])
+
+    def test_enterprise_usage_billing_is_not_subscription_allowance(self):
+        for tier in ("enterprise_seat", "enterprise_usage_based"):
+            snapshot = load_fixture("claude-account-entitlement-max.example.json")
+            snapshot["plan_tier"] = tier
+            result = account.recommend(snapshot, catalog(), self.NOW)
+            self.assertEqual(result["status"], "blocked")
 
     def test_unverified_plan_never_becomes_subscription_auth(self):
         probe = {
@@ -307,6 +329,15 @@ class AccountEntitlementTests(unittest.TestCase):
             self.assertEqual(saved.stat().st_mode & 0o777, 0o600)
             with self.assertRaisesRegex(account.AccountError, "Refusing to overwrite"):
                 account.write_private_snapshot(output, snapshot)
+
+    def test_private_snapshot_rejects_symlink_destination(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "target.json"
+            link = Path(directory) / "account.json"
+            link.symlink_to(target)
+            with self.assertRaisesRegex(account.AccountError, "symlink"):
+                account.write_private_snapshot(link, account.make_template())
+            self.assertFalse(target.exists())
 
     def test_private_snapshot_refuses_public_repository_paths(self):
         output = account.ROOT / ".account-snapshot-test.json"
