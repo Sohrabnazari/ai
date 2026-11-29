@@ -195,6 +195,16 @@ Use the reusable read-only preflight script at `examples/second-brain-storage-ch
 
 The check must fail closed when the HDD is absent, the exact mount point is not mounted, the filesystem or UUID differs, or the SSD-visible symlink resolves outside the configured originals directory.
 
+Example invocation after verifying the actual values:
+
+```bash
+export SBC_HDD_MOUNT="/mnt/brain-data"
+export SBC_HDD_UUID="<verified-filesystem-uuid>"
+export SBC_HDD_ROOT="/mnt/brain-data/second-brain"
+export SBC_SSD_WORKSPACE="/path/to/ssd/second-brain"
+bash examples/second-brain-storage-check.sh
+```
+
 Every writer must call the same mount guard before writing to an HDD path. Checking only that `/mnt/brain-data` exists is insufficient: an unmounted mount point is still an ordinary directory on the SSD.
 
 Recommended systemd behavior:
