@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/career-application.schema.json",
+  "title": "Job application tracking record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["application_id", "job_id", "status", "created_at", "updated_at", "timeline", "submission"],
+  "properties": {
+    "application_id": {"type": "string", "pattern": "^app_[a-z0-9][a-z0-9-]{2,63}$"},
+    "job_id": {"type": "string", "pattern": "^job_[a-z0-9][a-z0-9-]{2,63}$"},
+    "status": {"enum": ["saved", "researching", "preparing", "ready_for_review", "approved", "submitted", "screening", "interviewing", "offer", "rejected", "withdrawn", "closed", "submission_unconfirmed"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "resume_variant_ref": {"type": ["string", "null"]},
+    "cover_letter_ref": {"type": ["string", "null"]},
+    "message_draft_ref": {"type": ["string", "null"]},
+    "contacts": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["name_or_label"], "properties": {"name_or_label": {"type": "string"}, "role": {"type": "string"}, "profile_ref": {"type": "string"}, "contact_ref": {"type": "string"}}}},
+    "timeline": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["at", "event"], "properties": {"at": {"type": "string", "format": "date-time"}, "event": {"type": "string"}, "note": {"type": "string"}, "source_ref": {"type": "string"}}}},
+    "submission": {"type": "object", "additionalProperties": false, "required": ["receipt_status"], "properties": {"submitted_at": {"type": ["string", "null"], "format": "date-time"}, "confirmation_ref": {"type": ["string", "null"]}, "receipt_status": {"enum": ["not_submitted", "confirmed", "unconfirmed", "failed"]}}},
+    "outcome": {"type": "object", "additionalProperties": false, "properties": {"result": {"enum": ["pending", "positive", "rejected", "withdrawn", "no_response", "unknown"]}, "feedback_ref": {"type": "string"}, "reason_category": {"type": "string"}}},
+    "next_action": {"type": ["string", "null"]}
+  }
+}
