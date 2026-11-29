@@ -61,7 +61,7 @@ def validate(data: dict) -> dict:
         raise EntitlementError("Invalid CLI evidence.")
     if cli["version"] is not None and not isinstance(cli["version"], str):
         raise EntitlementError("CLI version must be text or null.")
-    expected = assessment(data["plan_tier"], data["subscription_status"], cli["available"])
+    expected = assessment(data["plan_tier"], data["subscription_status"], cli["available"], data["plan_source"])
     if data["assessment"] != expected:
         raise EntitlementError(f"Assessment must be {expected!r} for the supplied evidence.")
     execution = data["execution"]
@@ -88,7 +88,7 @@ def build(args) -> dict:
     status = args.subscription_status
     source = args.plan_source
     cli_available = bool(args.cli_version)
-    result = assessment(plan, status, cli_available)
+    result = assessment(plan, status, cli_available, source)
     return {
         "schema_version": "1.0.0",
         "snapshot_id": args.snapshot_id,
