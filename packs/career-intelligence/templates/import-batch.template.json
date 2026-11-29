@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "batch_id": "imp_template",
+  "created_at": "2000-01-01T00:00:00Z",
+  "updated_at": "2000-01-01T00:00:00Z",
+  "status": "needs_review",
+  "source_refs": ["src_template"],
+  "items": [
+    {
+      "record_type": "achievement",
+      "record_id": "ach_example",
+      "operation": "create",
+      "confidence": "user_reported",
+      "source_refs": ["src_template"],
+      "review_state": "pending",
+      "reviewed_at": null,
+      "review_note": "Illustrative only; no personal record."
+    }
+  ],
+  "approval": {
+    "required": true,
+    "state": "pending",
+    "approved_at": null,
+    "approval_ref": null
+  },
+  "errors": [],
+  "summary": "Template only. Import candidates remain private and require explicit user review."
+}
