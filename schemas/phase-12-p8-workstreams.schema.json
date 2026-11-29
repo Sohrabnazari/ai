@@ -4,33 +4,91 @@
   "title": "Phase 12 P8 workstream reconciliation registry",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "audit_snapshot", "ownership", "workstreams", "existing_follow_on_branches", "phase_plan", "safety"],
+  "required": [
+    "schema_version",
+    "audit_snapshot",
+    "ownership",
+    "workstreams",
+    "existing_follow_on_branches",
+    "phase_plan",
+    "safety"
+  ],
   "properties": {
-    "$schema": {"type": "string"},
-    "schema_version": {"const": "1.0.0"},
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
     "audit_snapshot": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["date", "branch_count_before_reconciliation_branch", "pull_request_count", "p8_open_draft_prs", "closed_duplicate_prs"],
+      "required": [
+        "date",
+        "branch_count_at_latest_audit",
+        "pull_request_count",
+        "p8_open_draft_prs",
+        "closed_duplicate_prs"
+      ],
       "properties": {
-        "date": {"type": "string", "format": "date"},
-        "branch_count_before_reconciliation_branch": {"type": "integer", "minimum": 1},
-        "pull_request_count": {"type": "integer", "minimum": 1},
-        "p8_open_draft_prs": {"type": "array", "uniqueItems": true, "items": {"type": "integer"}},
-        "closed_duplicate_prs": {"type": "array", "uniqueItems": true, "items": {"type": "integer"}}
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "pull_request_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "p8_open_draft_prs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "closed_duplicate_prs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "branch_count_at_latest_audit": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "ownership": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["inventory_source", "entitlement_contract", "provider_mapping", "usage_authority", "routing_authority", "dispatch_evaluator"],
+      "required": [
+        "inventory_source",
+        "entitlement_contract",
+        "provider_mapping",
+        "usage_authority",
+        "routing_authority",
+        "dispatch_evaluator"
+      ],
       "properties": {
-        "inventory_source": {"type": "string"},
-        "entitlement_contract": {"type": "string"},
-        "provider_mapping": {"type": "string"},
-        "usage_authority": {"type": "string"},
-        "routing_authority": {"type": "string"},
-        "dispatch_evaluator": {"type": "string"}
+        "inventory_source": {
+          "type": "string"
+        },
+        "entitlement_contract": {
+          "type": "string"
+        },
+        "provider_mapping": {
+          "type": "string"
+        },
+        "usage_authority": {
+          "type": "string"
+        },
+        "routing_authority": {
+          "type": "string"
+        },
+        "dispatch_evaluator": {
+          "type": "string"
+        }
       }
     },
     "workstreams": {
@@ -39,16 +97,46 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "pr", "branch", "state", "scope", "role", "disposition", "runtime_verified"],
+        "required": [
+          "id",
+          "pr",
+          "branch",
+          "state",
+          "scope",
+          "role",
+          "disposition",
+          "runtime_verified"
+        ],
         "properties": {
-          "id": {"type": "string"},
-          "pr": {"type": "integer", "minimum": 1},
-          "branch": {"type": "string"},
-          "state": {"enum": ["open_draft", "closed"]},
-          "scope": {"type": "string", "minLength": 1},
-          "role": {"type": "string"},
-          "disposition": {"type": "string"},
-          "runtime_verified": {"type": "boolean"}
+          "id": {
+            "type": "string"
+          },
+          "pr": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "branch": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "open_draft",
+              "closed"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string"
+          },
+          "disposition": {
+            "type": "string"
+          },
+          "runtime_verified": {
+            "type": "boolean"
+          }
         }
       }
     },
@@ -57,13 +145,37 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "branch", "scope", "state", "runtime_verified"],
+        "required": [
+          "id",
+          "branch",
+          "scope",
+          "state",
+          "runtime_verified"
+        ],
         "properties": {
-          "id": {"type": "string"},
-          "branch": {"type": "string"},
-          "scope": {"type": "string"},
-          "state": {"const": "branch_exists_pr_not_found"},
-          "runtime_verified": {"type": "boolean"}
+          "id": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "branch_exists_pr_not_found",
+              "open_pr",
+              "closed_pr"
+            ]
+          },
+          "runtime_verified": {
+            "type": "boolean"
+          },
+          "related_pr": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       }
     },
@@ -74,25 +186,59 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "state"],
+        "required": [
+          "id",
+          "name",
+          "state"
+        ],
         "properties": {
-          "id": {"type": "integer", "minimum": 1, "maximum": 5},
-          "name": {"type": "string"},
-          "state": {"enum": ["complete", "planned"]}
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "complete",
+              "planned"
+            ]
+          }
         }
       }
     },
     "safety": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["usage_authority", "api_billing_enabled_by_default", "account_rotation_allowed", "quota_pooling_allowed", "automatic_plan_upgrade_allowed", "real_account_data_in_public_repository"],
+      "required": [
+        "usage_authority",
+        "api_billing_enabled_by_default",
+        "account_rotation_allowed",
+        "quota_pooling_allowed",
+        "automatic_plan_upgrade_allowed",
+        "real_account_data_in_public_repository"
+      ],
       "properties": {
-        "usage_authority": {"const": "phase12-p7-only"},
-        "api_billing_enabled_by_default": {"const": false},
-        "account_rotation_allowed": {"const": false},
-        "quota_pooling_allowed": {"const": false},
-        "automatic_plan_upgrade_allowed": {"const": false},
-        "real_account_data_in_public_repository": {"const": false}
+        "usage_authority": {
+          "const": "phase12-p7-only"
+        },
+        "api_billing_enabled_by_default": {
+          "const": false
+        },
+        "account_rotation_allowed": {
+          "const": false
+        },
+        "quota_pooling_allowed": {
+          "const": false
+        },
+        "automatic_plan_upgrade_allowed": {
+          "const": false
+        },
+        "real_account_data_in_public_repository": {
+          "const": false
+        }
       }
     }
   }
