@@ -59,7 +59,7 @@ Keep one owner per responsibility:
 
 No provider account was queried as part of this audit. The GitHub integration does not expose local Claude, Codex, Grok, Gemini or Cursor account tiers; the current ChatGPT session plan is not a linked provider-account inventory. The repository must remain generic: do not commit personal plan values or assume premium entitlements. The local operator should verify each provider's account settings and usage surface before populating the private inventory.
 
-PR #112 implements Claude's documented read-only `claude auth status` probe. It reports authentication status and an `authMethod`; it does not report the plan tier or remaining usage. The probe retains only allowlisted status fields, detects environment overrides by presence only, and leaves plan/usage evidence as operator-observed or unknown. Manually transcribed `/usage` must not be labelled authoritative or authorize unattended dispatch. The separate Claude Usage page remains the source for account allowance.
+PR #120 is the broader privacy-safe Claude/Codex authentication-probe candidate; PR #117 adds Codex authentication preflight, while PR #112 covers native Claude account discovery and guided capture. Reuse the probe implementation rather than adding another auth adapter. These probes establish authentication only: they do not establish plan tier, model entitlement or remaining usage. Manually transcribed `/usage` must not be labelled authoritative or authorize unattended dispatch. The provider Usage page remains the usage source.
 
 ## Five-phase consolidation plan
 
@@ -67,21 +67,34 @@ PR #112 implements Claude's documented read-only `claude auth status` probe. It 
 |---|---|---|
 | 1 | Full branch/PR audit and duplicate inventory | Complete |
 | 2 | Assign source-of-truth ownership and propose canonical stack | Complete in this reconciliation PR |
-| 3 | Consolidate #98 inventory, #93 entitlement evaluator and #97 provider mapping | Planned; requires review/selection |
-| 4 | Run consolidated validators, regression tests and CI; resolve branch conflicts | Planned; GitHub Actions startup failures currently block evidence |
+| 3 | Consolidate #98 inventory, #93 entitlement evaluator and #97 provider mapping | In progress; canonical projection implemented in follow-up branch, CI/review pending |
+| 4 | Run consolidated validators, regression tests and CI; resolve branch conflicts | Planned; consolidated workflow added, successful run pending |
 | 5 | Operator-run private account verification and supervised runtime capability tests | Planned; requires local workstation/account owner |
 
-**Progress: 2/5 phases (40% by phase count).** This is reconciliation-artifact progress, not account/runtime readiness. Live account verification remains **0** until the operator runs a local preflight.
+**Progress: 2/5 phases complete (40%), 1/5 in progress (20%), and 2/5 planned (40%).** Phase 3 now connects the canonical inventory, provider-neutral contract and Claude feature evidence in code; its 3/3 source artifacts are staged, but 0/3 are accepted until CI and owner review succeed. This is reconciliation-artifact progress, not account/runtime readiness. Live account verification remains **0** until the operator runs a local preflight.
 
 ```mermaid
 xychart-beta
   title "Phase 12 P8 consolidation phases"
-  x-axis ["Complete", "Planned"]
+  x-axis ["Complete", "In progress", "Planned"]
   y-axis "Phases" 0 --> 5
-  bar [2, 3]
+  bar [2, 1, 2]
 ```
 
-## Updated audit counts\n\nThe initial scan recorded 138 branches and 106 PR records. A later follow-up scan found P8 open draft PRs **#90, #91, #93, #96, #97, #101, #104, #111 and #112 (9 total)**, plus the separate Phase 11 R3 inventory PR #98. P13 follow-ons are #105, #107 and #110; #103 and #106 are closed.\n\n## CI and verification status
+## Updated audit counts\n\nThe latest full rescan records **160 branches and 127 PRs** (105 open, 22 closed, 0 merged). P8/Phase 12 open draft PRs include **#90, #91, #93, #96, #97, #101, #104, #109, #112, #115, #122, #125, #128 and #130 (14)**. PR #98 remains the Phase 11 R3 inventory source; PR #120 is the broader Claude/Codex auth-probe candidate. PR #111 is closed as superseded. Phase 13 follow-ons include #105, #107, #110, #114, #118 and #129; #103 and #106 are closed.\n\n## Phase 3 implementation
+
+The follow-up branch adds a one-way, offline projection from the PR #98 private inventory and PR #97 Claude feature evidence into the PR #93 provider-neutral P8 snapshot. It keeps the source inventory as the only account store and does not duplicate usage accounting.
+
+- Free billing mode is represented explicitly as free, not as a paid subscription.
+- Billing mode and authentication method are separate fields; unknown/mismatched authentication cannot authorize subscription or API dispatch.
+- Plan status remains unknown because the selected source contracts do not prove active/trial status.
+- Unknown future feature names are ignored; unverified/expired evidence remains unknown.
+- Inventory usage is never copied; P7 remains the sole usage authority.
+- Synthetic fixtures and a consolidated CI workflow cover inventory validation, Claude evidence, P8 eligibility and projection behavior.
+
+See [the canonical projection guide](phase-12-p8-canonical-projection.md) for the mapping contract and local commands.
+
+## CI and verification status
 
 The P8/P7 draft workflows inspected during this audit repeatedly ended in `startup_failure` with zero jobs created. This means no test steps ran; it is neither a code-level failure nor a passing test result. The consolidation gate must rerun CI successfully after the canonical branch is selected.
 
@@ -98,4 +111,4 @@ No other open PR is closed or merged by this proposal.
 
 PR #105 is the existing premium-aware capacity implementation, so no duplicate capacity branch is needed. However, its `provider_tier_max_sessions` input must be backed by an explicit provider-published concurrency entitlement. Claude Max's 5x and Ultra's 10x multipliers describe usage allowance, **not concurrent session limits**. If no provider concurrency limit is published, tier must not raise parallelism; use tier only to inform sequential workload budget/batching while runtime-tested, operator and P7 usage caps govern concurrency.
 
-PR #105 also introduces a second `subscription-account-snapshot` contract. It should consume the Phase 11 R3 inventory from #98 and the P8 entitlement evidence from #93, or provide a documented adapter, rather than create another canonical account store. PR #107's local CLI inventory should follow the same source-of-truth boundary. PR #110's provider source matrix is useful evidence: no undocumented consumer account API should be assumed.
+PR #105/#118 capacity snapshots should consume the Phase 11 R3 inventory from #98 and P8 entitlement evidence from #93 through the canonical projection, rather than create another canonical account store. PR #107's local CLI inventory should follow the same source-of-truth boundary. PR #110's provider source matrix is useful evidence: no undocumented consumer account API should be assumed. PR #129 reconciles the Phase 13 U1–U6 workstreams but does not replace this Phase 12 P8 projection.
