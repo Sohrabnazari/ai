@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from datetime import datetime, timedelta, timezone
@@ -381,9 +382,51 @@ def evaluate_many(snapshots: list[dict], evidences: list[dict], now: datetime | 
     }
 
 
+def write_runtime_template(path: Path) -> Path:
+    target = path.expanduser()
+    if target.is_symlink() or target.exists():
+        raise FileExistsError(f"Refusing to overwrite existing path: {target}")
+    resolved = target.resolve()
+    if resolved == ROOT or ROOT in resolved.parents:
+        raise ValueError("Private runtime evidence must be stored outside this repository.")
+    resolved.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    stamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    template = {
+        "schema_version": "1.0.0",
+        "captured_at": stamp,
+        "runtime": {"version": "0.0.0", "source": "unknown"},
+        "surfaces": [],
+        "commands": [],
+        "effort_levels": [],
+        "features": {
+            name: {"state": "unknown", "verified_at": stamp}
+            for name in sorted(FEATURES)
+        },
+        "model_aliases": [
+            {"alias": FABLE_ALIAS, "state": "unknown", "verified_at": stamp}
+        ],
+        "usage": {
+            "state": "unknown", "source": "unknown", "confidence": "unknown",
+            "verified_at": stamp
+        },
+        "billing": {
+            "usage_credits": "unknown", "fable_reset_eligibility": "unknown",
+            "verified_at": stamp
+        }
+    }
+    validate_runtime_evidence(template)
+    descriptor = os.open(resolved, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+        json.dump(template, handle, indent=2)
+        handle.write("\n")
+    return resolved
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+    template = sub.add_parser("template-runtime-evidence")
+    template.add_argument("--output", required=True)
     validate = sub.add_parser("validate-runtime-evidence")
     validate.add_argument("path")
     report = sub.add_parser("report")
@@ -393,7 +436,10 @@ def main() -> int:
                         help="Matching private runtime-evidence file; repeat in the same order")
     args = parser.parse_args()
     try:
-        if args.command == "validate-runtime-evidence":
+        if args.command == "template-runtime-evidence":
+            output = write_runtime_template(Path(args.output))
+            print(f"Created private runtime evidence template: {output}")
+        elif args.command == "validate-runtime-evidence":
             data = json.loads(Path(args.path).read_text(encoding="utf-8"))
             validate_runtime_evidence(data)
             print(json.dumps({"valid": True, "schema_version": data["schema_version"]}, indent=2))

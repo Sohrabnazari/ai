@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Tests for Claude Code 2.1.321 release readiness policy."""
 import json
+import os
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -251,6 +253,29 @@ class ReleaseReadinessTests(unittest.TestCase):
     def test_account_and_runtime_evidence_files_must_be_paired(self):
         with self.assertRaisesRegex(ValueError, "one matching runtime-evidence file"):
             readiness.evaluate_many([self.account()], [], self.now)
+
+    def test_runtime_template_is_valid_and_starts_unknown(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = readiness.write_runtime_template(Path(directory) / "runtime.json")
+            self.assertEqual(os.stat(output).st_mode & 0o777, 0o600)
+            data = json.loads(output.read_text(encoding="utf-8"))
+            readiness.validate_runtime_evidence(data)
+            self.assertTrue(all(item["state"] == "unknown" for item in data["features"].values()))
+            self.assertEqual(data["model_aliases"][0]["state"], "unknown")
+            self.assertEqual(data["usage"]["state"], "unknown")
+            self.assertEqual(data["billing"]["usage_credits"], "unknown")
+
+    def test_runtime_template_refuses_overwrite(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "runtime.json"
+            output.write_text("keep", encoding="utf-8")
+            with self.assertRaises(FileExistsError):
+                readiness.write_runtime_template(output)
+
+    def test_runtime_template_refuses_repository_storage(self):
+        with self.assertRaises(ValueError):
+            readiness.write_runtime_template(ROOT / "private-runtime-evidence.json")
+
 
 if __name__ == "__main__":
     unittest.main()
