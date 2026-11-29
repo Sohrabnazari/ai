@@ -1,3 +1,12 @@
+## Unreleased — Phase 10 Personal Visibility Agency
+
+- Added a reusable personal-visibility capability pack and distributable skill.
+- Added six specialist role definitions, profile-audit, weekly-content, and community-engagement workflows.
+- Added publishing/engagement approval policy, task board, ticket template, content brief, and profile audit templates.
+- Added social content and account-audit schemas with synthetic fixtures and validation gates.
+- Added AI Employees, OpenCompany, GitHub Squad, YouTube Agency, and GitHub topic research evaluation.
+- Added Phase 10 roadmap, data model, and platform integration documentation. No live account access or publication is claimed.
+
 # Changelog
 
 ## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
