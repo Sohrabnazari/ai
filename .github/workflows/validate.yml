@@ -35,5 +35,9 @@ jobs:
         run: python3 tools/h0_inventory.py > /tmp/h0-inventory.json
       - name: Test H0 worker-isolation probe offline
         run: python3 -m unittest discover -s tests/platform -p 'test_h0_worker_isolation.py' -v
+      - name: Validate H0 evidence bundle fixtures
+        run: python3 tools/h0_evidence.py validate --files tests/platform/fixtures/h0-spike-evidence.example.json tests/platform/fixtures/h0-worker-spike.example.json
+      - name: Test H0 evidence bundle validator
+        run: python3 -m unittest discover -s tests/platform -p 'test_h0_evidence.py' -v
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
