@@ -84,3 +84,8 @@ Its responsibilities are:
 - quarantined research intake with human-reviewed promotion.
 
 The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.
+
+
+## Provider account entitlement boundary
+
+The distribution plane may define credential-free account-entitlement snapshots and selection policy. The AI Coding Hub runtime alone discovers live accounts, refreshes usage, stores private account aliases, and executes routes. Account aliases are opaque local references; raw account IDs and credentials never enter this repository. Plan tier is evidence, not a capability grant: runtime-discovered models/features, authentication, health, project scope, and authoritative quota checks remain hard eligibility gates. Subscription identity switching and quota-triggered account rotation are prohibited.
