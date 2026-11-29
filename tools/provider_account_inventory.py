@@ -213,7 +213,8 @@ def account_report(data: dict[str, Any]) -> dict[str, Any]:
                 )
                 and (plan["billing_mode"] != "api_metered" or data["policy"]["allow_api_billing"])
                 and any(c["state"] == "available" and c["evidence"]["level"] in {"authoritative", "operator_verified"} for c in account["capabilities"])
-                and usage["state"] == "available"\n                and usage["confidence"] in {"authoritative", "operator_verified"}
+                and usage["state"] == "available"
+                and usage["confidence"] in {"authoritative", "operator_verified"}
             )
         })
     return {"inventory_id": data["inventory_id"], "account_count": len(result), "accounts": result}
