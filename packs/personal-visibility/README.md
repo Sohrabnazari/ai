@@ -1,0 +1,24 @@
+# Personal Visibility Agency
+
+Reusable, human-governed workflows for professional profile audits, evidence-based content, community discovery, and measured iteration. This capability pack is not a deployed social-media service and contains no personal account data.
+
+## Roles
+Brand Strategist; Content Researcher; Content Creator; Editor and Fact Checker; Community Researcher; Distribution and Analytics Analyst.
+
+Role files are specifications, not running agents. The host runtime must instantiate them and provide authorized tools.
+
+## Workflows
+- Profile audit: read-only baseline, evidence-linked findings, prioritized improvements.
+- Strategy: positioning, audience, content pillars, voice, and success metrics.
+- Weekly content cycle: research, brief, draft, review, approval, scheduling, measurement.
+- Community engagement: discover relevant public conversations and prepare replies for human review.
+- Performance review: compare equivalent reporting windows and propose experiments.
+
+## Install
+    python3 installer/manage.py plan /path/to/project personal-visibility
+    python3 installer/manage.py install /path/to/project personal-visibility --apply
+
+The installer stages files under .ai/vendor/packs/personal-visibility/. It does not connect accounts or publish content.
+
+## Safety
+Human approval is required for all external writes. No mass engagement, unsolicited bulk DMs, fake interactions, or platform-policy evasion. Never invent personal experiences, credentials, metrics, endorsements, or outcomes. Keep credentials, private account identifiers, drafts, analytics exports, and contact notes in private/project storage. Use official APIs or explicitly authorized integrations; platform permissions vary.
