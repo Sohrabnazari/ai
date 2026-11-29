@@ -54,6 +54,12 @@ class RuntimeCompatibilityTests(unittest.TestCase):
         schema = load(ROOT / "schemas/claude-runtime-compatibility.schema.json")
         self.assertEqual(set(schema["properties"]["capabilities"]["required"]), set(runtime.CAPABILITIES))
 
+    def test_malformed_authentication_object_is_rejected(self):
+        snapshot = runtime.default_snapshot()
+        snapshot["authentication"] = "unknown"
+        with self.assertRaises(runtime.RuntimeEvidenceError):
+            runtime.validate_snapshot(snapshot)
+
     def test_api_key_fallback_or_sensitive_fields_are_rejected(self):
         snapshot = runtime.default_snapshot()
         snapshot["authentication"]["apiKeyFallbackAllowed"] = True

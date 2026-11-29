@@ -15,7 +15,6 @@ import re
 import sys
 import tempfile
 import uuid
-from datetime import datetime
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -80,6 +79,8 @@ def validate_snapshot(snapshot):
     if snapshot["provider"] != "claude-code" or snapshot["billingMode"] != "subscription":
         raise RuntimeEvidenceError("Only Claude Code subscription snapshots are supported")
     auth = snapshot["authentication"]
+    if not isinstance(auth, dict):
+        raise RuntimeEvidenceError("Invalid authentication policy")
     if auth != {"status": auth.get("status"), "method": "local_interactive", "apiKeyFallbackAllowed": False}:
         raise RuntimeEvidenceError("Authentication must remain local-interactive with API-key fallback disabled")
     if auth["status"] not in {"not_tested", "locally_confirmed"}:
