@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-from tools.subscription_account_capacity import ContractError, aggregate_effective_capacity, evaluate_account, validate_decision, validate_snapshot
+from tools.subscription_account_capacity import ContractError, aggregate_effective_capacity, evaluate_account, validate_decision, validate_policy, validate_snapshot
 
 
 def load(name):
@@ -100,6 +100,17 @@ class SubscriptionCapacityTests(unittest.TestCase):
         self.assertFalse(self.policy["account_selection"]["automatic_identity_rotation_allowed"])
         self.assertFalse(self.policy["account_selection"]["automatic_quota_failover_allowed"])
         self.assertFalse(self.policy["account_selection"]["same_task_account_switch_allowed"])
+
+    def test_policy_invariants_reject_rotation_and_api_fallback(self):
+        self.assertTrue(validate_policy(self.policy))
+        unsafe = copy.deepcopy(self.policy)
+        unsafe["account_selection"]["automatic_identity_rotation_allowed"] = True
+        with self.assertRaises(ContractError):
+            validate_policy(unsafe)
+        unsafe = copy.deepcopy(self.policy)
+        unsafe["billing"]["api_fallback_allowed"] = True
+        with self.assertRaises(ContractError):
+            validate_policy(unsafe)
 
     def test_policy_ceiling_stays_at_two(self):
         result = self.evaluate()
