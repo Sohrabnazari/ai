@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "application_id": "application_replace_me",
+  "job_id": "job_replace_me",
+  "status": "saved",
+  "created_at": "YYYY-MM-DD",
+  "updated_at": "YYYY-MM-DD",
+  "resume_variant_ref": null,
+  "cover_letter_ref": null,
+  "message_draft_ref": null,
+  "contacts": [],
+  "timeline": [],
+  "submission": {
+    "submitted_at": null,
+    "confirmation_ref": null,
+    "receipt_status": "not_submitted"
+  },
+  "outcome": {
+    "result": "pending",
+    "feedback_ref": null,
+    "reason_category": null
+  },
+  "next_action": null
+}
