@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit; Phase 13 adds subscription account entitlement discovery and evidence-based capacity scaling. Runtime evidence is reported separately.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -426,12 +426,84 @@
           "evidence": "feat/phase-12-p7-usage-aware-recovery-2026-11-29"
         }
       ]
+    },
+    {
+      "id": "subscription-account-capacity",
+      "name": "Subscription account entitlement and capacity discovery (Phase 13)",
+      "items": [
+        {
+          "id": "AC1",
+          "title": "Privacy-safe multi-provider subscription account inventory",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29"
+        },
+        {
+          "id": "AC2",
+          "title": "Provider-defined premium tier discovery and provenance",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "AC1"
+          ]
+        },
+        {
+          "id": "AC3",
+          "title": "Authoritative usage-window and reset observation",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "AC1",
+            "AC2"
+          ]
+        },
+        {
+          "id": "AC4",
+          "title": "Runtime-tested per-account concurrency capability",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "AC2"
+          ]
+        },
+        {
+          "id": "AC5",
+          "title": "Evidence-based account and aggregate capacity calculator",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "AC2",
+            "AC3",
+            "AC4"
+          ]
+        },
+        {
+          "id": "AC6",
+          "title": "Canary-gated scaling and explicit account assignment",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "AC5"
+          ]
+        },
+        {
+          "id": "AC7",
+          "title": "Operator visibility, privacy validation and CI conformance",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "AC1",
+            "AC3",
+            "AC5",
+            "AC6"
+          ]
+        }
+      ]
     }
   ],
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 22,
+    "in_progress": 29,
     "planned": 24
   }
 }
