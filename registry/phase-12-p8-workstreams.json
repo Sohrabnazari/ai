@@ -3,8 +3,8 @@
   "schema_version": "1.0.0",
   "audit_snapshot": {
     "date": "2026-11-29",
-    "branch_count_at_latest_audit": 161,
-    "pull_request_count": 127,
+    "branch_count_at_latest_audit": 164,
+    "pull_request_count": 129,
     "p8_open_draft_prs": [
       90,
       91,
@@ -31,7 +31,8 @@
       89,
       103,
       106
-    ]
+    ],
+    "latest_pr_number_seen": 128
   },
   "ownership": {
     "inventory_source": "phase11-r3-provider-account-inventory",
@@ -163,6 +164,16 @@
       "runtime_verified": false
     },
     {
+      "id": "phase12-p8-private-snapshot-writer-hardening",
+      "pr": 115,
+      "branch": "feat/phase-12-p8-private-snapshot-writer-hardening-2026-11-29",
+      "state": "open_draft",
+      "scope": "Narrow private snapshot writer hardening stacked on P8 PR #93",
+      "role": "p8_hardening_followup",
+      "disposition": "keep_stacked_on_pr_93",
+      "runtime_verified": false
+    },
+    {
       "id": "phase12-p8-workstream-reconciliation",
       "pr": 109,
       "branch": "chore/phase-12-p8-entitlement-reconciliation-2026-11-29",
@@ -173,19 +184,9 @@
       "runtime_verified": false
     },
     {
-      "id": "phase12-p8-private-snapshot-hardening",
-      "pr": 115,
-      "branch": "fix/phase-12-p8-private-snapshot-cli-hardening-2026-11-29",
-      "scope": "Owner-only local snapshot paths and no-overwrite protections",
-      "role": "privacy_hardening",
-      "disposition": "retain_as_cross_cutting_safety",
-      "state": "open_draft",
-      "runtime_verified": false
-    },
-    {
       "id": "phase12-p9-canonical-p8-port",
       "pr": 128,
-      "branch": "feat/phase-12-p9-dispatch-evaluator-on-canonical-p8-2026-11-29",
+      "branch": "feat/phase-12-p9-dispatch-evaluator-canonical-2026-11-29",
       "scope": "P9 evaluator ported onto canonical P8 entitlement snapshot",
       "role": "dispatch_evaluator",
       "disposition": "retain_as_canonical_p9_candidate",
@@ -216,7 +217,7 @@
   "existing_follow_on_branches": [
     {
       "id": "phase12-p9-canonical-p8-port",
-      "branch": "feat/phase-12-p9-dispatch-evaluator-on-canonical-p8-2026-11-29",
+      "branch": "feat/phase-12-p9-dispatch-evaluator-canonical-2026-11-29",
       "scope": "P9 evaluator port using canonical P8 snapshot",
       "state": "open_pr",
       "runtime_verified": false,
@@ -231,7 +232,7 @@
       "related_pr": 107,
       "runtime_verified": false,
       "base_branch": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
-      "base_roadmap_state": "P12 has P1-P7 and integrated total 59; stale relative to P8 PR #93"
+      "base_roadmap_state": "P12 has P1-P7 and integrated total 59; stale relative to P8+P9"
     },
     {
       "id": "phase13-account-entitlement-report-ci",
@@ -250,7 +251,7 @@
       "runtime_verified": false,
       "risk": "Separate subscription usage multipliers from concurrent-session entitlements. provider_tier_max_sessions must have explicit concurrency evidence; a 5x/10x usage allowance does not imply 5x/10x parallel sessions. Reuse PR #98 inventory and PR #93 entitlement evidence instead of a second account snapshot schema.",
       "base_branch": "feat/phase-12-p7-usage-aware-recovery-2026-11-29",
-      "base_roadmap_state": "P12 has P1-P7 only; must stack on reviewed P8"
+      "base_roadmap_state": "P12 has P1-P7; must stack on P8+P9 before merge"
     },
     {
       "id": "phase13-provider-account-source-matrix",
@@ -260,15 +261,7 @@
       "related_pr": 110,
       "runtime_verified": false,
       "base_branch": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
-      "base_roadmap_state": "P12 has P1-P7 and integrated total 59; stale relative to P8 PR #93"
-    },
-    {
-      "id": "phase12-p9-role-aware-model-gates",
-      "branch": "review/phase-12-p9-role-aware-entitlement-gates-2026-11-29",
-      "scope": "Advisor/worker model gates with no silent downgrade",
-      "state": "open_pr",
-      "related_pr": 130,
-      "runtime_verified": false
+      "base_roadmap_state": "P12 has P1-P7 and integrated total 59; stale relative to P8+P9"
     },
     {
       "id": "phase13-free-tier-account-semantics",
@@ -284,6 +277,14 @@
       "scope": "All-account capacity report and freshness layer",
       "state": "open_pr",
       "related_pr": 118,
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p9-role-aware-model-gates",
+      "branch": "review/phase-12-p9-role-aware-entitlement-gates-2026-11-29",
+      "scope": "Advisor/worker model gates with no silent downgrade",
+      "state": "open_pr",
+      "related_pr": 130,
       "runtime_verified": false
     },
     {
@@ -359,7 +360,7 @@
   },
   "p9_evaluator_candidates": {
     "canonical_pr": 128,
-    "canonical_branch": "feat/phase-12-p9-dispatch-evaluator-on-canonical-p8-2026-11-29",
+    "canonical_branch": "feat/phase-12-p9-dispatch-evaluator-canonical-2026-11-29",
     "alternatives": [
       {
         "pr": 122,
@@ -369,10 +370,74 @@
       {
         "pr": 125,
         "role": "advisor-worker model mapping variant",
-        "disposition": "keep role mapping optional and evidence-backed; do not hard-code model roles"
+        "disposition": "keep role mapping optional and evidence-backed"
       }
     ],
-    "canonical_reason": "PR #128 is explicitly ported onto the selected P8 contract and includes active/trial, auth, exact-model, usage freshness, no-fallback, and two-session-cap rules.",
+    "canonical_reason": "PR #128 is the current port onto P8; it has 26 tests but remains 8 commits behind and GitHub reports mergeable=false.",
     "runtime_verified": false
+  },
+  "p11_provider_probe_candidates": {
+    "inventory_pr": 98,
+    "candidates": [
+      {
+        "pr": 117,
+        "scope": "Codex authentication preflight",
+        "disposition": "codex_only_variant"
+      },
+      {
+        "pr": 120,
+        "scope": "Claude and Codex privacy-safe provider probes with operator plan capture",
+        "disposition": "preferred_broader_probe_candidate"
+      }
+    ],
+    "runtime_verified": false,
+    "preferred_pr": 120
+  },
+  "p8_hardening_followups": [
+    {
+      "pr": 115,
+      "base_pr": 93,
+      "scope": "Private snapshot writer hardening",
+      "state": "open_draft"
+    }
+  ],
+  "follow_up_scan": {
+    "date": "2026-11-29",
+    "branch_count": 164,
+    "latest_pr_number_seen": 132,
+    "p8_open_baseline_prs": [
+      90,
+      91,
+      93,
+      96,
+      97,
+      101,
+      104,
+      109,
+      112,
+      115,
+      122,
+      125,
+      128,
+      130
+    ],
+    "p9_evaluator_prs": [
+      122,
+      125,
+      128,
+      130
+    ],
+    "p11_provider_probe_prs": [
+      117,
+      120
+    ],
+    "p13_followup_prs": [
+      105,
+      107,
+      110,
+      114,
+      118,
+      129
+    ]
   }
 }
