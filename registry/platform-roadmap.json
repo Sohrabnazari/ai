@@ -244,7 +244,7 @@
           "id": "D1",
           "title": "Dify fit assessment and integration contracts",
           "state": "draft_pr",
-          "evidence": "feat/dify-workflow-orchestration-2026-11-29"
+          "evidence": "PR #39"
         },
         {
           "id": "D2",
