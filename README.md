@@ -210,8 +210,17 @@ python3 installer/machine.py detect
 python3 installer/machine.py doctor
 python3 installer/machine.py export --output ./claude-max-portable.tar.gz
 python3 installer/machine.py import ./claude-max-portable.tar.gz
+
+# Cross-platform setup (dry-run first; --apply is required to make changes)
+python3 installer/bootstrap.py plan
+python3 installer/bootstrap.py install
+python3 installer/bootstrap.py install --apply
+# If Git is missing, explicitly allow system package-manager changes:
+python3 installer/bootstrap.py install --apply --allow-system-packages
+# Upgrade uses the recorded install method, or pass --method explicitly:
+python3 installer/bootstrap.py upgrade --apply
 ```
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P3 are in progress; P4–P7 remain planned. Cross-platform bootstrap, project attachment, live Claude CLI compatibility and usage-aware orchestration remain future work.
+Phase 12 tracks 7 milestones: P1–P4 are in progress; P5–P7 remain planned. The bootstrap planner is dry-run by default, requires --apply to install or upgrade, and requires --allow-system-packages before it can install Git through an OS package manager. Project attachment, live Claude CLI compatibility and usage-aware orchestration remain future work.
