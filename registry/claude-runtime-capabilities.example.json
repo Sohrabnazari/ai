@@ -1,0 +1,25 @@
+{
+  "snapshot_id": "example-unverified-runtime-snapshot",
+  "captured_at": "2026-11-29T00:00:00Z",
+  "cli_version": "not-captured",
+  "authentication": {
+    "method": "unknown",
+    "status": "unverified",
+    "api_key_detected": false
+  },
+  "models": [
+    {
+      "alias": "haiku",
+      "availability": "unverified"
+    },
+    {
+      "alias": "sonnet",
+      "availability": "unverified"
+    },
+    {
+      "alias": "opus",
+      "availability": "unverified"
+    }
+  ],
+  "source": "Example only; replace with a snapshot collected from the installed Claude Code runtime."
+}

@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/model-routing-policy.schema.json",
+  "title": "Claude Subscription Model Routing Policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_id",
+    "provider",
+    "execution_mode",
+    "authentication",
+    "models",
+    "routing",
+    "escalation",
+    "safety",
+    "optimization"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "policy_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]+$"
+    },
+    "provider": {
+      "const": "claude-code"
+    },
+    "execution_mode": {
+      "const": "subscription"
+    },
+    "authentication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "api_key_fallback",
+        "external_provider_fallback"
+      ],
+      "properties": {
+        "method": {
+          "const": "claude_subscription"
+        },
+        "api_key_fallback": {
+          "const": false
+        },
+        "external_provider_fallback": {
+          "const": false
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tier",
+          "alias",
+          "enabled",
+          "requires_runtime_verification"
+        ],
+        "properties": {
+          "tier": {
+            "enum": [
+              "lightweight",
+              "standard",
+              "advanced"
+            ]
+          },
+          "alias": {
+            "enum": [
+              "haiku",
+              "sonnet",
+              "opus"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "requires_runtime_verification": {
+            "const": true
+          }
+        }
+      }
+    },
+    "routing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_tier",
+        "task_dimensions",
+        "risk_floors",
+        "skill_retrieval"
+      ],
+      "properties": {
+        "default_tier": {
+          "enum": [
+            "lightweight",
+            "standard",
+            "advanced"
+          ]
+        },
+        "task_dimensions": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "enum": [
+              "complexity",
+              "risk",
+              "scope",
+              "uncertainty",
+              "autonomy"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "risk_floors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "high",
+            "critical"
+          ],
+          "properties": {
+            "high": {
+              "const": "advanced"
+            },
+            "critical": {
+              "const": "advanced"
+            }
+          }
+        },
+        "skill_retrieval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "source_of_truth",
+            "duplicate_skill_content"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "source_of_truth": {
+              "const": "existing-skill-registry"
+            },
+            "duplicate_skill_content": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "escalation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "max_retries",
+        "classify_failure_before_escalation",
+        "escalate_environment_failures"
+      ],
+      "properties": {
+        "path": {
+          "const": [
+            "lightweight",
+            "standard",
+            "advanced"
+          ]
+        },
+        "max_retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "classify_failure_before_escalation": {
+          "const": true
+        },
+        "escalate_environment_failures": {
+          "const": false
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_concurrent_workers",
+        "require_independent_review",
+        "require_human_merge_approval",
+        "require_human_approval_for_critical_changes",
+        "allow_autonomous_production_release"
+      ],
+      "properties": {
+        "max_concurrent_workers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "require_independent_review": {
+          "const": true
+        },
+        "require_human_merge_approval": {
+          "const": true
+        },
+        "require_human_approval_for_critical_changes": {
+          "const": true
+        },
+        "allow_autonomous_production_release": {
+          "const": false
+        }
+      }
+    },
+    "optimization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_token_reduction_per_success",
+        "target_is_hypothesis",
+        "preserve_prompt_cache_reuse"
+      ],
+      "properties": {
+        "target_token_reduction_per_success": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.8
+        },
+        "target_is_hypothesis": {
+          "const": true
+        },
+        "preserve_prompt_cache_reuse": {
+          "const": true
+        }
+      }
+    }
+  }
+}

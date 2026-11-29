@@ -246,3 +246,46 @@ This chart reports milestone state, not implementation effort. A1 is not complet
 | **Total** | **39** | **100%** |
 
 Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
+
+
+## Phase 11 — Claude Subscription Orchestration & Efficiency
+
+Phase 11 adds a Claude Code subscription-only execution policy. It does not add another provider, API billing, or remote runtime implementation to this repository.
+
+- [Claude orchestration architecture](claude-subscription-orchestration-architecture.md)
+- [Phase 11 implementation plan](claude-subscription-orchestration-plan.md)
+- [Routing policy](../registry/claude-routing-policy.json)
+- [Runtime capability snapshot example](../registry/claude-runtime-capabilities.example.json)
+- [Usage event schema](../schemas/agent-usage-event.schema.json)
+
+### Phase 11 milestones
+
+| ID | Deliverable | State on this branch | Runtime evidence |
+|---|---|---|---|
+| C1 | Subscription-only execution and billing boundary | Contract added | Not run |
+| C2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
+| C3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
+| C4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
+| C5 | Bounded orchestration and human approvals | Safety policy added | Not run |
+| C6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
+| C7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
+
+### Phase 11 progress
+
+- Contract areas represented on this branch: **7/7**.
+- Runtime milestones with verified evidence: **0/7**.
+- Runtime model availability and account authentication: **not verified**.
+- Actual subscription allowance integration: **not connected**.
+- Golden-task benchmark: **not run**.
+
+```mermaid
+xychart-beta
+  title "Phase 11 delivery evidence"
+  x-axis ["Contracts on branch", "Runtime verified"]
+  y-axis "Milestones" 0 --> 7
+  bar [7, 0]
+```
+
+The chart distinguishes artifacts present in this branch from working runtime behavior. It is not a release-readiness or overall platform-completion percentage.
+
+The roadmap now has **46 milestones across Phases 1–11**: 31 existing platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Counts describe milestone states, not effort-weighted completion.
