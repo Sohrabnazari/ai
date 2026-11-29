@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 8 milestones: P1–P8 are in progress; none is accepted complete. P8 adds local-private account entitlement evidence and premium-tier-aware eligibility; live account discovery remains pending. P5 has competing drafts #76/#78/#79; P6 has competing evidence drafts #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement is in this branch stacked on P7. Consolidate the competing P5/P6 drafts before merging.
+Phase 12 tracks 9 milestones: P1–P9 are in progress; none is accepted complete. P8 adds local-private account entitlement evidence and premium-tier-aware eligibility; live account discovery remains pending. P5 has competing drafts #76/#78/#79; P6 has competing evidence drafts #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement is tracked by PR #93; P9 adds the request-level model decision gate. Consolidate the competing P5/P6 drafts before merging.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
