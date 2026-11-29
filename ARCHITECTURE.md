@@ -129,3 +129,8 @@ A plan label is not proof of model, tool, context-window, parallelism, or remain
 The policy prefers an already connected eligible subscription. It prohibits quota pooling, identity switching to evade limits, automatic account rotation, automatic upgrades, and silent API fallback. Multiple eligible subscription accounts require operator selection; API candidates are only surfaced for explicit human approval. Credentials, account IDs, emails, billing data and real account snapshots never belong in this repository.
 
 See [P8 account entitlement plan](docs/phase-12-account-entitlements.md), [snapshot schema](schemas/account-entitlement-snapshot.schema.json), and [routing policy](registry/account-entitlement-routing-policy.json).
+
+
+### Tier-aware dispatch decision evaluator (Phase 12 P9)
+
+P9 evaluates a local P8 Claude entitlement snapshot against the dated plan catalog, P8 freshness policy, exact model evidence, and P7 authoritative usage evidence. It returns a decision record only; the AI Coding Hub must enforce the result before starting a worker. The advisor role is fixed to Opus and the worker role to Haiku. Unknown/stale evidence, separately billed Enterprise seats, API billing, role/model mismatch, or missing subscription access fails closed. Plan tier selects a workload band but never increases concurrency or proves model access. See the P9 account entitlement evaluator in docs/phase-12-account-entitlements.md.
