@@ -4,7 +4,7 @@ Status: consolidated roadmap. Phase states below distinguish merged work, open d
 
 ## Current repository delivery status
 
-The reusable template foundation is on `main`. Six follow-on phases exist as open stacked draft PRs. The integration branch includes those commits as ancestry and adds this cross-system architecture, data model, and machine-readable roadmap.
+The reusable template foundation is on `main`. Six follow-on template/hub phases exist as open stacked draft PRs. The Dify D1 assessment is a separate draft-PR workstream layered onto the integration branch; it does not renumber Phases 1–7.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
@@ -15,6 +15,7 @@ The reusable template foundation is on `main`. Six follow-on phases exist as ope
 | Safe installer | 1 | Draft PR | #4, depends on #3 |
 | Installer regression/release | 1 | Draft PR | #5, depends on #4 |
 | Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
+| Dify workflow orchestration | 1 of 5 | Draft PR | D1 in this branch; D2–D5 remain planned |
 | Global Brain | 8 | Planned | B1–B8 below |
 | Engineering OS | 9 | Planned | E1–E9 below |
 | Remote hub runtime | 7 | Proposed | H0–H6 in remote-hub implementation plan |
@@ -99,15 +100,39 @@ The detailed H0-H6 implementation plan remains in [remote-ai-hub-implementation-
 The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts are milestone counts, not code-completion percentages:
 
 - 1 merged foundation milestone.
-- 6 open draft-PR milestones (Phases 2–7).
-- 24 planned milestones across Global Brain (8), Engineering OS (9), and Hub runtime (7).
+- 7 open draft-PR milestones (Phases 2–7 plus Dify D1).
+- 28 planned milestones across Global Brain (8), Engineering OS (9), Hub runtime (7), and Dify D2–D5 (4).
+- 36 total milestones. These are delivery states, not effort percentages.
 
 ```mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "Planned"]
-  y-axis "Milestones" 0 --> 24
-  bar [1, 6, 24]
+  y-axis "Milestones" 0 --> 28
+  bar [1, 7, 28]
 ```
 
 The chart counts roadmap items only. It does not claim that 1/31 of all engineering effort is complete or that each milestone has equal effort. Update the JSON registry when a milestone's state changes; regenerate or update the table/chart in the same change.
+
+
+## Dify workflow orchestration track
+
+Dify is an optional workflow runtime connected through the AI Coding Hub. It does not own task state, approvals, project Git access, canonical Brain records, or native coding-agent model sessions.
+
+See [Dify architecture and integration boundaries](dify-workflow-orchestration.md) and the [five-phase implementation plan](dify-implementation-plan.md).
+
+| ID | Deliverable | Acceptance gate | State |
+|---|---|---|---|
+| D1 | Fit assessment, routing/MCP/data contracts, reusable pack and skill | Architecture boundaries and distribution contracts reviewed; validators pass | Draft PR |
+| D2 | Version-pinned task-router, PR-review, Brain-retrieval, and verified-summary workflows | Schema-valid outputs, scope enforcement, failure fixtures, and local smoke tests | Planned |
+| D3 | Hub adapter, MCP grants, task/run correlation | Hub records immutable workflow runs and enforces policy without duplicating task state | Planned |
+| D4 | Quality evaluation, tracing, redaction, and cost attribution | Comparable quality/cost/latency evidence and budget enforcement | Planned |
+| D5 | Private pilot and adoption decision | Security/license review plus at least five representative runs per accepted workflow | Planned |
+
+**Dify progress: 1/5 phases complete (20%).** This is phase-state accounting. The D1 PR delivers design and reusable contracts only; Dify is not deployed, and no production workflow has been validated.
+
+    xychart-beta
+      title "Dify workstream delivery state"
+      x-axis ["Complete", "Planned"]
+      y-axis "Phases" 0 --> 5
+      bar [1, 4]
