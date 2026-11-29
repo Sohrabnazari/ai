@@ -59,7 +59,7 @@
           "if": { "properties": { "status": { "const": "not_run" } }, "required": ["status"] },
           "then": {
             "properties": { "evidence_level": { "const": "none" } },
-            "not": { "required": ["evidence_sha256"] }
+            "not": { "anyOf": [{ "required": ["evidence_sha256"] }, { "required": ["tested_at"] }] }
           }
         },
         {

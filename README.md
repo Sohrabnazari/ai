@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P3 are in progress; P4–P7 remain planned. Cross-platform bootstrap, project attachment, live Claude CLI compatibility and usage-aware orchestration remain future work.
+Phase 12 tracks 7 milestones: P1–P4 and P6 are in progress; P5 and P7 remain planned. P5 can reuse the project attachment and provider projection implementation in PR #10, pending integration/review; P6 now has an evidence ledger, while live CLI capability runs remain pending.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -231,3 +231,15 @@ python3 installer/bootstrap.py upgrade
 The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#seven-milestones).
 
 P4 is now **in progress**; Phase 12 has 4/7 milestones in progress and 3/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
+
+
+### Phase 12 P6 — Claude Code runtime compatibility
+
+The capability matrix separates CLI documentation/flag support from real runtime evidence. It records the exact CLI version and host, then tracks sessions, subagents, worktrees, cancellation, and schema-validated structured output.
+
+\`\`\`bash
+python3 tools/claude_cli_compatibility.py init
+python3 tools/claude_cli_compatibility.py report ~/.local/share/ai-dev-kit/runtime-evidence/claude-code-capabilities.json
+\`\`\`
+
+See [P6 test scenarios and evidence rules](docs/phase-12-runtime-compatibility.md). Existing [PR #61 Haiku preflight](https://github.com/Sohrabnazari/ai/pull/61) is reused for its bounded JSON smoke test; this matrix adds the remaining capability evidence. The committed example is intentionally unverified (0/5).

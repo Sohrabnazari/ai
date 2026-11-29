@@ -23,6 +23,10 @@ jobs:
         run: python3 tests/machine/test_machine.py
       - name: Test cross-platform machine bootstrap planning and safety
         run: python3 tests/machine/test_bootstrap.py
+      - name: Test Claude CLI runtime compatibility evidence ledger
+        run: python3 tests/machine/test_claude_cli_compatibility.py
+      - name: Validate unverified Claude CLI compatibility fixture
+        run: python3 tools/claude_cli_compatibility.py validate registry/claude-cli-compatibility.example.json
       - name: Validate provider manifests
         run: python3 tests/providers/validate.py
       - name: Validate capability pack manifests
