@@ -69,7 +69,7 @@ def main():
         fail("P9 evaluator cannot claim live runtime verification")
     if registry.get("roadmap_reconciliation", {}).get("canonical_p8_p9_total") != 55:
         fail("canonical P8+P9 milestone total must remain 55 before Phase 13")
-    if registry.get("p11_provider_probe_candidates", {}).get("preferred_broader_probe_candidate", 120) != 120:
+    if registry.get("p11_provider_probe_candidates", {}).get("preferred_pr") != 120:
         fail("PR #120 must remain the preferred broader Phase 11 provider probe")
     if not any(item.get("pr") == 115 for item in registry.get("p8_hardening_followups", [])):
         fail("PR #115 private snapshot hardening must remain stacked on P8")
