@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "release_id": "claude-code-2.1.321",
+  "captured_at": "2026-11-29",
+  "minimum_runtime_for_release_bundle": "2.1.321",
+  "model_guidance": {
+    "default_for_most_coding": "claude-opus-5-5",
+    "open_ended_tasks": "claude-fable-5-2",
+    "fable_model_alias": "claude-fable-5-2",
+    "fable_minimum_runtime": "2.1.321",
+    "performance_claim": "Vendor-announced up to 30% faster than Fable 5.1; not an independently verified benchmark."
+  },
+  "plan_gates": {
+    "cloud_environment_setup": {
+      "published_eligible_tiers": ["pro", "max", "ultra"],
+      "other_tiers": "unknown_until_account_feature_is_verified",
+      "plan_tier_alone_is_sufficient": false,
+      "requires_runtime_feature_evidence": true,
+      "requires_fresh_usage_before_dispatch": true
+    },
+    "fable_5_2": {
+      "model_picker_evidence_required": true,
+      "promo": {
+        "pro_and_team_standard_end": "2026-11-16",
+        "max_ultra_team_premium_reset_deadline": "2027-03-08",
+        "reset_requires_paid_subscription_before": "2026-11-09T10:00:00-08:00",
+        "expired_promotion_must_not_be_assumed": true
+      },
+      "after_promotion": "Usage credits may be used only when the account owner has enabled them and current account evidence confirms eligibility.",
+      "plan_tier_alone_is_sufficient": false
+    }
+  },
+  "features": [
+    {"id":"cloud_environment_setup","introduced":"2.1.321","surfaces":["cloud","desktop"],"plan_gate":"cloud_environment_setup","summary":"Detect missing dependencies, network access and API keys; request approval for domains; collect secrets through a form that keeps key material out of model context; save approved environment setup.","safety":["Approve each new domain or environment change.","Enter secrets only through the dedicated secret form; never place values in prompts, logs, repository files or evidence.","Persist secret references, not plaintext values.","A failed setup script is not proof that the environment is ready."]},
+    {"id":"cloud_session_no_repository","introduced":"2.1.318","surfaces":["cloud","desktop","web","mobile"],"plan_gate":"runtime_feature_evidence","summary":"Start an Anthropic-hosted cloud session without attaching a repository."},
+    {"id":"storage_dialog","introduced":"2.1.321","surfaces":["desktop"],"command":"/storage","plan_gate":"no_published_plan_gate","summary":"Inspect session/worktree disk use and remove inactive tasks or unused worktrees.","safety":["Removing a worktree destroys its uncommitted changes.","Check dirty status and require explicit confirmation before deleting a dirty worktree.","Verify the UI summary; sessions, conversations and branches are expected to remain."]},
+    {"id":"usage_insights","introduced":"2.1.321","surfaces":["terminal"],"command":"/usage","plan_gate":"no_published_plan_gate","summary":"Show plan usage contributors and suggested remediations; pressing f asks Claude to attempt supported fixes.","safety":["Treat fixes as proposals, not automatic policy changes.","Review the first CLAUDE.md diff and every subsequent file/config diff before applying.","Make any persistent effort change visible to the operator."]},
+    {"id":"idle_compaction","introduced":"2.1.314","surfaces":["terminal","desktop","vscode"],"plan_gate":"no_published_plan_gate","summary":"Compact long idle conversations before prompt-cache expiry; disable through /config."},
+    {"id":"queued_message_restore","introduced":"2.1.321","surfaces":["desktop"],"plan_gate":"no_published_plan_gate","summary":"Restore queued messages after desktop restart, update or crash in local sessions."},
+    {"id":"model_switch_summarization","introduced":"2.1.321","surfaces":["terminal","desktop","vscode"],"plan_gate":"runtime_model_evidence","summary":"Summarize long conversations with the current model before switching when required by the target context window."},
+    {"id":"ultrathink","introduced":"2.1.321","surfaces":["terminal"],"plan_gate":"runtime_effort_evidence","summary":"One-turn xhigh-effort override; must not change the persistent session effort."},
+    {"id":"auto_mode_setup","introduced":"2.1.321","surfaces":["terminal"],"command":"/auto-mode-setup","plan_gate":"no_published_plan_gate","summary":"Draft a trust allowlist for repositories, domains and cloud storage from project context and recent commands.","safety":["Show the complete proposed allowlist before writing settings.","Require explicit approval for each repository, domain and storage target.","Reject wildcards and broad-domain trust by default.","Historical command execution is not authorization."]},
+    {"id":"block_writes_outside_working_directories","introduced":"2.1.314","surfaces":["terminal","desktop","vscode"],"plan_gate":"configuration_evidence","summary":"Block Write, Edit and NotebookEdit outside configured working directories in every permission mode.","safety":["Does not constrain shell commands, MCP tools or hooks; enforce those with separate permission controls."]},
+    {"id":"background_subagent_efficiency","introduced":"2.1.316","surfaces":["terminal"],"plan_gate":"runtime_version_evidence","summary":"Background subagent status updates use shorter notes; vendor reports about 5% less plan usage in tested Pro and Max sessions."}
+  ],
+  "policy": {
+    "unknown_plan":"needs_human",
+    "unknown_feature":"needs_human",
+    "unknown_model":"do_not_select",
+    "unknown_or_stale_usage":"block_dispatch",
+    "api_billing_fallback":false,
+    "account_rotation":false,
+    "quota_pooling":false,
+    "automatic_plan_upgrade":false,
+    "automatic_domain_trust":false,
+    "automatic_dirty_worktree_deletion":false
+  },
+  "workstream": {
+    "phase_count":5,
+    "phases":[
+      {"id":"R1","name":"Release inventory and compatibility mapping","state":"artifact_staged"},
+      {"id":"R2","name":"Tier-aware entitlement and model policy","state":"artifact_staged"},
+      {"id":"R3","name":"Runtime evidence contract and readiness evaluator","state":"in_progress"},
+      {"id":"R4","name":"Regression tests, CI and operator documentation","state":"in_progress"},
+      {"id":"R5","name":"Live account and runtime verification","state":"planned"}
+    ],
+    "accepted_complete":0,
+    "artifacts_staged":4,
+    "runtime_verified":0
+  }
+}
