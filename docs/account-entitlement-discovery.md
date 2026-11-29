@@ -56,17 +56,29 @@ The doctor checks only whether a small, fixed list of executable names exists on
 
 It does not execute those binaries, read credential stores, inspect browser profiles, inspect environment variables, check login status, or infer a subscription plan. A detected executable is not proof of an account or entitlement.
 
-### 2. Capture a plan tier from the official account UI
+### 2. Verify the current Claude CLI login (opt-in)
+
+~~~bash
+python3 tools/account_entitlement_discovery.py probe-auth --provider anthropic
+~~~
+
+This runs exactly the documented `claude auth status` command for the currently selected Claude CLI profile. The CLI may read its own local authentication state. The tool retains only the allowlisted authentication method, coarse status, and optional login expiry; it discards `configDirectory`, raw stdout/stderr, and all credential values. The command is bounded by an eight-second timeout and receives only a small environment allowlist; API-key environment variables are not forwarded.
+
+This probe does **not** discover the subscription tier, billing mode, model entitlements, remaining quota, or other configured accounts. In particular, `oauth_token` does not prove subscription billing; the billing mode and plan tier must still be read from the provider account UI. API-key methods must be recorded as API-metered. Unsupported/third-party/unknown methods fail closed.
+
+The probe is based on the official [Claude Code CLI reference](https://code.claude.com/docs/en/cli-reference), which documents the JSON fields `authMethod`, `configDirectory`, and (from CLI v2.1.318) `loginExpiresAt`.
+
+### 3. Capture a plan tier from the official account UI
 
 ~~~bash
 python3 tools/account_entitlement_discovery.py capture --provider openai
-python3 tools/account_entitlement_discovery.py capture --provider anthropic
+python3 tools/account_entitlement_discovery.py capture --provider anthropic --probe-auth
 python3 tools/account_entitlement_discovery.py capture --provider xai
 python3 tools/account_entitlement_discovery.py capture --provider cursor
 python3 tools/account_entitlement_discovery.py capture --provider google
 ~~~
 
-The guided capture asks for a non-identifying alias, plan tier, exact plan label, subscription state, billing mode, self-reported authentication status, and model names explicitly shown as available. Plan/model evidence is marked as an observed provider-account-UI claim; authentication is clearly self-reported. Quota remains `unknown` by design.
+The guided capture asks for a non-identifying alias, plan tier, exact plan label, subscription state, billing mode, and model names explicitly shown as available. With `--probe-auth` on Anthropic, authentication method/status and optional expiry come from the sanitized local CLI probe; without it, authentication remains self-reported. Plan/model evidence is marked as an observed provider-account-UI claim. Quota remains `unknown` by design.
 
 The default inventory path is `~/.config/ai-dev-kit/account-entitlements.json` (or `$XDG_CONFIG_HOME/ai-dev-kit/account-entitlements.json`). Files are written with mode `0600`; the tool refuses repository paths and symlink destinations. Existing aliases require the explicit `--replace-existing` flag.
 
@@ -101,7 +113,7 @@ Phase 12 P7 remains the run-time safety gate for Claude pause/resume. This provi
 | U5 | Fail-closed account and dispatch eligibility | In progress | Evaluator and synthetic regression coverage |
 | U6 | Local inventory, CLI discovery, and guided plan-tier capture | In progress — extended in this PR | Offline doctor, guided capture, private local write, plan-aware report |
 
-**Phase 13 has 6 subphases. Five of six (83.3%) have implementation artifacts; none is accepted complete yet.** U4 remains planned until supported official account/quota sources and their access terms are verified. Real provider account adapters verified: 0. CI and owner review for this extension are pending.
+**Phase 13 has 6 subphases. Five of six (83.3%) have implementation artifacts; none is accepted complete yet.** U6 now includes an opt-in Claude CLI auth-status probe. U4 remains planned until supported official account/quota sources and their access terms are verified. Auth-only CLI probe coverage: 1/5 providers; account/usage adapters verified: 0. CI and owner review for this extension are pending.
 
 ## Data and chart
 
@@ -111,7 +123,8 @@ The existing test fixture contains one synthetic paid-tier account, synthetic mo
 |---|---:|
 | Synthetic accounts in fixture | 1 |
 | Real user accounts imported | 0 |
-| Provider account adapters verified | 0 |
+| Auth-only CLI probes implemented | 1 / 5 |
+| Provider account/quota adapters verified | 0 |
 | Phase 13 work packages with implementation artifacts | 5 / 6 |
 | Live dispatches performed | 0 |
 | Account credentials/identifiers committed | 0 |
@@ -131,7 +144,7 @@ This chart measures repository artifacts only. It does not claim account verific
 - Account inventory remains local-private; never commit a populated inventory.
 - No provider credentials, cookies, account identifiers, emails, or raw usage exports are stored.
 - No scraping, undocumented endpoint, token extraction, account sharing, quota pooling, geographic restriction bypass, or subscription identity switching.
-- The doctor checks executable presence only and never runs provider CLIs.
+- The default doctor checks executable presence only. Only the explicit Anthropic `probe-auth` command runs a provider CLI; it invokes `claude auth status` and discards raw output/configuration paths.
 - Plan/model values are operator-observed from the provider account UI; authentication status is self-reported.
 - Quota remains unknown until an authoritative supported source is available. A plan tier alone never authorizes dispatch.
 - Human approval is required to link accounts or change plan/billing configuration.
