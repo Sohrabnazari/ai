@@ -82,7 +82,7 @@ The guided capture asks for a non-identifying alias, plan tier, exact plan label
 
 The default inventory path is `~/.config/ai-dev-kit/account-entitlements.json` (or `$XDG_CONFIG_HOME/ai-dev-kit/account-entitlements.json`). Files are written with mode `0600`; the tool refuses repository paths and symlink destinations. Existing aliases require the explicit `--replace-existing` flag.
 
-### 3. Review eligibility without treating a plan as quota
+### 4. Review eligibility without treating a plan as quota
 
 ~~~bash
 python3 tools/account_entitlement_discovery.py report
