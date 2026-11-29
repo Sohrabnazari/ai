@@ -109,7 +109,27 @@
                 "format": "date-time"
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "verification_state": {
+                      "const": "verified"
+                    }
+                  },
+                  "required": [
+                    "verification_state"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "verification_source",
+                    "verified_at"
+                  ]
+                }
+              }
+            ]
           },
           "access": {
             "type": "object",
@@ -222,7 +242,27 @@
                   "type": "string"
                 }
               },
-              "additionalProperties": false
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "verification_state": {
+                        "const": "verified"
+                      }
+                    },
+                    "required": [
+                      "verification_state"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "source",
+                      "verified_at"
+                    ]
+                  }
+                }
+              ]
             },
             "uniqueItems": true
           },
