@@ -209,3 +209,11 @@ For every account the operator chooses to evaluate, keep separate fields for:
 - operational capability and whether the account is actually connected/usable.
 
 A plan tier alone must never promote an account to eligible. Eligibility requires the capability needed by the task plus fresh account and usage evidence. Unknown, stale, or ambiguous values remain conditional and require operator review. No real account was inspected while updating this PR.
+
+## R2 account-evidence hardening follow-up
+
+The release-specific account join reuses the Phase 12 Claude snapshot helper. Regression gates require the complete usage-evidence tuple (confidence, source, and capture mode), use the exact claude-fable-5-2 runtime alias, and distinguish model visibility from included plan allowance. A Pro account may show the model but is not treated as having included Fable allowance; Max/Ultra require the exact alias plus the catalog entitlement. The Pro/Team Standard promotion remains expired as of November 29, 2026.
+
+The CLI template command uses the same private writer as the library helper: outside the repository, exclusive-create, and mode 0600. It cannot bypass those protections.
+
+R2 follow-up acceptance: incomplete evidence returns a controlled validation error, Fable access requires exact runtime model evidence and tier allowance, and CLI template creation enforces the private-file boundary. Live account verification remains operator work.
