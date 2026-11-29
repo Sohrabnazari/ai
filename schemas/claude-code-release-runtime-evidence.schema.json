@@ -159,8 +159,12 @@
             ]
           },
           "verified_at": {
-            "type": "string",
-            "format": "date-time"
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Null only when state is unknown."
           }
         }
       }
@@ -202,8 +206,12 @@
           ]
         },
         "verified_at": {
-          "type": "string",
-          "format": "date-time"
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "Null only when state, source, and confidence are all unknown."
         },
         "reset_at": {
           "type": "string",
@@ -237,8 +245,12 @@
           ]
         },
         "verified_at": {
-          "type": "string",
-          "format": "date-time"
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "Null only when both billing observations, source, and confidence are all unknown."
         },
         "source": {
           "enum": [
@@ -280,8 +292,12 @@
           ]
         },
         "verified_at": {
-          "type": "string",
-          "format": "date-time"
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "Null only when state is unknown."
         }
       }
     }
