@@ -11,6 +11,7 @@
     "plan_tier",
     "auth_method",
     "api_key_env_present",
+    "authentication_observed_at",
     "plan_evidence",
     "usage_evidence",
     "usage_state",
@@ -57,6 +58,11 @@
     },
     "api_key_env_present": {
       "type": "boolean"
+    },
+    "authentication_observed_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Timestamp of the most recent local subscription-authentication verification; never a session identifier."
     },
     "plan_evidence": {
       "type": "object",
