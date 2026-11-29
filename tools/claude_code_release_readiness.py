@@ -138,7 +138,7 @@ def probe_cli_version() -> tuple[str, str]:
         return "0.0.0", "unknown"
     safe_env = {
         key: os.environ[key]
-        for key in ("PATH", "HOME", "USERPROFILE", "SYSTEMROOT", "WINDIR")
+        for key in ("PATH", "SYSTEMROOT", "WINDIR")
         if key in os.environ
     }
     try:
