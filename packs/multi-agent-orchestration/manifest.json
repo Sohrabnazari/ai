@@ -1,0 +1,47 @@
+{
+  "id": "multi-agent-orchestration",
+  "name": "Multi-agent orchestration",
+  "version": "0.1.0",
+  "description": "Provider-neutral operating model, research assessment, and benchmark protocol for coordinated AI coding teams.",
+  "dependencies": {
+    "core": "0.3.0",
+    "skills": [
+      "multi-agent-evaluation"
+    ]
+  },
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install /path multi-agent-orchestration --apply",
+  "files": [
+    {
+      "source": "README.md",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/README.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "team-operating-model.md",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/team-operating-model.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "benchmark-protocol.md",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/benchmark-protocol.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "research-assessment.md",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/research-assessment.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "roadmap.md",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/roadmap.md",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
+}
