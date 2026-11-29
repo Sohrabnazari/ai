@@ -149,3 +149,54 @@ Team usage is per member: Standard seats have 1.25x Pro per-session allowance; P
 The catalog deliberately does not translate plan tiers into fixed token quotas or automatic concurrency. Runtime `/model` evidence determines actual model access; P7's authoritative usage gate must be rechecked before each dispatch.
 
 Official sources and their capture date are recorded in `registry/claude-plan-entitlements.json`. See also [Claude pricing](https://claude.com/pricing), [Claude Code plan access](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [Claude Code usage and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code), and [usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work).
+
+
+## P9 — tier-aware dispatch decision evaluator
+
+P9 converts the validated P8 account snapshot into a deterministic `eligible`, `needs_human`, `paused`, or `blocked` decision for one exact requested model. It is a policy evaluator only: it never starts a Claude session, launches an agent, or dispatches work.
+
+The evaluator reuses P8's snapshot validation and entitlement recommendation as the source of truth. It adds an exact-model gate and applies the stricter P8 routing-policy freshness window for plan evidence.
+
+### Decision requirements
+
+- Subscription status must be active or trial; expired/suspended subscriptions are blocked.
+- Authentication must be verified and no older than the configured 60-minute window.
+- Plan evidence must be verified and no older than the configured 168-hour window.
+- Usage must be authoritative and no older than 15 minutes. Estimated/token-derived usage is never quota evidence.
+- A fresh authoritative `limit_reached` signal pauses dispatch; near-limit, unknown, stale, or unavailable usage requires human review.
+- The exact requested model must be present in the current runtime `/model` evidence.
+- Team seat evidence requires organization-admin provenance. Consumption-billed Enterprise seats and API PAYG are not treated as included subscription allowance.
+- Fable remains human-gated because its separate allowance is not represented in the current snapshot contract.
+- Plan tier selects the catalog workload band and task classes (Pro bounded, Max balanced, Ultra sustained); verified Ultra is required for long-running tasks and the weekly-only usage window.
+- Plan tier never increases the two-session concurrency ceiling.
+- API fallback, external-provider fallback, account rotation, quota pooling, and automatic upgrades remain disabled.
+
+### Local evaluation
+
+```bash
+python3 tools/account_entitlement_decision.py \
+  --snapshot ~/.config/ai-dev-kit/accounts/claude-primary.json \
+  --model sonnet
+```
+
+Exit code `0` means the decision is eligible. Exit code `1` means blocked, paused, or human review is required. Exit code `2` means the local snapshot/policy could not be read.
+
+### P9 progress
+
+| Sub-phase | Deliverable | State |
+|---|---|---|
+| 1 | Strict dispatch-decision schema | Added |
+| 2 | Deterministic P8-backed evaluator and exact-model gate | Added |
+| 3 | Regression tests for account, plan, usage, model and safety gates | Added |
+| 4 | CI and operator documentation | Added; Actions validation pending |
+
+**P9 artifact coverage: 4/4 (100%). Accepted complete: 0/4 until CI and owner review pass. Live provider accounts inspected: 0.**
+
+```mermaid
+xychart-beta
+  title "P9 dispatch evaluator artifact coverage"
+  x-axis ["Schema", "Evaluator", "Tests", "CI/docs"]
+  y-axis "Artifacts (%)" 0 --> 100
+  bar [100, 100, 100, 100]
+```
+
