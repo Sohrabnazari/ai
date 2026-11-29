@@ -1,3 +1,11 @@
+## Unreleased — Phase 13 Claude CLI auth-status evidence
+
+- Added an explicit Anthropic-only probe for the documented `claude auth status` command; the default doctor remains executable-presence-only.
+- Retains only auth method, coarse status, and optional login expiry; discards configuration paths, raw output, and credential values, with a bounded timeout and minimal environment allowlist.
+- Added an optional `capture --probe-auth` path while keeping plan tier, billing mode, model access, and quota as separate evidence; API-key authentication cannot be represented as subscription billing.
+- Extended the local inventory authentication evidence fields and fail-closed eligibility check for unknown auth methods.
+- Added synthetic probe schema/fixture, regression tests, and CI coverage. No live provider account was probed by CI.
+
 ## Unreleased — Phase 13 local provider CLI and plan-tier discovery
 
 - Added an executable-presence-only doctor for OpenAI Codex, Claude Code, Grok, Cursor Agent, and Gemini CLI candidates; no provider command is executed.
