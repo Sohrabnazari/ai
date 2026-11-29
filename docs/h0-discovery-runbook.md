@@ -144,24 +144,27 @@ A plain Docker container may be acceptable for a single-user trusted-host protot
 
 ## H0-03 — Deployment and operations decisions
 
-Complete this decision record before selecting production infrastructure. Unknown values must remain `TBD`; do not infer them from a provider's marketing documentation.
+Earlier planning has already established several provisional constraints. Preserve them unless a later review explicitly changes them. The remaining unknowns must stay `TBD`; do not infer them from provider marketing documentation.
 
-| Decision | Options to evaluate | Decision / rationale |
+| Decision | Options to evaluate | Current decision / rationale |
 |---|---|---|
-| Initial operating mode | Single-user / multi-user | TBD |
-| Host ownership | Existing workstation / dedicated server / cloud VM | TBD |
-| Host OS and architecture | Exact distro, kernel, CPU architecture | TBD |
-| Remote access | VPN-only / public HTTPS behind identity-aware access | TBD |
-| Identity | Local single-user auth / OIDC provider | TBD |
-| Secret storage | Host secret store / dedicated secret manager | TBD |
-| Provider credentials | API credentials / worker-local interactive login / brokered OAuth | TBD |
-| First provider | Evidence-backed provider from H0-01 | TBD |
-| Worker isolation | Rootless container / gVisor / microVM / other | TBD |
-| Persistent storage | Workspace volumes, artifact store, backup target | TBD |
-| Concurrency | Initial simultaneous workers and resource budget | TBD |
-| Retention | Source snapshots, logs, prompts, artifacts, audit records | TBD |
-| Network egress | Default-deny policy and explicit provider/dependency allowlist | TBD |
-| Recovery | Backup frequency, restore objective, worker restart behavior | TBD |
+| Initial operating mode | Single-user / multi-user | **Single-user first**; defer multi-user until isolation and authorization are proven |
+| Host ownership | Existing workstation / dedicated server / cloud VM | **Existing US server, self-hosted**; exact provider and host inventory TBD |
+| Host OS and architecture | Exact distro, kernel, CPU architecture | **Hardened Linux**; exact distro, kernel, CPU, RAM, and disk TBD |
+| Remote access | VPN-only / public HTTPS behind identity-aware access | **Private access via Tailscale or WireGuard**; choose one during H0 |
+| Edge / reverse proxy | Caddy / other | **Caddy + TLS** planned; deployment configuration not yet validated |
+| Identity | Local single-user auth / OIDC provider | Separate API/CLI authentication paths required; exact identity provider TBD |
+| Secret storage | Host secret store / dedicated secret manager | Runtime-injected secrets required; implementation choice TBD |
+| Provider credentials | API credentials / worker-local interactive login / brokered OAuth | Separate provider API routing from native CLI login; exact credential modes and available subscriptions TBD |
+| First provider | Evidence-backed provider from H0-01 | TBD; select only after runtime evidence |
+| Model gateway | LiteLLM / alternative | **LiteLLM is the preferred candidate**, behind a provider-independent interface; compatibility remains to be tested |
+| Worker isolation | Rootless container / gVisor / microVM / other | **Docker workers + Git worktrees** for the initial spike; hardening level must be proven; no host Docker socket |
+| Persistent storage | Workspace volumes, artifact store, backup target | Persistent project checkouts and backups required; capacity and storage target TBD |
+| Concurrency | Initial simultaneous workers and resource budget | **Maximum two concurrent code-writing agents** for the initial target; benchmark host capacity |
+| Autonomy / approvals | Manual / semi-autonomous / autonomous | **Semi-autonomous**; human approval for consequential actions |
+| Retention | Source snapshots, logs, prompts, artifacts, audit records | TBD; define before production use |
+| Network egress | Default-deny policy and explicit provider/dependency allowlist | Default-deny with documented provider/dependency exceptions |
+| Recovery | Backup frequency, restore objective, worker restart behavior | Backups and restore testing required; RPO/RTO and schedule TBD |
 | Budget | Monthly infrastructure cap and per-task/provider budget | TBD |
 
 ### Non-negotiable deployment defaults
