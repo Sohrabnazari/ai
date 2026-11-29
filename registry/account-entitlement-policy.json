@@ -23,7 +23,7 @@
     "automatic_account_switching_allowed": false
   },
   "eligibility": {
-    "provider_must_be_enabled_in_provider_routing_registry": true,
+    "provider_must_be_enabled_in_phase_12_claude_routing_policy": true,
     "account_must_be_connected": true,
     "account_must_be_selected": true,
     "runtime_compatibility_must_be_passed": true,
