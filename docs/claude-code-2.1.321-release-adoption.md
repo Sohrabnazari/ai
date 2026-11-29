@@ -337,7 +337,7 @@ python3 tools/claude_code_release_readiness.py report \
   --account-snapshot /path/to/claude-secondary.json --runtime-evidence /path/to/claude-secondary-runtime.json
 ```
 
-The report is advisory and fail-closed. It does not read credentials, call provider APIs, launch Claude, enable credits, start cloud sessions, change settings, or delete worktrees. Unknown/stale evidence remains blocked or conditional. Multiple eligible subscriptions require operator choice.
+The report is advisory and fail-closed. It does not read credentials, call provider APIs, launch Claude, enable credits, start cloud sessions, change settings, or delete worktrees. Unknown/stale evidence remains blocked or conditional. The report evaluates each explicitly connected account separately and returns eligible account aliases per dispatchable feature. If more than one account is eligible for the same feature, it marks that feature as requiring operator choice and provides no recommended account. It never selects, rotates, or pools accounts automatically.
 
 ### Runtime readiness implementation subphases
 
