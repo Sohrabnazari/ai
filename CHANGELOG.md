@@ -9,6 +9,13 @@
 
 # Changelog
 
+## Unreleased — Personal Visibility offline rehearsal
+
+- Added an explicitly synthetic 30-day reporting fixture for LinkedIn, X, GitHub, and blog metrics.
+- Added deterministic validation for date windows, platform-native metrics, privacy/credential exclusion, and zero external writes.
+- Added CI coverage, reproducible Markdown reporting, and a charted dry-run report. Live profile auditing and publishing remain blocked pending explicit authorization.
+
+
 ## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
 
 - Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.
