@@ -255,3 +255,20 @@ python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
 Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+
+
+## Phase 13 — Subscription Account Entitlement and Capacity Discovery
+
+Phase 13 adds account-level discovery on top of Phase 11 routing and Phase 12 usage/recovery contracts. It checks which configured subscription slots are authenticated, what provider-defined premium tier each account actually has, whether the subscription is active, what authoritative usage window remains, and what concurrency the installed runtime has proven.
+
+- [Architecture, account data contract and rollout](docs/subscription-account-capacity-discovery.md)
+- [Account snapshot schema](schemas/subscription-account-snapshot.schema.json)
+- [Capacity decision schema](schemas/subscription-capacity-decision.schema.json)
+- [Example policy](registry/subscription-account-capacity-policy.example.json)
+- [Decision engine](tools/subscription_account_capacity.py)
+
+The initial rollout starts at one global session and allows growth only up to two global sessions/two per account. The effective cap is the minimum of verified tier limits, tested runtime concurrency, operator limits, policy limits and authoritative usage headroom. A higher premium tier alone does not increase concurrency; scale-up also needs two fresh authoritative observations, three successful canary tasks and explicit operator approval.
+
+Unknown plan/usage, stale observations or unverified runtime evidence block automatic growth. Account rotation, quota failover, API fallback and mid-task account switching are prohibited. The committed examples are synthetic; no real account was queried or exported.
+
+Phase 13 has **7 subphases (AC1–AC7)**. Contract artifacts are represented **7/7**; live account and concurrency verification is **0/7**. The integrated roadmap now tracks **60 milestones across 13 numbered phases/workstreams** (1 merged, 6 draft PR, 29 in progress, 24 planned).
