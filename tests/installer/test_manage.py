@@ -68,7 +68,7 @@ class InstallerTests(unittest.TestCase):
   self.assertIn("multi-agent-orchestration",run_real("plan",self.target,"multi-agent-orchestration").stdout)
   run_real("install",self.target,"multi-agent-orchestration","--apply")
   pack_root=self.target/".ai/vendor/packs/multi-agent-orchestration"
-  expected={"README.md","team-operating-model.md","benchmark-protocol.md","research-assessment.md","roadmap.md"}
+  expected={"README.md","team-operating-model.md","benchmark-protocol.md","research-assessment.md","roadmap.md","hermes-runtime-integration.md"}
   self.assertEqual({p.name for p in pack_root.iterdir()},expected)
   lock=json.loads((self.target/".ai/lock.json").read_text())
   self.assertIn("multi-agent-orchestration",lock["packs"])
