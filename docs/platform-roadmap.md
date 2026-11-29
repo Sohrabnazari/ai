@@ -17,7 +17,7 @@ The reusable template foundation is on main. Six follow-on phases exist as open 
 | Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
 | Global Brain | 8 | 2 in progress, 6 planned | B1–B2 in this branch; B3–B8 planned |
 | Engineering OS | 9 | 2 in progress, 7 planned | E1–E2 in this branch; E3–E9 planned |
-| Remote hub runtime | 7 | Planned | H0–H6 in remote-hub implementation plan |
+| Remote hub runtime | 7 | H0 in progress, H1–H6 planned | H0 evidence runbook and fixtures added; provider/worker execution remains pending |
 
 ## Delivery dependency graph
 
@@ -77,11 +77,11 @@ E1 schemas: [project.schema.json](../schemas/project.schema.json) and [initiativ
 
 ## Remote AI Coding Hub track
 
-The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementation-plan.md](remote-ai-hub-implementation-plan.md).
+The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementation-plan.md](remote-ai-hub-implementation-plan.md). H0 execution artifacts are defined in [the H0 spike runbook](hub-h0-spike-runbook.md) and [decision record](hub-h0-decision-record.md).
 
 | ID | Scope | Exit condition |
 |---|---|---|
-| H0 | Provider execution and worker isolation spikes; deployment/auth decisions | Reproducible evidence for one viable provider and secure worker boundary |
+| H0 | Provider execution and worker isolation spikes; deployment/auth decisions | Runbook, evidence schema, and templates added; live provider/worker tests still pending |
 | H1 | API, identity, PostgreSQL, durable state, audit | Authenticated, restart-safe project/task/run foundation |
 | H2 | Worker image, persistent workspace, task worktree, artifacts | Isolated worker returns patch, logs, exit codes, and artifacts |
 | H3 | Model gateway and first provider adapter | Bounded provider run with credential isolation and usage attribution |
@@ -104,15 +104,15 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 4 active milestones in this branch (B1, B2, E1, E2).
-- 20 planned milestones.
+- 5 active milestones across the current implementation branches (B1, B2, E1, E2, H0).
+- 19 planned milestones.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 20
-  bar [1, 6, 4, 20]
+  bar [1, 6, 5, 19]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
