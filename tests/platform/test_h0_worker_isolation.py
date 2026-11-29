@@ -91,6 +91,21 @@ class WorkerIsolationProbeTests(unittest.TestCase):
             with self.assertRaises(MODULE.ProbeError):
                 MODULE.write_evidence(output, [record])
 
+    def test_rejects_remote_docker_hosts(self):
+        for endpoint in ("ssh://production.example", "tcp://10.0.0.5:2376", "https://docker.example"):
+            with self.subTest(endpoint=endpoint), patch.dict(os.environ, {"DOCKER_HOST": endpoint}, clear=True):
+                with self.assertRaisesRegex(MODULE.ProbeError, "remote Docker hosts are disabled"):
+                    MODULE.minimal_env()
+
+    def test_rejects_non_default_docker_context(self):
+        with patch.dict(os.environ, {"DOCKER_CONTEXT": "production"}, clear=True):
+            with self.assertRaisesRegex(MODULE.ProbeError, "custom Docker contexts are disabled"):
+                MODULE.minimal_env()
+
+    def test_forces_local_default_context_when_no_host_is_set(self):
+        with patch.dict(os.environ, {"PATH": "/usr/bin"}, clear=True):
+            self.assertEqual(MODULE.minimal_env(), {"PATH": "/usr/bin", "DOCKER_CONTEXT": "default"})
+
     def test_minimal_environment_does_not_forward_provider_or_proxy_secrets(self):
         with patch.dict(os.environ, {
             "PATH": "/usr/bin", "HOME": "/home/operator",
