@@ -44,6 +44,19 @@ class ProjectTemplateTests(unittest.TestCase):
             self.assertIn("pnpm-workspace", result.stdout)
             self.assertFalse((target / ".ai").exists())
 
+    def test_frontend_plan_delegates_to_safe_pack_manager(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = self.run_cli("plan", directory, "frontend-review")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Resolved packs: frontend -> review-loop", result.stdout)
+            self.assertIn(".ai/vendor/packs/frontend/", result.stdout)
+            self.assertFalse((Path(directory) / ".ai").exists())
+
+    def test_generator_refuses_template_repository_as_target(self):
+        result = self.run_cli("apply", ROOT, "generic")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Refusing to install into this template repository", result.stderr)
+
     def test_apply_creates_manifest_and_refuses_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory)
