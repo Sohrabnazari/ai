@@ -53,4 +53,4 @@ The old branch must not be treated as a second decision authority. PR #84 is the
 - Original PR: https://github.com/Sohrabnazari/ai/pull/94
 - Canonical successor: https://github.com/Sohrabnazari/ai/pull/84
 - Host inventory foundation: https://github.com/Sohrabnazari/ai/pull/72
-- Current H0-03 plan: ../h0-implementation-plans/h0-03-deployment-identity-and-secrets.md
+- Current H0-03 plan: ../../h0-implementation-plans/h0-03-deployment-identity-and-secrets.md
