@@ -147,4 +147,4 @@ Reusable, project-agnostic implementation plans for the H0 readiness work are in
 
 ## Closed pull request plan archive
 
-Historical design notes for closed or superseded implementation PRs are indexed in [plan/pr/](plan/pr/README.md). Each archived PR has its own folder and README documenting scope, changes, validation, closure reason, and canonical successor. These are historical records, not proof of current runtime readiness.
+Historical design notes for closed or superseded implementation PRs are indexed in [docs/pr/](docs/pr/README.md). Each archived PR has its own folder and README documenting scope, changes, validation, closure reason, and canonical successor. These are historical records, not proof of current runtime readiness.
