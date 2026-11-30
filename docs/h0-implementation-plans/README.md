@@ -65,4 +65,4 @@ These links are audit references, not assertions that the PRs are merged or that
 
 ## Closed pull request history
 
-The [closed H0-related PR archive](../../plan/pr/README.md) preserves the rationale, design details, validation boundaries, and successor links for superseded or closed work. Consult it before reviving an older branch or reimplementing a previously attempted slice.
+The [closed H0-related PR archive](../pr/README.md) preserves the rationale, design details, validation boundaries, and successor links for superseded or closed work. Consult it before reviving an older branch or reimplementing a previously attempted slice.
