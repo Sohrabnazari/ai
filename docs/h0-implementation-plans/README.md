@@ -61,3 +61,8 @@ The repository already has prior H0 protocol, preflight, probe and evidence-vali
 - [PR #132 — H0 evidence bundle validator](https://github.com/Sohrabnazari/ai/pull/132)
 
 These links are audit references, not assertions that the PRs are merged or that their proposed checks have passed in a live environment.
+
+
+## Closed pull request history
+
+The [closed H0-related PR archive](../../plan/pr/README.md) preserves the rationale, design details, validation boundaries, and successor links for superseded or closed work. Consult it before reviving an older branch or reimplementing a previously attempted slice.
