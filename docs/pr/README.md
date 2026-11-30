@@ -4,7 +4,7 @@ This directory preserves the design history of closed pull requests that materia
 
 Each entry uses the original PR number and a normalized title slug:
 
-`plan/pr/<number>-<pr-title-slug>/README.md`
+`docs/pr/<number>-<pr-title-slug>/README.md`
 
 The archive is explanatory documentation, not a source of truth for current runtime behavior. A closed PR may have been superseded, duplicated, or retained as a historical reference. Always follow the canonical successor links and inspect the current branch/PR state before implementing anything.
 
