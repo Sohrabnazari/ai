@@ -36,5 +36,5 @@ This is a design-history record, not a claim that the old implementation was mer
 - Original PR: https://github.com/Sohrabnazari/ai/pull/18
 - Earlier canonical protocol: https://github.com/Sohrabnazari/ai/pull/13
 - Expanded canonical protocol: https://github.com/Sohrabnazari/ai/pull/24
-- Current H0-01 plan: ../h0-implementation-plans/h0-01-provider-cli-execution.md
-- Current H0-02 plan: ../h0-implementation-plans/h0-02-worker-isolation-and-workspaces.md
+- Current H0-01 plan: ../../h0-implementation-plans/h0-01-provider-cli-execution.md
+- Current H0-02 plan: ../../h0-implementation-plans/h0-02-worker-isolation-and-workspaces.md
