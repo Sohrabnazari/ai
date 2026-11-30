@@ -52,5 +52,5 @@ Use PR #132 as the canonical continuation. Do not revive PR #124 independently.
 - Canonical successor: https://github.com/Sohrabnazari/ai/pull/132
 - H0 protocol: https://github.com/Sohrabnazari/ai/pull/24
 - Worker smoke probe: https://github.com/Sohrabnazari/ai/pull/86
-- H0-01 plan: ../h0-implementation-plans/h0-01-provider-cli-execution.md
-- H0-02 plan: ../h0-implementation-plans/h0-02-worker-isolation-and-workspaces.md
+- H0-01 plan: ../../h0-implementation-plans/h0-01-provider-cli-execution.md
+- H0-02 plan: ../../h0-implementation-plans/h0-02-worker-isolation-and-workspaces.md
