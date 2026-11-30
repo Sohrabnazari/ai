@@ -139,3 +139,7 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/frontend/worktrees.md` | One checkout per ticket. |
 | `packs/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
+
+## Remote AI Hub implementation plans
+
+Reusable, project-agnostic implementation plans for the H0 readiness work are in [`docs/h0-implementation-plans/`](docs/h0-implementation-plans/README.md). They cover provider CLI execution, isolated workers and Git workspaces, and deployment/identity/secrets. Use them when onboarding a new project; fill project-specific discovery and decision records in that project rather than copying environment-specific assumptions into this toolkit.
