@@ -49,5 +49,5 @@ When adopting this in a new project, reconcile the seven scenario ideas with the
 
 - Original PR: https://github.com/Sohrabnazari/ai/pull/65
 - Orchestrator foundation: https://github.com/Sohrabnazari/ai/pull/53
-- Current H0-02 plan: ../h0-implementation-plans/h0-02-worker-isolation-and-workspaces.md
+- Current H0-02 plan: ../../h0-implementation-plans/h0-02-worker-isolation-and-workspaces.md
 - H0 archive index: ../README.md
