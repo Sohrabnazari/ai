@@ -422,6 +422,9 @@ def cmd_run(args: argparse.Namespace) -> int:
     if not shutil.which(executable):
         raise SystemExit(f"Provider executable not found: {executable}")
     model = args.model or item.get("model", "auto")
+    effort = None
+    if provider == "grok-build" and not args.model and not args.model_alias:
+        model = item.get("modelAliases", {}).get("Neon High", {}).get("modelId", "gemini-4-neon")
     if args.model_alias:
         if provider not in ("cursor", "grok-build"):
             raise SystemExit("--model-alias is only supported by the Cursor and Grok Build adapters.")
