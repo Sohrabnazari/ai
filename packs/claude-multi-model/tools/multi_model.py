@@ -168,6 +168,19 @@ def provider_eligibility(root: Path, provider: str, item: dict[str, Any], config
         if blocked or any(path.is_file() for path in env_files):
             return False, "non-subscription-auth-source", "API/Vertex environment credentials or Gemini .env files are present."
         return True, "automated", "Subscription attested, quota snapshot fresh, CLI installed, and API billing sources absent."
+    if adapter == "grok-cli":
+        command = item.get("command", "grok")
+        if not shutil.which(command):
+            return False, "cli-missing", f"Executable not found: {command}"
+        if os.environ.get("XAI_API_KEY"):
+            return False, "non-subscription-auth-source", "XAI_API_KEY is set; Grok Build must use browser OAuth, not API-key billing."
+        models = subprocess.run([command, "models"], cwd=project_dir or root, text=True, capture_output=True)
+        if models.returncode != 0:
+            return False, "not-authenticated-or-model-list-failed", "Run grok login with browser OAuth and verify the account's model list."
+        model_ids = [entry.get("modelId") for entry in item.get("modelAliases", {}).values() if entry.get("modelId")]
+        if not any(model_id in models.stdout for model_id in model_ids):
+            return False, "model-unavailable", "The signed-in Grok Build account does not list Gemini 4 Neon or Gemini 4 Carbon."
+        return True, "automated", "Legacy Other Models pool is owner-attested, quota snapshot is fresh, browser OAuth is usable, and at least one configured Gemini model is listed."
     if adapter == "codex-cli":
         command = item.get("command", "codex")
         if not shutil.which(command):
