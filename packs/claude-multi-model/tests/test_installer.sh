@@ -15,6 +15,9 @@ printf '{"owner":"project"}\n' > "$TMP/.ai/multi-model.json"
 "$ROOT/copy-into.sh" "$TMP" claude-multi-model
 
 test -f "$TMP/.claude/commands/multi-model.md"
+test -f "$TMP/AGENTS.md"
+test -f "$TMP/GEMINI.md"
+test -f "$TMP/.gemini/settings.json"
 test -f "$TMP/.claude/agents/subscription-auditor.md"
 test -f "$TMP/.claude/agents/independent-reviewer.md"
 test -x "$TMP/tools/ai/multi_model.py"
