@@ -272,11 +272,27 @@ def cmd_run(args: argparse.Namespace) -> int:
         if model and model != "auto":
             interactive.extend(["--model", model])
         interactive.append("Implement only the approved task in this worktree. Do not push, merge, or deploy.")
-        print("Run this in a separate terminal:")
-        print(f"  cd {shlex.quote(str(worktree))}")
-        print("  " + shlex.join(interactive))
-        print("Do not use --yolo. Claude remains the orchestrator.")
-        return 0
+        if not sys.stdin.isatty():
+            print("Interactive Gemini implementation requires a terminal. Run this from the project root in an interactive terminal:")
+            print("  " + shlex.join(["python3", "tools/ai/multi_model.py", "run", "gemini", "--mode", "implement", "--worktree", str(worktree.relative_to(root))]))
+            print("The wrapper will re-check subscription attestation, fresh quota, and API-billing environment before launching Gemini.")
+            return 3
+        started = time.time()
+        completed = subprocess.run(interactive, cwd=worktree, env=os.environ.copy())
+        append_event(root, {
+            "event": "invocation",
+            "timestamp": utc_now(),
+            "provider": provider,
+            "model": model,
+            "task": args.task or worktree.name,
+            "mode": "interactive-implementation",
+            "exit_code": completed.returncode,
+            "duration_ms": int((time.time() - started) * 1000),
+            "usage_stats": {},
+            "prompt_recorded": False,
+        })
+        print("Do not push, merge, or deploy. Claude remains the orchestrator.")
+        return completed.returncode
     if not args.prompt_file:
         raise SystemExit("--prompt-file is required for review mode.")
     prompt_path = Path(args.prompt_file).resolve()
