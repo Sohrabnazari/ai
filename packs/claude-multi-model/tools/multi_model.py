@@ -377,7 +377,14 @@ def cmd_run(args: argparse.Namespace) -> int:
     executable = item.get("command", "gemini")
     if not shutil.which(executable):
         raise SystemExit(f"Provider executable not found: {executable}")
-    model = item.get("model", "auto")
+    model = args.model or item.get("model", "auto")
+    if args.model_alias:
+        if provider != "cursor":
+            raise SystemExit("--model-alias is only supported by the Cursor adapter.")
+        alias = item.get("modelAliases", {}).get(args.model_alias)
+        if not alias or alias.get("verified") is not True or not alias.get("modelId"):
+            raise SystemExit(f"Cursor model alias is not verified: {args.model_alias}")
+        model = alias["modelId"]
     worker_env = provider_environment(provider, item)
     if not args.prompt_file:
         raise SystemExit("--prompt-file is required for both review and implementation modes.")
@@ -390,8 +397,13 @@ def cmd_run(args: argparse.Namespace) -> int:
     if provider == "cursor":
         if args.mode == "implement":
             if not sys.stdin.isatty():
-                print("Interactive Cursor implementation requires a terminal. Run this command from the project root:")
-                print("  " + shlex.join([executable, prompt] + (["--model", model] if model and model != "auto" else [])))
+                wrapper = ["python3", "tools/ai/multi_model.py", "run", "cursor", "--mode", "implement", "--worktree", str(worktree.relative_to(root)), "--prompt-file", str(prompt_path)]
+                if args.model_alias:
+                    wrapper.extend(["--model-alias", args.model_alias])
+                elif args.model:
+                    wrapper.extend(["--model", args.model])
+                print("Interactive Cursor implementation requires a terminal. Run this guarded wrapper from the project root:")
+                print("  " + shlex.join(wrapper))
                 return 3
             command = [executable, prompt]
             if model and model != "auto":
@@ -591,6 +603,8 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--worktree", required=True)
     run.add_argument("--prompt-file")
     run.add_argument("--task")
+    run.add_argument("--model")
+    run.add_argument("--model-alias")
     run.set_defaults(func=cmd_run)
 
     quota = sub.add_parser("quota", help="Record or summarize local usage evidence")
