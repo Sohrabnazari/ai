@@ -168,13 +168,18 @@ def cmd_run(args: argparse.Namespace) -> int:
         raise SystemExit("Refusing dispatch outside the managed .claude/worktrees directory.")
     if not worktree.is_dir():
         raise SystemExit(f"Worktree does not exist: {worktree}")
+    if not args.prompt_file:
+        raise SystemExit("--prompt-file is required for review mode.")
     prompt_path = Path(args.prompt_file).resolve()
     if not prompt_path.is_file():
         raise SystemExit(f"Prompt file not found: {prompt_path}")
     prompt = prompt_path.read_text(encoding="utf-8")
     if not prompt.strip():
         raise SystemExit("Prompt file is empty.")
-    command = [item.get("command", "gemini"), "-p", prompt, "--output-format", "json", "--approval-mode", "plan"]
+    executable = item.get("command", "gemini")
+    if not shutil.which(executable):
+        raise SystemExit(f"Provider executable not found: {executable}")
+    command = [executable, "-p", prompt, "--output-format", "json", "--approval-mode", "plan"]
     model = item.get("model", "auto")
     if model and model != "auto":
         command.extend(["--model", model])
