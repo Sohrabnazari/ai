@@ -140,6 +140,16 @@ def provider_eligibility(root: Path, provider: str, item: dict[str, Any], config
         if blocked or any(path.is_file() for path in env_files):
             return False, "non-subscription-auth-source", "API/Vertex environment credentials or Gemini .env files are present."
         return True, "automated", "Subscription attested, quota snapshot fresh, CLI installed, and API billing sources absent."
+    if adapter == "codex-cli":
+        command = item.get("command", "codex")
+        if not shutil.which(command):
+            return False, "cli-missing", f"Executable not found: {command}"
+        if os.environ.get("OPENAI_API_KEY") or os.environ.get("OPENAI_BASE_URL"):
+            return False, "non-subscription-auth-source", "OpenAI API-key or custom API-base environment variables are present."
+        login = subprocess.run([command, "login", "status"], cwd=project_dir or root, text=True, capture_output=True)
+        if login.returncode != 0:
+            return False, "not-authenticated", "Codex CLI has no usable login session. Sign in with the ChatGPT account, not an API key."
+        return True, "automated", "ChatGPT-plan entitlement is owner-attested, quota snapshot is fresh, Codex CLI login is present, and API override variables are absent."
     if adapter == "manual-zcode-handoff":
         return True, "manual-confirmation", "Subscription and quota are attested; user must confirm the ZCode handoff."
     return False, "unsupported-adapter", "No supported subscription adapter is implemented for this provider."
@@ -305,7 +315,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         raise SystemExit(f"Provider is disabled or unknown: {provider}")
     if provider not in config.get("routing", {}).get("fallbackOrder", []):
         raise SystemExit(f"Provider is not in the configured fallback order: {provider}")
-    if provider != "gemini" or item.get("adapter") != "gemini-cli":
+    if provider not in ("gemini", "codex") or item.get("adapter") not in ("gemini-cli", "codex-cli"):
         raise SystemExit(f"No automated adapter for {provider}. Use the documented manual handoff or keep it disabled.")
     if not args.worktree:
         raise SystemExit("A worktree path is required for every external worker.")
@@ -342,6 +352,33 @@ def cmd_run(args: argparse.Namespace) -> int:
     prompt = prompt_path.read_text(encoding="utf-8")
     if not prompt.strip():
         raise SystemExit("Prompt file is empty.")
+    if provider == "codex":
+        sandbox = "read-only" if args.mode == "review" else "workspace-write"
+        approval = "never" if args.mode == "review" else "on-request"
+        command = [executable, "exec", "--json", "--sandbox", sandbox, "--ask-for-approval", approval]
+        if model and model != "auto":
+            command.extend(["--model", model])
+        command.append("-")
+        started = time.time()
+        completed = subprocess.run(command, cwd=worktree, input=prompt, text=True, capture_output=True, env=os.environ.copy())
+        elapsed_ms = int((time.time() - started) * 1000)
+        if completed.stdout:
+            print(completed.stdout, end="" if completed.stdout.endswith("\n") else "\n")
+        if completed.stderr:
+            print(completed.stderr, file=sys.stderr, end="" if completed.stderr.endswith("\n") else "\n")
+        append_event(root, {
+            "event": "invocation",
+            "timestamp": utc_now(),
+            "provider": provider,
+            "model": model,
+            "task": args.task or worktree.name,
+            "mode": "read-only-review" if args.mode == "review" else "workspace-write-implementation",
+            "exit_code": completed.returncode,
+            "duration_ms": elapsed_ms,
+            "usage_stats": {},
+            "prompt_recorded": False,
+        })
+        return completed.returncode
     if args.mode == "implement":
         interactive = [executable]
         if model and model != "auto":
@@ -471,7 +508,7 @@ def build_parser() -> argparse.ArgumentParser:
     remove.set_defaults(func=cmd_worktree_remove)
 
     run = sub.add_parser("run", help="Dispatch a supported external worker")
-    run.add_argument("provider", choices=["gemini", "zai-manual", "deepseek"])
+    run.add_argument("provider", choices=["codex", "gemini", "zai-manual", "deepseek"])
     run.add_argument("--mode", choices=["review", "implement"], default="review")
     run.add_argument("--worktree", required=True)
     run.add_argument("--prompt-file")
