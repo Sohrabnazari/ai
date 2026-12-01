@@ -105,6 +105,8 @@ def cmd_worktree_create(args: argparse.Namespace) -> int:
     if not SLUG_RE.fullmatch(slug):
         raise SystemExit("Task slug must be 1-41 lowercase letters, digits, dots, underscores, or hyphens.")
     base = worktree_root(root, config)
+    if root not in base.parents:
+        raise SystemExit("Configured worktree directory resolves outside the repository.")
     path = (base / slug).resolve()
     if base not in path.parents:
         raise SystemExit("Refusing a worktree path outside the configured worktree directory.")
@@ -131,6 +133,9 @@ def cmd_worktree_remove(args: argparse.Namespace) -> int:
     path = (base / args.task).resolve()
     if base not in path.parents or not path.is_dir():
         raise SystemExit("Refusing removal: target is not an existing managed worktree.")
+    actual_root = repo_root(path)
+    if actual_root != path:
+        raise SystemExit("Refusing removal: path is not the root of a Git worktree.")
     status = subprocess.run(
         ["git", "status", "--porcelain"],
         cwd=path,
@@ -168,6 +173,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         raise SystemExit("Refusing dispatch outside the managed .claude/worktrees directory.")
     if not worktree.is_dir():
         raise SystemExit(f"Worktree does not exist: {worktree}")
+    if repo_root(worktree) != worktree:
+        raise SystemExit("Dispatch target is not the root of a Git worktree.")
     if not args.prompt_file:
         raise SystemExit("--prompt-file is required for review mode.")
     prompt_path = Path(args.prompt_file).resolve()
