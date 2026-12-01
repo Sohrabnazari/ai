@@ -21,5 +21,5 @@ test -x "$TMP/tools/ai/multi_model.py"
 grep -q 'Keep this text.' "$TMP/CLAUDE.md"
 test "$(grep -c 'BEGIN CLAUDE SUBSCRIPTION MULTI-MODEL' "$TMP/CLAUDE.md")" -eq 1
 test "$(grep -c '^\.claude/worktrees/$' "$TMP/.gitignore")" -eq 1
-grep -q '"owner": "project"' "$TMP/.ai/multi-model.json"
+grep -q '"owner":"project"' "$TMP/.ai/multi-model.json"
 echo "Claude multi-model installer idempotency checks passed."
