@@ -13,7 +13,7 @@ CONFIG = {
     "routing": {"mode": "subscription-only", "apiBillingFallback": False},
     "providers": {
         "claude": {"enabled": True, "adapter": "native"},
-        "gemini": {"enabled": True, "adapter": "gemini-cli", "command": "gemini", "model": "auto"},
+        "gemini": {"enabled": True, "adapter": "gemini-cli", "command": "gemini", "model": "auto", "subscriptionVerified": True, "billingMode": "google-ai-pro", "allowedBillingModes": ["google-ai-pro", "google-ai-ultra"]},
         "zai-manual": {"enabled": False, "adapter": "manual-zcode-handoff"},
         "deepseek": {"enabled": False, "adapter": "unsupported-subscription"}
     },
@@ -93,7 +93,7 @@ class MultiModelCliTests(unittest.TestCase):
         fake_gemini = fake_bin / "gemini"
         fake_gemini.write_text("#!/usr/bin/env python3\nimport json\nprint(json.dumps({\"response\": \"review ok\", \"stats\": {\"total_tokens\": 12}}))\n")
         fake_gemini.chmod(0o755)
-        env = {**self.env, "PATH": str(fake_bin) + os.pathsep + os.environ.get("PATH", "")}
+        env = {**self.env, "PATH": str(fake_bin) + os.pathsep + os.environ.get("PATH", "")}\n        for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI"):\n            env.pop(name, None)
         result = subprocess.run(
             [sys.executable, str(SCRIPT), "run", "gemini", "--mode", "review",
              "--worktree", ".claude/worktrees/review-test", "--prompt-file", str(prompt_file)],
