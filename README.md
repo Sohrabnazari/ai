@@ -139,3 +139,15 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/frontend/worktrees.md` | One checkout per ticket. |
 | `packs/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
+
+## Claude-led subscription multi-model pack
+
+Install into a target Git checkout with:
+
+~~~bash
+./copy-into.sh /absolute/path/to/the/project claude-multi-model
+~~~
+
+This pack keeps Claude Opus as the sole orchestrator. Gemini CLI is the automated external worker when signed in with the Google account that owns Google AI Pro or Ultra. GLM-5.4 is a manual ZCode handoff after the user confirms an active Z.ai Coding Plan. DeepSeek is disabled in subscription-only mode because the documented coding integration is API-key based.
+
+The pack adds provider capability checks, isolated Git worktree helpers, read-only Claude reviewers, a Gemini headless review adapter, and a local privacy-safe usage ledger. It does not scrape subscription balances, inspect credential stores, enable YOLO mode, or fall back to API billing. See the [pack guide](packs/claude-multi-model/README.md).
