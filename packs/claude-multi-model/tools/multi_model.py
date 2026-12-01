@@ -498,9 +498,9 @@ def cmd_run(args: argparse.Namespace) -> int:
                 interactive.extend(["--model", model])
             interactive.extend(["-i", prompt])
         if not sys.stdin.isatty():
-            print("Interactive Gemini implementation requires a terminal. Run this from the project root in an interactive terminal:")
-            print("  " + shlex.join(["python3", "tools/ai/multi_model.py", "run", "gemini", "--mode", "implement", "--worktree", str(worktree.relative_to(root)), "--prompt-file", str(prompt_path)]))
-            print("The wrapper re-checks subscription attestation, fresh quota, and API-billing environment before launching Gemini.")
+            print(f"Interactive {provider} implementation requires a terminal. Run this guarded wrapper from the project root:")
+            print("  " + shlex.join(["python3", "tools/ai/multi_model.py", "run", provider, "--mode", "implement", "--worktree", str(worktree.relative_to(root)), "--prompt-file", str(prompt_path)]))
+            print("The wrapper re-checks subscription attestation, fresh quota, and provider-specific billing configuration before dispatch.")
             return 3
         started = time.time()
         completed = subprocess.run(interactive, cwd=worktree, env=worker_env)
