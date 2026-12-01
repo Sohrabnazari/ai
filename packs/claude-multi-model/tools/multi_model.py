@@ -8,6 +8,7 @@ import json
 import os
 import re
 import shutil
+import shlex
 import subprocess
 import sys
 import time
@@ -162,12 +163,6 @@ def cmd_run(args: argparse.Namespace) -> int:
         raise SystemExit(f"No automated adapter for {provider}. Use the documented manual handoff or keep it disabled.")
     if item.get("subscriptionVerified") is not True or item.get("billingMode") not in item.get("allowedBillingModes", []):
         raise SystemExit("Gemini subscription route is not verified. Confirm the Google AI plan in the account UI and set subscriptionVerified=true plus billingMode=google-ai-pro or google-ai-ultra.")
-    if args.mode == "implement":
-        print("Implementation is interactive. In a separate terminal, open the assigned worktree and run:")
-        print(f"  cd {args.worktree}")
-        print('  gemini -i "Implement only the approved task. Do not push, merge, or deploy."')
-        print("Do not use --yolo. Claude remains the orchestrator.")
-        return 0
     if not args.worktree:
         raise SystemExit("A worktree path is required for every external worker.")
     worktree = Path(args.worktree).resolve()
@@ -186,11 +181,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     prompt = prompt_path.read_text(encoding="utf-8")
     if not prompt.strip():
         raise SystemExit("Prompt file is empty.")
-    executable = item.get("command", "gemini")
-    if not shutil.which(executable):
-        raise SystemExit(f"Provider executable not found: {executable}")
     command = [executable, "-p", prompt, "--output-format", "json", "--approval-mode", "plan"]
-    model = item.get("model", "auto")
     if model and model != "auto":
         command.extend(["--model", model])
     blocked_auth = [name for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI") if os.environ.get(name)]
@@ -198,6 +189,20 @@ def cmd_run(args: argparse.Namespace) -> int:
     existing_env_files = [str(path) for path in env_files if path.is_file()]
     if blocked_auth or existing_env_files:
         raise SystemExit("Refusing Gemini dispatch because API/Vertex credentials or Gemini .env files may switch billing away from the verified subscription. Remove those sources or use a clean subscription-only environment.")
+    executable = item.get("command", "gemini")
+    if not shutil.which(executable):
+        raise SystemExit(f"Provider executable not found: {executable}")
+    model = item.get("model", "auto")
+    if args.mode == "implement":
+        interactive = [executable, "-i"]
+        if model and model != "auto":
+            interactive.extend(["--model", model])
+        interactive.append("Implement only the approved task in this worktree. Do not push, merge, or deploy.")
+        print("Run this in a separate terminal:")
+        print(f"  cd {shlex.quote(str(worktree))}")
+        print("  " + shlex.join(interactive))
+        print("Do not use --yolo. Claude remains the orchestrator.")
+        return 0
     started = time.time()
     completed = subprocess.run(command, cwd=worktree, text=True, capture_output=True, env=os.environ.copy())
     elapsed_ms = int((time.time() - started) * 1000)
