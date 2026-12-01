@@ -76,6 +76,36 @@ class MultiModelCliTests(unittest.TestCase):
         self.assertNotIn("prompt", ledger.lower())
         self.assertNotIn("credential", ledger.lower())
 
+    def test_pack_configuration_is_subscription_only(self):
+        pack_config = json.loads((SCRIPT.parents[1] / "config" / "multi-model.example.json").read_text())
+        self.assertEqual(pack_config["routing"]["mode"], "subscription-only")
+        self.assertFalse(pack_config["routing"]["apiBillingFallback"])
+        self.assertFalse(pack_config["providers"]["deepseek"]["enabled"])
+        self.assertFalse(pack_config["providers"]["zai-manual"]["enabled"])
+
+    def test_gemini_headless_review_records_usage_without_prompt(self):
+        created = json.loads(self.cli("worktree", "create", "--task", "review-test").stdout)
+        prompt_file = self.root / "review-prompt.txt"
+        prompt_file.write_text("Do not leak this prompt.")
+        fake_bin = self.root / "bin"
+        fake_bin.mkdir()
+        fake_gemini = fake_bin / "gemini"
+        fake_gemini.write_text("#!/usr/bin/env python3\\nprint('{\"response\":\"review ok\",\"stats\":{\"total_tokens\":12}}')\\n")
+        fake_gemini.chmod(0o755)
+        env = {**self.env, "PATH": str(fake_bin) + os.pathsep + os.environ.get("PATH", "")}
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "run", "gemini", "--mode", "review",
+             "--worktree", ".claude/worktrees/review-test", "--prompt-file", str(prompt_file)],
+            cwd=self.root, env=env, text=True, capture_output=True, check=True
+        )
+        self.assertIn("review ok", result.stdout)
+        report = json.loads(self.cli("quota", "report").stdout)
+        self.assertEqual(report["providers"]["gemini"]["invocations"], 1)
+        self.assertEqual(report["providers"]["gemini"]["reported_tokens"], 12)
+        ledger = Path(report["ledger"]).read_text()
+        self.assertNotIn("Do not leak this prompt.", ledger)
+        self.cli("worktree", "remove", "--task", "review-test")
+
     def test_doctor_does_not_claim_authentication(self):
         result = json.loads(self.cli("doctor").stdout)
         gemini = next(item for item in result["providers"] if item["provider"] == "gemini")
