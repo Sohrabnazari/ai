@@ -48,7 +48,7 @@ GLM model availability is account/plan-dependent. The default profile is GLM-5.4
 - GLM-5.4 is a manual second implementation/review lane through ZCode.
 - DeepSeek is not an automatic fallback because its available integration path is API billing.
 - The route command selects the first provider in fallbackOrder whose subscription is owner-attested, whose latest available quota snapshot is no older than quotaSnapshotMaxAgeMinutes, and whose task capability and adapter checks pass. Gemini additionally requires its CLI and refuses API-key / Vertex environment credentials and Gemini .env files.
-- A quota/authentication failure causes a blocked route or a same-subscription fallback. It never switches to API billing.
+- A quota/authentication failure causes a blocked route or a same-subscription fallback. A failed worker invocation blocks that provider until a newer available quota snapshot is recorded. It never switches to API billing.
 
 ## Worktree isolation
 
