@@ -115,14 +115,15 @@ Never put access tokens, API keys, cookies, account identifiers, or raw provider
 
 ## Setup
 
-1. Start Claude Code with the Opus model, for example: claude --model opus. The installer deliberately does not overwrite existing Claude settings.
+1. Start Claude Code with the Opus model, for example: `claude --model opus`. The installer deliberately does not overwrite existing Claude settings.
 2. Install Codex CLI and run `codex login`; choose ChatGPT sign-in. Confirm Codex is available under the account's ChatGPT plan, then set `providers.codex.subscriptionVerified=true` and `billingMode=chatgpt-plan` in `.ai/multi-model.json`. Record a fresh quota snapshot before routing.
 3. Install Grok Build CLI using the official installer, run `grok login`, and confirm `grok models` lists `gemini-4-neon` and `gemini-4-carbon`. Only enable this route if the account is on an eligible legacy Cursor plan with an included Other Models pool. Set `providers.grok-build.subscriptionVerified=true` and `billingMode=legacy-other-models` in `.ai/multi-model.json`; record a fresh quota snapshot. Do not use this route on the newer X Subscription, where third-party models consume prepaid credit.
-4. Install Gemini CLI and sign in interactively with the Google account that owns the subscription: run gemini.
-5. Run python3 tools/ai/multi_model.py doctor. Authentication remains unknown until a smoke test is run; the tool never reads credential stores.
+4. If you still use the legacy Cursor CLI, run `cursor-agent login` and confirm its status. Enable `providers.cursor` only for an eligible legacy Other Models pool.
+5. Install Gemini CLI and sign in interactively with the Google account that owns Google AI Pro or Ultra.
+6. Run `python3 tools/ai/multi_model.py doctor`. Authentication remains unknown until a smoke test is run; the tool never reads credential stores.
 7. For GLM, confirm a Z.ai Coding Plan is active and create a Coding Plan-specific key. Export it as `ZAI_CODING_PLAN_API_KEY`, then set `providers.zai.subscriptionVerified=true` and `billingMode=coding-plan`. Record a fresh quota snapshot. Never use a general pay-as-you-go Z.ai API key. For browser-only access, enable `zai-manual` after verifying ZCode.
-8. In .ai/multi-model.json, leave providers.gemini.subscriptionVerified set to false until you have verified the Google AI Pro or Ultra plan in the account UI. Then set it to true and billingMode to google-ai-pro or google-ai-ultra. The Gemini adapter refuses API-key, Vertex, and Gemini .env authentication paths.
-8. Run /multi-model in Claude Code.
+8. In `.ai/multi-model.json`, leave `providers.gemini.subscriptionVerified=false` until you have verified Google AI Pro or Ultra in the account UI. Then set it to true and set `billingMode` to `google-ai-pro` or `google-ai-ultra`. The Gemini adapter refuses API-key, Vertex, and Gemini `.env` authentication paths.
+9. Run `/multi-model` in Claude Code.
 
 ## Safety boundaries
 
