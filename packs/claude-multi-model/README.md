@@ -26,26 +26,29 @@ It adds one managed block to CLAUDE.md. Existing project-owned files and existin
 | Provider | Subscription route | Automation | Status |
 |---|---|---|---|
 | Claude Code / Opus | Native Claude account session | Native orchestrator and subagents | Primary |
-| Codex CLI | ChatGPT account sign-in; plan-dependent Codex allowance | Automated read-only review and guarded workspace-write implementation | Supported after local sign-in and plan attestation |
-| Cursor CLI | Browser login with Cursor account; API-key routes are rejected | Ask-mode read-only review and interactive implementation | Legacy plans only, after Other Models pool attestation |
-| Gemini CLI | Sign in with Google account that owns Google AI Pro / Ultra | Headless review and interactive coding | Supported after local sign-in |
-| OpenCode | Provider-specific OAuth; ChatGPT sign-in documented for Plus/Pro and Claude Agent reuses Claude Code login | Optional interactive provider interface | Not auto-routed; requires a separately verified eligible provider entitlement |
-| GLM-5.4 | Z.ai GLM Coding Plan | Claude Code-compatible Anthropic endpoint using a plan-specific Coding Plan key, plus manual ZCode handoff | Automated adapter or manual fallback after plan attestation |
+| Grok Build CLI | Browser OAuth via `grok login`; verify with `grok models` | Headless read-only review and interactive TUI implementation | Neon/Carbon only on an eligible legacy Other Models pool |
+| Cursor CLI | Browser login with Cursor account; API-key routes rejected | Ask-mode review and interactive implementation | Optional compatibility adapter for legacy installations |
+| Gemini CLI | Google account sign-in | Headless review and interactive coding | Google AI Pro / Ultra attestation |
+| Z.ai GLM-5.4 | Coding Plan-specific key via Anthropic-compatible endpoint, or manual ZCode sign-in | Automated Claude Code worker or manual ZCode handoff | Coding Plan attestation required |
+| Codex CLI | ChatGPT account sign-in | Read-only review and workspace-write implementation | Optional fallback; API-key and custom-base overrides rejected |
+| OpenCode | Provider-specific OAuth | Optional interactive provider interface | Not auto-routed or treated as an independent subscription pool |
 | DeepSeek 4.1 Pro (post label) | No verified subscription-authenticated coding CLI in this pack | API-key integrations are not subscription routing | Disabled |
 
-Cursor CLI supports browser-based account login (`cursor-agent login`) and a status check (`cursor-agent status`). This pack rejects Cursor API-key, auth-token, and custom-endpoint environment variables. Read-only review uses Ask mode; implementation is interactive so the CLI's normal approval prompts remain active.
+Grok Build is the preferred execution route for the post's Neon/Carbon pair. The official CLI is `grok`: authenticate with browser OAuth using `grok login`, inspect account-visible models with `grok models`, and select models using `--model`. It supports `--effort high` for Gemini 4 Carbon and headless review with `-p`, `--output-format json`, and restricted `--tools`. This pack rejects `XAI_API_KEY` for the subscription route.
 
-Important billing distinction: Gemini 4 Neon and Gemini 4 Carbon are third-party models in Cursor. They draw from the Other Models pool on legacy Cursor plans. On the newer X Subscription, third-party models are not part of the included weekly Cursor-model pool; they are charged at API list price from prepaid credit. This pack therefore allows Cursor's Neon/Carbon route only when `billingMode=legacy-other-models` is explicitly verified. Do not enable it as a subscription route on the newer plan.
+**Billing warning:** Gemini 4 Neon and Gemini 4 Carbon are third-party models. On eligible legacy Cursor plans (Pro, Pro+, Ultra, and Teams), they draw from the included Other Models pool. On the newer X Subscription, third-party models are not part of the included weekly pool; on Premium and above they are billed at API list price from prepaid credit. This pack only routes Grok Build when `billingMode=legacy-other-models` is explicitly verified. Do not enable this route on the newer X Subscription if you want subscription-only usage.
 
-OpenCode can use several OAuth integrations, but its ChatGPT sign-in documentation specifies Plus/Pro, and its Claude Agent uses the existing Claude Code login. This pack does not treat OpenCode as an independent subscription pool or auto-route through it.
+The optional legacy Cursor CLI adapter uses `cursor-agent login` and `cursor-agent status`. It rejects Cursor API-key, auth-token, and custom-endpoint environment variables. Its Ask-mode review is read-only. The CLI does not apply Carbon's High effort setting; use the Grok Build CLI for Carbon High.
 
-Codex CLI supports ChatGPT-account sign-in as well as API-key authentication. This pack accepts only the ChatGPT-plan route: it rejects OPENAI_API_KEY and OPENAI_BASE_URL overrides, requires a successful `codex login status`, an explicit owner attestation, and a fresh quota snapshot. Codex is included on ChatGPT Free and Go with plan-dependent usage limits; this is plan access, not a separate API credit pool. Run `codex login` and choose ChatGPT sign-in. For review the adapter uses `--sandbox read-only`; for implementation it uses `--sandbox workspace-write --ask-for-approval on-request`.
+Codex CLI accepts ChatGPT-account sign-in as well as API-key authentication. This pack accepts only the ChatGPT-plan route: it rejects `OPENAI_API_KEY` and `OPENAI_BASE_URL`, requires a successful `codex login status`, explicit owner attestation, and a fresh quota snapshot. Codex is available across ChatGPT plans with plan-dependent usage limits; this is plan access, not a separate API credit pool. Run `codex login` and choose ChatGPT sign-in. Review uses `--sandbox read-only`; implementation uses `--sandbox workspace-write --ask-for-approval on-request`.
 
 Gemini CLI supports Google-account sign-in for Google AI Pro and Ultra subscribers. Headless mode can reuse cached credentials, but otherwise requires an API key or Vertex AI configuration. This pack does not create an API key or silently switch billing modes.
 
-Z.ai documents GLM Coding Plan access through ZCode account sign-in and a plan-specific Anthropic-compatible endpoint. The automated adapter uses `https://api.z.ai/api/anthropic` with a key from the Coding Plan stored only in `ZAI_CODING_PLAN_API_KEY`; it removes that raw variable before launching Claude Code, passes it through `ANTHROPIC_AUTH_TOKEN`, and never stores or logs it. Do not substitute a general prepaid-balance API key. The ZCode desktop UI remains a manual fallback.
+Z.ai's GLM Coding Plan provides an Anthropic-compatible endpoint at `https://api.z.ai/api/anthropic`. The automated adapter takes a plan-specific key from `ZAI_CODING_PLAN_API_KEY`, removes that raw variable before launching Claude Code, passes it through `ANTHROPIC_AUTH_TOKEN`, and never stores or logs it. Do not substitute a general prepaid-balance API key. The ZCode desktop UI remains a manual fallback.
 
-The post's DeepSeek 4.1 Pro label does not identify a verifiable subscription-authenticated coding CLI/model ID. DeepSeek's documented Codex integration uses the DeepSeek API, which is not treated as an included subscription. This route stays disabled unless a genuine subscription adapter is verified.
+OpenCode can use several OAuth integrations, but its ChatGPT sign-in documentation specifies Plus/Pro, and its Claude Agent reuses the existing Claude Code login. This pack does not treat OpenCode as an independent subscription pool or auto-route through it.
+
+The post's DeepSeek 4.1 Pro label does not identify a verifiable subscription-authenticated coding CLI/model ID. DeepSeek's documented coding integration uses the DeepSeek API, which is not treated as an included subscription. This route stays disabled unless a genuine subscription adapter is verified.
 
 ## Model names and aliases
 
