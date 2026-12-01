@@ -25,6 +25,7 @@ test -f "$TMP/.ai/worker-profiles/codex.md"
 test -f "$TMP/.ai/worker-profiles/cursor.md"
 test -f "$TMP/.ai/worker-profiles/gemini.md"
 test -f "$TMP/.ai/worker-profiles/glm-zcode.md"
+test -f "$TMP/.ai/worker-profiles/glm-zai-plan.md"
 grep -q 'Keep this text.' "$TMP/CLAUDE.md"
 grep -q 'Project-owned shared instructions.' "$TMP/AGENTS.md"
 test "$(grep -c 'BEGIN CLAUDE SUBSCRIPTION MULTI-MODEL' "$TMP/CLAUDE.md")" -eq 1
