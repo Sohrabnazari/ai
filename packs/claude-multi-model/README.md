@@ -70,7 +70,9 @@ For implementation, run the guarded wrapper from an interactive terminal in the 
 python3 tools/ai/multi_model.py run gemini --mode implement --worktree .claude/worktrees/fix-auth-flow
 ~~~
 
-The wrapper repeats the subscription, quota-freshness, worktree, and API-billing checks before starting Gemini interactively. It preserves the provider's normal approval flow. Do not use Gemini --yolo for routine implementation.\n\nFor a ZCode fallback, enable providers.zai-manual only after confirming the Z.ai Coding Plan, set subscriptionVerified=true and billingMode=coding-plan, record a fresh quota snapshot for zai-manual, then open the same .claude/worktrees/<task> folder in ZCode. Keep the edits in that worktree and return the diff to Claude for review and integration.
+The wrapper repeats the subscription, quota-freshness, worktree, and API-billing checks before starting Gemini interactively. It preserves the provider's normal approval flow. Do not use Gemini --yolo for routine implementation.
+
+For a ZCode fallback, enable providers.zai-manual only after confirming the Z.ai Coding Plan, set subscriptionVerified=true and billingMode=coding-plan, record a fresh quota snapshot for zai-manual, then open the same .claude/worktrees/<task> folder in ZCode. Keep the edits in that worktree and return the diff to Claude for review and integration.
 
 ## Quota tracking
 
