@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copy one template into a project. Safe to re-run.
-# Usage: ./copy-into.sh /path/to/project [frontend|review-loop]
+# Usage: ./copy-into.sh /path/to/project [frontend|review-loop|claude-multi-model]
 set -euo pipefail
 
 if [[ $# -lt 1 || $# -gt 2 || ! -d $1 ]]; then
@@ -21,7 +21,7 @@ if [[ $TARGET == "$ROOT" ]]; then
   exit 1
 fi
 
-if [[ $MODE != frontend && $MODE != review-loop ]]; then
+if [[ $MODE != frontend && $MODE != review-loop && $MODE != claude-multi-model ]]; then
   echo "Unknown template: $MODE" >&2
   exit 1
 fi
@@ -139,6 +139,53 @@ plant_hooks() {
     printf '\n.claude/worktrees/\n' >> "$TARGET/.gitignore"
   fi
 }
+
+if [[ $MODE == claude-multi-model ]]; then
+  if ! git -C "$TARGET" rev-parse --show-toplevel >/dev/null 2>&1; then
+    echo "claude-multi-model requires a Git checkout." >&2
+    exit 1
+  fi
+  if [[ "$(git -C "$TARGET" rev-parse --show-toplevel)" != "$TARGET" ]]; then
+    echo "Install into the Git repository root, not a subdirectory." >&2
+    exit 1
+  fi
+  PACK="$ROOT/packs/claude-multi-model"
+  mkdir -p "$TARGET/.claude/agents" "$TARGET/.claude/commands" "$TARGET/.ai" "$TARGET/tools/ai"
+  cp -f "$PACK/agents/"*.md "$TARGET/.claude/agents/"
+  cp -f "$PACK/commands/multi-model.md" "$TARGET/.claude/commands/multi-model.md"
+  cp -f "$PACK/tools/multi_model.py" "$TARGET/tools/ai/multi_model.py"
+  cp -f "$PACK/CLAUDE.block.md" "$TARGET/.claude/claude-multi-model.block.md"
+  chmod +x "$TARGET/tools/ai/multi_model.py"
+  if [[ ! -f $TARGET/.ai/multi-model.json ]]; then
+    cp "$PACK/config/multi-model.example.json" "$TARGET/.ai/multi-model.json"
+  fi
+  if [[ ! -f $TARGET/.gitignore ]]; then
+    touch "$TARGET/.gitignore"
+  fi
+  if ! grep -qxF '.claude/worktrees/' "$TARGET/.gitignore"; then
+    printf '\n.claude/worktrees/\n' >> "$TARGET/.gitignore"
+  fi
+  python3 - "$TARGET/CLAUDE.md" "$PACK/CLAUDE.block.md" <<'PY'
+import sys
+from pathlib import Path
+
+target = Path(sys.argv[1])
+block = Path(sys.argv[2]).read_text().strip()
+text = target.read_text() if target.exists() else "# Project notes\n\n"
+start = "<!-- BEGIN CLAUDE SUBSCRIPTION MULTI-MODEL -->"
+end = "<!-- END CLAUDE SUBSCRIPTION MULTI-MODEL -->"
+if start in text and end in text:
+    before, rest = text.split(start, 1)
+    _, after = rest.split(end, 1)
+    text = before.rstrip() + "\n\n" + block + after.lstrip("\n")
+else:
+    text = text.rstrip() + "\n\n" + block
+target.write_text(text.rstrip() + "\n")
+PY
+  echo "Installed Claude-led subscription multi-model workflow into $TARGET"
+  echo "Run /multi-model in Claude Code; provider authentication is not inspected or changed."
+  exit 0
+fi
 
 if [[ $MODE == frontend ]]; then
   mkdir -p "$TARGET/.claude/agents" "$TARGET/.claude/skills/frontend-workflow" \
