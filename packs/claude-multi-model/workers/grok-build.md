@@ -28,7 +28,7 @@ grok -p "<bounded review prompt>" \
   --cwd "<worktree>" \
   --model gemini-4-carbon \
   --effort high \
-  --tools "Read,Grep,Glob" \
+  --sandbox read-only --tools "Read,Grep" \
   --output-format json
 ```
 
