@@ -12,7 +12,7 @@ Task: $ARGUMENTS
 3. Analyze the repository and produce a bounded implementation plan with acceptance criteria and explicit file ownership.
 4. Record a fresh quota snapshot from the provider's official usage UI, then run python3 tools/ai/multi_model.py route --task-type <implementation|review|debugging>. Respect the selected provider and fallback order. If the route is blocked, stop and request fresh evidence; never bypass the gate.
 5. Create one Git worktree per writer using python3 tools/ai/multi_model.py worktree create --task <slug>. Never assign overlapping writable files.
-6. If Gemini is selected, use its headless default-approval adapter for read-only review. For implementation, ask the user to run python3 tools/ai/multi_model.py run gemini --mode implement --worktree .claude/worktrees/<slug> from an interactive terminal; this wrapper re-checks subscription and quota before starting Gemini. Do not use YOLO mode.
+6. If Gemini is selected, use its headless default-approval adapter for read-only review. For implementation, ask the user to run python3 tools/ai/multi_model.py run gemini --mode implement --worktree .claude/worktrees/<slug> --prompt-file /tmp/<slug>-implementation.md from an interactive terminal; this wrapper re-checks subscription and quota before starting Gemini. Do not use YOLO mode.
 7. GLM-5.4 may be used only as a manual ZCode handoff after the user confirms an active Z.ai Coding Plan and fresh quota evidence. Do not assume the desktop app can be driven headlessly.
 8. DeepSeek is disabled in subscription-only mode. Do not route to an API key or paid API endpoint.
 9. Require the worker to return changed paths, rationale, test commands, exit codes, and unresolved risks.
