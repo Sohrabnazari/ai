@@ -60,7 +60,7 @@ GLM model availability is account/plan-dependent. The default profile is GLM-5.4
 
 ## Worktree isolation
 
-One writer per worktree. The orchestrator creates a named worktree before dispatch. Creation requires a clean checkout: commit or stash tracked changes and commit required untracked project files first, because a new worktree starts from HEAD. The helper enforces routing.maxParallelWriters. Workers may edit only their assigned worktree. Reviewers receive a read-only task and must not edit. Integration happens in the parent checkout after tests and review. Worktree removal refuses tracked, untracked, or ignored data so it cannot silently discard local files.
+One writer per worktree. The dispatch helper takes an exclusive local lock keyed to the canonical worktree path and refuses a second concurrent provider process. Locks are stored outside the repository under the XDG state directory and are removed when the worker process exits. If a process is killed uncleanly and leaves a stale lock, verify no worker is running before removing that lock file. The orchestrator creates a named worktree before dispatch. Creation requires a clean checkout: commit or stash tracked changes and commit required untracked project files first, because a new worktree starts from HEAD. The helper enforces routing.maxParallelWriters. Workers may edit only their assigned worktree. Reviewers receive a read-only task and must not edit. Integration happens in the parent checkout after tests and review. Worktree removal refuses tracked, untracked, or ignored data so it cannot silently discard local files.
 
 ~~~bash
 python3 tools/ai/multi_model.py doctor
