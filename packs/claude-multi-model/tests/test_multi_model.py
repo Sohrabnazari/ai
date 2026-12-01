@@ -225,6 +225,73 @@ class MultiModelCliTests(unittest.TestCase):
         self.assertEqual(selected["provider"], "zai-manual")
         self.assertEqual(selected["mode"], "manual-confirmation")
 
+    def test_codex_chatgpt_plan_worker_uses_safe_sandbox_and_records_usage(self):
+        config_path = self.root / ".ai/multi-model.json"
+        config = json.loads(config_path.read_text())
+        config["routing"]["fallbackOrder"] = ["codex", "gemini", "zai-manual"]
+        config["providers"]["codex"] = {
+            "enabled": True,
+            "adapter": "codex-cli",
+            "command": "codex",
+            "model": "auto",
+            "subscriptionVerified": True,
+            "billingMode": "chatgpt-plan",
+            "allowedBillingModes": ["chatgpt-plan"],
+            "capabilities": ["implementation", "review", "debugging"]
+        }
+        config_path.write_text(json.dumps(config))
+        fake_codex = self.fake_bin / "codex"
+        fake_codex.write_text(
+            "#!/usr/bin/env python3\\n"
+            "import json, os, sys\\n"
+            "if sys.argv[1:] == ['login', 'status']:\\n"
+            "    raise SystemExit(0)\\n"
+            "open(os.environ['FAKE_CODEX_LOG'], 'w').write(' '.join(sys.argv[1:]))\\n"
+            "print(json.dumps({'type': 'turn.completed'}))\\n"
+        )
+        fake_codex.chmod(0o755)
+        self.env["FAKE_CODEX_LOG"] = str(self.home / "codex-args.log")
+        self.cli("quota", "record", "--provider", "codex", "--model", "auto",
+                 "--task", "codex-test", "--status", "available",
+                 "--remaining", "test quota", "--source", "test fixture")
+        self.cli("worktree", "create", "--task", "codex-test")
+        prompt_file = self.home / "codex-prompt.md"
+        prompt_file.write_text("Implement only this bounded task.")
+        result = self.cli("run", "codex", "--mode", "implement",
+                          "--worktree", ".claude/worktrees/codex-test",
+                          "--prompt-file", str(prompt_file))
+        self.assertEqual(result.returncode, 0)
+        args = (self.home / "codex-args.log").read_text()
+        self.assertIn("--sandbox workspace-write", args)
+        self.assertIn("--ask-for-approval on-request", args)
+        report = json.loads(self.cli("quota", "report").stdout)
+        self.assertEqual(report["providers"]["codex"]["invocations"], 1)
+        self.cli("worktree", "remove", "--task", "codex-test")
+
+    def test_codex_rejects_api_key_environment_override(self):
+        config_path = self.root / ".ai/multi-model.json"
+        config = json.loads(config_path.read_text())
+        config["providers"]["codex"] = {
+            "enabled": True,
+            "adapter": "codex-cli",
+            "command": "codex",
+            "subscriptionVerified": True,
+            "billingMode": "chatgpt-plan",
+            "allowedBillingModes": ["chatgpt-plan"],
+            "capabilities": ["review"]
+        }
+        config_path.write_text(json.dumps(config))
+        fake_codex = self.fake_bin / "codex"
+        fake_codex.write_text("#!/usr/bin/env python3\\nraise SystemExit(0)\\n")
+        fake_codex.chmod(0o755)
+        self.env["OPENAI_API_KEY"] = "must-not-be-used"
+        self.cli("quota", "record", "--provider", "codex", "--model", "auto",
+                 "--task", "codex-api-block", "--status", "available",
+                 "--remaining", "test quota", "--source", "test fixture")
+        result = self.cli("route", "--task-type", "review", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotEqual(json.loads(result.stdout)["provider"], "codex")
+
     def test_doctor_does_not_claim_authentication(self):
         result = json.loads(self.cli("doctor").stdout)
         gemini = next(item for item in result["providers"] if item["provider"] == "gemini")
