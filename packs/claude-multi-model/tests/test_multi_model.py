@@ -96,7 +96,8 @@ class MultiModelCliTests(unittest.TestCase):
         fake_gemini.write_text("#!/usr/bin/env python3\nimport json\nprint(json.dumps({\"response\": \"review ok\", \"stats\": {\"total_tokens\": 12}}))\n")
         fake_gemini.chmod(0o755)
         env = {**self.env, "PATH": str(fake_bin) + os.pathsep + os.environ.get("PATH", "")}
-        for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI"):\n            env.pop(name, None)
+        for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI"):
+            env.pop(name, None)
         result = subprocess.run(
             [sys.executable, str(SCRIPT), "run", "gemini", "--mode", "review",
              "--worktree", ".claude/worktrees/review-test", "--prompt-file", str(prompt_file)],
