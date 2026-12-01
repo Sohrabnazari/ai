@@ -124,6 +124,27 @@ class MultiModelCliTests(unittest.TestCase):
         self.assertEqual(selected["provider"], "gemini")
         self.assertFalse(selected["api_billing_fallback"])
 
+    def test_route_falls_back_to_verified_manual_zcode_subscription(self):
+        config_path = self.root / ".ai/multi-model.json"
+        config = json.loads(config_path.read_text())
+        config["providers"]["zai-manual"].update({
+            "enabled": True,
+            "subscriptionVerified": True,
+            "billingMode": "coding-plan",
+            "allowedBillingModes": ["coding-plan"],
+            "capabilities": ["implementation", "review", "debugging"]
+        })
+        config_path.write_text(json.dumps(config))
+        self.cli("quota", "record", "--provider", "gemini", "--model", "auto",
+                 "--task", "fallback-test", "--status", "exhausted",
+                 "--remaining", "0", "--source", "test fixture")
+        self.cli("quota", "record", "--provider", "zai-manual", "--model", "GLM-5.4",
+                 "--task", "fallback-test", "--status", "available",
+                 "--remaining", "test quota", "--source", "test fixture")
+        selected = json.loads(self.cli("route", "--task-type", "implementation").stdout)
+        self.assertEqual(selected["provider"], "zai-manual")
+        self.assertEqual(selected["mode"], "manual-confirmation")
+
     def test_doctor_does_not_claim_authentication(self):
         result = json.loads(self.cli("doctor").stdout)
         gemini = next(item for item in result["providers"] if item["provider"] == "gemini")
