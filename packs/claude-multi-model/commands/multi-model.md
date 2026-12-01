@@ -10,7 +10,7 @@ Task: $ARGUMENTS
 1. Stay the sole orchestrator. Read .ai/multi-model.json and tools/ai/multi_model.py before routing.
 2. Run python3 tools/ai/multi_model.py doctor. Treat installed, authenticated, entitled, model-available, and quota-available as separate states. Never inspect credentials.
 3. Analyze the repository and produce a bounded implementation plan with acceptance criteria and explicit file ownership.
-4. Record a fresh quota snapshot from the provider's official usage UI, then run python3 tools/ai/multi_model.py route --task-type implementation, review, or debugging. Respect the selected provider and fallback order. If the route is blocked, stop and request fresh evidence; never bypass the gate.
+4. Record a fresh quota snapshot from the provider's official usage UI, then run python3 tools/ai/multi_model.py route --task-type <implementation|review|debugging>. Respect the selected provider and fallback order. If the route is blocked, stop and request fresh evidence; never bypass the gate.
 5. Create one Git worktree per writer using python3 tools/ai/multi_model.py worktree create --task <slug>. Never assign overlapping writable files.
 6. If Gemini is selected, use its headless default-approval adapter for read-only review. For implementation, ask the user to start the interactive Gemini CLI in the assigned worktree; do not use YOLO mode.
 7. GLM-5.4 may be used only as a manual ZCode handoff after the user confirms an active Z.ai Coding Plan and fresh quota evidence. Do not assume the desktop app can be driven headlessly.
