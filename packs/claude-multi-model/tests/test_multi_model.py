@@ -95,7 +95,8 @@ class MultiModelCliTests(unittest.TestCase):
         fake_gemini = fake_bin / "gemini"
         fake_gemini.write_text("#!/usr/bin/env python3\nimport json\nprint(json.dumps({\"response\": \"review ok\", \"stats\": {\"total_tokens\": 12}}))\n")
         fake_gemini.chmod(0o755)
-        env = {**self.env, "PATH": str(fake_bin) + os.pathsep + os.environ.get("PATH", "")}\n        for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI"):\n            env.pop(name, None)
+        env = {**self.env, "PATH": str(fake_bin) + os.pathsep + os.environ.get("PATH", "")}
+        for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI"):\n            env.pop(name, None)
         result = subprocess.run(
             [sys.executable, str(SCRIPT), "run", "gemini", "--mode", "review",
              "--worktree", ".claude/worktrees/review-test", "--prompt-file", str(prompt_file)],
@@ -113,7 +114,7 @@ class MultiModelCliTests(unittest.TestCase):
         result = json.loads(self.cli("doctor").stdout)
         gemini = next(item for item in result["providers"] if item["provider"] == "gemini")
         self.assertEqual(gemini["authentication"], "unknown-not-inspected")
-        self.assertEqual(gemini["subscription_entitlement"], "user-confirmation-required")
+        self.assertEqual(gemini["subscription_entitlement"], "verified-by-user")
 
 
 if __name__ == "__main__":
