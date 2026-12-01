@@ -114,6 +114,17 @@ class MultiModelCliTests(unittest.TestCase):
         self.assertNotIn("Do not leak this prompt.", ledger)
         self.cli("worktree", "remove", "--task", "review-test")
 
+    def test_interactive_implementation_requires_terminal_and_uses_guarded_wrapper(self):
+        self.cli("worktree", "create", "--task", "interactive-test")
+        self.cli("quota", "record", "--provider", "gemini", "--model", "auto",
+                 "--task", "interactive-test", "--status", "available",
+                 "--remaining", "test quota", "--source", "test fixture")
+        result = self.cli("run", "gemini", "--mode", "implement",
+                          "--worktree", ".claude/worktrees/interactive-test", check=False)
+        self.assertEqual(result.returncode, 3)
+        self.assertIn("python3 tools/ai/multi_model.py run gemini --mode implement", result.stdout)
+        self.cli("worktree", "remove", "--task", "interactive-test")
+
     def test_route_blocks_without_fresh_quota_then_selects_gemini(self):
         blocked = self.cli("route", "--task-type", "review", check=False)
         self.assertEqual(blocked.returncode, 2)
