@@ -279,7 +279,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         raise SystemExit(f"Provider is not in the configured fallback order: {provider}")
     if provider != "gemini" or item.get("adapter") != "gemini-cli":
         raise SystemExit(f"No automated adapter for {provider}. Use the documented manual handoff or keep it disabled.")
-    project_dir = Path(args.worktree).resolve() if args.worktree else root
+    if not args.worktree:
+        raise SystemExit("A worktree path is required for every external worker.")
+    project_dir = Path(args.worktree).resolve()
     selected = None
     for candidate in config.get("routing", {}).get("fallbackOrder", []):
         candidate_item = config.get("providers", {}).get(candidate, {})
@@ -292,9 +294,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     eligible, mode, reason = provider_eligibility(root, provider, item, config, project_dir, task_type)
     if not eligible or mode != "automated":
         raise SystemExit(f"Gemini route blocked ({mode}): {reason} Record a fresh quota snapshot and verify subscription settings before retrying.")
-    if not args.worktree:
-        raise SystemExit("A worktree path is required for every external worker.")
-    worktree = Path(args.worktree).resolve()
+    worktree = project_dir
     managed_root = worktree_root(root, config)
     if managed_root not in worktree.parents:
         raise SystemExit("Refusing dispatch outside the managed .claude/worktrees directory.")
@@ -306,15 +306,23 @@ def cmd_run(args: argparse.Namespace) -> int:
     if not shutil.which(executable):
         raise SystemExit(f"Provider executable not found: {executable}")
     model = item.get("model", "auto")
+    if not args.prompt_file:
+        raise SystemExit("--prompt-file is required for both review and implementation modes.")
+    prompt_path = Path(args.prompt_file).resolve()
+    if not prompt_path.is_file():
+        raise SystemExit(f"Prompt file not found: {prompt_path}")
+    prompt = prompt_path.read_text(encoding="utf-8")
+    if not prompt.strip():
+        raise SystemExit("Prompt file is empty.")
     if args.mode == "implement":
         interactive = [executable]
         if model and model != "auto":
             interactive.extend(["--model", model])
-        interactive.extend(["-i", "Implement only the approved task in this worktree. Do not push, merge, or deploy."])
+        interactive.extend(["-i", prompt])
         if not sys.stdin.isatty():
             print("Interactive Gemini implementation requires a terminal. Run this from the project root in an interactive terminal:")
-            print("  " + shlex.join(["python3", "tools/ai/multi_model.py", "run", "gemini", "--mode", "implement", "--worktree", str(worktree.relative_to(root))]))
-            print("The wrapper will re-check subscription attestation, fresh quota, and API-billing environment before launching Gemini.")
+            print("  " + shlex.join(["python3", "tools/ai/multi_model.py", "run", "gemini", "--mode", "implement", "--worktree", str(worktree.relative_to(root)), "--prompt-file", str(prompt_path)]))
+            print("The wrapper re-checks subscription attestation, fresh quota, and API-billing environment before launching Gemini.")
             return 3
         started = time.time()
         completed = subprocess.run(interactive, cwd=worktree, env=os.environ.copy())
@@ -332,14 +340,6 @@ def cmd_run(args: argparse.Namespace) -> int:
         })
         print("Do not push, merge, or deploy. Claude remains the orchestrator.")
         return completed.returncode
-    if not args.prompt_file:
-        raise SystemExit("--prompt-file is required for review mode.")
-    prompt_path = Path(args.prompt_file).resolve()
-    if not prompt_path.is_file():
-        raise SystemExit(f"Prompt file not found: {prompt_path}")
-    prompt = prompt_path.read_text(encoding="utf-8")
-    if not prompt.strip():
-        raise SystemExit("Prompt file is empty.")
     command = [executable, "-p", prompt, "--output-format", "json", "--approval-mode", "default"]
     if model and model != "auto":
         command.extend(["--model", model])
