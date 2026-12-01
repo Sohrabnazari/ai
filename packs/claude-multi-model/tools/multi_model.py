@@ -163,7 +163,10 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
 
 def worktree_root(root: Path, config: dict[str, Any]) -> Path:
-    return (root / config.get("worktrees", {}).get("directory", ".claude/worktrees")).resolve()
+    base = (root / config.get("worktrees", {}).get("directory", ".claude/worktrees")).resolve()
+    if root not in base.parents:
+        raise SystemExit("Configured worktree directory resolves outside the repository.")
+    return base
 
 
 def cmd_route(args: argparse.Namespace) -> int:
@@ -251,7 +254,7 @@ def cmd_worktree_remove(args: argparse.Namespace) -> int:
     if actual_root != path:
         raise SystemExit("Refusing removal: path is not the root of a Git worktree.")
     status = subprocess.run(
-        ["git", "status", "--porcelain"],
+        ["git", "status", "--porcelain", "--ignored", "--untracked-files=all"],
         cwd=path,
         check=True,
         text=True,
