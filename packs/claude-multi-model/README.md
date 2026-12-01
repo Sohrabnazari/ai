@@ -64,14 +64,13 @@ python3 tools/ai/multi_model.py quota report
 python3 tools/ai/multi_model.py worktree remove --task fix-auth-flow
 ~~~
 
-For implementation, open a separate terminal in the worker worktree and run:
+For implementation, run the guarded wrapper from an interactive terminal in the project root:
 
 ~~~bash
-cd .claude/worktrees/fix-auth-flow
-gemini -i "Implement only the approved task in this worktree. Do not merge or push."
+python3 tools/ai/multi_model.py run gemini --mode implement --worktree .claude/worktrees/fix-auth-flow
 ~~~
 
-The interactive route preserves the provider's normal approval flow. Do not use Gemini --yolo for routine implementation.
+The wrapper repeats the subscription, quota-freshness, worktree, and API-billing checks before starting Gemini interactively. It preserves the provider's normal approval flow. Do not use Gemini --yolo for routine implementation.
 
 ## Quota tracking
 
