@@ -363,7 +363,7 @@ class MultiModelCliTests(unittest.TestCase):
         }
         config_path.write_text(json.dumps(config))
         fake_cursor = self.fake_bin / "cursor-agent"
-        fake_cursor.write_text("#!/usr/bin/env python3\\nraise SystemExit(0)\\n")
+        fake_cursor.write_text("#!/usr/bin/env python3\nraise SystemExit(0)\n")
         fake_cursor.chmod(0o755)
         self.cli("quota", "record", "--provider", "cursor", "--model", "gemini-4-carbon",
                  "--task", "carbon-test", "--status", "available",
