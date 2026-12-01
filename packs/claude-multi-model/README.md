@@ -26,7 +26,7 @@ It adds one managed block to CLAUDE.md. Existing project-owned files and existin
 |---|---|---|---|
 | Claude Code / Opus | Native Claude account session | Native orchestrator and subagents | Primary |
 | Gemini CLI | Sign in with Google account that owns Google AI Pro / Ultra | Headless review and interactive coding | Supported after local sign-in |
-| GLM-5.4 | Z.ai GLM Coding Plan | ZCode account sign-in / manual worktree handoff; plan-key mode only if explicitly configured | Manual adapter |
+| GLM-5.4 | Z.ai GLM Coding Plan | ZCode account sign-in / manual worktree handoff; no external API-key adapter | Manual adapter |
 | DeepSeek V4 Pro | No verified subscription-authenticated coding CLI in this pack | API-key integrations are not subscription routing | Disabled |
 
 Gemini CLI supports Google-account sign-in for Google AI Pro and Ultra subscribers. Headless mode can reuse cached credentials, but otherwise requires an API key or Vertex AI configuration. This pack does not create an API key or silently switch billing modes.
@@ -47,7 +47,7 @@ GLM model availability is account/plan-dependent. The default profile is GLM-5.4
 - Gemini is the first external worker for bounded implementation or independent review.
 - GLM-5.4 is a manual second implementation/review lane through ZCode.
 - DeepSeek is not an automatic fallback because its available integration path is API billing.
-- A provider is eligible only when its executable is present, its subscription route is explicitly configured, and a live smoke test succeeds.
+- The route command selects the first provider in fallbackOrder whose subscription is owner-attested, whose latest available quota snapshot is no older than quotaSnapshotMaxAgeMinutes, and whose task capability and adapter checks pass. Gemini additionally requires its CLI and refuses API-key / Vertex environment credentials and Gemini .env files.
 - A quota/authentication failure causes a blocked route or a same-subscription fallback. It never switches to API billing.
 
 ## Worktree isolation
@@ -55,8 +55,10 @@ GLM model availability is account/plan-dependent. The default profile is GLM-5.4
 One writer per worktree. The orchestrator creates a named worktree before dispatch. Workers may edit only their assigned worktree. Reviewers receive a read-only task and must not edit. Integration happens in the parent checkout after tests and review. Worktree removal refuses dirty worktrees.
 
 ~~~bash
-python3 tools/ai/multi_model.py worktree create --task fix-auth-flow
 python3 tools/ai/multi_model.py doctor
+python3 tools/ai/multi_model.py quota record --provider gemini --model auto --task fix-auth-flow --status available --remaining 72-percent --source Google-AI-plan-usage-page
+python3 tools/ai/multi_model.py route --task-type review
+python3 tools/ai/multi_model.py worktree create --task fix-auth-flow
 python3 tools/ai/multi_model.py run gemini --mode review --worktree .claude/worktrees/fix-auth-flow --prompt-file /tmp/review-prompt.md
 python3 tools/ai/multi_model.py quota report
 python3 tools/ai/multi_model.py worktree remove --task fix-auth-flow
@@ -73,7 +75,7 @@ The interactive route preserves the provider's normal approval flow. Do not use 
 
 ## Quota tracking
 
-The tool records invocation counts, provider/model, task, timestamps, exit status, and Gemini token/latency statistics when returned. It stores the ledger under XDG_STATE_HOME/ai-multi-model/ (or ~/.local/state/ai-multi-model/), outside the repository.
+The route command uses the latest manually recorded quota snapshot and a six-hour freshness window by default; change routing.quotaSnapshotMaxAgeMinutes for a different window. The tool records invocation counts, provider/model, task, timestamps, exit status, and Gemini token/latency statistics when returned. It stores the ledger under XDG_STATE_HOME/ai-multi-model/ (or ~/.local/state/ai-multi-model/), outside the repository.
 
 Subscription balances and reset times are not scraped or inferred. Record snapshots manually from the provider's own usage screen:
 
