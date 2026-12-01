@@ -35,7 +35,9 @@ class MultiModelCliTests(unittest.TestCase):
         config_dir.mkdir()
         (config_dir / "multi-model.json").write_text(json.dumps(CONFIG))
         self.state = self.root / "state"
-        self.env = {**os.environ, "XDG_STATE_HOME": str(self.state)}
+        self.home = self.root / "home"
+        self.home.mkdir()
+        self.env = {**os.environ, "HOME": str(self.home), "XDG_STATE_HOME": str(self.state)}
 
     def tearDown(self):
         self.temp.cleanup()
