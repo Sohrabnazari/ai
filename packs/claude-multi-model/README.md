@@ -49,7 +49,7 @@ The post's DeepSeek 4.1 Pro label does not identify a verifiable subscription-au
 
 ## Model names and aliases
 
-The Cursor model catalog publishes `gemini-4-neon` (Gemini 4 Neon) and `gemini-4-carbon` (Gemini 4 Carbon). The post's “Neon High” and “Carbon High” labels are treated as Cursor aliases, not Gemini CLI model IDs. The pack maps them to the published Cursor model IDs. Neon is described as high-intelligence; Carbon exposes high/medium/low effort in the model catalog. The documented CLI selects the model ID but does not guarantee a separate effort override, so confirm the desired effort in Cursor's UI if the account exposes it. Use `--model-alias "Neon High"` or `--model-alias "Carbon High"` when dispatching a Cursor worker. Model visibility can still vary by account and region.
+The Cursor model catalog publishes `gemini-4-neon` (Gemini 4 Neon) and `gemini-4-carbon` (Gemini 4 Carbon). The post's “Neon High” and “Carbon High” labels are Cursor aliases, not Gemini CLI model IDs. Neon is described as high-intelligence, so `--model-alias "Neon High"` is safe to dispatch by exact model ID. Carbon exposes high/medium/low effort, but this CLI adapter cannot set that effort level. The adapter deliberately blocks `--model-alias "Carbon High"` rather than silently running at the default effort. Use the manual Cursor UI handoff, select Gemini 4 Carbon, and set effort to High. Model visibility can still vary by account and region.
 
 GLM model availability is account/plan-dependent. The default profile is GLM-5.4 only when the connected Z.ai Coding Plan exposes it.
 
