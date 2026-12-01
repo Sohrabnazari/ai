@@ -6,9 +6,10 @@ Shared rules, provider files, and packs are separate directories. `frontend/` is
 
 ## Unreleased — Claude subscription multi-model pack
 
-- Add a Claude-led, subscription-only workflow pack with Gemini CLI headless review and interactive implementation handoff.
-- Add a manual ZCode / GLM Coding Plan lane and explicitly disable API-billed DeepSeek fallback.
-- Add quota-aware provider routing with same-subscription fallback, safe Git worktree lifecycle helpers, and a local usage/quota evidence ledger.
+- Add a Claude-led, subscription-only workflow pack with Codex CLI, Cursor CLI, and Gemini CLI worker adapters; retain Opus as the only orchestrator.
+- Add provider-specific worker profiles, including a manual ZCode / GLM Coding Plan handoff; keep unverified OpenCode and DeepSeek routes out of automatic dispatch.
+- Correctly classify Gemini 4 Neon / Carbon as Cursor catalog labels and leave exact model IDs and effort settings unverified until exposed by the signed-in account.
+- Add entitlement-aware routing, same-subscription fallback, exclusive per-worktree worker locks, safe Git worktree lifecycle helpers, and a local usage/quota evidence ledger.
 - Add read-only subscription auditing and independent review agents.
 - Extend the existing copy-into installer with an idempotent claude-multi-model mode.
 - Subscription balances remain provider-owned; local usage events are not authoritative quota data.
