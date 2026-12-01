@@ -11,7 +11,7 @@ from pathlib import Path
 SCRIPT = Path(__file__).parents[1] / "tools" / "multi_model.py"
 CONFIG = {
     "version": 1,
-    "routing": {"mode": "subscription-only", "apiBillingFallback": False, "fallbackOrder": ["gemini", "zai-manual"], "quotaSnapshotMaxAgeMinutes": 360},
+    "routing": {"mode": "subscription-only", "apiBillingFallback": False, "fallbackOrder": ["cursor", "gemini", "zai", "codex", "zai-manual"], "quotaSnapshotMaxAgeMinutes": 360},
     "providers": {
         "claude": {"enabled": True, "adapter": "native"},
         "gemini": {"enabled": True, "adapter": "gemini-cli", "command": "gemini", "model": "auto", "subscriptionVerified": True, "billingMode": "google-ai-pro", "allowedBillingModes": ["google-ai-pro", "google-ai-ultra"]},
@@ -306,8 +306,8 @@ class MultiModelCliTests(unittest.TestCase):
             "command": "cursor-agent",
             "model": "auto",
             "subscriptionVerified": True,
-            "billingMode": "cursor-subscription",
-            "allowedBillingModes": ["cursor-subscription"],
+            "billingMode": "legacy-other-models",
+            "allowedBillingModes": ["legacy-other-models"],
             "capabilities": ["implementation", "review", "debugging"]
         }
         config_path.write_text(json.dumps(config))
