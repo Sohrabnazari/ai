@@ -39,13 +39,13 @@ For Neon, omit `--effort`.
 Use the interactive TUI in the assigned worktree:
 
 ```bash
-grok --cwd "<worktree>" --model gemini-4-neon
+grok --cwd "<worktree>" --sandbox workspace --model gemini-4-neon
 ```
 
 For Carbon High:
 
 ```bash
-grok --cwd "<worktree>" --model gemini-4-carbon --effort high
+grok --cwd "<worktree>" --sandbox workspace --model gemini-4-carbon --effort high
 ```
 
 Paste the approved task prompt from the prompt file. Keep normal permission prompts enabled. Never use `--always-approve` or `--yolo`.
