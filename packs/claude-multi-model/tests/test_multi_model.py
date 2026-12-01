@@ -29,7 +29,7 @@ class MultiModelCliTests(unittest.TestCase):
         subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=self.root, check=True)
         subprocess.run(["git", "config", "user.name", "Test"], cwd=self.root, check=True)
         (self.root / "README.md").write_text("fixture\n")
-        (self.root / ".gitignore").write_text("*.secret\n")
+        (self.root / ".gitignore").write_text(".claude/worktrees/\n*.secret\n")
         subprocess.run(["git", "add", "README.md", ".gitignore"], cwd=self.root, check=True)
         subprocess.run(["git", "commit", "-qm", "fixture"], cwd=self.root, check=True)
         config_dir = self.root / ".ai"
