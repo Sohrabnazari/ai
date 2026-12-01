@@ -165,12 +165,12 @@ class MultiModelCliTests(unittest.TestCase):
         subprocess.run(["git", "commit", "-qm", "enable Z.ai test adapter"], cwd=self.root, check=True)
         fake_claude = self.fake_bin / "claude"
         fake_claude.write_text(
-            "#!/usr/bin/env python3\\n"
-            "import json, os\\n"
-            "assert os.environ.get('ANTHROPIC_BASE_URL') == 'https://api.z.ai/api/anthropic'\\n"
-            "assert os.environ.get('ANTHROPIC_AUTH_TOKEN') == 'test-subscription-key'\\n"
-            "assert 'ANTHROPIC_API_KEY' not in os.environ\\n"
-            "print(json.dumps({'result': 'GLM review completed', 'usage': {'input_tokens': 5, 'output_tokens': 7}}))\\n"
+            "#!/usr/bin/env python3\n"
+            "import json, os\n"
+            "assert os.environ.get('ANTHROPIC_BASE_URL') == 'https://api.z.ai/api/anthropic'\n"
+            "assert os.environ.get('ANTHROPIC_AUTH_TOKEN') == 'test-subscription-key'\n"
+            "assert 'ANTHROPIC_API_KEY' not in os.environ\n"
+            "print(json.dumps({'result': 'GLM review completed', 'usage': {'input_tokens': 5, 'output_tokens': 7}}))\n"
         )
         fake_claude.chmod(0o755)
         self.env["ZAI_CODING_PLAN_API_KEY"] = "test-subscription-key"
