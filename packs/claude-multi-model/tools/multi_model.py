@@ -485,7 +485,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                 "prompt_recorded": False,
             })
             return completed.returncode
-        command = [executable, "--no-auto-update", "-p", prompt, "--cwd", str(worktree), "--model", model, "--output-format", "json", "--tools", "Read,Grep,Glob"]
+        command = [executable, "--no-auto-update", "-p", prompt, "--cwd", str(worktree), "--model", model, "--output-format", "json", "--sandbox", "read-only", "--tools", "Read,Grep"]
         if effort:
             command.extend(["--effort", effort])
         started = time.time()
