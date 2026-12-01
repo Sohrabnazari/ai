@@ -271,6 +271,7 @@ class MultiModelCliTests(unittest.TestCase):
     def test_codex_rejects_api_key_environment_override(self):
         config_path = self.root / ".ai/multi-model.json"
         config = json.loads(config_path.read_text())
+        config["routing"]["fallbackOrder"] = ["codex", "gemini", "zai-manual"]
         config["providers"]["codex"] = {
             "enabled": True,
             "adapter": "codex-cli",
@@ -290,7 +291,9 @@ class MultiModelCliTests(unittest.TestCase):
                  "--remaining", "test quota", "--source", "test fixture")
         result = self.cli("route", "--task-type", "review", check=False)
         self.assertNotEqual(result.returncode, 0)
-        self.assertNotEqual(json.loads(result.stdout)["provider"], "codex")
+        route = json.loads(result.stdout)
+        self.assertEqual(route["status"], "blocked")
+        self.assertEqual(route["fallback_order_checked"][0]["reason"], "non-subscription-auth-source")
 
     def test_doctor_does_not_claim_authentication(self):
         result = json.loads(self.cli("doctor").stdout)
