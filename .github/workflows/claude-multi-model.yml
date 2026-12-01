@@ -1,6 +1,7 @@
 name: Claude multi-model pack
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "packs/claude-multi-model/**"
