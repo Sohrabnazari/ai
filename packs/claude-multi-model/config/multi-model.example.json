@@ -13,8 +13,9 @@
     "requireSmokeTest": true,
     "apiBillingFallback": false,
     "fallbackOrder": [
+      "codex",
+      "cursor",
       "gemini",
-      "zai",
       "zai-manual"
     ],
     "reviewMustBeIndependent": true,
@@ -55,16 +56,6 @@
         "google-ai-pro",
         "google-ai-ultra"
       ],
-      "modelAliases": {
-        "Neon High": {
-          "verified": false,
-          "modelId": null
-        },
-        "Carbon High": {
-          "verified": false,
-          "modelId": null
-        }
-      },
       "subscriptionVerified": false,
       "billingMode": "unverified",
       "capabilities": [
@@ -141,6 +132,39 @@
         "debugging"
       ],
       "requiresHumanConfirmation": true
+    },
+    "cursor": {
+      "enabled": true,
+      "adapter": "cursor-cli",
+      "command": "cursor-agent",
+      "auth": "cursor-browser-account-login",
+      "model": "auto",
+      "billingMode": "cursor-subscription",
+      "allowedBillingModes": [
+        "cursor-subscription"
+      ],
+      "subscriptionVerified": false,
+      "capabilities": [
+        "implementation",
+        "review",
+        "debugging"
+      ],
+      "modelAliases": {
+        "Neon High": {
+          "verified": false,
+          "modelName": "Gemini 4 Neon",
+          "modelId": null,
+          "reasoningEffort": "high"
+        },
+        "Carbon High": {
+          "verified": false,
+          "modelName": "Gemini 4 Carbon",
+          "modelId": null,
+          "reasoningEffort": "high"
+        }
+      },
+      "reviewMode": "ask-read-only",
+      "implementationMode": "interactive"
     }
   },
   "worktrees": {
