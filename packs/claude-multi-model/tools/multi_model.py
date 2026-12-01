@@ -173,25 +173,14 @@ def cmd_run(args: argparse.Namespace) -> int:
         raise SystemExit(f"Worktree does not exist: {worktree}")
     if repo_root(worktree) != worktree:
         raise SystemExit("Dispatch target is not the root of a Git worktree.")
-    if not args.prompt_file:
-        raise SystemExit("--prompt-file is required for review mode.")
-    prompt_path = Path(args.prompt_file).resolve()
-    if not prompt_path.is_file():
-        raise SystemExit(f"Prompt file not found: {prompt_path}")
-    prompt = prompt_path.read_text(encoding="utf-8")
-    if not prompt.strip():
-        raise SystemExit("Prompt file is empty.")
-    command = [executable, "-p", prompt, "--output-format", "json", "--approval-mode", "plan"]
-    if model and model != "auto":
-        command.extend(["--model", model])
+    executable = item.get("command", "gemini")
+    if not shutil.which(executable):
+        raise SystemExit(f"Provider executable not found: {executable}")
     blocked_auth = [name for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI") if os.environ.get(name)]
     env_files = [worktree / ".gemini/.env", Path.home() / ".gemini/.env", Path.home() / ".env"]
     existing_env_files = [str(path) for path in env_files if path.is_file()]
     if blocked_auth or existing_env_files:
         raise SystemExit("Refusing Gemini dispatch because API/Vertex credentials or Gemini .env files may switch billing away from the verified subscription. Remove those sources or use a clean subscription-only environment.")
-    executable = item.get("command", "gemini")
-    if not shutil.which(executable):
-        raise SystemExit(f"Provider executable not found: {executable}")
     model = item.get("model", "auto")
     if args.mode == "implement":
         interactive = [executable, "-i"]
@@ -203,6 +192,17 @@ def cmd_run(args: argparse.Namespace) -> int:
         print("  " + shlex.join(interactive))
         print("Do not use --yolo. Claude remains the orchestrator.")
         return 0
+    if not args.prompt_file:
+        raise SystemExit("--prompt-file is required for review mode.")
+    prompt_path = Path(args.prompt_file).resolve()
+    if not prompt_path.is_file():
+        raise SystemExit(f"Prompt file not found: {prompt_path}")
+    prompt = prompt_path.read_text(encoding="utf-8")
+    if not prompt.strip():
+        raise SystemExit("Prompt file is empty.")
+    command = [executable, "-p", prompt, "--output-format", "json", "--approval-mode", "plan"]
+    if model and model != "auto":
+        command.extend(["--model", model])
     started = time.time()
     completed = subprocess.run(command, cwd=worktree, text=True, capture_output=True, env=os.environ.copy())
     elapsed_ms = int((time.time() - started) * 1000)
@@ -230,7 +230,6 @@ def cmd_run(args: argparse.Namespace) -> int:
         "prompt_recorded": False,
     })
     return completed.returncode
-
 
 def cmd_quota_record(args: argparse.Namespace) -> int:
     root = repo_root()
