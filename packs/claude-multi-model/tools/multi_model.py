@@ -430,10 +430,11 @@ def cmd_run(args: argparse.Namespace) -> int:
             raise SystemExit("--model-alias is only supported by the Cursor and Grok Build adapters.")
         alias = item.get("modelAliases", {}).get(args.model_alias)
         if not alias or alias.get("verified") is not True or not alias.get("modelId"):
-            raise SystemExit(f"Cursor model alias is not verified: {args.model_alias}")
-        if alias.get("requiresUiSelection"):
+            raise SystemExit(f"Model alias is not verified: {args.model_alias}")
+        if alias.get("requiresUiSelection") and provider == "cursor":
             raise SystemExit(f"Cursor model alias {args.model_alias} requires a UI-only effort setting that this CLI adapter cannot apply. Use the manual Cursor UI handoff and select the requested effort explicitly.")
         model = alias["modelId"]
+        effort = alias.get("effort")
     worker_env = provider_environment(provider, item)
     if not args.prompt_file:
         raise SystemExit("--prompt-file is required for both review and implementation modes.")
@@ -444,6 +445,76 @@ def cmd_run(args: argparse.Namespace) -> int:
     if not prompt.strip():
         raise SystemExit("Prompt file is empty.")
     acquire_worktree_lock(root, worktree)
+    if provider == "grok-build":
+        models = subprocess.run([executable, "models"], cwd=worktree, text=True, capture_output=True)
+        if models.returncode != 0:
+            raise SystemExit("Grok Build could not list models. Run grok login and verify the account.")
+        if not args.model and not args.model_alias and model not in models.stdout:
+            carbon = item.get("modelAliases", {}).get("Carbon High", {})
+            if carbon.get("modelId") in models.stdout:
+                model = carbon["modelId"]
+                effort = carbon.get("effort")
+        if model not in models.stdout:
+            raise SystemExit(f"Grok Build model is not available in the signed-in account: {model}")
+        if args.mode == "implement":
+            if not sys.stdin.isatty():
+                wrapper = ["python3", "tools/ai/multi_model.py", "run", "grok-build", "--mode", "implement", "--worktree", str(worktree.relative_to(root)), "--prompt-file", str(prompt_path)]
+                if args.model_alias:
+                    wrapper.extend(["--model-alias", args.model_alias])
+                elif args.model:
+                    wrapper.extend(["--model", args.model])
+                print("Grok Build implementation requires an interactive terminal. Run this guarded wrapper, then paste the approved prompt file into the TUI:")
+                print("  " + shlex.join(wrapper))
+                return 3
+            print(f"Grok Build will open in {worktree} with model {model}" + (f" at {effort} effort" if effort else "") + f". Paste the task from {prompt_path}.")
+            command = [executable, "--cwd", str(worktree), "--model", model]
+            if effort:
+                command.extend(["--effort", effort])
+            started = time.time()
+            completed = subprocess.run(command, env=worker_env)
+            append_event(root, {
+                "event": "invocation",
+                "timestamp": utc_now(),
+                "provider": provider,
+                "model": model,
+                "task": args.task or worktree.name,
+                "mode": "interactive-implementation",
+                "exit_code": completed.returncode,
+                "duration_ms": int((time.time() - started) * 1000),
+                "usage_stats": {},
+                "prompt_recorded": False,
+            })
+            return completed.returncode
+        command = [executable, "--no-auto-update", "-p", prompt, "--cwd", str(worktree), "--model", model, "--output-format", "json", "--tools", "Read,Grep,Glob"]
+        if effort:
+            command.extend(["--effort", effort])
+        started = time.time()
+        completed = subprocess.run(command, cwd=worktree, text=True, capture_output=True, env=worker_env)
+        elapsed_ms = int((time.time() - started) * 1000)
+        stats: dict[str, Any] = {}
+        try:
+            parsed = json.loads(completed.stdout)
+            stats = parsed.get("usage", parsed.get("stats", {})) if isinstance(parsed, dict) else {}
+            response = parsed.get("result", parsed.get("response", completed.stdout)) if isinstance(parsed, dict) else completed.stdout
+        except json.JSONDecodeError:
+            response = completed.stdout
+        if response:
+            print(response)
+        if completed.stderr:
+            print(completed.stderr, file=sys.stderr, end="" if completed.stderr.endswith("\n") else "\n")
+        append_event(root, {
+            "event": "invocation",
+            "timestamp": utc_now(),
+            "provider": provider,
+            "model": model,
+            "task": args.task or worktree.name,
+            "mode": "read-only-review",
+            "exit_code": completed.returncode,
+            "duration_ms": elapsed_ms,
+            "usage_stats": stats,
+            "prompt_recorded": False,
+        })
+        return completed.returncode
     if provider == "cursor":
         if args.mode == "implement":
             if not sys.stdin.isatty():
