@@ -268,12 +268,25 @@ def cmd_run(args: argparse.Namespace) -> int:
     root = repo_root()
     config = load_config(args.config)
     provider = args.provider
+    task_type = "review" if args.mode == "review" else "implementation"
     item = config.get("providers", {}).get(provider)
     if not item or not item.get("enabled"):
         raise SystemExit(f"Provider is disabled or unknown: {provider}")
+    if provider not in config.get("routing", {}).get("fallbackOrder", []):
+        raise SystemExit(f"Provider is not in the configured fallback order: {provider}")
     if provider != "gemini" or item.get("adapter") != "gemini-cli":
         raise SystemExit(f"No automated adapter for {provider}. Use the documented manual handoff or keep it disabled.")
-    eligible, mode, reason = provider_eligibility(root, provider, item, config, Path(args.worktree).resolve() if args.worktree else root, "review" if args.mode == "review" else "implementation")
+    project_dir = Path(args.worktree).resolve() if args.worktree else root
+    selected = None
+    for candidate in config.get("routing", {}).get("fallbackOrder", []):
+        candidate_item = config.get("providers", {}).get(candidate, {})
+        candidate_ok, _, _ = provider_eligibility(root, candidate, candidate_item, config, project_dir, task_type)
+        if candidate_ok:
+            selected = candidate
+            break
+    if selected != provider:
+        raise SystemExit(f"Fallback order selects {selected or 'no eligible provider'}, not {provider}. Run the route command and follow its result.")
+    eligible, mode, reason = provider_eligibility(root, provider, item, config, project_dir, task_type)
     if not eligible or mode != "automated":
         raise SystemExit(f"Gemini route blocked ({mode}): {reason} Record a fresh quota snapshot and verify subscription settings before retrying.")
     if not args.worktree:
