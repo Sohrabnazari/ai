@@ -134,6 +134,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     for provider, item in providers.items():
         command = item.get("command")
         installed = bool(command and shutil.which(command))
+        snapshot = latest_quota_snapshot(root, provider)
+        max_age = int(config.get("routing", {}).get("quotaSnapshotMaxAgeMinutes", 360))
         results.append({
             "provider": provider,
             "enabled": bool(item.get("enabled")),
@@ -144,7 +146,11 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             "subscription_entitlement": "verified-by-user" if item.get("subscriptionVerified") is True and item.get("billingMode") in item.get("allowedBillingModes", []) else "unverified",
             "billing_mode": item.get("billingMode", "unknown"),
             "model_availability": "unverified",
-            "quota": "not-read",
+            "quota": {
+                "status": snapshot.get("status", "unknown") if snapshot else "unknown",
+                "observed_at": snapshot.get("timestamp") if snapshot else None,
+                "fresh": snapshot_is_fresh(snapshot, max_age),
+            },
         })
     print(json.dumps({
         "repository": str(root),
