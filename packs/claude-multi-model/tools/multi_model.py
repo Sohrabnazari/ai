@@ -66,6 +66,62 @@ def append_event(root: Path, event: dict[str, Any]) -> None:
         os.close(fd)
 
 
+def latest_quota_snapshot(root: Path, provider: str) -> dict[str, Any] | None:
+    path = ledger_path(root)
+    if not path.is_file():
+        return None
+    latest = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get("event") == "quota_snapshot" and event.get("provider") == provider:
+            if latest is None or event.get("timestamp", "") > latest.get("timestamp", ""):
+                latest = event
+    return latest
+
+
+def snapshot_is_fresh(snapshot: dict[str, Any] | None, max_age_minutes: int) -> bool:
+    if not snapshot or snapshot.get("status") != "available":
+        return False
+    try:
+        observed = datetime.fromisoformat(snapshot["timestamp"])
+        if observed.tzinfo is None:
+            observed = observed.replace(tzinfo=timezone.utc)
+    except (KeyError, TypeError, ValueError):
+        return False
+    age = (datetime.now(timezone.utc) - observed.astimezone(timezone.utc)).total_seconds()
+    return 0 <= age <= max_age_minutes * 60
+
+
+def provider_eligibility(root: Path, provider: str, item: dict[str, Any], config: dict[str, Any], project_dir: Path | None = None) -> tuple[bool, str, str]:
+    if not item.get("enabled"):
+        return False, "disabled", "Provider is disabled in local configuration."
+    if item.get("subscriptionVerified") is not True:
+        return False, "unverified-subscription", "Owner has not verified an active subscription in the provider UI."
+    if item.get("billingMode") not in item.get("allowedBillingModes", []):
+        return False, "billing-mode-not-allowed", "Configured billing mode is not on the subscription-only allowlist."
+    max_age = int(config.get("routing", {}).get("quotaSnapshotMaxAgeMinutes", 360))
+    snapshot = latest_quota_snapshot(root, provider)
+    if not snapshot_is_fresh(snapshot, max_age):
+        return False, "quota-unknown-or-stale", f"No available quota snapshot within the last {max_age} minutes."
+    adapter = item.get("adapter")
+    if adapter == "gemini-cli":
+        command = item.get("command", "gemini")
+        if not shutil.which(command):
+            return False, "cli-missing", f"Executable not found: {command}"
+        workdir = project_dir or root
+        blocked = [name for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI") if os.environ.get(name)]
+        env_files = [workdir / ".gemini/.env", Path.home() / ".gemini/.env", Path.home() / ".env"]
+        if blocked or any(path.is_file() for path in env_files):
+            return False, "non-subscription-auth-source", "API/Vertex environment credentials or Gemini .env files are present."
+        return True, "automated", "Subscription attested, quota snapshot fresh, CLI installed, and API billing sources absent."
+    if adapter == "manual-zcode-handoff":
+        return True, "manual-confirmation", "Subscription and quota are attested; user must confirm the ZCode handoff."
+    return False, "unsupported-adapter", "No supported subscription adapter is implemented for this provider."
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
     root = repo_root()
     config = load_config(args.config)
@@ -98,6 +154,36 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
 def worktree_root(root: Path, config: dict[str, Any]) -> Path:
     return (root / config.get("worktrees", {}).get("directory", ".claude/worktrees")).resolve()
+
+
+def cmd_route(args: argparse.Namespace) -> int:
+    root = repo_root()
+    config = load_config(args.config)
+    candidates = []
+    for provider in config.get("routing", {}).get("fallbackOrder", []):
+        item = config.get("providers", {}).get(provider, {})
+        eligible, mode, reason = provider_eligibility(root, provider, item, config)
+        candidates.append({"provider": provider, "eligible": eligible, "mode": mode, "reason": reason})
+        if eligible:
+            print(json.dumps({
+                "status": "selected",
+                "task_type": args.task_type,
+                "orchestrator": config.get("orchestrator", {}).get("provider", "claude"),
+                "provider": provider,
+                "mode": mode,
+                "fallback_order_checked": candidates,
+                "api_billing_fallback": False,
+            }, indent=2))
+            return 0
+    print(json.dumps({
+        "status": "blocked",
+        "task_type": args.task_type,
+        "orchestrator": config.get("orchestrator", {}).get("provider", "claude"),
+        "provider": None,
+        "fallback_order_checked": candidates,
+        "api_billing_fallback": False,
+    }, indent=2))
+    return 2
 
 
 def cmd_worktree_create(args: argparse.Namespace) -> int:
@@ -161,8 +247,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         raise SystemExit(f"Provider is disabled or unknown: {provider}")
     if provider != "gemini" or item.get("adapter") != "gemini-cli":
         raise SystemExit(f"No automated adapter for {provider}. Use the documented manual handoff or keep it disabled.")
-    if item.get("subscriptionVerified") is not True or item.get("billingMode") not in item.get("allowedBillingModes", []):
-        raise SystemExit("Gemini subscription route is not verified. Confirm the Google AI plan in the account UI and set subscriptionVerified=true plus billingMode=google-ai-pro or google-ai-ultra.")
+    eligible, mode, reason = provider_eligibility(root, provider, item, config, Path(args.worktree).resolve() if args.worktree else root)
+    if not eligible or mode != "automated":
+        raise SystemExit(f"Gemini route blocked ({mode}): {reason} Record a fresh quota snapshot and verify subscription settings before retrying.")
     if not args.worktree:
         raise SystemExit("A worktree path is required for every external worker.")
     worktree = Path(args.worktree).resolve()
@@ -176,11 +263,6 @@ def cmd_run(args: argparse.Namespace) -> int:
     executable = item.get("command", "gemini")
     if not shutil.which(executable):
         raise SystemExit(f"Provider executable not found: {executable}")
-    blocked_auth = [name for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI") if os.environ.get(name)]
-    env_files = [worktree / ".gemini/.env", Path.home() / ".gemini/.env", Path.home() / ".env"]
-    existing_env_files = [str(path) for path in env_files if path.is_file()]
-    if blocked_auth or existing_env_files:
-        raise SystemExit("Refusing Gemini dispatch because API/Vertex credentials or Gemini .env files may switch billing away from the verified subscription. Remove those sources or use a clean subscription-only environment.")
     model = item.get("model", "auto")
     if args.mode == "implement":
         interactive = [executable, "-i"]
@@ -288,6 +370,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="Probe executable availability without reading credentials").set_defaults(func=cmd_doctor)
+
+    route = sub.add_parser("route", help="Select the first eligible subscription worker from the configured fallback order")
+    route.add_argument("--task-type", choices=["implementation", "review", "debugging"], required=True)
+    route.set_defaults(func=cmd_route)
 
     worktree = sub.add_parser("worktree", help="Create or remove an isolated worker worktree")
     worktree_sub = worktree.add_subparsers(dest="worktree_action", required=True)
