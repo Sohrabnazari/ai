@@ -409,6 +409,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         alias = item.get("modelAliases", {}).get(args.model_alias)
         if not alias or alias.get("verified") is not True or not alias.get("modelId"):
             raise SystemExit(f"Cursor model alias is not verified: {args.model_alias}")
+        if alias.get("requiresUiSelection"):
+            raise SystemExit(f"Cursor model alias {args.model_alias} requires a UI-only effort setting that this CLI adapter cannot apply. Use the manual Cursor UI handoff and select the requested effort explicitly.")
         model = alias["modelId"]
     worker_env = provider_environment(provider, item)
     if not args.prompt_file:
