@@ -1,0 +1,23 @@
+{
+  "id": "claude-multi-model",
+  "name": "Claude-led subscription multi-model workflow",
+  "version": "0.1.0",
+  "description": "Claude Code orchestrates subscription-authenticated coding agents with provider capability gates, isolated worktrees, and a local usage ledger.",
+  "dependencies": {
+    "core": "0.3.0",
+    "packs": []
+  },
+  "providers": [
+    "claude",
+    "grok-build",
+    "cursor",
+    "gemini",
+    "zai",
+    "codex",
+    "zai-manual"
+  ],
+  "install": "copy-into.sh /path claude-multi-model",
+  "runtime": "local-cli-and-manual-handoff",
+  "defaultMode": "supervised",
+  "apiBillingFallback": false
+}
