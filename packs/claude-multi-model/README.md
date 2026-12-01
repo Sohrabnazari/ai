@@ -86,7 +86,7 @@ Never put access tokens, API keys, cookies, account identifiers, or raw provider
 
 ## Setup
 
-1. Install Gemini CLI and sign in interactively with the Google account that owns the subscription: gemini.
+1. Start Claude Code with the Opus model (for example, `claude --model opus`) so the main session is the orchestrator. The installer deliberately does not overwrite existing Claude settings.\n2. Install Gemini CLI and sign in interactively with the Google account that owns the subscription: gemini.
 2. Run python3 tools/ai/multi_model.py doctor. Authentication remains unknown until a smoke test is run; the tool never reads credential stores.
 3. For GLM, sign in to ZCode with the Z.ai account that owns the Coding Plan. Use its plan status page to confirm GLM-5.4 availability.
 4. Edit .ai/multi-model.json to enable only the providers you have verified.
