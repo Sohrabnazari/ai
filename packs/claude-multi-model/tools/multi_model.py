@@ -268,10 +268,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         raise SystemExit(f"Provider executable not found: {executable}")
     model = item.get("model", "auto")
     if args.mode == "implement":
-        interactive = [executable, "-i"]
+        interactive = [executable]
         if model and model != "auto":
             interactive.extend(["--model", model])
-        interactive.append("Implement only the approved task in this worktree. Do not push, merge, or deploy.")
+        interactive.extend(["-i", "Implement only the approved task in this worktree. Do not push, merge, or deploy."])
         if not sys.stdin.isatty():
             print("Interactive Gemini implementation requires a terminal. Run this from the project root in an interactive terminal:")
             print("  " + shlex.join(["python3", "tools/ai/multi_model.py", "run", "gemini", "--mode", "implement", "--worktree", str(worktree.relative_to(root))]))
