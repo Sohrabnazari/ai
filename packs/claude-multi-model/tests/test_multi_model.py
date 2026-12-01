@@ -145,6 +145,50 @@ class MultiModelCliTests(unittest.TestCase):
         self.assertNotIn("Do not leak this prompt.", ledger)
         self.cli("worktree", "remove", "--task", "review-test")
 
+    def test_zai_coding_plan_adapter_uses_plan_endpoint_and_does_not_log_key(self):
+        config_path = self.root / ".ai/multi-model.json"
+        config = json.loads(config_path.read_text())
+        config["providers"]["zai"] = {
+            "enabled": True,
+            "adapter": "claude-code-zai",
+            "command": "claude",
+            "keyEnv": "ZAI_CODING_PLAN_API_KEY",
+            "baseUrl": "https://api.z.ai/api/anthropic",
+            "model": "glm-5.4[1m]",
+            "subscriptionVerified": True,
+            "billingMode": "coding-plan",
+            "allowedBillingModes": ["coding-plan"],
+            "capabilities": ["implementation", "review", "debugging"]
+        }
+        config_path.write_text(json.dumps(config))
+        subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "enable Z.ai test adapter"], cwd=self.root, check=True)
+        fake_claude = self.fake_bin / "claude"
+        fake_claude.write_text(
+            "#!/usr/bin/env python3\\n"
+            "import json, os\\n"
+            "assert os.environ.get('ANTHROPIC_BASE_URL') == 'https://api.z.ai/api/anthropic'\\n"
+            "assert os.environ.get('ANTHROPIC_AUTH_TOKEN') == 'test-subscription-key'\\n"
+            "assert 'ANTHROPIC_API_KEY' not in os.environ\\n"
+            "print(json.dumps({'result': 'GLM review completed', 'usage': {'input_tokens': 5, 'output_tokens': 7}}))\\n"
+        )
+        fake_claude.chmod(0o755)
+        self.env["ZAI_CODING_PLAN_API_KEY"] = "test-subscription-key"
+        self.cli("quota", "record", "--provider", "zai", "--model", "glm-5.4[1m]",
+                 "--task", "zai-test", "--status", "available",
+                 "--remaining", "test quota", "--source", "test fixture")
+        self.cli("worktree", "create", "--task", "zai-test")
+        prompt_file = self.home / "zai-prompt.md"
+        prompt_file.write_text("Review this isolated task.")
+        result = self.cli("run", "zai", "--mode", "review",
+                          "--worktree", ".claude/worktrees/zai-test",
+                          "--prompt-file", str(prompt_file))
+        self.assertIn("GLM review completed", result.stdout)
+        ledger = Path(json.loads(self.cli("quota", "report").stdout)["ledger"]).read_text()
+        self.assertNotIn("test-subscription-key", ledger)
+        self.assertNotIn("Review this isolated task.", ledger)
+        self.cli("worktree", "remove", "--task", "zai-test")
+
     def test_failed_gemini_invocation_routes_to_manual_fallback(self):
         config_path = self.root / ".ai/multi-model.json"
         config = json.loads(config_path.read_text())
