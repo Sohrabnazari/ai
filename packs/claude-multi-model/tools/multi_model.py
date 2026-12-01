@@ -218,6 +218,22 @@ def cmd_worktree_create(args: argparse.Namespace) -> int:
     ).returncode == 0
     if exists:
         raise SystemExit(f"Branch already exists; choose a new task slug: {branch}")
+    max_parallel = int(config.get("routing", {}).get("maxParallelWriters", 2))
+    worktrees = subprocess.run(
+        ["git", "worktree", "list", "--porcelain"],
+        cwd=root,
+        check=True,
+        text=True,
+        capture_output=True,
+    ).stdout
+    managed_paths = []
+    for line in worktrees.splitlines():
+        if line.startswith("worktree "):
+            registered = Path(line.removeprefix("worktree ")).resolve()
+            if base in registered.parents:
+                managed_paths.append(registered)
+    if len(managed_paths) >= max_parallel:
+        raise SystemExit(f"Parallel writer limit reached ({max_parallel}). Finish and remove a managed worktree before creating another.")
     base.mkdir(parents=True, exist_ok=True)
     subprocess.run(["git", "worktree", "add", "-b", branch, str(path), "HEAD"], cwd=root, check=True)
     print(json.dumps({"worktree": str(path), "branch": branch, "status": "created"}, indent=2))
