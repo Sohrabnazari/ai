@@ -116,7 +116,8 @@ def provider_eligibility(root: Path, provider: str, item: dict[str, Any], config
             return False, "cli-missing", f"Executable not found: {command}"
         workdir = project_dir or root
         blocked = [name for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI") if os.environ.get(name)]
-        env_files = [workdir / ".gemini/.env", Path.home() / ".gemini/.env", Path.home() / ".env"]
+        env_files = [parent / ".gemini/.env" for parent in (workdir, *workdir.parents)]
+        env_files.extend([Path.home() / ".gemini/.env", Path.home() / ".env"])
         if blocked or any(path.is_file() for path in env_files):
             return False, "non-subscription-auth-source", "API/Vertex environment credentials or Gemini .env files are present."
         return True, "automated", "Subscription attested, quota snapshot fresh, CLI installed, and API billing sources absent."
