@@ -507,7 +507,10 @@ def cmd_run(args: argparse.Namespace) -> int:
             interactive.extend(["-i", prompt])
         if not sys.stdin.isatty():
             print(f"Interactive {provider} implementation requires a terminal. Run this guarded wrapper from the project root:")
-            print("  " + shlex.join(["python3", "tools/ai/multi_model.py", "run", provider, "--mode", "implement", "--worktree", str(worktree.relative_to(root)), "--prompt-file", str(prompt_path)]))
+            wrapper = ["python3", "tools/ai/multi_model.py", "run", provider, "--mode", "implement", "--worktree", str(worktree.relative_to(root)), "--prompt-file", str(prompt_path)]
+            if args.model:
+                wrapper.extend(["--model", args.model])
+            print("  " + shlex.join(wrapper))
             print("The wrapper re-checks subscription attestation, fresh quota, and provider-specific billing configuration before dispatch.")
             return 3
         started = time.time()
