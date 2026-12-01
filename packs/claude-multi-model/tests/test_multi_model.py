@@ -29,7 +29,8 @@ class MultiModelCliTests(unittest.TestCase):
         subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=self.root, check=True)
         subprocess.run(["git", "config", "user.name", "Test"], cwd=self.root, check=True)
         (self.root / "README.md").write_text("fixture\n")
-        subprocess.run(["git", "add", "README.md"], cwd=self.root, check=True)
+        (self.root / ".gitignore").write_text("*.secret\n")
+        subprocess.run(["git", "add", "README.md", ".gitignore"], cwd=self.root, check=True)
         subprocess.run(["git", "commit", "-qm", "fixture"], cwd=self.root, check=True)
         config_dir = self.root / ".ai"
         config_dir.mkdir()
@@ -86,6 +87,13 @@ class MultiModelCliTests(unittest.TestCase):
         result = self.cli("worktree", "remove", "--task", "dirty-task", check=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertTrue(Path(created["worktree"]).is_dir())
+
+    def test_ignored_worktree_data_is_not_removed(self):
+        created = json.loads(self.cli("worktree", "create", "--task", "ignored-task").stdout)
+        (Path(created["worktree"]) / "private.secret").write_text("preserve")
+        result = self.cli("worktree", "remove", "--task", "ignored-task", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue((Path(created["worktree"]) / "private.secret").exists())
 
     def test_usage_ledger_stays_outside_repository_and_excludes_prompt(self):
         self.cli("quota", "record", "--provider", "gemini", "--model", "auto",
