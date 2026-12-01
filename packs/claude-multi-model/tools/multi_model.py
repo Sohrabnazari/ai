@@ -158,6 +158,17 @@ def provider_eligibility(root: Path, provider: str, item: dict[str, Any], config
         if not os.environ.get(key_name):
             return False, "subscription-key-missing", f"Set {key_name} from the Z.ai Coding Plan. Do not use a general pay-as-you-go API key."
         return True, "automated", "Coding Plan attested, fresh quota snapshot present, Claude Code installed, and plan-specific key environment variable present."
+    if adapter == "cursor-cli":
+        command = item.get("command", "cursor-agent")
+        if not shutil.which(command):
+            return False, "cli-missing", f"Executable not found: {command}"
+        blocked = [name for name in ("CURSOR_API_KEY", "CURSOR_AUTH_TOKEN", "CURSOR_API_BASE_URL", "CURSOR_BACKEND_URL") if os.environ.get(name)]
+        if blocked:
+            return False, "non-subscription-auth-source", "Cursor API-key, auth-token, or custom-endpoint environment variables are present."
+        login = subprocess.run([command, "status"], cwd=project_dir or root, text=True, capture_output=True)
+        if login.returncode != 0:
+            return False, "not-authenticated", "Cursor CLI has no usable browser-login session. Run cursor-agent login and use the Cursor account, not an API key."
+        return True, "automated", "Cursor subscription is owner-attested, quota snapshot is fresh, browser-login session is present, and API override variables are absent."
     if adapter == "manual-zcode-handoff":
         return True, "manual-confirmation", "Subscription and quota are attested; user must confirm the ZCode handoff."
     return False, "unsupported-adapter", "No supported subscription adapter is implemented for this provider."
@@ -338,7 +349,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         raise SystemExit(f"Provider is disabled or unknown: {provider}")
     if provider not in config.get("routing", {}).get("fallbackOrder", []):
         raise SystemExit(f"Provider is not in the configured fallback order: {provider}")
-    if provider not in ("gemini", "codex") or item.get("adapter") not in ("gemini-cli", "codex-cli"):
+    if provider not in ("gemini", "codex", "cursor") or item.get("adapter") not in ("gemini-cli", "codex-cli", "cursor-cli"):
         raise SystemExit(f"No automated adapter for {provider}. Use the documented manual handoff or keep it disabled.")
     if not args.worktree:
         raise SystemExit("A worktree path is required for every external worker.")
@@ -376,6 +387,40 @@ def cmd_run(args: argparse.Namespace) -> int:
     prompt = prompt_path.read_text(encoding="utf-8")
     if not prompt.strip():
         raise SystemExit("Prompt file is empty.")
+    if provider == "cursor":
+        if args.mode == "implement":
+            if not sys.stdin.isatty():
+                print("Interactive Cursor implementation requires a terminal. Run this command from the project root:")
+                print("  " + shlex.join([executable, prompt] + (["--model", model] if model and model != "auto" else [])))
+                return 3
+            command = [executable, prompt]
+            if model and model != "auto":
+                command.extend(["--model", model])
+        else:
+            command = [executable, "-p", prompt, "--mode", "ask", "--output-format", "text"]
+            if model and model != "auto":
+                command.extend(["--model", model])
+        started = time.time()
+        completed = subprocess.run(command, cwd=worktree, text=True, capture_output=args.mode == "review", env=os.environ.copy())
+        elapsed_ms = int((time.time() - started) * 1000)
+        if completed.stdout:
+            print(completed.stdout, end="" if completed.stdout.endswith("\n") else "\n")
+        if completed.stderr:
+            print(completed.stderr, file=sys.stderr, end="" if completed.stderr.endswith("\n") else "\n")
+        append_event(root, {
+            "event": "invocation",
+            "timestamp": utc_now(),
+            "provider": provider,
+            "model": model,
+            "task": args.task or worktree.name,
+            "mode": "read-only-review" if args.mode == "review" else "interactive-implementation",
+            "exit_code": completed.returncode,
+            "duration_ms": elapsed_ms,
+            "usage_stats": {},
+            "prompt_recorded": False,
+        })
+        print("Do not push, merge, or deploy. Claude remains the orchestrator.")
+        return completed.returncode
     if provider == "codex":
         sandbox = "read-only" if args.mode == "review" else "workspace-write"
         approval = "never" if args.mode == "review" else "on-request"
@@ -541,7 +586,7 @@ def build_parser() -> argparse.ArgumentParser:
     remove.set_defaults(func=cmd_worktree_remove)
 
     run = sub.add_parser("run", help="Dispatch a supported external worker")
-    run.add_argument("provider", choices=["codex", "gemini", "zai-manual", "deepseek"])
+    run.add_argument("provider", choices=["codex", "cursor", "gemini", "zai-manual", "deepseek"])
     run.add_argument("--mode", choices=["review", "implement"], default="review")
     run.add_argument("--worktree", required=True)
     run.add_argument("--prompt-file")
