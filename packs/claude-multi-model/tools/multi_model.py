@@ -80,7 +80,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             "command": command,
             "installed": installed if command else None,
             "authentication": "unknown-not-inspected",
-            "subscription_entitlement": "user-confirmation-required",
+            "subscription_entitlement": "verified-by-user" if item.get("subscriptionVerified") is True and item.get("billingMode") in item.get("allowedBillingModes", []) else "unverified",
+            "billing_mode": item.get("billingMode", "unknown"),
             "model_availability": "unverified",
             "quota": "not-read",
         })
@@ -159,6 +160,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         raise SystemExit(f"Provider is disabled or unknown: {provider}")
     if provider != "gemini" or item.get("adapter") != "gemini-cli":
         raise SystemExit(f"No automated adapter for {provider}. Use the documented manual handoff or keep it disabled.")
+    if item.get("subscriptionVerified") is not True or item.get("billingMode") not in item.get("allowedBillingModes", []):
+        raise SystemExit("Gemini subscription route is not verified. Confirm the Google AI plan in the account UI and set subscriptionVerified=true plus billingMode=google-ai-pro or google-ai-ultra.")
     if args.mode == "implement":
         print("Implementation is interactive. In a separate terminal, open the assigned worktree and run:")
         print(f"  cd {args.worktree}")
@@ -190,8 +193,13 @@ def cmd_run(args: argparse.Namespace) -> int:
     model = item.get("model", "auto")
     if model and model != "auto":
         command.extend(["--model", model])
+    blocked_auth = [name for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI") if os.environ.get(name)]
+    env_files = [worktree / ".gemini/.env", Path.home() / ".gemini/.env", Path.home() / ".env"]
+    existing_env_files = [str(path) for path in env_files if path.is_file()]
+    if blocked_auth or existing_env_files:
+        raise SystemExit("Refusing Gemini dispatch because API/Vertex credentials or Gemini .env files may switch billing away from the verified subscription. Remove those sources or use a clean subscription-only environment.")
     started = time.time()
-    completed = subprocess.run(command, cwd=worktree, text=True, capture_output=True)
+    completed = subprocess.run(command, cwd=worktree, text=True, capture_output=True, env=os.environ.copy())
     elapsed_ms = int((time.time() - started) * 1000)
     stats: dict[str, Any] = {}
     try:
