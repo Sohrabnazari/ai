@@ -62,7 +62,9 @@
           "verified": false,
           "modelId": null
         }
-      }
+      },
+      "subscriptionVerified": false,
+      "billingMode": "unverified"
     },
     "zai-manual": {
       "enabled": false,
