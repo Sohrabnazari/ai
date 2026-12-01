@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import hashlib
 import json
 import os
 import subprocess
@@ -336,6 +337,45 @@ class MultiModelCliTests(unittest.TestCase):
         self.assertIn("--mode ask", args)
         self.assertIn("--output-format text", args)
         self.cli("worktree", "remove", "--task", "cursor-test")
+
+    def test_second_worker_cannot_enter_an_already_locked_worktree(self):
+        config_path = self.root / ".ai/multi-model.json"
+        config = json.loads(config_path.read_text())
+        config["routing"]["fallbackOrder"] = ["codex", "gemini", "zai-manual"]
+        config["providers"]["codex"] = {
+            "enabled": True,
+            "adapter": "codex-cli",
+            "command": "codex",
+            "model": "auto",
+            "subscriptionVerified": True,
+            "billingMode": "chatgpt-plan",
+            "allowedBillingModes": ["chatgpt-plan"],
+            "capabilities": ["implementation", "review", "debugging"]
+        }
+        config_path.write_text(json.dumps(config))
+        fake_codex = self.fake_bin / "codex"
+        fake_codex.write_text("#!/usr/bin/env python3\\nraise SystemExit(0)\\n")
+        fake_codex.chmod(0o755)
+        self.cli("quota", "record", "--provider", "codex", "--model", "auto",
+                 "--task", "locked-task", "--status", "available",
+                 "--remaining", "test quota", "--source", "test fixture")
+        self.cli("worktree", "create", "--task", "locked-task")
+        worktree = (self.root / ".claude/worktrees/locked-task").resolve()
+        repo_key = hashlib.sha256(str(self.root.resolve()).encode("utf-8")).hexdigest()[:16]
+        worktree_key = hashlib.sha256(str(worktree).encode("utf-8")).hexdigest()[:20]
+        lock_dir = self.state / "ai-multi-model" / repo_key / "worktree-locks"
+        lock_dir.mkdir(parents=True, exist_ok=True)
+        lock = lock_dir / (worktree_key + ".lock")
+        lock.write_text("pid=999999\\n")
+        prompt_file = self.home / "locked-prompt.md"
+        prompt_file.write_text("Review this task.")
+        result = self.cli("run", "codex", "--mode", "review",
+                          "--worktree", ".claude/worktrees/locked-task",
+                          "--prompt-file", str(prompt_file), check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("active worker lock", result.stderr)
+        lock.unlink()
+        self.cli("worktree", "remove", "--task", "locked-task")
 
     def test_doctor_does_not_claim_authentication(self):
         result = json.loads(self.cli("doctor").stdout)
