@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import hashlib
 import json
 import os
@@ -53,6 +54,30 @@ def ledger_path(root: Path) -> Path:
     state_home = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state"))
     repo_key = hashlib.sha256(str(root).encode("utf-8")).hexdigest()[:16]
     return state_home / "ai-multi-model" / repo_key / "usage.jsonl"
+
+
+def acquire_worktree_lock(root: Path, worktree: Path) -> None:
+    """Prevent two provider processes from writing to the same worktree at once."""
+    lock_dir = ledger_path(root).parent / "worktree-locks"
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    key = hashlib.sha256(str(worktree.resolve()).encode("utf-8")).hexdigest()[:20]
+    lock_path = lock_dir / f"{key}.lock"
+    try:
+        fd = os.open(lock_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError as exc:
+        raise SystemExit(f"Worktree already has an active worker lock: {worktree}. Verify the owning process before removing {lock_path}.") from exc
+    os.write(fd, f"pid={os.getpid()}\\n".encode("utf-8"))
+
+    def release() -> None:
+        try:
+            os.close(fd)
+        finally:
+            try:
+                lock_path.unlink()
+            except FileNotFoundError:
+                pass
+
+    atexit.register(release)
 
 
 def append_event(root: Path, event: dict[str, Any]) -> None:
@@ -394,6 +419,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     prompt = prompt_path.read_text(encoding="utf-8")
     if not prompt.strip():
         raise SystemExit("Prompt file is empty.")
+    acquire_worktree_lock(root, worktree)
     if provider == "cursor":
         if args.mode == "implement":
             if not sys.stdin.isatty():
