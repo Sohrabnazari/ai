@@ -17,7 +17,7 @@ Use this profile only when the orchestrator has selected the Cursor CLI adapter 
 
 ## Model selection
 - Use only exact model IDs returned by the authenticated Cursor CLI's model listing.
-- The display labels "Neon High" and "Carbon High" are aliases only; do not select them until the account exposes matching model IDs and the high-effort setting is confirmed.
+- "Neon High" maps to the documented `gemini-4-neon` model ID and may be selected after the owner verifies legacy Other Models entitlement. "Carbon High" maps to `gemini-4-carbon`, but its High effort setting is UI-only in this adapter; use the manual Cursor UI handoff and explicitly select High. Never silently run Carbon at Medium.
 
 ## Required handoff
 Return changed paths, summary, tests and exit codes, unresolved risks, and worktree status to Claude for integration and final review.
