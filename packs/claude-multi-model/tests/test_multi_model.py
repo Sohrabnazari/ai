@@ -69,6 +69,17 @@ class MultiModelCliTests(unittest.TestCase):
         removed = self.cli("worktree", "remove", "--task", "task-one")
         self.assertEqual(json.loads(removed.stdout)["status"], "removed")
 
+    def test_parallel_writer_limit_is_enforced(self):
+        config_path = self.root / ".ai/multi-model.json"
+        config = json.loads(config_path.read_text())
+        config["routing"]["maxParallelWriters"] = 1
+        config_path.write_text(json.dumps(config))
+        self.cli("worktree", "create", "--task", "writer-one")
+        blocked = self.cli("worktree", "create", "--task", "writer-two", check=False)
+        self.assertNotEqual(blocked.returncode, 0)
+        self.assertIn("Parallel writer limit reached", blocked.stderr)
+        self.cli("worktree", "remove", "--task", "writer-one")
+
     def test_dirty_worktree_is_not_removed(self):
         created = json.loads(self.cli("worktree", "create", "--task", "dirty-task").stdout)
         (Path(created["worktree"]) / "uncommitted.txt").write_text("keep me")
