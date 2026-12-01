@@ -174,6 +174,7 @@ class MultiModelCliTests(unittest.TestCase):
         route = json.loads(self.cli("route", "--task-type", "review").stdout)
         self.assertEqual(route["provider"], "zai-manual")
         self.assertEqual(route["mode"], "manual-confirmation")
+        self.cli("worktree", "remove", "--task", "failure-test")
 
     def test_interactive_implementation_requires_terminal_and_uses_guarded_wrapper(self):
         self.cli("worktree", "create", "--task", "interactive-test")
