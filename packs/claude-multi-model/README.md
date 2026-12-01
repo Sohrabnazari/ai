@@ -17,6 +17,7 @@ The installer creates:
 - tools/ai/multi_model.py — provider probe, worktree lifecycle, Gemini dispatch, and usage ledger.
 - .ai/multi-model.json — local routing configuration, created only when absent.
 - .claude/worktrees/ — isolated worker checkouts, added to .gitignore.
+- .ai/worker-profiles/ — provider-specific Codex, Cursor, Gemini, and ZCode handoff instructions.
 
 It adds one managed block to CLAUDE.md. Existing project-owned files and existing settings are preserved. Re-running the installer replaces only pack-owned files and the managed block.
 
@@ -26,11 +27,13 @@ It adds one managed block to CLAUDE.md. Existing project-owned files and existin
 |---|---|---|---|
 | Claude Code / Opus | Native Claude account session | Native orchestrator and subagents | Primary |
 | Codex CLI | ChatGPT account sign-in; plan-dependent Codex allowance | Automated read-only review and guarded workspace-write implementation | Supported after local sign-in and plan attestation |
+| Cursor CLI | Browser login with Cursor account; API-key routes are rejected | Ask-mode read-only review and interactive implementation | Supported after local sign-in and plan attestation |
 | Gemini CLI | Sign in with Google account that owns Google AI Pro / Ultra | Headless review and interactive coding | Supported after local sign-in |
+| OpenCode | Provider-specific OAuth; ChatGPT sign-in documented for Plus/Pro and Claude Agent reuses Claude Code login | Optional interactive provider interface | Not auto-routed; requires a separately verified eligible provider entitlement |
 | GLM-5.4 | Z.ai GLM Coding Plan | ZCode account sign-in / manual worktree handoff; no external API-key adapter | Manual adapter |
 | DeepSeek 4.1 Pro (post label) | No verified subscription-authenticated coding CLI in this pack | API-key integrations are not subscription routing | Disabled |
 
-Codex CLI supports ChatGPT-account sign-in as well as API-key authentication. This pack accepts only the ChatGPT-plan route: it rejects OPENAI_API_KEY and OPENAI_BASE_URL overrides, requires a successful `codex login status`, an explicit owner attestation, and a fresh quota snapshot. Codex is included on ChatGPT Free and Go with plan-dependent usage limits; this is plan access, not a separate API credit pool. Run `codex login` and choose ChatGPT sign-in. For review the adapter uses `--sandbox read-only`; for implementation it uses `--sandbox workspace-write --ask-for-approval on-request`.
+Cursor CLI supports browser-based account login (`cursor-agent login`) and a status check (`cursor-agent status`). This pack rejects Cursor API-key, auth-token, and custom-endpoint environment variables. Read-only review uses Ask mode; implementation is interactive so the CLI's normal approval prompts remain active. The model catalog can vary by account, so model IDs are not guessed.\n\nOpenCode can use several OAuth integrations, but its ChatGPT sign-in documentation specifies Plus/Pro, and its Claude Agent uses the existing Claude Code login. This pack does not treat OpenCode as an independent subscription pool or auto-route through it.\n\nCodex CLI supports ChatGPT-account sign-in as well as API-key authentication. This pack accepts only the ChatGPT-plan route: it rejects OPENAI_API_KEY and OPENAI_BASE_URL overrides, requires a successful `codex login status`, an explicit owner attestation, and a fresh quota snapshot. Codex is included on ChatGPT Free and Go with plan-dependent usage limits; this is plan access, not a separate API credit pool. Run `codex login` and choose ChatGPT sign-in. For review the adapter uses `--sandbox read-only`; for implementation it uses `--sandbox workspace-write --ask-for-approval on-request`.
 
 Gemini CLI supports Google-account sign-in for Google AI Pro and Ultra subscribers. Headless mode can reuse cached credentials, but otherwise requires an API key or Vertex AI configuration. This pack does not create an API key or silently switch billing modes.
 
@@ -40,7 +43,7 @@ The post's DeepSeek 4.1 Pro label does not identify a verifiable subscription-au
 
 ## Model names and aliases
 
-The labels “Neon High” and “Carbon High” in the referenced social post are not treated as canonical Gemini CLI model IDs. The pack does not guess model IDs or silently translate those labels. Set gemini.model in .ai/multi-model.json only after confirming the exact model identifier shown by your installed Gemini CLI account.
+The Cursor model catalog lists Gemini 4 Neon and Gemini 4 Carbon. The post's “Neon High” and “Carbon High” labels are therefore treated as Cursor model/effort aliases, not Gemini CLI model IDs. The pack stores these aliases under `providers.cursor.modelAliases`, but leaves their exact CLI model IDs and high-effort setting unverified until `cursor-agent` exposes them for the signed-in account. Never silently translate these aliases into Gemini CLI model IDs.
 
 GLM model availability is account/plan-dependent. The default profile is GLM-5.4 only when the connected Z.ai Coding Plan exposes it.
 
@@ -48,6 +51,7 @@ GLM model availability is account/plan-dependent. The default profile is GLM-5.4
 
 - Architecture, task decomposition, cross-agent decisions, integration, and final approval stay with Claude Opus.
 - Codex is the first external worker for bounded implementation or independent review when ChatGPT-plan access and quota are verified.
+- Cursor is the next worker when browser-login entitlement and quota are verified; reviews use Ask mode and implementations remain interactive.
 - Gemini is the next automated worker for bounded implementation or independent review.
 - GLM-5.4 is a manual second implementation/review lane through ZCode.
 - DeepSeek is not an automatic fallback because its available integration path is API billing.
@@ -96,11 +100,12 @@ Never put access tokens, API keys, cookies, account identifiers, or raw provider
 
 1. Start Claude Code with the Opus model, for example: claude --model opus. The installer deliberately does not overwrite existing Claude settings.
 2. Install Codex CLI and run `codex login`; choose ChatGPT sign-in. Confirm Codex is available under the account's ChatGPT plan, then set `providers.codex.subscriptionVerified=true` and `billingMode=chatgpt-plan` in `.ai/multi-model.json`. Record a fresh quota snapshot before routing.
-3. Install Gemini CLI and sign in interactively with the Google account that owns the subscription: run gemini.
-4. Run python3 tools/ai/multi_model.py doctor. Authentication remains unknown until a smoke test is run; the tool never reads credential stores.
-5. For GLM, sign in to ZCode with the Z.ai account that owns the Coding Plan. Confirm GLM-5.4 availability and the remaining quota in its plan status UI. Keep zai-manual disabled until those checks are complete.
-6. In .ai/multi-model.json, leave providers.gemini.subscriptionVerified set to false until you have verified the Google AI Pro or Ultra plan in the account UI. Then set it to true and billingMode to google-ai-pro or google-ai-ultra. The Gemini adapter refuses API-key, Vertex, and Gemini .env authentication paths.
-7. Run /multi-model in Claude Code.
+3. Install Cursor CLI and run `cursor-agent login` using browser authentication. Confirm the account's plan and quota, then set `providers.cursor.subscriptionVerified=true` and `billingMode=cursor-subscription` in `.ai/multi-model.json`; record a fresh quota snapshot. Run `cursor-agent models` (or the model-list command supported by the installed version) and set exact IDs only after verification.
+4. Install Gemini CLI and sign in interactively with the Google account that owns the subscription: run gemini.
+5. Run python3 tools/ai/multi_model.py doctor. Authentication remains unknown until a smoke test is run; the tool never reads credential stores.
+6. For GLM, sign in to ZCode with the Z.ai account that owns the Coding Plan. Confirm GLM-5.4 availability and the remaining quota in its plan status UI. Keep zai-manual disabled until those checks are complete.
+7. In .ai/multi-model.json, leave providers.gemini.subscriptionVerified set to false until you have verified the Google AI Pro or Ultra plan in the account UI. Then set it to true and billingMode to google-ai-pro or google-ai-ultra. The Gemini adapter refuses API-key, Vertex, and Gemini .env authentication paths.
+8. Run /multi-model in Claude Code.
 
 ## Safety boundaries
 
