@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "orchestrator": {
+    "provider": "claude",
+    "model": "opus",
+    "authority": "plan-integrate-approve",
+    "workersMayMerge": false
+  },
+  "routing": {
+    "mode": "subscription-only",
+    "maxParallelWriters": 2,
+    "requireIsolatedWorktree": true,
+    "requireSmokeTest": true,
+    "apiBillingFallback": false,
+    "fallbackOrder": ["gemini", "zai-manual"],
+    "reviewMustBeIndependent": true
+  },
+  "providers": {
+    "claude": {
+      "enabled": true,
+      "adapter": "native",
+      "auth": "claude-code-account-session",
+      "orchestratorModel": "opus",
+      "subagentModels": ["sonnet", "haiku"]
+    },
+    "gemini": {
+      "enabled": true,
+      "adapter": "gemini-cli",
+      "command": "gemini",
+      "auth": "google-account-subscription",
+      "model": "auto",
+      "interactiveCommand": ["gemini", "-i"],
+      "reviewCommand": ["gemini", "-p", "{prompt}", "--output-format", "json", "--approval-mode", "plan"],
+      "allowedBillingModes": ["google-ai-pro", "google-ai-ultra"],
+      "modelAliases": {
+        "Neon High": {"verified": false, "modelId": null},
+        "Carbon High": {"verified": false, "modelId": null}
+      }
+    },
+    "zai-manual": {
+      "enabled": false,
+      "adapter": "manual-zcode-handoff",
+      "product": "ZCode",
+      "model": "GLM-5.4",
+      "auth": "zai-coding-plan-account",
+      "billingMode": "coding-plan",
+      "requiresHumanConfirmation": true,
+      "apiBillingFallback": false
+    },
+    "deepseek": {
+      "enabled": false,
+      "adapter": "unsupported-subscription",
+      "reason": "The verified integration path is API-key based, not an included coding subscription."
+    }
+  },
+  "worktrees": {
+    "directory": ".claude/worktrees",
+    "branchPrefix": "ai/",
+    "removeDirtyWorktrees": false
+  },
+  "usageLedger": {
+    "storage": "xdg-state-home",
+    "recordPromptText": false,
+    "recordCredentials": false,
+    "recordProviderUsageStats": true
+  }
+}
