@@ -467,7 +467,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                 print("  " + shlex.join(wrapper))
                 return 3
             print(f"Grok Build will open in {worktree} with model {model}" + (f" at {effort} effort" if effort else "") + f". Paste the task from {prompt_path}.")
-            command = [executable, "--cwd", str(worktree), "--model", model]
+            command = [executable, "--cwd", str(worktree), "--model", model, "--sandbox", "workspace"]
             if effort:
                 command.extend(["--effort", effort])
             started = time.time()
