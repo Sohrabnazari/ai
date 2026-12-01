@@ -10,7 +10,7 @@ from pathlib import Path
 SCRIPT = Path(__file__).parents[1] / "tools" / "multi_model.py"
 CONFIG = {
     "version": 1,
-    "routing": {"mode": "subscription-only", "apiBillingFallback": False},
+    "routing": {"mode": "subscription-only", "apiBillingFallback": False, "fallbackOrder": ["gemini", "zai-manual"], "quotaSnapshotMaxAgeMinutes": 360},
     "providers": {
         "claude": {"enabled": True, "adapter": "native"},
         "gemini": {"enabled": True, "adapter": "gemini-cli", "command": "gemini", "model": "auto", "subscriptionVerified": True, "billingMode": "google-ai-pro", "allowedBillingModes": ["google-ai-pro", "google-ai-ultra"]},
@@ -37,7 +37,12 @@ class MultiModelCliTests(unittest.TestCase):
         self.state = self.root / "state"
         self.home = self.root / "home"
         self.home.mkdir()
-        self.env = {**os.environ, "HOME": str(self.home), "XDG_STATE_HOME": str(self.state)}
+        self.fake_bin = self.root / "bin"
+        self.fake_bin.mkdir()
+        fake_gemini = self.fake_bin / "gemini"
+        fake_gemini.write_text("#!/usr/bin/env python3\\nimport json\\nprint(json.dumps({\"response\": \"review ok\", \"stats\": {\"total_tokens\": 12}}))\\n")
+        fake_gemini.chmod(0o755)
+        self.env = {**os.environ, "HOME": str(self.home), "XDG_STATE_HOME": str(self.state), "PATH": str(self.fake_bin) + os.pathsep + os.environ.get("PATH", "")}
 
     def tearDown(self):
         self.temp.cleanup()
@@ -98,6 +103,7 @@ class MultiModelCliTests(unittest.TestCase):
         env = {**self.env, "PATH": str(fake_bin) + os.pathsep + os.environ.get("PATH", "")}
         for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI"):
             env.pop(name, None)
+        self.cli("quota", "record", "--provider", "gemini", "--model", "auto", "--task", "review-test", "--status", "available", "--remaining", "test quota", "--source", "test fixture")
         result = subprocess.run(
             [sys.executable, str(SCRIPT), "run", "gemini", "--mode", "review",
              "--worktree", ".claude/worktrees/review-test", "--prompt-file", str(prompt_file)],
@@ -110,6 +116,18 @@ class MultiModelCliTests(unittest.TestCase):
         ledger = Path(report["ledger"]).read_text()
         self.assertNotIn("Do not leak this prompt.", ledger)
         self.cli("worktree", "remove", "--task", "review-test")
+
+    def test_route_blocks_without_fresh_quota_then_selects_gemini(self):
+        blocked = self.cli("route", "--task-type", "review", check=False)
+        self.assertEqual(blocked.returncode, 2)
+        self.assertEqual(json.loads(blocked.stdout)["status"], "blocked")
+        self.cli("quota", "record", "--provider", "gemini", "--model", "auto",
+                 "--task", "route-test", "--status", "available",
+                 "--remaining", "test quota", "--source", "test fixture")
+        selected = json.loads(self.cli("route", "--task-type", "review").stdout)
+        self.assertEqual(selected["status"], "selected")
+        self.assertEqual(selected["provider"], "gemini")
+        self.assertFalse(selected["api_billing_fallback"])
 
     def test_doctor_does_not_claim_authentication(self):
         result = json.loads(self.cli("doctor").stdout)
