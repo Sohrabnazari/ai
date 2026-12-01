@@ -142,6 +142,39 @@ class MultiModelCliTests(unittest.TestCase):
         self.assertNotIn("Do not leak this prompt.", ledger)
         self.cli("worktree", "remove", "--task", "review-test")
 
+    def test_failed_gemini_invocation_routes_to_manual_fallback(self):
+        config_path = self.root / ".ai/multi-model.json"
+        config = json.loads(config_path.read_text())
+        config["providers"]["zai-manual"].update({
+            "enabled": True,
+            "subscriptionVerified": True,
+            "billingMode": "coding-plan",
+            "allowedBillingModes": ["coding-plan"],
+            "capabilities": ["implementation", "review", "debugging"]
+        })
+        config_path.write_text(json.dumps(config))
+        subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "enable test fallback"], cwd=self.root, check=True)
+        self.cli("quota", "record", "--provider", "gemini", "--model", "auto",
+                 "--task", "failure-test", "--status", "available",
+                 "--remaining", "test quota", "--source", "test fixture")
+        self.cli("quota", "record", "--provider", "zai-manual", "--model", "GLM-5.4",
+                 "--task", "failure-test", "--status", "available",
+                 "--remaining", "test quota", "--source", "test fixture")
+        self.cli("worktree", "create", "--task", "failure-test")
+        prompt_file = self.home / "failure-prompt.md"
+        prompt_file.write_text("Review this isolated task.")
+        fake_gemini = self.fake_bin / "gemini"
+        fake_gemini.write_text("#!/usr/bin/env python3\\nimport sys\\nprint('simulated provider failure')\\nsys.exit(1)\\n")
+        fake_gemini.chmod(0o755)
+        result = self.cli("run", "gemini", "--mode", "review",
+                          "--worktree", ".claude/worktrees/failure-test",
+                          "--prompt-file", str(prompt_file), check=False)
+        self.assertEqual(result.returncode, 1)
+        route = json.loads(self.cli("route", "--task-type", "review").stdout)
+        self.assertEqual(route["provider"], "zai-manual")
+        self.assertEqual(route["mode"], "manual-confirmation")
+
     def test_interactive_implementation_requires_terminal_and_uses_guarded_wrapper(self):
         self.cli("worktree", "create", "--task", "interactive-test")
         self.cli("quota", "record", "--provider", "gemini", "--model", "auto",
