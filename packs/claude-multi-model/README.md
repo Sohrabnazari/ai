@@ -70,7 +70,7 @@ For implementation, run the guarded wrapper from an interactive terminal in the 
 python3 tools/ai/multi_model.py run gemini --mode implement --worktree .claude/worktrees/fix-auth-flow
 ~~~
 
-The wrapper repeats the subscription, quota-freshness, worktree, and API-billing checks before starting Gemini interactively. It preserves the provider's normal approval flow. Do not use Gemini --yolo for routine implementation.
+The wrapper repeats the subscription, quota-freshness, worktree, and API-billing checks before starting Gemini interactively. It preserves the provider's normal approval flow. Do not use Gemini --yolo for routine implementation.\n\nFor a ZCode fallback, enable providers.zai-manual only after confirming the Z.ai Coding Plan, set subscriptionVerified=true and billingMode=coding-plan, record a fresh quota snapshot for zai-manual, then open the same .claude/worktrees/<task> folder in ZCode. Keep the edits in that worktree and return the diff to Claude for review and integration.
 
 ## Quota tracking
 
@@ -90,7 +90,7 @@ Never put access tokens, API keys, cookies, account identifiers, or raw provider
 1. Start Claude Code with the Opus model, for example: claude --model opus. The installer deliberately does not overwrite existing Claude settings.
 2. Install Gemini CLI and sign in interactively with the Google account that owns the subscription: run gemini.
 3. Run python3 tools/ai/multi_model.py doctor. Authentication remains unknown until a smoke test is run; the tool never reads credential stores.
-4. For GLM, sign in to ZCode with the Z.ai account that owns the Coding Plan. Use its plan status page to confirm GLM-5.4 availability.
+4. For GLM, sign in to ZCode with the Z.ai account that owns the Coding Plan. Confirm GLM-5.4 availability and the remaining quota in its plan status UI. Keep zai-manual disabled until those checks are complete.
 5. In .ai/multi-model.json, leave providers.gemini.subscriptionVerified set to false until you have verified the Google AI Pro or Ultra plan in the account UI. Then set it to true and billingMode to google-ai-pro or google-ai-ultra. The Gemini adapter refuses API-key, Vertex, and Gemini .env authentication paths.
 6. Run /multi-model in Claude Code.
 
