@@ -338,6 +338,47 @@ class MultiModelCliTests(unittest.TestCase):
         self.assertIn("--output-format text", args)
         self.cli("worktree", "remove", "--task", "cursor-test")
 
+    def test_cursor_carbon_high_alias_requires_manual_effort_selection(self):
+        config_path = self.root / ".ai/multi-model.json"
+        config = json.loads(config_path.read_text())
+        config["routing"]["fallbackOrder"] = ["cursor", "gemini", "zai-manual"]
+        config["providers"]["cursor"] = {
+            "enabled": True,
+            "adapter": "cursor-cli",
+            "command": "cursor-agent",
+            "model": "auto",
+            "subscriptionVerified": True,
+            "billingMode": "legacy-other-models",
+            "allowedBillingModes": ["legacy-other-models"],
+            "capabilities": ["implementation", "review", "debugging"],
+            "modelAliases": {
+                "Carbon High": {
+                    "verified": True,
+                    "modelId": "gemini-4-carbon",
+                    "requestedEffort": "high",
+                    "effortAppliedByCli": False,
+                    "requiresUiSelection": True
+                }
+            }
+        }
+        config_path.write_text(json.dumps(config))
+        fake_cursor = self.fake_bin / "cursor-agent"
+        fake_cursor.write_text("#!/usr/bin/env python3\\nraise SystemExit(0)\\n")
+        fake_cursor.chmod(0o755)
+        self.cli("quota", "record", "--provider", "cursor", "--model", "gemini-4-carbon",
+                 "--task", "carbon-test", "--status", "available",
+                 "--remaining", "test quota", "--source", "test fixture")
+        self.cli("worktree", "create", "--task", "carbon-test")
+        prompt_file = self.home / "carbon-prompt.md"
+        prompt_file.write_text("Implement this task with high effort.")
+        result = self.cli("run", "cursor", "--mode", "implement",
+                          "--model-alias", "Carbon High",
+                          "--worktree", ".claude/worktrees/carbon-test",
+                          "--prompt-file", str(prompt_file), check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("UI-only effort setting", result.stderr)
+        self.cli("worktree", "remove", "--task", "carbon-test")
+
     def test_second_worker_cannot_enter_an_already_locked_worktree(self):
         config_path = self.root / ".ai/multi-model.json"
         config = json.loads(config_path.read_text())
