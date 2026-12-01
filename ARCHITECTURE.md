@@ -10,7 +10,7 @@ A change belongs to one layer. Editing that layer does not replace the others.
 | --- | --- | --- | --- |
 | Core | `core/` | Shared rules and role contracts | Provider settings, pack agents, a target project's `AGENTS.md` |
 | Providers | `providers/` | Claude, Codex, Cursor, Gemini, and Grok files in the format that tool actually reads | Another provider's files, shared rules copied into those files |
-| Packs | `packs/` | frontend and review-loop install content | Each other's files, except a dependency declared in a manifest |
+| Packs | `packs/` | frontend, review-loop, and claude-multi-model install content | Each other's files, except a dependency declared in a manifest |
 | Skills | `skills/` | Skill text for `npx skills add` | A second copy of the same skill inside a pack |
 | Project | the target checkout | Commands, apps, architecture, and any file that already exists | Nothing in this repository |
 
@@ -38,7 +38,7 @@ Do not add a second installer that copies with `cp -f` until it uses these strat
 3. Shared rules have one copy: `core/instructions/AGENTS.md`. Provider files point at it.
 4. No unconditional replacement of a target file the project already owns.
 5. No silent edit of a provider while changing a pack, or of a pack while changing a provider.
-6. Every pack has its own manifest. `production-engineering` is not a pack until it has one and real files.
+6. Every pack has its own manifest. `claude-multi-model` is an optional supervised pack; it does not replace the base provider files or the review-loop pack. `production-engineering` is not a pack until it has one and real files.
 7. `npx skills add Sohrabnazari/ai` stays the skill install. It does not plant agents or tickets.
 8. The public repository https://github.com/Sohrabnazari/ai is the distribution source.
 
