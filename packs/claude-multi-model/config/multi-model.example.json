@@ -16,6 +16,7 @@
       "codex",
       "cursor",
       "gemini",
+      "zai",
       "zai-manual"
     ],
     "reviewMustBeIndependent": true,
@@ -139,9 +140,9 @@
       "command": "cursor-agent",
       "auth": "cursor-browser-account-login",
       "model": "auto",
-      "billingMode": "cursor-subscription",
+      "billingMode": "legacy-other-models",
       "allowedBillingModes": [
-        "cursor-subscription"
+        "legacy-other-models"
       ],
       "subscriptionVerified": false,
       "capabilities": [
@@ -151,15 +152,14 @@
       ],
       "modelAliases": {
         "Neon High": {
-          "verified": false,
+          "verified": true,
           "modelName": "Gemini 4 Neon",
-          "modelId": null,
-          "reasoningEffort": "high"
+          "modelId": "gemini-4-neon"
         },
         "Carbon High": {
-          "verified": false,
+          "verified": true,
           "modelName": "Gemini 4 Carbon",
-          "modelId": null,
+          "modelId": "gemini-4-carbon",
           "reasoningEffort": "high"
         }
       },
