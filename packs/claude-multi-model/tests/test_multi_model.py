@@ -243,12 +243,12 @@ class MultiModelCliTests(unittest.TestCase):
         config_path.write_text(json.dumps(config))
         fake_codex = self.fake_bin / "codex"
         fake_codex.write_text(
-            "#!/usr/bin/env python3\\n"
-            "import json, os, sys\\n"
-            "if sys.argv[1:] == ['login', 'status']:\\n"
-            "    raise SystemExit(0)\\n"
-            "open(os.environ['FAKE_CODEX_LOG'], 'w').write(' '.join(sys.argv[1:]))\\n"
-            "print(json.dumps({'type': 'turn.completed'}))\\n"
+            "#!/usr/bin/env python3\n"
+            "import json, os, sys\n"
+            "if sys.argv[1:] == ['login', 'status']:\n"
+            "    raise SystemExit(0)\n"
+            "open(os.environ['FAKE_CODEX_LOG'], 'w').write(' '.join(sys.argv[1:]))\n"
+            "print(json.dumps({'type': 'turn.completed'}))\n"
         )
         fake_codex.chmod(0o755)
         self.env["FAKE_CODEX_LOG"] = str(self.home / "codex-args.log")
@@ -284,7 +284,7 @@ class MultiModelCliTests(unittest.TestCase):
         }
         config_path.write_text(json.dumps(config))
         fake_codex = self.fake_bin / "codex"
-        fake_codex.write_text("#!/usr/bin/env python3\\nraise SystemExit(0)\\n")
+        fake_codex.write_text("#!/usr/bin/env python3\nraise SystemExit(0)\n")
         fake_codex.chmod(0o755)
         self.env["OPENAI_API_KEY"] = "must-not-be-used"
         self.cli("quota", "record", "--provider", "codex", "--model", "auto",
@@ -313,12 +313,12 @@ class MultiModelCliTests(unittest.TestCase):
         config_path.write_text(json.dumps(config))
         fake_cursor = self.fake_bin / "cursor-agent"
         fake_cursor.write_text(
-            "#!/usr/bin/env python3\\n"
-            "import os, sys\\n"
-            "if sys.argv[1:] == ['status']:\\n"
-            "    raise SystemExit(0)\\n"
-            "open(os.environ['FAKE_CURSOR_LOG'], 'w').write(' '.join(sys.argv[1:]))\\n"
-            "print('review ok')\\n"
+            "#!/usr/bin/env python3\n"
+            "import os, sys\n"
+            "if sys.argv[1:] == ['status']:\n"
+            "    raise SystemExit(0)\n"
+            "open(os.environ['FAKE_CURSOR_LOG'], 'w').write(' '.join(sys.argv[1:]))\n"
+            "print('review ok')\n"
         )
         fake_cursor.chmod(0o755)
         self.env["FAKE_CURSOR_LOG"] = str(self.home / "cursor-args.log")
@@ -354,7 +354,7 @@ class MultiModelCliTests(unittest.TestCase):
         }
         config_path.write_text(json.dumps(config))
         fake_codex = self.fake_bin / "codex"
-        fake_codex.write_text("#!/usr/bin/env python3\\nraise SystemExit(0)\\n")
+        fake_codex.write_text("#!/usr/bin/env python3\nraise SystemExit(0)\n")
         fake_codex.chmod(0o755)
         self.cli("quota", "record", "--provider", "codex", "--model", "auto",
                  "--task", "locked-task", "--status", "available",
@@ -366,7 +366,7 @@ class MultiModelCliTests(unittest.TestCase):
         lock_dir = self.state / "ai-multi-model" / repo_key / "worktree-locks"
         lock_dir.mkdir(parents=True, exist_ok=True)
         lock = lock_dir / (worktree_key + ".lock")
-        lock.write_text("pid=999999\\n")
+        lock.write_text("pid=999999\n")
         prompt_file = self.home / "locked-prompt.md"
         prompt_file.write_text("Review this task.")
         result = self.cli("run", "codex", "--mode", "review",
