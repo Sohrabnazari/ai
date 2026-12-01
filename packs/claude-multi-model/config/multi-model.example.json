@@ -13,10 +13,10 @@
     "requireSmokeTest": true,
     "apiBillingFallback": false,
     "fallbackOrder": [
-      "codex",
       "cursor",
       "gemini",
       "zai",
+      "codex",
       "zai-manual"
     ],
     "reviewMustBeIndependent": true,
@@ -154,13 +154,17 @@
         "Neon High": {
           "verified": true,
           "modelName": "Gemini 4 Neon",
-          "modelId": "gemini-4-neon"
+          "modelId": "gemini-4-neon",
+          "effortLabel": "high-intelligence",
+          "effortAppliedByCli": false
         },
         "Carbon High": {
           "verified": true,
           "modelName": "Gemini 4 Carbon",
           "modelId": "gemini-4-carbon",
-          "reasoningEffort": "high"
+          "requestedEffort": "high",
+          "effortAppliedByCli": false,
+          "requiresUiSelection": true
         }
       },
       "reviewMode": "ask-read-only",
