@@ -34,7 +34,7 @@ class MultiModelCliTests(unittest.TestCase):
         config_dir = self.root / ".ai"
         config_dir.mkdir()
         (config_dir / "multi-model.json").write_text(json.dumps(CONFIG))
-        self.state = self.root / "state"
+        self.state_temp = tempfile.TemporaryDirectory()\n        self.state = Path(self.state_temp.name)
         self.home = self.root / "home"
         self.home.mkdir()
         self.fake_bin = self.root / "bin"
