@@ -349,7 +349,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         raise SystemExit(f"Provider is disabled or unknown: {provider}")
     if provider not in config.get("routing", {}).get("fallbackOrder", []):
         raise SystemExit(f"Provider is not in the configured fallback order: {provider}")
-    if provider not in ("gemini", "codex", "cursor") or item.get("adapter") not in ("gemini-cli", "codex-cli", "cursor-cli"):
+    if provider not in ("gemini", "codex", "cursor", "zai") or item.get("adapter") not in ("gemini-cli", "codex-cli", "cursor-cli", "claude-code-zai"):
         raise SystemExit(f"No automated adapter for {provider}. Use the documented manual handoff or keep it disabled.")
     if not args.worktree:
         raise SystemExit("A worktree path is required for every external worker.")
@@ -586,7 +586,7 @@ def build_parser() -> argparse.ArgumentParser:
     remove.set_defaults(func=cmd_worktree_remove)
 
     run = sub.add_parser("run", help="Dispatch a supported external worker")
-    run.add_argument("provider", choices=["codex", "cursor", "gemini", "zai-manual", "deepseek"])
+    run.add_argument("provider", choices=["codex", "cursor", "gemini", "zai", "zai-manual", "deepseek"])
     run.add_argument("--mode", choices=["review", "implement"], default="review")
     run.add_argument("--worktree", required=True)
     run.add_argument("--prompt-file")
