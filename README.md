@@ -19,7 +19,7 @@ providers/cursor/                 Cursor rules, including the Terra / Sol / Luna
 providers/gemini/                 Gemini settings and GEMINI.md
 providers/grok/                   Grok workflow and the rules pointer
 packs/frontend/                   frontend pack
-packs/review-loop/                review-loop pack; declares a dependency on frontend
+packs/review-loop/                review-loop pack; declares a dependency on frontend\npacks/claude-multi-model/         Claude-led subscription-only multi-model workflow
 skills/                           skills for npx skills add; not copied into every pack
 installer/                        copy-into.sh and the ownership notes
 registry/                         pack, provider, and skill index
