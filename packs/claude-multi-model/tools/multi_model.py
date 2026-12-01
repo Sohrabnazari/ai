@@ -200,7 +200,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     prompt = prompt_path.read_text(encoding="utf-8")
     if not prompt.strip():
         raise SystemExit("Prompt file is empty.")
-    command = [executable, "-p", prompt, "--output-format", "json", "--approval-mode", "plan"]
+    command = [executable, "-p", prompt, "--output-format", "json", "--approval-mode", "default"]
     if model and model != "auto":
         command.extend(["--model", model])
     started = time.time()
