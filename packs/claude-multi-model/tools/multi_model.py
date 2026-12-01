@@ -95,13 +95,16 @@ def snapshot_is_fresh(snapshot: dict[str, Any] | None, max_age_minutes: int) -> 
     return 0 <= age <= max_age_minutes * 60
 
 
-def provider_eligibility(root: Path, provider: str, item: dict[str, Any], config: dict[str, Any], project_dir: Path | None = None) -> tuple[bool, str, str]:
+def provider_eligibility(root: Path, provider: str, item: dict[str, Any], config: dict[str, Any], project_dir: Path | None = None, task_type: str | None = None) -> tuple[bool, str, str]:
     if not item.get("enabled"):
         return False, "disabled", "Provider is disabled in local configuration."
     if item.get("subscriptionVerified") is not True:
         return False, "unverified-subscription", "Owner has not verified an active subscription in the provider UI."
     if item.get("billingMode") not in item.get("allowedBillingModes", []):
         return False, "billing-mode-not-allowed", "Configured billing mode is not on the subscription-only allowlist."
+    capabilities = item.get("capabilities", [])
+    if task_type and capabilities and task_type not in capabilities:
+        return False, "capability-not-supported", f"Provider does not declare support for task type: {task_type}"
     max_age = int(config.get("routing", {}).get("quotaSnapshotMaxAgeMinutes", 360))
     snapshot = latest_quota_snapshot(root, provider)
     if not snapshot_is_fresh(snapshot, max_age):
@@ -162,7 +165,7 @@ def cmd_route(args: argparse.Namespace) -> int:
     candidates = []
     for provider in config.get("routing", {}).get("fallbackOrder", []):
         item = config.get("providers", {}).get(provider, {})
-        eligible, mode, reason = provider_eligibility(root, provider, item, config)
+        eligible, mode, reason = provider_eligibility(root, provider, item, config, task_type=args.task_type)
         candidates.append({"provider": provider, "eligible": eligible, "mode": mode, "reason": reason})
         if eligible:
             print(json.dumps({
@@ -247,7 +250,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         raise SystemExit(f"Provider is disabled or unknown: {provider}")
     if provider != "gemini" or item.get("adapter") != "gemini-cli":
         raise SystemExit(f"No automated adapter for {provider}. Use the documented manual handoff or keep it disabled.")
-    eligible, mode, reason = provider_eligibility(root, provider, item, config, Path(args.worktree).resolve() if args.worktree else root)
+    eligible, mode, reason = provider_eligibility(root, provider, item, config, Path(args.worktree).resolve() if args.worktree else root, "review" if args.mode == "review" else "implementation")
     if not eligible or mode != "automated":
         raise SystemExit(f"Gemini route blocked ({mode}): {reason} Record a fresh quota snapshot and verify subscription settings before retrying.")
     if not args.worktree:
