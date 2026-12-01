@@ -82,6 +82,22 @@ def latest_quota_snapshot(root: Path, provider: str) -> dict[str, Any] | None:
     return latest
 
 
+def latest_provider_invocation(root: Path, provider: str) -> dict[str, Any] | None:
+    path = ledger_path(root)
+    if not path.is_file():
+        return None
+    latest = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get("event") == "invocation" and event.get("provider") == provider:
+            if latest is None or event.get("timestamp", "") > latest.get("timestamp", ""):
+                latest = event
+    return latest
+
+
 def snapshot_is_fresh(snapshot: dict[str, Any] | None, max_age_minutes: int) -> bool:
     if not snapshot or snapshot.get("status") != "available":
         return False
@@ -109,6 +125,9 @@ def provider_eligibility(root: Path, provider: str, item: dict[str, Any], config
     snapshot = latest_quota_snapshot(root, provider)
     if not snapshot_is_fresh(snapshot, max_age):
         return False, "quota-unknown-or-stale", f"No available quota snapshot within the last {max_age} minutes."
+    latest_run = latest_provider_invocation(root, provider)
+    if latest_run and latest_run.get("exit_code", 0) != 0 and latest_run.get("timestamp", "") > snapshot.get("timestamp", ""):
+        return False, "last-invocation-failed", "The latest worker invocation failed after the last quota snapshot. Verify the provider and record a new available snapshot before retrying."
     adapter = item.get("adapter")
     if adapter == "gemini-cli":
         command = item.get("command", "gemini")
