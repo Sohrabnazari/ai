@@ -18,6 +18,8 @@ A task is a bounded, independently verifiable unit of work.
 - Implementation stays inside `owner_files`.
 - A task that needs additional files must pause, update its plan/ownership, and obtain approval before editing them.
 - Two tasks may run concurrently only when their owner file sets do not overlap and they do not share generated outputs, migrations, or other conflicting side effects.
+- A folder owns every path inside it, so a folder and a file in that folder overlap.
+- A checkout that is already a linked worktree opens the agent in that directory. A normal clone uses one worktree per task.
 - A task must not overwrite uncommitted user changes or another task's work.
 
 ## Completion
