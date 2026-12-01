@@ -331,7 +331,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         raise SystemExit(f"Fallback order selects {selected or 'no eligible provider'}, not {provider}. Run the route command and follow its result.")
     eligible, mode, reason = provider_eligibility(root, provider, item, config, project_dir, task_type)
     if not eligible or mode != "automated":
-        raise SystemExit(f"Gemini route blocked ({mode}): {reason} Record a fresh quota snapshot and verify subscription settings before retrying.")
+        raise SystemExit(f"{provider} route blocked ({mode}): {reason} Record a fresh quota snapshot and verify subscription settings before retrying.")
     worktree = project_dir
     managed_root = worktree_root(root, config)
     if managed_root not in worktree.parents:
