@@ -49,6 +49,7 @@ class MultiModelCliTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+        self.state_temp.cleanup()
 
     def cli(self, *args, check=True):
         return subprocess.run(
