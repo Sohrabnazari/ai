@@ -84,6 +84,8 @@ class MultiModelCliTests(unittest.TestCase):
         config = json.loads(config_path.read_text())
         config["routing"]["maxParallelWriters"] = 1
         config_path.write_text(json.dumps(config))
+        subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "set writer limit"], cwd=self.root, check=True)
         self.cli("worktree", "create", "--task", "writer-one")
         blocked = self.cli("worktree", "create", "--task", "writer-two", check=False)
         self.assertNotEqual(blocked.returncode, 0)
