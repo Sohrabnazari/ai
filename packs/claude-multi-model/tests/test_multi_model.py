@@ -91,7 +91,7 @@ class MultiModelCliTests(unittest.TestCase):
         fake_bin = self.root / "bin"
         fake_bin.mkdir()
         fake_gemini = fake_bin / "gemini"
-        fake_gemini.write_text("#!/usr/bin/env python3\\nprint('{\"response\":\"review ok\",\"stats\":{\"total_tokens\":12}}')\\n")
+        fake_gemini.write_text("#!/usr/bin/env python3\nimport json\nprint(json.dumps({\"response\": \"review ok\", \"stats\": {\"total_tokens\": 12}}))\n")
         fake_gemini.chmod(0o755)
         env = {**self.env, "PATH": str(fake_bin) + os.pathsep + os.environ.get("PATH", "")}
         result = subprocess.run(
