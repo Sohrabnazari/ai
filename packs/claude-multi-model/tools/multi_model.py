@@ -205,6 +205,15 @@ def cmd_worktree_create(args: argparse.Namespace) -> int:
     slug = args.task
     if not SLUG_RE.fullmatch(slug):
         raise SystemExit("Task slug must be 1-41 lowercase letters, digits, dots, underscores, or hyphens.")
+    dirty = subprocess.run(
+        ["git", "status", "--porcelain", "--untracked-files=all"],
+        cwd=root,
+        check=True,
+        text=True,
+        capture_output=True,
+    ).stdout.strip()
+    if dirty:
+        raise SystemExit("Refusing to create a worker worktree from a dirty checkout. Commit or stash tracked changes and commit/stage required untracked project files first.")
     base = worktree_root(root, config)
     if root not in base.parents:
         raise SystemExit("Configured worktree directory resolves outside the repository.")
