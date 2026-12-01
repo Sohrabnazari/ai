@@ -13,6 +13,7 @@
     "requireSmokeTest": true,
     "apiBillingFallback": false,
     "fallbackOrder": [
+      "grok-build",
       "cursor",
       "gemini",
       "zai",
@@ -169,6 +170,38 @@
       },
       "reviewMode": "ask-read-only",
       "implementationMode": "interactive"
+    },
+    "grok-build": {
+      "enabled": true,
+      "adapter": "grok-cli",
+      "command": "grok",
+      "auth": "browser-oauth",
+      "subscriptionVerified": false,
+      "billingMode": "legacy-other-models",
+      "allowedBillingModes": [
+        "legacy-other-models"
+      ],
+      "capabilities": [
+        "implementation",
+        "review",
+        "debugging"
+      ],
+      "modelAliases": {
+        "Neon High": {
+          "verified": true,
+          "modelName": "Gemini 4 Neon",
+          "modelId": "gemini-4-neon",
+          "effort": null,
+          "effortAppliedByCli": true
+        },
+        "Carbon High": {
+          "verified": true,
+          "modelName": "Gemini 4 Carbon",
+          "modelId": "gemini-4-carbon",
+          "effort": "high",
+          "effortAppliedByCli": true
+        }
+      }
     }
   },
   "worktrees": {
