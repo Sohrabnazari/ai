@@ -11,9 +11,10 @@ from pathlib import Path
 SCRIPT = Path(__file__).parents[1] / "tools" / "multi_model.py"
 CONFIG = {
     "version": 1,
-    "routing": {"mode": "subscription-only", "apiBillingFallback": False, "fallbackOrder": ["cursor", "gemini", "zai", "codex", "zai-manual"], "quotaSnapshotMaxAgeMinutes": 360},
+    "routing": {"mode": "subscription-only", "apiBillingFallback": False, "fallbackOrder": ["grok-build", "cursor", "gemini", "zai", "codex", "zai-manual"], "quotaSnapshotMaxAgeMinutes": 360},
     "providers": {
         "claude": {"enabled": True, "adapter": "native"},
+        "grok-build": {"enabled": False, "adapter": "grok-cli", "command": "grok", "subscriptionVerified": False, "billingMode": "legacy-other-models", "allowedBillingModes": ["legacy-other-models"], "modelAliases": {"Neon High": {"verified": True, "modelId": "gemini-4-neon"}, "Carbon High": {"verified": True, "modelId": "gemini-4-carbon", "effort": "high"}}, "capabilities": ["implementation", "review", "debugging"]},
         "gemini": {"enabled": True, "adapter": "gemini-cli", "command": "gemini", "model": "auto", "subscriptionVerified": True, "billingMode": "google-ai-pro", "allowedBillingModes": ["google-ai-pro", "google-ai-ultra"]},
         "zai-manual": {"enabled": False, "adapter": "manual-zcode-handoff"},
         "deepseek": {"enabled": False, "adapter": "unsupported-subscription"}
@@ -48,7 +49,7 @@ class MultiModelCliTests(unittest.TestCase):
         fake_gemini.write_text("#!/usr/bin/env python3\nimport json\nprint(json.dumps({\"response\": \"review ok\", \"stats\": {\"total_tokens\": 12}}))\n")
         fake_gemini.chmod(0o755)
         self.env = {**os.environ, "HOME": str(self.home), "XDG_STATE_HOME": str(self.state), "PATH": str(self.fake_bin) + os.pathsep + os.environ.get("PATH", "")}
-        for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI"):
+        for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI", "XAI_API_KEY"):
             self.env.pop(name, None)
 
     def tearDown(self):
@@ -144,6 +145,65 @@ class MultiModelCliTests(unittest.TestCase):
         ledger = Path(report["ledger"]).read_text()
         self.assertNotIn("Do not leak this prompt.", ledger)
         self.cli("worktree", "remove", "--task", "review-test")
+
+    def test_grok_build_carbon_high_uses_model_id_and_effort_flag(self):
+        config_path = self.root / ".ai/multi-model.json"
+        config = json.loads(config_path.read_text())
+        config["providers"]["grok-build"].update({
+            "enabled": True,
+            "subscriptionVerified": True,
+            "billingMode": "legacy-other-models"
+        })
+        config_path.write_text(json.dumps(config))
+        subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "enable Grok Build test adapter"], cwd=self.root, check=True)
+        fake_grok = self.fake_bin / "grok"
+        fake_grok.write_text(
+            "#!/usr/bin/env python3\n"
+            "import json, sys\n"
+            "if len(sys.argv) > 1 and sys.argv[1] == 'models':\n"
+            "    print('gemini-4-neon\\ngemini-4-carbon')\n"
+            "    raise SystemExit(0)\n"
+            "if '--model' not in sys.argv or sys.argv[sys.argv.index('--model') + 1] != 'gemini-4-carbon':\n"
+            "    raise SystemExit(8)\n"
+            "if '--effort' not in sys.argv or sys.argv[sys.argv.index('--effort') + 1] != 'high':\n"
+            "    raise SystemExit(9)\n"
+            "print(json.dumps({'result': 'Carbon review complete', 'usage': {'input_tokens': 11, 'output_tokens': 22}}))\n"
+        )
+        fake_grok.chmod(0o755)
+        self.cli("quota", "record", "--provider", "grok-build", "--model", "gemini-4-carbon",
+                 "--task", "grok-test", "--status", "available",
+                 "--remaining", "legacy Other Models available", "--source", "test fixture")
+        self.cli("worktree", "create", "--task", "grok-test")
+        prompt_file = self.home / "grok-prompt.md"
+        prompt_file.write_text("Review this isolated task.")
+        result = self.cli("run", "grok-build", "--mode", "review",
+                          "--model-alias", "Carbon High",
+                          "--worktree", ".claude/worktrees/grok-test",
+                          "--prompt-file", str(prompt_file))
+        self.assertIn("Carbon review complete", result.stdout)
+        self.cli("worktree", "remove", "--task", "grok-test")
+
+    def test_grok_build_rejects_api_key_billing(self):
+        config_path = self.root / ".ai/multi-model.json"
+        config = json.loads(config_path.read_text())
+        config["providers"]["grok-build"].update({
+            "enabled": True,
+            "subscriptionVerified": True,
+            "billingMode": "legacy-other-models"
+        })
+        config_path.write_text(json.dumps(config))
+        subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "enable Grok Build API guard test"], cwd=self.root, check=True)
+        self.cli("quota", "record", "--provider", "grok-build", "--model", "gemini-4-neon",
+                 "--task", "grok-api-block", "--status", "available",
+                 "--remaining", "legacy Other Models available", "--source", "test fixture")
+        self.env["XAI_API_KEY"] = "must-not-be-used"
+        route = self.cli("route", "--task-type", "review", check=False)
+        self.assertNotEqual(route.returncode, 0)
+        payload = json.loads(route.stdout)
+        self.assertEqual(payload["status"], "blocked")
+        self.assertEqual(payload["fallback_order_checked"][0]["reason"], "non-subscription-auth-source")
 
     def test_zai_coding_plan_adapter_uses_plan_endpoint_and_does_not_log_key(self):
         config_path = self.root / ".ai/multi-model.json"
