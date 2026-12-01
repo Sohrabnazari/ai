@@ -10,7 +10,9 @@
   "providers": [
     "claude",
     "codex",
+    "cursor",
     "gemini",
+    "zai",
     "zai-manual"
   ],
   "install": "copy-into.sh /path claude-multi-model",
