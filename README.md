@@ -72,6 +72,14 @@ The frontend command also writes `ai.config.json` (checks on, only when missing)
 
 The first command is the frontend kit. The second is the review loop. Re-running either one does not duplicate the Claude or agents blocks, and it does not replace an existing `AGENTS.md`. The review-loop command does not replace an existing `ai.config.json` or `.mcp.json`.
 
+The agentic-dev pack keeps T3 Code as the control plane and records which agent CLIs are installed:
+
+```bash
+./copy-into.sh /absolute/path/to/the/project agentic-dev
+```
+
+It writes `docs/ai/agentic-dev/`, the lead prompt, two read-only Claude agents, and `tools/ai/discover-capabilities.sh`. A second run replaces that pack's block in `AGENTS.md` instead of appending another copy. It does not install cmux or Docker.
+
 After `review-loop`, fill `tickets/PROJECT.md` from that checkout:
 
 - Use `pnpm` when `packageManager` starts with `pnpm`. Otherwise use `npm`.

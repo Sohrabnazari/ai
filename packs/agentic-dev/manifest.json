@@ -1,0 +1,13 @@
+{
+  "id": "agentic-dev",
+  "name": "Agentic development",
+  "version": "0.4.0",
+  "description": "T3 Code swarm rules, account discovery, worktree isolation, and draft pull requests.",
+  "dependencies": {
+    "core": "0.3.0"
+  },
+  "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+  "install": "copy-into.sh /path agentic-dev",
+  "controlPlane": "t3-code",
+  "doesNotRequire": ["cmux", "docker", "a premium subscription"]
+}

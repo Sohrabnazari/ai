@@ -10,7 +10,7 @@ A change belongs to one layer. Editing that layer does not replace the others.
 | --- | --- | --- | --- |
 | Core | `core/` | Shared rules and role contracts | Provider settings, pack agents, a target project's `AGENTS.md` |
 | Providers | `providers/` | Claude, Codex, Cursor, Gemini, and Grok files in the format that tool actually reads | Another provider's files, shared rules copied into those files |
-| Packs | `packs/` | frontend and review-loop install content | Each other's files, except a dependency declared in a manifest |
+| Packs | `packs/` | frontend, review-loop, and agentic-dev install content | Each other's files, except a dependency declared in a manifest |
 | Skills | `skills/` | Skill text for `npx skills add` | A second copy of the same skill inside a pack |
 | Project | the target checkout | Commands, apps, architecture, and any file that already exists | Nothing in this repository |
 
