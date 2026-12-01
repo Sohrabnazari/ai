@@ -25,9 +25,12 @@ It adds one managed block to CLAUDE.md. Existing project-owned files and existin
 | Provider | Subscription route | Automation | Status |
 |---|---|---|---|
 | Claude Code / Opus | Native Claude account session | Native orchestrator and subagents | Primary |
+| Codex CLI | ChatGPT account sign-in; plan-dependent Codex allowance | Automated read-only review and guarded workspace-write implementation | Supported after local sign-in and plan attestation |
 | Gemini CLI | Sign in with Google account that owns Google AI Pro / Ultra | Headless review and interactive coding | Supported after local sign-in |
 | GLM-5.4 | Z.ai GLM Coding Plan | ZCode account sign-in / manual worktree handoff; no external API-key adapter | Manual adapter |
 | DeepSeek 4.1 Pro (post label) | No verified subscription-authenticated coding CLI in this pack | API-key integrations are not subscription routing | Disabled |
+
+Codex CLI supports ChatGPT-account sign-in as well as API-key authentication. This pack accepts only the ChatGPT-plan route: it rejects OPENAI_API_KEY and OPENAI_BASE_URL overrides, requires a successful `codex login status`, an explicit owner attestation, and a fresh quota snapshot. Codex is included on ChatGPT Free and Go with plan-dependent usage limits; this is plan access, not a separate API credit pool. Run `codex login` and choose ChatGPT sign-in. For review the adapter uses `--sandbox read-only`; for implementation it uses `--sandbox workspace-write --ask-for-approval on-request`.
 
 Gemini CLI supports Google-account sign-in for Google AI Pro and Ultra subscribers. Headless mode can reuse cached credentials, but otherwise requires an API key or Vertex AI configuration. This pack does not create an API key or silently switch billing modes.
 
@@ -44,7 +47,8 @@ GLM model availability is account/plan-dependent. The default profile is GLM-5.4
 ## Routing
 
 - Architecture, task decomposition, cross-agent decisions, integration, and final approval stay with Claude Opus.
-- Gemini is the first external worker for bounded implementation or independent review.
+- Codex is the first external worker for bounded implementation or independent review when ChatGPT-plan access and quota are verified.
+- Gemini is the next automated worker for bounded implementation or independent review.
 - GLM-5.4 is a manual second implementation/review lane through ZCode.
 - DeepSeek is not an automatic fallback because its available integration path is API billing.
 - The route command selects the first provider in fallbackOrder whose subscription is owner-attested, whose latest available quota snapshot is no older than quotaSnapshotMaxAgeMinutes, and whose task capability and adapter checks pass. Gemini additionally requires its CLI and refuses API-key / Vertex environment credentials and Gemini .env files.
@@ -56,6 +60,7 @@ One writer per worktree. The orchestrator creates a named worktree before dispat
 
 ~~~bash
 python3 tools/ai/multi_model.py doctor
+python3 tools/ai/multi_model.py quota record --provider codex --model auto --task fix-auth-flow --status available --remaining "account UI says available" --source "ChatGPT Codex usage page"
 python3 tools/ai/multi_model.py quota record --provider gemini --model auto --task fix-auth-flow --status available --remaining 72-percent --source Google-AI-plan-usage-page
 python3 tools/ai/multi_model.py route --task-type review
 python3 tools/ai/multi_model.py worktree create --task fix-auth-flow
@@ -90,11 +95,12 @@ Never put access tokens, API keys, cookies, account identifiers, or raw provider
 ## Setup
 
 1. Start Claude Code with the Opus model, for example: claude --model opus. The installer deliberately does not overwrite existing Claude settings.
-2. Install Gemini CLI and sign in interactively with the Google account that owns the subscription: run gemini.
-3. Run python3 tools/ai/multi_model.py doctor. Authentication remains unknown until a smoke test is run; the tool never reads credential stores.
-4. For GLM, sign in to ZCode with the Z.ai account that owns the Coding Plan. Confirm GLM-5.4 availability and the remaining quota in its plan status UI. Keep zai-manual disabled until those checks are complete.
-5. In .ai/multi-model.json, leave providers.gemini.subscriptionVerified set to false until you have verified the Google AI Pro or Ultra plan in the account UI. Then set it to true and billingMode to google-ai-pro or google-ai-ultra. The Gemini adapter refuses API-key, Vertex, and Gemini .env authentication paths.
-6. Run /multi-model in Claude Code.
+2. Install Codex CLI and run `codex login`; choose ChatGPT sign-in. Confirm Codex is available under the account's ChatGPT plan, then set `providers.codex.subscriptionVerified=true` and `billingMode=chatgpt-plan` in `.ai/multi-model.json`. Record a fresh quota snapshot before routing.
+3. Install Gemini CLI and sign in interactively with the Google account that owns the subscription: run gemini.
+4. Run python3 tools/ai/multi_model.py doctor. Authentication remains unknown until a smoke test is run; the tool never reads credential stores.
+5. For GLM, sign in to ZCode with the Z.ai account that owns the Coding Plan. Confirm GLM-5.4 availability and the remaining quota in its plan status UI. Keep zai-manual disabled until those checks are complete.
+6. In .ai/multi-model.json, leave providers.gemini.subscriptionVerified set to false until you have verified the Google AI Pro or Ultra plan in the account UI. Then set it to true and billingMode to google-ai-pro or google-ai-ultra. The Gemini adapter refuses API-key, Vertex, and Gemini .env authentication paths.
+7. Run /multi-model in Claude Code.
 
 ## Safety boundaries
 
