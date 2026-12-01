@@ -12,7 +12,10 @@
     "requireIsolatedWorktree": true,
     "requireSmokeTest": true,
     "apiBillingFallback": false,
-    "fallbackOrder": ["gemini", "zai-manual"],
+    "fallbackOrder": [
+      "gemini",
+      "zai-manual"
+    ],
     "reviewMustBeIndependent": true
   },
   "providers": {
@@ -21,7 +24,11 @@
       "adapter": "native",
       "auth": "claude-code-account-session",
       "orchestratorModel": "opus",
-      "subagentModels": ["sonnet", "haiku"]
+      "subagentModels": [
+        "sonnet",
+        "haiku"
+      ],
+      "command": "claude"
     },
     "gemini": {
       "enabled": true,
@@ -29,12 +36,32 @@
       "command": "gemini",
       "auth": "google-account-subscription",
       "model": "auto",
-      "interactiveCommand": ["gemini", "-i"],
-      "reviewCommand": ["gemini", "-p", "{prompt}", "--output-format", "json", "--approval-mode", "plan"],
-      "allowedBillingModes": ["google-ai-pro", "google-ai-ultra"],
+      "interactiveCommand": [
+        "gemini",
+        "-i"
+      ],
+      "reviewCommand": [
+        "gemini",
+        "-p",
+        "{prompt}",
+        "--output-format",
+        "json",
+        "--approval-mode",
+        "plan"
+      ],
+      "allowedBillingModes": [
+        "google-ai-pro",
+        "google-ai-ultra"
+      ],
       "modelAliases": {
-        "Neon High": {"verified": false, "modelId": null},
-        "Carbon High": {"verified": false, "modelId": null}
+        "Neon High": {
+          "verified": false,
+          "modelId": null
+        },
+        "Carbon High": {
+          "verified": false,
+          "modelId": null
+        }
       }
     },
     "zai-manual": {
