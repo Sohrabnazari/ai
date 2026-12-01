@@ -150,10 +150,11 @@ if [[ $MODE == claude-multi-model ]]; then
     exit 1
   fi
   PACK="$ROOT/packs/claude-multi-model"
-  mkdir -p "$TARGET/.claude/agents" "$TARGET/.claude/commands" "$TARGET/.ai" "$TARGET/tools/ai"
+  mkdir -p "$TARGET/.claude/agents" "$TARGET/.claude/commands" "$TARGET/.ai" "$TARGET/.ai/worker-profiles" "$TARGET/tools/ai"
   cp -f "$PACK/agents/"*.md "$TARGET/.claude/agents/"
   cp -f "$PACK/commands/multi-model.md" "$TARGET/.claude/commands/multi-model.md"
   cp -f "$PACK/tools/multi_model.py" "$TARGET/tools/ai/multi_model.py"
+  cp -f "$PACK/workers/"*.md "$TARGET/.ai/worker-profiles/"
   cp -f "$PACK/CLAUDE.block.md" "$TARGET/.claude/claude-multi-model.block.md"
   chmod +x "$TARGET/tools/ai/multi_model.py"
   wire_shared
