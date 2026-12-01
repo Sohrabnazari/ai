@@ -1,0 +1,102 @@
+# Claude-led subscription multi-model workflow
+
+Claude Code is the only orchestrator. External providers are workers, not peers with authority to redefine the plan or merge changes.
+
+## Install
+
+From this repository:
+
+~~~bash
+./copy-into.sh /absolute/path/to/target claude-multi-model
+~~~
+
+The installer creates:
+- .claude/commands/multi-model.md — the /multi-model workflow.
+- .claude/agents/subscription-auditor.md — read-only capability and account-evidence auditor.
+- .claude/agents/independent-reviewer.md — read-only implementation reviewer.
+- tools/ai/multi_model.py — provider probe, worktree lifecycle, Gemini dispatch, and usage ledger.
+- .ai/multi-model.json — local routing configuration, created only when absent.
+- .claude/worktrees/ — isolated worker checkouts, added to .gitignore.
+
+It adds one managed block to CLAUDE.md. Existing project-owned files and existing settings are preserved. Re-running the installer replaces only pack-owned files and the managed block.
+
+## Provider compatibility
+
+| Provider | Subscription route | Automation | Status |
+|---|---|---|---|
+| Claude Code / Opus | Native Claude account session | Native orchestrator and subagents | Primary |
+| Gemini CLI | Sign in with Google account that owns Google AI Pro / Ultra | Headless review and interactive coding | Supported after local sign-in |
+| GLM-5.4 | Z.ai GLM Coding Plan | ZCode account sign-in / manual worktree handoff; plan-key mode only if explicitly configured | Manual adapter |
+| DeepSeek V4 Pro | No verified subscription-authenticated coding CLI in this pack | API-key integrations are not subscription routing | Disabled |
+
+Gemini CLI supports Google-account sign-in for Google AI Pro and Ultra subscribers. Headless mode can reuse cached credentials, but otherwise requires an API key or Vertex AI configuration. This pack does not create an API key or silently switch billing modes.
+
+Z.ai documents GLM Coding Plan access through ZCode account sign-in and plan-specific API-key endpoints. The API key must belong to a Coding Plan; do not substitute the general prepaid-balance endpoint. This pack does not automate the ZCode desktop UI.
+
+DeepSeek's documented Codex integration uses the DeepSeek API. API access is not treated as an included subscription, so DeepSeek is disabled unless a future verified subscription adapter is added.
+
+## Model names and aliases
+
+The labels “Neon High” and “Carbon High” in the referenced social post are not treated as canonical Gemini CLI model IDs. The pack does not guess model IDs or silently translate those labels. Set gemini.model in .ai/multi-model.json only after confirming the exact model identifier shown by your installed Gemini CLI account.
+
+GLM model availability is account/plan-dependent. The default profile is GLM-5.4 only when the connected Z.ai Coding Plan exposes it.
+
+## Routing
+
+- Architecture, task decomposition, cross-agent decisions, integration, and final approval stay with Claude Opus.
+- Gemini is the first external worker for bounded implementation or independent review.
+- GLM-5.4 is a manual second implementation/review lane through ZCode.
+- DeepSeek is not an automatic fallback because its available integration path is API billing.
+- A provider is eligible only when its executable is present, its subscription route is explicitly configured, and a live smoke test succeeds.
+- A quota/authentication failure causes a blocked route or a same-subscription fallback. It never switches to API billing.
+
+## Worktree isolation
+
+One writer per worktree. The orchestrator creates a named worktree before dispatch. Workers may edit only their assigned worktree. Reviewers receive a read-only task and must not edit. Integration happens in the parent checkout after tests and review. Worktree removal refuses dirty worktrees.
+
+~~~bash
+python3 tools/ai/multi_model.py worktree create --task fix-auth-flow
+python3 tools/ai/multi_model.py doctor
+python3 tools/ai/multi_model.py run gemini --mode review --worktree .claude/worktrees/fix-auth-flow --prompt-file /tmp/review-prompt.md
+python3 tools/ai/multi_model.py quota report
+python3 tools/ai/multi_model.py worktree remove --task fix-auth-flow
+~~~
+
+For implementation, open a separate terminal in the worker worktree and run:
+
+~~~bash
+cd .claude/worktrees/fix-auth-flow
+gemini -i "Implement only the approved task in this worktree. Do not merge or push."
+~~~
+
+The interactive route preserves the provider's normal approval flow. Do not use Gemini --yolo for routine implementation.
+
+## Quota tracking
+
+The tool records invocation counts, provider/model, task, timestamps, exit status, and Gemini token/latency statistics when returned. It stores the ledger under XDG_STATE_HOME/ai-multi-model/ (or ~/.local/state/ai-multi-model/), outside the repository.
+
+Subscription balances and reset times are not scraped or inferred. Record snapshots manually from the provider's own usage screen:
+
+~~~bash
+python3 tools/ai/multi_model.py quota record --provider gemini --model auto --task fix-auth-flow --status available --remaining "account UI says 72%" --source "Google AI plan usage page"
+python3 tools/ai/multi_model.py quota report
+~~~
+
+Never put access tokens, API keys, cookies, account identifiers, or raw provider credential files in the ledger.
+
+## Setup
+
+1. Install Gemini CLI and sign in interactively with the Google account that owns the subscription: gemini.
+2. Run python3 tools/ai/multi_model.py doctor. Authentication remains unknown until a smoke test is run; the tool never reads credential stores.
+3. For GLM, sign in to ZCode with the Z.ai account that owns the Coding Plan. Use its plan status page to confirm GLM-5.4 availability.
+4. Edit .ai/multi-model.json to enable only the providers you have verified.
+5. Run /multi-model in Claude Code.
+
+## Safety boundaries
+
+- No API-billing fallback.
+- No credential-store inspection or token extraction.
+- No automatic --yolo, force push, merge, or deployment.
+- No concurrent writers in one worktree.
+- No worker can mark a task complete; Claude requires tests, independent review, and human approval.
+- Subscription quotas are provider-owned; local counts are telemetry, not authoritative balance data.
