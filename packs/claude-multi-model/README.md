@@ -1,6 +1,6 @@
 # Claude-led subscription multi-model workflow
 
-Claude Code is the only orchestrator. External providers are workers, not peers with authority to redefine the plan or merge changes.
+Claude Code is the only orchestrator. External providers are workers, not peers with authority to redefine the plan or merge changes. Claude native subagents still consume the same Claude account usage pool as the parent session; splitting work into subagents does not create a separate subscription allowance.
 
 ## Install
 
