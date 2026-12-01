@@ -43,7 +43,7 @@ Codex CLI supports ChatGPT-account sign-in as well as API-key authentication. Th
 
 Gemini CLI supports Google-account sign-in for Google AI Pro and Ultra subscribers. Headless mode can reuse cached credentials, but otherwise requires an API key or Vertex AI configuration. This pack does not create an API key or silently switch billing modes.
 
-Z.ai documents GLM Coding Plan access through ZCode account sign-in and plan-specific API-key endpoints. The API key must belong to a Coding Plan; do not substitute the general prepaid-balance endpoint. This pack does not automate the ZCode desktop UI.
+Z.ai documents GLM Coding Plan access through ZCode account sign-in and a plan-specific Anthropic-compatible endpoint. The automated adapter uses `https://api.z.ai/api/anthropic` with a key from the Coding Plan stored only in `ZAI_CODING_PLAN_API_KEY`; it removes that raw variable before launching Claude Code, passes it through `ANTHROPIC_AUTH_TOKEN`, and never stores or logs it. Do not substitute a general prepaid-balance API key. The ZCode desktop UI remains a manual fallback.
 
 The post's DeepSeek 4.1 Pro label does not identify a verifiable subscription-authenticated coding CLI/model ID. DeepSeek's documented Codex integration uses the DeepSeek API, which is not treated as an included subscription. This route stays disabled unless a genuine subscription adapter is verified.
 
