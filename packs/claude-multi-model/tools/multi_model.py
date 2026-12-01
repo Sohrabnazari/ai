@@ -150,9 +150,32 @@ def provider_eligibility(root: Path, provider: str, item: dict[str, Any], config
         if login.returncode != 0:
             return False, "not-authenticated", "Codex CLI has no usable login session. Sign in with the ChatGPT account, not an API key."
         return True, "automated", "ChatGPT-plan entitlement is owner-attested, quota snapshot is fresh, Codex CLI login is present, and API override variables are absent."
+    if adapter == "claude-code-zai":
+        command = item.get("command", "claude")
+        if not shutil.which(command):
+            return False, "cli-missing", f"Executable not found: {command}"
+        key_name = item.get("keyEnv", "ZAI_CODING_PLAN_API_KEY")
+        if not os.environ.get(key_name):
+            return False, "subscription-key-missing", f"Set {key_name} from the Z.ai Coding Plan. Do not use a general pay-as-you-go API key."
+        return True, "automated", "Coding Plan attested, fresh quota snapshot present, Claude Code installed, and plan-specific key environment variable present."
     if adapter == "manual-zcode-handoff":
         return True, "manual-confirmation", "Subscription and quota are attested; user must confirm the ZCode handoff."
     return False, "unsupported-adapter", "No supported subscription adapter is implemented for this provider."
+
+
+def provider_environment(provider: str, item: dict[str, Any]) -> dict[str, str]:
+    env = os.environ.copy()
+    if provider == "zai":
+        key_name = item.get("keyEnv", "ZAI_CODING_PLAN_API_KEY")
+        key = env.get(key_name)
+        if not key:
+            raise SystemExit(f"Missing subscription credential environment variable: {key_name}")
+        env.pop("ANTHROPIC_API_KEY", None)
+        env["ANTHROPIC_AUTH_TOKEN"] = key
+        env["ANTHROPIC_BASE_URL"] = item.get("baseUrl", "https://api.z.ai/api/anthropic")
+        for name in ("CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY"):
+            env.pop(name, None)
+    return env
 
 
 def cmd_doctor(args: argparse.Namespace) -> int:
@@ -344,6 +367,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     if not shutil.which(executable):
         raise SystemExit(f"Provider executable not found: {executable}")
     model = item.get("model", "auto")
+    worker_env = provider_environment(provider, item)
     if not args.prompt_file:
         raise SystemExit("--prompt-file is required for both review and implementation modes.")
     prompt_path = Path(args.prompt_file).resolve()
@@ -380,17 +404,23 @@ def cmd_run(args: argparse.Namespace) -> int:
         })
         return completed.returncode
     if args.mode == "implement":
-        interactive = [executable]
-        if model and model != "auto":
-            interactive.extend(["--model", model])
-        interactive.extend(["-i", prompt])
+        if provider == "zai":
+            interactive = [executable]
+            if model and model != "auto":
+                interactive.extend(["--model", model])
+            interactive.append(prompt)
+        else:
+            interactive = [executable]
+            if model and model != "auto":
+                interactive.extend(["--model", model])
+            interactive.extend(["-i", prompt])
         if not sys.stdin.isatty():
             print("Interactive Gemini implementation requires a terminal. Run this from the project root in an interactive terminal:")
             print("  " + shlex.join(["python3", "tools/ai/multi_model.py", "run", "gemini", "--mode", "implement", "--worktree", str(worktree.relative_to(root)), "--prompt-file", str(prompt_path)]))
             print("The wrapper re-checks subscription attestation, fresh quota, and API-billing environment before launching Gemini.")
             return 3
         started = time.time()
-        completed = subprocess.run(interactive, cwd=worktree, env=os.environ.copy())
+        completed = subprocess.run(interactive, cwd=worktree, env=worker_env)
         append_event(root, {
             "event": "invocation",
             "timestamp": utc_now(),
@@ -405,17 +435,20 @@ def cmd_run(args: argparse.Namespace) -> int:
         })
         print("Do not push, merge, or deploy. Claude remains the orchestrator.")
         return completed.returncode
-    command = [executable, "-p", prompt, "--output-format", "json", "--approval-mode", "default"]
-    if model and model != "auto":
-        command.extend(["--model", model])
+    if provider == "zai":
+        command = [executable, "-p", prompt, "--model", model, "--permission-mode", "dontAsk", "--tools", "Read,Grep,Glob", "--output-format", "json"]
+    else:
+        command = [executable, "-p", prompt, "--output-format", "json", "--approval-mode", "default"]
+        if model and model != "auto":
+            command.extend(["--model", model])
     started = time.time()
-    completed = subprocess.run(command, cwd=worktree, text=True, capture_output=True, env=os.environ.copy())
+    completed = subprocess.run(command, cwd=worktree, text=True, capture_output=True, env=worker_env)
     elapsed_ms = int((time.time() - started) * 1000)
     stats: dict[str, Any] = {}
     try:
         parsed = json.loads(completed.stdout)
-        stats = parsed.get("stats", {}) if isinstance(parsed, dict) else {}
-        response = parsed.get("response", completed.stdout) if isinstance(parsed, dict) else completed.stdout
+        stats = parsed.get("stats", parsed.get("usage", {})) if isinstance(parsed, dict) else {}
+        response = parsed.get("response", parsed.get("result", completed.stdout)) if isinstance(parsed, dict) else completed.stdout
     except json.JSONDecodeError:
         response = completed.stdout
     if response:
