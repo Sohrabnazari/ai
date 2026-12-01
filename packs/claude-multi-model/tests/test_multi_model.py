@@ -40,9 +40,9 @@ class MultiModelCliTests(unittest.TestCase):
         self.fake_bin = self.root / "bin"
         self.fake_bin.mkdir()
         fake_gemini = self.fake_bin / "gemini"
-        fake_gemini.write_text("#!/usr/bin/env python3\\nimport json\\nprint(json.dumps({\"response\": \"review ok\", \"stats\": {\"total_tokens\": 12}}))\\n")
+        fake_gemini.write_text("#!/usr/bin/env python3\nimport json\nprint(json.dumps({\"response\": \"review ok\", \"stats\": {\"total_tokens\": 12}}))\n")
         fake_gemini.chmod(0o755)
-        self.env = {**os.environ, "HOME": str(self.home), "XDG_STATE_HOME": str(self.state), "PATH": str(self.fake_bin) + os.pathsep + os.environ.get("PATH", "")}
+        self.env = {**os.environ, "HOME": str(self.home), "XDG_STATE_HOME": str(self.state), "PATH": str(self.fake_bin) + os.pathsep + os.environ.get("PATH", "")}\n        for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI"):\n            self.env.pop(name, None)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -95,14 +95,7 @@ class MultiModelCliTests(unittest.TestCase):
         created = json.loads(self.cli("worktree", "create", "--task", "review-test").stdout)
         prompt_file = self.root / "review-prompt.txt"
         prompt_file.write_text("Do not leak this prompt.")
-        fake_bin = self.root / "bin"
-        fake_bin.mkdir()
-        fake_gemini = fake_bin / "gemini"
-        fake_gemini.write_text("#!/usr/bin/env python3\nimport json\nprint(json.dumps({\"response\": \"review ok\", \"stats\": {\"total_tokens\": 12}}))\n")
-        fake_gemini.chmod(0o755)
-        env = {**self.env, "PATH": str(fake_bin) + os.pathsep + os.environ.get("PATH", "")}
-        for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI"):
-            env.pop(name, None)
+        env = dict(self.env)
         self.cli("quota", "record", "--provider", "gemini", "--model", "auto", "--task", "review-test", "--status", "available", "--remaining", "test quota", "--source", "test fixture")
         result = subprocess.run(
             [sys.executable, str(SCRIPT), "run", "gemini", "--mode", "review",
