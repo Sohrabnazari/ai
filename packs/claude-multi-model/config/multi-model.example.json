@@ -13,8 +13,8 @@
     "requireSmokeTest": true,
     "apiBillingFallback": false,
     "fallbackOrder": [
-      "codex",
       "gemini",
+      "zai",
       "zai-manual"
     ],
     "reviewMustBeIndependent": true,
@@ -121,6 +121,26 @@
         "review": "never",
         "implementation": "on-request"
       }
+    },
+    "zai": {
+      "enabled": false,
+      "adapter": "claude-code-zai",
+      "command": "claude",
+      "auth": "zai-coding-plan-api-key",
+      "keyEnv": "ZAI_CODING_PLAN_API_KEY",
+      "baseUrl": "https://api.z.ai/api/anthropic",
+      "model": "glm-5.4[1m]",
+      "billingMode": "unverified",
+      "allowedBillingModes": [
+        "coding-plan"
+      ],
+      "subscriptionVerified": false,
+      "capabilities": [
+        "implementation",
+        "review",
+        "debugging"
+      ],
+      "requiresHumanConfirmation": true
     }
   },
   "worktrees": {
