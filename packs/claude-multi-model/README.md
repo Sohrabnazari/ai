@@ -45,17 +45,17 @@ The post's DeepSeek 4.1 Pro label does not identify a verifiable subscription-au
 
 ## Model names and aliases
 
-The Cursor model catalog publishes `gemini-4-neon` (Gemini 4 Neon) and `gemini-4-carbon` (Gemini 4 Carbon). The post's “Neon High” and “Carbon High” labels are treated as Cursor aliases, not Gemini CLI model IDs. The pack maps them to those Cursor model IDs; Carbon supports a high effort setting, while Neon is documented with high intelligence rather than a selectable effort level. Use `--model-alias "Neon High"` or `--model-alias "Carbon High"` when dispatching a Cursor worker. Model visibility can still vary by account and region.
+The Cursor model catalog publishes `gemini-4-neon` (Gemini 4 Neon) and `gemini-4-carbon` (Gemini 4 Carbon). The post's “Neon High” and “Carbon High” labels are treated as Cursor aliases, not Gemini CLI model IDs. The pack maps them to the published Cursor model IDs. Neon is described as high-intelligence; Carbon exposes high/medium/low effort in the model catalog. The documented CLI selects the model ID but does not guarantee a separate effort override, so confirm the desired effort in Cursor's UI if the account exposes it. Use `--model-alias "Neon High"` or `--model-alias "Carbon High"` when dispatching a Cursor worker. Model visibility can still vary by account and region.
 
 GLM model availability is account/plan-dependent. The default profile is GLM-5.4 only when the connected Z.ai Coding Plan exposes it.
 
 ## Routing
 
 - Architecture, task decomposition, cross-agent decisions, integration, and final approval stay with Claude Opus.
-- Codex is the first external worker for bounded implementation or independent review when ChatGPT-plan access and quota are verified.
-- Cursor is the next worker when browser-login entitlement and quota are verified; reviews use Ask mode and implementations remain interactive.
-- Gemini is the next automated worker for bounded implementation or independent review.
-- GLM-5.4 is an automated subscription worker through Z.ai's Coding Plan Anthropic-compatible endpoint when a plan-specific key is configured; ZCode remains the manual fallback.
+- Cursor is the first external worker when a legacy Other Models pool and quota are verified; reviews use Ask mode and implementations remain interactive.
+- Gemini is the next worker for bounded implementation or independent review when Google AI Pro / Ultra quota is verified.
+- GLM-5.4 is the next automated subscription worker through Z.ai's Coding Plan Anthropic-compatible endpoint when a plan-specific key is configured; ZCode remains the manual fallback.
+- Codex is an optional later worker when ChatGPT-plan access and quota are verified.
 - DeepSeek is not an automatic fallback because its available integration path is API billing.
 - The route command selects the first provider in fallbackOrder whose subscription is owner-attested, whose latest available quota snapshot is no older than quotaSnapshotMaxAgeMinutes, and whose task capability and adapter checks pass. Gemini additionally requires its CLI and refuses API-key / Vertex environment credentials and Gemini .env files. Cursor requires browser-login status and the legacy Other Models billing mode. Z.ai requires a Coding Plan key in `ZAI_CODING_PLAN_API_KEY` and the Z.ai Anthropic endpoint.
 - A quota/authentication failure causes a blocked route or a same-subscription fallback. A failed worker invocation blocks that provider until a newer available quota snapshot is recorded. It never switches to API billing.
@@ -71,6 +71,7 @@ python3 tools/ai/multi_model.py quota record --provider cursor --model gemini-4-
 python3 tools/ai/multi_model.py quota record --provider gemini --model auto --task fix-auth-flow --status available --remaining 72-percent --source Google-AI-plan-usage-page
 python3 tools/ai/multi_model.py route --task-type review
 python3 tools/ai/multi_model.py worktree create --task fix-auth-flow
+# Use the provider selected by `route`; this example assumes Cursor was selected.
 python3 tools/ai/multi_model.py run cursor --mode review --model-alias "Carbon High" --worktree .claude/worktrees/fix-auth-flow --prompt-file /tmp/review-prompt.md
 python3 tools/ai/multi_model.py quota report
 python3 tools/ai/multi_model.py worktree remove --task fix-auth-flow
@@ -82,9 +83,9 @@ For implementation, run the guarded wrapper from an interactive terminal in the 
 python3 tools/ai/multi_model.py run cursor --mode implement --model-alias "Neon High" --worktree .claude/worktrees/fix-auth-flow --prompt-file /tmp/implementation-prompt.md
 ~~~
 
-The wrapper repeats the subscription, quota-freshness, worktree, and API-billing checks before starting Cursor interactively. It preserves the provider's normal approval flow.
+The wrapper repeats the subscription, quota-freshness, worktree, and billing checks before starting Cursor interactively. It preserves the provider's normal approval flow. The example assumes Cursor was the provider selected by `route`.
 
-For automated GLM-5.4, enable providers.zai only after confirming a Z.ai Coding Plan key, set subscriptionVerified=true and billingMode=coding-plan, export ZAI_CODING_PLAN_API_KEY from the Coding Plan (not the general pay-as-you-go API product), and record a fresh quota snapshot for zai. The adapter overrides the Claude Code base URL with https://api.z.ai/api/anthropic and does not store or log the key. If you prefer ZCode browser sign-in, enable zai-manual instead and use the same worktree folder.
+For automated GLM-5.4, enable providers.zai only after confirming a Z.ai Coding Plan key, set subscriptionVerified=true and billingMode=coding-plan, export ZAI_CODING_PLAN_API_KEY from the Coding Plan (not the general pay-as-you-go API product), and record a fresh quota snapshot for zai. The adapter overrides the Claude Code base URL with https://api.z.ai/api/anthropic and does not store or log the key. GLM-5.4 is therefore billed against the Z.ai Coding Plan quota, not the general prepaid API balance. If you prefer ZCode browser sign-in, enable zai-manual instead and use the same worktree folder.
 
 ## Quota tracking
 
