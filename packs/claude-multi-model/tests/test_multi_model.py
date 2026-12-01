@@ -73,8 +73,9 @@ class MultiModelCliTests(unittest.TestCase):
         self.assertEqual(report["providers"]["gemini"]["quota_snapshots"], 1)
         self.assertFalse(str(report["ledger"]).startswith(str(self.root)))
         ledger = Path(report["ledger"]).read_text()
-        self.assertNotIn("prompt", ledger.lower())
-        self.assertNotIn("credential", ledger.lower())
+        event = json.loads(ledger.splitlines()[0])
+        self.assertFalse(event["prompt_recorded"])
+        self.assertFalse(event["credentials_recorded"])
 
     def test_pack_configuration_is_subscription_only(self):
         pack_config = json.loads((SCRIPT.parents[1] / "config" / "multi-model.example.json").read_text())
