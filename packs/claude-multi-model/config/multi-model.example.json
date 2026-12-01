@@ -13,6 +13,7 @@
     "requireSmokeTest": true,
     "apiBillingFallback": false,
     "fallbackOrder": [
+      "codex",
       "gemini",
       "zai-manual"
     ],
@@ -95,6 +96,31 @@
       "enabled": false,
       "adapter": "unsupported-subscription",
       "reason": "The post's DeepSeek 4.1 Pro label has no verified subscription-authenticated coding CLI/model ID in this pack. The documented API-key path is not subscription routing."
+    },
+    "codex": {
+      "enabled": true,
+      "adapter": "codex-cli",
+      "command": "codex",
+      "auth": "chatgpt-account-login",
+      "model": "auto",
+      "billingMode": "chatgpt-plan",
+      "allowedBillingModes": [
+        "chatgpt-plan"
+      ],
+      "subscriptionVerified": false,
+      "capabilities": [
+        "implementation",
+        "review",
+        "debugging"
+      ],
+      "sandbox": {
+        "review": "read-only",
+        "implementation": "workspace-write"
+      },
+      "approval": {
+        "review": "never",
+        "implementation": "on-request"
+      }
     }
   },
   "worktrees": {
