@@ -170,6 +170,7 @@ class MultiModelCliTests(unittest.TestCase):
             "assert os.environ.get('ANTHROPIC_BASE_URL') == 'https://api.z.ai/api/anthropic'\n"
             "assert os.environ.get('ANTHROPIC_AUTH_TOKEN') == 'test-subscription-key'\n"
             "assert 'ANTHROPIC_API_KEY' not in os.environ\n"
+            "assert 'ZAI_CODING_PLAN_API_KEY' not in os.environ\n"
             "print(json.dumps({'result': 'GLM review completed', 'usage': {'input_tokens': 5, 'output_tokens': 7}}))\n"
         )
         fake_claude.chmod(0o755)
