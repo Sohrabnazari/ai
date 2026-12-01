@@ -66,7 +66,7 @@ def acquire_worktree_lock(root: Path, worktree: Path) -> None:
         fd = os.open(lock_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     except FileExistsError as exc:
         raise SystemExit(f"Worktree already has an active worker lock: {worktree}. Verify the owning process before removing {lock_path}.") from exc
-    os.write(fd, f"pid={os.getpid()}\\n".encode("utf-8"))
+    os.write(fd, f"pid={os.getpid()}\n".encode("utf-8"))
 
     def release() -> None:
         try:
