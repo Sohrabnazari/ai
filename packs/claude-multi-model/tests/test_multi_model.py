@@ -73,6 +73,12 @@ class MultiModelCliTests(unittest.TestCase):
         removed = self.cli("worktree", "remove", "--task", "task-one")
         self.assertEqual(json.loads(removed.stdout)["status"], "removed")
 
+    def test_worktree_create_refuses_dirty_parent_checkout(self):
+        (self.root / "README.md").write_text("uncommitted change")
+        result = self.cli("worktree", "create", "--task", "dirty-parent", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("dirty checkout", result.stderr)
+
     def test_parallel_writer_limit_is_enforced(self):
         config_path = self.root / ".ai/multi-model.json"
         config = json.loads(config_path.read_text())
