@@ -16,7 +16,8 @@
       "gemini",
       "zai-manual"
     ],
-    "reviewMustBeIndependent": true
+    "reviewMustBeIndependent": true,
+    "quotaSnapshotMaxAgeMinutes": 360
   },
   "providers": {
     "claude": {
@@ -64,7 +65,12 @@
         }
       },
       "subscriptionVerified": false,
-      "billingMode": "unverified"
+      "billingMode": "unverified",
+      "capabilities": [
+        "implementation",
+        "review",
+        "debugging"
+      ]
     },
     "zai-manual": {
       "enabled": false,
@@ -74,7 +80,16 @@
       "auth": "zai-coding-plan-account",
       "billingMode": "coding-plan",
       "requiresHumanConfirmation": true,
-      "apiBillingFallback": false
+      "apiBillingFallback": false,
+      "subscriptionVerified": false,
+      "allowedBillingModes": [
+        "coding-plan"
+      ],
+      "capabilities": [
+        "implementation",
+        "review",
+        "debugging"
+      ]
     },
     "deepseek": {
       "enabled": false,
