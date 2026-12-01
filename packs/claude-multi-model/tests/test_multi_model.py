@@ -165,7 +165,7 @@ class MultiModelCliTests(unittest.TestCase):
         prompt_file = self.home / "failure-prompt.md"
         prompt_file.write_text("Review this isolated task.")
         fake_gemini = self.fake_bin / "gemini"
-        fake_gemini.write_text("#!/usr/bin/env python3\\nimport sys\\nprint('simulated provider failure')\\nsys.exit(1)\\n")
+        fake_gemini.write_text("#!/usr/bin/env python3\nimport sys\nprint('simulated provider failure')\nsys.exit(1)\n")
         fake_gemini.chmod(0o755)
         result = self.cli("run", "gemini", "--mode", "review",
                           "--worktree", ".claude/worktrees/failure-test",
