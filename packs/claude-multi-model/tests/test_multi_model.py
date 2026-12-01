@@ -42,7 +42,9 @@ class MultiModelCliTests(unittest.TestCase):
         fake_gemini = self.fake_bin / "gemini"
         fake_gemini.write_text("#!/usr/bin/env python3\nimport json\nprint(json.dumps({\"response\": \"review ok\", \"stats\": {\"total_tokens\": 12}}))\n")
         fake_gemini.chmod(0o755)
-        self.env = {**os.environ, "HOME": str(self.home), "XDG_STATE_HOME": str(self.state), "PATH": str(self.fake_bin) + os.pathsep + os.environ.get("PATH", "")}\n        for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI"):\n            self.env.pop(name, None)
+        self.env = {**os.environ, "HOME": str(self.home), "XDG_STATE_HOME": str(self.state), "PATH": str(self.fake_bin) + os.pathsep + os.environ.get("PATH", "")}
+        for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI"):
+            self.env.pop(name, None)
 
     def tearDown(self):
         self.temp.cleanup()
