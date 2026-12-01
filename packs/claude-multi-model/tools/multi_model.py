@@ -56,12 +56,15 @@ def ledger_path(root: Path) -> Path:
     return state_home / "ai-multi-model" / repo_key / "usage.jsonl"
 
 
+def worktree_lock_path(root: Path, worktree: Path) -> Path:
+    key = hashlib.sha256(str(worktree.resolve()).encode("utf-8")).hexdigest()[:20]
+    return ledger_path(root).parent / "worktree-locks" / f"{key}.lock"
+
+
 def acquire_worktree_lock(root: Path, worktree: Path) -> None:
     """Prevent two provider processes from writing to the same worktree at once."""
-    lock_dir = ledger_path(root).parent / "worktree-locks"
-    lock_dir.mkdir(parents=True, exist_ok=True)
-    key = hashlib.sha256(str(worktree.resolve()).encode("utf-8")).hexdigest()[:20]
-    lock_path = lock_dir / f"{key}.lock"
+    lock_path = worktree_lock_path(root, worktree)
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
     try:
         fd = os.open(lock_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     except FileExistsError as exc:
@@ -350,6 +353,8 @@ def cmd_worktree_remove(args: argparse.Namespace) -> int:
     actual_root = repo_root(path)
     if actual_root != path:
         raise SystemExit("Refusing removal: path is not the root of a Git worktree.")
+    if worktree_lock_path(root, path).exists():
+        raise SystemExit("Refusing removal: this worktree has an active worker lock. Verify the owning process before removing the lock.")
     status = subprocess.run(
         ["git", "status", "--porcelain", "--ignored", "--untracked-files=all"],
         cwd=path,
