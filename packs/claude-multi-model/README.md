@@ -52,7 +52,12 @@ The post's DeepSeek 4.1 Pro label does not identify a verifiable subscription-au
 
 ## Model names and aliases
 
-The Cursor model catalog publishes `gemini-4-neon` (Gemini 4 Neon) and `gemini-4-carbon` (Gemini 4 Carbon). The post's “Neon High” and “Carbon High” labels are Cursor aliases, not Gemini CLI model IDs. Neon is described as high-intelligence, so `--model-alias "Neon High"` is safe to dispatch by exact model ID. Carbon exposes high/medium/low effort, but this CLI adapter cannot set that effort level. The adapter deliberately blocks `--model-alias "Carbon High"` rather than silently running at the default effort. Use the manual Cursor UI handoff, select Gemini 4 Carbon, and set effort to High. Model visibility can still vary by account and region.
+The Grok Build catalog publishes `gemini-4-neon` (Gemini 4 Neon) and `gemini-4-carbon` (Gemini 4 Carbon). The post's “Neon High” and “Carbon High” labels are model/effort aliases, not Gemini CLI model IDs.
+
+- **Neon High:** selects `gemini-4-neon`. The catalog describes Neon as high-intelligence; it does not expose a separate effort setting.
+- **Carbon High:** selects `gemini-4-carbon` and passes `--effort high`. Carbon supports high, medium, and low effort.
+- The Grok Build CLI checks that the signed-in account lists the selected model before dispatch. Model availability can vary by account and region.
+- The legacy Cursor CLI compatibility adapter deliberately blocks the Carbon High alias because it cannot apply the high-effort setting. Use Grok Build for that exact profile.
 
 GLM model availability is account/plan-dependent. The default profile is GLM-5.4 only when the connected Z.ai Coding Plan exposes it.
 
