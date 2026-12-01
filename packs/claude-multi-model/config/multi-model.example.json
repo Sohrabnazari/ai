@@ -132,7 +132,7 @@
         "review",
         "debugging"
       ],
-      "requiresHumanConfirmation": true
+      "requiresHumanConfirmation": false
     },
     "cursor": {
       "enabled": true,
