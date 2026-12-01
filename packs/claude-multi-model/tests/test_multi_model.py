@@ -35,11 +35,13 @@ class MultiModelCliTests(unittest.TestCase):
         config_dir = self.root / ".ai"
         config_dir.mkdir()
         (config_dir / "multi-model.json").write_text(json.dumps(CONFIG))
+        subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "test config"], cwd=self.root, check=True)
         self.state_temp = tempfile.TemporaryDirectory()
         self.state = Path(self.state_temp.name)
-        self.home = self.root / "home"
-        self.home.mkdir()
-        self.fake_bin = self.root / "bin"
+        self.home_temp = tempfile.TemporaryDirectory()
+        self.home = Path(self.home_temp.name)
+        self.fake_bin = self.home / "bin"
         self.fake_bin.mkdir()
         fake_gemini = self.fake_bin / "gemini"
         fake_gemini.write_text("#!/usr/bin/env python3\nimport json\nprint(json.dumps({\"response\": \"review ok\", \"stats\": {\"total_tokens\": 12}}))\n")
@@ -51,6 +53,7 @@ class MultiModelCliTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
         self.state_temp.cleanup()
+        self.home_temp.cleanup()
 
     def cli(self, *args, check=True):
         return subprocess.run(
@@ -116,7 +119,7 @@ class MultiModelCliTests(unittest.TestCase):
 
     def test_gemini_headless_review_records_usage_without_prompt(self):
         created = json.loads(self.cli("worktree", "create", "--task", "review-test").stdout)
-        prompt_file = self.root / "review-prompt.txt"
+        prompt_file = self.home / "review-prompt.txt"
         prompt_file.write_text("Do not leak this prompt.")
         env = dict(self.env)
         self.cli("quota", "record", "--provider", "gemini", "--model", "auto", "--task", "review-test", "--status", "available", "--remaining", "test quota", "--source", "test fixture")
@@ -138,7 +141,7 @@ class MultiModelCliTests(unittest.TestCase):
         self.cli("quota", "record", "--provider", "gemini", "--model", "auto",
                  "--task", "interactive-test", "--status", "available",
                  "--remaining", "test quota", "--source", "test fixture")
-        prompt_file = self.root / "implementation-prompt.md"
+        prompt_file = self.home / "implementation-prompt.md"
         prompt_file.write_text("Implement only this bounded task.")
         result = self.cli("run", "gemini", "--mode", "implement",
                           "--worktree", ".claude/worktrees/interactive-test",
