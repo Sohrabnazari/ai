@@ -4,7 +4,7 @@
 set -euo pipefail
 
 if [[ $# -lt 1 || $# -gt 2 || ! -d $1 ]]; then
-  echo "Usage: ./copy-into.sh /path/to/project [frontend|review-loop]" >&2
+  echo "Usage: ./copy-into.sh /path/to/project [frontend|review-loop|claude-multi-model]" >&2
   exit 1
 fi
 
