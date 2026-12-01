@@ -56,7 +56,8 @@ GLM model availability is account/plan-dependent. The default profile is GLM-5.4
 ## Routing
 
 - Architecture, task decomposition, cross-agent decisions, integration, and final approval stay with Claude Opus.
-- Cursor is the first external worker when a legacy Other Models pool and quota are verified; reviews use Ask mode and implementations remain interactive.
+- Grok Build is the first external worker for Neon/Carbon when a legacy Other Models pool and quota are verified; Carbon High uses the CLI's `--effort high`.
+- Cursor is an optional legacy CLI compatibility route when its browser-login entitlement and quota are verified.
 - Gemini is the next worker for bounded implementation or independent review when Google AI Pro / Ultra quota is verified.
 - GLM-5.4 is the next automated subscription worker through Z.ai's Coding Plan Anthropic-compatible endpoint when a plan-specific key is configured; ZCode remains the manual fallback.
 - Codex is an optional later worker when ChatGPT-plan access and quota are verified.
@@ -71,12 +72,12 @@ One writer per worktree. The dispatch helper takes an exclusive local lock keyed
 ~~~bash
 python3 tools/ai/multi_model.py doctor
 python3 tools/ai/multi_model.py quota record --provider codex --model auto --task fix-auth-flow --status available --remaining "account UI says available" --source "ChatGPT Codex usage page"
-python3 tools/ai/multi_model.py quota record --provider cursor --model gemini-4-carbon --task fix-auth-flow --status available --remaining legacy-other-models-available --source Cursor-Spending-tab
+python3 tools/ai/multi_model.py quota record --provider grok-build --model gemini-4-carbon --task fix-auth-flow --status available --remaining legacy-other-models-available --source Cursor-Spending-tab
 python3 tools/ai/multi_model.py quota record --provider gemini --model auto --task fix-auth-flow --status available --remaining 72-percent --source Google-AI-plan-usage-page
 python3 tools/ai/multi_model.py route --task-type review
 python3 tools/ai/multi_model.py worktree create --task fix-auth-flow
-# Use the provider selected by `route`; this example assumes Cursor was selected.
-python3 tools/ai/multi_model.py run cursor --mode review --model-alias "Neon High" --worktree .claude/worktrees/fix-auth-flow --prompt-file /tmp/review-prompt.md
+# Use the provider selected by `route`; this example assumes Grok Build was selected.
+python3 tools/ai/multi_model.py run grok-build --mode review --model-alias "Carbon High" --worktree .claude/worktrees/fix-auth-flow --prompt-file /tmp/review-prompt.md
 python3 tools/ai/multi_model.py quota report
 python3 tools/ai/multi_model.py worktree remove --task fix-auth-flow
 ~~~
@@ -84,10 +85,10 @@ python3 tools/ai/multi_model.py worktree remove --task fix-auth-flow
 For implementation, run the guarded wrapper from an interactive terminal in the project root:
 
 ~~~bash
-python3 tools/ai/multi_model.py run cursor --mode implement --model-alias "Neon High" --worktree .claude/worktrees/fix-auth-flow --prompt-file /tmp/implementation-prompt.md
+python3 tools/ai/multi_model.py run grok-build --mode implement --model-alias "Neon High" --worktree .claude/worktrees/fix-auth-flow --prompt-file /tmp/implementation-prompt.md
 ~~~
 
-The wrapper repeats the subscription, quota-freshness, worktree, and billing checks before starting Cursor interactively. It preserves the provider's normal approval flow. The example assumes Cursor was the provider selected by `route`.
+The wrapper repeats the subscription, quota-freshness, worktree, and billing checks before opening Grok Build's interactive TUI. Paste the approved prompt file when the TUI starts. The example assumes Grok Build was the provider selected by `route`.
 
 For automated GLM-5.4, enable providers.zai only after confirming a Z.ai Coding Plan key, set subscriptionVerified=true and billingMode=coding-plan, export ZAI_CODING_PLAN_API_KEY from the Coding Plan (not the general pay-as-you-go API product), and record a fresh quota snapshot for zai. The adapter overrides the Claude Code base URL with https://api.z.ai/api/anthropic and does not store or log the key. GLM-5.4 is therefore billed against the Z.ai Coding Plan quota, not the general prepaid API balance. If you prefer ZCode browser sign-in, enable zai-manual instead and use the same worktree folder.
 
@@ -108,11 +109,11 @@ Never put access tokens, API keys, cookies, account identifiers, or raw provider
 
 1. Start Claude Code with the Opus model, for example: claude --model opus. The installer deliberately does not overwrite existing Claude settings.
 2. Install Codex CLI and run `codex login`; choose ChatGPT sign-in. Confirm Codex is available under the account's ChatGPT plan, then set `providers.codex.subscriptionVerified=true` and `billingMode=chatgpt-plan` in `.ai/multi-model.json`. Record a fresh quota snapshot before routing.
-3. Install Cursor CLI and run `cursor-agent login` using browser authentication. Only enable this route if the account is on a legacy plan with an included Other Models pool. Set `providers.cursor.subscriptionVerified=true` and `billingMode=legacy-other-models` in `.ai/multi-model.json`; record a fresh quota snapshot. Do not use this route for third-party models on the newer X Subscription, where they consume prepaid credit.
+3. Install Grok Build CLI using the official installer, run `grok login`, and confirm `grok models` lists `gemini-4-neon` and `gemini-4-carbon`. Only enable this route if the account is on an eligible legacy Cursor plan with an included Other Models pool. Set `providers.grok-build.subscriptionVerified=true` and `billingMode=legacy-other-models` in `.ai/multi-model.json`; record a fresh quota snapshot. Do not use this route on the newer X Subscription, where third-party models consume prepaid credit.
 4. Install Gemini CLI and sign in interactively with the Google account that owns the subscription: run gemini.
 5. Run python3 tools/ai/multi_model.py doctor. Authentication remains unknown until a smoke test is run; the tool never reads credential stores.
-6. For GLM, confirm a Z.ai Coding Plan is active and create a Coding Plan-specific key. Export it as `ZAI_CODING_PLAN_API_KEY`, then set `providers.zai.subscriptionVerified=true` and `billingMode=coding-plan`. Record a fresh quota snapshot. Never use a general pay-as-you-go Z.ai API key. For browser-only access, enable `zai-manual` after verifying ZCode.
-7. In .ai/multi-model.json, leave providers.gemini.subscriptionVerified set to false until you have verified the Google AI Pro or Ultra plan in the account UI. Then set it to true and billingMode to google-ai-pro or google-ai-ultra. The Gemini adapter refuses API-key, Vertex, and Gemini .env authentication paths.
+7. For GLM, confirm a Z.ai Coding Plan is active and create a Coding Plan-specific key. Export it as `ZAI_CODING_PLAN_API_KEY`, then set `providers.zai.subscriptionVerified=true` and `billingMode=coding-plan`. Record a fresh quota snapshot. Never use a general pay-as-you-go Z.ai API key. For browser-only access, enable `zai-manual` after verifying ZCode.
+8. In .ai/multi-model.json, leave providers.gemini.subscriptionVerified set to false until you have verified the Google AI Pro or Ultra plan in the account UI. Then set it to true and billingMode to google-ai-pro or google-ai-ultra. The Gemini adapter refuses API-key, Vertex, and Gemini .env authentication paths.
 8. Run /multi-model in Claude Code.
 
 ## Safety boundaries
