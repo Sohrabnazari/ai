@@ -67,7 +67,7 @@ python3 tools/ai/multi_model.py worktree remove --task fix-auth-flow
 For implementation, run the guarded wrapper from an interactive terminal in the project root:
 
 ~~~bash
-python3 tools/ai/multi_model.py run gemini --mode implement --worktree .claude/worktrees/fix-auth-flow
+python3 tools/ai/multi_model.py run gemini --mode implement --worktree .claude/worktrees/fix-auth-flow --prompt-file /tmp/implementation-prompt.md
 ~~~
 
 The wrapper repeats the subscription, quota-freshness, worktree, and API-billing checks before starting Gemini interactively. It preserves the provider's normal approval flow. Do not use Gemini --yolo for routine implementation.
