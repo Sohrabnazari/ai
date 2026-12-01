@@ -17,7 +17,7 @@ The installer creates:
 - tools/ai/multi_model.py — provider probe, quota-aware routing, worktree lifecycle, provider dispatch, and usage ledger.
 - .ai/multi-model.json — local routing configuration, created only when absent.
 - .claude/worktrees/ — isolated worker checkouts, added to .gitignore.
-- .ai/worker-profiles/ — provider-specific Codex, Cursor, Gemini, and ZCode handoff instructions.
+- .ai/worker-profiles/ — provider-specific Codex, Cursor, Gemini, and GLM Coding Plan / ZCode handoff instructions.
 
 It adds one managed block to CLAUDE.md. Existing project-owned files and existing settings are preserved. Re-running the installer replaces only pack-owned files and the managed block.
 
@@ -76,7 +76,7 @@ python3 tools/ai/multi_model.py quota record --provider gemini --model auto --ta
 python3 tools/ai/multi_model.py route --task-type review
 python3 tools/ai/multi_model.py worktree create --task fix-auth-flow
 # Use the provider selected by `route`; this example assumes Cursor was selected.
-python3 tools/ai/multi_model.py run cursor --mode review --model-alias "Carbon High" --worktree .claude/worktrees/fix-auth-flow --prompt-file /tmp/review-prompt.md
+python3 tools/ai/multi_model.py run cursor --mode review --model-alias "Neon High" --worktree .claude/worktrees/fix-auth-flow --prompt-file /tmp/review-prompt.md
 python3 tools/ai/multi_model.py quota report
 python3 tools/ai/multi_model.py worktree remove --task fix-auth-flow
 ~~~
