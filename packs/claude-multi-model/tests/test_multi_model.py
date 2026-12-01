@@ -295,6 +295,48 @@ class MultiModelCliTests(unittest.TestCase):
         self.assertEqual(route["status"], "blocked")
         self.assertEqual(route["fallback_order_checked"][0]["reason"], "non-subscription-auth-source")
 
+    def test_cursor_browser_subscription_worker_uses_read_only_ask_mode(self):
+        config_path = self.root / ".ai/multi-model.json"
+        config = json.loads(config_path.read_text())
+        config["routing"]["fallbackOrder"] = ["cursor", "gemini", "zai-manual"]
+        config["providers"]["cursor"] = {
+            "enabled": True,
+            "adapter": "cursor-cli",
+            "command": "cursor-agent",
+            "model": "auto",
+            "subscriptionVerified": True,
+            "billingMode": "cursor-subscription",
+            "allowedBillingModes": ["cursor-subscription"],
+            "capabilities": ["implementation", "review", "debugging"]
+        }
+        config_path.write_text(json.dumps(config))
+        fake_cursor = self.fake_bin / "cursor-agent"
+        fake_cursor.write_text(
+            "#!/usr/bin/env python3\\n"
+            "import os, sys\\n"
+            "if sys.argv[1:] == ['status']:\\n"
+            "    raise SystemExit(0)\\n"
+            "open(os.environ['FAKE_CURSOR_LOG'], 'w').write(' '.join(sys.argv[1:]))\\n"
+            "print('review ok')\\n"
+        )
+        fake_cursor.chmod(0o755)
+        self.env["FAKE_CURSOR_LOG"] = str(self.home / "cursor-args.log")
+        self.cli("quota", "record", "--provider", "cursor", "--model", "auto",
+                 "--task", "cursor-test", "--status", "available",
+                 "--remaining", "test quota", "--source", "test fixture")
+        self.cli("worktree", "create", "--task", "cursor-test")
+        prompt_file = self.home / "cursor-prompt.md"
+        prompt_file.write_text("Review this isolated task.")
+        result = self.cli("run", "cursor", "--mode", "review",
+                          "--worktree", ".claude/worktrees/cursor-test",
+                          "--prompt-file", str(prompt_file))
+        self.assertEqual(result.returncode, 0)
+        args = (self.home / "cursor-args.log").read_text()
+        self.assertIn("-p", args)
+        self.assertIn("--mode ask", args)
+        self.assertIn("--output-format text", args)
+        self.cli("worktree", "remove", "--task", "cursor-test")
+
     def test_doctor_does_not_claim_authentication(self):
         result = json.loads(self.cli("doctor").stdout)
         gemini = next(item for item in result["providers"] if item["provider"] == "gemini")
