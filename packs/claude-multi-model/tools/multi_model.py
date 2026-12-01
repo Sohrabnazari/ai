@@ -210,6 +210,7 @@ def provider_environment(provider: str, item: dict[str, Any]) -> dict[str, str]:
         if not key:
             raise SystemExit(f"Missing subscription credential environment variable: {key_name}")
         env.pop("ANTHROPIC_API_KEY", None)
+        env.pop(key_name, None)
         env["ANTHROPIC_AUTH_TOKEN"] = key
         env["ANTHROPIC_BASE_URL"] = item.get("baseUrl", "https://api.z.ai/api/anthropic")
         for name in ("CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY"):
