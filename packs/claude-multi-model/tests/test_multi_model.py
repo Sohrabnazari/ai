@@ -408,6 +408,9 @@ class MultiModelCliTests(unittest.TestCase):
         lock_dir.mkdir(parents=True, exist_ok=True)
         lock = lock_dir / (worktree_key + ".lock")
         lock.write_text("pid=999999\n")
+        remove = self.cli("worktree", "remove", "--task", "locked-task", check=False)
+        self.assertNotEqual(remove.returncode, 0)
+        self.assertIn("active worker lock", remove.stderr)
         prompt_file = self.home / "locked-prompt.md"
         prompt_file.write_text("Review this task.")
         result = self.cli("run", "codex", "--mode", "review",
