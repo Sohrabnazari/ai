@@ -9,10 +9,11 @@
   },
   "providers": [
     "claude",
-    "codex",
+    "grok-build",
     "cursor",
     "gemini",
     "zai",
+    "codex",
     "zai-manual"
   ],
   "install": "copy-into.sh /path claude-multi-model",
