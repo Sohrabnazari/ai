@@ -138,8 +138,11 @@ class MultiModelCliTests(unittest.TestCase):
         self.cli("quota", "record", "--provider", "gemini", "--model", "auto",
                  "--task", "interactive-test", "--status", "available",
                  "--remaining", "test quota", "--source", "test fixture")
+        prompt_file = self.root / "implementation-prompt.md"
+        prompt_file.write_text("Implement only this bounded task.")
         result = self.cli("run", "gemini", "--mode", "implement",
-                          "--worktree", ".claude/worktrees/interactive-test", check=False)
+                          "--worktree", ".claude/worktrees/interactive-test",
+                          "--prompt-file", str(prompt_file), check=False)
         self.assertEqual(result.returncode, 3)
         self.assertIn("python3 tools/ai/multi_model.py run gemini --mode implement", result.stdout)
         self.cli("worktree", "remove", "--task", "interactive-test")
