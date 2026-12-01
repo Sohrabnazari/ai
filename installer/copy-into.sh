@@ -156,6 +156,7 @@ if [[ $MODE == claude-multi-model ]]; then
   cp -f "$PACK/tools/multi_model.py" "$TARGET/tools/ai/multi_model.py"
   cp -f "$PACK/CLAUDE.block.md" "$TARGET/.claude/claude-multi-model.block.md"
   chmod +x "$TARGET/tools/ai/multi_model.py"
+  wire_shared
   if [[ ! -f $TARGET/.ai/multi-model.json ]]; then
     cp "$PACK/config/multi-model.example.json" "$TARGET/.ai/multi-model.json"
   fi
