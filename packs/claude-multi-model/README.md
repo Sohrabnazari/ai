@@ -27,13 +27,13 @@ It adds one managed block to CLAUDE.md. Existing project-owned files and existin
 | Claude Code / Opus | Native Claude account session | Native orchestrator and subagents | Primary |
 | Gemini CLI | Sign in with Google account that owns Google AI Pro / Ultra | Headless review and interactive coding | Supported after local sign-in |
 | GLM-5.4 | Z.ai GLM Coding Plan | ZCode account sign-in / manual worktree handoff; no external API-key adapter | Manual adapter |
-| DeepSeek V4 Pro | No verified subscription-authenticated coding CLI in this pack | API-key integrations are not subscription routing | Disabled |
+| DeepSeek 4.1 Pro (post label) | No verified subscription-authenticated coding CLI in this pack | API-key integrations are not subscription routing | Disabled |
 
 Gemini CLI supports Google-account sign-in for Google AI Pro and Ultra subscribers. Headless mode can reuse cached credentials, but otherwise requires an API key or Vertex AI configuration. This pack does not create an API key or silently switch billing modes.
 
 Z.ai documents GLM Coding Plan access through ZCode account sign-in and plan-specific API-key endpoints. The API key must belong to a Coding Plan; do not substitute the general prepaid-balance endpoint. This pack does not automate the ZCode desktop UI.
 
-DeepSeek's documented Codex integration uses the DeepSeek API. API access is not treated as an included subscription, so DeepSeek is disabled unless a future verified subscription adapter is added.
+The post's DeepSeek 4.1 Pro label does not identify a verifiable subscription-authenticated coding CLI/model ID. DeepSeek's documented Codex integration uses the DeepSeek API, which is not treated as an included subscription. This route stays disabled unless a genuine subscription adapter is verified.
 
 ## Model names and aliases
 
