@@ -69,3 +69,17 @@ npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
 ```
 
 Skill installation and pack installation are separate operations.
+
+## AI Native Software Engineering platform
+
+The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
+
+- [Integrated platform blueprint](docs/platform-integration-blueprint.md)
+- [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
+- [Platform data model and ownership](docs/platform-data-model.md)
+- [Implementation boundaries](docs/platform-implementation-boundaries.md)
+- [Machine-readable roadmap](registry/platform-roadmap.json)
+
+The roadmap records the foundation and Phases 2–7 as merged milestones, and Global Brain / Engineering OS / hub runtime milestones as planned. CI validates it with `python3 tests/platform/validate_roadmap.py`.
+
+The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
