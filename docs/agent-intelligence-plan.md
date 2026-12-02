@@ -116,21 +116,21 @@ Eight subphases are tracked. The current branch adds the reusable contract artif
 
 | Subphase | Deliverable | Contract artifact | Runtime status |
 |---|---|---|---|
-| A1 | Agent definition schema and registry | Added | Not implemented |
-| A2 | Specialist profiles, anti-jobs, permission policy | Added | Host enforcement not implemented |
-| A3 | Context manifest and compilation policy | Added | Retrieval/compiler not implemented |
-| A4 | Delegation DAG and workflow contract | Added | Scheduler not implemented |
-| A5 | Provider/runtime compatibility matrix | Added | Adapter smoke tests not run |
-| A6 | Engineering OS approval integration | Specified | Approval API not implemented |
-| A7 | Usage, audit, and operational metrics | Specified | Runtime telemetry not implemented |
-| A8 | Evaluation and reusable profile/workflow templates | Templates and validation added | Evaluation runner not implemented |
+| K1 | Agent definition schema and registry | Added | Not implemented |
+| K2 | Specialist profiles, anti-jobs, permission policy | Added | Host enforcement not implemented |
+| K3 | Context manifest and compilation policy | Added | Retrieval/compiler not implemented |
+| K4 | Delegation DAG and workflow contract | Added | Scheduler not implemented |
+| K5 | Provider/runtime compatibility matrix | Added | Adapter smoke tests not run |
+| K6 | Engineering OS approval integration | Specified | Approval API not implemented |
+| K7 | Usage, audit, and operational metrics | Specified | Runtime telemetry not implemented |
+| K8 | Evaluation and reusable profile/workflow templates | Templates and validation added | Evaluation runner not implemented |
 
 ### Progress
 
 ~~~mermaid
 xychart-beta
   title "Phase 10 contract artifact coverage"
-  x-axis ["A1 Registry", "A2 Roles", "A3 Context", "A4 DAG", "A5 Runtime", "A6 Approval", "A7 Metrics", "A8 Templates"]
+  x-axis ["K1 Registry", "K2 Roles", "K3 Context", "K4 DAG", "K5 Runtime", "K6 Approval", "K7 Metrics", "K8 Templates"]
   y-axis "Contract artifacts (%)" 0 --> 100
   bar [100, 100, 100, 100, 100, 100, 100, 100]
 ~~~
@@ -138,7 +138,7 @@ xychart-beta
 ~~~mermaid
 xychart-beta
   title "Phase 10 runtime verification"
-  x-axis ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"]
+  x-axis ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"]
   y-axis "Runtime implementation / verification (%)" 0 --> 100
   bar [0, 0, 0, 0, 0, 0, 0, 0]
 ~~~

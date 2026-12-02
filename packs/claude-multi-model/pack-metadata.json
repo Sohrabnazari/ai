@@ -1,0 +1,10 @@
+{
+  "note": "Fields from the pre-0.3.0 manifest that the pack schema does not allow.",
+  "runtime": "local-cli-and-manual-handoff",
+  "defaultMode": "supervised",
+  "apiBillingFallback": false,
+  "providersOutsideRegistry": [
+    "zai",
+    "zai-manual"
+  ]
+}

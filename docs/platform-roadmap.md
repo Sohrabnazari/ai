@@ -19,7 +19,7 @@ The reusable template foundation is on main. Phases 2–7 are represented by six
 | Engineering OS | 9 | 2 in progress, 7 planned | E1–E2 in this branch; E3–E9 planned |
 | Remote hub runtime | 7 | H0 in progress; H1–H6 planned | H0 evidence protocol; runtime experiments pending |
 | Phase 8 capability expansion | 2 | Draft PR | #11 Architecture Learning Lab; #12 Production Engineering |
-| Phase 10 Agent Intelligence | 8 | In progress | A1–A8 contract artifacts on the Phase 10 branch |
+| Phase 10 Agent Intelligence | 8 | In progress | K1–K8 contract artifacts on the Phase 10 branch |
 
 ## Delivery dependency graph
 
@@ -105,8 +105,8 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **41 milestones**, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
-- 8 open draft-PR milestones (F2–F7 and C1–C2).
-- 15 active milestones across the contract implementation branches (B1–B3, E1–E3, H0, A1–A8).
+- 8 open draft-PR milestones (F2–F7 and J1–J2).
+- 15 active milestones across the contract implementation branches (B1–B3, E1–E3, H0, K1–K8).
 - 17 planned milestones.
 
 ~~~mermaid
@@ -167,14 +167,14 @@ Phase 10 adds provider-neutral agent profiles, explicit anti-jobs, bounded conte
 
 | Milestone | Deliverable | State | Exit evidence |
 |---|---|---|---|
-| A1 | Agent definition schema and registry | In progress | Schema, seven example profiles, registry, validator |
-| A2 | Specialist profiles, anti-jobs, and permissions | In progress | Seven role profiles and policy documents; host enforcement remains future work |
-| A3 | Context manifest and compiler policy | In progress | Context schema, fixture, and compiler contract; retrieval service not implemented |
-| A4 | Delegation DAG and workflow contract | In progress | Workflow schema and feature-delivery DAG; scheduler not implemented |
-| A5 | Runtime compatibility matrix | In progress | Five documented projections; OpenCode explicitly unverified |
-| A6 | Action-bound approval integration | In progress | Approval policy contract; API not implemented |
-| A7 | Usage, audit, and operations metrics | In progress | Required evidence/metrics defined; telemetry pipeline not implemented |
-| A8 | Templates and evaluation contract | In progress | Profile/workflow templates and contract validator; runtime evaluator not implemented |
+| K1 | Agent definition schema and registry | In progress | Schema, seven example profiles, registry, validator |
+| K2 | Specialist profiles, anti-jobs, and permissions | In progress | Seven role profiles and policy documents; host enforcement remains future work |
+| K3 | Context manifest and compiler policy | In progress | Context schema, fixture, and compiler contract; retrieval service not implemented |
+| K4 | Delegation DAG and workflow contract | In progress | Workflow schema and feature-delivery DAG; scheduler not implemented |
+| K5 | Runtime compatibility matrix | In progress | Five documented projections; OpenCode explicitly unverified |
+| K6 | Action-bound approval integration | In progress | Approval policy contract; API not implemented |
+| K7 | Usage, audit, and operations metrics | In progress | Required evidence/metrics defined; telemetry pipeline not implemented |
+| K8 | Templates and evaluation contract | In progress | Profile/workflow templates and contract validator; runtime evaluator not implemented |
 
 ### Phase 10 progress
 
@@ -186,7 +186,7 @@ Phase 10 adds provider-neutral agent profiles, explicit anti-jobs, bounded conte
 ~~~mermaid
 xychart-beta
   title "Phase 10 contract artifact coverage"
-  x-axis ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"]
+  x-axis ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"]
   y-axis "Contract coverage (%)" 0 --> 100
   bar [100, 100, 100, 100, 100, 100, 100, 100]
 ~~~
@@ -194,7 +194,7 @@ xychart-beta
 ~~~mermaid
 xychart-beta
   title "Phase 10 runtime verification"
-  x-axis ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"]
+  x-axis ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"]
   y-axis "Runtime verification (%)" 0 --> 100
   bar [0, 0, 0, 0, 0, 0, 0, 0]
 ~~~

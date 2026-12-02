@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "package_id": "ctx-fixture-001",
+  "project_id": "fixture-project",
+  "agent_id": "read-only-reviewer",
+  "task_ref": "TASK-001",
+  "scopes": [
+    "global",
+    "project"
+  ],
+  "compiler_version": "0.1.0",
+  "created_at": "2026-11-29T12:00:00Z",
+  "budget": {
+    "unit": "tokens",
+    "limit": 12000,
+    "used": 2400
+  },
+  "items": [
+    {
+      "source_id": "global-policy-001",
+      "scope": "global",
+      "trust": "verified",
+      "revision": "abc123",
+      "reason": "Shared security policy"
+    },
+    {
+      "source_id": "project-adr-001",
+      "scope": "project",
+      "trust": "reviewed",
+      "revision": "def456",
+      "reason": "Relevant project architecture"
+    }
+  ],
+  "omissions": [
+    {
+      "source_id": "old-note-001",
+      "reason": "Superseded by a newer project ADR"
+    }
+  ],
+  "conflicts": []
+}

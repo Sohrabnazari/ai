@@ -64,6 +64,12 @@ The remote coding hub is a separate runtime product. Its architecture and H0-H6 
 
 Prefer a separate `ai-hub` server repository so the kit's release cadence remains independent from database migrations, server deployments, and worker images. Private Global Brain data also remains outside this public repository.
 
+## Career Intelligence capability
+
+Career Intelligence is a private Global Brain domain distributed here only as generic schemas, blank templates, skills, and workflows. Its canonical profile, achievement evidence, resume variants, job records, recruiter contacts, applications, and interview notes belong in a private Brain scope. The pack must not copy personal records into public Git or project templates. AIHawk and LinkedIn Skills are optional adapters; external submission, messaging, profile changes, and publishing remain human-approved.
+
+See docs/career-intelligence-architecture.md and docs/career-intelligence-roadmap.md.
+
 ## Repository rules
 
 1. No product-named directories.
@@ -74,3 +80,18 @@ Prefer a separate `ai-hub` server repository so the kit's release cadence remain
 6. Placeholder packs are not registered.
 7. Skills CLI installation remains separate from pack installation.
 8. Runtime secrets, private Brain data, and project source do not belong here.
+
+
+## Agent Intelligence & Compatibility
+
+Agent Intelligence is a cross-cutting subsystem, not a sixth data plane and not a replacement for AgentMemory. It consumes canonical Global/Project Brain knowledge, Engineering OS task scope, and shared workflow contracts, then compiles provider-specific context projections through versioned adapters.
+
+Its responsibilities are:
+- versioned provider-independent agent role/profile metadata;
+- canonical instructions and reviewed prompt patterns;
+- scope-safe context compilation with provenance, budget, conflict, and omission records;
+- provider-neutral workflow definitions and provider capability/version records;
+- reproducible evaluation and compatibility evidence;
+- quarantined research intake with human-reviewed promotion.
+
+The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.

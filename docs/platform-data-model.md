@@ -126,3 +126,20 @@ SQLite may be used for local prototypes and contract tests, but PostgreSQL is th
 | ProviderExperiment | H0 evidence registry | Exact provider/version/auth mode, scenario outcomes, evidence refs, measured cost/latency/memory, decision status |
 
 Deduplication is scope-aware and authorization must happen before lookup. Ownership conflicts are computed from normalized path ancestry and access mode; a stale worker cannot write with an expired or superseded fencing token. ProviderExperiment records are evidence, not capability declarations.
+
+
+## Phase 10 logical entities: Agent Intelligence
+
+These are logical contracts only; they do not require immediate AgentMemory or Hub database migrations.
+
+| Entity | Owner | Required fields / invariants |
+|---|---|---|
+| AgentProfile | Agent Intelligence registry | Stable role, semver, capabilities, default access, provider adapter compatibility; provider/model route is separate from role |
+| InstructionPattern | Global Brain / shared core | Provider-neutral content, source/provenance, license status, trust/review state, version, owner |
+| WorkflowDefinition | Shared core | Workflow ID/version, inputs, outputs, role requirements, approval gates, provider-neutral steps |
+| ContextPackage | Brain context compiler | Project/task scope, authorized source refs/revisions, trust, compiler/profile version, token budget, omissions, conflicts |
+| ProviderCompatibilityRecord | Agent Intelligence registry | Provider/CLI version, adapter version, tested capabilities, unsupported features, evidence reference and test date |
+| AgentEvaluationRun | Evaluation subsystem | Agent/provider/model versions, fixture set, metric results, safety findings, run evidence and timestamp |
+| ResearchArtifact | Research intake | Source ID/revision, path/digest, license status, capture time, quarantine/review state; raw source remains untrusted |
+
+Context packages are reproducible manifests, not a new canonical memory store. Their source references resolve through existing Brain authorization. Evaluation and compatibility records are evidence, not promises of universal provider parity.

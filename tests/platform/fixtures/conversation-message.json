@@ -1,0 +1,7 @@
+{
+  "id":"msg_fixture-001",
+  "conversation_id":"cnv_fixture-001",
+  "sequence":0,
+  "role":"user",
+  "parts":[{"kind":"text","text":"Synthetic fixture; no real conversation content."}]
+}
