@@ -427,6 +427,8 @@ class MultiModelCliTests(unittest.TestCase):
         self.assertTrue(codex["account"]["entitlements"]["codex_cli"])
         self.assertFalse(codex["account"]["entitlements"]["codex_cloud"])
         self.assertEqual(codex["subscription_entitlement"], "unverified")
+        ledger_report = json.loads(self.cli("quota", "report").stdout)
+        self.assertEqual(ledger_report["providers"]["codex"]["account_attestations"], 1)
         route = self.cli("route", "--task-type", "review", check=False)
         self.assertEqual(route.returncode, 2)
         self.assertEqual(json.loads(route.stdout)["fallback_order_checked"][0]["reason"], "unverified-subscription")
