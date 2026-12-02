@@ -1,39 +1,43 @@
-## Unreleased — Second Brain retrieval and context contracts (B4 / SBC-4)
+## Unreleased — H0-03 deployment, identity, and secrets proposal\n\n- Added ADR-H0-004 with a conservative single-user, VPN-only, OIDC, secret-isolation, trusted-repository, and hardened-worker proposal.\n- Added a machine-readable deployment profile and schema; every recommendation remains proposed or owner-input-required, with owner approval and H1 authorization explicitly false.\n- Kept all target-server facts, provider eligibility, identity-provider selection, retention, RPO/RTO, and resource limits unknown until inspected or approved.\n- Added CI validation for the profile's shape and safety invariants. No server, firewall, credentials, provider account, or deployment was changed.\n\n## Unreleased — H0 deployment ADR owner constraints
 
-- Added versioned retrieval request/result, ranking configuration, context capsule, and evaluation JSON Schemas.
-- Added a PostgreSQL FTS starter profile with pgvector disabled by default, deterministic RRF, bounded reranking controls, and explicit token budgets.
-- Added four synthetic evaluation cases covering project-only, global-plus-project, exact-identifier, and private/other-project exclusion.
-- Added a standard-library retrieval validator and CI coverage. Runtime search, embeddings, context API, and production metrics remain unimplemented; runtime completion stays 0/6.
+- Recorded the owner-confirmed self-hosted, semi-autonomous, and unified-orchestration constraints separately from unapproved deployment details.
+- Kept the deployment profile and H1 authorization false until host inventory, identity, secret storage, provider, worker, retention, and recovery evidence are reviewed.
+- Added schema validation and regression coverage so confirmed product constraints cannot silently drift.
 
-## Unreleased — Second Brain Core workstation storage foundation
+## Unreleased — H0 redacted host inventory collector
 
-- Added the Ubuntu ext4 HDD / SSD workspace placement contract and non-destructive mount/migration runbook.
-- Added a reusable storage configuration schema, generic example, and read-only HDD mount/UUID preflight script.
-- Expanded existing SBC Phase 1 with storage discovery, stable mount, safe symlink, fail-closed writes, and encrypted outbox work packages.
-- Expanded ingestion planning to cover documents, media, databases, archives, source code, and datasets with source-specific locators.
-- Defined multi-provider cloud AI routing with deny-by-default uploads, secret scanning, and explicit private/restricted-data policy.
-- Runtime completion remains 0/6; this change adds public contracts and runbooks, not a live storage service or host configuration.
+- Added a standard-library, read-only inventory utility for OS/kernel/architecture, CPU/RAM, allowlisted storage mount points, Docker availability/version, and installed provider CLI versions.
+- Added a strict inventory schema, synthetic example, and regression tests for environment-secret exclusion, version redaction, ambiguous Cursor command avoidance, and exclusive owner-only output creation.
+- Documented the H0-03 mapping and explicit limits: no authentication, provider execution, worker isolation test, network request, or service mutation is performed.
+- H0 remains incomplete until real provider and worker evidence and owner decisions are recorded.
 
 # Changelog
 
-## Unreleased — Second Brain Core architecture and delivery plan
+## Unreleased — Brain ingestion, ownership, and H0 spike contracts
 
-- Added the private hybrid Second Brain Core architecture, explicitly aligned with the existing Global Brain and Project Brain ownership contracts.
-- Defined AgentMemory as a replaceable local session-capture adapter, not the canonical knowledge store.
-- Added REST/MCP, connector, retrieval, context assembly, hybrid deployment, security, migration, and operational contracts.
-- Added a seven-phase machine-readable delivery plan and progress validator.
-- Progress is reported separately: 1/1 design phase delivered; 0/6 private runtime phases complete. No runtime service or deployment is claimed.
+- Added immutable source-ingestion event schema with idempotency, raw/normalized digests, scope boundaries, revision links, and quarantine disposition.
+- Defined content-addressed write-once storage, scope-aware deduplication, source revisioning, and ingestion security requirements.
+- Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
+- Added a pure path normalization/conflict helper and unit tests; it is not a distributed scheduler.
+- Added H0 evidence schema and repeatable provider/worker spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
+- Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
 
+## Unreleased — Brain ingestion, ownership, and H0 spike contracts
 
+- Added immutable source-ingestion event schema with idempotency, raw/normalized digests, scope boundaries, revision links, and quarantine disposition.
+- Defined content-addressed write-once storage, scope-aware deduplication, source revisioning, and ingestion security requirements.
+- Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
+- Added a pure path normalization/conflict helper and unit tests; it is not a distributed scheduler.
+- Added H0 evidence schema and repeatable provider/worker spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
+- Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
 
-## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
+## Unreleased — Brain ingestion, ownership, and H0 spike contracts
 
-- Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.
-- Added Engineering OS ownership-lease schema with normalized path claims, expiry, and fencing tokens.
-- Added a ten-scenario provider/worker H0 experiment evidence schema and protocol; fixtures explicitly state that no live experiments have run.
-- Added contract fixtures and a standard-library validator for digest linkage, scope ownership, path safety, write conflicts, and H0 evidence gates.
-- Updated the roadmap to 7 active contract milestones, 17 planned milestones, and 1 merged + 6 stacked draft-PR milestones.
-- No live ingestion service, distributed scheduler, provider adapter runtime, or worker deployment is claimed.
+- Added immutable source-ingestion event schema with idempotency, raw/normalized digests, scope boundaries, revision links, and quarantine disposition.
+- Defined content-addressed write-once storage, scope-aware deduplication, source revisioning, and ingestion security requirements.
+- Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
+- Added H0 evidence schema and repeatable provider/worker technical-spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
+- Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
 
 ## Unreleased — Brain and Engineering OS contracts
 

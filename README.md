@@ -150,22 +150,15 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Implementation boundaries](docs/platform-implementation-boundaries.md)
 - [Machine-readable roadmap](registry/platform-roadmap.json)
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
-- [Second Brain Core architecture](docs/second-brain-core-architecture.md)
-- [Second Brain Core API and adapter contracts](docs/second-brain-core-api-contract.md)
-- [Second Brain Core workstation storage and Phase 1 setup](docs/second-brain-core-workstation-storage.md)
-- [Second Brain Core implementation plan and progress](docs/second-brain-core-implementation-plan.md)
-- [Second Brain retrieval and context contract (B4/SBC-4)](docs/second-brain-retrieval-contract.md)
-- [Versioned retrieval profile](registry/retrieval-config.json)
-- [Second Brain Core machine-readable roadmap](registry/second-brain-core-roadmap.json)
 - [Canonical task state machine](docs/task-state-machine.md)
+- [Brain ingestion contract](docs/brain-ingestion-contract.md)
+- [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
+- [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
+- [H0 infrastructure decision record](docs/hub-h0-decision-record.md)
+- [ADR-H0-004 deployment, identity, and secrets proposal](docs/adr/ADR-H0-004-initial-deployment-identity-secrets.md) — owner-confirmed self-hosted, semi-autonomous, unified-integration constraints; operational choices remain proposed
+- [Machine-readable Hub deployment profile](registry/hub-deployment-profile.json)
+- [H0 redacted host inventory collector](docs/h0-inventory-collector.md)
 
-The platform roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 8 active contract milestones (B1, B2, B3, B4, E1, E2, E3, H0), and 16 planned milestones. The Second Brain Core sub-plan has 7 delivery phases (SBC-0 through SBC-6): its design baseline now includes the Ubuntu SSD/HDD workstation storage contract, while the B4 retrieval contract package is specified and all 6 private-runtime phases remain incomplete (0% runtime completion). The storage example is generic; host UUIDs, personal paths, source files, and credentials stay outside this public repository. CI validates the platform, Second Brain roadmap, workstation storage, and retrieval contracts.
+The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PR milestones (F2–F7), 6 in-progress contract milestones (B1, B2, B3, E1, E2, E3) on PR #13, and 18 planned milestones. B3 ingestion and E3 scheduler runtimes remain unimplemented. H0 remains planned until real provider/worker evidence exists. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
 
-The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
-
-
-## Phase 9 — Brain ingestion, concurrency, and Hub preflight
-
-The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
-
-The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+The H0 redacted inventory collector is a read-only H0-03 aid; it does not run provider tasks or worker-isolation tests, and H0 remains blocked on real evidence. The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
