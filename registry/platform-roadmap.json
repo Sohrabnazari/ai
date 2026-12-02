@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 defines routing and evaluation contracts for the separate AI Coding Hub; runtime delivery is tracked separately.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -248,6 +248,75 @@
       "id": "agent-intelligence",
       "name": "Agent Intelligence & Compatibility (Phase 10)",
       "items": [
+        {
+          "id": "A57",
+          "title": "Research source catalog and governance",
+          "state": "in_progress",
+          "evidence": "feat/agent-intelligence-compatibility-phase-10-2026-11-29"
+        },
+        {
+          "id": "A58",
+          "title": "Versioned provider-independent agent profiles",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "A59",
+          "title": "Instruction and prompt-pattern registry",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "A60",
+          "title": "Scope-safe context compiler contract",
+          "state": "planned",
+          "depends_on": [
+            "B2",
+            "B4"
+          ]
+        },
+        {
+          "id": "A61",
+          "title": "Provider-neutral workflow catalog",
+          "state": "planned",
+          "depends_on": [
+            "F2",
+            "F3"
+          ]
+        },
+        {
+          "id": "A62",
+          "title": "Provider compatibility and version registry",
+          "state": "planned",
+          "depends_on": [
+            "F3"
+          ]
+        },
+        {
+          "id": "A63",
+          "title": "Agent evaluation and regression harness",
+          "state": "planned",
+          "depends_on": [
+            "A58",
+            "A59",
+            "A60",
+            "A62"
+          ]
+        },
+        {
+          "id": "A64",
+          "title": "Research ingestion and reviewed promotion pipeline",
+          "state": "planned",
+          "depends_on": [
+            "A57",
+            "B3",
+            "B6"
+          ]
+        },
         {
           "id": "A49",
           "title": "Research source catalog and governance",
@@ -920,6 +989,125 @@
       ]
     },
     {
+      "id": "model-skill-routing",
+      "name": "Model and Skill Routing Observability (Phase 11)",
+      "items": [
+        {
+          "id": "R26",
+          "title": "Routing architecture and policy contract",
+          "state": "in_progress",
+          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
+        },
+        {
+          "id": "R27",
+          "title": "Model capability and route registry",
+          "state": "in_progress",
+          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
+        },
+        {
+          "id": "R28",
+          "title": "Scope-aware skill discovery and selection contract",
+          "state": "in_progress",
+          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
+        },
+        {
+          "id": "R29",
+          "title": "Routing decision and usage telemetry contracts",
+          "state": "in_progress",
+          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
+        },
+        {
+          "id": "R30",
+          "title": "Golden evaluation and benchmark protocol",
+          "state": "in_progress",
+          "depends_on": [
+            "R26",
+            "R27",
+            "R28",
+            "R29",
+            "A63"
+          ],
+          "evidence": "feat/model-skill-routing-evaluation-phase-11-2026-11-29"
+        },
+        {
+          "id": "R31",
+          "title": "Operator observability specification",
+          "state": "planned",
+          "depends_on": [
+            "R29",
+            "H5",
+            "E7"
+          ]
+        },
+        {
+          "id": "R32",
+          "title": "Shadow, canary, and adaptive policy governance",
+          "state": "planned",
+          "depends_on": [
+            "R30",
+            "R31",
+            "H4"
+          ]
+        },
+        {
+          "id": "R11",
+          "title": "Routing architecture and policy contract",
+          "state": "in_progress",
+          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
+        },
+        {
+          "id": "R12",
+          "title": "Model capability and route registry",
+          "state": "in_progress",
+          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
+        },
+        {
+          "id": "R13",
+          "title": "Scope-aware skill discovery and selection contract",
+          "state": "in_progress",
+          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
+        },
+        {
+          "id": "R14",
+          "title": "Routing decision and usage telemetry contracts",
+          "state": "in_progress",
+          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
+        },
+        {
+          "id": "R15",
+          "title": "Golden evaluation and benchmark protocol",
+          "state": "planned",
+          "depends_on": [
+            "R11",
+            "R12",
+            "R13",
+            "R14",
+            "A23"
+          ]
+        },
+        {
+          "id": "R16",
+          "title": "Operator observability specification",
+          "state": "planned",
+          "depends_on": [
+            "R14",
+            "H5",
+            "E7"
+          ]
+        },
+        {
+          "id": "R17",
+          "title": "Shadow, canary, and adaptive policy governance",
+          "state": "planned",
+          "depends_on": [
+            "R15",
+            "R16",
+            "H4"
+          ]
+        }
+      ]
+    },
+    {
       "id": "claude-subscription-orchestration",
       "name": "Claude Subscription Orchestration & Efficiency (Phase 11)",
       "items": [
@@ -1331,68 +1519,6 @@
             "R24",
             "H5",
             "H6"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "model-skill-routing",
-      "name": "Model and Skill Routing Observability (Phase 11)",
-      "items": [
-        {
-          "id": "R11",
-          "title": "Routing architecture and policy contract",
-          "state": "in_progress",
-          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
-        },
-        {
-          "id": "R12",
-          "title": "Model capability and route registry",
-          "state": "in_progress",
-          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
-        },
-        {
-          "id": "R13",
-          "title": "Scope-aware skill discovery and selection contract",
-          "state": "in_progress",
-          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
-        },
-        {
-          "id": "R14",
-          "title": "Routing decision and usage telemetry contracts",
-          "state": "in_progress",
-          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
-        },
-        {
-          "id": "R15",
-          "title": "Golden evaluation and benchmark protocol",
-          "state": "planned",
-          "depends_on": [
-            "R11",
-            "R12",
-            "R13",
-            "R14",
-            "A23"
-          ]
-        },
-        {
-          "id": "R16",
-          "title": "Operator observability specification",
-          "state": "planned",
-          "depends_on": [
-            "R14",
-            "H5",
-            "E7"
-          ]
-        },
-        {
-          "id": "R17",
-          "title": "Shadow, canary, and adaptive policy governance",
-          "state": "planned",
-          "depends_on": [
-            "R15",
-            "R16",
-            "H4"
           ]
         }
       ]
@@ -2468,8 +2594,8 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 15,
-    "in_progress": 112,
-    "planned": 148,
+    "in_progress": 118,
+    "planned": 157,
     "complete": 3
   }
 }

@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The integrated roadmap tracks 39 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, and 24 planned across the template, Brain, Engineering OS, Hub, and Agent Intelligence tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
+The integrated roadmap tracks 46 milestones: 1 merged, 6 represented by open stacked draft PRs, 13 in progress, and 26 planned across the template, Brain, Engineering OS, Hub, Agent Intelligence, and routing tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, `python3 tests/platform/validate_agent_intelligence.py`, and `python3 tests/platform/validate_routing.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -183,51 +183,13 @@ Phase 10 adds a provider-independent agent registry, instruction/pattern governa
 Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source catalog, governance policy, schemas, and CI validator. A2–A8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
 
 
-## Phase 11 — Claude Subscription Orchestration & Efficiency
+## Phase 11 — Model and Skill Routing Observability
 
-The Claude-only execution profile routes tasks across runtime-verified Haiku, Sonnet, and Opus capabilities using task complexity, risk, scope, uncertainty, autonomy, and existing skill matches. It adds evidence-based escalation, bounded concurrency, independent verification, usage telemetry, and policy evaluation. This phase does not use API billing or external model providers.
+Phase 11 adds provider-neutral routing policy, model capability, skill-selection, routing-decision and usage-event contracts for the separate AI Coding Hub. It builds on Phase 10 Agent Intelligence and the Hub's H3–H5 boundaries; it does not add a second task store, Brain database, provider gateway or dashboard runtime to this template repository.
 
-- [Phase 11 architecture](docs/claude-subscription-orchestration-architecture.md)
-- [Phase 11 implementation plan and progress](docs/claude-subscription-orchestration-plan.md)
-- [Routing policy](registry/claude-routing-policy.json)
-- [Runtime capability example](registry/claude-runtime-capabilities.example.json)
+- [Routing architecture](docs/model-skill-routing-architecture.md)
+- [Routing observability requirements](docs/model-skill-routing-observability.md)
+- [Phase 11 implementation plan](docs/model-skill-routing-implementation-plan.md)
+- [Example routing policy](registry/routing-policy.example.json)
 
-Phase 11 contains 7 milestones (C25–C31). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
-
-The integrated roadmap tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Contract delivery and runtime evidence are reported separately.
-
-
-## Phase 12 — Portable Claude Max machine kit
-
-Phase 12 makes the Claude Code setup reusable across machines without transferring credentials or copying a developer's home directory. It adds a versioned machine profile, host diagnostics and integrity-checked profile export/import. Authentication is completed locally on every machine.
-
-- Implementation plan and progress: docs/phase-12-portable-claude-runtime.md
-- Machine profile schema: schemas/machine-profile.schema.json
-- Portable Claude Max profile: profiles/claude-max.json
-
-```bash
-python3 installer/machine.py detect
-python3 installer/machine.py doctor
-python3 installer/machine.py export --output ./claude-max-portable.tar.gz
-python3 installer/machine.py import ./claude-max-portable.tar.gz
-```
-
-The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
-
-Phase 12 tracks 7 milestones: P17–P19 are in progress; P20–P23 remain planned. Cross-platform bootstrap, project attachment, live Claude CLI compatibility and usage-aware orchestration remain future work.
-
-
-### Phase 12 P20 — cross-platform bootstrap
-
-Inspect the machine and review the generated plan before applying package-manager actions:
-
-```bash
-python3 installer/bootstrap.py detect
-python3 installer/bootstrap.py plan
-python3 installer/bootstrap.py apply
-python3 installer/bootstrap.py upgrade
-```
-
-The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#seven-milestones).
-
-P20 is now **in progress**; Phase 12 has 4/7 milestones in progress and 3/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
+Phase 11 has 7 milestones: R26–R30 are in progress as contract foundations; R31–R32 are planned. R30 adds a synthetic, versioned benchmark corpus and evaluation-run contracts; no live benchmark has been executed. Runtime routing and dashboard delivery are tracked separately. See [routing evaluation protocol](docs/model-skill-routing-evaluation.md).

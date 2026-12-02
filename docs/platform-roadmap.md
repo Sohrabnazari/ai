@@ -100,12 +100,12 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **39 milestones** across five delivery tracks, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **46 milestones** across the integrated delivery tracks, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A41).
-- 24 planned milestones.
+- 13 active milestones across Phase 9, Phase 10, and Phase 11 implementation branches (B1–B3, E1–E3, H0, A57, R26–R30).
+- 26 planned milestones.
 
 ~~~mermaid
 xychart-beta
@@ -239,98 +239,54 @@ This chart reports milestone state, not implementation effort. A1 is not complet
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged | 1 | 2.2% |
-| Open stacked draft PR | 6 | 13.0% |
-| In progress | 15 | 32.6% |
-| Planned | 24 | 52.2% |
-| **Total** | **46** | **100%** |
+| Merged | 1 | 2.6% |
+| Open stacked draft PR | 6 | 15.4% |
+| In progress | 8 | 20.5% |
+| Planned | 24 | 61.5% |
+| **Total** | **39** | **100%** |
 
 Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
 
 
-## Phase 11 — Claude Subscription Orchestration & Efficiency
+## Phase 11 — Model and Skill Routing Observability
 
-Phase 11 adds a Claude Code subscription-only execution policy. It does not add another provider, API billing, or remote runtime implementation to this repository.
-
-- [Claude orchestration architecture](claude-subscription-orchestration-architecture.md)
-- [Phase 11 implementation plan](claude-subscription-orchestration-plan.md)
-- [Routing policy](../registry/claude-routing-policy.json)
-- [Runtime capability snapshot example](../registry/claude-runtime-capabilities.example.json)
-- [Usage event schema](../schemas/agent-usage-event.schema.json)
-
-### Phase 11 milestones
-
-| ID | Deliverable | State on this branch | Runtime evidence |
-|---|---|---|---|
-| C18 | Subscription-only execution and billing boundary | Contract added | Not run |
-| C19 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
-| C20 | Task intelligence and existing-skill matching | Policy contract added | Not run |
-| C21 | Capability routing and evidence-based escalation | Policy contract added | Not run |
-| C22 | Bounded orchestration and human approvals | Safety policy added | Not run |
-| C23 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
-| C24 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
-
-### Phase 11 progress
-
-- Contract areas represented on this branch: **7/7**.
-- Runtime milestones with verified evidence: **0/7**.
-- Runtime model availability and account authentication: **not verified**.
-- Actual subscription allowance integration: **not connected**.
-- Golden-task benchmark: **not run**.
-
-```mermaid
-xychart-beta
-  title "Phase 11 delivery evidence"
-  x-axis ["Contracts on branch", "Runtime verified"]
-  y-axis "Milestones" 0 --> 7
-  bar [7, 0]
-```
-
-The chart distinguishes artifacts present in this branch from working runtime behavior. It is not a release-readiness or overall platform-completion percentage.
-
-The integrated roadmap now tracks **46 milestones across Phases 1–11**: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Counts describe milestone states, not effort-weighted completion.
-
-
-## Phase 12 — Portable Claude Max machine kit
-
-Phase 12 adds a portable machine profile and credential-safe migration path for Claude Code users. It follows Phase 11's Claude-only subscription orchestration policy; it does not transfer a subscription login, create an API entitlement, or implement the separate AI Coding Hub runtime.
+Phase 11 defines provider-neutral contracts for task classification, difficulty/risk-aware model selection, scope-aware skill retrieval, immutable routing decisions, usage attribution, evaluation and operator observability. The actual router, CLI adapters, telemetry ingestion, dashboard and persistent Hub services remain in the separate AI Coding Hub runtime.
 
 | ID | Deliverable | State | Evidence / next gate |
 |---|---|---|---|
-| P10 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
-| P11 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
-| P12 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
-| P13 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
-| P14 | Safe project attachment and native configuration projection | Planned | Reuse existing safe installer; preserve project-owned files and native settings |
-| P15 | Claude Code runtime compatibility and session evidence | Planned | Pinned CLI matrix and live smoke tests for sessions, subagents, worktrees and cancellation |
-| P16 | Usage-aware orchestration, pause/resume and recovery | Planned | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
+| R26 | Routing architecture and policy contract | In progress | Architecture, policy schema/example and validation fixture |
+| R27 | Model capability and route registry | In progress | Model/runtime/auth/billing capability fields; no credentials or fixed provider model IDs |
+| R28 | Scope-aware skill discovery and selection | In progress | Candidate/selected/loaded distinction, scope and content-version evidence |
+| R29 | Routing decision and usage telemetry | In progress | Immutable decision and model-usage event schemas/fixtures |
+| R30 | Golden evaluation and benchmark protocol | In progress | Synthetic corpus, run schemas, stratified protocol and CI validator; benchmark execution remains 0 |
+| R31 | Operator observability specification | Planned | Trace hierarchy, dashboards, metrics, alerts and retention |
+| R32 | Shadow, canary and adaptive policy governance | Planned | Offline/shadow evaluation, approval-gated promotion and rollback |
 
-### Phase 12 progress
+### Phase 11 progress
 
-- Milestones: 3 of 7 in progress; 4 planned.
-- Profile schema and preset: added in this branch; CI result pending.
-- Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
-- Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
-- Cross-platform installer, automated project attachment, live Claude Code runtime tests and quota-aware scheduler: not implemented.
+- Milestones: **5 of 7 in progress; 2 planned; 0 complete**.
+- Contract foundation: architecture, routing schemas, synthetic evaluation corpus, run schema, fixtures and validators are included in the stacked review branches.
+- R30 corpus: 8 synthetic cases across 6 domains; no private project prompts or production traces.
+- Executed benchmark runs: **0**; no quality, latency, token-usage or cost result is claimed.
+- Runtime implementation: **0 of 7**; no live router, provider dispatch, telemetry backend, evaluator service or dashboard is claimed by this repository change.
+- CI validation: pending the branch workflow run and review.
 
-```mermaid
+~~~mermaid
 xychart-beta
-  title "Phase 12 milestone state"
-  x-axis ["In progress", "Planned"]
+  title "Phase 11 milestone state"
+  x-axis ["In progress", "Planned", "Complete"]
   y-axis "Milestones" 0 --> 7
-  bar [3, 4]
-```
+  bar [5, 2, 0]
+~~~
 
-This chart reports milestone state, not effort-weighted completion. The three in-progress milestones remain open pending review and live-machine evidence; CI run #434 passed. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
-
-### Integrated roadmap snapshot after Phase 12
+### Integrated roadmap after Phase 11 planning
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged | 1 | 1.9% |
-| Open stacked draft PR | 6 | 11.3% |
-| In progress | 18 | 34.0% |
-| Planned | 28 | 52.8% |
-| **Total** | **53** | **100%** |
+| Merged | 1 | 2.2% |
+| Open stacked draft PR | 6 | 13.0% |
+| In progress | 13 | 28.3% |
+| Planned | 26 | 56.5% |
+| **Total** | **46** | **100%** |
 
-Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
+These are milestone counts, not effort-weighted completion. Phase 11's 5 in-progress items are contract foundations, not completed runtime capabilities. The machine-readable source remains [registry/platform-roadmap.json](../registry/platform-roadmap.json).

@@ -8,42 +8,43 @@ Define and validate a provider-neutral routing foundation that selects skills an
 
 | ID | Milestone | Deliverable | Exit gate |
 |---|---|---|---|
-| R11 | Routing architecture and policy contract | Routing pipeline, classification dimensions, eligibility/ranking rules, safety and ownership boundaries | Architecture reviewed; policy schema and example validate |
-| R12 | Model capability and route registry | Versioned model/runtime capability, auth/billing mode, compatibility and price-source metadata | Model candidates can be filtered without conflating role, account and model identity |
-| R13 | Skill discovery and selection contract | Scope-first retrieval, metadata shortlist, content reranking, load/version evidence | Selected/loaded skills are distinct; scope and budget invariants validate |
-| R14 | Routing decision and usage telemetry contracts | Immutable decision and usage event schemas with correlation fields | Fixtures prove requested-vs-actual model and measured-vs-estimated usage separation |
-| R15 | Golden evaluation and benchmark protocol | Sanitized task set, stratified comparisons, scorecard and regression harness contract | Repeatable baseline evidence by domain/difficulty/risk |
-| R16 | Operator observability specification | Trace hierarchy, dashboard views, metrics, alerts, privacy and retention requirements | Task-to-model trace can be reconstructed from contract fixtures |
-| R17 | Shadow, canary and adaptive policy governance | Policy promotion, confidence gates, rollback and human approval workflow | Candidate policy cannot affect production before evaluation and approval |
+| R26 | Routing architecture and policy contract | Routing pipeline, classification dimensions, eligibility/ranking rules, safety and ownership boundaries | Architecture reviewed; policy schema and example validate |
+| R27 | Model capability and route registry | Versioned model/runtime capability, auth/billing mode, compatibility and price-source metadata | Model candidates can be filtered without conflating role, account and model identity |
+| R28 | Skill discovery and selection contract | Scope-first retrieval, metadata shortlist, content reranking, load/version evidence | Selected/loaded skills are distinct; scope and budget invariants validate |
+| R29 | Routing decision and usage telemetry contracts | Immutable decision and usage event schemas with correlation fields | Fixtures prove requested-vs-actual model and measured-vs-estimated usage separation |
+| R30 | Golden evaluation and benchmark protocol | Versioned synthetic/sanitized task corpus, baseline/routed comparisons, result schema, scorecard and regression harness contract | Repeatable paired baseline evidence by domain/difficulty/risk; at least five valid repetitions per task/configuration |
+| R31 | Operator observability specification | Trace hierarchy, dashboard views, metrics, alerts, privacy and retention requirements | Task-to-model trace can be reconstructed from contract fixtures |
+| R32 | Shadow, canary and adaptive policy governance | Policy promotion, confidence gates, rollback and human approval workflow | Candidate policy cannot affect production before evaluation and approval |
 
 ## Dependencies
 
-- R11 consumes the Agent Intelligence role/profile contract (A18) and Hub model-gateway boundary (H3).
-- R12 consumes provider compatibility evidence (A22) and H3.
-- R13 consumes the versioned skill registry (B7), context-package contract (A20) and authorized Brain retrieval boundary.
-- R14 aligns with the Hub RunAttempt/UsageEvent/AuditEvent ownership in the platform data model.
-- R15 consumes agent evaluation foundations (A23), R11–R14 and Engineering OS evidence.
-- R16 aligns with Hub operator experience (H5) and Engineering OS derived progress views (E7).
-- R17 depends on R15/R16 and Hub orchestration/approval gates (H4).
+- R26 consumes the Agent Intelligence role/profile contract (A58) and Hub model-gateway boundary (H3).
+- R27 consumes provider compatibility evidence (A62) and H3.
+- R28 consumes the versioned skill registry (B7), context-package contract (A60) and authorized Brain retrieval boundary.
+- R29 aligns with the Hub RunAttempt/UsageEvent/AuditEvent ownership in the platform data model.
+- R30 consumes agent evaluation foundations (A63), R26–R29 and Engineering OS evidence.
+- R31 aligns with Hub operator experience (H5) and Engineering OS derived progress views (E7).
+- R32 depends on R30/R31 and Hub orchestration/approval gates (H4).
 
 ## Delivery sequence
 
-1. R11–R14: contract foundation and fixtures; no runtime routing claims.
-2. R15: evaluation datasets and repeatable comparisons after the contract foundation is stable.
-3. R16: operator requirements consumed by the Hub UI/observability implementation.
-4. R17: shadow/canary and adaptive governance after baseline quality and trace coverage exist.
+1. R26–R29: routing and telemetry contract foundation.
+2. R30: publish a synthetic starter corpus, evaluation schemas, stratification rules and a not-run fixture; integrate with the generic Agent Intelligence evaluator (A63) when available.
+3. R31: operator requirements consumed by the Hub UI/observability implementation.
+4. R32: shadow/canary and adaptive governance after baseline quality and trace coverage exist.
 
-R11–R14 may be designed in parallel, but R15 is a gate before live policy optimization. R17 must not be implemented as an unbounded self-modifying router.
+R26–R29 may be designed in parallel. R30 contract design can proceed before A63, but benchmark execution is blocked until the generic evaluator and runtime evidence path exist. R30 remains a gate before live policy optimization. R32 must not be implemented as an unbounded self-modifying router.
 
 ## Current phase status for this branch
 
 - 7 milestones total.
-- 4 milestones (R11–R14) have initial architecture/schema/fixture/validator artifacts and are in progress.
-- 3 milestones (R15–R17) remain planned.
+- 5 milestones (R26–R30) have initial architecture/schema/fixture/validator artifacts and are in progress.
+- 2 milestones (R31–R32) remain planned.
 - 0 milestones are complete pending review and CI evidence.
-- Runtime router, provider dispatch, telemetry ingestion, evaluation execution and dashboard are not implemented here.
+- R30 contains 8 synthetic task cases; benchmark runs are **0** and no quality, latency, usage or cost result is claimed.
+- Runtime router, provider dispatch, telemetry ingestion, evaluator execution and dashboard are not implemented here.
 
-The branch therefore reports **4/7 milestones in progress**, not 4/7 complete. Runtime/evidence delivery is **0/7**. Update the roadmap registry and this section together when milestone state changes.
+The branch therefore reports **5/7 milestones in progress**, not 5/7 complete. Runtime benchmark execution is **0**. A63 integration remains a dependency for repeatable execution. Update the roadmap registry and this section together when milestone state changes.
 
 ## Implementation boundaries
 
