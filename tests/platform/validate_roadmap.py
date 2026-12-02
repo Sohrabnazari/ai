@@ -45,6 +45,15 @@ def main() -> None:
     if not items:
         fail("roadmap must contain milestones")
 
+    universal_track = next(
+        (track for track in roadmap["tracks"] if track["id"] == "universal-ai-platform"),
+        None,
+    )
+    expected_universal_ids = {"U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8"}
+    actual_universal_ids = {item["id"] for item in universal_track["items"]} if universal_track else set()
+    if actual_universal_ids != expected_universal_ids:
+        fail(f"universal platform track must contain U1-U8; found {sorted(actual_universal_ids)}")
+
     for item_id, item in items.items():
         for dependency in item.get("depends_on", []):
             if dependency not in items:
@@ -69,12 +78,16 @@ def main() -> None:
 
     actual_counts = {
         state: sum(1 for item in items.values() if item["state"] == state)
-        for state in ("merged", "draft_pr", "planned")
+        for state in ("merged", "draft_pr", "in_progress", "planned")
     }
     if roadmap.get("state_counts") != actual_counts:
         fail(f"state_counts mismatch: expected {actual_counts}, got {roadmap.get('state_counts')}")
 
-    print(f"Validated {len(items)} roadmap milestones across {len(roadmap['tracks'])} tracks.")
+    print(
+        f"Validated {len(items)} roadmap milestones across {len(roadmap['tracks'])} tracks "
+        f"(merged={actual_counts['merged']}, draft_pr={actual_counts['draft_pr']}, "
+        f"planned={actual_counts['planned']})."
+    )
 
 
 if __name__ == "__main__":

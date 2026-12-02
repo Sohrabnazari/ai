@@ -1,0 +1,16 @@
+{
+  "id": "ing_fixture-001",
+  "source_id": "src_fixture-001",
+  "source_type": "document",
+  "scope": "project",
+  "owner_project_id": "prj_fixture-001",
+  "canonical_uri": "project://fixture/docs/architecture.md",
+  "payload_ref": "private-object://fixture/sha256/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "idempotency_key": "fixture-import-2026-11-29-001",
+  "deduplication_key": "project:prj_fixture-001:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "captured_at": "2026-11-29T10:00:00Z",
+  "received_at": "2026-11-29T10:01:00Z",
+  "trust_state": "unreviewed",
+  "immutable": true
+}

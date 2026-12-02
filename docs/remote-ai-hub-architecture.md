@@ -39,6 +39,21 @@ Developer/browser/CLI connects over HTTPS and OIDC to the API. The API persists 
 
 Do not run agent processes inside the API container. Workers are disposable compute instances with persistent workspace volumes, not privileged long-lived pets.
 
+## Four-module AI-assisted development core
+
+The first coding workflow is intentionally implemented as four small modules rather than a general-purpose agent framework:
+
+| Module | Responsibility | Existing owner boundary |
+|---|---|---|
+| Agent Router | Resolve advisor/worker roles to provider and model | Model/provider policy |
+| DAG Scheduler | Validate dependencies and dispatch ready tasks within concurrency limits | Orchestration |
+| Agent Runtime | Launch the provider CLI/SDK and normalize events/results | Provider adapter execution |
+| Workspace Manager | Create, inspect, and clean task-specific Git worktrees | Worker/workspace lifecycle |
+
+The initial Claude profile uses Opus for the primary advisor and Haiku for every delegated task worker. Start with three concurrent workers and one Git worktree per implementation task. Reuse the Engineering OS task/evidence contracts; do not create a second task state machine.
+
+Detailed module contracts and the six-phase delivery plan are in [ai-development-orchestrator.md](ai-development-orchestrator.md) and [ai-development-orchestrator-plan.md](ai-development-orchestrator-plan.md). This repository stores the reusable contracts; runtime implementation remains in the separate Hub repository.
+
 ## Domain model
 
 - User: authenticated principal and roles.
@@ -142,7 +157,7 @@ These are defaults, not irreversible contracts. Validate provider CLI licensing,
 
 ## Integration with this repository
 
-This repository remains the generic source of templates and contracts. The hub pins a kit version/commit per project, installs selected packs into the target checkout, and snapshots instruction versions, pack versions, provider adapter versions, and project policy for each run. Runtime tickets, tasks, workspaces, and artifacts remain in the target repository or hub data store. The production-engineering pack is a future client-side capability pack, not the hub server implementation.
+This repository remains the generic source of templates and contracts. The hub pins a kit version/commit per project, installs selected packs into the target checkout, and snapshots instruction versions, pack versions, provider adapter versions, and project policy for each run. Runtime tickets, tasks, workspaces, and artifacts remain in the target repository or hub data store. The Phase 8 production-engineering pack provides reusable project-local team roles, workflows, policies, and templates. It is a client-side capability pack, not the hub server implementation; the hub may consume a pinned version.
 
 ## First usable release acceptance criteria
 
