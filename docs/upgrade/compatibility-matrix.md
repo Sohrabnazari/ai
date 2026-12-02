@@ -15,8 +15,8 @@ Classification terms: Current (keep), Upgrade recommended (a newer release exist
 | Grok Build | 1.0.97 | not verified | Unverified | Installs a second `agent` executable |
 | Herdr | app 0.1.18, `hc` 0.1.23 | installed from the project's installer today, so treated as current | Current | No registry version to compare. Re-run its installer to update |
 | Gemini CLI | not installed | not applicable | Unnecessary unless a Gemini worker is wanted | Provider files exist in this repository |
-| T3 Code CLI | v0.1.9 | v0.1.13 stable (26 Nov 2026, [releases](https://github.com/pingdotgg/t3code/releases)). Nightly builds such as 0.1.14 are pre-releases | Upgrade recommended | Update with `t3 update`. The official pages read state no OpenCode version requirement. A minimum of 2.0.18 was claimed elsewhere and is unconfirmed |
-| T3 Code desktop app | version not read | v0.1.13 stable | Unverified | Updates itself or through its sidebar Update button. Providers, including OpenCode, update under Settings, Providers |
+| T3 Code (desktop app and bundled `t3`) | v0.1.9 | v0.1.13 stable (26 Nov 2026, [releases](https://github.com/pingdotgg/t3code/releases)). Nightly builds such as 0.1.14 are pre-releases | Upgrade recommended | Update the desktop app with its sidebar Update button. `t3 update` only downloads a runtime into the T3 data directory and did not change what `t3` or the app run on this machine |
+| T3 Code runtime copies | 0.1.7 active, 0.1.13 downloaded | | Duplicate | `t3 update 0.1.13` on 2026-12-02 fetched 0.1.13 but the recorded active version stayed 0.1.7. Providers, including OpenCode, update under Settings, Providers |
 
 ## Runtimes
 

@@ -41,7 +41,7 @@ Order: T3 Code, Cursor Agent, Codex, OpenCode, Claude Code. T3 Code goes first s
 
 | CLI | Check first | Upgrade | Target | Then |
 | --- | --- | --- | --- | --- |
-| T3 Code CLI | `t3 --help` | `t3 update` | v0.1.13 | `t3 --version`, and open the app to confirm it still connects to OpenCode |
+| T3 Code | `t3 --version`, then open the app | The desktop app's sidebar Update button | v0.1.13 | `t3 --version` reports 0.1.13, and the app still connects to OpenCode. Do not rely on `t3 update`, see the note below |
 | Cursor Agent | `cursor-agent update --help` for the channel list | `cursor-agent update` | newest build on the default channel | `cursor-agent --version` |
 | Codex CLI | `codex update --help` | `codex update` | 0.173.0 | `codex --version`, then `codex doctor` |
 | OpenCode | `opencode upgrade --help` | `opencode upgrade 2.4.3` | 2.4.3 | `opencode --version` |
@@ -49,7 +49,7 @@ Order: T3 Code, Cursor Agent, Codex, OpenCode, Claude Code. T3 Code goes first s
 | Grok Build | `~/.grok/bin/agent update --help` | `~/.grok/bin/agent update --check` first, then `update` | newest | `~/.grok/bin/agent --version` |
 
 Notes:
-- T3 Code: update the CLI with `t3 update`. The desktop app updates through its sidebar Update button, and OpenCode as a provider updates under Settings, Providers. Update OpenCode from the command line as below, and do not run two OpenCode versions against the same data.
+- T3 Code: on this machine `t3` is a launcher that runs the CLI bundled in the desktop app, so update the desktop app with its sidebar Update button. `t3 update 0.1.13` was tried on 2026-12-02: it downloaded 0.1.13 into the T3 data directory but left the recorded active version at 0.1.7 and `t3 --version` at 0.1.9. OpenCode as a provider updates under Settings, Providers. Update OpenCode from the command line as below, and do not run two OpenCode versions against the same data.
 - OpenCode stays on the 2.x line. Do not run `opencode-ai`, which is the 1.x package. A 1.x process against the same data would not match the 2.x database.
 - Read the changelog for 2.1.332 through 2.1.334 before upgrading Claude Code, and for Codex releases 0.170 through 0.173 before upgrading Codex.
 - Use the full path for the Grok build, because plain `agent` currently resolves to Cursor.
