@@ -41,3 +41,5 @@ The current setup baseline is Claude Code 2.1.321. Claude Code's v2 MCP client r
 - Skills over MCP require Claude Code 2.1.331+, so they are outside the 2.1.321 baseline. MCP Apps support in the Claude Code CLI remains unverified.
 
 See [Claude Code MCP v2 readiness](../../docs/claude-code-mcp-v2-readiness.md) for the compatibility matrix and operator runbook.
+
+The broader [AI Native Engineering Control Plane guide](../../docs/ai-native-engineering-control-plane.md) defines how Claude instructions, skills, subagents, hooks, MCP, plugins, LSP and worktrees fit into the shared Brain/Engineering OS/Hub ownership model. The [modernization plan](../../docs/ai-native-engineering-modernization-plan.md) defines the read-only-first upgrade and rollback workflow.
