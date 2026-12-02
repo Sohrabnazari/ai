@@ -257,24 +257,10 @@ python3 tests/machine/test_claude_recovery_contracts.py
 Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
 
 
-## Phase 13 — Account entitlement-aware routing
+## Phase 12 P8 — account entitlement workstream reconciliation
 
-The provider-neutral account inventory records plan tier, authentication, model/feature access, billing mode, and quota evidence without storing account IDs or credentials. Unknown or stale entitlement data fails closed. The inventory remains local-private.
+- [P8 competing branch/PR audit and canonical ownership proposal](docs/phase-12-p8-workstream-reconciliation.md)
+- [Machine-readable workstream registry](registry/phase-12-p8-workstreams.json)
+- [Registry schema](schemas/phase-12-p8-workstreams.schema.json)
 
-Run the read-only local CLI doctor, then record exact plan details from each provider's own account UI:
-
-```bash
-python3 tools/account_entitlement_discovery.py doctor
-python3 tools/account_entitlement_discovery.py capture --provider openai
-python3 tools/account_entitlement_discovery.py capture --provider anthropic
-python3 tools/account_entitlement_discovery.py capture --provider xai
-python3 tools/account_entitlement_discovery.py capture --provider cursor
-python3 tools/account_entitlement_discovery.py capture --provider google
-python3 tools/account_entitlement_discovery.py report
-```
-
-The doctor checks executable presence only. It does not run CLIs, inspect authentication, read credentials, or infer plan tiers. The guided capture records operator-observed plan/model evidence, self-reported authentication, and unknown quota by default. The report separates account eligibility from dispatch eligibility; a paid tier does not prove available quota.
-
-The default local inventory is `~/.config/ai-dev-kit/account-entitlements.json`. Never commit a populated inventory. See [account entitlement discovery](docs/account-entitlement-discovery.md).
-
-Phase 13 has six subphases: five of six (83.3%) have implementation artifacts; none is accepted complete. Official provider account/quota adapters remain planned, and no real account or premium tier has been inspected by CI. M6 is a provisional draft candidate in PR #107; canonical account inventory/entitlement ownership must be resolved in PR #109 before merge or runtime integration. M6 is a provisional draft candidate in PR #107; canonical account inventory/entitlement ownership must be resolved in PR #109 before merge or runtime integration.
+The repository contains multiple overlapping P8 account-entitlement drafts. Reconciliation keeps one private inventory source, one provider-neutral entitlement evaluator, provider-specific evidence adapters, P7 as the sole usage authority, and the existing routing policy as the sole router. This is a coordination contract; no live account was queried.
