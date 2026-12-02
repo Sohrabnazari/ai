@@ -224,7 +224,7 @@ Inspect the machine and review the generated plan before applying package-manage
 ```bash
 python3 installer/bootstrap.py detect
 python3 installer/bootstrap.py plan
-python3 installer/bootstrap.py apply
+python3 installer/bootstrap.py apply --yes
 python3 installer/bootstrap.py upgrade
 ```
 

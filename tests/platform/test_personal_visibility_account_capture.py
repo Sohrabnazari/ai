@@ -12,7 +12,9 @@ from tools.personal_visibility_accounts import (
     build_report,
     capture_account,
     make_inventory,
+    main,
     require_private_path,
+    require_private_permissions,
     validate_inventory,
     write_private_json,
 )
@@ -119,6 +121,20 @@ class PersonalVisibilityAccountCaptureTests(unittest.TestCase):
     def test_private_paths_cannot_target_public_repository(self):
         with self.assertRaises(CaptureError):
             require_private_path(ROOT / "social-accounts.json")
+
+    def test_inventory_readable_by_others_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "inventory.json"
+            path.write_text(FIXTURE.read_text())
+            path.chmod(0o644)
+            with self.assertRaises(CaptureError):
+                require_private_permissions(path)
+            self.assertEqual(main(["validate", str(path)]), 2)
+            path.chmod(0o600)
+            require_private_permissions(path)
+
+    def test_synthetic_fixture_is_exempt_from_the_permission_check(self):
+        require_private_permissions(FIXTURE)
 
     def test_private_paths_reject_symlinks(self):
         with tempfile.TemporaryDirectory() as directory:
