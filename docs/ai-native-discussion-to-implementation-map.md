@@ -251,7 +251,7 @@ Do not skip directly from a passing synthetic fixture to live provider execution
 - Gives future agents a concrete integration order while preserving P7/P8/P9/P13 ownership.
 - Makes the difference between a documented source, an offline contract, a verified adapter and live operational evidence measurable.
 
-## 13. Cost-aware multi-provider routing and subscription-aware subagents
+### Cost-aware multi-provider routing and subscription-aware subagents
 
 The December 2 usage/cost discussion adds an operating-policy layer to the existing P8/Q5/P13 provider evidence and P9 dispatch authority. It is documented in [Cost-Aware Multi-Provider Agent Orchestration](cost-aware-multi-provider-agent-routing.md).
 
