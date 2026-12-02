@@ -142,7 +142,7 @@ These are defaults, not irreversible contracts. Validate provider CLI licensing,
 
 ## Integration with this repository
 
-This repository remains the generic source of templates and contracts. The hub pins a kit version/commit per project, installs selected packs into the target checkout, and snapshots instruction versions, pack versions, provider adapter versions, and project policy for each run. Runtime tickets, tasks, workspaces, and artifacts remain in the target repository or hub data store. The production-engineering pack is a future client-side capability pack, not the hub server implementation.
+This repository remains the generic source of templates and contracts. The hub pins a kit version/commit per project, installs selected packs into the target checkout, and snapshots instruction versions, pack versions, provider adapter versions, and project policy for each run. Runtime tickets, tasks, workspaces, and artifacts remain in the target repository or hub data store. The Phase 8 production-engineering pack provides reusable project-local team roles, workflows, policies, and templates. It is a client-side capability pack, not the hub server implementation; the hub may consume a pinned version.
 
 ## First usable release acceptance criteria
 
