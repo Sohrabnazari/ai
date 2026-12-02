@@ -126,6 +126,58 @@ def latest_provider_invocation(root: Path, provider: str) -> dict[str, Any] | No
     return latest
 
 
+CODEX_PLAN_TIERS = {
+    "free": {"codex_cli": True, "codex_cloud": False},
+    "go": {"codex_cli": True, "codex_cloud": False},
+    "plus": {"codex_cli": True, "codex_cloud": True},
+    "pro": {"codex_cli": True, "codex_cloud": True},
+    "business": {"codex_cli": True, "codex_cloud": True},
+    "enterprise": {"codex_cli": True, "codex_cloud": True},
+    "healthcare": {"codex_cli": True, "codex_cloud": True},
+    "education": {"codex_cli": True, "codex_cloud": True},
+}
+CODEX_ATTESTATION_SOURCES = {"chatgpt-settings-plan"}
+
+
+def latest_account_attestation(root: Path, provider: str) -> dict[str, Any] | None:
+    path = ledger_path(root)
+    if not path.is_file():
+        return None
+    latest = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get("event") == "account_attestation" and event.get("provider") == provider:
+            if latest is None or event.get("timestamp", "") > latest.get("timestamp", ""):
+                latest = event
+    return latest
+
+
+def account_attestation_is_fresh(attestation: dict[str, Any] | None, max_age_days: int) -> bool:
+    if not attestation or attestation.get("provider") != "codex":
+        return False
+    if attestation.get("plan_tier") not in CODEX_PLAN_TIERS:
+        return False
+    if attestation.get("source") not in CODEX_ATTESTATION_SOURCES:
+        return False
+    try:
+        observed = datetime.fromisoformat(attestation["timestamp"])
+        if observed.tzinfo is None:
+            observed = observed.replace(tzinfo=timezone.utc)
+    except (KeyError, TypeError, ValueError):
+        return False
+    age = (datetime.now(timezone.utc) - observed.astimezone(timezone.utc)).total_seconds()
+    return 0 <= age <= max_age_days * 24 * 60 * 60
+
+
+def codex_plan_entitlements(plan_tier: str | None) -> dict[str, bool] | None:
+    if not plan_tier:
+        return None
+    return CODEX_PLAN_TIERS.get(plan_tier.lower())
+
+
 def snapshot_is_fresh(snapshot: dict[str, Any] | None, max_age_minutes: int) -> bool:
     if not snapshot or snapshot.get("status") != "available":
         return False
@@ -182,6 +234,13 @@ def provider_eligibility(root: Path, provider: str, item: dict[str, Any], config
             return False, "model-unavailable", "The signed-in Grok Build account does not list Gemini 4 Neon or Gemini 4 Carbon."
         return True, "automated", "Legacy Other Models pool is owner-attested, quota snapshot is fresh, browser OAuth is usable, and at least one configured Gemini model is listed."
     if adapter == "codex-cli":
+        max_age_days = int(config.get("routing", {}).get("accountAttestationMaxAgeDays", 30))
+        attestation = latest_account_attestation(root, provider)
+        if not account_attestation_is_fresh(attestation, max_age_days):
+            return False, "plan-tier-unknown-or-stale", f"No current ChatGPT plan attestation within the last {max_age_days} days. Run account attest from the ChatGPT Settings > Plan page."
+        entitlements = codex_plan_entitlements(attestation.get("plan_tier"))
+        if not entitlements or not entitlements.get("codex_cli"):
+            return False, "codex-cli-not-included", "The attested ChatGPT plan does not include Codex CLI access."
         command = item.get("command", "codex")
         if not shutil.which(command):
             return False, "cli-missing", f"Executable not found: {command}"
@@ -190,7 +249,7 @@ def provider_eligibility(root: Path, provider: str, item: dict[str, Any], config
         login = subprocess.run([command, "login", "status"], cwd=project_dir or root, text=True, capture_output=True)
         if login.returncode != 0:
             return False, "not-authenticated", "Codex CLI has no usable login session. Sign in with the ChatGPT account, not an API key."
-        return True, "automated", "ChatGPT-plan entitlement is owner-attested, quota snapshot is fresh, Codex CLI login is present, and API override variables are absent."
+        return True, "automated", f"ChatGPT {attestation['plan_tier'].title()} plan attested for local Codex CLI; OAuth login is present, quota snapshot is fresh, and API override variables are absent. Codex Cloud entitlement is {str(entitlements['codex_cloud']).lower()}."
     if adapter == "claude-code-zai":
         command = item.get("command", "claude")
         if not shutil.which(command):
@@ -242,8 +301,22 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         installed = bool(command and shutil.which(command))
         snapshot = latest_quota_snapshot(root, provider)
         max_age = int(config.get("routing", {}).get("quotaSnapshotMaxAgeMinutes", 360))
+        account = None
+        if item.get("adapter") == "codex-cli":
+            attestation = latest_account_attestation(root, provider)
+            account_max_age = int(config.get("routing", {}).get("accountAttestationMaxAgeDays", 30))
+            account_fresh = account_attestation_is_fresh(attestation, account_max_age)
+            entitlements = codex_plan_entitlements(attestation.get("plan_tier")) if account_fresh and attestation else None
+            account = {
+                "plan_tier": attestation.get("plan_tier") if attestation else "unknown",
+                "attestation_source": attestation.get("source") if attestation else None,
+                "attested_at": attestation.get("timestamp") if attestation else None,
+                "attestation_fresh": account_fresh,
+                "entitlements": entitlements,
+            }
         results.append({
             "provider": provider,
+            "account": account,
             "enabled": bool(item.get("enabled")),
             "adapter": item.get("adapter"),
             "command": command,
@@ -263,7 +336,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         "routing_mode": config["routing"]["mode"],
         "api_billing_fallback": False,
         "providers": results,
-        "note": "The probe never reads credentials or provider account data. Run a provider smoke test and verify entitlement in its official UI."
+        "note": "The probe never reads credentials or provider account data. Account plan attestations are manual owner observations stored outside the repository; login and quota remain separate gates."
     }, indent=2))
     return 0
 
@@ -651,6 +724,59 @@ def cmd_run(args: argparse.Namespace) -> int:
     })
     return completed.returncode
 
+
+def cmd_account_attest(args: argparse.Namespace) -> int:
+    root = repo_root()
+    config = load_config(args.config)
+    item = config.get("providers", {}).get(args.provider, {})
+    if item.get("adapter") != "codex-cli":
+        raise SystemExit("Only the Codex ChatGPT-plan attestation is currently supported.")
+    if args.source not in CODEX_ATTESTATION_SOURCES:
+        raise SystemExit("Unsupported attestation source. Use the official ChatGPT Settings > Plan surface.")
+    append_event(root, {
+        "event": "account_attestation",
+        "timestamp": utc_now(),
+        "provider": args.provider,
+        "plan_tier": args.plan_tier,
+        "source": args.source,
+        "attestation_type": "manual-owner-observation",
+        "account_identifiers_recorded": False,
+        "credentials_recorded": False,
+    })
+    entitlements = codex_plan_entitlements(args.plan_tier)
+    print(json.dumps({
+        "status": "recorded",
+        "provider": args.provider,
+        "plan_tier": args.plan_tier,
+        "source": args.source,
+        "attestation_type": "manual-owner-observation",
+        "entitlements": entitlements,
+        "stored_outside_repository": str(ledger_path(root)),
+        "note": "This records the plan tier you observed; it does not verify Codex CLI login or remaining quota."
+    }, indent=2))
+    return 0
+
+
+def cmd_account_report(args: argparse.Namespace) -> int:
+    root = repo_root()
+    config = load_config(args.config)
+    attestation = latest_account_attestation(root, args.provider)
+    max_age = int(config.get("routing", {}).get("accountAttestationMaxAgeDays", 30))
+    fresh = account_attestation_is_fresh(attestation, max_age)
+    entitlements = codex_plan_entitlements(attestation.get("plan_tier")) if fresh and attestation else None
+    print(json.dumps({
+        "provider": args.provider,
+        "plan_tier": attestation.get("plan_tier") if attestation else "unknown",
+        "source": attestation.get("source") if attestation else None,
+        "attested_at": attestation.get("timestamp") if attestation else None,
+        "fresh": fresh,
+        "entitlements": entitlements,
+        "codex_cli_dispatch_requires": ["subscriptionVerified", "ChatGPT OAuth login", "fresh available quota snapshot"],
+        "stored_outside_repository": str(ledger_path(root)),
+    }, indent=2))
+    return 0
+
+
 def cmd_quota_record(args: argparse.Namespace) -> int:
     root = repo_root()
     append_event(root, {
@@ -685,7 +811,7 @@ def cmd_quota_report(args: argparse.Namespace) -> int:
             continue
         total += 1
         name = event.get("provider", "unknown")
-        summary = providers.setdefault(name, {"invocations": 0, "quota_snapshots": 0, "last_snapshot": None, "reported_tokens": 0})
+        summary = providers.setdefault(name, {"invocations": 0, "quota_snapshots": 0, "account_attestations": 0, "last_snapshot": None, "last_account_attestation": None, "reported_tokens": 0})
         if event.get("event") == "invocation":
             summary["invocations"] += 1
             usage = event.get("usage_stats", {})
@@ -699,6 +825,13 @@ def cmd_quota_report(args: argparse.Namespace) -> int:
                 "reset_at": event.get("reset_at"),
                 "source": event.get("source"),
             }
+        elif event.get("event") == "account_attestation":
+            summary["account_attestations"] += 1
+            summary["last_account_attestation"] = {
+                "timestamp": event.get("timestamp"),
+                "plan_tier": event.get("plan_tier"),
+                "source": event.get("source"),
+            }
     print(json.dumps({"events": total, "ledger": str(path), "providers": providers}, indent=2))
     return 0
 
@@ -708,6 +841,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="Probe executable availability without reading credentials").set_defaults(func=cmd_doctor)
+
+    account = sub.add_parser("account", help="Record or inspect local, privacy-safe account plan attestations")
+    account_sub = account.add_subparsers(dest="account_action", required=True)
+    attest = account_sub.add_parser("attest", help="Record a plan tier manually observed in the provider official account UI")
+    attest.add_argument("--provider", choices=["codex"], required=True)
+    attest.add_argument("--plan-tier", choices=sorted(CODEX_PLAN_TIERS), required=True)
+    attest.add_argument("--source", choices=sorted(CODEX_ATTESTATION_SOURCES), required=True)
+    attest.set_defaults(func=cmd_account_attest)
+    account_report = account_sub.add_parser("report", help="Show the latest local account plan attestation and derived entitlements")
+    account_report.add_argument("--provider", choices=["codex"], default="codex")
+    account_report.set_defaults(func=cmd_account_report)
 
     route = sub.add_parser("route", help="Select the first eligible subscription worker from the configured fallback order")
     route.add_argument("--task-type", choices=["implementation", "review", "debugging"], required=True)

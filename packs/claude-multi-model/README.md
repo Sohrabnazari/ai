@@ -100,6 +100,20 @@ The wrapper repeats the subscription, quota-freshness, worktree, and billing che
 
 For automated GLM-5.4, enable providers.zai only after confirming a Z.ai Coding Plan key, set subscriptionVerified=true and billingMode=coding-plan, export ZAI_CODING_PLAN_API_KEY from the Coding Plan (not the general pay-as-you-go API product), and record a fresh quota snapshot for zai. The adapter overrides the Claude Code base URL with https://api.z.ai/api/anthropic and does not store or log the key. GLM-5.4 is therefore billed against the Z.ai Coding Plan quota, not the general prepaid API balance. If you prefer ZCode browser sign-in, enable zai-manual instead and use the same worktree folder.
 
+## ChatGPT plan attestation (Codex)
+
+The pack distinguishes ChatGPT plan access from local CLI authentication and current quota. Record the tier you see in ChatGPT Settings > Plan:
+
+~~~bash
+python3 tools/ai/multi_model.py account attest --provider codex --plan-tier free --source chatgpt-settings-plan
+python3 tools/ai/multi_model.py account report --provider codex
+python3 tools/ai/multi_model.py doctor
+~~~
+
+The attestation is a manual owner observation stored in the private XDG state ledger outside the repository. It records no email, account ID, token, cookie, or credential. It expires after 30 days by default. It does not mark the subscription as verified, authenticate Codex CLI, or record remaining quota; those remain independent gates.
+
+For Codex, Free and Go include limited local Codex CLI use but do not include Codex Cloud. Plus, Pro, Business, Enterprise, Healthcare, and Education may be Codex Cloud-eligible subject to rollout and workspace settings. The pack currently dispatches only the local CLI adapter; it never treats a Free account as Cloud eligible. Check the provider's current account UI and usage page before routing.
+
 ## Quota tracking
 
 The route command uses the latest manually recorded quota snapshot and a six-hour freshness window by default; change routing.quotaSnapshotMaxAgeMinutes for a different window. The tool records invocation counts, provider/model, task, timestamps, exit status, and provider usage statistics when returned. It stores the ledger under XDG_STATE_HOME/ai-multi-model/ (or ~/.local/state/ai-multi-model/), outside the repository.

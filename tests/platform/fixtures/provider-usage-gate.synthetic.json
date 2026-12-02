@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "decision_id": "synthetic-grok-weekly-usage",
+  "run_id": "synthetic-run-001",
+  "task_id": "synthetic-task-001",
+  "attempt": 1,
+  "provider": "xai",
+  "product": "grok",
+  "account_ref": "grok-primary",
+  "billing_mode": "subscription",
+  "usage_signal": {
+    "state": "available",
+    "source": "provider_cli",
+    "confidence": "authoritative",
+    "availability": "available",
+    "window": "weekly",
+    "remaining_ratio": 0.72,
+    "reset_at": "2026-12-04T12:00:00Z",
+    "observed_at": "2026-12-02T12:00:00Z",
+    "shared_pool_ref": "x-subscription-weekly"
+  },
+  "policy_snapshot": {
+    "max_observation_age_minutes": 30,
+    "api_fallback_allowed": false,
+    "external_provider_fallback_allowed": false,
+    "automatic_resume_after_limit": false,
+    "human_approval_after_limit": true,
+    "automatic_identity_rotation_allowed": false,
+    "quota_pooling_allowed": false
+  },
+  "privacy": {
+    "credentials_saved": false,
+    "account_identifiers_saved": false,
+    "raw_usage_exports_saved": false
+  }
+}

@@ -102,11 +102,41 @@ Use sequential work when tasks mutate the same contracts, require unresolved des
 
 Claude Code, Codex, OpenCode, Hermes and local coding runtimes should implement the same provider-neutral task, context, tool and evidence contracts.
 
-Keep Hermes optional until a fair benchmark demonstrates value over the native workflow. Compare candidate runtimes on equivalent golden tasks, repository revisions, acceptance criteria, tool access, context budgets and concurrency. Measure accepted-task quality, rework, wall time, cost/usage, conflict rate, recovery and security outcomes. Do not select a framework based on popularity, agent count or a single successful demonstration.
+The Software Agency research also reviewed these upstream patterns:
+
+| Reference | Pattern worth evaluating | Reuse boundary / caution |
+|---|---|---|
+| YouTube-Agency | Agency/department organization and specialist role design | Borrow role separation; do not copy a large fixed bot roster |
+| Cowork Forge | Lifecycle orchestration, durable artifacts and human-facing workbench | Verify state persistence; Engineering OS remains task authority |
+| MetaGPT | SOP-based role collaboration and structured handoffs | SOPs do not enforce permissions, leases or independent verification |
+| cto-agent-team | Dispatch, ownership leases and verification-oriented task execution | Reuse Hub/Engineering OS contracts rather than adding another scheduler |
+| TAKT | Declarative agent topology and workflow configuration | Keep configuration provider-neutral and validate it against canonical role schemas |
+| Agency Swarm | Configurable agent/tool composition and inter-agent communication | Bound message fan-out, tool grants and shared-memory behavior |
+
+These are pattern references, not an adoption decision or an assertion about current upstream quality. Before an implementation agent integrates any candidate, it must re-check the exact repository, license, maintenance activity, API/version, security model, persistence, failure behavior and operating cost.
+
+Keep Hermes optional until a fair benchmark demonstrates value over the native workflow. Compare candidates on equivalent golden tasks, repository revisions, acceptance criteria, tool access, context budgets and concurrency. Measure accepted-task quality, rework, wall time, cost/usage, conflict rate, recovery and security outcomes. Do not select a framework based on popularity, agent count or a single successful demonstration.
+
+
+### Software Agency engineering lifecycle
+
+The Software Agency discussion distinguishes its business/opportunity pipeline from the engineering delivery lifecycle. The agency may qualify a lead, prepare a proposal and obtain client acceptance before engineering execution begins. Once a project is approved, use this adaptable nine-stage delivery sequence:
+
+1. **Discovery and intake:** clarify the request, existing system, users, constraints, desired outcome and unknowns.
+2. **Product definition:** create the PRD or lightweight brief, stories, non-goals, acceptance examples and success measures; obtain owner approval.
+3. **Research and architecture:** inspect the repository and canonical docs, compare options, define module boundaries/interfaces, record ADRs and failure/migration strategy.
+4. **UX/UI design:** define user journeys, information architecture, responsive states, accessibility and design-system constraints when the change has a user interface.
+5. **Planning and task DAG:** create dependency-aware tasks with explicit owners, file scopes, base revisions, isolated worktrees, test-impact plans, budgets and exit criteria.
+6. **Implementation:** build a thin vertical slice, use TDD and short feedback loops, and parallelize only independent tasks after shared contracts are agreed.
+7. **Testing and independent review:** run project-metadata-selected checks, capture commands and exit codes, perform relevant security/accessibility/browser checks, and keep reviewer independent from builder.
+8. **Delivery:** prepare PR, evidence, release notes and rollback plan; merge, release and deployment remain human-approved.
+9. **Knowledge compounding:** update project docs/ADRs and propose reusable skills or Brain notes only from verified evidence with scope, provenance and owner-reviewed promotion.
+
+Each stage needs explicit inputs, outputs, owner, acceptance gate, failure/return path and evidence. This is a workflow template, not a mandatory nine-agent chain; omit a stage only when the change genuinely does not need it and record why. Parallelism is allowed within a stage only for dependency-ready tasks with disjoint write scopes and isolated worktrees. Engineering OS owns task state, AI Hub owns run/policy/budget/audit state, Agent Intelligence owns role contracts, and Brain systems own scoped knowledge. Do not add a second stage engine or state store.
 
 ## 4. Agent-team workbench as a product surface
 
-The agent-team website discussion is a product/UI layer over the existing engineering platform, not a request for a second orchestration backend. Use the existing [Agent-Team Workbench product UX](agent-team-workbench-product-ux.md) and [Herdr terminal workspace guide](herdr-multi-agent-terminal-workspace.md) as the detailed references.
+The agent-team website discussion is a product/UI layer over the existing engineering platform, not a request for a second orchestration backend. Use section 12 of the [AI-native discussion-to-implementation map](ai-native-discussion-to-implementation-map.md) for the agency website/workbench requirements and [Herdr terminal workspace](herdr-multi-agent-terminal-workspace.md) for the optional operator terminal surface. Keep the agency domain as a capability pack over the existing platform.
 
 A project-first workbench can expose:
 - project creation/import and project-specific configuration;
@@ -252,9 +282,78 @@ Merged means repository artifacts were accepted into the repository; it does not
 - [Dify workflow architecture](dify-workflow-orchestration.md) and [Dify implementation plan](dify-implementation-plan.md)
 - [Agent Intelligence architecture](agent-intelligence-architecture.md)
 - [AI development orchestrator](ai-development-orchestrator.md)
-- [Agent-Team Workbench product UX](agent-team-workbench-product-ux.md) and [Herdr terminal workspace](herdr-multi-agent-terminal-workspace.md)
+- [AI-native discussion-to-implementation map](ai-native-discussion-to-implementation-map.md) and [Herdr terminal workspace](herdr-multi-agent-terminal-workspace.md)
 - [Personal Visibility Agency](personal-visibility-agency.md) and [Personal Visibility OS](personal-visibility-os-architecture.md)
 - [AI-native engineering control plane](ai-native-engineering-control-plane.md)
 - [Design-first AI-native engineering playbook](design-first-ai-native-engineering-playbook.md)
 - [AI-native discussion-to-implementation map](ai-native-discussion-to-implementation-map.md)
 - [Supervised local agent execution worker](supervised-local-agent-execution-worker.md)
+
+
+## 11. Software Agency delivery lifecycle and client boundaries
+
+The Software Agency is a **domain workflow over the existing platform**, not a separate agent framework, CRM, scheduler or task system. It composes the roles and mechanisms above into a client-to-delivery operating model.
+
+### 11.1 Commercial pipeline and kickoff gate
+
+Section §3 defines the nine-stage engineering delivery lifecycle. The agency adds a commercial pipeline before engineering work begins:
+
+`new → qualifying → qualified / declined → discovery → solution_review → proposal_draft → proposal_approved → proposal_sent → accepted / rejected / expired → kickoff_ready`.
+
+A proposal becoming `accepted` is the explicit gate for kickoff. Acceptance must bind to the exact proposal version and evidence. A changed scope, amount, delivery date or responsibility requires a new proposal/change request and approval. Never infer acceptance from an agent summary or ambiguous message.
+
+If no CRM or contract system has been selected, keep those concerns behind an adapter boundary and use versioned synthetic files for the first prototype. Do not create a generic CRM database in this repository. Once a project is approved, Engineering OS remains the only task-state authority.
+
+### 11.2 Canonical agency artifacts
+
+| Artifact | Minimum information | Owner |
+|---|---|---|
+| Opportunity | Source, requester, problem, desired outcome, qualification owner and decision | Existing CRM/intake integration or approved intake record |
+| Discovery brief | Actors, current state, evidence, assumptions, glossary, risks and outcomes | Project Brain source artifact |
+| Solution/estimate | Options, dependencies, estimate range/confidence, exclusions and risks | Human-approved proposal workflow |
+| Proposal | Immutable version, scope, deliverables, terms, responsibilities, expiry and acceptance reference | Contract/proposal system |
+| Project charter | Accepted proposal, scope baseline, stakeholders, milestones, communication and access policy | Project system; Engineering OS project reference |
+| Change request | Scope delta, impact, revised estimate/date and approval | Existing project/contract owner |
+| Delivery plan | Task DAG, dependencies, owner files, runtime requirements, budgets and verification | Engineering OS |
+| Execution evidence | Base SHA, worktree/branch, changed paths, commands, exit codes and artifact references | Hub run + Engineering OS evidence |
+| QA/release report | Acceptance map, test/review evidence, residual risks and rollback plan | Project artifacts + Engineering OS evidence |
+| Handover/retrospective | Delivered version, operations, support, outcomes and proposed lessons | Project artifacts; draft Brain proposal |
+
+Original client artifacts remain authoritative. Summaries, embeddings, workflow views and dashboards are derived data and must retain source references, revisions/hashes, sensitivity and freshness.
+
+### 11.3 Client communication and commercial safety
+
+Agents may research, analyze and draft. They must not independently:
+- send client email/chat, proposals, invoices, public updates or other external communications;
+- accept or amend contracts, pricing, refunds, delivery dates or commercial commitments;
+- expand scope, authorize spending or promise service levels;
+- publish code, screenshots, previews or case studies outside the approved audience.
+
+A human must approve each external action. Bind approval to the exact project, action type, recipient/destination, content hash/version and relevant proposal version. Any change to recipient, content, amount, date or target invalidates approval. Keep internal notes separate from client-visible artifacts.
+
+### 11.4 Client data isolation
+
+- Give each engagement a distinct project identity, Brain scope, repository/workspace and authorization boundary.
+- Deny cross-client retrieval by default, including global search, dashboards, caches, analytics and agent context.
+- Keep client source, credentials, personal data and proprietary material out of public fixtures, shared prompts and global Brain knowledge by default.
+- Store secrets in approved secret stores; inject only into the minimum authorized runtime boundary. Never place secrets in prompts, logs, tickets, memory or test snapshots.
+- Promote a client-derived lesson to shared knowledge only after rights review, redaction and explicit owner approval.
+- Use synthetic client records and test identities for automated acceptance. Never use personal SSO or a production client identity as a fixture.
+
+### 11.5 Personal Visibility OS is a separate domain
+
+Personal Visibility OS (identity, personal brand, networking, career opportunities and social publishing) may reuse generic BrainSystem, Agent Intelligence, Engineering OS and Hub capabilities. It is not a client project or an agency workspace. Keep personal identity, relationships, career records, social accounts and publishing permissions in a separate domain and data scope. Publishing, replying, messaging and job applications require explicit human approval. Do not mix personal data with agency/client context or create product-specific private data in this generic repository.
+
+### 11.6 Agency pilot measures and implementation order
+
+Measure qualification-to-proposal and proposal-to-acceptance conversion, estimate range versus actual effort, requirement changes caused by missed assumptions, client-agreed outcome attainment, support load, escaped defects, review/intervention time, approval latency, rework and verified cost per accepted outcome. Report sample size and scope changes. Do not optimize conversion or lower intervention at the expense of honest qualification, consent, quality or necessary approvals.
+
+A future implementation agent should:
+1. Map each stage/artifact/action to its existing canonical owner and schema.
+2. Add versioned workflow templates and role profiles using the existing registries.
+3. Build a synthetic lead-to-approved-project-to-delivery-task-to-independent-verification vertical slice.
+4. Add negative tests for proposal-version mismatch, missing approval, cross-client retrieval, secret leakage, scope expansion, duplicate events and worker cancellation.
+5. Add a read-only workbench projection only after the synthetic lifecycle and access tests pass.
+6. Pilot with one permissioned project; keep client communication, commercial commitments, merge, release and deployment human-gated.
+
+Stop after the synthetic vertical slice until owner review and evidence justify live integration or a dashboard expansion.
