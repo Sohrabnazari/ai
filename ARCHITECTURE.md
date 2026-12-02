@@ -59,6 +59,12 @@ The remote coding hub is a separate runtime product. Its architecture and H0-H6 
 
 Prefer a separate `ai-hub` server repository so the kit's release cadence remains independent from database migrations, server deployments, and worker images. Private Global Brain data also remains outside this public repository.
 
+## AI-assisted development orchestrator contracts
+
+The focused four-module design is documented in [docs/ai-development-orchestrator.md](docs/ai-development-orchestrator.md). Its provider-neutral contracts live under `core/contracts/`, with machine-readable execution-plan and registry schemas under `schemas/` and `registry/`.
+
+This repository defines the reusable module boundaries and validation fixtures. Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager runtime code remains in the separate AI Coding Hub/runtime repository. The implementation sequence and progress are tracked in [docs/ai-development-orchestrator-plan.md](docs/ai-development-orchestrator-plan.md).
+
 ## Repository rules
 
 1. No product-named directories.
@@ -69,3 +75,8 @@ Prefer a separate `ai-hub` server repository so the kit's release cadence remain
 6. Placeholder packs are not registered.
 7. Skills CLI installation remains separate from pack installation.
 8. Runtime secrets, private Brain data, and project source do not belong here.
+
+
+### Agent Router policy and evidence boundary (orchestrator Phase 4)
+
+The Agent Router resolves only approved roles to configured model aliases. A route is allowed only by matching operator preflight evidence for the same Claude Code provider and alias. Synthetic fixtures, missing evidence, failed evidence, or mismatched aliases block dispatch. Routing never grants tools, write scope, task ownership, or completion authority. Runtime dispatch remains in the separate AI Coding Hub.

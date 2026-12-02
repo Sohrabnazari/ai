@@ -1,7 +1,7 @@
 {
-  "claim_id": "clm_fixture-claim-001",
-  "project_id": "prj_example-portal",
-  "task_id": "tsk_example-api-contract",
+  "claim_id": "clm_fixture-001",
+  "project_id": "prj_fixture-001",
+  "task_id": "tsk_fixture-001",
   "owner": {
     "type": "agent",
     "id": "worker-fixture-01"
@@ -11,10 +11,15 @@
     "src/components/Button.test.tsx"
   ],
   "access_mode": "exclusive_write",
-  "base_revision": "abcdef1234567",
+  "base_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "fencing_token": 1,
   "lease_started_at": "2026-11-29T10:00:00Z",
   "lease_expires_at": "2026-11-29T10:15:00Z",
   "heartbeat_at": "2026-11-29T10:05:00Z",
-  "status": "active"
+  "status": "active",
+  "worker_id": "worker-fixture",
+  "workspace_id": "workspace-fixture",
+  "access": "write",
+  "acquired_at": "2026-11-29T10:00:00Z",
+  "expires_at": "2026-11-29T10:30:00Z"
 }
