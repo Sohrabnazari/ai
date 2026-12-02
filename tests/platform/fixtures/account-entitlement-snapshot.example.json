@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_id": "synthetic-snapshot-001",
+  "account_ref": "fixture-claude-primary",
+  "provider": "claude_code",
+  "captured_at": "2026-11-29T12:00:00Z",
+  "account_state": "available",
+  "authentication": {
+    "state": "authenticated",
+    "method": "native_subscription",
+    "confidence": "observed",
+    "verified_at": "2026-11-29T11:55:00Z"
+  },
+  "billing_mode": "subscription",
+  "plan": {
+    "tier": "max",
+    "label": "Synthetic example paid tier",
+    "status": "active",
+    "evidence_source": "operator_assertion",
+    "confidence": "operator_asserted",
+    "verified_at": "2026-11-29T11:50:00Z"
+  },
+  "capabilities": [
+    {
+      "key": "model_access",
+      "value": "opus",
+      "state": "available",
+      "source": "provider_cli",
+      "confidence": "observed",
+      "verified_at": "2026-11-29T11:55:00Z"
+    },
+    {
+      "key": "tool_access",
+      "value": "subagents",
+      "state": "available",
+      "source": "runtime_probe",
+      "confidence": "observed",
+      "verified_at": "2026-11-29T11:55:00Z"
+    }
+  ],
+  "usage": {
+    "state": "unknown",
+    "source": "unknown",
+    "confidence": "unknown"
+  },
+  "source": "synthetic fixture; not a real account or provider response"
+}

@@ -1,17 +1,29 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Sohrabnazari/ai/schemas/claude-account-entitlement.schema.json",
-  "title": "Claude account entitlement snapshot",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/claude-account-entitlement.schema.json",
+  "title": "Claude Code account entitlement snapshot",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
     "snapshot_id",
-    "observed_at",
     "provider",
     "plan_tier",
-    "plan_source",
+    "auth_method",
+    "api_key_env_present",
     "subscription_status",
+    "authentication_state",
+    "authentication_observed_at",
+    "plan_evidence",
+    "usage_evidence",
+    "usage_state",
+    "usage_observed_at",
+    "available_model_aliases",
+    "models_observed_at",
+    "ultra_verification",
+    "models_source",
+    "observed_at",
+    "plan_source",
     "cli",
     "assessment",
     "execution",
@@ -24,7 +36,8 @@
     },
     "snapshot_id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
     },
     "observed_at": {
       "type": "string",
@@ -35,10 +48,17 @@
     },
     "plan_tier": {
       "enum": [
-        "unknown",
         "free",
         "pro",
         "max",
+        "ultra",
+        "team_standard",
+        "team_premium",
+        "enterprise_seat",
+        "enterprise_usage_based",
+        "api_payg",
+        "unknown",
+        "max_20x",
         "team",
         "enterprise"
       ]
@@ -52,8 +72,11 @@
     },
     "subscription_status": {
       "enum": [
-        "unknown",
         "active",
+        "trial",
+        "expired",
+        "suspended",
+        "unknown",
         "inactive"
       ]
     },
@@ -153,6 +176,145 @@
           "const": false
         }
       }
+    },
+    "auth_method": {
+      "enum": [
+        "claude_subscription",
+        "api_key",
+        "bedrock",
+        "vertex",
+        "foundry",
+        "unknown"
+      ]
+    },
+    "api_key_env_present": {
+      "type": "boolean"
+    },
+    "plan_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "source",
+        "observed_at"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "verified",
+            "unverified"
+          ]
+        },
+        "source": {
+          "enum": [
+            "claude_settings_billing",
+            "team_admin",
+            "manual_confirmation",
+            "unknown"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "usage_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "confidence",
+        "source",
+        "capture_mode"
+      ],
+      "properties": {
+        "confidence": {
+          "enum": [
+            "authoritative",
+            "observed",
+            "estimated",
+            "unknown"
+          ]
+        },
+        "source": {
+          "enum": [
+            "claude_code_usage",
+            "claude_settings_usage",
+            "team_admin",
+            "unknown"
+          ]
+        },
+        "capture_mode": {
+          "enum": [
+            "manual_observation",
+            "provider_native",
+            "admin_console"
+          ]
+        }
+      }
+    },
+    "usage_state": {
+      "enum": [
+        "available",
+        "near_limit",
+        "limit_reached",
+        "unknown",
+        "unavailable"
+      ]
+    },
+    "usage_observed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "available_model_aliases": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9._-]{1,80}$"
+      }
+    },
+    "models_observed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "ultra_verification": {
+      "enum": [
+        "verified",
+        "unverified",
+        "not_applicable"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "models_source": {
+      "enum": [
+        "claude_code_model",
+        "unknown"
+      ]
+    },
+    "authentication_state": {
+      "enum": [
+        "verified",
+        "unverified",
+        "expired",
+        "unknown"
+      ]
+    },
+    "authentication_observed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
     }
   },
   "allOf": [
