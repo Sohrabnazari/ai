@@ -48,6 +48,8 @@ Never dump the full environment to test credentials. Use a synthetic sentinel an
 
 ## H0-02 — worker isolation
 
+Use the [Docker worker-isolation smoke probe](h0-worker-isolation-probe.md) for a narrow, opt-in check of container identity, mounts, read-only root, capabilities, no-new-privileges, and configured resource limits. It deliberately does not claim the full H0-02 exit gate.
+
 Use a disposable VM or isolated test host. Record container runtime version, worker image digest, kernel, security profile, mounts, capabilities, resource limits, and network policy.
 
 | Scenario ID | Test | Required evidence |

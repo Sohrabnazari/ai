@@ -1,8 +1,9 @@
-## Unreleased — H0-03 deployment, identity, and secrets proposal\n\n- Added ADR-H0-004 with a conservative single-user, VPN-only, OIDC, secret-isolation, trusted-repository, and hardened-worker proposal.\n- Added a machine-readable deployment profile and schema; every recommendation remains proposed or owner-input-required, with owner approval and H1 authorization explicitly false.\n- Kept all target-server facts, provider eligibility, identity-provider selection, retention, RPO/RTO, and resource limits unknown until inspected or approved.\n- Added CI validation for the profile's shape and safety invariants. No server, firewall, credentials, provider account, or deployment was changed.\n\n## Unreleased — H0 deployment ADR owner constraints
+## Unreleased — H0-02 Docker worker-isolation smoke probe
 
-- Recorded the owner-confirmed self-hosted, semi-autonomous, and unified-orchestration constraints separately from unapproved deployment details.
-- Kept the deployment profile and H1 authorization false until host inventory, identity, secret storage, provider, worker, retention, and recovery evidence are reviewed.
-- Added schema validation and regression coverage so confirmed product constraints cannot silently drift.
+- Added an explicitly invoked, digest-pinned, no-pull Docker smoke probe for a disposable test host. It verifies non-root execution, a read-only root filesystem, dropped capabilities, no-new-privileges, mount boundaries, and configured resource limits.
+- Reused the existing H0 scenario evidence schema; evidence files are exclusive-created with owner-only permissions.
+- Added offline mocked-Docker regression tests and CI coverage. CI does not launch containers or provider tasks.
+- Network egress is deliberately recorded as not supported by this narrow probe; H0 remains incomplete pending full worker and provider evidence.
 
 ## Unreleased — H0 redacted host inventory collector
 
