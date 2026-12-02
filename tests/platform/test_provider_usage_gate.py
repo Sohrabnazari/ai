@@ -61,11 +61,11 @@ class ProviderUsageGateTests(unittest.TestCase):
         record["billing_mode"] = "api_metered"
         self.assertEqual(GATE.evaluate(record, now=self.now)["reason"], "billing_not_subscription")
 
-    def test_paid_tier_is_not_an_input_to_usage_availability(self):
+    def test_plan_tier_is_rejected_as_usage_evidence(self):
         record = copy.deepcopy(self.record)
         record["plan_tier"] = "ultra"
-        record["usage_signal"].update({"state": "unknown", "source": "unknown", "confidence": "unknown", "availability": "not_reported"})
-        self.assertEqual(GATE.evaluate(record, now=self.now)["decision"], "needs_human")
+        with self.assertRaises(GATE.GateError):
+            GATE.evaluate(record, now=self.now)
 
     def test_shared_x_pool_is_referenced_not_duplicated_or_summed(self):
         self.assertEqual(self.record["usage_signal"]["shared_pool_ref"], "x-subscription-weekly")
