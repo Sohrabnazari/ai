@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Design-first workflow artifact templates
+
+- Added copy-ready templates for design briefs, decision logs, repository fact reports, domain glossaries, prototype decisions, specifications, vertical tickets, independent reviews, reviewer-first PRs and retrospective proposals.
+- Defined decision-frontier interview rules, facts-versus-decisions ownership, context-aware handoffs, stage gates and ready/done criteria for future coding agents.
+- Linked the templates from the design-first playbook, discussion map and README; D2 now has a concrete documentation deliverable.
+- Kept task state, orchestration, knowledge, skills, approvals and runtime enforcement in their existing canonical owners. Documentation only; no runtime behavior or productivity improvement is claimed.
+
 ## Unreleased — Claude parallel max: sub-agent fan-out and agent teams
 
 - Added the `claude-parallel-max` pack and skill: a three-lane policy (read-only Haiku fan-out up to the sub-agent limit, writer workers at the existing cap, opt-in agent teams of 3 to 5).
