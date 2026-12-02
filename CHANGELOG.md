@@ -1,3 +1,11 @@
+## Unreleased — AI-native context engineering operating model
+
+- Added an implementation specification connecting always-on instructions, progressive skills, task packets, governed persistent memory, hybrid retrieval, optional GraphRAG and current-code intelligence into one task-scoped context supply chain.
+- Defined canonical ownership, context selection/loading, provenance and freshness, memory governance, graph evidence rehydration, prompt-injection and cross-scope protections, context packet contract, evaluation baselines and C0–C7 implementation gates.
+- Reused the existing Brain, Engineering OS, AI Coding Hub, Agent Intelligence and skill/pack contracts; no second memory database, skill registry, orchestrator, task store, vector service or graph database is introduced.
+- Linked the focused memory and GraphRAG companion specifications (PRs #175 and #177) rather than duplicating their tool assessments or retrieval designs.
+- Documentation only. No live data ingestion, runtime integration, infrastructure selection, benchmark or productivity improvement is claimed.
+
 ## Unreleased — Spec-driven coding-agent workflow detail
 
 - Extended the existing design-first engineering playbook with decision-frontier interviews, repository fact-finding versus human-owned decisions, glossary disambiguation, disposable prototypes, explicit specification test seams, context-bounded vertical tickets, dependency-aware parallel implementation, independent two-axis reviews, reviewer-first PR evidence and merge-danger analysis, and governed retrospectives.
