@@ -34,8 +34,8 @@ The registry is `registry/packs.json`. Every registered pack has a manifest vali
 
 - frontend: reusable frontend workflows and templates.
 - review-loop: review and evidence workflows; declares frontend as a dependency.
-- agent-intelligence: provider-neutral role profiles, anti-jobs, context/workflow contracts, and templates.
-- production-engineering: placeholder only on this branch; not registered or installable. The separate Phase 8 draft PR #12 contains the expanded team pack.
+- production-engineering: placeholder only in this Phase 9 base branch; separate Phase 8 work exists on another review branch.
+- personal-visibility: Phase 10 reusable, human-governed social-media and professional-visibility capability.
 
 The dependency graph is acyclic. The safe installer resolves dependencies recursively and installs dependencies before dependents.
 
@@ -54,21 +54,11 @@ The manager supports plan, dry-run install, explicit install --apply, status, an
 
 Rollback checks the transaction lockfile, installed file hashes, and backup hashes before restoring anything. A post-install local edit blocks the entire rollback instead of being overwritten or partially restored.
 
-## Agent intelligence boundary
-
-The registered `agent-intelligence` pack owns reusable role profiles, anti-jobs, context/workflow contracts, and templates. The Engineering OS remains the sole task lifecycle owner; the AI Coding Hub owns runtime sessions, orchestration, provider routing, usage, and run attempts. Agent profiles cannot widen host permissions. Context compilation, workflow scheduling, provider execution, and approval APIs are specified but not implemented in this distribution repository.
-
 ## Remote AI hub boundary
 
 The remote coding hub is a separate runtime product. Its architecture and H0-H6 implementation plan are documented in `docs/remote-ai-hub-architecture.md` and `docs/remote-ai-hub-implementation-plan.md`. The hub consumes pinned versions of this kit; it owns runtime users, projects, tasks, workspaces, workers, secrets, approvals, usage, and artifacts. Those runtime records do not belong in this template repository.
 
 Prefer a separate `ai-hub` server repository so the kit's release cadence remains independent from database migrations, server deployments, and worker images. Private Global Brain data also remains outside this public repository.
-
-## Career Intelligence capability
-
-Career Intelligence is a private Global Brain domain distributed here only as generic schemas, blank templates, skills, and workflows. Its canonical profile, achievement evidence, resume variants, job records, recruiter contacts, applications, and interview notes belong in a private Brain scope. The pack must not copy personal records into public Git or project templates. AIHawk and LinkedIn Skills are optional adapters; external submission, messaging, profile changes, and publishing remain human-approved.
-
-See docs/career-intelligence-architecture.md and docs/career-intelligence-roadmap.md.
 
 ## Repository rules
 
@@ -82,16 +72,6 @@ See docs/career-intelligence-architecture.md and docs/career-intelligence-roadma
 8. Runtime secrets, private Brain data, and project source do not belong here.
 
 
-## Agent Intelligence & Compatibility
+## Personal Visibility boundary
 
-Agent Intelligence is a cross-cutting subsystem, not a sixth data plane and not a replacement for AgentMemory. It consumes canonical Global/Project Brain knowledge, Engineering OS task scope, and shared workflow contracts, then compiles provider-specific context projections through versioned adapters.
-
-Its responsibilities are:
-- versioned provider-independent agent role/profile metadata;
-- canonical instructions and reviewed prompt patterns;
-- scope-safe context compilation with provenance, budget, conflict, and omission records;
-- provider-neutral workflow definitions and provider capability/version records;
-- reproducible evaluation and compatibility evidence;
-- quarantined research intake with human-reviewed promotion.
-
-The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.
+Personal Visibility is a capability pack, not a sixth platform plane or a social-media runtime. It consumes approved Global/Project Brain knowledge and Engineering OS tasks/approvals. Account connections, raw exports, unpublished drafts, personal identifiers, credentials, and analytics remain in private/project storage. Publishing and engagement are human-approved external actions.

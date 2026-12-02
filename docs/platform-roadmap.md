@@ -4,7 +4,7 @@ Status: consolidated roadmap. Phase states distinguish merged work, open draft P
 
 ## Current repository delivery status
 
-The reusable template foundation is on main. Phases 2–7 are represented by six open stacked draft PRs. Phase 8 has two parallel capability-pack draft PRs (#11 and #12). Phase 9 adds Brain ingestion, ownership concurrency, and Hub preflight contracts; Phase 10 adds Agent Intelligence contracts.
+The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. This branch begins implementation of the first four Global Brain / Engineering OS contract milestones.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
@@ -15,11 +15,9 @@ The reusable template foundation is on main. Phases 2–7 are represented by six
 | Safe installer | 1 | Draft PR | #4, depends on #3 |
 | Installer regression/release | 1 | Draft PR | #5, depends on #4 |
 | Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
-| Global Brain | 8 | 2 in progress, 6 planned | B1–B2 in this branch; B3–B8 planned |
-| Engineering OS | 9 | 2 in progress, 7 planned | E1–E2 in this branch; E3–E9 planned |
-| Remote hub runtime | 7 | H0 in progress; H1–H6 planned | H0 evidence protocol; runtime experiments pending |
-| Phase 8 capability expansion | 2 | Draft PR | #11 Architecture Learning Lab; #12 Production Engineering |
-| Phase 10 Agent Intelligence | 8 | In progress | K1–K8 contract artifacts on the Phase 10 branch |
+| Global Brain | 8 | 3 in progress, 5 planned | B1–B3 in this branch; B4–B8 planned |
+| Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 in this branch; E4–E9 planned |
+| Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol/contract work is in this branch; runtime experiments remain not run |
 
 ## Delivery dependency graph
 
@@ -102,19 +100,19 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **41 milestones**, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **39 milestones**, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
-- 8 open draft-PR milestones (F2–F7 and J1–J2).
-- 15 active milestones across the contract implementation branches (B1–B3, E1–E3, H0, K1–K8).
+- 6 open draft-PR milestones (F2–F7).
+- 7 active milestones across the contract implementation branches (B1, B2, B3, E1, E2, E3, H0).
 - 17 planned milestones.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 20
-  bar [1, 8, 15, 17]
+  y-axis "Milestones" 0 --> 18
+  bar [1, 6, 7, 17]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
@@ -152,51 +150,50 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged foundation | 1 | 2.4% |
-| Open draft PR milestones | 8 | 19.5% |
-| Active implementation milestones | 15 | 36.6% |
-| Planned milestones | 17 | 41.5% |
-| **Total** | **41** | **100%** |
+| Merged foundation | 1 | 3.2% |
+| Open stacked draft PR milestones | 6 | 19.4% |
+| Active implementation milestones | 7 | 22.6% |
+| Planned milestones | 17 | 54.8% |
+| **Total** | **31** | **100%** |
 
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
 
 
-## Phase 10 — Agent Intelligence and delegated workflows
+## Personal Visibility Agency — Phase 10
 
-Phase 10 adds provider-neutral agent profiles, explicit anti-jobs, bounded context manifests, delegated workflow DAGs, runtime compatibility declarations, approval boundaries, operational metrics, and reusable templates. See [the Phase 10 plan](agent-intelligence-plan.md).
-
-| Milestone | Deliverable | State | Exit evidence |
+| ID | Deliverable | Acceptance gate | State |
 |---|---|---|---|
-| K1 | Agent definition schema and registry | In progress | Schema, seven example profiles, registry, validator |
-| K2 | Specialist profiles, anti-jobs, and permissions | In progress | Seven role profiles and policy documents; host enforcement remains future work |
-| K3 | Context manifest and compiler policy | In progress | Context schema, fixture, and compiler contract; retrieval service not implemented |
-| K4 | Delegation DAG and workflow contract | In progress | Workflow schema and feature-delivery DAG; scheduler not implemented |
-| K5 | Runtime compatibility matrix | In progress | Five documented projections; OpenCode explicitly unverified |
-| K6 | Action-bound approval integration | In progress | Approval policy contract; API not implemented |
-| K7 | Usage, audit, and operations metrics | In progress | Required evidence/metrics defined; telemetry pipeline not implemented |
-| K8 | Templates and evaluation contract | In progress | Profile/workflow templates and contract validator; runtime evaluator not implemented |
+| M1 | AI employee and agent-team research | Source-linked comparison and license boundaries | In progress |
+| M2 | Agency architecture and privacy boundary | Clear ownership across Brain, Engineering OS, and runtime | In progress |
+| M3 | Specialist roles and publishing policy | Role contracts and human approval gates | In progress |
+| M4 | Profile, content, and community workflows | Reusable procedures with exit criteria | In progress |
+| M5 | Task board and ticket templates | Dependencies, blockers, and evidence fields | In progress |
+| M6 | Social content and profile audit contracts | Schemas, synthetic fixtures, safety validation | In progress |
+| M7 | Pack registration, installer, and CI validation | Safe install and CI evidence | In progress |
+| M8 | Real profile audit and 30-day improvement cycle | Authorized account baseline and measured outcomes | Planned |
 
-### Phase 10 progress
+The Personal Visibility Agency is a capability pack, not a separate runtime or sixth platform plane. Account data stays in private/project storage. See [Phase 10 architecture](personal-visibility-agency.md), [research](personal-visibility-research.md), and [roadmap](personal-visibility-roadmap.md).
 
-- Contract artifacts: 8/8 (100%) on this branch, pending CI and owner review.
-- Runtime implementation/verification: 0/8 (0%).
-- Owner review and merge: pending.
-- No overall completion percentage is claimed; contract coverage is not runtime completion.
+### Updated roadmap counts
 
-~~~mermaid
-xychart-beta
-  title "Phase 10 contract artifact coverage"
-  x-axis ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"]
-  y-axis "Contract coverage (%)" 0 --> 100
-  bar [100, 100, 100, 100, 100, 100, 100, 100]
-~~~
+The machine-readable registry contains 39 milestones across five tracks: 1 merged, 6 draft PR, 14 in progress, and 18 planned. Counts represent milestone states, not effort-weighted completion. Phase 10 kit milestones are on a review branch; M8 requires authorized real account data.
 
-~~~mermaid
-xychart-beta
-  title "Phase 10 runtime verification"
-  x-axis ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"]
-  y-axis "Runtime verification (%)" 0 --> 100
-  bar [0, 0, 0, 0, 0, 0, 0, 0]
-~~~
 
-The phase does not add an agent runner, context retrieval service, distributed scheduler, provider execution adapter, worker fleet, approval API, or runtime database to this repository.
+## Top-level phase map
+
+The repository's current program is organized into **10 top-level phases**. Phase 8 contains two parallel reusable-capability workstreams; they are separate review branches and are not silently merged into this Phase 10 branch.
+
+| Phase | Scope | Repository evidence |
+|---|---|---|
+| 1 | Initial template foundation | Main |
+| 2 | Shared engineering core | Draft PR #1 |
+| 3 | Provider integrations | Draft PR #2 |
+| 4 | Capability pack contracts | Draft PR #3 |
+| 5 | Safe dependency-aware installer | Draft PR #4 |
+| 6 | Installer regression and release safety | Draft PR #5 |
+| 7 | Remote AI Hub architecture | Draft PR #6 and integration follow-ups |
+| 8 | Reusable capability expansions | Architecture Learning Lab PR #11; Production Engineering PR #12 |
+| 9 | Brain ingestion, Engineering OS ownership, and H0 validation contracts | Phase 9 parent branch; runtime H0 experiments remain not run |
+| 10 | Personal Visibility Agency | This review branch / PR |
+
+The Phase 10 workstream has eight subphases (M1–M8), detailed in [the dedicated roadmap](personal-visibility-roadmap.md).

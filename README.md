@@ -20,7 +20,6 @@ providers/gemini/                 Gemini settings and GEMINI.md
 providers/grok/                   Grok workflow and the rules pointer
 packs/frontend/                   frontend pack
 packs/review-loop/                review-loop pack; declares a dependency on frontend
-packs/agent-intelligence/          agent profiles, policies, context, and workflows
 skills/                           skills for npx skills add; not copied into every pack
 installer/                        copy-into.sh and the ownership notes
 registry/                         pack, provider, and skill index
@@ -153,9 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The machine-readable roadmap tracks 41 milestones: 1 merged foundation, 8 open draft-PR milestones (Phases 2–8), 15 active contract milestones across Phases 9–10, and 17 planned milestones. CI validates the platform, Phase 9, Agent Intelligence, and roadmap contracts.
-
-The [Phase 10 Agent Intelligence plan](docs/agent-intelligence-plan.md) defines provider-neutral agent profiles, anti-jobs, context compilation, delegated workflow DAGs, approval boundaries, runtime compatibility, and evaluation templates. It is a contract/pack layer, not a live orchestration service.
+The roadmap tracks 39 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 14 in-progress milestones (B1–B3, E1–E3, H0, and M1–M7) on the current implementation branch, and 18 planned milestones. Phase 10 adds the Personal Visibility Agency track. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -164,4 +161,16 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap currently tracks 41 milestones: 1 merged, 8 represented by open draft PRs (Phases 2–8), 15 active on implementation branches (Phase 9 and Phase 10), and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Personal Visibility Agency — Phase 10
+
+A reusable, human-governed capability for professional profile audits, evidence-based social content, community discovery, and measured iteration. It uses existing pack, skill, task, and approval contracts; it does not store personal account data in this repository.
+
+- [Personal Visibility Agency](docs/personal-visibility-agency.md)
+- [Research evaluation](docs/personal-visibility-research.md)
+- [Data model](docs/personal-visibility-data-model.md)
+- [Eight-phase delivery plan and progress](docs/personal-visibility-roadmap.md)
+- [Installable pack](packs/personal-visibility/README.md)
+- [Distributable skill](skills/personal-visibility-agency/SKILL.md)

@@ -12,5 +12,6 @@
   "agentic-dev": "packs/agentic-dev",
   "claude-multi-model": "packs/claude-multi-model",
   "career-intelligence": "packs/career-intelligence",
-  "agent-intelligence": "packs/agent-intelligence"
+  "agent-intelligence": "packs/agent-intelligence",
+  "personal-visibility": "packs/personal-visibility"
 }

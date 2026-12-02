@@ -15,5 +15,6 @@
   "supervised-release-readiness": "skills/supervised-release-readiness",
   "conversation-archive": "skills/conversation-archive",
   "codex-context-handoff": "skills/codex-context-handoff",
-  "career-intelligence": "skills/career-intelligence"
+  "career-intelligence": "skills/career-intelligence",
+  "personal-visibility-agency": "skills/personal-visibility-agency"
 }

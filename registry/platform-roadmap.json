@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 adds a Personal Visibility capability pack; real account audit is not included.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -240,6 +240,80 @@
           "state": "planned",
           "depends_on": [
             "H5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personal-visibility",
+      "name": "Personal Visibility Agency",
+      "items": [
+        {
+          "id": "M1",
+          "title": "AI employee and agent-team research",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29"
+        },
+        {
+          "id": "M2",
+          "title": "Agency architecture and privacy boundary",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "M1"
+          ]
+        },
+        {
+          "id": "M3",
+          "title": "Specialist roles and publishing policy",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "M2"
+          ]
+        },
+        {
+          "id": "M4",
+          "title": "Profile, content, and community workflows",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "M3"
+          ]
+        },
+        {
+          "id": "M5",
+          "title": "Task board and ticket templates",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "M4"
+          ]
+        },
+        {
+          "id": "M6",
+          "title": "Social content and profile audit contracts",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "M5"
+          ]
+        },
+        {
+          "id": "M7",
+          "title": "Pack registration, installer, and CI validation",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "M6"
+          ]
+        },
+        {
+          "id": "M8",
+          "title": "Real profile audit and 30-day improvement cycle",
+          "state": "planned",
+          "depends_on": [
+            "M7"
           ]
         }
       ]
@@ -955,7 +1029,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 14,
-    "in_progress": 34,
-    "planned": 55
+    "in_progress": 41,
+    "planned": 56
   }
 }

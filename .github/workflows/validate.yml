@@ -33,3 +33,5 @@ jobs:
         run: python3 tests/platform/validate_agent_intelligence.py
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
+      - name: Validate Personal Visibility contracts
+        run: python3 tests/platform/validate_personal_visibility.py
