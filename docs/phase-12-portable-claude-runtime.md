@@ -26,8 +26,8 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P2 | Machine detection and doctor | In progress | OS/architecture/runtime discovery; missing-prerequisite report; no credential inspection |
 | P3 | Portable profile export/import | In progress | Integrity-checked archive; safe import; no secrets; overwrite refused unless explicit |
 | P4 | Cross-platform bootstrap | In progress | OS/package-manager detection, dry-run plan, allowlisted argv-only package installs, and explicit manual native-installer steps |
-| P5 | Project attachment and config projection | In progress | Explicit project-local skill/agent/rule projection, conflict-checked JSON merge, ownership hashes and backups |
-| P6 | Claude runtime adapter evidence | Planned | Pinned CLI capability matrix for sessions, subagents, worktrees, cancellation and structured output |
+| P5 | Project attachment and config projection | Planned — reuse PR #10 | The project-template engine already provides safe pack attachment and native instruction projections; Phase 12 integration/review remains pending |
+| P6 | Claude runtime adapter evidence | In progress | Version-pinned evidence ledger and operator test matrix for sessions, subagents, worktrees, cancellation and structured output; live runs pending |
 | P7 | Usage-aware orchestration and recovery | Planned | Bounded concurrency, resumable attempts, usage-limit pause behavior and audit evidence |
 
 ## Implemented in this branch
@@ -38,6 +38,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 - tests/machine/test_machine.py: profile, archive integrity, secret rejection, unsafe member and overwrite tests.
 - CI runs the machine-profile regression suite.
 - P4 adds `installer/bootstrap.py` with `detect`, `plan`, explicit `apply`, and read-only `upgrade` guidance plus cross-platform safety tests.
+- P6 adds `schemas/claude-cli-compatibility-evidence.schema.json`, `tools/claude_cli_compatibility.py`, the unverified registry example, a runbook, and regression tests.
 
 The doctor reports whether Git and Claude Code executables are available. It deliberately does not inspect authentication; users authenticate locally with Claude Code. Import stores only the profile under the user's XDG configuration directory and never invokes a login flow.
 
@@ -78,24 +79,6 @@ python3 installer/manage.py install /absolute/path/to/project frontend review-lo
 
 Review dry-run output first. The machine profile does not install MCP servers, change global Claude settings, or grant agent permissions.
 
-## P5 — project attachment and Claude configuration projection
-
-The existing safe installer remains the only pack stager. First stage the selected pack dependencies with `installer/manage.py`; then use `installer/attach.py` to project the Claude-specific subset into a project checkout:
-
-```bash
-python3 installer/manage.py plan /path/to/project frontend review-loop
-python3 installer/manage.py install /path/to/project frontend review-loop --apply
-python3 installer/attach.py plan /path/to/project frontend review-loop
-python3 installer/attach.py apply /path/to/project frontend review-loop --yes
-python3 installer/attach.py status /path/to/project
-```
-
-P5 projects only `.claude/skills/<skill>/SKILL.md`, top-level pack agents into `.claude/agents/`, pack instructions into `.claude/rules/`, and the selected packs' JSON settings into `.claude/settings.json`. The settings merge preserves unrelated keys, appends unique array entries, and refuses conflicting scalar values. `--no-settings` skips the JSON projection. Existing unowned files with different content and previously managed files whose hashes drifted are conflicts, not overwrite targets.
-
-The ownership ledger is `.ai/project-attachments.json`; file backups are stored under `.ai/backups/project-attachments/`. `installer/attach.py status` reports drift. Pack staging and project projection are separate explicit operations so the existing safe installer remains the source of truth for pack ownership. For safety, any post-attachment edit to the managed `.claude/settings.json` currently blocks a subsequent re-attach until reviewed; unrelated keys are preserved during the initial merge, but the tool does not try to infer ownership of later manual edits.
-
-The tool does not write user-scope `~/.claude` settings, MCP credentials, root `CLAUDE.md` or `AGENTS.md`, project source, `.env`, or private Brain content. It does not scan or attach a private project automatically.
-
 ## Security boundaries
 
 - Never export Claude OAuth/session state, API keys, browser cookies, environment variables, .env files, SSH keys, MCP credentials, or private Brain data.
@@ -109,6 +92,13 @@ The tool does not write user-scope `~/.claude` settings, MCP credentials, root `
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: 5 are in progress and 2 are planned. The initial implementation slices are present but remain open until CI and review pass. The bootstrap plan and allowlisted package-manager actions are implemented in the stacked P4 PR; update commands are printed for operator review and never executed automatically. P5 project-local projection is implemented on this branch. Real-machine and real-project verification remain pending. Project attachment tooling is staged for review; no private project was attached. Live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
+Phase 12 has 7 milestones: 5 are in progress and 2 are planned. P1–P4 have implementation artifacts; P5 reuses the safe project-template engine in PR #10 but still needs integration/review; P6 now has a versioned capability ledger and test runbook. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 remains planned.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
+
+
+## P6 runtime compatibility evidence
+
+See [P6 runbook](phase-12-runtime-compatibility.md), [evidence schema](../schemas/claude-cli-compatibility-evidence.schema.json), and [unverified example](../registry/claude-cli-compatibility.example.json).
+
+The matrix captures five capabilities. It does not run paid model tasks in CI. The local \`init\` command reads only \`claude --version\`; the operator runs each test in a disposable repository and records a SHA-256 digest of a sanitized evidence file. The committed example remains 0/5 verified.

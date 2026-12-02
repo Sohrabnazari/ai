@@ -1,14 +1,12 @@
 # Changelog
 
-## Unreleased — Phase 12 P5 Project attachment
+## Unreleased — Phase 12 P6 Claude Code runtime compatibility evidence
 
-- Added `installer/attach.py` to project selected, already-staged packs into Claude Code project scope.
-- Projects registered skills, top-level pack agents, and pack instructions into `.claude/skills`, `.claude/agents`, and `.claude/rules`.
-- Added a conflict-checked structured merge for `.claude/settings.json`; unrelated keys are preserved, arrays are deduplicated, and conflicting scalar values are rejected.
-- Added a SHA-256 ownership ledger, drift reporting, atomic writes, and timestamped backups under `.ai/`.
-- Added project attachment lock schema and offline tests for idempotency, conflicts, symlinks, drift, and preservation of existing settings.
-- No user-scope settings, MCP secrets, root instructions, project source, or private Brain content are modified.
-- Real-project smoke testing remains pending.
+- Added a versioned capability evidence schema and an explicitly unverified example for sessions, subagents, worktrees, cancellation, and structured output.
+- Added a private local evidence ledger that captures only CLI version/host metadata and SHA-256 evidence digests; raw prompts, output, credentials, and private paths are never stored.
+- Added a runbook with bounded operator-run test scenarios and exact CLI references.
+- Reused PR #61's existing Haiku JSON preflight rather than duplicating its bounded edit test.
+- Added standard-library regression tests and CI validation. Live authenticated runtime checks remain pending; P6 is in progress, not complete.
 
 ## Unreleased — Phase 12 Portable Claude Max machine kit
 
@@ -17,7 +15,7 @@
 - Added read-only detection and dry-run planning plus an explicit apply command restricted to fixed package-manager argument vectors (no shell execution).
 - Kept Linux native Claude Code installation as an operator-run step; no remote install script is executed by the bootstrap.
 - Added cross-platform plan and execution-safety regression tests.
-- Updated Phase 12 P20 state to in progress; real-machine smoke tests remain pending.
+- Updated Phase 12 P4 state to in progress; real-machine smoke tests remain pending.
 
 - Added a strict, versioned machine-profile schema and a Claude Code / Max profile that inherits model selection from local Claude Code settings.
 - Added machine detection and doctor commands for Git and Claude Code prerequisites without inspecting authentication state.
