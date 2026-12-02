@@ -9,6 +9,15 @@
 
 # Changelog
 
+## Unreleased — Personal Visibility operating contracts
+
+- Added a timezone-aware recommended routine schedule with budgets, dependencies, pause/recovery behavior, and no automatic external actions.
+- Added an append-only user correction and voice-learning policy with explicit precedence and immutable safety controls.
+- Added a performance-review workflow, weekly report, voice profile, and correction-record templates.
+- Registered all new artifacts in the Personal Visibility install manifest and extended role contracts and the task board.
+- No schedules are activated and no social accounts are accessed or modified.
+
+
 ## Unreleased — Personal Visibility offline rehearsal
 
 - Added an explicitly synthetic 30-day reporting fixture for LinkedIn, X, GitHub, and blog metrics.

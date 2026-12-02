@@ -37,3 +37,5 @@ jobs:
         run: python3 tests/platform/validate_personal_visibility.py
       - name: Validate synthetic Personal Visibility 30-day rehearsal
         run: python3 tests/platform/validate_personal_visibility_cycle.py
+      - name: Validate Personal Visibility schedules, learning, and reporting
+        run: python3 tests/platform/validate_personal_visibility_operations.py
