@@ -54,7 +54,8 @@ Phase 13 retains **6 canonical work packages (Q1–Q6)**. This is a Q5 capacity/
 |---|---:|---:|
 | Q1–Q6 work packages with artifacts | 6/6 | 6/6 |
 | Q1–Q6 accepted complete | 0/6 | 0/6 |
-| Q5 capacity sub-items with artifacts | 7/7 | 8/8 |
+| Q5 capacity sub-items with artifacts | 8/8 | 9/9 |
+| Q5 P8 + usage + capacity integration adapter | 0/1 | 1/1 |
 | Q5 provider-neutral usage-gate contract | 0/1 | 1/1 |
 | Live provider account verifications | 0 | 0 |
 | Verified provider-neutral usage adapters | 0/5 | 0/5 |
@@ -87,7 +88,7 @@ xychart-beta
 - [x] Unknown, stale and non-authoritative evidence fails closed.
 - [x] Synthetic fixture and regression coverage.
 - [ ] Update source register only after a provider documents a supported read-only interface and terms.
-- [ ] Integrate the new contract into the P13 capacity adapter after a separate review; do not silently reinterpret existing Claude P7 decisions.
+- [x] Integrate the provider-neutral contract into a separate P8 + Q5 + P13 adapter; preserve the Claude-specific P7 compatibility path.
 - [ ] Verify real accounts locally with operator authorization; keep all real snapshots outside Git.
 - [ ] Live dispatch, concurrency canaries and scale-up require explicit operator approval.
 
