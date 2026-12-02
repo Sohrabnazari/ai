@@ -11,8 +11,9 @@ Fill the command fields in `tickets/PROJECT.md` from this checkout before starti
 - [ ] 7. Evidence. Write `tickets/<id>.evidence.json` from the verifier's exit codes and the commit.
 - [ ] 8. Document. Update the docs this behavior makes wrong, or record that behavior did not change.
 - [ ] 9. Pull request. Commit on the ticket branch and open the pull request. The advisor sees the evidence before `done`.
+- [ ] 10. Human review. A person reviews and merges. Name the risk tier on the ticket in step 1, and keep Prohibited work away from agents. The agent does not merge or deploy.
 
-A ticket cannot move from `implement` to `done`. The path is evidence, then review, then the advisor, then `done`.
+A ticket cannot move from `implement` to `done`. The path is evidence, then review, then the advisor, then human review, then `done`.
 
 Two tickets run together only when their `owner_files` lists do not overlap.
 

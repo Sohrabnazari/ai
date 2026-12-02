@@ -7,6 +7,8 @@ on:
       - main
       - "feat/phase-*"
       - "feat/ai-native-*"
+      - "feat/project-template-*"
+      - "feat/claude-ultra-*"
 
 permissions:
   contents: read
@@ -25,6 +27,8 @@ jobs:
         run: python3 tests/packs/validate.py
       - name: Test safe installer
         run: python3 tests/installer/test_manage.py
+      - name: Test project template generator
+        run: python3 -m unittest discover -s tests/templates -v
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
       - name: Validate execution profiles and autonomy presets

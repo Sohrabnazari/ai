@@ -127,7 +127,7 @@ Model aliases such as fast, balanced, and reasoning map to provider/model versio
 
 ## Project template generation
 
-The canonical project AI configuration is `.ai/`. A versioned template composes:
+The canonical project AI configuration is `.ai/`. The first project template CLI is documented in [templates/README.md](../templates/README.md) and exposed through `python3 installer/project.py`. A versioned template composes:
 
 - Core instructions and workflow contracts.
 - One or more capability packs.
