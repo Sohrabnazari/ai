@@ -1,3 +1,6 @@
+## 2026-12-02
+- Consolidated conversation-to-repository change preflight into the design-first playbook, discussion map and README alongside the D2 artifact templates; closed duplicate draft PR #188 in favor of PR #190.
+
 # Changelog
 
 ## Unreleased — Design-first workflow artifact templates
