@@ -6,8 +6,7 @@ on:
     branches:
       - main
       - "feat/phase-*"
-      - "feat/ai-native-*"
-      - "feat/dify-*"
+      - "feat/architecture-learning-lab-*"
 
 permissions:
   contents: read
@@ -15,6 +14,22 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: lab
+          POSTGRES_PASSWORD: lab
+          POSTGRES_DB: architecture_lab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lab -d architecture_lab"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://lab:lab@localhost:5432/architecture_lab
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,7 +41,26 @@ jobs:
         run: python3 tests/packs/validate.py
       - name: Test safe installer
         run: python3 tests/installer/test_manage.py
-      - name: Validate Dify workflow DSL prototypes
-        run: python3 tests/dify/validate_workflows.py
-      - name: Validate integrated platform roadmap
-        run: python3 tests/platform/validate_roadmap.py
+      - name: Validate Architecture Learning Lab contracts
+        run: python3 examples/architecture-learning-lab/scripts/validate_contract.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Enable pinned pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.22.0 --activate
+      - name: Install Phase 2 dependencies
+        working-directory: examples/architecture-learning-lab
+        run: pnpm install --no-frozen-lockfile
+      - name: Typecheck Phase 2 monolith
+        working-directory: examples/architecture-learning-lab
+        run: pnpm typecheck
+      - name: Apply PostgreSQL migration and fixtures
+        working-directory: examples/architecture-learning-lab
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+      - name: Run Phase 2 PostgreSQL integration scenarios
+        working-directory: examples/architecture-learning-lab
+        run: pnpm test
