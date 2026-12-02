@@ -40,7 +40,7 @@ An upgrade passes only when every item for that component passes. Stop at the fi
 | 15 | Data | Existing sessions are still listed after the upgrade |
 | 16 | Configuration | `opencode.jsonc` loads and the configured provider answers one short prompt |
 | 17 | MCP | Each configured server connects |
-| 18 | T3 Code | If T3 Code is used, it connects to this OpenCode version |
+| 18 | T3 Code | The T3 Code desktop app and `t3` connect to this OpenCode version, and a short task runs through it |
 
 ## Cursor Agent
 
