@@ -1,3 +1,9 @@
+## Unreleased — Second Brain Core P1.1 storage discovery
+
+- Added a read-only Ubuntu storage discovery helper for block devices, filesystem/mount identity, exact mount-point detection, and capacity.
+- UUID output is opt-in; default output omits filesystem UUIDs, and the helper never mounts, unmounts, edits configuration, or mutates files.
+- Added mocked-command regression tests and CI coverage. Actual workstation evidence remains pending; runtime completion is unchanged at 0/6.
+
 ## Unreleased — Second Brain Core workstation storage foundation
 
 - Added the Ubuntu ext4 HDD / SSD workspace placement contract and non-destructive mount/migration runbook.
