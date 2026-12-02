@@ -231,3 +231,60 @@ Reuse rather than recreate:
 **Repository boundary:** keep this public repository focused on reusable contracts, templates, examples, validators and documentation. The private AI Hub runtime, live dashboard deployment, local controller, credentials, provider sessions and personal Brain data belong in their existing runtime/private repositories.
 
 **Implementation status:** design guidance only. This document does not claim that a Software Agency dashboard, multi-agent runtime, local model worker or nine-stage automation pipeline has been deployed or verified.
+
+
+## 9. Commercial lifecycle, client boundaries and approval controls
+
+The nine-stage SDLC starts at discovery/intake. For agency operations, qualify a request before committing delivery capacity or creating an engineering project. Treat the following commercial sub-states as domain workflow states owned by the approved CRM/proposal integration or project intake adapter—not as a replacement Engineering OS task state machine:
+
+`new → qualifying → qualified / declined → discovery → solution_review → proposal_draft → proposal_approved → proposal_sent → accepted / rejected / expired → kickoff_ready`.
+
+A proposal becoming `accepted` is the explicit gate for project kickoff. The state transition must reference the exact proposal version and acceptance evidence. An amended proposal invalidates earlier acceptance for the changed scope. Do not infer acceptance from an email reply, agent-generated summary or verbal note without an authorized human recording the decision.
+
+### Commercial artifacts
+
+| Artifact | Required information | Owner |
+|---|---|---|
+| Opportunity/intake | Source, requester, problem, desired outcome, constraints, qualification owner and decision reason | CRM/intake integration |
+| Discovery brief | Stakeholders, current process, evidence, assumptions, domain glossary, risks, goals and non-goals | Project Brain source artifact |
+| Solution/estimate | Options, dependencies, estimate range, confidence, exclusions and risks | Human-approved proposal workflow |
+| Proposal | Immutable version, deliverables, exclusions, commercial terms, responsibilities, expiry and acceptance reference | Contract/proposal system |
+| Project charter | Accepted proposal reference, scope baseline, stakeholders, milestones, communication policy and access scope | Project system + Engineering OS project reference |
+| Change request | Requested scope delta, impact, revised estimate/date, affected acceptance and approval | Existing project/contract owner |
+
+If no CRM or contract system is selected, keep this as a documented adapter boundary and use versioned files for the first synthetic prototype. Do not create a generic CRM database as part of this engineering kit.
+
+### Client communication and commercial authority
+
+Agents may prepare drafts and internal analysis. They must not independently:
+- send client emails, chat messages, proposals, invoices or public updates;
+- accept or amend contracts, pricing, refunds, delivery dates or commercial commitments;
+- expand approved scope, authorize spending or promise service levels;
+- publish source code, screenshots, previews or case studies outside the approved project audience.
+
+Human approval is required before an external action. Bind approval to the exact recipient, content hash/version, action type and project scope. Any change to content, recipient, proposal version, amount, date or target invalidates the approval and requires a new decision. Keep internal notes separate from client-visible artifacts.
+
+### Client-data isolation
+
+- Each client engagement receives a distinct project identity, Brain scope, repository/workspace and authorization boundary.
+- Cross-client retrieval is denied by default, including global search, dashboard aggregation, cached context, analytics and agent memory.
+- Client source files, credentials, personal data and proprietary material are never added to public repository fixtures, shared prompts or global Brain knowledge by default.
+- Original client artifacts remain authoritative; summaries and embeddings are derived and retain source IDs, revisions/hashes, sensitivity and retention policy.
+- Secrets are held in approved secret stores and injected only into the minimum authorized runtime boundary. They must not appear in prompts, logs, tickets, memory or test snapshots.
+- Reuse of a client-derived lesson requires rights review, redaction and explicit owner approval before promotion to shared Brain knowledge.
+- Automated acceptance uses synthetic clients and test identities. Never use a developer's personal SSO or a production client account as a test fixture.
+
+### Personal Visibility OS is a separate domain
+
+The Personal Visibility OS (identity, personal brand, networking, career opportunities and social publishing) may reuse generic BrainSystem capabilities, but it is not an agency/client workspace. Keep personal identity, relationships, career records, social accounts and publishing permissions in a separate domain and data scope. Publishing, replying, messaging and job applications require explicit human approval. Do not add personal-data schemas, account credentials or product-specific folders to this generic engineering repository.
+
+### Additional agency outcome measures
+
+Alongside the SDLC metrics above, a pilot should report:
+- qualification-to-proposal and proposal-to-acceptance conversion, segmented by opportunity source and engagement type;
+- requirement changes caused by missed assumptions after kickoff;
+- estimate range versus actual delivery effort, with sample size and scope changes shown;
+- client-agreed outcome attainment, support load and escaped defects;
+- human review/intervention time, approval latency, rework and verified provider/infrastructure cost per accepted outcome.
+
+Do not optimize for conversion or lower human intervention at the expense of truthful qualification, client consent, security, quality or necessary approval gates.
