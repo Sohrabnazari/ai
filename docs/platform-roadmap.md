@@ -4,7 +4,7 @@ Status: consolidated roadmap. Phase states distinguish merged work, open draft P
 
 ## Current repository delivery status
 
-The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. This branch begins implementation of the first four Global Brain / Engineering OS contract milestones.
+The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. Phase 9 adds B3/E3/H0 contract and experiment protocols; this Phase 10 branch adds Agent Intelligence research governance and registry foundations.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
@@ -15,9 +15,9 @@ The reusable template foundation is on main. Six follow-on phases exist as open 
 | Safe installer | 1 | Draft PR | #4, depends on #3 |
 | Installer regression/release | 1 | Draft PR | #5, depends on #4 |
 | Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
-| Global Brain | 8 | 2 in progress, 6 planned | B1–B2 in this branch; B3–B8 planned |
-| Engineering OS | 9 | 2 in progress, 7 planned | E1–E2 in this branch; E3–E9 planned |
-| Remote hub runtime | 7 | Planned | H0–H6 in remote-hub implementation plan |
+| Global Brain | 8 | 3 in progress, 5 planned | B1–B3 active; B4–B8 planned |
+| Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 active; E4–E9 planned |
+| Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 planned |
 
 ## Delivery dependency graph
 
@@ -50,7 +50,7 @@ Global Brain and Engineering OS contracts can progress in parallel with H0. Prod
 |---|---|---|---|
 | B1 | Brain domain taxonomy and source-of-truth policy | Knowledge, skills, agents, policies, templates, evaluations, sources, and project scope are distinct | In progress |
 | B2 | Canonical metadata and provenance schema | Every item has stable ID, type, scope, source, timestamps, confidence, and review state | In progress |
-| B3 | Immutable source ingestion and deduplication | Imports are immutable, source-linked, hash-addressed and idempotent | Planned |
+| B3 | Immutable source ingestion and deduplication | Imports are immutable, source-linked, hash-addressed and idempotent | In progress |
 | B4 | Replaceable retrieval and indexing abstraction | Keyword-first retrieval works; semantic/vector index is optional and replaceable | Planned |
 | B5 | Project Brain contract and isolation | Project context is isolated and owned by its project repository | Planned |
 | B6 | Reviewed knowledge harvesting and promotion | Project learnings require review and sanitization before global promotion | Planned |
@@ -65,7 +65,7 @@ B1 is specified in [brain-taxonomy.md](brain-taxonomy.md) and [knowledge-taxonom
 |---|---|---|---|
 | E1 | Project/initiative registry | Links Git repo, default branch, Project Brain, template pin, and policy profile | In progress |
 | E2 | Task/dependency state machine | Uses canonical task/evidence contracts; transitions are validated and auditable | In progress |
-| E3 | Ownership and concurrency scheduler | Rejects overlapping write scopes or serializes them explicitly | Planned |
+| E3 | Ownership and concurrency scheduler | Rejects overlapping write scopes or serializes them explicitly | In progress |
 | E4 | Planning and advisor review | Acceptance criteria and owner files are approved before implementation | Planned |
 | E5 | Evidence and verification pipeline | Exact commands, exit codes, artifacts, and criterion evidence are captured | Planned |
 | E6 | Approval inbox | Decisions bind to immutable action payloads with actor and timestamp | Planned |
@@ -100,19 +100,19 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **31 milestones**, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **39 milestones** across five delivery tracks, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 7 active milestones across the contract implementation branches (B1, B2, B3, E1, E2, E3, H0).
-- 17 planned milestones.
+- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, W1).
+- 24 planned milestones.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 20
-  bar [1, 6, 7, 17]
+  y-axis "Milestones" 0 --> 24
+  bar [1, 6, 8, 24]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
@@ -159,15 +159,212 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
 
 
-## Second Brain Core implementation sub-plan
+## Phase 9 — Brain ingestion, ownership concurrency, and H0 preflight
 
-The private, engineering-first Second Brain Core is a delivery sub-plan within the existing Global Brain B1–B8 track, not a new top-level platform phase and not an expansion of the 31 F/B/E/H milestone count.
+Phase 9 continues the Global Brain and Engineering OS tracks while preparing the Remote AI Hub runtime without moving runtime code into this repository.
 
-- [Architecture and ownership boundaries](second-brain-core-architecture.md)
-- [REST, MCP, AgentMemory, and connector contracts](second-brain-core-api-contract.md)
-- [Seven-phase implementation plan and progress charts](second-brain-core-implementation-plan.md)
-- [Machine-readable phase registry](../registry/second-brain-core-roadmap.json)
+| Milestone | Deliverable | State | Exit evidence |
+|---|---|---|---|
+| B3 | Immutable source ingestion, idempotency, scope-aware deduplication | In progress | Event/receipt schemas, fixtures, validator; live ingestion service remains future work |
+| E3 | Exclusive write leases, path overlap checks, lease expiry, fencing tokens | In progress | Ownership claim schema, fixture, conflict validator; distributed scheduler remains future work |
+| H0 | Provider execution and worker isolation experiments | In progress | Ten-scenario evidence contract and execution protocol; fixture is explicitly not_run |
 
-The sub-plan has **7 phases (SBC-0 through SBC-6)**: 1 design/boundary phase delivered by the documentation branch and 6 runtime phases planned for a separate private runtime repository. Runtime completion is **0/6 (0%)**; documentation delivery is not runtime delivery.
+### Phase 9 progress
 
-The plan reuses B1/B2/B3 taxonomy, metadata, and ingestion contracts; maps retrieval to B4, Project Brain isolation to B5, reviewed knowledge harvesting to B6, registry integration to B7, and backup/export/lifecycle to B8. The runtime does not duplicate Engineering OS task state or AI Coding Hub execution state.
+- Contract artifacts: 3 of 3 milestone contracts added.
+- Automated contract validation: added to CI; result pending this branch's workflow run.
+- Live Brain ingestion service: not implemented.
+- Distributed ownership scheduler: not implemented.
+- Live provider/worker experiments: 0 of 10 scenarios executed in the fixture; H0 is not complete.
+
+```mermaid
+xychart-beta
+  title "Phase 9 milestone contract delivery"
+  x-axis ["B3 ingestion", "E3 ownership", "H0 experiment protocol"]
+  y-axis "Contract artifacts (%)" 0 --> 100
+  bar [100, 100, 100]
+```
+
+The chart measures contract-artifact delivery only. It is not a runtime completion percentage. H0 cannot exit until real CLI/worker experiments produce evidence and a decision record.
+
+### Updated platform milestone state
+
+| State | Count | Share |
+|---|---:|---:|
+| Merged foundation | 1 | 3.2% |
+| Open stacked draft PR milestones | 6 | 19.4% |
+| Active implementation milestones | 7 | 22.6% |
+| Planned milestones | 17 | 54.8% |
+| **Total** | **31** | **100%** |
+
+Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
+
+
+## Phase 10 — Agent Intelligence & Compatibility
+
+Phase 10 adds a cross-cutting Agent Intelligence subsystem while preserving AgentMemory as the canonical memory foundation and keeping provider execution in the separate AI Hub runtime.
+
+| ID | Deliverable | State | Evidence / next gate |
+|---|---|---|---|
+| A1 | Research source catalog and governance | In progress | Seven-source metadata registry, provenance schema, quarantine/promotion policy, CI validator |
+| A2 | Versioned provider-independent agent profiles | Planned | Role/capability/policy schema and validated profiles |
+| A3 | Instruction and prompt-pattern registry | Planned | Canonical patterns with provenance, license and review state |
+| A4 | Scope-safe context compiler contract | Planned | Reproducible packages, authorization-before-retrieval, budget/conflict/omission evidence |
+| A5 | Provider-neutral workflow catalog | Planned | Shared workflows consumed by multiple provider adapters |
+| A6 | Provider compatibility and version registry | Planned | Version-pinned capability matrix backed by direct evidence |
+| A7 | Agent evaluation and regression harness | Planned | Repeatable golden tasks and safety/retrieval/workflow metrics |
+| A8 | Research ingestion and reviewed promotion pipeline | Planned | Idempotent metadata intake; human approval before canonical promotion |
+
+### Phase 10 progress
+
+- Milestones: 1 of 8 active; 7 planned.
+- Initial contract/documentation slice: source catalog, governance, schemas, architecture, and validator added in this branch.
+- Research sources catalogued: 7 of 7.
+- License reviews: 0 of 7 completed; all are explicitly marked unknown.
+- Runtime context compiler: not implemented.
+- Provider compatibility tests: not executed by this contract slice.
+- Evaluation baselines: not implemented.
+
+```mermaid
+xychart-beta
+  title "Phase 10 milestone state"
+  x-axis ["In progress", "Planned"]
+  y-axis "Milestones" 0 --> 8
+  bar [1, 7]
+```
+
+This chart reports milestone state, not implementation effort. A1 is not complete until its registry/policy validation passes in CI and its provenance/review rules are accepted. No runtime completion is claimed.
+
+### Integrated roadmap state after Phase 10 planning
+
+| State | Count | Share |
+|---|---:|---:|
+| Merged | 1 | 2.2% |
+| Open stacked draft PR | 6 | 13.0% |
+| In progress | 15 | 32.6% |
+| Planned | 24 | 52.2% |
+| **Total** | **46** | **100%** |
+
+Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
+
+
+## Phase 11 — Claude Subscription Orchestration & Efficiency
+
+Phase 11 adds a Claude Code subscription-only execution policy. It does not add another provider, API billing, or remote runtime implementation to this repository.
+
+- [Claude orchestration architecture](claude-subscription-orchestration-architecture.md)
+- [Phase 11 implementation plan](claude-subscription-orchestration-plan.md)
+- [Routing policy](../registry/claude-routing-policy.json)
+- [Runtime capability snapshot example](../registry/claude-runtime-capabilities.example.json)
+- [Usage event schema](../schemas/agent-usage-event.schema.json)
+
+### Phase 11 milestones
+
+| ID | Deliverable | State on this branch | Runtime evidence |
+|---|---|---|---|
+| I1 | Subscription-only execution and billing boundary | Contract added | Not run |
+| I2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
+| I3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
+| I4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
+| I5 | Bounded orchestration and human approvals | Safety policy added | Not run |
+| I6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
+| I7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
+
+### Phase 11 progress
+
+- Contract areas represented on this branch: **7/7**.
+- Runtime milestones with verified evidence: **0/7**.
+- Runtime model availability and account authentication: **not verified**.
+- Actual subscription allowance integration: **not connected**.
+- Golden-task benchmark: **not run**.
+
+```mermaid
+xychart-beta
+  title "Phase 11 delivery evidence"
+  x-axis ["Contracts on branch", "Runtime verified"]
+  y-axis "Milestones" 0 --> 8
+  bar [8, 0]
+```
+
+The chart distinguishes artifacts present in this branch from working runtime behavior. It is not a release-readiness or overall platform-completion percentage.
+
+The integrated roadmap now tracks **46 milestones across Phases 1–11**: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Counts describe milestone states, not effort-weighted completion.
+
+
+## Phase 12 — Portable Claude workstation and account entitlements
+
+Phase 12 adds portable workstation setup, usage-aware recovery and provider-account entitlement evidence. It does not transfer subscription logins, create API entitlements, or implement the separate AI Coding Hub runtime.
+
+| ID | Deliverable | State | Evidence / next gate |
+|---|---|---|---|
+| P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
+| P2 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
+| P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
+| P4 | Cross-platform dependency bootstrap and upgrade | In progress | Dry-run, backups, idempotent setup and explicit permission boundary |
+| P5 | Safe project attachment and native configuration projection | In progress | PRs #76/#78/#79: competing project attachment approaches; select one canonical implementation before merge |
+| P6 | Claude Code runtime compatibility and session evidence | In progress | PRs #77/#80: competing compatibility-evidence approaches; this P7 stack uses #77 |
+| P7 | Usage-aware orchestration, pause/resume and recovery | In progress | PR #81: authoritative usage gate and human-approved recovery contracts |
+| P8 | Account entitlement and premium-tier discovery | In progress | This PR: provider-neutral account snapshot, plan/capability evidence, eligibility policy and CI |
+
+### Phase 12 progress
+
+- Milestones: 8 of 8 in progress; 0 planned; 0 accepted complete.
+- Profile schema and preset: added in this branch; CI result pending.
+- Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
+- Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
+- P4 cross-platform bootstrap is in PR #60; P5 has competing drafts #76/#78/#79; P6 has competing drafts #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement contracts and a Claude-specific local evidence helper are in this branch. Real-host installation, live CLI scenarios, provider account adapters, and the runtime scheduler remain unverified.
+
+```mermaid
+xychart-beta
+  title "Phase 12 milestone state"
+  x-axis ["In progress", "Planned"]
+  y-axis "Milestones" 0 --> 7
+  bar [7, 0]
+```
+
+This chart reports milestone state, not effort-weighted completion. All eight milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+
+### Integrated roadmap snapshot after Phase 12
+
+| State | Count | Share |
+|---|---:|---:|
+| Merged | 1 | 1.9% |
+| Open stacked draft PR | 6 | 11.1% |
+| In progress | 23 | 42.6% |
+| Planned | 24 | 44.4% |
+| **Total** | **54** | **100%** |
+
+Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
+
+
+~~~mermaid
+xychart-beta
+  title "Integrated roadmap milestones after P8"
+  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
+  y-axis "Milestones" 0 --> 24
+  bar [1, 6, 23, 24]
+~~~
+
+
+## Phase 12 P8 — account entitlement and premium-tier discovery
+
+P8 adds provider-neutral account/plan/capability evidence to the portable machine workstream. It does not duplicate P7 usage gating or create another usage ledger. P7 remains the authoritative pause/recovery contract; P8 supplies the account entitlement evidence used by route eligibility.
+
+| P8 sub-phase | Scope | State |
+|---|---|---|
+| 1 | Account entitlement snapshot schema | In PR |
+| 2 | Local-private account inventory | Planned |
+| 3 | Claude plan catalog and guided local evidence capture; other provider adapters | Claude profile in PR; other providers planned |
+| 4 | Entitlement-aware eligibility policy | In PR |
+| 5 | Validator, fixtures, regression tests and CI | In PR |
+| 6 | Live onboarding and runtime route integration | Planned |
+
+```mermaid
+xychart-beta
+  title "Phase 12 P8 sub-phase delivery"
+  x-axis ["In PR", "Planned"]
+  y-axis "Sub-phases" 0 --> 3
+  bar [4, 2]
+```
+
+P8 has 6 sub-phases: 4 are staged in this draft PR and 2 are planned. No live provider account has been inspected. A plan tier is not treated as proof of model access. See [P8 implementation plan](phase-12-account-entitlements.md).

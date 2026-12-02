@@ -5,27 +5,78 @@
   "repository": "Sohrabnazari/ai",
   "scope": "Reusable contracts and implementation plan only; runtime modules belong in the separate AI Coding Hub repository.",
   "defaults": {
-    "advisor": {"provider": "claude-code", "model": "opus"},
-    "worker": {"provider": "claude-code", "model": "haiku"},
+    "advisor": {
+      "provider": "claude-code",
+      "model": "opus"
+    },
+    "worker": {
+      "provider": "claude-code",
+      "model": "haiku"
+    },
     "max_concurrency": 3,
     "retry_limit": 1,
     "workspace_strategy": "git-worktree",
     "task_state_source": "engineering-os"
   },
   "modules": [
-    {"id": "agent-router", "contract": "core/contracts/agent-router-contract.md", "status": "contract_defined"},
-    {"id": "dag-scheduler", "contract": "core/contracts/dag-scheduler-contract.md", "status": "contract_defined"},
-    {"id": "agent-runtime", "contract": "core/contracts/agent-runtime-contract.md", "status": "contract_defined"},
-    {"id": "workspace-manager", "contract": "core/contracts/workspace-manager-contract.md", "status": "contract_defined"}
+    {
+      "id": "agent-router",
+      "contract": "core/contracts/agent-router-contract.md",
+      "status": "contract_defined"
+    },
+    {
+      "id": "dag-scheduler",
+      "contract": "core/contracts/dag-scheduler-contract.md",
+      "status": "contract_defined"
+    },
+    {
+      "id": "agent-runtime",
+      "contract": "core/contracts/agent-runtime-contract.md",
+      "status": "contract_defined"
+    },
+    {
+      "id": "workspace-manager",
+      "contract": "core/contracts/workspace-manager-contract.md",
+      "status": "contract_defined"
+    }
   ],
   "phases": [
-    {"id": 1, "name": "Architecture and module contracts", "state": "complete"},
-    {"id": 2, "name": "Workspace Manager", "state": "planned"},
-    {"id": 3, "name": "Agent Runtime", "state": "planned"},
-    {"id": 4, "name": "Agent Router", "state": "planned"},
-    {"id": 5, "name": "DAG Scheduler", "state": "planned"},
-    {"id": 6, "name": "End-to-end integration and verification", "state": "planned"}
+    {
+      "id": 1,
+      "name": "Architecture and module contracts",
+      "state": "complete"
+    },
+    {
+      "id": 2,
+      "name": "Workspace Manager",
+      "state": "planned"
+    },
+    {
+      "id": 3,
+      "name": "Agent Runtime",
+      "state": "in_progress"
+    },
+    {
+      "id": 4,
+      "name": "Agent Router",
+      "state": "in_progress"
+    },
+    {
+      "id": 5,
+      "name": "DAG Scheduler",
+      "state": "planned"
+    },
+    {
+      "id": 6,
+      "name": "End-to-end integration and verification",
+      "state": "planned"
+    }
   ],
-  "phase_progress": {"total": 6, "complete": 1, "in_progress": 0, "planned": 5},
+  "phase_progress": {
+    "total": 6,
+    "complete": 1,
+    "in_progress": 2,
+    "planned": 3
+  },
   "runtime_modules_implemented": 0
 }

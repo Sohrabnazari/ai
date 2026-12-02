@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "capacity_evidence_id": "capacity-evidence-synthetic-001",
+  "account_ref": "acct_claude-max",
+  "provider": "claude-code",
+  "operator_enabled": true,
+  "observed_at": "2026-11-29T11:59:00Z",
+  "runtime": {
+    "probe_state": "passed",
+    "tested_max_concurrent_sessions": 2,
+    "observed_at": "2026-11-29T11:58:45Z",
+    "capability_evidence_ref": "synthetic-p6-runtime-probe-001"
+  },
+  "provider_concurrency": {
+    "state": "not_published",
+    "max_sessions": 0,
+    "source": "not_published",
+    "observed_at": "2026-11-29T11:58:00Z"
+  },
+  "operator_max_sessions": 2,
+  "privacy": {
+    "credentials_exported": false,
+    "account_identifiers_exported": false,
+    "raw_runtime_output_saved": false
+  }
+}

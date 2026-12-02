@@ -48,6 +48,8 @@ Never dump the full environment to test credentials. Use a synthetic sentinel an
 
 ## H0-02 — worker isolation
 
+Use the [Docker worker-isolation smoke probe](h0-worker-isolation-probe.md) for a narrow, opt-in check of container identity, mounts, read-only root, capabilities, no-new-privileges, and configured resource limits. It deliberately does not claim the full H0-02 exit gate.
+
 Use a disposable VM or isolated test host. Record container runtime version, worker image digest, kernel, security profile, mounts, capabilities, resource limits, and network policy.
 
 | Scenario ID | Test | Required evidence |
@@ -86,7 +88,7 @@ Pin the image by digest in recorded evidence. Run only on a disposable test host
 
 ## H0-03 — infrastructure and deployment decisions
 
-Complete [hub-h0-decision-record.md](hub-h0-decision-record.md) using actual observations:
+Use the [redacted host inventory collector](h0-inventory-collector.md) as a safe starting point for OS, CPU, memory, standard mount-point capacity, Docker CLI availability, and installed provider CLI versions. It does not read credentials or verify authentication. Review the proposed [ADR-H0-004 deployment/identity/secrets boundary](adr/ADR-H0-004-initial-deployment-identity-secrets.md); it is not approved and must not be treated as host evidence or H1 authorization. Manually confirm each observation, then complete [hub-h0-decision-record.md](hub-h0-decision-record.md) using actual observations:
 
 - Provider, region, OS/image, kernel, CPU, RAM, disk/filesystem, free capacity, and utilization.
 - Existing services, Docker state, firewall, SSH path, public ports, private network, DNS/domain, backups, and monitoring.
@@ -106,7 +108,7 @@ Use the existing one-scenario schema: `schemas/h0-spike-evidence.schema.json`. E
 - [Provider evidence](../tests/platform/fixtures/h0-spike-evidence.example.json)
 - [Worker evidence](../tests/platform/fixtures/h0-worker-spike.example.json)
 
-Validate with `python3 tests/platform/validate_contracts.py`.
+Validate the schema fixtures with `python3 tests/platform/validate_contracts.py`. Validate a local evidence bundle with `python3 tools/h0_evidence.py validate --input-dir ~/.local/share/ai-hub/h0-evidence`; inspect its redacted aggregate with `python3 tools/h0_evidence.py report --input-dir ~/.local/share/ai-hub/h0-evidence`. Add `--require-provider-gate` or `--require-worker-gate` only when you intend to assert the complete H0-01 or H0-02 gate. The validator requires all minimum scenarios to pass on the same provider/runtime version; it never combines versions or treats `not_run`, `blocked`, or `not_supported` as a pass.
 
 H0 is complete only when at least one provider passes the minimum adapter gate, worker isolation is demonstrated, deployment decisions are evidence-backed, limitations/cost/latency/resource data are documented, an independent reviewer checks the evidence, and the owner approves H1.
 

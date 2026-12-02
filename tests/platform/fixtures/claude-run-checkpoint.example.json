@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "checkpoint_id": "checkpoint-example-001",
+  "created_at": "2026-11-29T14:00:00Z",
+  "run_id": "run-example-001",
+  "task_id": "task-example-001",
+  "project_id": "project-example",
+  "attempt": 1,
+  "state": "paused",
+  "pause_reason": "usage_unknown",
+  "runtime": {
+    "provider": "claude-code",
+    "billing_mode": "subscription",
+    "cli_version": "2.1.300",
+    "capability_snapshot_id": "example-unverified-claude-cli"
+  },
+  "execution": {
+    "requested_model_alias": "sonnet",
+    "retry_count": 0,
+    "max_concurrent_sessions": 2
+  },
+  "workspace": {
+    "base_commit_sha": "1111111111111111111111111111111111111111",
+    "head_commit_sha": "2222222222222222222222222222222222222222",
+    "branch_name": "ai/fixture/run-example-001",
+    "owner_files_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "dirty": false
+  },
+  "resume": {
+    "strategy": "manual_only",
+    "session_resume_capability": "not_verified",
+    "reference_storage": "local_private",
+    "requires_human_approval": true
+  },
+  "artifacts": [
+    {
+      "kind": "checkpoint_summary",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size_bytes": 256,
+      "storage_scope": "local_private"
+    }
+  ],
+  "privacy": {
+    "raw_prompts_saved": false,
+    "raw_outputs_saved": false,
+    "credentials_saved": false,
+    "raw_session_ids_saved": false,
+    "private_paths_saved": false
+  }
+}

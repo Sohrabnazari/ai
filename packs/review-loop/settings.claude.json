@@ -20,6 +20,22 @@
             "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/scope-guard.py\" --hook"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Before finishing: run the reviewer, apply findings at confidence 75 or above, run the verifier, and write tickets/TICKET-ID.evidence.json. Do not mark the ticket done from this hook.'"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Before finishing: run the read-only reviewer and verifier against each task worktree, record actual exit codes in tickets/TICKET-ID.evidence.json, and let the Opus lead review the evidence. Do not mark a ticket done from this hook.'"
+          }
+        ]
       }
     ],
     "PreToolUse": [

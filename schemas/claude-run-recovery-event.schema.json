@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/claude-run-recovery-event.schema.json",
+  "title": "Append-only Claude run recovery event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_id", "sequence", "occurred_at", "run_id", "task_id", "event_type", "from_state", "to_state", "actor", "reason", "idempotency_key", "payload_sha256", "privacy"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "event_id": { "type": "string", "minLength": 1 },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "event_type": { "enum": ["run_started", "usage_evaluated", "checkpoint_created", "paused", "resume_requested", "resumed", "retry_scheduled", "review_required", "completed", "failed", "cancelled"] },
+    "from_state": { "enum": ["queued", "running", "paused", "resume_pending", "needs_review", "completed", "failed", "cancelled"] },
+    "to_state": { "enum": ["queued", "running", "paused", "resume_pending", "needs_review", "completed", "failed", "cancelled"] },
+    "actor": { "enum": ["system", "operator", "human"] },
+    "reason": { "enum": ["initial_start", "usage_available", "usage_limit", "usage_unknown", "provider_unavailable", "user_pause", "human_approved_resume", "retry_authorized", "validation_passed", "validation_failed", "user_cancelled", "workspace_drift"] },
+    "idempotency_key": { "type": "string", "minLength": 1 },
+    "approval_ref": { "type": "string" },
+    "checkpoint_id": { "type": "string" },
+    "usage_decision_id": { "type": "string" },
+    "payload_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "privacy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["raw_prompts_saved", "raw_outputs_saved", "credentials_saved", "raw_session_ids_saved"],
+      "properties": {
+        "raw_prompts_saved": { "const": false },
+        "raw_outputs_saved": { "const": false },
+        "credentials_saved": { "const": false },
+        "raw_session_ids_saved": { "const": false }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "to_state": { "const": "resume_pending" } }, "required": ["to_state"] },
+      "then": { "required": ["approval_ref"], "properties": { "actor": { "const": "human" } } }
+    }
+  ]
+}

@@ -127,7 +127,7 @@ Model aliases such as fast, balanced, and reasoning map to provider/model versio
 
 ## Project template generation
 
-The canonical project AI configuration is `.ai/`. The first project template CLI is documented in [templates/README.md](../templates/README.md) and exposed through `python3 installer/project.py`. A versioned template composes:
+The canonical project AI configuration is `.ai/`. A versioned template composes:
 
 - Core instructions and workflow contracts.
 - One or more capability packs.
@@ -150,14 +150,6 @@ The existing safe installer remains the only pack installer. Do not add a second
 9. Approval binds to the exact action payload and expires when that payload changes.
 10. Raw imports and agent-generated knowledge remain untrusted until provenance and review requirements are satisfied.
 
-## Configurable operating modes and autonomy
-
-The platform exposes three independent operating modes: monitoring (observe existing workflows without dispatch), orchestration (platform-managed execution), and hybrid (managed and external sessions together). Each project, workflow, task, and session can select a mode where permitted.
-
-Autonomy is a separate preset: supervised, semi-autonomous, or highly autonomous. Agent/provider selection is a third independent setting. Policies bind at organization, project, workflow, task, and session scope. Effective permissions are capability-level least-privilege intersections; child scopes cannot exceed organization/project restrictions. Each run stores an immutable resolved policy snapshot. Monitoring remains observation-only regardless of autonomy preset.
-
-Existing tools integrate through managed, observed, or attached control modes. External events and platform-dispatched runs normalize into one execution/evidence model. See [universal platform architecture](universal-ai-development-platform.md), [autonomy policy](autonomy-policy-and-execution.md), [external integrations](external-agent-integration.md), and [API/storage contracts](platform-api-and-storage-contracts.md).
-
 ## Repository boundaries
 
 This repository remains the reusable distribution/template repository. It should not become the Global Brain's personal data dump or the hub's runtime monorepo by accident.
@@ -176,14 +168,12 @@ Deliver one thin vertical slice before expanding scope: one project, one persist
 See [platform roadmap](platform-roadmap.md), [platform data model](platform-data-model.md), and the machine-readable [roadmap registry](../registry/platform-roadmap.json).
 
 
-## Optional workflow runtime: Dify
+## Agent Intelligence & Compatibility subsystem
 
-Dify may be added as a workflow/application runtime behind the AI Coding Hub for bounded classification, model selection within a workflow, RAG, review aggregation, and MCP-published developer tools. It is not a sixth ownership plane and does not replace the Hub's durable orchestration.
+Agent Intelligence is a cross-cutting subsystem that makes the Knowledge, Engineering, Execution, and Distribution planes usable by multiple coding agents. It is not another Brain database, task store, provider runtime, or sixth ownership plane.
 
-- Engineering OS remains the owner of tasks, approvals, and evidence state.
-- Hub remains the owner of sessions, run attempts, budgets, routing policy, MCP grants, and audit.
-- Brain remains the owner of source records, provenance, and scope.
-- Dify owns workflow definitions and executions only; its indexes are derived and rebuildable.
-- Remote workers remain the only component that performs repository edits and project commands.
+It owns provider-independent agent profiles, reviewed instruction/prompt patterns, workflow definitions, context-package contracts, provider compatibility evidence, and evaluation fixtures. It consumes Global Brain/AgentMemory through stable interfaces, Project Brain through authorized scope-aware retrieval, and Engineering OS task/owner-file approvals. It emits reproducible context packages and provider-specific projections through adapters.
 
-See [Dify workflow orchestration integration](dify-workflow-orchestration.md). The five-phase adoption plan starts with contracts; runtime integration remains gated on H0/H1 and a controlled pilot.
+The context compiler must authorize scopes before retrieval, preserve source provenance/trust/revision, resolve or surface conflicts, enforce token budgets, and record omissions. Provider adapters cannot widen permissions or data scope. Role identifiers remain independent of provider/model IDs.
+
+The seven prompt-research repositories are research-only inputs. See [Agent Intelligence architecture](agent-intelligence-architecture.md), [research governance](agent-prompt-research-governance.md), and [source registry](../registry/agent-research-sources.json). Raw prompt dumps and reconstructed prompts remain untrusted/quarantined; only independently authored, licensed, reviewed patterns can be promoted. AgentMemory remains the canonical memory foundation.

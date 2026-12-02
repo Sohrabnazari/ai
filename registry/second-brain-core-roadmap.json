@@ -30,7 +30,9 @@
         "AgentMemory adapter policy",
         "REST/MCP and connector contracts",
         "Seven-phase plan and progress registry",
-        "Ubuntu SSD/HDD workstation storage architecture, ext4 mount runbook, configuration schema/example, and fail-closed preflight"
+        "Ubuntu SSD/HDD workstation storage architecture, ext4 mount runbook, configuration schema/example, and fail-closed preflight",
+        "Read-only P1.1 storage discovery helper with UUID-redacted default output and mocked-command regression tests; actual host evidence remains operator-owned",
+        "Offline-first local vault policy with Markdown/JSON canonical files, private/shared/published roots, and a local encrypted outbox reference utility"
       ],
       "acceptance": [
         "Existing B1/B2/B3 contracts are reused without competing schemas",
@@ -58,7 +60,8 @@
         "Pinned AgentMemory compatibility matrix",
         "Supported API/export adapter",
         "Local encrypted durable outbox",
-        "Offline/replay/restart tests"
+        "Offline/replay/restart tests",
+        "P1.7 reference implementation: age-v1 encrypted SQLite outbox with idempotent enqueue, leases, receipt-gated acknowledgment, bounded retry, and dead-letter state"
       ],
       "acceptance": [
         "HDD identity is verified by filesystem UUID and exact mount point",
@@ -66,7 +69,9 @@
         "Originals remain read-only by default and existing data is retained until separately approved",
         "Real sessions are captured or provider gaps are documented",
         "Duplicate replay is idempotent",
-        "Local coding continues while central service is unavailable"
+        "Local coding continues while central service is unavailable",
+        "Local capture and editing remain available without network or AI-provider access",
+        "Outbox stores encrypted payloads only and acknowledges only a durable, verified central receipt"
       ]
     },
     {

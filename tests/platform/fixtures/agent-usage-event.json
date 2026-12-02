@@ -1,0 +1,40 @@
+{
+  "event_id": "evt_fixture_001",
+  "occurred_at": "2026-11-29T00:00:00Z",
+  "task_id": "tsk_fixture_001",
+  "project_id": "prj_fixture_001",
+  "run_id": "run_fixture_001",
+  "session_id": "session_fixture_001",
+  "attempt": 1,
+  "provider": "claude-code",
+  "billing_mode": "subscription",
+  "authentication": "claude_subscription",
+  "role": "builder",
+  "model_alias": "sonnet",
+  "tokens": {
+    "input": 1200,
+    "output": 300,
+    "cache_creation": 200,
+    "cache_read": 5000
+  },
+  "duration_ms": 42000,
+  "retry_count": 0,
+  "measurement_source": "claude_code_session",
+  "measurement_confidence": "observed",
+  "subscription_usage": {
+    "availability": "not_reported",
+    "source": "not exposed by session telemetry"
+  },
+  "outcome": "success",
+  "validation": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "unit-tests",
+        "status": "passed",
+        "exit_code": 0
+      }
+    ]
+  },
+  "human_interventions": 0
+}

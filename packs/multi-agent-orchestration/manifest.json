@@ -1,8 +1,8 @@
 {
   "id": "multi-agent-orchestration",
   "name": "Multi-agent orchestration",
-  "version": "0.2.0",
-  "description": "Provider-neutral operating model, Hermes runtime integration contract, research assessment, and benchmark protocol for coordinated AI coding teams.",
+  "version": "0.3.0",
+  "description": "Provider-neutral orchestration integration research, safe adapter spike tools, operating model, and benchmark protocol.",
   "dependencies": {
     "core": "0.3.0",
     "skills": [
@@ -24,6 +24,16 @@
       "strategy": "replace-if-unmodified"
     },
     {
+      "source": "integration-matrix.md",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/integration-matrix.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "research-assessment.md",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/research-assessment.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
       "source": "team-operating-model.md",
       "destination": ".ai/vendor/packs/multi-agent-orchestration/team-operating-model.md",
       "strategy": "replace-if-unmodified"
@@ -34,13 +44,33 @@
       "strategy": "replace-if-unmodified"
     },
     {
-      "source": "research-assessment.md",
-      "destination": ".ai/vendor/packs/multi-agent-orchestration/research-assessment.md",
+      "source": "roadmap.md",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/roadmap.md",
       "strategy": "replace-if-unmodified"
     },
     {
-      "source": "roadmap.md",
-      "destination": ".ai/vendor/packs/multi-agent-orchestration/roadmap.md",
+      "source": "phase-3-adapter-spikes.md",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/phase-3-adapter-spikes.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tools/loop_report.py",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/tools/loop_report.py",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tools/agent_squad_baseline.py",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/tools/agent_squad_baseline.py",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tools/open_swe_preflight.py",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/tools/open_swe_preflight.py",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tools/ruflo_preflight.py",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/tools/ruflo_preflight.py",
       "strategy": "replace-if-unmodified"
     },
     {

@@ -1,41 +1,51 @@
 # Dify workflow catalog
 
-These are workflow specifications, not exported Dify DSL files. Exported app definitions must be generated and tested against the exact pinned Dify version in Phase 2.
+The pack includes four import-candidate Dify Workflow apps in `workflows/*.dsl.json`. They use Dify App DSL `0.7.0`, a linear Start → Code → End graph, and no plugin dependencies, model calls, network calls, or credentials.
+
+The JSON serialization is valid YAML input for Dify's DSL importer. It enables standard-library-only local parsing and tests. A Dify instance import/check is still required before publication; do not treat local structural tests as proof of server compatibility.
 
 ## 1. Engineering task router
 
-Input: task ID and short description; domain (frontend, backend, test, security, documentation, research); risk/context-size bands; allowed providers; maximum budget; and whether repository tools are required.
+**Artifact:** `workflows/route-engineering-task.dsl.json`
 
-Output: recommended_alias (fast, balanced, reasoning); rationale; risk_flags; fallback_alias; requires_human_approval; workflow_version; confidence.
+Input: task ID, domain, risk, context-size band, repository-tool requirement, budget ceiling, and caller-provided allowed aliases.
 
-Rules: never output credentials or expand provider allowlists. High-risk/security/production tasks must not be downgraded solely for cost. Hub resolves the alias, enforces budget, and persists the actual provider/model. This does not route native CLI/IDE calls.
+Output: recommended alias, rationale, policy flags, approval requirement, budget ceiling, and explicit Hub-owned provider resolution.
 
-## 2. Pull-request review assistant
+Rules: never output credentials or expand provider allowlists. High/critical/security work is blocked if the reasoning alias is not permitted; it is not silently downgraded. This recommendation applies only inside the Hub policy path, not native IDE/CLI sessions.
 
-Input: task/project ID, PR metadata, immutable diff artifact reference, review policy, and allowed knowledge scope.
+## 2. Pull-request review aggregator
 
-Output: findings with stable ID, severity, file/line when present, explanation, evidence, confidence; summary; unresolved questions.
+**Artifact:** `workflows/review-pull-request.dsl.json`
 
-Rules: read-only; no arbitrary repository fetch or test execution; findings remain suggestions until confirmed; never invent line numbers or test results.
+Input: project/PR metadata, immutable diff artifact reference, changed paths, independently generated review findings, review completion flag, and review evidence reference.
 
-## 3. Brain retrieval assistant
+Output: validated findings, invalid finding indexes, review state, and evidence reference.
 
-Input: project ID, authorized scope, query, result limit.
+Rules: read-only; findings must reference changed files and include severity, explanation, evidence, and confidence. No findings without a completed review remain `review_not_run`; an empty completed review is `review_completed_no_findings`, never a claim that the PR is clean. The independent reviewer remains outside this workflow.
 
-Output: source ID, title, snippet, provenance, scope, confidence, review state.
+## 3. Brain retrieval result filter
 
-Rules: enforce authorization before retrieval and return; make private/global/project scope explicit; keep Dify index rebuildable; label raw/unreviewed sources untrusted.
+**Artifact:** `workflows/search-engineering-brain.dsl.json`
+
+Input: project ID, query, Hub-authorized scope list, records already retrieved by the Hub adapter, and result limit.
+
+Output: scoped records with source IDs, provenance, review state, trust label, and excluded-record count.
+
+Rules: Hub authorization and retrieval are mandatory preconditions and remain authoritative. Dify performs defense-in-depth scope filtering only. A project scope must match the supplied project ID; missing provenance or source IDs are excluded. Dify indexes are not source-of-truth records.
 
 ## 4. Verified-change summary
 
-Input: Git diff summary, changed paths, verifier exit codes/evidence references, known risks, outstanding issues.
+**Artifact:** `workflows/summarize-verified-changes.dsl.json`
 
-Output: plain-language summary; what changed and why; verification status including not-run checks; rollout risks and reviewer questions.
+Input: diff summary, changed paths, verifier command/exit-code evidence, known risks, and open questions.
 
-Rules: evidence is the only source of test status; missing evidence remains not-run/unknown; do not claim deployment, PR, or merge unless Hub confirms it.
+Output: deterministic plain-language summary, normalized verification statuses, risks, questions, and explicit unknown deployment status.
+
+Rules: exit code 0 means that supplied command exited successfully; non-zero means failure; null means not run. Missing evidence remains not-run. No inferred test, deployment, PR, or merge success.
 
 ## Shared workflow requirements
 
-Every workflow declares stable ID/version, owner/environment, input/output schema version, model/provider/fallback policy, allowed tools and data scopes, timeout/retry/concurrency/budget ceilings, logging/redaction/retention, evaluation fixtures, and release gate.
+Every workflow declares DSL version, stable ID, owner/environment, input/output contract, timeout/retry/budget policy to be enforced by the Hub, and validation fixtures.
 
-Every response includes caller-supplied task_id, run_id, workflow_id, and workflow_version.
+Every response includes caller-supplied task/run correlation fields when integrated by the Hub. These Phase 2 artifacts do not create a second task state machine or persist canonical task state.

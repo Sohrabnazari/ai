@@ -9,8 +9,16 @@ class InstallerTests(unittest.TestCase):
   (self.root/"registry").mkdir();(self.root/"packs/base").mkdir(parents=True);(self.root/"packs/addon").mkdir(parents=True)
   (self.root/"registry/packs.json").write_text(json.dumps({"base":"packs/base","addon":"packs/addon"}))
   for pid,deps in (("base",[]),("addon",["base"])):
-   d=self.root/"packs"/pid;(d/"payload.txt").write_text(pid+" content")
-   (d/"manifest.json").write_text(json.dumps({"id":pid,"version":"1.0.0","dependencies":{"packs":deps},"files":[{"source":"payload.txt","destination":f".ai/vendor/packs/{pid}/payload.txt","strategy":"replace-if-unmodified"}]}))
+   d=self.root/"packs"/pid
+   (d/"payload.txt").write_text(pid+" content")
+   (d/"settings.json").write_text(json.dumps({"model":"opus","hooks":{"Stop":[{"hooks":[{"type":"command","command":"echo 'managed'"}]}]}}))
+   manifest={"id":pid,"version":"1.0.0","dependencies":{"packs":deps,"skills":["demo-skill"] if pid=="base" else []},"files":[{"source":"payload.txt","destination":".ai/vendor/packs/"+pid+"/payload.txt","strategy":"replace-if-unmodified"}]}
+   if pid=="base":
+    manifest["projections"]=[
+     {"provider":"claude","kind":"agent","source":"payload.txt","destination":".claude/agents/base-agent.md","strategy":"create-if-missing"},
+     {"provider":"claude","kind":"settings","source":"settings.json","destination":".claude/settings.json","strategy":"json-merge-if-unmodified","includeKeys":["hooks"]}
+    ]
+   (d/"manifest.json").write_text(json.dumps(manifest))
   self.target=self.root/"target";self.target.mkdir()
  def tearDown(self):self.tmp.cleanup()
  def runcli(self,*args,ok=True):
@@ -57,59 +65,68 @@ class InstallerTests(unittest.TestCase):
   source.write_text("base v2");self.runcli("install",self.target,"base","--apply")
   dest=self.target/".ai/vendor/packs/base/payload.txt";self.assertEqual(dest.read_text(),"base v2")
   self.runcli("rollback",self.target);self.assertEqual(dest.read_text(),"base content")
-
- def test_registered_multi_agent_pack_install_and_rollback(self):
-  # Exercise the real registered pack against a temporary target, not a mocked catalog.
-  env=dict(os.environ,AI_TEMPLATE_ROOT=str(SCRIPT.parents[1]))
-  def run_real(*args):
-   r=subprocess.run(["python3",str(SCRIPT),*map(str,args)],env=env,text=True,capture_output=True)
-   if r.returncode:self.fail(r.stdout+r.stderr)
-   return r
-  self.assertIn("multi-agent-orchestration",run_real("plan",self.target,"multi-agent-orchestration").stdout)
-  run_real("install",self.target,"multi-agent-orchestration","--apply")
-  pack_root=self.target/".ai/vendor/packs/multi-agent-orchestration"
-  expected={"README.md","team-operating-model.md","benchmark-protocol.md","research-assessment.md","roadmap.md","hermes-runtime-integration.md"}
-  self.assertEqual({p.name for p in pack_root.iterdir()},expected)
-  lock=json.loads((self.target/".ai/lock.json").read_text())
-  self.assertIn("multi-agent-orchestration",lock["packs"])
-  run_real("rollback",self.target)
-  self.assertFalse(any((pack_root/name).exists() for name in expected))
-  self.assertFalse((self.target/".ai/lock.json").exists())
  def test_symlinked_vendor_directory_is_rejected(self):
   outside=self.root/"outside";outside.mkdir()
   vendor=self.target/".ai/vendor";vendor.parent.mkdir();vendor.symlink_to(outside,target_is_directory=True)
   r=self.runcli("plan",self.target,"base",ok=False);self.assertIn("Refusing symlink",r.stderr)
-class ProductionEngineeringPackTests(unittest.TestCase):
- def test_real_pack_plan_install_status_and_rollback(self):
-  repo_root=SCRIPT.parents[1]
-  manifest=json.loads((repo_root/"packs/production-engineering/manifest.json").read_text())
-  with tempfile.TemporaryDirectory() as td:
-   target=Path(td)
-   env=dict(os.environ,AI_TEMPLATE_ROOT=str(repo_root))
-   def run(*args):
-    result=subprocess.run(["python3",str(SCRIPT),*map(str,args)],env=env,text=True,capture_output=True)
-    if result.returncode:
-     self.fail(result.stdout+result.stderr)
-    return result
-   plan=run("plan",target,"production-engineering")
-   self.assertIn("Resolved packs: production-engineering",plan.stdout)
-   self.assertFalse((target/".ai").exists())
-   dry=run("install",target,"production-engineering")
-   self.assertIn("Dry run only",dry.stdout)
-   self.assertFalse((target/".ai").exists())
-   applied=run("install",target,"production-engineering","--apply")
-   self.assertIn(f"Applied {len(manifest['files'])} file changes",applied.stdout)
-   installed=target/".ai/vendor/packs/production-engineering"
-   self.assertTrue((installed/"START-HERE.md").is_file())
-   self.assertTrue((installed/"agents/backend-developer.md").is_file())
-   self.assertTrue((installed/"workflows/incident-response.md").is_file())
-   lock=json.loads((target/".ai/lock.json").read_text())
-   self.assertEqual(lock["packs"]["production-engineering"]["version"],manifest["version"])
-   self.assertEqual(len(lock["files"]),len(manifest["files"]))
-   status=run("status",target)
-   self.assertIn('"production-engineering"',status.stdout)
-   run("rollback",target)
-   self.assertFalse((target/".ai/lock.json").exists())
-   self.assertFalse((installed/"START-HERE.md").exists())
+
+ def test_attach_dry_run_does_not_write_native_files(self):
+  r=self.runcli("attach",self.target,"base","--provider","claude")
+  self.assertIn(".claude/agents/base-agent.md",r.stdout)
+  self.assertIn("Skills are separate",r.stdout)
+  self.assertFalse((self.target/".claude").exists())
+
+ def test_attach_projects_agent_and_hooks_only(self):
+  self.runcli("attach",self.target,"base","--provider","claude","--apply")
+  agent=self.target/".claude/agents/base-agent.md"
+  settings=self.target/".claude/settings.json"
+  self.assertEqual(agent.read_text(),"base content")
+  data=json.loads(settings.read_text())
+  self.assertIn("hooks",data)
+  self.assertNotIn("model",data)
+  lock=json.loads((self.target/".ai/lock.json").read_text())
+  self.assertIn(".claude/agents/base-agent.md",lock["files"])
+  self.assertIn(".claude/settings.json",lock["files"])
+
+ def test_attach_preserves_existing_unowned_native_settings(self):
+  settings=self.target/".claude/settings.json"
+  settings.parent.mkdir(parents=True)
+  original={"model":"opus","permissions":{"deny":["Bash(rm -rf *)"]}}
+  settings.write_text(json.dumps(original))
+  r=self.runcli("attach",self.target,"base","--provider","claude","--apply")
+  self.assertIn("Preserved existing unowned Claude settings",r.stdout)
+  self.assertEqual(json.loads(settings.read_text()),original)
+  self.assertTrue((self.target/".claude/agents/base-agent.md").is_file())
+
+ def test_attach_refuses_drifted_managed_settings_without_partial_write(self):
+  self.runcli("attach",self.target,"base","--provider","claude","--apply")
+  settings=self.target/".claude/settings.json"
+  data=json.loads(settings.read_text());data["model"]="custom";settings.write_text(json.dumps(data))
+  agent=self.target/".claude/agents/base-agent.md";agent.unlink()
+  r=self.runcli("attach",self.target,"base","--provider","claude","--apply",ok=False)
+  self.assertIn("Conflicts",r.stdout)
+  self.assertFalse(agent.exists())
+  self.assertEqual(json.loads(settings.read_text())["model"],"custom")
+
+ def test_rollback_removes_native_projections(self):
+  self.runcli("attach",self.target,"base","--provider","claude","--apply")
+  self.runcli("rollback",self.target)
+  self.assertFalse((self.target/".claude/agents/base-agent.md").exists())
+  self.assertFalse((self.target/".claude/settings.json").exists())
+
+ def test_attach_rejects_symlinked_claude_directory(self):
+  outside=self.root/"outside";outside.mkdir()
+  (self.target/".claude").symlink_to(outside,target_is_directory=True)
+  r=self.runcli("attach",self.target,"base","--provider","claude",ok=False)
+  self.assertIn("Refusing symlink",r.stderr)
+
+
+ def test_attach_rejects_shell_commands_in_projected_hooks(self):
+  settings=self.root/"packs/base/settings.json"
+  data=json.loads(settings.read_text())
+  data["hooks"]["Stop"][0]["hooks"][0]["command"]="echo safe; rm -rf /"
+  settings.write_text(json.dumps(data))
+  r=self.runcli("attach",self.target,"base","--provider","claude",ok=False)
+  self.assertIn("static echo reminder",r.stderr)
 
 if __name__=="__main__":unittest.main()

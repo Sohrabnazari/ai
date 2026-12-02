@@ -1,0 +1,14 @@
+{
+  "provider": "claude-code",
+  "model": "haiku",
+  "scenario": "bounded_workspace_edit",
+  "status": "passed",
+  "cli_version": "2.1.257",
+  "exit_code": 0,
+  "elapsed_seconds": 12.4,
+  "session_id": "synthetic-session-id-not-real",
+  "changed_file": "RESULT.txt",
+  "result_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "stdout_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "stderr_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+}
