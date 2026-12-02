@@ -55,6 +55,12 @@ def main():
   for x in manifests[pid]["dependencies"].get("packs",[]):visit(x)
   visiting.remove(pid);visited.add(pid)
  for pid in manifests:visit(pid)
- if "production-engineering" in reg:fail("production-engineering is not ready to register")
+ if "production-engineering" in manifests:
+  if manifests["production-engineering"]["dependencies"].get("packs"):fail("production-engineering must not depend on another pack")
+  roles=list((ROOT/"packs/production-engineering/agents").glob("*.md"))
+  if len(roles)!=20:fail(f"production-engineering expected 20 specialist roles, found {len(roles)}")
+  expected={"project-initialization","feature-delivery","bug-fix","security-assessment","release","incident-response","maintenance"}
+  actual={p.stem for p in (ROOT/"packs/production-engineering/workflows").glob("*.md")}
+  if not expected<=actual:fail("production-engineering missing workflows: "+", ".join(sorted(expected-actual)))
  print("Validated packs: "+", ".join(sorted(manifests)))
 if __name__=="__main__":main()
