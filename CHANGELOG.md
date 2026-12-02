@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — Second Brain Core architecture and delivery plan
+
+- Added the private hybrid Second Brain Core architecture, explicitly aligned with the existing Global Brain and Project Brain ownership contracts.
+- Defined AgentMemory as a replaceable local session-capture adapter, not the canonical knowledge store.
+- Added REST/MCP, connector, retrieval, context assembly, hybrid deployment, security, migration, and operational contracts.
+- Added a seven-phase machine-readable delivery plan and progress validator.
+- Progress is reported separately: 1/1 design phase delivered; 0/6 private runtime phases complete. No runtime service or deployment is claimed.
+
+
+
+## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
+
+- Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.
+- Added Engineering OS ownership-lease schema with normalized path claims, expiry, and fencing tokens.
+- Added a ten-scenario provider/worker H0 experiment evidence schema and protocol; fixtures explicitly state that no live experiments have run.
+- Added contract fixtures and a standard-library validator for digest linkage, scope ownership, path safety, write conflicts, and H0 evidence gates.
+- Updated the roadmap to 7 active contract milestones, 17 planned milestones, and 1 merged + 6 stacked draft-PR milestones.
+- No live ingestion service, distributed scheduler, provider adapter runtime, or worker deployment is claimed.
+
 ## Unreleased — Brain and Engineering OS contracts
 
 - Added the Global Brain knowledge taxonomy, scope/trust lifecycle, and source-of-truth policy (B1).
@@ -45,24 +64,3 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
-
-## Unreleased — Phase 10 Brain Agent Workforce
-
-- Added provider-neutral specialist agent definitions and a machine-readable workforce registry.
-- Added durable workflow contracts for research-to-knowledge, goal-to-learning, and knowledge-to-content.
-- Added learning journey and source-grounded content brief schemas with representative fixtures.
-- Added deterministic validation for agent permissions, workflow dependencies, approval gates, and fixtures; wired it into CI.
-- Documented Phase 10 architecture, implementation subphases, repository boundaries, safety controls, and runtime work still outstanding.
-- No live agent runtime, personal Brain data, publishing credentials, or external publishing integrations are included.
-
-## Unreleased — Phase 12 Workspace-wide Agent and Brain Integration
-
-- Added a machine-readable workspace orchestration policy and Draft 2020-12 schema.
-- Defined Sol as advisor and Luna as runner with Claude Opus/Haiku mappings and user-configured model IDs for other providers.
-- Added optional provider discovery rules, Git worktree isolation, task lifecycle requirements, and human approval gates.
-- Added privacy-first Brain defaults: read-only access, allowlist indexing, sensitive-data exclusions, and relative-path-only inventory.
-- Added a representative workspace inventory fixture and standard-library regression validator.
-- Added a read-only workspace inventory CLI with Git/worktree discovery, optional bounded provider version probes, and an explicit allowlisted output path.
-- Added temporary-workspace tests for repository discovery, worktree markers, generated-directory pruning, external symlink blocking, and output-path enforcement.
-- Documented the six-phase rollout and separated contract progress from runtime verification.
-- No private Brain content, local absolute paths, credentials, live provider execution, or orchestration runtime is included.

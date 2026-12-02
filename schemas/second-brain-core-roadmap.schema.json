@@ -141,6 +141,10 @@
         },
         "additionalProperties": false
       }
+    },
+    "scope_note": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "additionalProperties": false

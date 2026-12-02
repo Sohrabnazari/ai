@@ -267,10 +267,12 @@ Batch embedding and extraction work. Keep expensive LLM processing off the read 
 - Kafka or Kubernetes.
 - Independent vector DB per source.
 - Autonomous promotion of generated memories.
-- General personal-data ingestion beyond the engineering-first scope.
+- General personal-data ingestion into the engineering Brain. Personal domains are handled only by the separately scoped, private-by-default Life OS extension.
 - Agent/model routing; the AI Coding Hub owns that concern.
 
 ## Acceptance
+
+The optional personal workspace extension is specified in [Second Brain Life OS](second-brain-life-os-extension.md). It shares identity, authorization, provenance, and infrastructure primitives but keeps finance, journal, contacts, travel, and personal documents out of default engineering retrieval.\n\nThe optional personal workspace extension is specified in [Second Brain Life OS](second-brain-life-os-extension.md). It shares identity, authorization, provenance, and infrastructure primitives but keeps finance, journal, contacts, travel, and personal documents out of default engineering retrieval.
 
 The architecture is ready for implementation when:
 
