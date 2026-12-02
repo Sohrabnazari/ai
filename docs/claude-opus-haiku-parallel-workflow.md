@@ -20,7 +20,7 @@ The project settings also set `model: opus`, `worktree.baseRef: head`, and force
 
 ## Why this corrects the previous configuration
 
-The old template used `model: sonnet` plus an `advisorModel: opus` field. `advisorModel` is not a native Claude Code session setting, so it did not guarantee an Opus advisor. The new configuration makes the actual main session Opus and all spawned subagents Haiku. There is no separate Opus subagent because the force-Haiku setting intentionally overrides every subagent model.
+The old template used `model: sonnet` plus an `advisorModel: opus` field. `advisorModel` is a supported Claude Code setting, but it is a personal, user-level preference that `/advisor` saves in the user's own settings. A pack or installer should not set it for a project, and with an Opus main session a second Opus advisor adds nothing. The new configuration makes the actual main session Opus and all spawned subagents Haiku. There is no separate Opus subagent because the force-Haiku setting intentionally overrides every subagent model.
 
 ## Execution flow
 
