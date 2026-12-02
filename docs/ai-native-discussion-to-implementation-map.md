@@ -37,7 +37,7 @@ The goal is not maximum autonomy or agent count. It is more accepted engineering
 | Hermes Agent assessment | Optional execution runtime for parallel work, independent review, persistent sessions/skills and scheduled maintenance | Existing Hermes adapter/benchmark work and Agent Intelligence contracts | May improve parallel throughput and persistent work, if quality and coordination gains exceed overhead | Keep Hermes optional; use isolated worktrees and compare against native Claude Code/Codex/OpenCode workflows |
 | Supervised local execution worker | Claude-led task contracts delegated to a local coding runtime through a bounded controller; isolated worktrees, lifecycle tools, local inference evidence and independent verification | [Supervised local execution worker](supervised-local-agent-execution-worker.md), PRs #42, #53, #61, #87, #96 and #156 | Moves bounded implementation to local compute without losing task ownership, policy, review or evidence; can reduce cloud usage for eligible tasks | Implement the fake-runner contract first in the AI Hub runtime; add local runtime adapters only after P8 smoke-test and golden-task evidence |
 | Claude Code hooks and automatic after-action checks | Lifecycle-triggered formatting, targeted tests, file-change observation and final verification | [Control plane hook guidance](ai-native-engineering-control-plane.md), Claude provider configuration and PR #156 | Fast feedback after edits while keeping expensive acceptance checks at task boundaries | Use PostToolUse for Write/Edit checks; FileChanged or Hub watcher for external changes; preserve a separate blocking acceptance gate |
-| Account-aware provider use | Separate authentication, billing mode, plan evidence, runtime capability, entitlement, usage and policy eligibility | Phase 11–13 contracts; P7/P8/P9 and PRs #153–#154, #163 | Prevents false assumptions about premium tiers, hidden API billing and unsafe dispatch | Consume the canonical inventory/evidence/usage owners; unknown or stale evidence must fail closed |
+| Account-aware provider use | Separate authentication, billing mode, plan evidence, runtime capability, entitlement, usage, capacity and policy eligibility | Phase 11–13 contracts; P7/P8/P9/P13 and PRs #153–#154, #163, #165 | Prevents false assumptions about premium tiers, hidden API billing, concurrency and unsafe dispatch | Consume the canonical inventory/evidence/usage/capacity owners; unknown or stale evidence must fail closed |
 
 Links in this table are navigation hints. If a named path is absent on the selected base, find its canonical equivalent through the authority documents rather than creating a duplicate.
 
@@ -297,6 +297,8 @@ The system is successful when it improves accepted outcomes and engineering qual
 - [PR #163 — AvalAI + Jev decision-engine contracts](https://github.com/Sohrabnazari/ai/pull/163)
 - [PR #164 — design-first engineering playbook](https://github.com/Sohrabnazari/ai/pull/164)
 - [PR #154 — provider-neutral subscription usage gate](https://github.com/Sohrabnazari/ai/pull/154)
+- [PR #165 — provider-neutral usage to capacity integration](https://github.com/Sohrabnazari/ai/pull/165)
+- [PR #153 — local-private Codex plan-tier attestation](https://github.com/Sohrabnazari/ai/pull/153)
 - [PR #165 — provider-neutral usage-to-capacity integration](https://github.com/Sohrabnazari/ai/pull/165)
 - Existing Hermes adapter and multi-agent benchmark work on their current branches/PRs.
 - Existing Brain, Engineering OS, Agent Intelligence, task ownership, provider routing, usage and worktree contracts.
@@ -321,3 +323,58 @@ Use [Supervised Local Agent Execution Worker](supervised-local-agent-execution-w
 - The local worker never verifies or approves its own output. An independent verifier and the lead agent review evidence; a human approves publication.
 
 Implementation order: versioned contract and fake runner; controller lifecycle tests; local runtime smoke test; Workspace Manager/Hub integration; independent verification; then a supervised benchmark against native-agent execution. Keep the runtime implementation in the AI Hub product, not this reusable distribution repository.
+
+
+## 12. Subscription plan evidence, run usage and capacity are separate gates
+
+The December 2 account and capacity work makes the provider-account discussion more concrete. A future agent must not collapse these into a single “premium account available” boolean.
+
+### Evidence ownership
+
+| Dimension | Canonical evidence | What it proves | What it does not prove |
+|---|---|---|---|
+| Plan tier / subscription | P8 account snapshot; local-private Codex plan attestation in PR #153 | Operator-attested plan label and its source/freshness | OAuth login, subscription verification, Cloud entitlement, remaining quota or parallel-session capacity |
+| Authentication | Provider-native CLI/session probe under P8 | A usable authenticated runtime identity at the time of the probe | Plan tier, billing mode or remaining usage |
+| Feature entitlement | P8 feature-specific entitlement, e.g. `parallel_sessions` | Explicitly verified access to that named feature | That the feature is available now or that the provider's published cap is higher |
+| Remaining usage | P7 / provider-neutral Q5 run-scoped decision in PR #154 | Fresh allowance state for one provider/product/account/run/task/attempt | Other runs, other accounts, concurrency or plan entitlement |
+| Runtime/capacity | P6 runtime evidence and P13 capacity record; adapter in PR #165 | Tested runtime behavior and effective capacity under documented caps | Permission to dispatch |
+| Dispatch | P9 and the existing Hub/router policy | Whether this exact task may run under current policy, budget and approvals | A guarantee that the worker will succeed |
+
+### Codex plan attestation (PR #153)
+
+PR #153 adds `account attest` and `account report` to the existing multi-model pack. It stores only provider, plan tier, source and timestamp in the user's XDG state directory; it does not store account email/ID, tokens, cookies or credential values.
+
+The current policy distinguishes:
+- Free and Go: limited local Codex CLI use; Codex Cloud is not enabled by this plan mapping.
+- Paid plan labels: possible Codex Cloud eligibility remains conditional on the documented rollout and workspace settings; a plan label is not sufficient by itself.
+- Plan attestation freshness: 30 days by default.
+- Quota snapshot freshness: 6 hours by default, maintained separately.
+- OAuth login, owner subscription verification, plan attestation and quota evidence are independent checks.
+
+These are policy inputs in the PR, not a statement about the user's actual account. No real account was inspected or attested. A future adapter into P8 must be reviewed explicitly; do not copy the private XDG ledger into the public repository or create a second account inventory.
+
+### P8 + Q5 + P13 capacity integration (PR #165)
+
+PR #165 adds the missing provider-neutral adapter that joins:
+1. One validated P8 account snapshot and explicit feature entitlement.
+2. One Q5 usage decision scoped to the exact run/task/attempt.
+3. P13 runtime evidence, documented provider caps and operator policy caps.
+
+The effective capacity is the intersection of verified entitlement, tested runtime capacity and provider/operator limits. A premium tier alone cannot increase concurrency. The adapter is an ephemeral evaluation view, not a new account or quota ledger, and every result keeps `dispatch_authorized=false`; P9 remains the final dispatch authority.
+
+Important current limitation: the source matrix still marks the reviewed consumer products `manual_capture_only`. The adapter therefore blocks real-provider capacity growth until an official, documented source is reviewed and graduated. Its positive-path test uses a test-only in-memory source-matrix promotion; it is not live provider evidence. No real account snapshots or live capacity canaries were used.
+
+### Implementation-agent checklist
+
+- [ ] Read PRs #153, #154 and #165 together with the P7/P8/P9/P13 owner documents.
+- [ ] Keep plan, authentication, billing, feature entitlement, remaining usage, runtime capacity and dispatch as separate typed evidence.
+- [ ] Map local-private plan attestation into the canonical P8 snapshot only through a reviewed adapter; do not create a second ledger.
+- [ ] Require exact provider/product/account/run/task/attempt matching and freshness at every usage decision.
+- [ ] Keep manual UI capture human-reviewed; do not promote it to an automatic authoritative source.
+- [ ] Require explicit `parallel_sessions` evidence and runtime canaries before increasing concurrency.
+- [ ] Keep provider and operator caps as reductions of effective capacity, never as entitlement grants.
+- [ ] Preserve `dispatch_authorized=false` in the capacity adapter; P9 alone authorizes dispatch.
+- [ ] Do not use account rotation, quota pooling, silent API fallback, automatic upgrade or credential scraping.
+- [ ] Report synthetic contract coverage, verified provider sources, real account evidence and live runtime capacity separately.
+
+**Current status:** PR #153 provides local-private Codex plan-attestation primitives; PR #154 provides the provider-neutral usage contract/evaluator; PR #165 stages the P8 + Q5 + P13 integration. All are draft/unmerged or otherwise require current GitHub-state verification before implementation decisions. No provider source is currently promoted to automatic live usage evidence by these artifacts.
