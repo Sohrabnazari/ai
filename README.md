@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The integrated roadmap tracks 46 milestones: 1 merged foundation, 6 open stacked draft-PR milestones, 8 in-progress milestones, 30 planned milestones, and 1 complete C11 contract milestone. Counts represent delivery states, not effort-weighted completion. CI validates roadmap, contracts, Agent Intelligence, and Claude Ultra efficiency with python3 tests/platform/validate_roadmap.py, python3 tests/platform/validate_contracts.py, python3 tests/platform/validate_agent_intelligence.py, and python3 tests/platform/validate_claude_efficiency.py.
+The integrated roadmap tracks 39 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, and 24 planned across the template, Brain, Engineering OS, Hub, and Agent Intelligence tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -161,7 +161,7 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The Phase 9 snapshot tracked 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
 
 
 ## Phase 9 — Brain ingestion, concurrency, and Hub preflight
@@ -183,13 +183,35 @@ Phase 10 adds a provider-independent agent registry, instruction/pattern governa
 Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source catalog, governance policy, schemas, and CI validator. A2–A8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
 
 
-## Claude Ultra Engineering Efficiency
+## Phase 11 — Claude Subscription Orchestration & Efficiency
 
-The Claude Ultra efficiency workstream extends Agent Intelligence with subscription-only Claude Code usage measurement, explainable model routing, context/cache optimization, bounded subagent orchestration, and evidence-based benchmarking.
+The Claude-only execution profile routes tasks across runtime-verified Haiku, Sonnet, and Opus capabilities using task complexity, risk, scope, uncertainty, autonomy, and existing skill matches. It adds evidence-based escalation, bounded concurrency, independent verification, usage telemetry, and policy evaluation. This phase does not use API billing or external model providers.
 
-- [Architecture and operating invariants](docs/claude-ultra-efficiency-architecture.md)
-- [Seven-phase implementation plan](docs/claude-ultra-efficiency-implementation-plan.md)
-- [Claude-only efficiency capability pack](packs/claude-ultra-efficiency/README.md)
-- [Installable skill](skills/claude-ultra-efficiency/SKILL.md)
+- [Phase 11 architecture](docs/claude-subscription-orchestration-architecture.md)
+- [Phase 11 implementation plan and progress](docs/claude-subscription-orchestration-plan.md)
+- [Routing policy](registry/claude-routing-policy.json)
+- [Runtime capability example](registry/claude-runtime-capabilities.example.json)
 
-The workstream uses one Claude Ultra account only. It does not add Grok/Codex execution or separately billed API agents. This repository contains contracts and reusable policies; runtime collectors, allowance observations, orchestration, and dashboards belong in the separate AI Coding Hub.
+Phase 11 contains 7 milestones (C18–C24). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
+
+The integrated roadmap tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Contract delivery and runtime evidence are reported separately.
+
+
+## Phase 12 — Portable Claude Max machine kit
+
+Phase 12 makes the Claude Code setup reusable across machines without transferring credentials or copying a developer's home directory. It adds a versioned machine profile, host diagnostics and integrity-checked profile export/import. Authentication is completed locally on every machine.
+
+- Implementation plan and progress: docs/phase-12-portable-claude-runtime.md
+- Machine profile schema: schemas/machine-profile.schema.json
+- Portable Claude Max profile: profiles/claude-max.json
+
+```bash
+python3 installer/machine.py detect
+python3 installer/machine.py doctor
+python3 installer/machine.py export --output ./claude-max-portable.tar.gz
+python3 installer/machine.py import ./claude-max-portable.tar.gz
+```
+
+The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
+
+Phase 12 tracks 7 milestones: P10–P12 are in progress; P13–P16 remain planned. Cross-platform bootstrap, project attachment, live Claude CLI compatibility and usage-aware orchestration remain future work.

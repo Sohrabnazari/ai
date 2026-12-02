@@ -86,12 +86,13 @@ Its responsibilities are:
 The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.
 
 
-## Claude Ultra Engineering Efficiency
+## Claude subscription orchestration (Phase 11)
 
-Claude Ultra Engineering Efficiency is a provider-specific policy and measurement extension under Agent Intelligence. It does not create a new data plane or runtime inside this repository.
+Phase 11's Claude-only routing and usage contracts live in `docs/claude-subscription-orchestration-architecture.md`, `registry/claude-routing-policy.json`, and `schemas/`. The runtime belongs to the AI Coding Hub, not this distribution repository.
 
-- Shared schemas, fixtures, skill, and Claude-only capability pack live here.
-- AI Coding Hub owns actual Claude Code session ingestion, task/run correlation, usage ledger, allowance observations, routing execution, orchestration, and dashboard.
-- Engineering OS owns task state and approvals.
-- Token telemetry is not subscription quota telemetry. Quota observations require supported source, timestamp, and provenance.
-- API billing and Claude Code subscription usage remain separate; no silent fallback is permitted.
+This phase does not remove other provider adapters or provider-neutral agent contracts. It defines a constrained execution profile for the Claude subscription workflow. The profile prohibits API-key fallback, external provider execution, autonomous production release, and unverified model aliases. Token telemetry, API-equivalent estimates, and actual subscription allowance remain separate data classes.
+
+
+## Machine portability boundary (Phase 12)
+
+The machine profile and export/import utility are distribution tooling, not a remote runtime. They carry only an allowlisted profile and integrity manifest. Authentication, local settings, secrets, private Brain data, project checkouts, task state and worker artifacts remain local or in their owning runtime. Use installer/machine.py for machine profiles and installer/manage.py for project packs; do not merge these responsibilities.

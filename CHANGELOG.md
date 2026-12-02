@@ -1,14 +1,14 @@
 # Changelog
 
-## Unreleased — Claude Ultra Engineering Efficiency (Phase C11)
+## Unreleased — Phase 12 Portable Claude Max machine kit
 
-- Added a seven-phase Claude Ultra subscription-only efficiency workstream under Agent Intelligence.
-- Added normalized Claude Code usage-event and efficiency-benchmark JSON Schemas.
-- Added synthetic fixtures and a standard-library validator; fixtures make no real-world productivity or quota claims.
-- Added a Claude-only capability pack and installable skill for model routing, context/cache efficiency, and bounded concurrency.
-- Documented subscription/API billing separation, explicit allowance-observation provenance, and the prohibition on inferring quota from token counts.
-- Kept runtime collectors, orchestration, storage, and dashboards in the separate AI Coding Hub boundary.
-- C11 contract foundation is complete; C12–C17 remain planned. Runtime implementation remains 0/7 phases.
+- Added a strict, versioned machine-profile schema and a Claude Code / Max profile that inherits model selection from local Claude Code settings.
+- Added machine detection and doctor commands for Git and Claude Code prerequisites without inspecting authentication state.
+- Added credential-safe profile export/import with SHA-256 verification, strict archive-member checks, overwrite protection and timestamped backups.
+- Added regression tests for profile validation, secret rejection, archive integrity, unsafe archive entries and overwrite behavior.
+- Kept project pack installation, provider-native settings and the remote AI Hub runtime within their existing ownership boundaries.
+- No subscription credential transfer, API entitlement, quota pooling, cross-platform dependency bootstrap or live orchestration runtime is claimed.
+
 
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
 

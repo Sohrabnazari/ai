@@ -36,3 +36,6 @@ python3 tests/providers/validate.py
 python3 tests/packs/validate.py
 python3 tests/installer/test_manage.py
 ```
+
+ 
+See docs/phase-12-portable-claude-runtime.md for machine detection and credential-safe profile export/import. Machine profile management is separate from project pack installation.
