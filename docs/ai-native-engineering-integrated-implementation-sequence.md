@@ -292,6 +292,23 @@ The following PRs were confirmed merged during this repository review. Merged me
 
 The event-driven MCP and agent-team documents are already present in the merged documentation set. Closed unmerged duplicate PRs #166 and #167 must not be revived as separate workstreams without a new gap audit.
 
+### Draft work observed during the 2026-12-02 audit
+
+These PRs were open drafts at the time of this snapshot. They are proposals, not merged capabilities or runtime completion. Re-check their live state and branch lineage before implementation:
+
+| PR | Focus | Relationship to this integrated guide |
+|---|---|---|
+| [#184](https://github.com/Sohrabnazari/ai/pull/184) | Adaptive design-interview policy and reuse of registered feature/review skills | Focused refinement of the design-first workflow |
+| [#185](https://github.com/Sohrabnazari/ai/pull/185) | Memory integration across the engineering lifecycle | Focused workflow mapping for the existing Brain/memory architecture |
+| [#186](https://github.com/Sohrabnazari/ai/pull/186) | GraphRAG applied to engineering requirements, decisions, tasks, tests and incidents | Focused engineering use cases; reconcile with the canonical GraphRAG guides and #191 |
+| [#187](https://github.com/Sohrabnazari/ai/pull/187) | Navigation for the existing Claude automation/hooks playbook | Discoverability only; does not add a hook runtime |
+| [#188](https://github.com/Sohrabnazari/ai/pull/188) | Conversation-to-repository change preflight | Focused operational procedure for no-op/update/new-PR decisions |
+| [#189](https://github.com/Sohrabnazari/ai/pull/189) | Context-engineering operating model | Cross-layer context selection and governance; branch is stacked on #164 |
+| [#190](https://github.com/Sohrabnazari/ai/pull/190) | Copy-ready design-first workflow artifact templates | Concrete D2 artifacts for the design-first playbook |
+| [#191](https://github.com/Sohrabnazari/ai/pull/191) | GraphRAG traceability in the discussion map | Map/navigation handoff for the existing GraphRAG architecture |
+
+This integrated guide is a cross-cutting adoption sequence, not a replacement for these focused changes. If a focused draft is later merged, update this snapshot and reuse its accepted artifacts. Do not implement a capability solely because its draft exists, and do not create a competing PR while its scope is still under review.
+
 ## 12. Pending companion PRs and integration order (audit: 2026-12-02)
 
 The following workstreams were open during this audit. They are documentation/specification work, not proof of deployed runtime behavior. Re-fetch their current status and diffs before relying on them; do not create duplicate documents or start implementation from an unmerged branch without reconciling it with `main`.
