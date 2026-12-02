@@ -387,7 +387,7 @@ Important current limitation: the source matrix still marks the reviewed consume
 **Current status:** PR #153 provides local-private Codex plan-attestation primitives; PR #154 provides the provider-neutral usage contract/evaluator; PR #165 stages the P8 + Q5 + P13 integration. All are draft/unmerged or otherwise require current GitHub-state verification before implementation decisions. No provider source is currently promoted to automatic live usage evidence by these artifacts.
 
 
-## 12. Agent-team workspace and operations website
+## 13. Agent-team workspace and operations website
 
 The earlier agent-team website discussion describes a **Software Agency workspace**, not a second orchestration backend. The detailed product and interaction requirements are in the [Agent-team Workbench product/UX blueprint](agent-team-workbench-product-ux.md). The UI should make the existing engineering team and lifecycle understandable and operable without owning canonical task, run, knowledge or permission state.
 
@@ -449,7 +449,7 @@ Use the existing role model: human owner, advisor/architect, coordinator, explor
 **Current status:** PR #20 supplies the merged reusable team operating model; PR #156 supplies the proposed local-first dashboard/event architecture. This section makes their relationship to the earlier Software Agency website concept explicit. It is a documentation bridge, not an implemented website or dashboard runtime.
 
 
-## 13. Event-driven MCP automation: trigger the right capability at the right boundary
+## 14. Event-driven MCP automation: trigger the right capability at the right boundary
 
 The operational specification is now included in [Claude Code event-driven MCP automation](claude-code-event-driven-mcp-automation.md). It extends the existing hook and MCP ownership model; it does not introduce another hook manager, MCP registry, task store, scheduler or acceptance authority.
 
@@ -474,7 +474,7 @@ The key engineering decisions are:
 The original standalone draft [PR #166](https://github.com/Sohrabnazari/ai/pull/166) was closed unmerged and its three-file change was not merged. Its guide is consolidated into this documentation branch to avoid leaving a second, stale PR stacked on an older revision of PR #164.
 
 
-## 14. Herdr: supervised terminal operations, not another orchestrator
+## 15. Herdr: supervised terminal operations, not another orchestrator
 
 The Herdr discussion is captured as an operator guide in [Herdr multi-agent terminal workspace](herdr-multi-agent-terminal-workspace.md). Herdr provides persistent terminal panes, workspaces/tabs, agent-state visibility, mouse/keyboard interaction, SSH attachment and a CLI/socket/plugin surface. It is a replaceable operator surface for existing agents, not a canonical task or policy system.
 
@@ -492,7 +492,7 @@ The Herdr skill is intentionally not vendored: it remains an optional personal/g
 **Adoption state:** documentation only. H1–H6 in the Herdr guide remain planned until a supervised company-machine pilot records exact version, commands, results and acceptance evidence.
 
 
-## 13. AI workflow automation and agent-team patterns
+## 16. AI workflow automation and agent-team patterns
 
 The November 28–29 discussions on AI automation, Dify use cases, AIDA integration, agent frameworks and Personal Visibility agency design converge on one composition rule: **Engineering OS owns work; Agent Intelligence defines roles; AI Coding Hub coordinates execution; Dify runs optional bounded workflows; coding runtimes execute approved tasks; hooks provide fast feedback; independent verification determines acceptance.**
 
