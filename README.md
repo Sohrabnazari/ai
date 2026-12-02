@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P7 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. This branch stacks on P6 variant #77 and adds P7 recovery contracts; consolidate the competing P5/P6 drafts before merge.
+Phase 12 tracks 8 milestones (P1–P8); all have implementation artifacts and remain review/merge-gated. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. This branch stacks on P6 variant #77 and adds P7 recovery contracts; consolidate the competing P5/P6 drafts before merge.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -255,3 +255,17 @@ python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
 Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+
+
+### Phase 12 P8 — account entitlement discovery
+
+P8 adds an offline-first snapshot for the Claude subscription tier the operator confirms. It distinguishes plan eligibility from CLI presence, model capability evidence, and actual remaining usage. It does not access account pages, OAuth state, browser cookies, or provider APIs.
+
+See [P8 account entitlement guide](docs/phase-12-account-entitlements.md). Create a private local snapshot with:
+
+```bash
+python3 tools/claude_entitlement.py capture --plan-tier max --plan-source operator_attested --subscription-status active --cli-version "$(claude --version)" --output "$HOME/.config/ai-dev-kit/private/claude-entitlement.json"
+python3 tools/claude_entitlement.py validate "$HOME/.config/ai-dev-kit/private/claude-entitlement.json"
+```
+
+Do not commit the generated snapshot. Unknown evidence stays unknown; P8 never infers quota or model availability from the plan tier and keeps concurrency at one until separate runtime/usage evidence passes.

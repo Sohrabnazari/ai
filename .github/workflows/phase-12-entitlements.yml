@@ -1,0 +1,25 @@
+name: Phase 12 account entitlement contract validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - "feat/phase-12-p8-*"
+
+permissions:
+  contents: read
+
+jobs:
+  entitlement-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile entitlement tool and tests
+        run: python3 -m py_compile tools/claude_entitlement.py tests/machine/test_claude_entitlement.py
+      - name: Validate synthetic entitlement fixture
+        run: python3 tools/claude_entitlement.py validate registry/claude-account-entitlement.example.json
+      - name: Test account entitlement decisions and privacy boundaries
+        run: python3 tests/machine/test_claude_entitlement.py
