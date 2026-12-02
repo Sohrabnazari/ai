@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/model-routing-decision.schema.json",
+  "title": "Model Routing Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["decisionId", "taskId", "policyVersion", "features", "candidates", "selected", "reasonCodes", "confidence", "fallbackAllowed"],
+  "properties": {
+    "decisionId": {"type": "string", "minLength": 1},
+    "taskId": {"type": "string", "minLength": 1},
+    "policyVersion": {"type": "string"},
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "complexity", "risk", "uncertainty", "verificationStrength"],
+      "properties": {
+        "subject": {"type": "string"},
+        "complexity": {"enum": ["low", "medium", "high", "exceptional"]},
+        "risk": {"enum": ["low", "medium", "high", "critical"]},
+        "scope": {"enum": ["single-file", "module", "project", "cross-project"]},
+        "uncertainty": {"enum": ["low", "medium", "high"]},
+        "verificationStrength": {"enum": ["weak", "moderate", "strong"]}
+      }
+    },
+    "candidates": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "selected": {"type": "string"},
+    "reasonCodes": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "runtimeAvailabilityVerified": {"type": "boolean"},
+    "approvalReference": {"type": "string"},
+    "fallbackAllowed": {"const": false},
+    "externalProvider": {"type": "boolean"},
+    "budgetCeiling": {"type": "number", "minimum": 0}
+  }
+}
