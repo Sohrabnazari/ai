@@ -99,14 +99,14 @@
       "name": "Routed Markdown and source files",
       "capability": "Project/global instructions, ADRs, notes, and documents with clear ownership and paths.",
       "state": "available",
-      "implementation_rule": "Keep original files canonical. Use AGENTS.md/CLAUDE.md and links to route agents to relevant material."
+      "implementation_rule": "Keep original files canonical. Use AGENTS.md/CLAUDE.md and links to route agents to relevant material. This is a documented/local-file capability, not a live centralized Brain service."
     },
     {
       "level": 2,
       "name": "Wiki and indexed notes",
       "capability": "Curated pages, stable IDs, backlinks, metadata, topic maps, and source references.",
       "state": "available",
-      "implementation_rule": "Add structure and indexes without changing source ownership; preserve provenance and review state."
+      "implementation_rule": "Add structure and indexes without changing source ownership; preserve provenance and review state. This is a documented/indexed-note capability, not a live centralized Brain service."
     },
     {
       "level": 3,
@@ -131,25 +131,110 @@
     }
   ],
   "idea_to_mvp": [
-    { "step": 1, "name": "Intake goal, project, risk, and success measure", "owner": "engineering_os", "exit_evidence": "A scoped initiative with owner, desired outcome, constraints, and acceptance intent." },
-    { "step": 2, "name": "Read-only repository and environment audit", "owner": "ai_coding_hub", "exit_evidence": "Inventory of architecture, scripts, versions, tests, permissions, MCP servers, skills, hooks, and known gaps." },
-    { "step": 3, "name": "Write specification and acceptance criteria", "owner": "engineering_os", "exit_evidence": "Approved specification with non-goals, measurable acceptance criteria, and risk classification." },
-    { "step": 4, "name": "Build dependency DAG and reserve owner-file scopes", "owner": "engineering_os", "exit_evidence": "Acyclic task graph, dependencies, bounded write sets, budgets, and ownership leases." },
-    { "step": 5, "name": "Advisor review and human plan approval", "owner": "human", "exit_evidence": "Approved plan revision and exact action/permission boundaries." },
-    { "step": 6, "name": "Compile scoped Brain context and select skills", "owner": "global_brain", "exit_evidence": "Versioned context package with source references, trust, revisions, omissions, and token budget." },
-    { "step": 7, "name": "Resolve role-to-model route and dispatch isolated workers", "owner": "ai_coding_hub", "exit_evidence": "Runtime-verified provider/model route, run ID, workspace, policy snapshot, and bounded concurrency." },
-    { "step": 8, "name": "Implement incrementally with hooks, MCP grants, and targeted tests", "owner": "worker_runtime", "exit_evidence": "Patch, command logs, changed paths, test-impact map, exit codes, and no write-scope violation." },
-    { "step": 9, "name": "Independent review, verification, and PR preparation", "owner": "worker_runtime", "exit_evidence": "Read-only review findings, test/build/type/lint evidence, acceptance mapping, and reviewable PR." },
-    { "step": 10, "name": "Human approval for merge, release, or deployment", "owner": "human", "exit_evidence": "Approval bound to the exact commit and action payload; otherwise the change remains unmerged." },
-    { "step": 11, "name": "Monitor outcome and propose reusable knowledge", "owner": "global_brain", "exit_evidence": "Outcome evidence and draft memory with provenance; promotion requires owner review." }
+    {
+      "step": 1,
+      "name": "Intake goal, project, risk, and success measure",
+      "owner": "engineering_os",
+      "exit_evidence": "A scoped initiative with owner, desired outcome, constraints, and acceptance intent."
+    },
+    {
+      "step": 2,
+      "name": "Read-only repository and environment audit",
+      "owner": "ai_coding_hub",
+      "exit_evidence": "Inventory of architecture, scripts, versions, tests, permissions, MCP servers, skills, hooks, and known gaps."
+    },
+    {
+      "step": 3,
+      "name": "Write specification and acceptance criteria",
+      "owner": "engineering_os",
+      "exit_evidence": "Approved specification with non-goals, measurable acceptance criteria, and risk classification."
+    },
+    {
+      "step": 4,
+      "name": "Build dependency DAG and reserve owner-file scopes",
+      "owner": "engineering_os",
+      "exit_evidence": "Acyclic task graph, dependencies, bounded write sets, budgets, and ownership leases."
+    },
+    {
+      "step": 5,
+      "name": "Advisor review and human plan approval",
+      "owner": "human",
+      "exit_evidence": "Approved plan revision and exact action/permission boundaries."
+    },
+    {
+      "step": 6,
+      "name": "Compile scoped Brain context and select skills",
+      "owner": "global_brain",
+      "exit_evidence": "Versioned context package with source references, trust, revisions, omissions, and token budget."
+    },
+    {
+      "step": 7,
+      "name": "Resolve role-to-model route and dispatch isolated workers",
+      "owner": "ai_coding_hub",
+      "exit_evidence": "Runtime-verified provider/model route, run ID, workspace, policy snapshot, and bounded concurrency."
+    },
+    {
+      "step": 8,
+      "name": "Implement incrementally with hooks, MCP grants, and targeted tests",
+      "owner": "worker_runtime",
+      "exit_evidence": "Patch, command logs, changed paths, test-impact map, exit codes, and no write-scope violation."
+    },
+    {
+      "step": 9,
+      "name": "Independent review, verification, and PR preparation",
+      "owner": "worker_runtime",
+      "exit_evidence": "Read-only review findings, test/build/type/lint evidence, acceptance mapping, and reviewable PR."
+    },
+    {
+      "step": 10,
+      "name": "Human approval for merge, release, or deployment",
+      "owner": "human",
+      "exit_evidence": "Approval bound to the exact commit and action payload; otherwise the change remains unmerged."
+    },
+    {
+      "step": 11,
+      "name": "Monitor outcome and propose reusable knowledge",
+      "owner": "global_brain",
+      "exit_evidence": "Outcome evidence and draft memory with provenance; promotion requires owner review."
+    }
   ],
   "delivery_phases": [
-    { "id": "I1", "name": "Repository audit and authority map", "state": "complete", "exit_evidence": "Current Brain, OS, Hub, agent, orchestration, Claude, and MCP documents inspected; duplicate owners identified." },
-    { "id": "I2", "name": "Integrated control-plane architecture and Second Brain maturity map", "state": "artifact_staged", "exit_evidence": "Ownership map, five-level memory maturity model, and Idea-to-MVP flow documented." },
-    { "id": "I3", "name": "Claude setup layers and MCP v2 compatibility", "state": "artifact_staged", "exit_evidence": "Hooks/skills/plugins/MCP/LSP/worktree responsibilities and MCP SDK 2.0 readiness linked to current setup." },
-    { "id": "I4", "name": "Modernization, verification, and implementation backlog", "state": "artifact_staged", "exit_evidence": "Read-only audit, upgrade decision, test-impact, rollback, and runtime vertical-slice plan documented." },
-    { "id": "I5", "name": "Machine-readable integration map and CI validation", "state": "ci_pending", "exit_evidence": "Schema, registry, validator, regression tests, and workflow are present; Actions execution remains unverified." },
-    { "id": "I6", "name": "Private runtime vertical slice and live workstation proof", "state": "planned", "exit_evidence": "One project, one scoped Brain context, one approved task DAG, one isolated worker, independent verification, and human-approved PR with runtime evidence." }
+    {
+      "id": "I1",
+      "name": "Repository audit and authority map",
+      "state": "complete",
+      "exit_evidence": "Current Brain, OS, Hub, agent, orchestration, Claude, and MCP documents inspected; duplicate owners identified."
+    },
+    {
+      "id": "I2",
+      "name": "Integrated control-plane architecture and Second Brain maturity map",
+      "state": "artifact_staged",
+      "exit_evidence": "Ownership map, five-level memory maturity model, and Idea-to-MVP flow documented."
+    },
+    {
+      "id": "I3",
+      "name": "Claude setup layers and MCP v2 compatibility",
+      "state": "artifact_staged",
+      "exit_evidence": "Hooks/skills/plugins/MCP/LSP/worktree responsibilities and MCP SDK 2.0 readiness linked to current setup."
+    },
+    {
+      "id": "I4",
+      "name": "Modernization, verification, and implementation backlog",
+      "state": "artifact_staged",
+      "exit_evidence": "Read-only audit, upgrade decision, test-impact, rollback, and runtime vertical-slice plan documented."
+    },
+    {
+      "id": "I5",
+      "name": "Machine-readable integration map and CI validation",
+      "state": "ci_pending",
+      "exit_evidence": "Schema, registry, validator, regression tests, and workflow are present; Actions execution remains unverified."
+    },
+    {
+      "id": "I6",
+      "name": "Private runtime vertical slice and live workstation proof",
+      "state": "planned",
+      "exit_evidence": "One project, one scoped Brain context, one approved task DAG, one isolated worker, independent verification, and human-approved PR with runtime evidence."
+    }
   ],
   "safety_invariants": {
     "single_brain_authority": true,
@@ -165,10 +250,25 @@
     "hooks_are_not_security_boundary": true
   },
   "sources": [
-    { "title": "Claude Code hooks reference", "url": "https://code.claude.com/docs/en/hooks" },
-    { "title": "Claude Code skills", "url": "https://code.claude.com/docs/en/skills" },
-    { "title": "Claude Code plugins overview", "url": "https://code.claude.com/docs/en/plugins/overview" },
-    { "title": "Claude Code MCP reference", "url": "https://code.claude.com/docs/en/mcp" },
-    { "title": "Claude Code agentic loop and architecture", "url": "https://code.claude.com/docs/en/how-claude-code-works" }
+    {
+      "title": "Claude Code hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks"
+    },
+    {
+      "title": "Claude Code skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "title": "Claude Code plugins overview",
+      "url": "https://code.claude.com/docs/en/plugins/overview"
+    },
+    {
+      "title": "Claude Code MCP reference",
+      "url": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "title": "Claude Code agentic loop and architecture",
+      "url": "https://code.claude.com/docs/en/how-claude-code-works"
+    }
   ]
 }
