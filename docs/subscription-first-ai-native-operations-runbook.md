@@ -29,7 +29,7 @@ This is an operational layer over existing contracts. It must not create a secon
 | Sessions, workers, artifacts and durable orchestration | AI Coding Hub | Runtime-owned state; this repository only distributes contracts and templates |
 | Agent roles, context and evaluation | Agent Intelligence | Reuse role profiles, context compiler and evaluation contracts |
 
-Relevant design work: [AI Native control plane PR #156](https://github.com/Sohrabnazari/ai/pull/156), [provider-neutral usage gate PR #154](https://github.com/Sohrabnazari/ai/pull/154), [capacity integration PR #165](https://github.com/Sohrabnazari/ai/pull/165), and [design-first playbook PR #164](https://github.com/Sohrabnazari/ai/pull/164). These are references to ongoing work, not claims that the PRs have merged.
+The architecture and usage-gate foundations referenced here were merged: [AI Native control plane PR #156](https://github.com/Sohrabnazari/ai/pull/156), [provider-neutral usage gate PR #154](https://github.com/Sohrabnazari/ai/pull/154), [capacity integration PR #165](https://github.com/Sohrabnazari/ai/pull/165), and [design-first playbook PR #164](https://github.com/Sohrabnazari/ai/pull/164). Their merge does not imply that provider accounts, quotas, adapters, or workers have been connected; those still require fresh runtime evidence and the implementation gates below.
 
 ## 3. Account model: independent subscription slots
 
