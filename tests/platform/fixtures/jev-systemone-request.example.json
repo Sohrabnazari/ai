@@ -1,0 +1,72 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "task": {
+      "id": "TASK-1042",
+      "summary": "Refactor shared authentication across three Nx applications",
+      "stack": [
+        "React",
+        "Next.js",
+        "TypeScript",
+        "Nx"
+      ],
+      "acceptance": [
+        "preserve behavior",
+        "add regression tests"
+      ],
+      "repository_write": true
+    }
+  },
+  "questions": {
+    "task_class": {
+      "type": "choice",
+      "instructions": "Classify the primary engineering work. Select only the best matching category.",
+      "criteria": {
+        "implementation": "Code changes, feature work, or refactoring",
+        "debugging": "Find and fix a reproducible defect",
+        "architecture": "Design or evaluate system boundaries and interfaces",
+        "testing": "Create or improve automated tests",
+        "documentation": "Produce technical documentation",
+        "clarification": "The request is materially ambiguous or lacks acceptance criteria"
+      }
+    },
+    "complexity": {
+      "type": "score",
+      "instructions": "Rate engineering complexity using dependency count, scope, uncertainty, and compatibility impact.",
+      "criteria": [
+        "One bounded change with clear behavior and no cross-module dependency",
+        "A limited module change with known interfaces and straightforward tests",
+        "Multiple modules or integrations with meaningful compatibility considerations",
+        "Cross-project change or unresolved architecture with broad regression risk"
+      ]
+    },
+    "risk": {
+      "type": "score",
+      "instructions": "Rate potential impact of an incorrect change using the ordered rubric.",
+      "criteria": [
+        "Low impact and easy rollback",
+        "Contained user-facing impact with straightforward rollback",
+        "Security, data integrity, or cross-project compatibility impact",
+        "Critical security, destructive, production, or irreversible impact"
+      ]
+    },
+    "execution_shape": {
+      "type": "choice",
+      "instructions": "Recommend execution shape, not a model or provider. Choose based on dependency independence and missing evidence.",
+      "criteria": {
+        "single_worker": "One worker can complete the bounded task safely",
+        "research_first": "More repository or requirements evidence is needed before implementation",
+        "bounded_parallel": "Independent subtasks have disjoint write scopes",
+        "human_clarification": "Requirements or authority are insufficient to proceed"
+      }
+    },
+    "evidence_sufficient": {
+      "type": "noul",
+      "instructions": "Is the supplied task evidence sufficient to create a safe, testable implementation plan?",
+      "criteria": {
+        "true": "Objective, scope, and acceptance evidence are clear enough to plan",
+        "false": "Material requirements or evidence are missing"
+      }
+    }
+  }
+}
