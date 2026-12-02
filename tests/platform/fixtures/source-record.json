@@ -1,0 +1,14 @@
+{
+  "id": "src_example-handbook",
+  "source_type": "repository",
+  "scope": "global",
+  "canonical_uri": "https://github.com/example/engineering-handbook",
+  "captured_at": "2026-11-29T10:00:00Z",
+  "ingested_at": "2026-11-29T10:05:00Z",
+  "trust_state": "verified",
+  "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "license_state": "unknown",
+  "metadata": {
+    "branch": "main"
+  }
+}

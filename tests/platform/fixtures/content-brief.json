@@ -1,0 +1,37 @@
+{
+  "id": "cb_agent-workforce-explainer",
+  "objective": "Explain why bounded specialist agents outperform one unrestricted prompt for some workflows.",
+  "audience": "Software engineers",
+  "angle": "Role contracts, durable workflows, and human approval gates",
+  "knowledge_item_ids": [
+    "kn_agent-workflow-patterns"
+  ],
+  "claims": [
+    {
+      "id": "claim_1",
+      "claim": "Structured roles make responsibilities and permissions explicit.",
+      "supporting_knowledge_ids": [
+        "kn_agent-workflow-patterns"
+      ],
+      "verification_state": "supported",
+      "personal_experience": false
+    }
+  ],
+  "channels": [
+    "blog",
+    "linkedin",
+    "x"
+  ],
+  "drafts": [
+    {
+      "channel": "linkedin",
+      "revision": 1,
+      "content_ref": "staging://content/linkedin-draft-1",
+      "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "draft"
+    }
+  ],
+  "publication_policy": "manual_only",
+  "status": "in_review",
+  "created_at": "2026-11-29T10:00:00Z"
+}
