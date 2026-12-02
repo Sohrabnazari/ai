@@ -30,6 +30,7 @@ The goal is not maximum autonomy or agent count. It is more accepted engineering
 | Discussion area | Capability needed | Canonical owner / existing work | Engineering benefit | Future-agent action |
 |---|---|---|---|---|
 | Design-first engineering and video-derived principles | Design interview, explicit assumptions, domain glossary, contracts, acceptance examples | [Design-first playbook](design-first-ai-native-engineering-playbook.md), [control plane](ai-native-engineering-control-plane.md), PR #156 and PR #164 | Reduces ambiguity, rework and agent interpretation drift | Implement the D2 templates in the existing skill/pack system; do not create a new workflow engine |
+| Model, skill and agent routing articles (MindStudio, NHI, AI Hero, Addy Osmani, vudovn, SkillsRouter/SkillRouter paper, Brian Jenney) | Multi-dimensional task classification; independent skill retrieval and full-body loading; role/capability selection; hard eligibility gates; cost-aware model routing; escalation and telemetry | [Model and skill routing architecture](model-skill-routing-architecture.md), [provider routing](provider-routing-architecture.md), [routing evaluation plan](model-routing-evaluation-plan.md), merged PR #64 (skill routing) and PR #87 (Agent Router) | Better task-to-skill/model fit, fewer irrelevant prompts, safer fallback, measurable cost and quality per accepted task | Extend the existing classifier/registry/router contracts; benchmark on sanitized golden tasks; do not add a second router or skill store |
 | Second Brain upgrade | Source-preserving knowledge, project/global scope, retrieval, provenance, governed promotion | [Second Brain Core](second-brain-core-architecture.md), [Brain taxonomy](brain-taxonomy.md), [Second Brain API and adapter contract](second-brain-core-api-contract.md), PR #156 | Better context reuse, fewer repeated investigations, traceable decisions and less context waste | Extend the existing Brain contracts and local-first capture path; preserve canonical source ownership |
 | Workstation HDD/SSD and source preservation | HDD originals, SSD application/index/cache, guarded stable links, non-destructive migration, incremental processing | [Workstation storage runbook](second-brain-core-workstation-storage.md), [Second Brain Core architecture](second-brain-core-architecture.md), merged PR #56 | Keeps source files durable while making agent retrieval fast; prevents accidental writes to missing disks or destructive migration | Implement only the documented read-only discovery, mount guard, verified copy/symlink, provenance and incremental ingestion steps; obtain private host evidence before changing a workstation |
 | Jev + AvalAI | Typed decision signals and provider-neutral model access | PR #163; Jev/AvalAI decision contract and schemas on `feat/jev-avalai-decision-routing-2026-12-02` | Separates classification/risk/decision support from execution; enables provider choice without binding the platform to one model vendor | Complete the bounded adapter and shadow evaluation only after contract review; never let Jev override deterministic policy |
@@ -45,6 +46,52 @@ The goal is not maximum autonomy or agent count. It is more accepted engineering
 | Account-aware provider use | Separate authentication, billing mode, plan evidence, runtime capability, entitlement, usage, capacity and policy eligibility | Phase 11–13 contracts; P7/P8/P9/P13 and PRs #153–#154, #163, #165 | Prevents false assumptions about premium tiers, hidden API billing, concurrency and unsafe dispatch | Consume the canonical inventory/evidence/usage/capacity owners; unknown or stale evidence must fail closed |
 
 Links in this table are navigation hints. If a named path is absent on the selected base, find its canonical equivalent through the authority documents rather than creating a duplicate.
+
+
+## 2.1 Model, skill and agent routing: classify independently, execute deterministically
+
+The November 28 routing-article review and December 2 Anthropic guidance converge on a hybrid router. Routing is not a single model-name lookup and must not collapse task, skill, agent role and provider into one decision.
+
+1. **Task classification:** identify domain, task type, difficulty, risk, scope, autonomy level and verification burden. Preserve dimensions and reasons; a weighted score is a ranking hint, never authorization.
+2. **Skill retrieval:** retrieve candidates from task intent/domain and registry metadata, then load the selected skill's actual instructions before execution. Metadata-only routing may shortlist candidates but is not sufficient context for a specialist worker. Record candidate/selected skills, versions and which skill bodies were loaded.
+3. **Agent-role selection:** choose a role profile such as Architecture Advisor, Repository Analyst, Implementation Worker, Test Verifier, Independent Reviewer or Operations Monitor. Roles are provider-neutral; do not define a role as “the Opus agent” or “the Grok agent.”
+4. **Runtime/model selection:** select an authenticated, healthy runtime/model that satisfies role, capability, context, quality, latency, privacy, budget and subscription/entitlement constraints. Use measured capability evidence, not popularity or a tier label.
+5. **Execution and escalation:** dispatch only after hard eligibility checks. Verification failure, uncertainty, policy conflict or unsupported capability creates a bounded new attempt or human escalation; fallback must not bypass permissions, budget or approval.
+
+### Existing ownership and execution order
+
+The [Model and skill routing architecture](model-skill-routing-architecture.md) owns classification, skill retrieval, difficulty/risk, hard filters, model selection, telemetry and escalation. The [provider routing architecture](provider-routing-architecture.md) owns provider adapters, authentication, runtime compatibility, usage/budget and cross-provider handoff. The [Agent Intelligence architecture](agent-intelligence-architecture.md) owns reusable agent role/capability profiles. Engineering OS owns task state and approvals; AI Coding Hub owns routing decisions and immutable run attempts.
+
+- Build a bounded context package from approved task scope, repository facts, project conventions and relevant Brain evidence.
+- Classify the task and retrieve skills independently from model selection; load full selected skill content and only the context required.
+- Apply hard gates first: authentication, runtime health, exact model/tool availability, task permissions, data policy, account entitlement, usage/budget, concurrency and approval.
+- Rank only eligible candidates using measured capability fit, comparable-task success, latency, reliability and verified cost.
+- Record requested and actual provider/runtime/model, skill versions and load evidence, routing-policy version, reason codes, usage provenance, retries, verification and human acceptance.
+- On failure, preserve the task contract and create a new immutable run attempt. Escalate to a stronger model/role or human only according to existing policy.
+
+A provider or model change must never silently change approved task scope, role, file ownership, permissions, context scope, acceptance criteria or billing mode.
+
+### Practical routing profile
+
+The project may configure Claude Opus for architecture decisions and independent review, Claude Sonnet or an approved Grok subscription runtime for bounded implementation/debugging/testing, and a lightweight model for exploration/classification. These are examples of a versioned policy profile, not hard-coded role identities or a guarantee that a given account/runtime exposes a model. Exact provider set, subscription evidence, CLI versions, model discovery and task eligibility remain operator-configured runtime facts. Do not silently substitute paid API billing for subscription execution.
+
+Prefer a configured eligible subscription runtime over paid API execution. If none exists, stop, request approval or use an explicitly approved local runtime; do not silently incur API charges or switch identities/accounts. A premium tier does not prove exact model, tool, quota, context or concurrency access.
+
+### Evaluation and success evidence
+
+Reuse the existing routing evaluation plan and golden-task harness. Compare fixed-model and routed execution under equivalent constraints, including skill-loaded versus metadata-only context, one worker versus bounded parallel workers, and stronger-model use at plan/review gates versus every step. Record task class/difficulty/risk, base revision, acceptance criteria, candidate/selected/loaded skills and versions, role, provider/runtime/model, CLI and policy versions, hard-gate outcomes, route reasons, attempts, retries, escalations, concurrency, latency, provider-reported usage/cost, test and independent-review outcomes, human rework, regressions and final acceptance.
+
+Report median and p90 latency/cost, first-pass success, final acceptance, escalation/retry rate, rework and cost per accepted task. Use repeated golden-task runs sufficient to account for variance; do not claim improvement from one successful demo.
+
+### Existing work and future-agent boundary
+
+- Merged PR #64 supplies model/skill routing evaluation and contract foundations; merged PR #87 supplies Agent Router Phase 4 work. Verify the current main branch and linked contracts before editing.
+- Do not create another model router, skill registry, skill database, task classifier, provider adapter registry or usage ledger.
+- Project-specific technology profiles and skills belong to the target Project Brain/repository. Keep public examples generic and synthetic.
+- A routing dashboard or Routing Explorer is a later operator view over canonical decision/usage telemetry, not a new source of truth.
+
+This hybrid design improves task-to-skill/model fit without hard-coded provider personas and makes every routing choice explainable, reproducible and independently evaluable.
+
 
 ## 3. Second Brain: useful memory without another source of truth
 
@@ -170,6 +217,11 @@ Recommended sequence:
 4. Run a synchronous verifier; capture exact command, working directory, tool version, exit code and report reference.
 5. Keep asynchronous checks advisory and visibly pending until their result arrives.
 6. A worker cannot mark the canonical task complete merely because its own command succeeded.
+7. Use a synchronous Stop / TaskCompleted gate when implementation, configuration or test files changed: require independent review and test-generation checks, execute required tests, and return exact evidence before allowing completion. A model-generated statement that tests passed is not evidence.
+8. Bound stop-hook continuations (maximum eight retries in the discussed profile), detect repeated unchanged failures, and escalate rather than creating an infinite hook loop.
+9. Prefer command hooks for deterministic policy/enforcement and prompt/agent hooks for contextual assessment. A prompt hook is not a permission boundary.
+10. Validate hook names and payloads against the installed Claude Code version before enabling them. The reviewed lifecycle surface includes session/prompt, tool pre/post/failure, subagent start/stop, task/teammate, compaction/model-switch, worktree create/remove, stop/failure and session-end events; unsupported events remain disabled.
+
 
 ### Benefits
 
