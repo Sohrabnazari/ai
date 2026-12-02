@@ -7,5 +7,6 @@
   "subscription-orchestration": "skills/subscription-orchestration",
   "langgraph-orchestration": "skills/langgraph-orchestration",
   "react-frontend-engineering": "skills/react-frontend-engineering",
-  "dify-workflow-design": "skills/dify-workflow-design"
+  "dify-workflow-design": "skills/dify-workflow-design",
+  "personal-visibility-os": "skills/personal-visibility-os"
 }

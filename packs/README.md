@@ -59,3 +59,8 @@ The validator checks registered manifests, schema-compatible fields, provider an
 8. Test installation into a temporary project before calling the pack implemented.
 
 A pack is not complete merely because its manifest exists. It needs reusable files, a valid dependency contract, a working installation path, and tests.
+
+
+## Personal Visibility OS
+
+The personal-visibility-os pack provides reusable workflows for personal brand, career opportunity discovery, relationship management, community discovery, and personal storytelling. Its runtime data belongs in a private target application; this public repository contains reusable contracts, instructions, and empty/example templates only.

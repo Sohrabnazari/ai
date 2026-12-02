@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 Personal Visibility OS milestones are state counts, not effort or runtime-completion percentages.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -84,20 +84,20 @@
         {
           "id": "B1",
           "title": "Domain taxonomy and source-of-truth policy",
-          "state": "planned",
+          "state": "in_progress",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "B2",
           "title": "Knowledge metadata and provenance schema",
-          "state": "planned",
+          "state": "in_progress",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "B3",
           "title": "Immutable source ingestion and deduplication",
-          "state": "planned",
-          "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
+          "state": "in_progress",
+          "evidence": "PR #13; contract only, runtime pending"
         },
         {
           "id": "B4",
@@ -133,20 +133,20 @@
         {
           "id": "E1",
           "title": "Project and initiative registry",
-          "state": "planned",
+          "state": "in_progress",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "E2",
           "title": "Task and dependency state machine",
-          "state": "planned",
+          "state": "in_progress",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "E3",
           "title": "Ownership claims and concurrency scheduler",
-          "state": "planned",
-          "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
+          "state": "in_progress",
+          "evidence": "PR #13; contract only, runtime pending"
         },
         {
           "id": "E4",
@@ -239,6 +239,182 @@
           "state": "planned",
           "depends_on": [
             "H5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personal-visibility-os",
+      "name": "Personal Visibility OS (Phase 10)",
+      "items": [
+        {
+          "id": "V1",
+          "title": "Personal Visibility OS product boundary and six-module architecture",
+          "state": "draft_pr",
+          "phase": "10.1",
+          "evidence": "feat/phase-10-personal-visibility-os-2026-11-29"
+        },
+        {
+          "id": "V2",
+          "title": "Private identity profile and preference schema",
+          "state": "draft_pr",
+          "phase": "10.1",
+          "evidence": "feat/phase-10-personal-visibility-os-2026-11-29",
+          "depends_on": [
+            "V1"
+          ]
+        },
+        {
+          "id": "V3",
+          "title": "Privacy, consent, provenance, retention, and approval contract",
+          "state": "draft_pr",
+          "phase": "10.1",
+          "evidence": "feat/phase-10-personal-visibility-os-2026-11-29",
+          "depends_on": [
+            "V1",
+            "V2"
+          ]
+        },
+        {
+          "id": "V4",
+          "title": "Brand positioning and content-pillar model",
+          "state": "planned",
+          "phase": "10.2",
+          "depends_on": [
+            "V2"
+          ]
+        },
+        {
+          "id": "V5",
+          "title": "Evidence-backed content proposal schema and editorial agents",
+          "state": "planned",
+          "phase": "10.2",
+          "depends_on": [
+            "V3",
+            "V4"
+          ]
+        },
+        {
+          "id": "V6",
+          "title": "Content lifecycle and channel-specific publishing workflow",
+          "state": "planned",
+          "phase": "10.2",
+          "depends_on": [
+            "V5"
+          ]
+        },
+        {
+          "id": "V7",
+          "title": "Career profile and international job opportunity schema",
+          "state": "planned",
+          "phase": "10.3",
+          "depends_on": [
+            "V2",
+            "V3"
+          ]
+        },
+        {
+          "id": "V8",
+          "title": "Job discovery, deduplication, fit scoring, and company research",
+          "state": "planned",
+          "phase": "10.3",
+          "depends_on": [
+            "V7"
+          ]
+        },
+        {
+          "id": "V9",
+          "title": "Application pipeline, CV tailoring, and interview preparation",
+          "state": "planned",
+          "phase": "10.3",
+          "depends_on": [
+            "V8"
+          ]
+        },
+        {
+          "id": "V10",
+          "title": "Contact, relationship, and interaction schema",
+          "state": "planned",
+          "phase": "10.4",
+          "depends_on": [
+            "V2",
+            "V3"
+          ]
+        },
+        {
+          "id": "V11",
+          "title": "Networking discovery and relationship context agents",
+          "state": "planned",
+          "phase": "10.4",
+          "depends_on": [
+            "V10"
+          ]
+        },
+        {
+          "id": "V12",
+          "title": "Consent-aware follow-up and relationship maintenance",
+          "state": "planned",
+          "phase": "10.4",
+          "depends_on": [
+            "V11"
+          ]
+        },
+        {
+          "id": "V13",
+          "title": "Interest, community, event, and activity schema",
+          "state": "planned",
+          "phase": "10.5",
+          "depends_on": [
+            "V2",
+            "V3"
+          ]
+        },
+        {
+          "id": "V14",
+          "title": "Community and event discovery with source freshness",
+          "state": "planned",
+          "phase": "10.5",
+          "depends_on": [
+            "V13"
+          ]
+        },
+        {
+          "id": "V15",
+          "title": "Weekly social activity planning and experience journal",
+          "state": "planned",
+          "phase": "10.5",
+          "depends_on": [
+            "V14"
+          ]
+        },
+        {
+          "id": "V16",
+          "title": "Visibility, relationship, career, and participation metrics",
+          "state": "planned",
+          "phase": "10.6",
+          "depends_on": [
+            "V5",
+            "V9",
+            "V12",
+            "V15"
+          ]
+        },
+        {
+          "id": "V17",
+          "title": "Unified opportunity inbox and weekly intelligence report",
+          "state": "planned",
+          "phase": "10.6",
+          "depends_on": [
+            "V16"
+          ]
+        },
+        {
+          "id": "V18",
+          "title": "Provider integration, installation, evaluation, and release readiness",
+          "state": "planned",
+          "phase": "10.6",
+          "depends_on": [
+            "V17"
           ]
         }
       ]
@@ -569,8 +745,8 @@
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 7,
-    "planned": 36,
-    "in_progress": 18
+    "draft_pr": 10,
+    "in_progress": 24,
+    "planned": 45
   }
 }

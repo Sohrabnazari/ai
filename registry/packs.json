@@ -7,5 +7,6 @@
   "production-engineering": "packs/production-engineering",
   "subscription-orchestration": "packs/subscription-orchestration",
   "langgraph-orchestration": "packs/langgraph-orchestration",
-  "dify-workflows": "packs/dify-workflows"
+  "dify-workflows": "packs/dify-workflows",
+  "personal-visibility-os": "packs/personal-visibility-os"
 }

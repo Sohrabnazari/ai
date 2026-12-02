@@ -34,3 +34,5 @@ jobs:
         run: python3 tests/platform/validate_langgraph_adoption.py
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
+      - name: Validate Personal Visibility OS pack and privacy boundaries
+        run: python3 tests/platform/validate_personal_visibility.py

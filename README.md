@@ -149,19 +149,31 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Platform data model and ownership](docs/platform-data-model.md)
 - [Implementation boundaries](docs/platform-implementation-boundaries.md)
 - [Machine-readable roadmap](registry/platform-roadmap.json)
+- [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
+- [Canonical task state machine](docs/task-state-machine.md)
+- [Brain ingestion contract](docs/brain-ingestion-contract.md)
+- [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
+- [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
+- [Brain ingestion contract](docs/brain-ingestion-contract.md)
+- [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
+- [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
+- [Brain ingestion contract](docs/brain-ingestion-contract.md)
+- [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
+- [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
 
-The roadmap records the foundation as merged, Phases 2–7 as open draft PR milestones, and Global Brain / Engineering OS / hub runtime milestones as planned. CI validates it with `python3 tests/platform/validate_roadmap.py`.
+The roadmap tracks 49 milestones: 1 merged foundation, 6 open draft-PR milestones (F2–F7), 6 in-progress Brain/Engineering OS contract milestones (B1, B2, B3, E1, E2, E3), 3 Phase 10 Personal Visibility OS milestones proposed in this draft PR, and 33 planned milestones. B3 ingestion and E3 scheduler runtimes remain unimplemented. H0 remains planned until real provider/worker evidence exists. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
 
-## Dify workflow orchestration
+## Personal Visibility OS — Phase 10
 
-Dify is an optional workflow runtime for bounded AI workflows, RAG retrieval, and MCP-published tools. It does not replace the AI Coding Hub, LiteLLM/model gateway, native coding-agent workers, Engineering OS, or the Brain source of truth.
+A reusable, privacy-first capability pack for professional brand building, international career opportunities, meaningful networking, community discovery, and personal storytelling.
 
-- [Dify integration architecture and boundaries](docs/dify-workflow-orchestration.md)
-- [Five-phase implementation plan and progress](docs/dify-implementation-plan.md)
-- [Installable Dify workflow pack](packs/dify-workflows/README.md)
-- [Dify workflow design skill](skills/dify-workflow-design/SKILL.md)
+- [Personal Visibility OS architecture](docs/personal-visibility-os-architecture.md)
+- [Phase 10 roadmap and progress](docs/personal-visibility-os-roadmap.md)
+- [Private runtime data model](docs/personal-visibility-os-data-model.md)
+- [Evaluation and privacy checks](docs/personal-visibility-os-evaluation.md)
+- [Capability pack](packs/personal-visibility-os/README.md)
 
-**Dify workstream:** 1/5 phases complete (20%). Phase 1 is architecture/contracts/pack only; no Dify service is deployed and no workflow is production-tested. The overall roadmap registry tracks 36 milestones: 1 merged, 7 represented by open draft PRs, and 28 planned.
+Phase 10 has **6 delivery phases and 18 milestones**. The current draft proposes the first 3 milestones (16.7% by milestone count); no runtime application, personal-data integrations, or automated publishing is implemented.
