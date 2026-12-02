@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Copy one template into a project. Safe to re-run.
-# Usage: ./copy-into.sh /path/to/project [frontend|review-loop|claude-multi-model]
+# Usage: ./copy-into.sh /path/to/project [frontend|review-loop|agentic-dev|claude-multi-model]
 set -euo pipefail
 
 if [[ $# -lt 1 || $# -gt 2 || ! -d $1 ]]; then
-  echo "Usage: ./copy-into.sh /path/to/project [frontend|review-loop|claude-multi-model]" >&2
+  echo "Usage: ./copy-into.sh /path/to/project [frontend|review-loop|agentic-dev|claude-multi-model]" >&2
   exit 1
 fi
 
@@ -21,7 +21,7 @@ if [[ $TARGET == "$ROOT" ]]; then
   exit 1
 fi
 
-if [[ $MODE != frontend && $MODE != review-loop && $MODE != claude-multi-model ]]; then
+if [[ $MODE != frontend && $MODE != review-loop && $MODE != agentic-dev && $MODE != claude-multi-model ]]; then
   echo "Unknown template: $MODE" >&2
   exit 1
 fi
@@ -37,7 +37,6 @@ fragment = json.loads(Path(sys.argv[2]).read_text())
 include_hooks = sys.argv[3] == "hooks"
 current = json.loads(dest.read_text()) if dest.exists() else {}
 current["model"] = fragment["model"]
-current["advisorModel"] = fragment["advisorModel"]
 worktree = current.get("worktree")
 if not isinstance(worktree, dict):
     worktree = {}
@@ -240,7 +239,26 @@ PY
   wire_shared
   echo "Installed frontend into $TARGET"
   echo "Active config: ai.config.json from the example (checks on). Quiet config: ai.config.quiet.json"
-  echo "Check /model (sonnet) and /advisor (opus)."
+  echo "Claude lead: Opus. All subagents: Haiku (forced). Verify with /model and /tasks."
+  exit 0
+fi
+
+if [[ $MODE == agentic-dev ]]; then
+  ADE="$ROOT/packs/agentic-dev"
+  mkdir -p "$TARGET/.claude/agents" "$TARGET/prompts" \
+    "$TARGET/docs/ai/agentic-dev" "$TARGET/tools/ai"
+  cp -f "$ADE/agents/"*.md "$TARGET/.claude/agents/"
+  cp -f "$ADE/prompts/orchestrator.md" "$TARGET/prompts/agentic-orchestrator.md"
+  cp -f "$ADE/architecture.md" "$ADE/patterns.md" "$ADE/sessions.md" \
+    "$ADE/github.md" "$ADE/README.md" "$ADE/routing.json" \
+    "$ADE/capability-matrix.template.json" \
+    "$TARGET/docs/ai/agentic-dev/"
+  cp -f "$ADE/discover.sh" "$TARGET/tools/ai/discover-capabilities.sh"
+  chmod +x "$TARGET/tools/ai/discover-capabilities.sh"
+  wire_shared
+  upsert_blocks "$TARGET/AGENTS.md" "$ADE/rules/agents-block.md"
+  echo "Installed agentic-dev into $TARGET"
+  echo "Probe: tools/ai/discover-capabilities.sh"
   exit 0
 fi
 
