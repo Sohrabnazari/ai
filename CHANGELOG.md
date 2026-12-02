@@ -1,4 +1,31 @@
+## Unreleased — Phase 13 local provider CLI and plan-tier discovery
+
+- Added an executable-presence-only doctor for OpenAI Codex, Claude Code, Grok, Cursor Agent, and Gemini CLI candidates; no provider command is executed.
+- Added a guided capture flow for plan tier, exact plan label, subscription state, billing mode, self-reported authentication, and explicitly observed model access.
+- Stores the inventory only under the local XDG config directory by default, with owner-only file permissions; repository paths, symlink destinations, and duplicate aliases are rejected unless explicitly replaced.
+- Reports plan/account eligibility separately from dispatch eligibility; quota remains unknown and cannot be inferred from a paid tier or installed CLI.
+- Added offline regression coverage and CI wiring. No real account, plan, credential, or quota was inspected.
+
+## Unreleased — Phase 13 provider account entitlement discovery
+
+- Added a provider-neutral, strict account entitlement inventory schema and empty local-private template.
+- Separated observed plan tier, authentication status, explicit model/feature access, billing mode, and quota evidence.
+- Added fail-closed account eligibility and dispatch eligibility checks; unknown, estimated, stale, or unavailable quota cannot authorize dispatch.
+- Added an offline standard-library CLI for init, validate, and report; initialization refuses overwrite and writes owner-only files.
+- Added synthetic fixtures, regression tests, and an isolated GitHub Actions workflow.
+- Added six Phase 13 subphases to the machine-readable roadmap; five contract/tooling work packages have artifacts, while official provider account/quota adapters remain planned.
+- No real user account, premium tier, credential, quota, or provider account API was inspected; no populated account inventory is committed.
+
 # Changelog
+
+## Unreleased — Phase 12 P8 offline-first mode
+
+- Added an offline/online operation policy that distinguishes local repository work from remote inference, Git, search, MCP, and sync operations.
+- Added read-only local runtime discovery for Ollama, llama.cpp, and LM Studio without network calls, server startup, model downloads, or credential inspection.
+- Added an offline capability profile schema that separates operator-declared plan labels from authoritative entitlement evidence.
+- Added fail-closed classification and local fallback gating; a local runtime and model artifact are insufficient without a successful smoke-test record.
+- Kept Claude subscription inference network-dependent and API/external-provider billing fallback disabled.
+- Added isolated CI validation and regression coverage. Real-host offline acceptance and local inference smoke evidence remain pending.
 
 ## Unreleased — Phase 12 P7 usage-aware recovery
 
@@ -89,3 +116,11 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+## Unreleased — Phase 12 P8 account entitlement preflight
+
+- Added a local-only Claude Ultra entitlement snapshot tool based on operator-observed account plan and Claude Settings > Usage data.
+- Added fail-closed checks for non-Ultra/unknown plans, unverified Ultra status, stale usage observations, API-key/provider overrides, and Usage credits pay-as-you-go fallback.
+- Kept snapshots under the user's private XDG config directory; the tool never reads OAuth/session credentials or uploads account data.
+- Added synthetic fixtures, regression tests, and isolated CI validation.

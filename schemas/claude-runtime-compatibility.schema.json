@@ -1,0 +1,438 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/claude-runtime-compatibility.schema.json",
+  "title": "Claude Code runtime compatibility evidence snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "snapshotId",
+    "capturedAt",
+    "provider",
+    "billingMode",
+    "authentication",
+    "host",
+    "capabilities",
+    "evidence",
+    "source"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "snapshotId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "capturedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "provider": {
+      "const": "claude-code"
+    },
+    "billingMode": {
+      "const": "subscription"
+    },
+    "authentication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "method",
+        "apiKeyFallbackAllowed"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_tested",
+            "locally_confirmed"
+          ]
+        },
+        "method": {
+          "const": "local_interactive"
+        },
+        "apiKeyFallbackAllowed": {
+          "const": false
+        }
+      }
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "architecture",
+        "cliVersion"
+      ],
+      "properties": {
+        "os": {
+          "enum": [
+            "linux",
+            "darwin",
+            "windows",
+            "unknown"
+          ]
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cliVersion": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modelSelection",
+        "headlessJson",
+        "boundedEdit",
+        "sessionIdObserved",
+        "subagents",
+        "worktreeIsolation",
+        "cancellation",
+        "sessionResume",
+        "permissionDenial",
+        "structuredOutput"
+      ],
+      "properties": {
+        "modelSelection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "passed",
+                "failed",
+                "not_run",
+                "unsupported"
+              ]
+            },
+            "evidenceId": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        },
+        "headlessJson": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "passed",
+                "failed",
+                "not_run",
+                "unsupported"
+              ]
+            },
+            "evidenceId": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        },
+        "boundedEdit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "passed",
+                "failed",
+                "not_run",
+                "unsupported"
+              ]
+            },
+            "evidenceId": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        },
+        "sessionIdObserved": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "passed",
+                "failed",
+                "not_run",
+                "unsupported"
+              ]
+            },
+            "evidenceId": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        },
+        "subagents": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "passed",
+                "failed",
+                "not_run",
+                "unsupported"
+              ]
+            },
+            "evidenceId": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        },
+        "worktreeIsolation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "passed",
+                "failed",
+                "not_run",
+                "unsupported"
+              ]
+            },
+            "evidenceId": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        },
+        "cancellation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "passed",
+                "failed",
+                "not_run",
+                "unsupported"
+              ]
+            },
+            "evidenceId": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        },
+        "sessionResume": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "passed",
+                "failed",
+                "not_run",
+                "unsupported"
+              ]
+            },
+            "evidenceId": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        },
+        "permissionDenial": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "passed",
+                "failed",
+                "not_run",
+                "unsupported"
+              ]
+            },
+            "evidenceId": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        },
+        "structuredOutput": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "passed",
+                "failed",
+                "not_run",
+                "unsupported"
+              ]
+            },
+            "evidenceId": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidenceId",
+          "source",
+          "scenario",
+          "status",
+          "cliVersion",
+          "model",
+          "exitCode",
+          "elapsedSeconds",
+          "sessionIdObserved",
+          "hashes"
+        ],
+        "properties": {
+          "evidenceId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "source": {
+            "enum": [
+              "claude-code-preflight",
+              "manual-operator-check"
+            ]
+          },
+          "scenario": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          },
+          "cliVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exitCode": {
+            "type": "integer"
+          },
+          "elapsedSeconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "sessionIdObserved": {
+            "type": "boolean"
+          },
+          "hashes": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "result",
+              "stdout",
+              "stderr"
+            ],
+            "properties": {
+              "result": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "stdout": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "stderr": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "source": {
+      "enum": [
+        "unverified-example",
+        "local-evidence-import",
+        "manual-update"
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "audit_id": "aud_example-not-connected",
+  "platform": "linkedin",
+  "captured_at": "2026-11-29T12:00:00Z",
+  "baseline_state": "not_connected",
+  "objectives": [
+    "professional_visibility",
+    "relevant_connections"
+  ],
+  "findings": [],
+  "metrics": [],
+  "limitations": [
+    "Synthetic contract fixture; no social account was accessed."
+  ]
+}

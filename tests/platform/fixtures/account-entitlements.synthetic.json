@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "inventory_id": "synthetic-test-inventory",
+  "captured_at": "2026-11-29T17:00:00Z",
+  "storage_scope": "local_private",
+  "accounts": [{
+    "account_ref": "demo-chat-account",
+    "provider": "openai",
+    "product": "chat-assistant",
+    "plan_tier": "paid_individual",
+    "plan_name": "Synthetic paid plan",
+    "subscription_status": "active",
+    "billing_mode": "subscription",
+    "authentication": {"method": "browser_sso", "status": "verified", "verified_at": "2026-11-29T17:00:00Z"},
+    "tier_evidence": {"source": "operator_attestation", "confidence": "operator_attested", "observed_at": "2026-11-29T17:00:00Z", "evidence_ref": "synthetic-fixture"},
+    "capabilities": [{
+      "kind": "model", "name": "example-model", "status": "enabled",
+      "evidence": {"source": "operator_attestation", "confidence": "operator_attested", "observed_at": "2026-11-29T17:00:00Z", "evidence_ref": "synthetic-fixture"}
+    }],
+    "quota": {"state": "unknown", "source": "unknown", "confidence": "unknown", "observed_at": "2026-11-29T17:00:00Z"}
+  }],
+  "privacy": {"credentials_saved": false, "account_identifiers_saved": false, "emails_saved": false, "cookies_saved": false, "raw_usage_exports_saved": false}
+}

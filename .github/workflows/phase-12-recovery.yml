@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - "feat/phase-12-p7-*"
+      - "feat/phase-12-p8-*"
 
 permissions:
   contents: read

@@ -4,13 +4,13 @@
 
 | ID | Milestone | Deliverable | Exit gate |
 |---|---|---|---|
-| C1 | Subscription-only execution boundary | Auth/billing contract and no-API fallback | Runtime rejects API-key and non-Claude execution |
-| C2 | Runtime capability discovery | Versioned Claude Code capability snapshot | Every enabled alias is verified in the installed runtime |
-| C3 | Task intelligence and skill matching | Task classification, complexity/risk scoring, skill retrieval | Golden classification fixtures pass; unknown/high-risk tasks fail safe |
-| C4 | Capability routing and escalation | Versioned policy, least-capable-tier selection, failure taxonomy | Deterministic tests prove risk floors and evidence-based escalation |
-| C5 | Bounded orchestration | DAG, ownership leases, worktrees, concurrency, retry and approval contracts | No overlapping writers; critical actions remain approval-gated |
-| C6 | Usage intelligence | Append-only usage events, metric and dashboard contract | Token telemetry cannot be reported as actual subscription quota |
-| C7 | Evaluation and policy governance | Golden tasks, baseline, policy versioning and change proposals | Repeatable benchmark validates quality and efficiency before rollout |
+| Z1 | Subscription-only execution boundary | Auth/billing contract and no-API fallback | Runtime rejects API-key and non-Claude execution |
+| Z2 | Runtime capability discovery | Versioned Claude Code capability snapshot | Every enabled alias is verified in the installed runtime |
+| Z3 | Task intelligence and skill matching | Task classification, complexity/risk scoring, skill retrieval | Golden classification fixtures pass; unknown/high-risk tasks fail safe |
+| Z4 | Capability routing and escalation | Versioned policy, least-capable-tier selection, failure taxonomy | Deterministic tests prove risk floors and evidence-based escalation |
+| Z5 | Bounded orchestration | DAG, ownership leases, worktrees, concurrency, retry and approval contracts | No overlapping writers; critical actions remain approval-gated |
+| Z6 | Usage intelligence | Append-only usage events, metric and dashboard contract | Token telemetry cannot be reported as actual subscription quota |
+| Z7 | Evaluation and policy governance | Golden tasks, baseline, policy versioning and change proposals | Repeatable benchmark validates quality and efficiency before rollout |
 
 ## Delivery sequence
 
