@@ -44,7 +44,7 @@
     {
       "id": "automatic_backgrounding",
       "status": "supported_by_runtime",
-      "minimum_cli_version": "2.1.0",
+      "minimum_cli_version": null,
       "notes": "A main-conversation MCP call still running after about two minutes can move to a client-managed background task. This is distinct from a server-side MCP Tasks extension. Calls from subagents do not use this automatic backgrounding path in ordinary terminal sessions."
     },
     {
@@ -73,14 +73,54 @@
     }
   ],
   "configured_servers": [
-    { "name": "docs-manager", "transport": "stdio", "protocol_revision_observed": "unknown", "version_policy": "unpinned" },
-    { "name": "graphify", "transport": "stdio", "protocol_revision_observed": "unknown", "version_policy": "repository_local" },
-    { "name": "playwright", "transport": "stdio", "protocol_revision_observed": "unknown", "version_policy": "floating_latest" },
-    { "name": "chrome-devtools", "transport": "stdio", "protocol_revision_observed": "unknown", "version_policy": "floating_latest" },
-    { "name": "next-devtools", "transport": "stdio", "protocol_revision_observed": "unknown", "version_policy": "floating_latest" },
-    { "name": "antd", "transport": "stdio", "protocol_revision_observed": "unknown", "version_policy": "unpinned" },
-    { "name": "context7", "transport": "stdio", "protocol_revision_observed": "unknown", "version_policy": "floating_latest" },
-    { "name": "breaking-changes", "transport": "stdio", "protocol_revision_observed": "unknown", "version_policy": "unpinned" }
+    {
+      "name": "docs-manager",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "unpinned"
+    },
+    {
+      "name": "graphify",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "repository_local"
+    },
+    {
+      "name": "playwright",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "floating_latest"
+    },
+    {
+      "name": "chrome-devtools",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "floating_latest"
+    },
+    {
+      "name": "next-devtools",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "floating_latest"
+    },
+    {
+      "name": "antd",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "unpinned"
+    },
+    {
+      "name": "context7",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "floating_latest"
+    },
+    {
+      "name": "breaking-changes",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "unpinned"
+    }
   ],
   "safety_policy": {
     "no_global_legacy_override": true,
@@ -90,8 +130,17 @@
     "mcp_tools_are_untrusted_inputs": true
   },
   "sources": [
-    { "title": "Claude Code MCP reference", "url": "https://code.claude.com/docs/en/mcp" },
-    { "title": "MCP 2026-07-28 specification release", "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/" },
-    { "title": "Anthropic: Bringing MCP 2026-07-28 to Claude", "url": "https://claude.com/resources/articles/bringing-mcp-2026-07-28-to-claude" }
+    {
+      "title": "Claude Code MCP reference",
+      "url": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "title": "MCP 2026-07-28 specification release",
+      "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/"
+    },
+    {
+      "title": "Anthropic: Bringing MCP 2026-07-28 to Claude",
+      "url": "https://claude.com/resources/articles/bringing-mcp-2026-07-28-to-claude"
+    }
   ]
 }
