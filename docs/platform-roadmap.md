@@ -165,14 +165,14 @@ Phase 10 adds a cross-cutting Agent Intelligence subsystem while preserving Agen
 
 | ID | Deliverable | State | Evidence / next gate |
 |---|---|---|---|
-| A1 | Research source catalog and governance | In progress | Seven-source metadata registry, provenance schema, quarantine/promotion policy, CI validator |
-| A2 | Versioned provider-independent agent profiles | Planned | Role/capability/policy schema and validated profiles |
-| A3 | Instruction and prompt-pattern registry | Planned | Canonical patterns with provenance, license and review state |
-| A4 | Scope-safe context compiler contract | Planned | Reproducible packages, authorization-before-retrieval, budget/conflict/omission evidence |
-| A5 | Provider-neutral workflow catalog | Planned | Shared workflows consumed by multiple provider adapters |
-| A6 | Provider compatibility and version registry | Planned | Version-pinned capability matrix backed by direct evidence |
-| A7 | Agent evaluation and regression harness | Planned | Repeatable golden tasks and safety/retrieval/workflow metrics |
-| A8 | Research ingestion and reviewed promotion pipeline | Planned | Idempotent metadata intake; human approval before canonical promotion |
+| G1 | Research source catalog and governance | In progress | Seven-source metadata registry, provenance schema, quarantine/promotion policy, CI validator |
+| G2 | Versioned provider-independent agent profiles | Planned | Role/capability/policy schema and validated profiles |
+| G3 | Instruction and prompt-pattern registry | Planned | Canonical patterns with provenance, license and review state |
+| G4 | Scope-safe context compiler contract | Planned | Reproducible packages, authorization-before-retrieval, budget/conflict/omission evidence |
+| G5 | Provider-neutral workflow catalog | Planned | Shared workflows consumed by multiple provider adapters |
+| G6 | Provider compatibility and version registry | Planned | Version-pinned capability matrix backed by direct evidence |
+| G7 | Agent evaluation and regression harness | Planned | Repeatable golden tasks and safety/retrieval/workflow metrics |
+| G8 | Research ingestion and reviewed promotion pipeline | Planned | Idempotent metadata intake; human approval before canonical promotion |
 
 ### Phase 10 progress
 
@@ -192,7 +192,7 @@ xychart-beta
   bar [1, 7]
 ```
 
-This chart reports milestone state, not implementation effort. A1 is not complete until its registry/policy validation passes in CI and its provenance/review rules are accepted. No runtime completion is claimed.
+This chart reports milestone state, not implementation effort. G1 is not complete until its registry/policy validation passes in CI and its provenance/review rules are accepted. No runtime completion is claimed.
 
 ### Integrated roadmap state after Phase 10 planning
 

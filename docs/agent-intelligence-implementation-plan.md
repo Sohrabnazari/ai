@@ -8,35 +8,35 @@ Add a provider-independent agent intelligence layer that makes the Global Brain 
 
 | ID | Milestone | Deliverable | Exit gate |
 |---|---|---|---|
-| A1 | Research source catalog and governance | Seven-source registry, provenance fields, quarantine/promotion policy | Registry and policy validate; no bulk prompt content copied |
-| A2 | Agent profile registry | Versioned role/capability/policy schema and sample profiles | Profiles validate and provider/model identity stays separate from role |
-| A3 | Instruction and prompt-pattern registry | Canonical instruction/pattern format, provenance, provider projection contract | Pattern promotion is reviewed and traceable |
-| A4 | Context compiler contract | Scope, retrieval, conflict, freshness, budget, and omission contracts | Golden retrieval fixtures prove isolation and reproducibility |
-| A5 | Provider-neutral workflow catalog | Research/plan/implement/review/verify/handover workflow definitions | At least two provider adapters consume the same workflow intent |
-| A6 | Provider compatibility registry | CLI/version/capability matrix and change-monitoring process | Compatibility claims are evidence-backed and version-pinned |
-| A7 | Evaluation harness | Golden tasks, safety regressions, retrieval and workflow metrics | Baseline runs are repeatable and stored by agent/version |
-| A8 | Research ingestion and promotion pipeline | Metadata ingestion, quarantine, deduplication, reviewed pattern proposals | Scope-safe, idempotent intake with human approval before promotion |
+| G1 | Research source catalog and governance | Seven-source registry, provenance fields, quarantine/promotion policy | Registry and policy validate; no bulk prompt content copied |
+| G2 | Agent profile registry | Versioned role/capability/policy schema and sample profiles | Profiles validate and provider/model identity stays separate from role |
+| G3 | Instruction and prompt-pattern registry | Canonical instruction/pattern format, provenance, provider projection contract | Pattern promotion is reviewed and traceable |
+| G4 | Context compiler contract | Scope, retrieval, conflict, freshness, budget, and omission contracts | Golden retrieval fixtures prove isolation and reproducibility |
+| G5 | Provider-neutral workflow catalog | Research/plan/implement/review/verify/handover workflow definitions | At least two provider adapters consume the same workflow intent |
+| G6 | Provider compatibility registry | CLI/version/capability matrix and change-monitoring process | Compatibility claims are evidence-backed and version-pinned |
+| G7 | Evaluation harness | Golden tasks, safety regressions, retrieval and workflow metrics | Baseline runs are repeatable and stored by agent/version |
+| G8 | Research ingestion and promotion pipeline | Metadata ingestion, quarantine, deduplication, reviewed pattern proposals | Scope-safe, idempotent intake with human approval before promotion |
 
 ## Dependencies
 
-- A1 builds on B1/B2 provenance and trust taxonomy.
-- A2/A3 align with B7 versioned skill/agent/template registries.
-- A4 depends on B2 metadata and B4 retrieval abstraction.
-- A5 reuses the shared core workflow contracts and provider adapter layer.
-- A6 consumes provider manifests and versioned compatibility evidence.
-- A7 evaluates A2–A6 and the existing Engineering OS/Hub boundaries.
-- A8 depends on B3 immutable ingestion and B6 reviewed knowledge promotion.
+- G1 builds on B1/B2 provenance and trust taxonomy.
+- G2/G3 align with B7 versioned skill/agent/template registries.
+- G4 depends on B2 metadata and B4 retrieval abstraction.
+- G5 reuses the shared core workflow contracts and provider adapter layer.
+- G6 consumes provider manifests and versioned compatibility evidence.
+- G7 evaluates G2–G6 and the existing Engineering OS/Hub boundaries.
+- G8 depends on B3 immutable ingestion and B6 reviewed knowledge promotion.
 
 ## Delivery sequence
 
-1. A1: catalog sources and establish governance (this PR's initial implementation).
-2. A2 + A3: define agent and instruction registries.
-3. A4: define and test context compilation, including cross-project isolation.
-4. A5 + A6: connect provider-neutral workflows to adapter capability/version records.
-5. A7: add golden evaluation harness and baseline.
-6. A8: automate source metadata intake and reviewed promotion.
+1. G1: catalog sources and establish governance (this PR's initial implementation).
+2. G2 + G3: define agent and instruction registries.
+3. G4: define and test context compilation, including cross-project isolation.
+4. G5 + G6: connect provider-neutral workflows to adapter capability/version records.
+5. G7: add golden evaluation harness and baseline.
+6. G8: automate source metadata intake and reviewed promotion.
 
-A2/A3 may proceed in parallel after A1. A5/A6 may proceed in parallel after provider contracts are stable. A7 is a gate before broad rollout. A8 must reuse B3/B6; do not create a parallel ingestion or memory-promotion system.
+G2/G3 may proceed in parallel after G1. G5/G6 may proceed in parallel after provider contracts are stable. G7 is a gate before broad rollout. G8 must reuse B3/B6; do not create a parallel ingestion or memory-promotion system.
 
 ## Definition of done
 
