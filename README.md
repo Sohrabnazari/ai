@@ -97,8 +97,14 @@ The roadmap records the foundation and Phases 2–7 as merged milestones, and Gl
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
-### Multi-agent orchestration
 
-The optional [multi-agent-orchestration pack](packs/multi-agent-orchestration/README.md) defines the provider-neutral team model and benchmark protocol. Its Hermes adapter contract treats Hermes as an execution runtime only; Engineering OS, Hub, and workspace manager retain task, policy, budget, and isolation ownership.
+## External AI coding toolchain
 
-The separate five-phase adoption workstream is **2/5 phases (40%) delivered in the open PR stack**: Phase 1 is in PR #20 and Phase 2 is in this Hermes integration PR. **0/5 are merged into main** until the stacked PRs are reviewed and merged. See [phase roadmap](packs/multi-agent-orchestration/roadmap.md).
+The reusable toolchain integration pack evaluates four optional components without duplicating platform ownership:
+
+- ECC for selective agent, skill, hook and workflow reuse.
+- RTK for command-output filtering.
+- Caveman for separately evaluated response/context optimization.
+- Claude-Mem for scoped session-memory experiments.
+
+Read [the integration guide](packs/agent-toolchain-integrations/README.md), [compatibility and ownership matrix](packs/agent-toolchain-integrations/compatibility-matrix.md), and [five-phase adoption roadmap](packs/agent-toolchain-integrations/adoption-roadmap.md). The pack does not install third-party software or assert runtime compatibility.
