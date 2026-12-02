@@ -131,3 +131,8 @@ This workstream consumes that engine; it does not duplicate it. The new routing 
 - [Brian Jenney — routing discussion](https://medium.com/)
 
 These links are starting points from the prior research review; confirm exact article versions and claims before treating them as authoritative benchmark evidence.
+
+
+## Typed decision-engine integration
+
+The AvalAI Jev decision-engine contract is documented in [docs/jev-avalai-decision-routing.md](jev-avalai-decision-routing.md). It provides advisory task-class, complexity, risk, execution-shape, and evidence-sufficiency signals to this existing routing policy. It does not replace deterministic model eligibility, the subscription-first default, the usage gate, human approval, or the existing model/skill router. The first implementation slice is an offline-validated System One contract; runtime transport, router integration, benchmark, and supervised rollout remain separate phases.

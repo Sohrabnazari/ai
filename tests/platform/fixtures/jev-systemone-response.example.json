@@ -1,0 +1,56 @@
+{
+  "model": "jev-latest",
+  "answers": {
+    "task_class": {
+      "type": "choice",
+      "choice": "implementation",
+      "confidence": 0.94,
+      "probabilities": {
+        "debugging": 0.01,
+        "architecture": 0.02,
+        "testing": 0.02,
+        "documentation": 0.01
+      }
+    },
+    "complexity": {
+      "type": "score",
+      "score": 2.7,
+      "confidence": 0.82,
+      "legend": {
+        "0": "One bounded change with clear behavior and no cross-module dependency",
+        "1": "A limited module change with known interfaces and straightforward tests",
+        "2": "Multiple modules or integrations with meaningful compatibility considerations",
+        "3": "Cross-project change or unresolved architecture with broad regression risk"
+      },
+      "probabilities": {
+        "0": 0.01,
+        "1": 0.08,
+        "2": 0.18,
+        "3": 0.73
+      }
+    },
+    "risk": {
+      "type": "score",
+      "score": 2.1,
+      "confidence": 0.76
+    },
+    "execution_shape": {
+      "type": "choice",
+      "choice": "bounded_parallel",
+      "confidence": 0.88,
+      "probabilities": {
+        "single_worker": 0.04,
+        "research_first": 0.05,
+        "human_clarification": 0.03
+      }
+    },
+    "evidence_sufficient": {
+      "type": "noul",
+      "noul": 0.91
+    }
+  },
+  "usage": {
+    "input_tokens": 420,
+    "output_tokens": 38
+  }
+}

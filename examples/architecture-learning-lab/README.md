@@ -18,7 +18,7 @@ Implement one Order Management System through several architectural forms with o
 These are overlapping dimensions, not mutually exclusive choices. Monolith/microservices describe deployment; Layered/Hexagonal describe code/dependency organization; CQRS separates read/write models; Event-Driven describes communication.
 
 ## Stack
-Node.js 24, TypeScript 5.9, Fastify 5, PostgreSQL 16, Zod 3, Vitest 3. Versions are pinned in package.json. The sample uses one process and one PostgreSQL database; no broker, Redis, external payment provider, or service mesh is introduced in Phase 2.
+Node.js 26, TypeScript 7, Fastify 5, PostgreSQL 16, Zod 4, Vitest 5. Versions are pinned in package.json. The sample uses one process and one PostgreSQL database; no broker, Redis, external payment provider, or service mesh is introduced in Phase 2.
 
 ## Run locally
 ```bash

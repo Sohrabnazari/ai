@@ -34,6 +34,14 @@
 
 # Changelog
 
+## Unreleased — Phase 13 provider-neutral capacity integration
+
+- Added a P8 + Q5 + P13 adapter that joins account entitlement, run-scoped provider usage, and runtime capacity evidence without creating duplicate ledgers.
+- Requires an explicitly verified P8 parallel-session capability and source-matrix-approved authoritative usage evidence; manual UI attestation remains human-review-only.
+- Extended capacity contracts to provider-specific slots for ChatGPT, Codex, Claude Code, Grok, Cursor and Gemini Apps.
+- Preserves provider-native usage windows, separates API billing, blocks Free/unknown/unverified plan scaling, and keeps dispatch authorization with P9.
+- Added synthetic fixtures, regression tests, CI integration and operator documentation. No live account adapter or real account data is claimed.
+
 ## Unreleased — Phase 12 P9 tier-aware entitlement dispatch evaluator
 
 - Added a deterministic local evaluator that combines P8 account authentication, active subscription, plan provenance, exact runtime model aliases and P7 authoritative usage evidence.
