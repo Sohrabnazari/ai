@@ -1,8 +1,8 @@
 {
   "id": "multi-agent-orchestration",
   "name": "Multi-agent orchestration",
-  "version": "0.1.0",
-  "description": "Provider-neutral operating model, research assessment, and benchmark protocol for coordinated AI coding teams.",
+  "version": "0.2.0",
+  "description": "Provider-neutral operating model, Hermes runtime integration contract, research assessment, and benchmark protocol for coordinated AI coding teams.",
   "dependencies": {
     "core": "0.3.0",
     "skills": [
@@ -41,6 +41,11 @@
     {
       "source": "roadmap.md",
       "destination": ".ai/vendor/packs/multi-agent-orchestration/roadmap.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "hermes-runtime-integration.md",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/hermes-runtime-integration.md",
       "strategy": "replace-if-unmodified"
     }
   ]

@@ -97,27 +97,8 @@ The roadmap records the foundation and Phases 2–7 as merged milestones, and Gl
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
+### Multi-agent orchestration
 
-## Project template generator
+The optional [multi-agent-orchestration pack](packs/multi-agent-orchestration/README.md) defines the provider-neutral team model and benchmark protocol. Its Hermes adapter contract treats Hermes as an execution runtime only; Engineering OS, Hub, and workspace manager retain task, policy, budget, and isolation ownership.
 
-The project template catalog composes registered capability packs into reusable project environments. See [templates/README.md](templates/README.md).
-
-```bash
-python3 installer/project.py list
-python3 installer/project.py inspect frontend
-python3 installer/project.py plan /absolute/path/to/project frontend
-python3 installer/project.py apply /absolute/path/to/project frontend
-```
-
-The generator reuses `installer/manage.py` for packs, writes project-owned `.ai/project.json`, and projects shared `AGENTS.md` plus selected Claude, Codex, Cursor, Gemini, and Grok instruction bridges using safe create-if-missing and additive JSON merge strategies. Select providers with repeated `--provider` flags. Generic, frontend, and frontend-review templates are available; backend, fullstack, monorepo, distributed-systems, and AI-native production templates remain planned until their capability packs and tests are ready.
-
-
-## AI runtime routing and efficiency
-
-- [11-phase implementation plan](docs/ai-runtime-routing-efficiency.md)
-- [Model routing policy](registry/model-routing-policy.json)
-- [Usage event schema](schemas/ai-usage-event.schema.json)
-- [Routing decision schema](schemas/model-routing-decision.schema.json)
-- [Provider handoff schema](schemas/provider-handoff-package.schema.json)
-
-This branch adds reusable contracts only. Live collectors, model adapters, orchestration, benchmark execution, and dashboards remain runtime work for the separate AI Coding Hub.
+The separate five-phase adoption workstream is **2/5 phases (40%) delivered in the open PR stack**: Phase 1 is in PR #20 and Phase 2 is in this Hermes integration PR. **0/5 are merged into main** until the stacked PRs are reviewed and merged. See [phase roadmap](packs/multi-agent-orchestration/roadmap.md).
