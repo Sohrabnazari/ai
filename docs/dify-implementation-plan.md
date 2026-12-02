@@ -1,32 +1,37 @@
 # Dify integration implementation plan
 
-Status: five-phase workstream. Phase 1 is included in this PR. Phases 2–5 remain planned and require implementation evidence.
+Status: five-phase workstream. Phase 1 is represented by draft PR #39. Phase 2 prototypes and deterministic local tests are represented by the current stacked draft PR; target-instance import validation remains pending.
 
 ## Phase overview
 
 | Phase | Scope | Deliverables | Exit gate | State |
 |---|---|---|---|---|
-| 1 | Fit assessment and integration contract | Architecture decision, ownership rules, workflow/MCP contracts, reusable pack and skill, roadmap entry | Contract reviewed and validators pass | Complete in this PR |
-| 2 | Workflow prototypes | Version-pinned Dify apps for task routing, PR review, Brain retrieval, verified-change summaries; local smoke tests | Schema-valid outputs, scope enforcement, failure fixtures | Planned |
+| 1 | Fit assessment and integration contract | Architecture decision, ownership rules, workflow/MCP contracts, reusable pack and skill, roadmap entry | Contract reviewed and validators pass | Complete in PR #39; awaiting review/merge |
+| 2 | Workflow prototypes | Four Dify App DSL 0.7.0 prototypes, versioned registry, pack mappings, deterministic fixtures and CI validator | Local contract tests pass and all four apps import/check on the selected pinned Dify instance | In review; Dify instance import gate pending |
 | 3 | Hub integration | Hub-side Dify adapter, project-scoped credentials, task/run correlation, MCP grants, timeout/retry/cancel | Correlated workflow run recorded by Hub without duplicate task state | Planned |
 | 4 | Evaluation and cost observability | Golden datasets, quality checks, latency/cost traces, redaction, budgets, fallback tests | Measured quality/cost/latency against native-agent/API baseline | Planned |
 | 5 | Controlled pilot and adoption decision | Private deployment, security/license review, runbook, pilot report, go/no-go | At least five representative runs per accepted workflow plus failure/recovery checks | Planned |
 
-**Progress: 1/5 phases complete (20%).** This is phase-state accounting, not an estimate of engineering effort. Phase 1 establishes contracts; Dify is not deployed or integrated with a live Hub.
+**Accepted phase progress: 1/5 (20%).** Phase 2 is in review, not complete. Its repository artifacts and local deterministic test cases are implemented; the target Dify server's import/check gate has not been run. This distinction prevents a local structural test from being reported as a live Dify integration.
 
 ## Phase 1 — Fit assessment and contract
 
-This PR adds Dify role and ownership boundaries; routing comparison with LiteLLM/native agents; MCP tool candidates; Brain retrieval/provenance rules; subscription/API billing distinction; privacy, license, and deployment gates; an installable dify-workflows pack and dify-workflow-design skill; and roadmap milestones D1–D5.
+PR #39 defines Dify ownership boundaries; routing comparison with LiteLLM/native agents; MCP tool candidates; Brain retrieval/provenance rules; subscription/API billing distinction; privacy, license, and deployment gates; the installable dify-workflows pack and dify-workflow-design skill; and roadmap milestones D1–D5.
 
 ## Phase 2 — Workflow prototypes
 
-Build in a private Dify development instance:
-1. Task router: classify domain/risk/context and select a policy alias, never a raw unbounded provider key.
-2. PR review: accept PR metadata and a diff artifact reference; return structured findings.
-3. Brain retrieval: use a scope-filtered retriever with source IDs and provenance.
-4. Verified change summary: require changed-file and test-evidence inputs; preserve unknown/not-run states.
+The current PR adds four Dify App DSL artifacts pinned to DSL version `0.7.0`:
 
-Pin Dify version, workflow export version, prompt revision, model/provider, and output schema. Test malformed input, empty retrieval, prompt injection, provider timeout, budget exhaustion, and partial failure. No workflow may push, merge, deploy, or edit source code.
+1. **Engineering task router:** deterministic risk/domain/context routing under a caller-supplied alias allowlist. The Hub still resolves the provider/model and enforces budget.
+2. **PR review aggregator:** validates findings from an independent reviewer. It distinguishes review-not-run from a completed review with no findings and never claims a clean review.
+3. **Brain retrieval result filter:** defense-in-depth filtering of Hub-supplied retrieval records by authorized scopes, project ID, source ID, and provenance. Hub authorization and retrieval remain mandatory.
+4. **Verified-change summary:** derives status from supplied command exit codes; absent evidence remains not-run and deployment remains unknown.
+
+The prototypes deliberately use only Start → Code → End nodes. They make no model calls, network calls, tool calls, or credential reads. This keeps the first import candidates deterministic and avoids API spend while the Dify runtime and model policy are not yet selected.
+
+The registry and pack manifest pin the DSL version and install all four artifacts. The standard-library validator checks graph shape, node wiring, Python Code-node safety, and behavior fixtures for routing, missing review evidence, invalid findings, scope leakage, missing provenance, and verifier pass/fail/not-run states.
+
+**Remaining Phase 2 gate:** run Dify's own DSL check/import against a disposable instance whose server version is explicitly pinned. Do not publish or update production apps until that check passes. Workspace-specific model credentials, knowledge bases, MCP endpoints, and provider configuration remain outside Git.
 
 ## Phase 3 — Hub integration
 
@@ -48,9 +53,10 @@ The decision must be adopt for selected workflows, keep as an optional developer
 
 ```mermaid
 xychart-beta
-  title "Dify integration phases"
-  x-axis ["Complete", "Planned"]
+  title "Dify integration phase state"
+  x-axis ["Complete", "In review", "Planned"]
   y-axis "Phases" 0 --> 5
-  bar [1, 4]
-
+  bar [1, 1, 3]
 ```
+
+Phase counts are status counts, not effort-weighted completion. The accepted progress remains 1/5 (20%) until the Dify server import gate passes.

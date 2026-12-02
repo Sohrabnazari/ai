@@ -149,43 +149,19 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Platform data model and ownership](docs/platform-data-model.md)
 - [Implementation boundaries](docs/platform-implementation-boundaries.md)
 - [Machine-readable roadmap](registry/platform-roadmap.json)
-- [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
-- [Canonical task state machine](docs/task-state-machine.md)
 
-The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
+The roadmap records the foundation as merged, Phases 2–7 as open draft PR milestones, and Global Brain / Engineering OS / hub runtime milestones as planned. CI validates it with `python3 tests/platform/validate_roadmap.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
 
-## Phase 9 — Brain ingestion, concurrency, and Hub preflight
+## Dify workflow orchestration
 
-The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
+Dify is an optional workflow runtime for bounded AI workflows, RAG retrieval, and MCP-published tools. It does not replace the AI Coding Hub, LiteLLM/model gateway, native coding-agent workers, Engineering OS, or the Brain source of truth.
 
-The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+- [Dify integration architecture and boundaries](docs/dify-workflow-orchestration.md)
+- [Five-phase implementation plan and progress](docs/dify-implementation-plan.md)
+- [Installable Dify workflow pack](packs/dify-workflows/README.md)
+- [Dify workflow design skill](skills/dify-workflow-design/SKILL.md)
 
-
-## Phase 9 — Brain ingestion, concurrency, and Hub preflight
-
-The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
-
-The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
-
-
-## Brain agent workforce, learning, and content
-
-- [Brain Agent Workforce architecture](docs/brain-agent-workforce-architecture.md)
-- [Agent role registry](registry/brain-agent-workforce.json)
-- [Durable Brain workflows](registry/brain-workflows.json)
-- [Learning journey schema](schemas/learning-journey.schema.json)
-- [Content brief schema](schemas/content-brief.schema.json)
-
-Phase 10 adds reusable contracts for specialist agent roles, research-to-knowledge ingestion, goal-to-learning journeys, and knowledge-to-content production. These are validated definitions and fixtures, not a deployed Brain runtime or automatic publishing service. See the Phase 10 section in [the platform roadmap](docs/platform-roadmap.md) and the [machine-readable roadmap](registry/platform-roadmap.json).
-
-## Phase 12 — Workspace-wide agent and Brain integration
-
-- [Workspace integration architecture and six-phase plan](docs/workspace-agent-brain-integration.md)
-- [Machine-readable workspace policy](registry/workspace-orchestration.json)
-- [Workspace policy schema](schemas/workspace-orchestration.schema.json)
-- [Example repository/Brain inventory](tests/platform/fixtures/workspace-inventory.example.json)
-
-Phase 12 defines workspace-root discovery, project/worktree inventory, provider-neutral Sol/Luna routing, optional adapters, and privacy-first Brain access. The inventory CLI accepts a private local JSON overlay for workspace-specific code and knowledge roots without committing personal paths. It is reusable tooling, not a running orchestration service. Contract/tooling progress is 4/6 phases with artifacts; runtime progress is 0/6 verified.
+**Dify workstream:** 1/5 phases accepted (20%); Phase 2 is in review. Four DSL 0.7.0 workflow prototypes and deterministic local fixtures are included in the stacked Dify PRs; import validation against a pinned Dify instance is still pending. No service is deployed. The overall roadmap registry tracks 36 milestones: 1 merged, 8 represented by open draft PRs, and 27 planned.
