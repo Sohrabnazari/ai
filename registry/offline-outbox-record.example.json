@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "event_id": "obx_example-001",
+  "idempotency_key": "sha256:synthetic-example-revision",
+  "event_type": "source.captured",
+  "source": {
+    "source_id": "src_example-001",
+    "source_type": "markdown_note",
+    "scope": "private",
+    "classification": "private",
+    "canonical_ref": "vault://private/notes/example.md"
+  },
+  "payload": {
+    "encoding": "age",
+    "encryption_profile": "age-v1",
+    "key_ref": "local:age/second-brain",
+    "ciphertext_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bytes": 128,
+    "local_ref": "payloads/obx_example-001.age"
+  },
+  "captured_at": "2026-11-29T00:00:00Z",
+  "delivery": {
+    "state": "pending",
+    "attempts": 0
+  }
+}

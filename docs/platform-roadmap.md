@@ -104,7 +104,7 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A1).
+- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, Y1).
 - 24 planned milestones.
 
 ~~~mermaid
@@ -206,14 +206,14 @@ Phase 10 adds a cross-cutting Agent Intelligence subsystem while preserving Agen
 
 | ID | Deliverable | State | Evidence / next gate |
 |---|---|---|---|
-| A1 | Research source catalog and governance | In progress | Seven-source metadata registry, provenance schema, quarantine/promotion policy, CI validator |
-| A2 | Versioned provider-independent agent profiles | Planned | Role/capability/policy schema and validated profiles |
-| A3 | Instruction and prompt-pattern registry | Planned | Canonical patterns with provenance, license and review state |
-| A4 | Scope-safe context compiler contract | Planned | Reproducible packages, authorization-before-retrieval, budget/conflict/omission evidence |
-| A5 | Provider-neutral workflow catalog | Planned | Shared workflows consumed by multiple provider adapters |
-| A6 | Provider compatibility and version registry | Planned | Version-pinned capability matrix backed by direct evidence |
-| A7 | Agent evaluation and regression harness | Planned | Repeatable golden tasks and safety/retrieval/workflow metrics |
-| A8 | Research ingestion and reviewed promotion pipeline | Planned | Idempotent metadata intake; human approval before canonical promotion |
+| Y1 | Research source catalog and governance | In progress | Seven-source metadata registry, provenance schema, quarantine/promotion policy, CI validator |
+| Y2 | Versioned provider-independent agent profiles | Planned | Role/capability/policy schema and validated profiles |
+| Y3 | Instruction and prompt-pattern registry | Planned | Canonical patterns with provenance, license and review state |
+| Y4 | Scope-safe context compiler contract | Planned | Reproducible packages, authorization-before-retrieval, budget/conflict/omission evidence |
+| Y5 | Provider-neutral workflow catalog | Planned | Shared workflows consumed by multiple provider adapters |
+| Y6 | Provider compatibility and version registry | Planned | Version-pinned capability matrix backed by direct evidence |
+| Y7 | Agent evaluation and regression harness | Planned | Repeatable golden tasks and safety/retrieval/workflow metrics |
+| Y8 | Research ingestion and reviewed promotion pipeline | Planned | Idempotent metadata intake; human approval before canonical promotion |
 
 ### Phase 10 progress
 
@@ -233,7 +233,7 @@ xychart-beta
   bar [1, 7]
 ```
 
-This chart reports milestone state, not implementation effort. A1 is not complete until its registry/policy validation passes in CI and its provenance/review rules are accepted. No runtime completion is claimed.
+This chart reports milestone state, not implementation effort. Y1 is not complete until its registry/policy validation passes in CI and its provenance/review rules are accepted. No runtime completion is claimed.
 
 ### Integrated roadmap state after Phase 10 planning
 
@@ -262,13 +262,13 @@ Phase 11 adds a Claude Code subscription-only execution policy. It does not add 
 
 | ID | Deliverable | State on this branch | Runtime evidence |
 |---|---|---|---|
-| C1 | Subscription-only execution and billing boundary | Contract added | Not run |
-| C2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
-| C3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
-| C4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
-| C5 | Bounded orchestration and human approvals | Safety policy added | Not run |
-| C6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
-| C7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
+| Z1 | Subscription-only execution and billing boundary | Contract added | Not run |
+| Z2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
+| Z3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
+| Z4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
+| Z5 | Bounded orchestration and human approvals | Safety policy added | Not run |
+| Z6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
+| Z7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
 
 ### Phase 11 progress
 

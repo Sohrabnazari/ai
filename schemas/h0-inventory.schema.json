@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/h0-inventory.schema.json",
+  "title": "Redacted Remote AI Hub H0 host inventory",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "collected_at",
+    "collector",
+    "system",
+    "storage",
+    "container_runtime",
+    "provider_clis",
+    "collection_boundary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "collected_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "collector": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "h0-inventory"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "system": {
+      "type": "object",
+      "required": [
+        "os_name",
+        "os_version",
+        "kernel",
+        "architecture",
+        "logical_cpu_count",
+        "physical_memory_bytes"
+      ],
+      "properties": {
+        "os_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "os_version": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "kernel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "architecture": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "logical_cpu_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "physical_memory_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "storage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "mount_point",
+          "filesystem",
+          "total_bytes",
+          "available_bytes"
+        ],
+        "properties": {
+          "mount_point": {
+            "enum": [
+              "/",
+              "/boot",
+              "/boot/efi",
+              "/var",
+              "/srv",
+              "/opt",
+              "/mnt",
+              "/workspace",
+              "/home"
+            ]
+          },
+          "filesystem": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "total_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "available_bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "container_runtime": {
+      "type": "object",
+      "required": [
+        "available",
+        "cli_version",
+        "status"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "cli_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120
+        },
+        "status": {
+          "enum": [
+            "not_installed",
+            "cli_unavailable",
+            "cli_available"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "provider_clis": {
+      "type": "object",
+      "required": [
+        "claude",
+        "codex",
+        "cursor",
+        "gemini",
+        "grok"
+      ],
+      "properties": {
+        "claude": {
+          "$ref": "#/$defs/providerCli"
+        },
+        "codex": {
+          "$ref": "#/$defs/providerCli"
+        },
+        "cursor": {
+          "$ref": "#/$defs/providerCli"
+        },
+        "gemini": {
+          "$ref": "#/$defs/providerCli"
+        },
+        "grok": {
+          "$ref": "#/$defs/providerCli"
+        }
+      },
+      "additionalProperties": false
+    },
+    "collection_boundary": {
+      "type": "object",
+      "required": [
+        "read_only",
+        "credentials_read",
+        "environment_dumped",
+        "network_requests_made",
+        "provider_tasks_executed",
+        "worker_isolation_tests_executed"
+      ],
+      "properties": {
+        "read_only": {
+          "const": true
+        },
+        "credentials_read": {
+          "const": false
+        },
+        "environment_dumped": {
+          "const": false
+        },
+        "network_requests_made": {
+          "const": false
+        },
+        "provider_tasks_executed": {
+          "const": false
+        },
+        "worker_isolation_tests_executed": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "providerCli": {
+      "type": "object",
+      "required": [
+        "available",
+        "version",
+        "status"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120
+        },
+        "status": {
+          "enum": [
+            "not_installed",
+            "version_detected",
+            "version_unavailable"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
