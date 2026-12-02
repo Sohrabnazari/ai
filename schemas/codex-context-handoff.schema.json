@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/codex-context-handoff.schema.json",
+  "title": "Reviewed conversation-to-Codex context handoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "handoff_id", "created_at", "source", "project", "scope", "summary", "current_task", "goals", "requirements", "constraints", "non_goals", "decisions", "open_questions", "acceptance_criteria", "next_steps", "relevant_files", "risks", "review"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "handoff_id": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9-]{1,62}[a-z0-9])$" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "client", "conversation_title", "capture_method"],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "client": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "conversation_title": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "conversation_id": { "type": "string", "maxLength": 512 },
+        "conversation_url": { "type": "string", "maxLength": 2048 },
+        "capture_method": { "enum": ["manual-summary", "account-export", "conversation-reference", "other"] }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "repository": { "type": "string", "maxLength": 2048 },
+        "branch": { "type": "string", "maxLength": 512 }
+      }
+    },
+    "scope": { "enum": ["private", "project"] },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 20000 },
+    "current_task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "status", "description"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "enum": ["proposed", "ready", "in_progress", "blocked", "completed"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 10000 }
+      }
+    },
+    "goals": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 4000 } },
+    "requirements": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 4000 } },
+    "constraints": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 4000 } },
+    "non_goals": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 4000 } },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "decision", "rationale"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9-]{1,31}$" },
+          "status": { "enum": ["confirmed", "proposed", "rejected"] },
+          "decision": { "type": "string", "minLength": 1, "maxLength": 4000 },
+          "rationale": { "type": "string", "minLength": 1, "maxLength": 4000 },
+          "alternatives": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 2000 } }
+        }
+      }
+    },
+    "open_questions": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 4000 } },
+    "acceptance_criteria": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 4000 } },
+    "next_steps": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 4000 } },
+    "relevant_files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "reason"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1, "maxLength": 1024 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 2000 }
+        }
+      }
+    },
+    "risks": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 4000 } },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["review_status", "sensitive_data_reviewed", "raw_transcript_included"],
+      "properties": {
+        "review_status": { "enum": ["user-reviewed", "unreviewed"] },
+        "sensitive_data_reviewed": { "type": "boolean" },
+        "raw_transcript_included": { "const": false }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "scope": { "const": "project" } }, "required": ["scope"] },
+      "then": { "properties": { "project": { "required": ["repository"] } } }
+    }
+  ]
+}

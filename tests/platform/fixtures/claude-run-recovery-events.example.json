@@ -1,0 +1,52 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "event_id": "event-example-001",
+    "sequence": 1,
+    "occurred_at": "2026-11-29T14:00:00Z",
+    "run_id": "run-example-001",
+    "task_id": "task-example-001",
+    "event_type": "run_started",
+    "from_state": "queued",
+    "to_state": "running",
+    "actor": "system",
+    "reason": "initial_start",
+    "idempotency_key": "run-example-001:start",
+    "payload_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "privacy": {"raw_prompts_saved": false, "raw_outputs_saved": false, "credentials_saved": false, "raw_session_ids_saved": false}
+  },
+  {
+    "schema_version": "1.0.0",
+    "event_id": "event-example-002",
+    "sequence": 2,
+    "occurred_at": "2026-11-29T14:00:01Z",
+    "run_id": "run-example-001",
+    "task_id": "task-example-001",
+    "event_type": "review_required",
+    "from_state": "running",
+    "to_state": "needs_review",
+    "actor": "system",
+    "reason": "usage_unknown",
+    "idempotency_key": "run-example-001:usage-unknown:1",
+    "usage_decision_id": "usage-decision-example-001",
+    "payload_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "privacy": {"raw_prompts_saved": false, "raw_outputs_saved": false, "credentials_saved": false, "raw_session_ids_saved": false}
+  },
+  {
+    "schema_version": "1.0.0",
+    "event_id": "event-example-003",
+    "sequence": 3,
+    "occurred_at": "2026-11-29T14:00:02Z",
+    "run_id": "run-example-001",
+    "task_id": "task-example-001",
+    "event_type": "checkpoint_created",
+    "from_state": "needs_review",
+    "to_state": "paused",
+    "actor": "system",
+    "reason": "usage_unknown",
+    "idempotency_key": "run-example-001:checkpoint:1",
+    "checkpoint_id": "checkpoint-example-001",
+    "payload_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "privacy": {"raw_prompts_saved": false, "raw_outputs_saved": false, "credentials_saved": false, "raw_session_ids_saved": false}
+  }
+]

@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "account-entitlement-routing-default",
+  "purpose": "Select among explicitly connected provider accounts using verified runtime capabilities and account entitlements, prioritizing existing eligible subscriptions before separately approved API spend.",
+  "account_discovery": {
+    "discover_only_explicitly_connected_accounts": true,
+    "allow_operator_asserted_plan_tier": true,
+    "require_fresh_authentication_for_dispatch": true,
+    "require_runtime_model_capability_for_dispatch": true,
+    "plan_tier_alone_proves_model_access": false,
+    "unknown_plan_is_not_assumed_paid": true,
+    "stale_entitlements_are_ineligible": true,
+    "credentials_or_account_identifiers_may_be_exported": false
+  },
+  "eligibility": {
+    "require_authenticated_account": true,
+    "require_model_access_capability_available": true,
+    "require_model_access_evidence_confidence": [
+      "authoritative",
+      "observed"
+    ],
+    "require_active_plan_for_subscription_billing": true,
+    "unknown_usage_action": "needs_human",
+    "near_limit_action": "pause_or_human",
+    "limit_reached_action": "pause",
+    "estimated_usage_is_authoritative_quota": false
+  },
+  "selection": {
+    "prefer_existing_eligible_subscription_accounts": true,
+    "rank_by": [
+      "verified_task_capability",
+      "authoritative_usage_state",
+      "billing_mode_preference"
+    ],
+    "use_plan_tier_as_capability_proxy": false,
+    "allow_quota_pooling": false,
+    "allow_subscription_identity_switching": false,
+    "allow_automatic_account_rotation": false,
+    "allow_automatic_plan_upgrade": false,
+    "allow_api_fallback": false,
+    "api_fallback_requires_explicit_human_approval": true,
+    "separate_subscription_and_api_budgets": true,
+    "plan_tier_numeric_ranking": false,
+    "multiple_eligible_subscriptions_action": "human_select_without_automatic_rotation",
+    "api_candidate_action": "list_for_human_approval_only"
+  },
+  "privacy": {
+    "inventory_storage": "local_private",
+    "raw_account_ids_allowed": false,
+    "email_or_username_allowed": false,
+    "oauth_tokens_or_cookies_allowed": false,
+    "billing_details_allowed": false,
+    "public_repository_may_contain_real_account_snapshots": false
+  },
+  "freshness": {
+    "authentication_max_age_minutes": 60,
+    "capability_max_age_hours": 24,
+    "plan_max_age_hours": 168,
+    "usage_max_age_minutes": 15,
+    "stale_signal_action": "needs_human"
+  }
+}
