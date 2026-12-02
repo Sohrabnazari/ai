@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/subscription-capacity-decision.schema.json",
+  "title": "Evidence-based subscription capacity decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "decision_id", "snapshot_id", "account_ref", "evaluated_at", "eligible", "reason_codes", "capacity", "scaling"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "decision_id": { "type": "string", "minLength": 1 },
+    "snapshot_id": { "type": "string", "minLength": 1 },
+    "account_ref": { "type": "string", "minLength": 1 },
+    "evaluated_at": { "type": "string", "format": "date-time" },
+    "eligible": { "type": "boolean" },
+    "reason_codes": { "type": "array", "items": { "enum": ["eligible", "disabled", "authentication_unverified", "subscription_inactive", "plan_unverified", "usage_not_authoritative", "usage_near_limit", "usage_limit_reached", "runtime_not_verified", "tier_limit_unknown", "operator_limit", "policy_limit"] }, "minItems": 1 },
+    "capacity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider_tier_cap", "runtime_tested_cap", "operator_cap", "policy_cap", "usage_cap", "effective_cap"],
+      "properties": {
+        "provider_tier_cap": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "runtime_tested_cap": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "operator_cap": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "policy_cap": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "usage_cap": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "effective_cap": { "type": "integer", "minimum": 0, "maximum": 8 }
+      }
+    },
+    "scaling": {
+      "type": "object", "additionalProperties": false,
+      "required": ["previous_cap", "next_cap", "action", "requires_operator_approval"],
+      "properties": {
+        "previous_cap": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "next_cap": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "action": { "enum": ["hold", "scale_up", "scale_down", "pause"] },
+        "requires_operator_approval": { "type": "boolean" },
+        "evidence_refs": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

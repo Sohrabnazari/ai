@@ -36,17 +36,15 @@ dest = Path(sys.argv[1])
 fragment = json.loads(Path(sys.argv[2]).read_text())
 include_hooks = sys.argv[3] == "hooks"
 current = json.loads(dest.read_text()) if dest.exists() else {}
-current["model"] = fragment["model"]
-worktree = current.get("worktree")
-if not isinstance(worktree, dict):
-    worktree = {}
-worktree.update(fragment.get("worktree", {}))
-current["worktree"] = worktree
-env = current.get("env")
-if not isinstance(env, dict):
-    env = {}
-env.update(fragment.get("env", {}))
-current["env"] = env
+if "model" in fragment:
+    current["model"] = fragment["model"]
+for key in ("worktree", "env"):
+    if key in fragment:
+        section = current.get(key)
+        if not isinstance(section, dict):
+            section = {}
+        section.update(fragment[key])
+        current[key] = section
 if include_hooks and "hooks" in fragment:
     hooks = current.get("hooks")
     if not isinstance(hooks, dict):
@@ -134,6 +132,7 @@ plant_hooks() {
   cp -f "$ROOT/providers/claude/settings/hooks/block-destructive.sh" "$TARGET/.claude/hooks/block-destructive.sh"
   cp -f "$ROOT/providers/claude/settings/hooks/post-edit-check.sh" "$TARGET/.claude/hooks/post-edit-check.sh"
   chmod +x "$TARGET/.claude/hooks/block-destructive.sh" "$TARGET/.claude/hooks/post-edit-check.sh"
+  merge_settings "$ROOT/providers/claude/settings/hooks.fragment.json" "hooks"
   if [[ -f $TARGET/.gitignore ]] && ! grep -qxF '.claude/worktrees/' "$TARGET/.gitignore"; then
     printf '\n.claude/worktrees/\n' >> "$TARGET/.gitignore"
   fi

@@ -6,6 +6,8 @@ The safe installer is a new explicit interface. The legacy `copy-into.sh` remain
 python3 installer/manage.py plan /path/to/project review-loop
 python3 installer/manage.py install /path/to/project review-loop
 python3 installer/manage.py install /path/to/project review-loop --apply
+python3 installer/manage.py attach /path/to/project frontend review-loop --provider claude
+python3 installer/manage.py attach /path/to/project frontend review-loop --provider claude --apply
 python3 installer/manage.py status /path/to/project
 python3 installer/manage.py rollback /path/to/project
 ```
@@ -15,7 +17,8 @@ The installer resolves dependencies recursively and installs dependencies before
 ## Safety guarantees
 
 - Target must exist and cannot be the template repository.
-- Destinations must be relative paths under `.ai/vendor/`; absolute paths, traversal, and symlinked managed paths are rejected.
+- Pack destinations must be relative paths under `.ai/vendor/`; provider projections are separately allowlisted to `.claude/agents/` and `.claude/settings.json`.
+- Absolute paths, traversal, backslash/drive paths, and symlinked managed paths are rejected.
 - `create-if-missing` never replaces an existing file.
 - `replace-if-unmodified` updates only files whose current hash matches the lockfile's last installed hash. Unowned and locally modified files are conflicts.
 - A conflict aborts the whole operation before writes.
@@ -27,7 +30,7 @@ The installer resolves dependencies recursively and installs dependencies before
 
 ## Scope boundary
 
-This phase stages versioned pack content under a dedicated vendor directory. It does not rewrite root `AGENTS.md`, `CLAUDE.md`, provider settings, MCP configuration, or other project-owned files. Native provider wiring, managed-block updates, structured JSON merges, and migration of the legacy installer require separate explicit strategies and regression tests. Existing `copy-into.sh` commands remain available.
+The default `install` command stages versioned pack content under `.ai/vendor/` and does not touch native provider files. The explicit `attach --provider claude` command may create declared agent files under `.claude/agents/` and merge only the `hooks` key from declared settings fragments. It never changes model selection, permissions, sandbox, MCP configuration, root `AGENTS.md`, root `CLAUDE.md`, or project-specific instructions. Existing unowned agent files are skipped; an existing unowned `.claude/settings.json` is preserved and reported for manual merge. A previously managed settings file must match its lockfile hash before merge. Skills CLI commands are printed for review and are not executed by the installer. Existing `copy-into.sh` commands remain available.
 
 ## Validation
 
@@ -63,28 +66,20 @@ python3 installer/bootstrap.py upgrade
 Linux package actions are planned for root sessions only. When not root, the tool prints a manual administrator command; it never invokes `sudo` or elevates privileges. Real-machine smoke tests are still required for each supported platform.
 
 
-## Safe project attachment (Phase 12 P5)
+## Safe project attachment and Claude projection (Phase 12 P5)
 
-Inspect before applying:
-
-```bash
-python3 installer/attach.py plan /path/to/project --packs frontend review-loop
-```
-
-Install selected packs through the existing pack installer (it owns `.ai/vendor/` and its own lock/rollback):
+The attach command is a dry-run unless `--apply` is present:
 
 ```bash
-python3 installer/manage.py install /path/to/project frontend review-loop --apply
+python3 installer/manage.py attach /absolute/path/to/project frontend review-loop --provider claude
+python3 installer/manage.py attach /absolute/path/to/project frontend review-loop --provider claude --apply
+python3 installer/manage.py status /absolute/path/to/project
+python3 installer/manage.py rollback /absolute/path/to/project
 ```
 
-Then attach pack-declared skills and project-local instruction/profile files:
-
-```bash
-python3 installer/attach.py apply /path/to/project --packs frontend review-loop
-python3 installer/attach.py status /path/to/project
-python3 installer/attach.py rollback /path/to/project
-```
-
-The attachment tool copies full skill directories into `.claude/skills/`, writes a hash-owned `.ai/project-profile.json` without authentication state, and creates root `AGENTS.md` and `CLAUDE.md` bridge files only when they do not exist. Existing project-owned files are never overwritten. Existing `.claude/settings.json`, `.claude/settings.local.json`, and `.mcp.json` are preserved and never merged implicitly.
-
-Rollback is all-or-nothing: it verifies the attachment lock, current managed file hashes, and backup hashes before restoring. A developer edit after attachment blocks rollback rather than destroying that edit. Pack rollback remains the responsibility of `installer/manage.py rollback`.
+- Dependencies are resolved using the existing pack graph; no separate installer or lockfile is created.
+- Claude agents are projected only to manifest-declared `.claude/agents/` paths with `create-if-missing` semantics.
+- The only settings key eligible for projection is `hooks`, and projected hook commands are restricted to static single-quoted `echo` reminders. Existing settings not owned by this installer are preserved and reported; existing managed settings must match their recorded SHA-256 before merging.
+- Project settings, model choice, permissions, sandbox, marketplace/plugin enablement, and MCP configuration are not modified.
+- Skill dependencies are surfaced as `npx skills add` commands for manual review. The installer does not execute npm/npx.
+- All created/updated files share the same transaction backup and rollback preflight, including files under `.claude/`.
