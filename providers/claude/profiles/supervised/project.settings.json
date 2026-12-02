@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "default",
+    "deny": ["Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)", "Read(./**/*.pem)", "Read(./**/*.key)"],
+    "ask": ["Bash(git commit *)", "Bash(git push *)", "Bash(git merge *)", "Bash(git rebase *)", "Bash(git reset *)", "Bash(git clean *)", "Bash(gh pr create *)", "Bash(gh pr merge *)", "Bash(pnpm publish *)", "Bash(docker push *)"]
+  },
+  "hooks": {
+    "PreToolUse": [{"matcher":"Bash","hooks":[{"type":"command","command":"${CLAUDE_PROJECT_DIR}/.claude/hooks/block-destructive.sh"}]}],
+    "SessionStart": [{"matcher":"","hooks":[{"type":"command","command":"python3 ${CLAUDE_PROJECT_DIR}/.claude/hooks/audit-event.py session-start","timeout":10}]}],
+    "PostToolUse": [{"matcher":"","hooks":[{"type":"command","command":"python3 ${CLAUDE_PROJECT_DIR}/.claude/hooks/audit-event.py post-tool-use","timeout":10}]}]
+  }
+}

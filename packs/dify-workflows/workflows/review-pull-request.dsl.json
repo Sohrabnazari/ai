@@ -1,0 +1,255 @@
+{
+  "app": {
+    "description": "Validates and packages findings from an independent reviewer. It does not claim to execute a code review itself.",
+    "icon": "🧩",
+    "icon_background": "#E4E7FF",
+    "mode": "workflow",
+    "name": "Pull Request Review Aggregator",
+    "use_icon_as_answer_icon": false
+  },
+  "dependencies": [],
+  "kind": "app",
+  "version": "0.7.0",
+  "workflow": {
+    "conversation_variables": [],
+    "environment_variables": [],
+    "features": {},
+    "graph": {
+      "edges": [
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "start",
+            "targetType": "code"
+          },
+          "id": "start-source-process-target",
+          "source": "start",
+          "sourceHandle": "source",
+          "target": "process",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "code",
+            "targetType": "end"
+          },
+          "id": "process-source-end-target",
+          "source": "process",
+          "sourceHandle": "source",
+          "target": "end",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        }
+      ],
+      "nodes": [
+        {
+          "data": {
+            "desc": "Caller-supplied, policy-scoped input.",
+            "selected": false,
+            "title": "Start",
+            "type": "start",
+            "variables": [
+              {
+                "label": "project id",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "text-input",
+                "variable": "project_id"
+              },
+              {
+                "label": "pr number",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "number",
+                "variable": "pr_number"
+              },
+              {
+                "label": "diff artifact ref",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "text-input",
+                "variable": "diff_artifact_ref"
+              },
+              {
+                "label": "changed files json",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "paragraph",
+                "variable": "changed_files_json"
+              },
+              {
+                "label": "review findings json",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "paragraph",
+                "variable": "review_findings_json"
+              },
+              {
+                "label": "review completed",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "text-input",
+                "variable": "review_completed"
+              },
+              {
+                "label": "review evidence ref",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "text-input",
+                "variable": "review_evidence_ref"
+              }
+            ]
+          },
+          "height": 210,
+          "id": "start",
+          "position": {
+            "x": 30,
+            "y": 240
+          },
+          "positionAbsolute": {
+            "x": 30,
+            "y": 240
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "code": "import json\n\ndef main(project_id: str, pr_number: float, diff_artifact_ref: str, changed_files_json: str, review_findings_json: str, review_completed: str, review_evidence_ref: str) -> dict:\n    try:\n        changed_files = json.loads(changed_files_json or \"[]\")\n        findings = json.loads(review_findings_json or \"[]\")\n    except Exception:\n        return {\"result_json\": json.dumps({\"status\": \"invalid_input\", \"reason\": \"changed_files_json and review_findings_json must be JSON arrays\"}, sort_keys=True)}\n    if not isinstance(changed_files, list) or not all(isinstance(x, str) and x.strip() for x in changed_files):\n        return {\"result_json\": json.dumps({\"status\": \"invalid_input\", \"reason\": \"changed_files_json must contain non-empty path strings\"}, sort_keys=True)}\n    if not isinstance(findings, list):\n        return {\"result_json\": json.dumps({\"status\": \"invalid_input\", \"reason\": \"review_findings_json must be a JSON array\"}, sort_keys=True)}\n    if not project_id.strip() or int(pr_number or 0) < 1 or not diff_artifact_ref.strip():\n        return {\"result_json\": json.dumps({\"status\": \"invalid_input\", \"reason\": \"project_id, positive pr_number, and diff_artifact_ref are required\"}, sort_keys=True)}\n    completed = str(review_completed).strip().lower() in (\"true\", \"1\", \"yes\")\n    if completed and not review_evidence_ref.strip():\n        return {\"result_json\": json.dumps({\"status\": \"invalid_input\", \"reason\": \"completed reviews require review_evidence_ref\"}, sort_keys=True)}\n    valid = []\n    invalid = []\n    for index, item in enumerate(findings):\n        ok = isinstance(item, dict)\n        if ok:\n            ok = all(isinstance(item.get(k), str) and item[k].strip() for k in (\"id\", \"severity\", \"file\", \"explanation\", \"evidence\"))\n            ok = ok and item.get(\"severity\") in (\"critical\", \"high\", \"medium\", \"low\", \"info\")\n            ok = ok and item.get(\"file\") in changed_files\n            line = item.get(\"line\")\n            ok = ok and (line is None or (isinstance(line, int) and line > 0))\n            confidence = item.get(\"confidence\")\n            ok = ok and isinstance(confidence, (int, float)) and 0 <= confidence <= 1\n        if ok:\n            valid.append(item)\n        else:\n            invalid.append(index)\n    if invalid:\n        status = \"invalid_findings\"\n    elif completed and valid:\n        status = \"review_completed_with_findings\"\n    elif completed:\n        status = \"review_completed_no_findings\"\n    else:\n        status = \"review_not_run\" if not valid else \"inconsistent_unattested_findings\"\n    result = {\n        \"project_id\": project_id,\n        \"pr_number\": int(pr_number),\n        \"diff_artifact_ref\": diff_artifact_ref,\n        \"status\": status,\n        \"findings\": valid,\n        \"invalid_finding_indexes\": invalid,\n        \"review_evidence_ref\": review_evidence_ref if completed else None,\n        \"clean_review_claim\": False,\n        \"execution_owner\": \"independent_reviewer\",\n        \"publication_authorized\": False\n    }\n    return {\"result_json\": json.dumps(result, sort_keys=True)}",
+            "code_language": "python3",
+            "desc": "Validates and packages findings from an independent reviewer. It does not claim to execute a code review itself.",
+            "outputs": {
+              "result_json": {
+                "children": null,
+                "type": "string"
+              }
+            },
+            "selected": false,
+            "title": "Validate and process",
+            "type": "code",
+            "variables": [
+              {
+                "value_selector": [
+                  "start",
+                  "project_id"
+                ],
+                "variable": "project_id"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "pr_number"
+                ],
+                "variable": "pr_number"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "diff_artifact_ref"
+                ],
+                "variable": "diff_artifact_ref"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "changed_files_json"
+                ],
+                "variable": "changed_files_json"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "review_findings_json"
+                ],
+                "variable": "review_findings_json"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "review_completed"
+                ],
+                "variable": "review_completed"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "review_evidence_ref"
+                ],
+                "variable": "review_evidence_ref"
+              }
+            ]
+          },
+          "height": 90,
+          "id": "process",
+          "position": {
+            "x": 360,
+            "y": 240
+          },
+          "positionAbsolute": {
+            "x": 360,
+            "y": 240
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "desc": "JSON string matching the workflow output contract.",
+            "outputs": [
+              {
+                "value_selector": [
+                  "process",
+                  "result_json"
+                ],
+                "value_type": "string",
+                "variable": "result_json"
+              }
+            ],
+            "selected": false,
+            "title": "End",
+            "type": "end"
+          },
+          "height": 90,
+          "id": "end",
+          "position": {
+            "x": 690,
+            "y": 240
+          },
+          "positionAbsolute": {
+            "x": 690,
+            "y": 240
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        }
+      ],
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 0.8
+      }
+    }
+  }
+}

@@ -127,6 +127,11 @@
       "source": "templates/voice-profile.md",
       "destination": ".ai/vendor/packs/personal-visibility/templates/voice-profile.md",
       "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "runtime/opencompany-adapter.md",
+      "destination": ".ai/vendor/packs/personal-visibility/runtime/opencompany-adapter.md",
+      "strategy": "replace-if-unmodified"
     }
   ]
 }
