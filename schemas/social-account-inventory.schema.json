@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/social-account-inventory.schema.json",
+  "title": "Private social account inventory with verified plan entitlements",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "captured_at",
+    "accounts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "accounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "account_ref",
+          "platform",
+          "connection_state",
+          "account_type",
+          "plan",
+          "access",
+          "entitlements"
+        ],
+        "properties": {
+          "account_ref": {
+            "type": "string",
+            "pattern": "^acct_[a-z0-9][a-z0-9-]{2,63}$",
+            "description": "Opaque private reference; never store a handle, public account ID, email, or credential."
+          },
+          "platform": {
+            "enum": [
+              "linkedin",
+              "x",
+              "github",
+              "personal_blog",
+              "dev_to",
+              "instagram",
+              "youtube",
+              "other"
+            ]
+          },
+          "connection_state": {
+            "enum": [
+              "connected",
+              "manual_only",
+              "not_connected",
+              "unknown"
+            ]
+          },
+          "account_type": {
+            "enum": [
+              "personal",
+              "creator",
+              "business",
+              "organization",
+              "unknown"
+            ]
+          },
+          "plan": {
+            "type": "object",
+            "required": [
+              "tier_label",
+              "tier_class",
+              "verification_state"
+            ],
+            "properties": {
+              "tier_label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exact platform plan label only when known; use Unknown otherwise."
+              },
+              "tier_class": {
+                "enum": [
+                  "free",
+                  "paid",
+                  "business",
+                  "enterprise",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "verification_state": {
+                "enum": [
+                  "verified",
+                  "unverified",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "verification_source": {
+                "enum": [
+                  "account_billing_ui",
+                  "platform_account_ui",
+                  "user_confirmed",
+                  "official_documentation",
+                  "unknown"
+                ]
+              },
+              "verified_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "verification_state": {
+                      "const": "verified"
+                    }
+                  },
+                  "required": [
+                    "verification_state"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "verification_source",
+                    "verified_at"
+                  ],
+                  "properties": {
+                    "tier_class": {
+                      "enum": [
+                        "free",
+                        "paid",
+                        "business",
+                        "enterprise"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "access": {
+            "type": "object",
+            "required": [
+              "profile_read",
+              "analytics_read",
+              "content_draft",
+              "publish",
+              "schedule",
+              "community_actions"
+            ],
+            "properties": {
+              "profile_read": {
+                "enum": [
+                  "granted",
+                  "denied",
+                  "unknown",
+                  "manual_only"
+                ]
+              },
+              "analytics_read": {
+                "enum": [
+                  "granted",
+                  "denied",
+                  "unknown",
+                  "manual_only"
+                ]
+              },
+              "content_draft": {
+                "enum": [
+                  "granted",
+                  "denied",
+                  "unknown",
+                  "manual_only"
+                ]
+              },
+              "publish": {
+                "enum": [
+                  "granted",
+                  "denied",
+                  "unknown",
+                  "manual_only"
+                ]
+              },
+              "schedule": {
+                "enum": [
+                  "granted",
+                  "denied",
+                  "unknown",
+                  "manual_only"
+                ]
+              },
+              "community_actions": {
+                "enum": [
+                  "granted",
+                  "denied",
+                  "unknown",
+                  "manual_only"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "entitlements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "feature_id",
+                "state",
+                "verification_state"
+              ],
+              "properties": {
+                "feature_id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+                },
+                "state": {
+                  "enum": [
+                    "available",
+                    "unavailable",
+                    "unknown"
+                  ]
+                },
+                "verification_state": {
+                  "enum": [
+                    "verified",
+                    "unverified",
+                    "unknown"
+                  ]
+                },
+                "source": {
+                  "enum": [
+                    "account_billing_ui",
+                    "platform_account_ui",
+                    "official_documentation",
+                    "user_confirmed",
+                    "unknown"
+                  ]
+                },
+                "verified_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "evidence_ref": {
+                  "type": "string",
+                  "description": "Private evidence pointer; do not place screenshots or exports in this public repository."
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "verification_state": {
+                        "const": "verified"
+                      }
+                    },
+                    "required": [
+                      "verification_state"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "source",
+                      "verified_at"
+                    ],
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "available",
+                          "unavailable"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "uniqueItems": true
+          },
+          "fit": {
+            "type": "object",
+            "properties": {
+              "objective_fit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "audience_fit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "content_fit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "measurement_fit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "effort_fit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              }
+            },
+            "additionalProperties": false
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "source_note": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

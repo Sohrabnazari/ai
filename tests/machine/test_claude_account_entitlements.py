@@ -125,6 +125,23 @@ class AccountEntitlementTests(unittest.TestCase):
         result = account.recommend(snapshot, catalog(), self.NOW)
         self.assertEqual(result["status"], "blocked")
 
+    def test_legacy_max_20x_label_normalizes_to_ultra_without_losing_observed_label(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["plan_tier"] = "max_20x"
+        snapshot["ultra_verification"] = "verified"
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertEqual(result["status"], "eligible")
+        self.assertEqual(result["plan_tier"], "max_20x")
+        self.assertEqual(result["canonical_plan_tier"], "ultra")
+        self.assertTrue(result["ultra_no_five_hour_limit_applies"])
+
+    def test_manual_usage_observation_never_authorizes_dispatch(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["usage_evidence"]["confidence"] = "observed"
+        snapshot["usage_evidence"]["capture_mode"] = "manual_observation"
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertEqual(result["status"], "needs_human")
+
     def test_unknown_or_estimated_usage_never_allows_dispatch(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
         snapshot["usage_evidence"]["confidence"] = "estimated"

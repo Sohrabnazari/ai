@@ -1,0 +1,96 @@
+{
+  "id": "agent-intelligence",
+  "name": "Agent Intelligence",
+  "version": "1.0.0",
+  "description": "Provider-neutral agent profiles, anti-jobs, delegated workflow contracts, context policies, metrics, evaluation examples, and reusable templates.",
+  "dependencies": {
+    "core": "1.0.0",
+    "packs": [],
+    "skills": []
+  },
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install <target> agent-intelligence --apply",
+  "files": [
+    {
+      "source": "agents/engineering-coordinator.json",
+      "destination": ".ai/vendor/packs/agent-intelligence/agents/engineering-coordinator.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/architecture-advisor.json",
+      "destination": ".ai/vendor/packs/agent-intelligence/agents/architecture-advisor.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/repository-analyst.json",
+      "destination": ".ai/vendor/packs/agent-intelligence/agents/repository-analyst.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/implementation-worker.json",
+      "destination": ".ai/vendor/packs/agent-intelligence/agents/implementation-worker.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/test-verifier.json",
+      "destination": ".ai/vendor/packs/agent-intelligence/agents/test-verifier.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/independent-reviewer.json",
+      "destination": ".ai/vendor/packs/agent-intelligence/agents/independent-reviewer.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/operations-monitor.json",
+      "destination": ".ai/vendor/packs/agent-intelligence/agents/operations-monitor.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/feature-delivery.json",
+      "destination": ".ai/vendor/packs/agent-intelligence/workflows/feature-delivery.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "policies/anti-jobs.md",
+      "destination": ".ai/vendor/packs/agent-intelligence/policies/anti-jobs.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "policies/approval-boundaries.md",
+      "destination": ".ai/vendor/packs/agent-intelligence/policies/approval-boundaries.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "docs/context-compilation.md",
+      "destination": ".ai/vendor/packs/agent-intelligence/docs/context-compilation.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "docs/observability.md",
+      "destination": ".ai/vendor/packs/agent-intelligence/docs/observability.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/agent-profile.template.json",
+      "destination": ".ai/vendor/packs/agent-intelligence/templates/agent-profile.template.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/workflow.template.json",
+      "destination": ".ai/vendor/packs/agent-intelligence/templates/workflow.template.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "README.md",
+      "destination": ".ai/vendor/packs/agent-intelligence/README.md",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
+}
