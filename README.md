@@ -72,6 +72,14 @@ The frontend command also writes `ai.config.json` (checks on, only when missing)
 
 The first command is the frontend kit. The second is the review loop. Re-running either one does not duplicate the Claude or agents blocks, and it does not replace an existing `AGENTS.md`. The review-loop command does not replace an existing `ai.config.json` or `.mcp.json`.
 
+The agentic-dev pack keeps T3 Code as the control plane and records which agent CLIs are installed:
+
+```bash
+./copy-into.sh /absolute/path/to/the/project agentic-dev
+```
+
+It writes `docs/ai/agentic-dev/`, the lead prompt, two read-only Claude agents, and `tools/ai/discover-capabilities.sh`. A second run replaces that pack's block in `AGENTS.md` instead of appending another copy. It does not install cmux or Docker.
+
 After `review-loop`, fill `tickets/PROJECT.md` from that checkout:
 
 - Use `pnpm` when `packageManager` starts with `pnpm`. Otherwise use `npm`.
@@ -139,26 +147,3 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/frontend/worktrees.md` | One checkout per ticket. |
 | `packs/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
-
-## AI Native Software Engineering platform
-
-The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
-
-- [Integrated platform blueprint](docs/platform-integration-blueprint.md)
-- [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
-- [Platform data model and ownership](docs/platform-data-model.md)
-- [Implementation boundaries](docs/platform-implementation-boundaries.md)
-- [Machine-readable roadmap](registry/platform-roadmap.json)
-- [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
-- [Canonical task state machine](docs/task-state-machine.md)
-- [Brain ingestion contract](docs/brain-ingestion-contract.md)
-- [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
-- [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
-- [H0 infrastructure decision record](docs/hub-h0-decision-record.md)
-- [H0 redacted host inventory collector](docs/h0-inventory-collector.md)
-- [H0-02 Docker worker-isolation smoke probe](docs/h0-worker-isolation-probe.md)
-- [H0 evidence bundle validator](tools/h0_evidence.py)
-
-The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PR milestones (F2–F7), 6 in-progress contract milestones (B1, B2, B3, E1, E2, E3) on PR #13, and 18 planned milestones. B3 ingestion and E3 scheduler runtimes remain unimplemented. H0 remains planned until real provider/worker evidence exists. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
-
-The H0 redacted inventory collector is a read-only H0-03 aid. The H0-02 Docker worker-isolation probe is an explicitly opted-in disposable-host smoke test; it does not prove container escape resistance or complete H0. The H0 evidence bundle validator checks redaction, duplicate scenarios, same-version minimum gates, and evidence provenance without launching providers or reading credentials. Provider and remaining worker scenarios still require real evidence. The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).

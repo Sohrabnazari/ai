@@ -8,5 +8,6 @@
   "subscription-orchestration": "packs/subscription-orchestration",
   "langgraph-orchestration": "packs/langgraph-orchestration",
   "dify-workflows": "packs/dify-workflows",
-  "personal-visibility-os": "packs/personal-visibility-os"
+  "personal-visibility-os": "packs/personal-visibility-os",
+  "agentic-dev": "packs/agentic-dev"
 }
