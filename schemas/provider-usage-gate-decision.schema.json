@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/provider-usage-gate-decision.schema.json",
+  "title": "Provider-neutral subscription usage gate decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "decision_id", "evaluated_at", "run_id", "task_id", "attempt", "provider", "product", "account_ref", "billing_mode", "usage_signal", "decision", "reason", "policy_snapshot", "privacy"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "decision_id": { "type": "string", "minLength": 1 },
+    "evaluated_at": { "type": "string", "format": "date-time" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "attempt": { "type": "integer", "minimum": 1, "maximum": 3 },
+    "provider": { "enum": ["openai", "anthropic", "xai", "cursor", "google"] },
+    "product": { "enum": ["chatgpt", "codex", "claude", "claude-code", "grok", "cursor", "gemini-apps"] },
+    "account_ref": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+    "billing_mode": { "enum": ["subscription", "included", "api_metered", "managed_workspace", "local", "unknown"] },
+    "usage_signal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "source", "confidence", "availability", "window", "observed_at"],
+      "properties": {
+        "state": { "enum": ["available", "near_limit", "limit_reached", "unknown", "unavailable"] },
+        "source": { "enum": ["official_account_api", "official_account_ui", "provider_cli", "operator_attestation", "unknown"] },
+        "confidence": { "enum": ["authoritative", "observed", "operator_attested", "estimated", "unknown"] },
+        "availability": { "enum": ["available", "unavailable", "not_reported"] },
+        "window": { "enum": ["five_hour", "weekly", "monthly", "daily", "feature_specific", "unknown"] },
+        "remaining_ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "reset_at": { "type": "string", "format": "date-time" },
+        "observed_at": { "type": "string", "format": "date-time" },
+        "source_event_ref": { "type": "string", "maxLength": 128 },
+        "shared_pool_ref": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" }
+      }
+    },
+    "decision": { "enum": ["continue", "pause", "needs_human", "stop"] },
+    "reason": { "enum": ["authoritative_allowance_available", "near_limit", "authoritative_limit_reached", "usage_signal_unknown", "usage_signal_unavailable", "measurement_not_authoritative", "usage_observation_stale", "billing_not_subscription", "operator_request"] },
+    "policy_snapshot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["max_observation_age_minutes", "api_fallback_allowed", "external_provider_fallback_allowed", "automatic_resume_after_limit", "human_approval_after_limit", "automatic_identity_rotation_allowed", "quota_pooling_allowed"],
+      "properties": {
+        "max_observation_age_minutes": { "type": "integer", "minimum": 1, "maximum": 1440 },
+        "api_fallback_allowed": { "const": false },
+        "external_provider_fallback_allowed": { "const": false },
+        "automatic_resume_after_limit": { "const": false },
+        "human_approval_after_limit": { "const": true },
+        "automatic_identity_rotation_allowed": { "const": false },
+        "quota_pooling_allowed": { "const": false }
+      }
+    },
+    "privacy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["credentials_saved", "account_identifiers_saved", "raw_usage_exports_saved"],
+      "properties": {
+        "credentials_saved": { "const": false },
+        "account_identifiers_saved": { "const": false },
+        "raw_usage_exports_saved": { "const": false }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "decision": { "const": "continue" } }, "required": ["decision"] },
+      "then": { "properties": { "billing_mode": { "enum": ["subscription", "included"] }, "usage_signal": { "properties": { "state": { "const": "available" }, "source": { "enum": ["official_account_api", "provider_cli"] }, "confidence": { "const": "authoritative" }, "availability": { "const": "available" } } }, "reason": { "const": "authoritative_allowance_available" } } }
+    },
+    {
+      "if": { "properties": { "usage_signal": { "properties": { "state": { "const": "limit_reached" } } } }, "required": ["usage_signal"] },
+      "then": { "properties": { "decision": { "enum": ["pause", "needs_human", "stop"] } } }
+    },
+    {
+      "if": { "properties": { "usage_signal": { "properties": { "state": { "enum": ["unknown", "unavailable"] } } }, "required": ["usage_signal"] },
+      "then": { "properties": { "decision": { "enum": ["needs_human", "stop"] } } }
+    }
+  ]
+}
