@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/provider-adapter.schema.json",
+  "title": "Provider adapter registration",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "provider_id",
+    "display_name",
+    "adapter_version",
+    "execution_modes",
+    "auth_modes",
+    "status",
+    "capabilities",
+    "compatibility"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "provider_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "adapter_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "execution_modes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "native_cli",
+          "sdk",
+          "api"
+        ]
+      }
+    },
+    "auth_modes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "native_subscription",
+          "oauth",
+          "api_key",
+          "cloud_iam",
+          "gateway"
+        ]
+      }
+    },
+    "status": {
+      "enum": [
+        "enabled",
+        "disabled",
+        "experimental",
+        "blocked"
+      ]
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "model_discovery",
+          "structured_output",
+          "session_resume",
+          "cancellation",
+          "usage_reporting",
+          "permission_controls",
+          "workspace_sandbox",
+          "approval_interruption",
+          "streaming_events",
+          "context_limits"
+        ]
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "required": [
+        "evidence_state"
+      ],
+      "properties": {
+        "evidence_state": {
+          "enum": [
+            "not_tested",
+            "partial",
+            "passed",
+            "failed"
+          ]
+        },
+        "cli_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tested_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "evidence_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

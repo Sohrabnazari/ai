@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Retrieval configuration",
+  "type": "object",
+  "required": [
+    "version",
+    "lexical",
+    "vector",
+    "fusion",
+    "adjustments",
+    "rerank",
+    "context"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^v[0-9]+$"
+    },
+    "lexical": {
+      "type": "object",
+      "required": [
+        "provider",
+        "candidate_limit"
+      ],
+      "properties": {
+        "provider": {
+          "const": "postgresql_fts"
+        },
+        "candidate_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "vector": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "provider",
+        "candidate_limit"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "provider": {
+          "enum": [
+            "pgvector",
+            "none"
+          ]
+        },
+        "candidate_limit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "embedding_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "embedding_dimensions": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "fusion": {
+      "type": "object",
+      "required": [
+        "method",
+        "rrf_k",
+        "candidate_limit"
+      ],
+      "properties": {
+        "method": {
+          "const": "reciprocal_rank_fusion"
+        },
+        "rrf_k": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "candidate_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "adjustments": {
+      "type": "object",
+      "required": [
+        "freshness_weight",
+        "authority_weight",
+        "confidence_weight",
+        "importance_weight"
+      ],
+      "properties": {
+        "freshness_weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "authority_weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "confidence_weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "importance_weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "rerank": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "candidate_limit",
+        "max_relationship_expansions"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "candidate_limit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "max_relationship_expansions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        }
+      },
+      "additionalProperties": false
+    },
+    "context": {
+      "type": "object",
+      "required": [
+        "default_token_budget",
+        "max_token_budget",
+        "max_items_per_section"
+      ],
+      "properties": {
+        "default_token_budget": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "max_token_budget": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200000
+        },
+        "max_items_per_section": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

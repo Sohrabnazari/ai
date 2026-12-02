@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/offline-capability-profile.schema.json",
+  "title": "Offline-first and account capability profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile_id", "provider", "account", "offline_policy", "local_inference"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "profile_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}$" },
+    "provider": { "const": "claude-code" },
+    "account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plan_tier", "plan_variant", "evidence_status", "observed_at", "evidence_sha256"],
+      "properties": {
+        "plan_tier": { "enum": ["unknown", "free", "pro", "max", "team", "enterprise"] },
+        "plan_variant": { "type": ["string", "null"], "maxLength": 80 },
+        "evidence_status": { "enum": ["unknown", "operator_declared", "authoritative"] },
+        "observed_at": { "type": ["string", "null"], "format": "date-time" },
+        "evidence_sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "offline_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default_mode", "on_network_loss", "local_fallback", "api_billing_fallback", "external_provider_fallback"],
+      "properties": {
+        "default_mode": { "enum": ["offline_preferred", "offline_only", "online"] },
+        "on_network_loss": { "enum": ["pause_remote", "continue_local_only"] },
+        "local_fallback": { "enum": ["disabled", "verified_local_runtime_only"] },
+        "api_billing_fallback": { "const": false },
+        "external_provider_fallback": { "const": false }
+      }
+    },
+    "local_inference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtime", "model_id", "smoke_test_status", "smoke_tested_at", "evidence_sha256"],
+      "properties": {
+        "runtime": { "enum": ["none", "ollama", "llama.cpp", "lm-studio"] },
+        "model_id": { "type": ["string", "null"], "maxLength": 160 },
+        "smoke_test_status": { "enum": ["not_run", "passed", "failed"] },
+        "smoke_tested_at": { "type": ["string", "null"], "format": "date-time" },
+        "evidence_sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" }
+      }
+    }
+  }
+}

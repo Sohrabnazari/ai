@@ -83,6 +83,10 @@
                     "type": "string"
                   },
                   "uniqueItems": true
+                },
+                "phase": {
+                  "type": "string",
+                  "pattern": "^10\\.[1-6]$"
                 }
               },
               "additionalProperties": false
@@ -98,7 +102,8 @@
         "merged",
         "draft_pr",
         "in_progress",
-        "planned"
+        "planned",
+        "complete"
       ],
       "properties": {
         "merged": {
@@ -114,6 +119,10 @@
           "minimum": 0
         },
         "planned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "complete": {
           "type": "integer",
           "minimum": 0
         }

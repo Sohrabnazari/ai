@@ -1,0 +1,35 @@
+name: Phase 12 account entitlement contract validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - "feat/phase-12-p8-*"
+
+permissions:
+  contents: read
+
+jobs:
+  account-entitlements:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile inherited P7 recovery contracts
+        run: python3 -m py_compile tools/claude_recovery_contracts.py tests/machine/test_claude_recovery_contracts.py
+      - name: Validate inherited P7 recovery fixtures
+        run: python3 tools/claude_recovery_contracts.py
+      - name: Test inherited P7 pause/resume and usage gates
+        run: python3 tests/machine/test_claude_recovery_contracts.py
+      - name: Compile validator and tests
+        run: python3 -m py_compile tools/account_entitlements.py tests/machine/test_account_entitlements.py
+      - name: Validate policy and synthetic account snapshot
+        run: python3 tools/account_entitlements.py
+      - name: Compile Claude plan entitlement tool and tests
+        run: python3 -m py_compile installer/account.py tests/machine/test_claude_account_entitlements.py
+      - name: Run Claude plan entitlement recommendation tests
+        run: python3 tests/machine/test_claude_account_entitlements.py
+      - name: Run account entitlement safety tests
+        run: python3 tests/machine/test_account_entitlements.py

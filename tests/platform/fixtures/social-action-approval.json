@@ -1,0 +1,13 @@
+{
+  "approval_id": "saa_demo-publish-001",
+  "action": "publish",
+  "platform": "linkedin",
+  "account_ref": "private-account-ref",
+  "payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "media_sha256": [],
+  "state": "approved",
+  "requested_at": "2026-11-29T10:00:00Z",
+  "approved_by": "human-reviewer",
+  "approved_at": "2026-11-29T10:05:00Z",
+  "expires_at": "2026-11-29T11:05:00Z"
+}

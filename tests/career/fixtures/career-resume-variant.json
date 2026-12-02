@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "variant_id": "resume_demo-frontend-lead",
+  "status": "draft",
+  "target_role": "Lead Frontend Developer",
+  "target_market": "Example market",
+  "locale": "en-US",
+  "language": "en",
+  "profile_ref": "cr_demo-profile-001",
+  "profile_version": "v1",
+  "target_job_ref": null,
+  "achievement_refs": [
+    "cr_demo-achievement-001"
+  ],
+  "claims": [
+    {
+      "claim_id": "claim_demo-001",
+      "text": "Delivered a reusable frontend capability with measurable delivery impact.",
+      "evidence_refs": [
+        "cr_demo-achievement-001"
+      ],
+      "review_state": "pending"
+    }
+  ],
+  "document_ref": "vault://private/career/resumes/resume_demo-frontend-lead.pdf",
+  "content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "created_at": "2026-11-29T10:00:00Z",
+  "updated_at": "2026-11-29T10:00:00Z",
+  "approved_at": null
+}
