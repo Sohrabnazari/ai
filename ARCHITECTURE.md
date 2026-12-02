@@ -34,7 +34,8 @@ The registry is `registry/packs.json`. Every registered pack has a manifest vali
 
 - frontend: reusable frontend workflows and templates.
 - review-loop: review and evidence workflows; declares frontend as a dependency.
-- production-engineering: placeholder only; not registered or installable.
+- production-engineering: placeholder only in this Phase 9 base branch; separate Phase 8 work exists on another review branch.
+- personal-visibility: Phase 10 reusable, human-governed social-media and professional-visibility capability.
 
 The dependency graph is acyclic. The safe installer resolves dependencies recursively and installs dependencies before dependents.
 
@@ -59,12 +60,6 @@ The remote coding hub is a separate runtime product. Its architecture and H0-H6 
 
 Prefer a separate `ai-hub` server repository so the kit's release cadence remains independent from database migrations, server deployments, and worker images. Private Global Brain data also remains outside this public repository.
 
-## Career Intelligence capability
-
-Career Intelligence is a private Global Brain domain distributed here only as generic schemas, blank templates, skills, and workflows. Its canonical profile, achievement evidence, resume variants, job records, recruiter contacts, applications, and interview notes belong in a private Brain scope. The pack must not copy personal records into public Git or project templates. AIHawk and LinkedIn Skills are optional adapters; external submission, messaging, profile changes, and publishing remain human-approved.
-
-See docs/career-intelligence-architecture.md and docs/career-intelligence-roadmap.md.
-
 ## Repository rules
 
 1. No product-named directories.
@@ -75,3 +70,8 @@ See docs/career-intelligence-architecture.md and docs/career-intelligence-roadma
 6. Placeholder packs are not registered.
 7. Skills CLI installation remains separate from pack installation.
 8. Runtime secrets, private Brain data, and project source do not belong here.
+
+
+## Personal Visibility boundary
+
+Personal Visibility is a capability pack, not a sixth platform plane or a social-media runtime. It consumes approved Global/Project Brain knowledge and Engineering OS tasks/approvals. Account connections, raw exports, unpublished drafts, personal identifiers, credentials, and analytics remain in private/project storage. Publishing and engagement are human-approved external actions.

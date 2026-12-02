@@ -4,7 +4,7 @@ Status: consolidated roadmap. Phase states distinguish merged work, open draft P
 
 ## Current repository delivery status
 
-The reusable template foundation is on main. Six template-engineering milestones remain in the stacked draft-PR sequence. Global Brain, Engineering OS, and Hub contracts are progressing on implementation branches; this branch adds the C2 private Career Brain contract slice on top of the C1 foundation.
+The reusable template foundation is on main. Six template-engineering milestones remain in the stacked draft-PR sequence. Global Brain, Engineering OS, and Hub contracts are progressing on implementation branches; this branch adds the N2 private Career Brain contract slice on top of the N1 foundation.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
@@ -103,8 +103,8 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **37 milestones**, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
-- 7 open draft-PR milestones (F2–F7 and C1).
-- 8 active milestones across the contract implementation branches (B1, B2, B3, E1, E2, E3, H0, C2).
+- 7 open draft-PR milestones (F2–F7 and N1).
+- 8 active milestones across the contract implementation branches (B1, B2, B3, E1, E2, E3, H0, N2).
 - 21 planned milestones.
 
 ~~~mermaid
@@ -165,12 +165,12 @@ Career Intelligence is a private Global Brain capability. This repository contai
 
 | Phase | Scope | State |
 |---|---|---|
-| C1 | Domain foundation, privacy policy, schemas, pack, skill, and blank templates | Draft PR |
-| C2 | Private career Brain, source ingestion, achievement bank, resume variants | In progress (contracts) |
-| C3 | Job discovery, deduplication, AIHawk adapter | Planned |
-| C4 | LinkedIn profile, interview story bank, and content workflows | Planned |
-| C5 | Job-fit evaluation, gap analysis, tailored CV and cover letters | Planned |
-| C6 | Application CRM, contacts, follow-ups, interview feedback, analytics | Planned |
+| N1 | Domain foundation, privacy policy, schemas, pack, skill, and blank templates | Draft PR |
+| N2 | Private career Brain, source ingestion, achievement bank, resume variants | In progress (contracts) |
+| N3 | Job discovery, deduplication, AIHawk adapter | Planned |
+| N4 | LinkedIn profile, interview story bank, and content workflows | Planned |
+| N5 | Job-fit evaluation, gap analysis, tailored CV and cover letters | Planned |
+| N6 | Application CRM, contacts, follow-ups, interview feedback, analytics | Planned |
 
 ~~~mermaid
 xychart-beta
@@ -180,6 +180,6 @@ xychart-beta
   bar [1, 1, 4]
 ~~~
 
-**Career progress: 2/6 phases (33.3%) have implementation work in review branches.** C1 awaits review and merge; C2 contract work is in progress; C3-C6 are planned. Runtime completion remains 0/6. This is a phase-activity count, not effort-weighted progress or production readiness.
+**Career progress: 2/6 phases (33.3%) have implementation work in review branches.** N1 awaits review and merge; N2 contract work is in progress; N3-N6 are planned. Runtime completion remains 0/6. This is a phase-activity count, not effort-weighted progress or production readiness.
 
 Detailed plan: docs/career-intelligence-roadmap.md. Domain and privacy boundaries: docs/career-intelligence-architecture.md.

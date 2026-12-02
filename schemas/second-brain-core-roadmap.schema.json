@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/second-brain-core-roadmap.schema.json",
+  "title": "Second Brain Core delivery roadmap",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "updated_at",
+    "repository",
+    "total_phases",
+    "runtime_phases",
+    "scope_note",
+    "progress",
+    "phases"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "repository": {
+      "type": "string",
+      "const": "Sohrabnazari/ai"
+    },
+    "total_phases": {
+      "type": "integer",
+      "const": 7
+    },
+    "runtime_phases": {
+      "type": "integer",
+      "const": 6
+    },
+    "progress": {
+      "type": "object",
+      "required": [
+        "design_phases_delivered",
+        "design_phases_total",
+        "runtime_phases_complete",
+        "runtime_phases_total",
+        "runtime_completion_percent"
+      ],
+      "properties": {
+        "design_phases_delivered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "design_phases_total": {
+          "type": "integer",
+          "const": 1
+        },
+        "runtime_phases_complete": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "runtime_phases_total": {
+          "type": "integer",
+          "const": 6
+        },
+        "runtime_completion_percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "additionalProperties": false
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "name",
+          "state",
+          "runtime_completion_percent",
+          "maps_to",
+          "dependencies",
+          "deliverables",
+          "acceptance"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^SBC-[0-6]$"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "design_complete",
+              "planned",
+              "in_progress",
+              "complete",
+              "blocked"
+            ]
+          },
+          "runtime_completion_percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "maps_to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deliverables": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "acceptance": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "scope_note": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}

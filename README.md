@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The platform roadmap tracks 37 milestones: 1 merged, 7 open draft PRs, 8 in progress, and 21 planned. Career Intelligence is a separate six-phase workstream (C1–C6); C1 is staged in PR #44; C2 private Brain contracts are in progress in this branch. CI validates career schemas and pack templates with `python3 tests/career/validate.py`.
+The platform roadmap tracks 37 milestones: 1 merged, 7 open draft PRs, 8 in progress, and 21 planned. Career Intelligence is a separate six-phase workstream (N1–N6); N1 is staged in PR #44; N2 private Brain contracts are in progress in this branch. CI validates career schemas and pack templates with `python3 tests/career/validate.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -171,7 +171,7 @@ A private, evidence-backed career workflow is available as a reusable pack and s
 - [Career Intelligence architecture](docs/career-intelligence-architecture.md)
 - [Six-phase delivery plan and progress chart](docs/career-intelligence-roadmap.md)
 - [Career Intelligence skill](skills/career-intelligence/SKILL.md)
-- [C2 private Career Brain contract and evidence lifecycle](docs/career-private-brain-c2.md)
+- [N2 private Career Brain contract and evidence lifecycle](docs/career-private-brain-c2.md)
 - [Software engineering career growth pathway](docs/engineering-career-growth-path.md)
 
 Install the skill with `npx skills add Sohrabnazari/ai --skill career-intelligence -y` or install the capability pack with `python3 installer/manage.py install /path career-intelligence --apply`.

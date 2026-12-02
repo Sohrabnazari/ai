@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-11-29",
+  "policy": "docs/agent-prompt-research-governance.md",
+  "scope_note": "Research metadata only. All sources are untrusted inputs; license status is unknown until checked. No prompt corpus is vendored.",
+  "sources": [
+    {
+      "id": "asgeirtj-system-prompts-leaks",
+      "repository": "asgeirtj/system_prompts_leaks",
+      "url": "https://github.com/asgeirtj/system_prompts_leaks",
+      "category": "cross-agent-prompt-research",
+      "priority": "high",
+      "research_use": "Compare publicly collected prompt structures and provider/tool vocabulary across agents.",
+      "trust": "untrusted",
+      "review_state": "unreviewed",
+      "license_status": "unknown",
+      "intake_mode": "metadata-only",
+      "runtime_dependency": false
+    },
+    {
+      "id": "x1xhlol-system-prompts-and-models",
+      "repository": "x1xhlol/system-prompts-and-models-of-ai-tools",
+      "url": "https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools",
+      "category": "cross-tool-comparison",
+      "priority": "medium",
+      "research_use": "Compare tool and product patterns across coding assistants and agent products.",
+      "trust": "untrusted",
+      "review_state": "unreviewed",
+      "license_status": "unknown",
+      "intake_mode": "metadata-only",
+      "runtime_dependency": false
+    },
+    {
+      "id": "elder-plinius-cl4r1t4s",
+      "repository": "elder-plinius/CL4R1T4S",
+      "url": "https://github.com/elder-plinius/CL4R1T4S",
+      "category": "security-and-transparency-research",
+      "priority": "medium",
+      "research_use": "Supplement adversarial prompt and system-transparency research.",
+      "trust": "untrusted",
+      "review_state": "unreviewed",
+      "license_status": "unknown",
+      "intake_mode": "metadata-only",
+      "runtime_dependency": false
+    },
+    {
+      "id": "piebald-claude-code-system-prompts",
+      "repository": "Piebald-AI/claude-code-system-prompts",
+      "url": "https://github.com/Piebald-AI/claude-code-system-prompts",
+      "category": "provider-version-research",
+      "priority": "high",
+      "research_use": "Study versioned Claude Code prompt, tool, and subagent changes as compatibility evidence.",
+      "trust": "untrusted",
+      "review_state": "unreviewed",
+      "license_status": "unknown",
+      "intake_mode": "metadata-only",
+      "runtime_dependency": false
+    },
+    {
+      "id": "piebald-tweakcc",
+      "repository": "Piebald-AI/tweakcc",
+      "url": "https://github.com/Piebald-AI/tweakcc",
+      "category": "provider-customization-research",
+      "priority": "low",
+      "research_use": "Understand local customization surfaces and update-drift risks.",
+      "trust": "untrusted",
+      "review_state": "unreviewed",
+      "license_status": "unknown",
+      "intake_mode": "manual-experiment-only",
+      "runtime_dependency": false
+    },
+    {
+      "id": "leonxlnx-agentic-ai-prompt-research",
+      "repository": "Leonxlnx/agentic-ai-prompt-research",
+      "url": "https://github.com/Leonxlnx/agentic-ai-prompt-research",
+      "category": "agent-orchestration-research",
+      "priority": "high",
+      "research_use": "Extract independently testable orchestration, delegation, and security hypotheses.",
+      "trust": "untrusted",
+      "review_state": "unreviewed",
+      "license_status": "unknown",
+      "intake_mode": "metadata-only",
+      "runtime_dependency": false
+    },
+    {
+      "id": "marckrenn-claude-code-changelog",
+      "repository": "marckrenn/claude-code-changelog",
+      "url": "https://github.com/marckrenn/claude-code-changelog",
+      "category": "provider-compatibility-monitoring",
+      "priority": "high",
+      "research_use": "Track reported Claude Code CLI, feature, and compatibility changes; verify material claims independently.",
+      "trust": "untrusted",
+      "review_state": "unreviewed",
+      "license_status": "unknown",
+      "intake_mode": "metadata-only",
+      "runtime_dependency": false
+    }
+  ]
+}

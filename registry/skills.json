@@ -1,5 +1,20 @@
 {
   "frontend-workflow": "skills/frontend-workflow",
   "review-loop": "skills/review-loop",
-  "career-intelligence": "skills/career-intelligence"
+  "multi-agent-evaluation": "skills/multi-agent-evaluation",
+  "agent-toolchain-integration": "skills/agent-toolchain-integration",
+  "architecture-learning-lab": "skills/architecture-learning-lab",
+  "subscription-orchestration": "skills/subscription-orchestration",
+  "langgraph-orchestration": "skills/langgraph-orchestration",
+  "react-frontend-engineering": "skills/react-frontend-engineering",
+  "dify-workflow-design": "skills/dify-workflow-design",
+  "personal-visibility-os": "skills/personal-visibility-os",
+  "supervised-feature-development": "skills/supervised-feature-development",
+  "supervised-bug-investigation": "skills/supervised-bug-investigation",
+  "supervised-code-review": "skills/supervised-code-review",
+  "supervised-release-readiness": "skills/supervised-release-readiness",
+  "conversation-archive": "skills/conversation-archive",
+  "codex-context-handoff": "skills/codex-context-handoff",
+  "career-intelligence": "skills/career-intelligence",
+  "personal-visibility-agency": "skills/personal-visibility-agency"
 }

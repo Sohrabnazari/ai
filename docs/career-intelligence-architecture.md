@@ -1,6 +1,6 @@
 # Career Intelligence — architecture and boundaries
 
-Status: Phase C1 foundation proposal. This document defines reusable contracts and workflows; it does not implement a hosted career database, job scraper, browser automation service, or automatic application sender.
+Status: Phase I1 foundation proposal. This document defines reusable contracts and workflows; it does not implement a hosted career database, job scraper, browser automation service, or automatic application sender.
 
 ## Objective
 

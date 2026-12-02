@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "id": "${workflow_id}",
+  "version": "1.0.0",
+  "name": "${workflow_name}",
+  "purpose": "${workflow_purpose}",
+  "task_lifecycle_owner": "engineering-os",
+  "steps": [
+    {
+      "id": "inspect",
+      "agent_id": "repository-analyst",
+      "action": "explore",
+      "depends_on": [],
+      "write_scope": "none",
+      "approval_before": "none",
+      "outputs": [
+        "findings"
+      ],
+      "max_attempts": 1
+    },
+    {
+      "id": "handoff",
+      "agent_id": "engineering-coordinator",
+      "action": "handoff",
+      "depends_on": [
+        "inspect"
+      ],
+      "write_scope": "none",
+      "approval_before": "action_bound_human",
+      "outputs": [
+        "approval_request"
+      ],
+      "max_attempts": 1
+    }
+  ],
+  "outputs": [
+    "${expected_output}"
+  ]
+}

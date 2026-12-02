@@ -16,7 +16,7 @@ Keep immutable source material separate from normalized profile facts. Record so
 6. **Review and apply.** Require user approval before any external submission, profile edit, message, connection request, or publication. Verify submission receipt and record the result.
 7. **Learn from outcomes.** Track stage conversion, response time, interview feedback, and which evidence/resume variants correlate with outcomes. Do not treat correlation as causation.
 
-## C2 — private Career Brain import and evidence lifecycle
+## N2 — private Career Brain import and evidence lifecycle
 
 Use docs/career-private-brain-c2.md as the domain contract. Reuse Global Brain source-record, ingestion-event, ingestion-receipt, and knowledge-item contracts; do not create a parallel ingestion store.
 

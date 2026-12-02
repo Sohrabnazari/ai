@@ -1,10 +1,10 @@
-# C2 — Private Career Brain and evidence lifecycle
+# N2 — Private Career Brain and evidence lifecycle
 
-Status: C2 contract and workflow slice. The live private Brain runtime, encrypted storage, authorization middleware, and export execution are not implemented in this public template repository.
+Status: N2 contract and workflow slice. The live private Brain runtime, encrypted storage, authorization middleware, and export execution are not implemented in this public template repository.
 
 ## Purpose
 
-C2 turns the C1 career schemas into a traceable private knowledge workflow. It does not create a second Brain database. It reuses the existing Global Brain source, ingestion, knowledge, scope, and provenance contracts, with career-specific record types and stricter private-scope rules.
+N2 turns the N1 career schemas into a traceable private knowledge workflow. It does not create a second Brain database. It reuses the existing Global Brain source, ingestion, knowledge, scope, and provenance contracts, with career-specific record types and stricter private-scope rules.
 
 ## Ownership and storage
 
@@ -16,7 +16,7 @@ C2 turns the C1 career schemas into a traceable private knowledge workflow. It d
 
 ## Reuse of existing Brain contracts
 
-| Existing contract | C2 use |
+| Existing contract | N2 use |
 |---|---|
 | `source-record.schema.json` | One immutable source record per imported CV, portfolio item, certificate, user note, or work artifact. Use `scope=private`, a generic source type, and `metadata.domain=career`. |
 | `ingestion-event.schema.json` | Capture event with `scope=private`, `private_owner_id`, opaque encrypted `payload_ref`, content hash, and owner-scoped idempotency/deduplication keys. |
@@ -81,7 +81,7 @@ An export is a point-in-time package containing schema versions and export times
 
 The export must be decryptable by the owner without relying on an external AI provider. A backup that contains database metadata but not source objects is incomplete.
 
-## C2 acceptance gates
+## N2 acceptance gates
 
 - Career records and source events require private scope and owner binding.
 - Authorization is checked before deduplication and retrieval.

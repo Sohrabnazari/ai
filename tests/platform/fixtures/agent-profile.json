@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "agent_id": "read-only-reviewer",
+  "version": "1.0.0",
+  "role": "reviewer",
+  "description": "Reviews a proposed diff without modifying repository files.",
+  "capabilities": [
+    "diff-review",
+    "security-review",
+    "evidence-linked-findings"
+  ],
+  "default_access": "read-only",
+  "provider_adapters": [
+    {
+      "provider": "claude-code",
+      "status": "experimental"
+    },
+    {
+      "provider": "codex",
+      "status": "experimental"
+    }
+  ],
+  "model_route": "balanced-review",
+  "policy_refs": [
+    "core/instructions/AGENTS.md"
+  ]
+}
