@@ -510,30 +510,17 @@ Before creating a branch, inspect the canonical pack, registry, schema, roadmap 
 
 
 
-## 18. Software Agency OS and stage-gated multi-agent SDLC
+## 18. Software Agency SDLC and framework research
 
-The detailed design is in [Software Agency OS and Multi-Agent SDLC](software-agency-os-and-multi-agent-sdlc.md). It consolidates the earlier YouTube-Agency, Cowork Forge, MetaGPT, cto-agent-team, TAKT and Agency Swarm research without adopting a second framework. Its commercial/client-safety addendum defines qualification and proposal acceptance gates, action-bound external communication approvals, cross-client data isolation, and the boundary between the Software Agency and Personal Visibility OS.
+The Software Agency domain workflow is owned by [Software Agency Department Blueprint](software-agency-department-blueprint.md). It defines the commercial/client lifecycle, specialist roles, canonical artifacts, website/operator experience, safety boundaries and implementation sequence.
 
-The document adds the missing implementation-level synthesis:
-- Provider-neutral agency roles, responsibilities and anti-jobs, including product, architecture, project coordination, research, UX/UI, frontend, backend, QA, independent review, release and knowledge curation.
-- The nine-stage lifecycle: discovery/intake, product definition, research/architecture, UX/UI, planning/task DAG, implementation, testing/independent review, delivery and knowledge compounding.
-- Versioned stage/task contracts, exit gates, bounded parallelism, isolated worktrees, retry/cancellation and evidence requirements.
-- Framework comparison criteria focused on state ownership, durable execution, DAGs, worktree isolation, provider neutrality, security, artifacts, observability, evaluation and operating cost.
-- The Software Agency human-facing workspace: project overview, team, workflow graph, tasks, design artifacts, previews, test/review evidence, approvals and scoped knowledge.
-- Optional local/cloud worker profiles, preserving the previously documented Claude-led local Qwen3 32B Q4 / OpenCode / Ollama-or-llama.cpp experiment as a benchmark candidate—not a required dependency. The €3,500 budget and single-model concurrency assumption are recorded as exploration constraints, not procurement approval or performance evidence.
+The engineering delivery sub-lifecycle is now explicitly separated from the commercial opportunity pipeline. It defines nine adaptable stages from discovery and product definition through architecture, UX/UI, task DAG, implementation, independent verification, delivery and knowledge compounding. It reuses Engineering OS, AI Hub, Agent Intelligence, Brain and Workspace Manager rather than adding a new workflow engine.
 
-### Ownership and implementation boundaries
+The agent-framework comparison is recorded in [AI-Native Automation and Agent-Team Patterns](ai-native-automation-and-agent-team-patterns.md): YouTube-Agency, Cowork Forge, MetaGPT, cto-agent-team, TAKT and Agency Swarm are research references, not adopted dependencies. Framework selection remains evidence-based and benchmarked against the native-agent baseline.
 
-- Engineering OS remains authoritative for task state, dependencies, ownership, leases and approvals.
-- AI Coding Hub remains authoritative for runs, routing, policy, budgets, retries, usage and audit.
-- Agent Intelligence remains authoritative for role profiles, context and evaluation.
-- Brain systems remain authoritative for scoped knowledge and provenance.
-- Workspace Manager and worker runtime remain responsible for isolated execution.
-- The website is a read/write client over authorized APIs and a projection of canonical events; it is not a new workflow engine or state store.
-- The existing [Supervised Local Agent Execution Worker](supervised-local-agent-execution-worker.md) remains the local execution contract.
-- Existing D1–D7 adoption and platform milestone registries remain the only progress authorities; this addendum creates no new phase counter.
+The website/workbench remains a projection over canonical APIs/events. The optional local worker remains specified by [Supervised Local Agent Execution Worker](supervised-local-agent-execution-worker.md). Hardware/model choices are exploratory, not procurement or runtime proof.
 
-**Status:** documentation only. The agency dashboard, nine-stage automation and framework adapters are not claimed to be implemented. The future implementation agent must re-audit the default branch and all open/stacked PRs before starting runtime work.
+**Status:** documentation-only refinement of existing canonical documents. No second agency platform, dashboard runtime, task store, scheduler or framework adapter is introduced.
 
 
 The commercial/client-safety addendum also specifies versioned opportunity and proposal artifacts, change-request authority, client-scoped Brain/workspace access, synthetic identity tests, owner-reviewed reuse of client-derived knowledge and pilot outcome measures. Personal Visibility OS remains a separate domain and must not share personal identity, career, relationship or social-account data with client workspaces.
