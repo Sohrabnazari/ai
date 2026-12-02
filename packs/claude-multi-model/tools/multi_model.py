@@ -177,6 +177,7 @@ def codex_plan_entitlements(plan_tier: str | None) -> dict[str, bool] | None:
         return None
     return CODEX_PLAN_TIERS.get(plan_tier.lower())
 
+
 def snapshot_is_fresh(snapshot: dict[str, Any] | None, max_age_minutes: int) -> bool:
     if not snapshot or snapshot.get("status") != "available":
         return False
@@ -774,6 +775,7 @@ def cmd_account_report(args: argparse.Namespace) -> int:
         "stored_outside_repository": str(ledger_path(root)),
     }, indent=2))
     return 0
+
 
 def cmd_quota_record(args: argparse.Namespace) -> int:
     root = repo_root()
