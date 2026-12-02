@@ -20,6 +20,7 @@ providers/gemini/                 Gemini settings and GEMINI.md
 providers/grok/                   Grok workflow and the rules pointer
 packs/frontend/                   frontend pack
 packs/review-loop/                review-loop pack; declares a dependency on frontend
+packs/claude-multi-model/         Claude-led subscription-only multi-model workflow
 skills/                           skills for npx skills add; not copied into every pack
 installer/                        copy-into.sh and the ownership notes
 registry/                         pack, provider, and skill index
@@ -71,14 +72,6 @@ The frontend command also writes `ai.config.json` (checks on, only when missing)
 ```
 
 The first command is the frontend kit. The second is the review loop. Re-running either one does not duplicate the Claude or agents blocks, and it does not replace an existing `AGENTS.md`. The review-loop command does not replace an existing `ai.config.json` or `.mcp.json`.
-
-The agentic-dev pack keeps T3 Code as the control plane and records which agent CLIs are installed:
-
-```bash
-./copy-into.sh /absolute/path/to/the/project agentic-dev
-```
-
-It writes `docs/ai/agentic-dev/`, the lead prompt, two read-only Claude agents, and `tools/ai/discover-capabilities.sh`. A second run replaces that pack's block in `AGENTS.md` instead of appending another copy. It does not install cmux or Docker.
 
 After `review-loop`, fill `tickets/PROJECT.md` from that checkout:
 
@@ -147,3 +140,15 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/frontend/worktrees.md` | One checkout per ticket. |
 | `packs/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
+
+## Claude-led subscription multi-model pack
+
+Install into a target Git checkout with:
+
+~~~bash
+./copy-into.sh /absolute/path/to/the/project claude-multi-model
+~~~
+
+This pack keeps Claude Opus as the sole orchestrator. Cursor CLI can use Gemini 4 Neon / Carbon only when the account has an included legacy Other Models pool; Neon is dispatchable by model ID, while Carbon High requires a manual UI effort selection. Gemini CLI uses Google-account subscription sign-in. GLM-5.4 uses a Z.ai Coding Plan-specific key through the Coding Plan endpoint, with ZCode browser sign-in as a manual fallback. Codex CLI uses ChatGPT-plan sign-in. Each automated route requires owner attestation and a fresh manually recorded quota snapshot. OpenCode is documented but not auto-routed; DeepSeek remains disabled without a verified subscription-authenticated coding route.
+
+The pack adds provider-specific worker profiles, capability checks, isolated Git worktrees with exclusive per-worktree locks, safe CLI adapters, read-only independent review, same-subscription fallback, and a local privacy-safe usage ledger. It does not scrape subscription balances, inspect credential stores, enable YOLO mode, or fall back to general API billing. See the [pack guide](packs/claude-multi-model/README.md).

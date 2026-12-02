@@ -9,5 +9,6 @@
   "langgraph-orchestration": "packs/langgraph-orchestration",
   "dify-workflows": "packs/dify-workflows",
   "personal-visibility-os": "packs/personal-visibility-os",
-  "agentic-dev": "packs/agentic-dev"
+  "agentic-dev": "packs/agentic-dev",
+  "claude-multi-model": "packs/claude-multi-model"
 }

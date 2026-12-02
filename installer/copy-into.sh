@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Copy one template into a project. Safe to re-run.
-# Usage: ./copy-into.sh /path/to/project [frontend|review-loop|agentic-dev]
+# Usage: ./copy-into.sh /path/to/project [frontend|review-loop|claude-multi-model]
 set -euo pipefail
 
 if [[ $# -lt 1 || $# -gt 2 || ! -d $1 ]]; then
-  echo "Usage: ./copy-into.sh /path/to/project [frontend|review-loop|agentic-dev]" >&2
+  echo "Usage: ./copy-into.sh /path/to/project [frontend|review-loop|claude-multi-model]" >&2
   exit 1
 fi
 
@@ -21,7 +21,7 @@ if [[ $TARGET == "$ROOT" ]]; then
   exit 1
 fi
 
-if [[ $MODE != frontend && $MODE != review-loop && $MODE != agentic-dev ]]; then
+if [[ $MODE != frontend && $MODE != review-loop && $MODE != claude-multi-model ]]; then
   echo "Unknown template: $MODE" >&2
   exit 1
 fi
@@ -37,6 +37,7 @@ fragment = json.loads(Path(sys.argv[2]).read_text())
 include_hooks = sys.argv[3] == "hooks"
 current = json.loads(dest.read_text()) if dest.exists() else {}
 current["model"] = fragment["model"]
+current["advisorModel"] = fragment["advisorModel"]
 worktree = current.get("worktree")
 if not isinstance(worktree, dict):
     worktree = {}
@@ -139,6 +140,55 @@ plant_hooks() {
   fi
 }
 
+if [[ $MODE == claude-multi-model ]]; then
+  if ! git -C "$TARGET" rev-parse --show-toplevel >/dev/null 2>&1; then
+    echo "claude-multi-model requires a Git checkout." >&2
+    exit 1
+  fi
+  if [[ "$(git -C "$TARGET" rev-parse --show-toplevel)" != "$TARGET" ]]; then
+    echo "Install into the Git repository root, not a subdirectory." >&2
+    exit 1
+  fi
+  PACK="$ROOT/packs/claude-multi-model"
+  mkdir -p "$TARGET/.claude/agents" "$TARGET/.claude/commands" "$TARGET/.ai" "$TARGET/.ai/worker-profiles" "$TARGET/tools/ai"
+  cp -f "$PACK/agents/"*.md "$TARGET/.claude/agents/"
+  cp -f "$PACK/commands/multi-model.md" "$TARGET/.claude/commands/multi-model.md"
+  cp -f "$PACK/tools/multi_model.py" "$TARGET/tools/ai/multi_model.py"
+  cp -f "$PACK/workers/"*.md "$TARGET/.ai/worker-profiles/"
+  cp -f "$PACK/CLAUDE.block.md" "$TARGET/.claude/claude-multi-model.block.md"
+  chmod +x "$TARGET/tools/ai/multi_model.py"
+  wire_shared
+  if [[ ! -f $TARGET/.ai/multi-model.json ]]; then
+    cp "$PACK/config/multi-model.example.json" "$TARGET/.ai/multi-model.json"
+  fi
+  if [[ ! -f $TARGET/.gitignore ]]; then
+    touch "$TARGET/.gitignore"
+  fi
+  if ! grep -qxF '.claude/worktrees/' "$TARGET/.gitignore"; then
+    printf '\n.claude/worktrees/\n' >> "$TARGET/.gitignore"
+  fi
+  python3 - "$TARGET/CLAUDE.md" "$PACK/CLAUDE.block.md" <<'PY'
+import sys
+from pathlib import Path
+
+target = Path(sys.argv[1])
+block = Path(sys.argv[2]).read_text().strip()
+text = target.read_text() if target.exists() else "# Project notes\n\n"
+start = "<!-- BEGIN CLAUDE SUBSCRIPTION MULTI-MODEL -->"
+end = "<!-- END CLAUDE SUBSCRIPTION MULTI-MODEL -->"
+if start in text and end in text:
+    before, rest = text.split(start, 1)
+    _, after = rest.split(end, 1)
+    text = before.rstrip() + "\n\n" + block + after.lstrip("\n")
+else:
+    text = text.rstrip() + "\n\n" + block
+target.write_text(text.rstrip() + "\n")
+PY
+  echo "Installed Claude-led subscription multi-model workflow into $TARGET"
+  echo "Run /multi-model in Claude Code; provider authentication is not inspected or changed."
+  exit 0
+fi
+
 if [[ $MODE == frontend ]]; then
   mkdir -p "$TARGET/.claude/agents" "$TARGET/.claude/skills/frontend-workflow" \
     "$TARGET/tickets" "$TARGET/prompts"
@@ -190,26 +240,7 @@ PY
   wire_shared
   echo "Installed frontend into $TARGET"
   echo "Active config: ai.config.json from the example (checks on). Quiet config: ai.config.quiet.json"
-  echo "Claude lead: Opus. All subagents: Haiku (forced). Verify with /model and /tasks."
-  exit 0
-fi
-
-if [[ $MODE == agentic-dev ]]; then
-  ADE="$ROOT/packs/agentic-dev"
-  mkdir -p "$TARGET/.claude/agents" "$TARGET/prompts" \
-    "$TARGET/docs/ai/agentic-dev" "$TARGET/tools/ai"
-  cp -f "$ADE/agents/"*.md "$TARGET/.claude/agents/"
-  cp -f "$ADE/prompts/orchestrator.md" "$TARGET/prompts/agentic-orchestrator.md"
-  cp -f "$ADE/architecture.md" "$ADE/patterns.md" "$ADE/sessions.md" \
-    "$ADE/github.md" "$ADE/README.md" "$ADE/routing.json" \
-    "$ADE/capability-matrix.template.json" \
-    "$TARGET/docs/ai/agentic-dev/"
-  cp -f "$ADE/discover.sh" "$TARGET/tools/ai/discover-capabilities.sh"
-  chmod +x "$TARGET/tools/ai/discover-capabilities.sh"
-  wire_shared
-  upsert_blocks "$TARGET/AGENTS.md" "$ADE/rules/agents-block.md"
-  echo "Installed agentic-dev into $TARGET"
-  echo "Probe: tools/ai/discover-capabilities.sh"
+  echo "Check /model (sonnet) and /advisor (opus)."
   exit 0
 fi
 
