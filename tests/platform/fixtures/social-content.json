@@ -1,0 +1,25 @@
+{
+  "content_id": "soc_example-engineering-note",
+  "platform": "linkedin",
+  "format": "post",
+  "status": "draft",
+  "content": "Example draft only: explain one engineering trade-off, show the evidence, and state what changed your decision.",
+  "audience": "Software engineers",
+  "objective": "professional_visibility",
+  "content_pillar": "engineering_judgment",
+  "source_refs": [
+    "https://github.com/Sohrabnazari/ai"
+  ],
+  "claims": [
+    {
+      "claim": "This is a suggested content structure, not a claim about a completed project.",
+      "evidence_state": "opinion",
+      "source_refs": []
+    }
+  ],
+  "review": {
+    "state": "pending"
+  },
+  "created_at": "2026-11-29T12:00:00Z",
+  "updated_at": "2026-11-29T12:00:00Z"
+}

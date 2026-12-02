@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0.0",
+  "id": "feature-delivery",
+  "version": "1.0.0",
+  "name": "Human-approved feature delivery",
+  "purpose": "Delegate a bounded engineering task through discovery, planning, implementation, verification, independent review, and an approval-bound handoff.",
+  "task_lifecycle_owner": "engineering-os",
+  "steps": [
+    {
+      "id": "intake",
+      "agent_id": "engineering-coordinator",
+      "action": "intake",
+      "depends_on": [],
+      "write_scope": "none",
+      "approval_before": "none",
+      "outputs": [
+        "normalized_outcome",
+        "acceptance_criteria"
+      ],
+      "max_attempts": 1
+    },
+    {
+      "id": "explore",
+      "agent_id": "repository-analyst",
+      "action": "explore",
+      "depends_on": [
+        "intake"
+      ],
+      "write_scope": "none",
+      "approval_before": "none",
+      "outputs": [
+        "repository_map",
+        "constraints",
+        "evidence_refs"
+      ],
+      "max_attempts": 1
+    },
+    {
+      "id": "plan",
+      "agent_id": "architecture-advisor",
+      "action": "plan",
+      "depends_on": [
+        "explore"
+      ],
+      "write_scope": "none",
+      "approval_before": "none",
+      "outputs": [
+        "implementation_plan",
+        "owner_files",
+        "risk_register"
+      ],
+      "max_attempts": 1
+    },
+    {
+      "id": "implement",
+      "agent_id": "implementation-worker",
+      "action": "implement",
+      "depends_on": [
+        "plan"
+      ],
+      "write_scope": "task_owner_files",
+      "approval_before": "human_plan",
+      "outputs": [
+        "change_set",
+        "changed_files",
+        "implementation_report"
+      ],
+      "max_attempts": 2
+    },
+    {
+      "id": "verify",
+      "agent_id": "test-verifier",
+      "action": "verify",
+      "depends_on": [
+        "implement"
+      ],
+      "write_scope": "none",
+      "approval_before": "none",
+      "outputs": [
+        "verification_results",
+        "exit_codes",
+        "evidence_refs"
+      ],
+      "max_attempts": 1
+    },
+    {
+      "id": "review",
+      "agent_id": "independent-reviewer",
+      "action": "review",
+      "depends_on": [
+        "verify"
+      ],
+      "write_scope": "none",
+      "approval_before": "none",
+      "outputs": [
+        "review_findings",
+        "review_recommendation"
+      ],
+      "max_attempts": 1
+    },
+    {
+      "id": "handoff",
+      "agent_id": "engineering-coordinator",
+      "action": "handoff",
+      "depends_on": [
+        "review"
+      ],
+      "write_scope": "none",
+      "approval_before": "action_bound_human",
+      "outputs": [
+        "delivery_summary",
+        "approval_request"
+      ],
+      "max_attempts": 1
+    }
+  ],
+  "outputs": [
+    "reviewed_change_set",
+    "verification_evidence",
+    "independent_review",
+    "action_bound_handoff"
+  ]
+}

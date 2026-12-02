@@ -106,3 +106,26 @@ The machine profile and export/import utility are distribution tooling, not a re
 ### Usage-aware run recovery (Phase 12 P7)
 
 The recovery contracts define checkpoints, authoritative subscription-usage decisions, and append-only run events. The AI Coding Hub runtime owns checkpoint persistence and execution. Raw prompts, model outputs, credentials, session IDs, and private paths are excluded. Unknown usage pauses for human review; token/API-equivalent estimates are never treated as subscription allowance. Same-session resume requires P6 runtime evidence, and all resume operations require explicit human approval.
+
+
+### Account entitlement and premium-tier discovery (Phase 12 P8)
+
+The account inventory is a local-private runtime input, not portable machine-profile data and not a public registry. It may record a provider, opaque local alias, billing mode, plan-tier evidence, authentication freshness, model/tool capability evidence, and authoritative usage state. It must never store/export account identifiers, emails, OAuth tokens, cookies, API keys, payment details, raw session IDs, or provider browser state.
+
+A provider plan label (Free/Plus/Pro/Max/Team/Business/Enterprise/Premium/Ultra or another provider-defined label) is not proof that a particular model, tool, context window, or quota is available. Dispatch requires current authentication plus runtime-discovered model/tool capability. When a provider does not expose plan or quota data, preserve the value as unknown; do not infer it from token counts, API-equivalent cost, or marketing tier names.
+
+Prefer the user's already connected, eligible subscription account before separately billed API routes. Subscription and API budgets remain separate. Quota pooling, identity switching, automatic account rotation to bypass limits, and automatic plan upgrades are prohibited. Any API fallback or paid upgrade requires explicit human approval. See [P8 account entitlement plan](docs/phase-12-account-entitlements.md).
+
+
+The first provider-specific P8 profile is Claude Code. `installer/account.py` consumes an operator-curated local snapshot and the dated Claude plan-entitlement catalog; it does not log in or read OAuth/session files. The catalog describes published plan baselines, while `/usage` and `/model` evidence must be refreshed locally before every dispatch. Other provider profiles must use separate adapters and retain the same privacy and billing boundaries.
+
+
+## Account entitlement and provider identity boundary
+
+Phase 12 P8 defines provider-neutral account entitlement evidence and subscription-first eligibility. The public repository stores schemas, policy, synthetic fixtures and validators only. A real account inventory belongs in local-private runtime storage or the AI Coding Hub, using opaque aliases.
+
+A plan label is not proof of model, tool, context-window, parallelism, or remaining-usage access. Dispatch requires fresh authentication, exact runtime capability evidence, and authoritative usage where the provider exposes it. Unknown or stale evidence requires human review. Subscription, API pay-as-you-go, managed-workspace and local execution remain separate billing modes.
+
+The policy prefers an already connected eligible subscription. It prohibits quota pooling, identity switching to evade limits, automatic account rotation, automatic upgrades, and silent API fallback. Multiple eligible subscription accounts require operator selection; API candidates are only surfaced for explicit human approval. Credentials, account IDs, emails, billing data and real account snapshots never belong in this repository.
+
+See [P8 account entitlement plan](docs/phase-12-account-entitlements.md), [snapshot schema](schemas/account-entitlement-snapshot.schema.json), and [routing policy](registry/account-entitlement-routing-policy.json).
