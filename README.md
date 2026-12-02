@@ -262,3 +262,8 @@ Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contra
 P8 adds an offline-first, sanitized Claude account entitlement snapshot. It distinguishes first-party subscription authentication from API/third-party access, records plan tier and per-feature evidence, and keeps unknown/conditional features disabled until verified. It never reads credentials or infers quota. See [P8 guide](docs/phase-12-account-entitlement-discovery.md), [schema](schemas/claude-account-entitlement.schema.json), and the deliberately unverified [example](registry/claude-account-entitlement.example.json).
 
 Validate: `python3 tools/claude_entitlements.py registry/claude-account-entitlement.example.json` and `python3 tests/machine/test_claude_entitlements.py`.
+
+
+## Account-aware subscription capacity
+
+Phase 12/13 account work uses private local evidence rather than public account snapshots. Plan tier, authentication, feature entitlement, usage and runtime capacity remain separate facts. The provider-neutral integration path is documented in [Phase 13 capacity discovery](docs/subscription-account-capacity-discovery.md) and [the Q5 provider usage gate](docs/provider-neutral-usage-gate.md). No live provider accounts or credentials are read by CI.
