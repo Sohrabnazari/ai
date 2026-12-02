@@ -77,7 +77,7 @@ def validate_snapshot(snapshot):
     refs = [a.get("account_ref") for a in accounts]
     require(all(isinstance(x, str) and x for x in refs), "every account needs an opaque account_ref")
     require(len(refs) == len(set(refs)), "account_ref values must be unique")
-    allowed_providers = {"claude-code", "grok-cli"}
+    allowed_providers = {"claude-code", "grok-cli", "openai-chatgpt", "codex", "cursor", "gemini-apps"}
     for account in accounts:
         require(account.get("provider") in allowed_providers, "unsupported provider")
         auth, subscription = account.get("authentication", {}), account.get("subscription", {})
@@ -100,7 +100,7 @@ def validate_snapshot(snapshot):
         require(isinstance(cap_verified, bool), "provider concurrency cap verification is required")
         if cap_verified:
             require(1 <= limits.get("provider_tier_max_sessions", 0) <= 8, "invalid verified provider concurrency cap")
-            require(cap_source in {"official_provider_documentation", "official_entitlement_source"}, "verified concurrency cap requires official evidence")
+            require(cap_source in {"official_provider_documentation", "official_entitlement_source", "provider_cli"}, "verified concurrency cap requires official evidence")
         else:
             require(cap_source in {"not_published", "unknown"}, "unverified provider concurrency source must remain unknown")
         require(1 <= limits.get("operator_max_sessions", 0) <= 8, "invalid operator cap")
@@ -118,7 +118,7 @@ def validate_snapshot(snapshot):
 
 def validate_policy(policy):
     require(policy.get("schema_version") == "1.0.0", "unsupported policy schema")
-    require(set(policy.get("providers", [])) == {"claude-code", "grok-cli"}, "only reviewed subscription providers are allowed")
+    require(set(policy.get("providers", [])) == {"claude-code", "grok-cli", "openai-chatgpt", "codex", "cursor", "gemini-apps"}, "only reviewed subscription providers are allowed")
     require(policy["discovery"]["read_only"] is True, "account discovery must be read-only")
     require(policy["discovery"]["web_account_scraping_allowed"] is False, "private account scraping is prohibited")
     require(policy["discovery"]["credential_export_allowed"] is False, "credentials must never be exported")

@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "decision_id": "q5-claude-run-synthetic-20261202",
+  "run_id": "synthetic-run-20261202",
+  "task_id": "synthetic-task-20261202",
+  "attempt": 1,
+  "provider": "anthropic",
+  "product": "claude-code",
+  "account_ref": "acct_claude_max",
+  "billing_mode": "subscription",
+  "usage_signal": {
+    "state": "available",
+    "source": "provider_cli",
+    "confidence": "authoritative",
+    "availability": "available",
+    "window": "five_hour",
+    "remaining_ratio": 0.8,
+    "observed_at": "2026-12-02T12:10:00Z"
+  },
+  "policy_snapshot": {
+    "max_observation_age_minutes": 30,
+    "api_fallback_allowed": false,
+    "external_provider_fallback_allowed": false,
+    "automatic_resume_after_limit": false,
+    "human_approval_after_limit": true,
+    "automatic_identity_rotation_allowed": false,
+    "quota_pooling_allowed": false
+  },
+  "privacy": {
+    "credentials_saved": false,
+    "account_identifiers_saved": false,
+    "raw_usage_exports_saved": false
+  }
+}

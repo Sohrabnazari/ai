@@ -13,6 +13,7 @@
 - Parallel tasks are safe only when their owned file sets do not overlap and they do not share conflicting generated outputs.
 - Do not amend or rewrite commits that are not owned by the current task.
 - Keep commits focused and messages descriptive when commits are requested.
+- Follow the target repository's branch and commit conventions. When no project-specific policy exists, use the shared [branch and commit convention guide](../../docs/git-branch-and-commit-conventions.md).
 
 ## Before completion
 
