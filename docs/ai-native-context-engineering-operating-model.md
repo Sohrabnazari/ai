@@ -412,6 +412,8 @@ For monorepos, preserve workspace and package boundaries. Index project manifest
 
 Prefer parsing the machine-readable contract (OpenAPI JSON/YAML) over scraping or embedding Swagger UI HTML. Swagger UI is a presentation and exploration interface; the underlying specification is the structured source for contract ingestion.
 
+The repository already has a reusable OpenAPI 3.1.0 reference contract at [Architecture Learning Lab openapi.json](../examples/architecture-learning-lab/contracts/openapi.json), introduced by merged PR #11, and a dependency-free structural validator at [validate_contract.py](../examples/architecture-learning-lab/scripts/validate_contract.py). Reuse these as a synthetic fixture and validation-pattern starting point rather than creating another sample API. The current validator checks the declared OpenAPI version, required path presence and related scenario/fixture invariants; it is not a full OpenAPI 3.1 schema validator, operation/schema indexer, API-to-code mapper or contract-drift detector. Extend validation only where the pilot requires it, and keep those capabilities distinct.
+
 Support an adapter boundary for:
 - OpenAPI 3.0 and 3.1.
 - Swagger/OpenAPI 2.0 where legacy specifications remain.
