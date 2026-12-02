@@ -35,6 +35,7 @@ The goal is not maximum autonomy or agent count. It is more accepted engineering
 | Jev + AvalAI | Typed decision signals and provider-neutral model access | PR #163; Jev/AvalAI decision contract and schemas on `feat/jev-avalai-decision-routing-2026-12-02` | Separates classification/risk/decision support from execution; enables provider choice without binding the platform to one model vendor | Complete the bounded adapter and shadow evaluation only after contract review; never let Jev override deterministic policy |
 | Agent-framework comparison | A replaceable runtime adapter behind stable task, context and tool contracts | [Agent Intelligence](agent-intelligence-architecture.md), [orchestrator](ai-development-orchestrator.md), [Agent Intelligence architecture](agent-intelligence-architecture.md) and [AI development orchestrator](ai-development-orchestrator.md) | Avoids framework lock-in and makes quality/cost/reliability comparisons possible | Benchmark candidate runtimes on the same golden tasks before adopting one |
 | Hermes Agent assessment | Optional execution runtime for parallel work, independent review, persistent sessions/skills and scheduled maintenance | Existing Hermes adapter/benchmark work and Agent Intelligence contracts | May improve parallel throughput and persistent work, if quality and coordination gains exceed overhead | Keep Hermes optional; use isolated worktrees and compare against native Claude Code/Codex/OpenCode workflows |
+| Supervised local execution worker | Claude-led task contracts delegated to a local coding runtime through a bounded controller; isolated worktrees, lifecycle tools, local inference evidence and independent verification | [Supervised local execution worker](supervised-local-agent-execution-worker.md), PRs #42, #53, #61, #87, #96 and #156 | Moves bounded implementation to local compute without losing task ownership, policy, review or evidence; can reduce cloud usage for eligible tasks | Implement the fake-runner contract first in the AI Hub runtime; add local runtime adapters only after P8 smoke-test and golden-task evidence |
 | Claude Code hooks and automatic after-action checks | Lifecycle-triggered formatting, targeted tests, file-change observation and final verification | [Control plane hook guidance](ai-native-engineering-control-plane.md), Claude provider configuration and PR #156 | Fast feedback after edits while keeping expensive acceptance checks at task boundaries | Use PostToolUse for Write/Edit checks; FileChanged or Hub watcher for external changes; preserve a separate blocking acceptance gate |
 | Account-aware provider use | Separate authentication, billing mode, plan evidence, runtime capability, entitlement, usage and policy eligibility | Phase 11–13 contracts; P7/P8/P9 and PRs #153–#154, #163 | Prevents false assumptions about premium tiers, hidden API billing and unsafe dispatch | Consume the canonical inventory/evidence/usage owners; unknown or stale evidence must fail closed |
 
@@ -298,3 +299,22 @@ The system is successful when it improves accepted outcomes and engineering qual
 - Existing Brain, Engineering OS, Agent Intelligence, task ownership, provider routing, usage and worktree contracts.
 
 These are pointers to existing work, not a claim that every PR is merged or every runtime is operational. Check current GitHub state before implementation.
+
+
+## 11. Supervised local implementation worker
+
+The local-AI hardware and delegation discussions converge on one optional execution profile: a high-capability lead agent (Claude in the proposed setup) owns design and review, while a local model performs approved, bounded implementation tasks.
+
+This is **not missing platform architecture**. PR #156 already specifies a local-first companion and shared Hub workflow; PR #96 already defines offline operation and local-model readiness; PR #42 and the orchestrator PRs define task/worktree ownership. What was missing was the explicit controller-to-local-runner execution contract that joins those pieces.
+
+Use [Supervised Local Agent Execution Worker](supervised-local-agent-execution-worker.md) as the implementation blueprint. Its key boundaries are:
+
+- The lead agent prepares the approved task contract; Engineering OS owns task state and AI Hub owns the immutable run attempt, policy, budget and audit.
+- Workspace Manager supplies the worktree. The controller only bridges the Hub run to a replaceable local runtime.
+- The first lifecycle surface is `local_agent.run/status/logs/cancel/result`, subject to reconciliation with the existing MCP server naming.
+- OpenCode or another compatible coding runtime may call a local Ollama/llama.cpp inference endpoint. The discussed Qwen3 32B Q4 is an example candidate, not a required model or a verified performance claim.
+- Local execution requires the existing P8 runtime/model discovery and successful smoke-test evidence. A model file or running endpoint alone is insufficient.
+- No silent cloud/API fallback, credentials exposure, account switching, unrestricted network, shared-checkout editing, auto-merge or deployment.
+- The local worker never verifies or approves its own output. An independent verifier and the lead agent review evidence; a human approves publication.
+
+Implementation order: versioned contract and fake runner; controller lifecycle tests; local runtime smoke test; Workspace Manager/Hub integration; independent verification; then a supervised benchmark against native-agent execution. Keep the runtime implementation in the AI Hub product, not this reusable distribution repository.
