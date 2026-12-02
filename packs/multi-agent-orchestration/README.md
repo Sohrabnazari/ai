@@ -1,53 +1,54 @@
 # Multi-agent orchestration
 
-A provider-neutral capability pack for evaluating and operating coordinated AI coding teams.
+A provider-neutral capability pack for evaluating and integrating agent coordination tools into the AI Native Software Engineering platform.
 
-This pack captures the reusable operating model, benchmark protocol, and evidence-backed assessment prompted by the review of 777genius/agent-teams-ai. It complements the frontend and review-loop packs; it does not replace a coding runtime, Engineering OS, or Remote AI Hub.
+This pack evaluates four requested upstream projects—Loop Engineering, Open SWE (now presented upstream as Robin), Agent Squad, and Ruflo. It does not bundle or vendor any upstream runtime.
 
 ## What it provides
 
-- A bounded team model: coordinator, advisor, implementers, reviewer, verifier, and human operator.
-- Rules for task ownership, disjoint write scopes, worktree isolation, handoffs, review, and approval.
-- A repeatable single-agent versus multi-agent engineering benchmark.
-- An assessment of Agent Teams AI architecture, upstream benchmark claims, security, and licensing.
-- An optional Hermes Agent runtime integration contract.
-- A reproducible benchmark runner for local adapter-driven evaluation.
+- Responsibility map for recurring engineering loops, coding execution, agent routing, and agent harnesses.
+- Provider-neutral integration boundaries that preserve Engineering OS and AI Coding Hub ownership.
+- Machine-readable candidate catalog, five-phase roadmap, and controlled benchmark protocol.
+- Safe operating model for bounded teams, worktrees, verification, and human approval.
 
 ## Install
 
-~~~bash
+```bash
 python3 installer/manage.py plan /path/to/project multi-agent-orchestration
+python3 installer/manage.py install /path/to/project multi-agent-orchestration
 python3 installer/manage.py install /path/to/project multi-agent-orchestration --apply
-~~~
+```
 
-The installer writes only under .ai/vendor/packs/ and retains its ownership, conflict, backup, and rollback rules.
+Review the plan before applying. The installer writes only under .ai/vendor/packs/ and retains its ownership, conflict, backup, and rollback rules.
 
-Install the companion skill separately when needed:
+## Documents
 
-~~~bash
-npx skills add Sohrabnazari/ai --skill multi-agent-evaluation -y -a claude-code
-~~~
+- [Integration matrix](integration-matrix.md)
+- [Research assessment](research-assessment.md)
+- [Platform integration contract](../../docs/agent-orchestration-integration.md)
+- [Team operating model](team-operating-model.md)
+- [Benchmark protocol](benchmark-protocol.md)
+- [Five-phase adoption roadmap](roadmap.md)
 
-## Documents and tools
+## Decision summary
 
-- Team operating model: team-operating-model.md
-- Benchmark protocol: benchmark-protocol.md
-- Agent Teams AI assessment: research-assessment.md
-- Five-phase roadmap: roadmap.md
-- Hermes runtime integration contract: hermes-runtime-integration.md
-- Harness usage: ../../tools/multi-agent-benchmark/README.md
-- Example plan: ../../examples/multi-agent-benchmark/plan.example.json
+| Upstream | Primary responsibility | Decision |
+|---|---|---|
+| Loop Engineering | Recurring repository maintenance loops | Adopt patterns; pilot bounded loops |
+| Open SWE / Robin | Asynchronous coding execution and PR lifecycle | Prototype behind an isolated runtime adapter |
+| Agent Squad | Intent routing and specialist-agent dispatch | Evaluate selectively against a small custom router |
+| Ruflo | Coding-agent harness, hooks, MCP, and monitoring | Sandbox only; do not make it the system of record |
 
-The harness is repository tooling and is not copied into target projects by the capability-pack installer.
+Do not deploy all four as competing orchestration layers. They occupy different boundaries and should remain replaceable.
 
-## Explicit non-goals
+## Non-goals
 
+- No vendored copy of any upstream application or runtime.
+- No duplicate Brain store, task ledger, approval system, scheduler database, or usage ledger.
 - No claim that multi-agent execution is faster, cheaper, or more reliable than a single agent.
-- No embedded copy of Agent Teams AI or Hermes runtime.
 - No provider credentials, private project data, or runtime services.
-- No automatic push, merge, release, or deployment.
-- No replacement for Engineering OS task state or Remote AI Hub runtime.
+- No automatic push, merge, release, deployment, or production access.
 
 ## Evidence status
 
-The upstream model gauntlet is a narrow integration test, not general coding productivity evidence. Hermes documentation establishes runtime capabilities, not productivity or security in this deployment. The local harness provides measurement mechanics, not benchmark results. Run the controlled pilot before making adoption claims.
+Research and integration contracts are documented. No upstream runtime adapter, live benchmark, or production integration is claimed. The pilot must record run-level evidence before adoption decisions are upgraded.

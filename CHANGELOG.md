@@ -1,14 +1,14 @@
 # Changelog
 
-## Unreleased — Phase 11 Media Production Pipeline
+## Unreleased — Agent orchestration integrations
 
-- Added a provider-neutral media-production capability pack and agent skill for optional OpenMontage, HyperFrames, and VoiceStudio workflows.
-- Added production-brief and run-evidence schemas, templates, fixtures, and validation.
-- Added tool responsibility, license, consent, approval, architecture, and integration-boundary documentation.
-- Added a six-phase roadmap and an Ahriman 60-second cinematic pilot brief.
-- Updated the platform roadmap to 45 milestones and added Phase 11 progress data/charts.
-- No upstream applications, adapters, API keys, model weights, or rendered media are claimed as installed or tested.
+- Added a reusable multi-agent orchestration pack covering Loop Engineering, Open SWE/Robin, Agent Squad, and Ruflo.
+- Added candidate capability/ownership matrix, adapter contract, five-phase adoption plan, and benchmark protocol.
+- Added machine-readable integration registry and standard-library CI validation.
+- Registered the pack with the safe installer; no upstream runtime is vendored or deployed.
+- Marked research and contract phases complete; adapter spikes and live benchmark runs remain planned.
 
+# Changelog
 
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
 
@@ -17,7 +17,7 @@
 - Added research provenance, license-review, quarantine, and human-promotion governance.
 - Added JSON Schema contracts for research sources, agent profiles, and compiled context packages.
 - Added a standard-library validator and synthetic research-source fixture.
-- Added an eight-milestone Phase 10 roadmap track and progress charts; W1 is in progress and W2–W8 remain planned.
+- Added an eight-milestone Phase 10 roadmap track and progress charts; A1 is in progress and A2–A8 remain planned.
 - Reconciled Phase 9 roadmap registry states for B3, E3, and H0 with the Phase 9 documentation.
 - No live context compiler, AgentMemory schema migration, provider adapter runtime, prompt ingestion service, or evaluation engine is claimed.
 

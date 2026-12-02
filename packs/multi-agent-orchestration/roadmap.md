@@ -1,48 +1,37 @@
-# Multi-agent orchestration adoption roadmap
+# Agent orchestration integration roadmap
 
-This is a five-phase workstream for evaluating and integrating coordinated coding teams into the AI Native Software Engineering system. It is separate from the repository's existing seven-phase template/remote-hub delivery sequence.
+This five-phase workstream extends the existing agent-team research with four additional candidate frameworks. It is separate from the platform's 31-milestone registry; research artifacts are not runtime milestones.
 
-## Phases
-
-| Phase | Scope | Exit criteria | State |
+| Phase | Scope | Exit evidence | State |
 |---|---|---|---|
-| 1. Research and evidence baseline | Assess Agent Teams AI architecture, roadmap, security, license, and benchmark claims; define the provider-neutral operating model | Assessment and benchmark protocol reviewed and published | Complete in stacked PR #20 |
-| 2. Runtime integration contract | Define adapter boundary, task/run/event mapping, cancellation, retries, context handoff, worktree ownership, permission model, and Hermes capability mapping | Contract maps to Engineering OS and Hub without duplicate task state; Hermes limitations and fail-closed behavior documented | Complete in stacked PR #22; pending review |
-| 3. Reproducible benchmark harness | Build run fixtures, instrumentation, result schema, evaluator, and failure taxonomy | Same task can be run repeatedly in single-agent and multi-agent configurations with auditable raw results | Implemented in this PR; pending review |
-| 4. Controlled project pilot | Execute a small representative feature in an isolated non-production repository; compare single-agent and coordinated team | At least five valid runs per configuration with acceptance, cost, latency, rework, and intervention data | Planned |
-| 5. Adoption and hardening decision | Evaluate reliability, security, licensing, scale, cost controls, recovery, and operator burden | Written go/no-go decision; accepted integration tasks or documented rejection | Planned |
+| 1. Research baseline | Assess four upstream projects, capabilities, boundaries, risks, and licensing | Research assessment and decision matrix | Complete |
+| 2. Integration contract | Map platform ownership; define task/event/result contract and machine-readable candidate registry | No duplicate Brain/task/approval/budget/audit source of truth; validator passes | Complete |
+| 3. Adapter spikes | Loop report-only loop; Open SWE isolated task; Agent Squad router comparison; Ruflo plugin/MCP sandbox | Reproducible setup, security review, cost capture, pass/fail evidence | Planned |
+| 4. Controlled pilot | Compare single-agent and coordinated execution on representative tasks | At least five valid runs per selected configuration with quality, cost, latency, rework data | Planned |
+| 5. Adoption decision | Review reliability, security, license, cost, recovery, operator burden | Written go/no-go; accepted adapters or documented rejection | Planned |
 
 ## Progress
 
-<pre>
-Completed in PR stack  [######....] 3/5  60%
-Remaining              [####......] 2/5  40%
-Merged into main       [..........] 0/5   0%
-</pre>
+```text
+Complete  [##...]  2/5  40%
+Planned   [###..]  3/5  60%
+```
 
-~~~mermaid
+```mermaid
 xychart-beta
-  title "Multi-agent orchestration phases"
-  x-axis ["Completed in PR stack", "Remaining", "Merged into main"]
+  title "Agent orchestration workstream phase status"
+  x-axis ["Complete", "Planned"]
   y-axis "Phases" 0 --> 5
-  bar [3, 2, 0]
-~~~
+  bar [2, 3]
+```
 
-Progress is phase-state accounting, not an effort-weighted completion estimate. Phase 1 is in open draft PR #20; Phase 2 is in open draft PR #22; Phase 3 is implemented in this stacked PR and awaits review. No live agent benchmark or controlled project pilot has been run. Until the PR chain is merged, merged-to-main remains 0/5.
+40% is phase-state accounting, not effort-weighted engineering completion. Research and contracts are present; no live adapter, benchmark execution, or production adoption is claimed.
 
-## Phase 3 deliverables
+## Candidate order
 
-- Standard-library Python CLI with plan validation, dry-run matrix preview, execution, human evaluation, and report generation.
-- Immutable base commit and one fresh detached Git worktree per run.
-- Shell-free argv adapters and explicit environment-variable allowlists.
-- Raw JSONL run records, adapter metadata allowlist, verification output, patch/log artifacts, and separate human evaluation records.
-- JSON Schema for benchmark plans and an example A/B/D configuration.
-- Unit/integration tests using a local fake adapter; no paid model/provider calls in CI.
+1. Loop Engineering: report-only repository health and CI/PR summaries first.
+2. Open SWE / Robin: one isolated issue-to-patch flow with restricted GitHub access.
+3. Agent Squad: compare with a minimal deterministic router.
+4. Ruflo: inspect plugin-only/MCP path, hooks, permissions, memory overlap, and removal behavior in a disposable environment.
 
-## Dependencies and boundaries
-
-- Phase 2 preserves Engineering OS as task/dependency/approval source of truth.
-- Phase 3 provides measurement infrastructure only; it does not choose an orchestrator or runtime.
-- Phase 4 depends on a working harness and equivalent task fixtures.
-- Phase 5 depends on pilot evidence and a security/licensing review.
-- Keep runtime services, credentials, private Brain data, and project source outside this template repository.
+Do not combine all candidates in the first pilot.

@@ -104,7 +104,7 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, Y1).
+- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A1).
 - 24 planned milestones.
 
 ~~~mermaid
@@ -206,14 +206,14 @@ Phase 10 adds a cross-cutting Agent Intelligence subsystem while preserving Agen
 
 | ID | Deliverable | State | Evidence / next gate |
 |---|---|---|---|
-| Y1 | Research source catalog and governance | In progress | Seven-source metadata registry, provenance schema, quarantine/promotion policy, CI validator |
-| Y2 | Versioned provider-independent agent profiles | Planned | Role/capability/policy schema and validated profiles |
-| Y3 | Instruction and prompt-pattern registry | Planned | Canonical patterns with provenance, license and review state |
-| Y4 | Scope-safe context compiler contract | Planned | Reproducible packages, authorization-before-retrieval, budget/conflict/omission evidence |
-| Y5 | Provider-neutral workflow catalog | Planned | Shared workflows consumed by multiple provider adapters |
-| Y6 | Provider compatibility and version registry | Planned | Version-pinned capability matrix backed by direct evidence |
-| Y7 | Agent evaluation and regression harness | Planned | Repeatable golden tasks and safety/retrieval/workflow metrics |
-| Y8 | Research ingestion and reviewed promotion pipeline | Planned | Idempotent metadata intake; human approval before canonical promotion |
+| A1 | Research source catalog and governance | In progress | Seven-source metadata registry, provenance schema, quarantine/promotion policy, CI validator |
+| A2 | Versioned provider-independent agent profiles | Planned | Role/capability/policy schema and validated profiles |
+| A3 | Instruction and prompt-pattern registry | Planned | Canonical patterns with provenance, license and review state |
+| A4 | Scope-safe context compiler contract | Planned | Reproducible packages, authorization-before-retrieval, budget/conflict/omission evidence |
+| A5 | Provider-neutral workflow catalog | Planned | Shared workflows consumed by multiple provider adapters |
+| A6 | Provider compatibility and version registry | Planned | Version-pinned capability matrix backed by direct evidence |
+| A7 | Agent evaluation and regression harness | Planned | Repeatable golden tasks and safety/retrieval/workflow metrics |
+| A8 | Research ingestion and reviewed promotion pipeline | Planned | Idempotent metadata intake; human approval before canonical promotion |
 
 ### Phase 10 progress
 
@@ -233,59 +233,39 @@ xychart-beta
   bar [1, 7]
 ```
 
-This chart reports milestone state, not implementation effort. Y1 is not complete until its registry/policy validation passes in CI and its provenance/review rules are accepted. No runtime completion is claimed.
+This chart reports milestone state, not implementation effort. A1 is not complete until its registry/policy validation passes in CI and its provenance/review rules are accepted. No runtime completion is claimed.
 
 ### Integrated roadmap state after Phase 10 planning
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged | 1 | 2.2% |
-| Open stacked draft PR | 6 | 13.0% |
-| In progress | 15 | 32.6% |
-| Planned | 24 | 52.2% |
-| **Total** | **46** | **100%** |
+| Merged | 1 | 2.6% |
+| Open stacked draft PR | 6 | 15.4% |
+| In progress | 8 | 20.5% |
+| Planned | 24 | 61.5% |
+| **Total** | **39** | **100%** |
 
 Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
 
 
-## Phase 11 — Claude Subscription Orchestration & Efficiency
+## Phase 11 — Agent orchestration integrations
 
-Phase 11 adds a Claude Code subscription-only execution policy. It does not add another provider, API billing, or remote runtime implementation to this repository.
+A separate five-phase workstream evaluates Loop Engineering, Open SWE/Robin, Agent Squad, and Ruflo. It is intentionally tracked outside the 39 core platform milestones until runtime work is approved and evidence-backed.
 
-- [Claude orchestration architecture](claude-subscription-orchestration-architecture.md)
-- [Phase 11 implementation plan](claude-subscription-orchestration-plan.md)
-- [Routing policy](../registry/claude-routing-policy.json)
-- [Runtime capability snapshot example](../registry/claude-runtime-capabilities.example.json)
-- [Usage event schema](../schemas/agent-usage-event.schema.json)
-
-### Phase 11 milestones
-
-| ID | Deliverable | State on this branch | Runtime evidence |
-|---|---|---|---|
-| Z1 | Subscription-only execution and billing boundary | Contract added | Not run |
-| Z2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
-| Z3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
-| Z4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
-| Z5 | Bounded orchestration and human approvals | Safety policy added | Not run |
-| Z6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
-| Z7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
-
-### Phase 11 progress
-
-- Contract areas represented on this branch: **7/7**.
-- Runtime milestones with verified evidence: **0/7**.
-- Runtime model availability and account authentication: **not verified**.
-- Actual subscription allowance integration: **not connected**.
-- Golden-task benchmark: **not run**.
+| Phase | State | Evidence |
+|---|---|---|
+| 1. Research baseline | Complete | Four upstream assessments and capability matrix |
+| 2. Integration contract | Complete | Ownership mapping, normalized adapter contract, registry validator |
+| 3. Adapter spikes | Planned | Report-only loops, isolated coding spike, router comparison, harness sandbox |
+| 4. Controlled pilot | Planned | At least five valid runs per selected configuration |
+| 5. Adoption decision | Planned | Go/no-go based on reliability, security, licensing, cost, and operator burden |
 
 ```mermaid
 xychart-beta
-  title "Phase 11 delivery evidence"
-  x-axis ["Contracts on branch", "Runtime verified"]
-  y-axis "Milestones" 0 --> 7
-  bar [7, 0]
+  title "Phase 11 agent orchestration workstream"
+  x-axis ["Complete", "Planned"]
+  y-axis "Phases" 0 --> 5
+  bar [2, 3]
 ```
 
-The chart distinguishes artifacts present in this branch from working runtime behavior. It is not a release-readiness or overall platform-completion percentage.
-
-The integrated roadmap now tracks **46 milestones across Phases 1–11**: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Counts describe milestone states, not effort-weighted completion.
+This is 2/5 phases (40% by phase count), not effort-weighted completion. See [agent orchestration integration](agent-orchestration-integration.md) for boundaries and detailed exit criteria.

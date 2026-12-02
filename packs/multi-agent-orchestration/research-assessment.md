@@ -1,110 +1,67 @@
-# Agent Teams AI — research assessment
+# Research assessment: agent orchestration candidates
 
-**Assessment snapshot:** 2026-11-29  
-**Upstream:** [777genius/agent-teams-ai](https://github.com/777genius/agent-teams-ai)
+**Assessment snapshot:** 2026-11-29. Findings are based on upstream repository documentation, not independent runtime tests. Recheck features, license, release state, and deployment requirements at the exact pinned commit before a pilot.
 
-## What it is
+## 1. Loop Engineering
 
-Agent Teams AI is an Electron desktop orchestration application for organizing multiple coding agents into teams. It coordinates existing coding runtimes rather than replacing their underlying model/code-generation engines. The reviewed documentation describes integrations for Claude Code, Codex, OpenCode, Cursor, and other runtimes.
+Upstream: https://github.com/cobusgreyling/loop-engineering
 
-Its main concepts include team/role organization, task assignment and dependencies, agent-to-agent messaging, cross-team coordination, Kanban-style task tracking, peer review and diff approval, optional Git worktree isolation, scheduled agents, and token/cost visibility.
+A collection of practical patterns, starter configurations, and CLI tooling for repeatable coding-agent loops. Documented patterns include daily triage, thin execution loops, PR babysitting, CI sweeps, dependency sweeps, changelog drafting, post-merge cleanup, and issue triage. Its CLI supports multiple coding-agent CLIs, including Codex and OpenCode.
 
-**Architectural fit:** treat it as a candidate orchestration/control interface above existing coding runtimes. In this repository, reusable role contracts and benchmark procedures belong in a capability pack. Runtime sessions, durable orchestration state, secrets, and worker services remain the responsibility of the separate AI Coding Hub / Engineering OS architecture.
+**Fit:** continuous repository operations. It complements the Engineering OS and Hub; it should not become the authoritative task manager or general-purpose control plane.
 
-## Evidence: distinguish claims from measurements
+**Decision:** adopt the patterns and pilot the CLI in a non-critical repository. Start with report-only issue, CI, dependency, and changelog reports. Move to assisted execution only after the verifier is consistently correct. Unattended writes remain disabled until policy, budget, and rollback are proven.
 
-### Upstream collaboration comparison
+**Risks:** scheduled loops can multiply token/API costs; a bad verifier can repeat incorrect actions; provider CLI behavior can drift. Require per-loop budgets, run limits, allowlisted tools, audit, cancellation, and human escalation. Upstream declares MIT; verify the pinned revision and dependencies.
 
-The upstream desktop comparison document describes qualitative, documentation-based comparisons of collaboration capabilities. It is not a controlled benchmark in which each competitor was run against the same coding tasks. Treat its ratings as editorial research, not measured productivity, latency, or cost results.
+## 2. Open SWE / Robin
 
-### OpenCode Model Gauntlet
+Upstream: https://github.com/langchain-ai/open-swe
 
-The upstream [OpenCode Model Gauntlet report](https://github.com/777genius/agent-teams-ai/blob/main/docs/research/opencode-model-gauntlet-results.md) describes integration tests of communication and orchestration behavior through the OpenCode Agent Teams path. The scenarios include runtime bootstrap, user-to-agent messages, agent-to-agent messages, chained relay, near-concurrent delivery, task-reference preservation, transcript cleanliness, duplicate-response prevention, and latency.
+The upstream repository now presents the project as Robin: an asynchronous coding-agent system that can investigate a repository, implement and validate a change, prepare a PR, review PRs, monitor CI, and respond to feedback. Its documented architecture uses Deep Agents capabilities (planning, filesystem/shell tools, skills, subagents) and LangGraph durable execution/thread state, with configurable sandbox providers.
 
-The report documents a recommendation gate requiring at least three successful runs, average score of at least 90, consistency of at least 85, and zero hard, provider-infrastructure, or harness failures.
+**Fit:** coding-execution boundary: issue/task input → isolated workspace → plan and implementation → verification → patch/PR artifacts. It is not a replacement for Engineering OS or Global Brain.
 
-| Model in report | Successful runs | Success rate | Reported average score | Interpretation |
-|---|---:|---:|---:|---|
-| Claude Sonnet 4.6 | 3/3 | 100% | 100 | Passed the documented three-run gate |
-| MiniMax M2.7 | 2/3 | 66.7% | 88.3 | Did not meet the run-count / score gate |
-| Gemini 3.1 Pro Preview | 0/3 | 0% | 33.3 overall | Report marks the path as infrastructure/test blocked; this is not evidence of poor coding ability |
+**Decision:** prototype one issue-to-PR flow behind a provider-independent coding adapter. Keep Engineering OS and Hub contracts authoritative.
 
-<small>These are values transcribed from the upstream report, not independently reproduced in this repository. The sample is only three runs per model. The report is dated 2026-04-26, so it is a historical integration snapshot rather than a current provider leaderboard.</small>
+**Risks:** active development and compatibility changes; documented as-is deployment depends on LangSmith Managed Deep Agents, while self-hosting may require adapting the runtime; coding sandboxes can have broad GitHub, shell, and network access. Restrict repository scopes, secrets, egress, and writable paths. Local execution does not provide the same isolation as a cloud sandbox. Upstream declares MIT for Robin code; vendor-directory licensing differs.
 
-### What the gauntlet does and does not show
+## 3. Agent Squad
 
-It provides useful evidence about message delivery, relay, task references, duplicate suppression, transcript integrity, and integration reliability for one runtime path. It does **not** establish:
+Upstream: https://github.com/2FastLabs/agent-squad
 
-- that multi-agent coding beats a single agent;
-- that code quality, task completion, or delivery speed improves;
-- that total cost or human supervision decreases;
-- that results generalize to Claude Code, Codex, Cursor, or other execution paths;
-- that the tested provider/model versions represent current behavior.
+A multi-language orchestration library (including Python and TypeScript) focused on classifying requests and routing them to specialized agents. Documented capabilities include conversation context, pluggable classifiers/storage/retrievers, streaming, and a supervisor pattern for coordinating subagents.
 
-A communication benchmark is not a software-engineering productivity benchmark.
+**Fit:** optional request router or specialist dispatcher in the AI Coding Hub. It may route work to a researcher, repository analyst, planner, reviewer, or another specialist.
 
-## Roadmap and implementation caveats
+**Decision:** compare it with a lightweight custom dispatcher. Adopt only if routing/context/supervisor behavior reduces implementation and maintenance cost without creating a second task lifecycle.
 
-The reviewed upstream roadmap lists major unfinished or in-progress areas such as always-on/cloud teams, account switching, long-task context management, a secure plugin system, and operation at 50–100+ agents. Treat these as upstream roadmap items, not verified shipped capabilities. Recheck the upstream repository before depending on any of them.
+**Risks:** misrouting, duplicated context, and unnecessary parallelism can increase cost. Verify exact license, package maintenance, supported runtimes, and dependency footprint before pinning.
 
-Before a production pilot, validate:
+## 4. Ruflo
 
-1. Crash/restart recovery and whether task/run state survives app restarts.
-2. Worktree isolation, concurrent writes, merge conflicts, and cleanup.
-3. Cancellation, retry, timeout, and orphaned-agent handling.
-4. Hard budget enforcement across interactive and scheduled runs.
-5. Credential boundaries and provider-specific data handling.
-6. Dashboard/network exposure. The reviewed security notes warn that the standalone HTTP dashboard lacks built-in authentication and is intended for local/trusted networks; do not expose it publicly without an authenticated boundary.
-7. Licensing. The reviewed repository declares AGPL-3.0. Review obligations before embedding or distributing modified/derived components.
+Upstream: https://github.com/ruvnet/ruflo
 
-The upstream local-first positioning does not mean providers receive no code or context: each connected runtime may send the prompts/files permitted by its own provider configuration.
+An agent meta-harness for coding environments such as Claude Code and Codex, exposed through CLI and MCP integration. Its documented surface includes agents, hooks, skills, memory features, daemon behavior, workflow coordination, and usage/run monitoring.
 
-## Recommendation
+**Fit:** reference implementation and optional developer harness. Useful patterns may include MCP wiring, lifecycle hooks, coordination, and run inspection. It overlaps with the planned Hub and existing Brain/AgentMemory design.
 
-**Run a controlled pilot; do not make it the production control plane yet.**
+**Decision:** sandbox only. Test a minimal plugin/MCP path and inspect installed hooks, permissions, and memory behavior. Prefer extracting a small, understood pattern over making Ruflo mandatory.
 
-Use it as an orchestration candidate for one isolated feature. Compare one agent against a small coordinated team using [the benchmark protocol](benchmark-protocol.md). Keep Engineering OS authoritative for tasks, dependencies, approvals, and evidence; keep the Hub authoritative for runtime sessions, provider routing, budgets, and execution attempts.
+**Risks:** broad feature surface overlaps with Hub, Engineering OS, and AgentMemory; hooks and MCP tools inherit host permissions; multiple memory stores can fragment knowledge. Audit tool allowlists, filesystem/network access, telemetry, cost accounting, dependencies, and uninstall behavior. Upstream declares MIT; audit transitive and generated/vendor components.
+
+## Cross-project conclusion
+
+- Loop Engineering: recurring operations.
+- Open SWE / Robin: coding execution.
+- Agent Squad: optional intent routing.
+- Ruflo: optional harness and integration patterns.
+
+Do not operate all four as competing orchestration systems. The platform owns stable contracts and policy; frameworks remain replaceable adapters.
 
 ## Sources
 
-- [Agent Teams AI repository](https://github.com/777genius/agent-teams-ai)
-- [OpenCode Model Gauntlet results](https://github.com/777genius/agent-teams-ai/blob/main/docs/research/opencode-model-gauntlet-results.md)
-- [Desktop comparison](https://github.com/777genius/agent-teams-ai/blob/main/docs/research/desktop-comparison-2026-11-06.md)
-- [Agent protocols and routing research](https://github.com/777genius/agent-teams-ai/blob/main/docs/research/ai-agent-protocols-and-routing.md)
-- [Security policy](https://github.com/777genius/agent-teams-ai/blob/main/.github/SECURITY.md)
-
-
-## Hermes Agent assessment
-
-Hermes is an agent runtime with built-in subagent delegation, independent child conversations and terminal sessions, configurable delegation routing, profiles, skills, memory, and optional Git worktree isolation. It can serve as an execution backend under the AI Coding Hub; it should not replace Engineering OS or Hub durable task, policy, and budget state.
-
-### Documented capabilities
-
-- Built-in `delegate_task` spawns child agents with isolated conversation context and terminal sessions; only final summaries return to the parent.
-- `delegation.model` and `delegation.provider` can route a delegation batch to a worker model/provider. Default delegation does not expose a per-task model argument.
-- Optional `advanced-delegation` plugin adds model-map and profile-route strategies.
-- Optional `hermes-teammates` marketplace plugin adds named teammates with standing instructions, narrower toolsets, optional model routing, and a per-profile run ledger.
-- Child worktree isolation is opt-in and scoped to Git/local-terminal operation. Unsupported backends can fall back to shared workspace behavior.
-- Built-in children inherit parent enabled toolsets and provider credentials, with some tools blocked for leaf subagents. This is not equivalent to per-child least-privilege isolation.
-
-### Integration caveats
-
-1. Hub-owned task worktrees remain mandatory; do not rely solely on Hermes local child-worktree setting.
-2. Keep delegation flat (`max_spawn_depth: 1`) for the first pilot. Nested orchestration increases cost and recovery complexity.
-3. Use Teammates only when role-specific tool restrictions are needed; pin/review plugin and inherited MCP access.
-4. Capture child routes, lifecycle events, worktree metadata, logs, and artifacts in Hub. Parent summaries alone are not verification evidence.
-5. Keep secrets out of prompts/workspaces; use task-scoped credentials and enforce budgets/concurrency outside Hermes.
-6. Keep messaging gateways and cron outside the first coding-runtime integration.
-7. Hermes stock `/review` is full-privilege; use a Hub-controlled read-only reviewer or restricted Teammates role when read-only review is required.
-
-### Official documentation
-
-- [Hermes subagent delegation](https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation)
-- [Hermes configuration](https://hermes-agent.nousresearch.com/docs/user-guide/configuration)
-- [Hermes Git worktrees](https://hermes-agent.nousresearch.com/docs/user-guide/git-worktrees)
-- [Delegation provider plugins](https://hermes-agent.nousresearch.com/docs/developer-guide/delegation-provider-plugin)
-- [hermes-teammates marketplace plugin](https://hermes-agent.nousresearch.com/marketplace/hermes-teammates)
-
-These are documented capabilities, not measured productivity or security results. Revalidate against pinned releases and plugins during benchmark and pilot phases.
-
-Recommendation: run a controlled Hermes pilot as an optional runtime adapter. Keep Engineering OS authoritative for tasks, dependencies, approvals, and evidence; keep Hub authoritative for runtime sessions, provider routing, budgets, and execution attempts.
+- https://github.com/cobusgreyling/loop-engineering
+- https://github.com/langchain-ai/open-swe
+- https://github.com/2FastLabs/agent-squad
+- https://github.com/ruvnet/ruflo

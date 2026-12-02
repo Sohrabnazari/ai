@@ -180,18 +180,17 @@ Phase 10 adds a provider-independent agent registry, instruction/pattern governa
 - [Phase 10 implementation plan](docs/agent-intelligence-implementation-plan.md)
 - [Research source registry](registry/agent-research-sources.json)
 
-Phase 10 contains 8 milestones (Y1–Y8). Y1 is in progress with the source catalog, governance policy, schemas, and CI validator. Y2–Y8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
+Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source catalog, governance policy, schemas, and CI validator. A2–A8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
 
 
-## Phase 11 — Claude Subscription Orchestration & Efficiency
+## Phase 11 — Agent orchestration integrations
 
-The Claude-only execution profile routes tasks across runtime-verified Haiku, Sonnet, and Opus capabilities using task complexity, risk, scope, uncertainty, autonomy, and existing skill matches. It adds evidence-based escalation, bounded concurrency, independent verification, usage telemetry, and policy evaluation. This phase does not use API billing or external model providers.
+Evaluates four replaceable orchestration candidates: Loop Engineering (continuous operations), Open SWE / Robin (coding execution), Agent Squad (intent routing), and Ruflo (agent harness). This is a separate workstream with a reusable capability pack, integration matrix, platform contract, machine-readable registry, and CI validation.
 
-- [Phase 11 architecture](docs/claude-subscription-orchestration-architecture.md)
-- [Phase 11 implementation plan and progress](docs/claude-subscription-orchestration-plan.md)
-- [Routing policy](registry/claude-routing-policy.json)
-- [Runtime capability example](registry/claude-runtime-capabilities.example.json)
+- [Integration architecture, ownership, and phase progress](docs/agent-orchestration-integration.md)
+- [Candidate research assessment](packs/multi-agent-orchestration/research-assessment.md)
+- [Integration matrix](packs/multi-agent-orchestration/integration-matrix.md)
+- [Five-phase roadmap](packs/multi-agent-orchestration/roadmap.md)
+- [Machine-readable candidate registry](registry/agent-orchestration-integrations.json)
 
-Phase 11 contains 7 milestones (Z1–Z7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
-
-The integrated roadmap tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Contract delivery and runtime evidence are reported separately.
+Progress: **2/5 phases complete (40% by phase count)**. Research and integration contracts are complete. Runtime adapter spikes, controlled benchmark runs, and adoption/hardening remain planned. No external runtime is claimed as integrated.
