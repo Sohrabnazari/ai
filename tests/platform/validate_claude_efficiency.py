@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Validate Claude Ultra efficiency contracts and synthetic fixtures."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+USAGE_SCHEMA = ROOT / "schemas" / "usage-event.schema.json"
+BENCHMARK_SCHEMA = ROOT / "schemas" / "efficiency-benchmark.schema.json"
+USAGE_FIXTURE = ROOT / "tests" / "platform" / "fixtures" / "usage-event.json"
+BENCHMARK_FIXTURE = ROOT / "tests" / "platform" / "fixtures" / "efficiency-benchmark.json"
+ROADMAP = ROOT / "registry" / "platform-roadmap.json"
+EXPECTED_PHASES = {f"C{i}" for i in range(1, 8)}
+
+
+def fail(message: str) -> None:
+    raise SystemExit(f"Claude efficiency validation failed: {message}")
+
+
+def read_json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        fail(f"cannot read {path.relative_to(ROOT)}: {error}")
+
+
+def validate_usage(event: dict) -> None:
+    required = {
+        "schema_version", "event_id", "occurred_at", "source", "provider", "product",
+        "billing_mode", "session_id", "model", "agent", "tokens", "execution", "outcome",
+    }
+    if not required.issubset(event):
+        fail(f"usage event missing fields: {sorted(required - set(event))}")
+    if event["schema_version"] != "1.0.0":
+        fail("unsupported usage-event schema version")
+    if event["provider"] != "anthropic" or event["product"] != "claude-code":
+        fail("this workstream accepts Claude Code / Anthropic events only")
+    if event["billing_mode"] not in {"subscription", "api", "unknown"}:
+        fail("billing_mode must distinguish subscription from API and unknown")
+    if event["billing_mode"] == "subscription" and event.get("subscription_plan") not in {"pro", "max", "ultra", "unknown"}:
+        fail("subscription events must carry a known plan tier or unknown")
+    token_fields = {"input", "output", "cache_creation_input", "cache_read_input"}
+    if set(event["tokens"]) != token_fields:
+        fail("token usage must separate input, output, cache creation, and cache reads")
+    if any(not isinstance(value, int) or value < 0 for value in event["tokens"].values()):
+        fail("token counts must be non-negative integers")
+    if event["agent"].get("role") not in {
+        "advisor", "coordinator", "explorer", "implementer", "reviewer", "verifier", "knowledge-curator"
+    }:
+        fail("agent role is not part of the canonical role model")
+    if any(key in event for key in ("prompt", "response", "transcript", "content")):
+        fail("usage events must not contain prompt, response, transcript, or source content")
+    if any(key in event for key in ("api_cost_usd", "subscription_cost_usd")):
+        fail("do not mix API-equivalent estimates or subscription charges into usage events")
+    observation = event.get("allowance_observation")
+    if observation is not None:
+        if observation.get("source") == "unavailable" and observation.get("remaining_percent") is not None:
+            fail("unavailable allowance source cannot report a remaining percentage")
+        if observation.get("source") != "unavailable" and not observation.get("observed_at"):
+            fail("allowance observations require timestamped provenance")
+
+
+def cohort_totals(cohort: dict) -> tuple[int, int]:
+    runs = cohort.get("runs", [])
+    successful = [run for run in runs if run.get("status") == "succeeded" and run.get("verification") == "passed"]
+    total = sum(sum(run["tokens"].values()) for run in successful)
+    return total, len(successful)
+
+
+def validate_benchmark(document: dict) -> None:
+    if document.get("schema_version") != "1.0.0":
+        fail("unsupported benchmark schema version")
+    if not isinstance(document.get("synthetic"), bool):
+        fail("benchmark must declare whether data is synthetic")
+    baseline = document["baseline"]
+    optimized = document["optimized"]
+    for name, cohort in (("baseline", baseline), ("optimized", optimized)):
+        if not cohort.get("runs"):
+            fail(f"{name} cohort must contain runs")
+        refs = [run.get("task_ref") for run in cohort["runs"]]
+        if len(refs) != len(set(refs)):
+            fail(f"{name} cohort has duplicate task references")
+    baseline_refs = {run["task_ref"] for run in baseline["runs"]}
+    optimized_refs = {run["task_ref"] for run in optimized["runs"]}
+    if baseline_refs != optimized_refs:
+        fail("baseline and optimized cohorts must use the same task references")
+    baseline_tokens, baseline_success = cohort_totals(baseline)
+    optimized_tokens, optimized_success = cohort_totals(optimized)
+    if baseline_success == 0 or optimized_success == 0:
+        fail("both cohorts need at least one verified successful task")
+    if document["synthetic"] and not any("synthetic" in note.lower() for note in document.get("notes", [])):
+        fail("synthetic benchmarks must be clearly labeled in notes")
+    document["_derived"] = {
+        "baseline_tokens_per_success": baseline_tokens / baseline_success,
+        "optimized_tokens_per_success": optimized_tokens / optimized_success,
+        "task_refs": sorted(baseline_refs),
+    }
+
+
+def main() -> None:
+    usage_schema = read_json(USAGE_SCHEMA)
+    benchmark_schema = read_json(BENCHMARK_SCHEMA)
+    usage = read_json(USAGE_FIXTURE)
+    benchmark = read_json(BENCHMARK_FIXTURE)
+    roadmap = read_json(ROADMAP)
+
+    draft = "https://json-schema.org/draft/2020-12/schema"
+    if usage_schema.get("$schema") != draft or benchmark_schema.get("$schema") != draft:
+        fail("schemas must use JSON Schema Draft 2020-12")
+    validate_usage(usage)
+    validate_benchmark(benchmark)
+
+    phases = {
+        item["id"]
+        for track in roadmap.get("tracks", [])
+        for item in track.get("items", [])
+        if item["id"] in EXPECTED_PHASES
+    }
+    if phases != EXPECTED_PHASES:
+        fail(f"roadmap must include all seven C11-C17 milestones; found {sorted(phases)}")
+
+    print(
+        "Validated Claude Code usage-event contract, efficiency-benchmark contract, "
+        "synthetic fixtures, and all seven C11-C17 roadmap milestones."
+    )
+
+
+if __name__ == "__main__":
+    main()

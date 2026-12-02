@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "engineering-task-routing",
+  "version": "0.1.0",
+  "status": "draft",
+  "selection_strategy": "capability_first_cost_aware",
+  "difficulty_dimensions": [
+    {"id": "reasoning", "weight": 0.25},
+    {"id": "scope", "weight": 0.2},
+    {"id": "uncertainty", "weight": 0.2},
+    {"id": "risk", "weight": 0.2},
+    {"id": "verification", "weight": 0.15}
+  ],
+  "model_candidates": [
+    {
+      "route_alias": "grok-standard",
+      "provider": "grok",
+      "runtime": "grok-cli",
+      "model_alias": "grok-configured-default",
+      "account_alias": "grok-primary",
+      "capabilities": ["code-generation", "routine-debugging", "test-generation"],
+      "domains": ["frontend", "backend", "testing"],
+      "auth_mode": "subscription_oauth",
+      "billing_mode": "subscription",
+      "enabled": true
+    },
+    {
+      "route_alias": "claude-reasoning",
+      "provider": "claude",
+      "runtime": "claude-code",
+      "model_alias": "claude-configured-reasoning",
+      "account_alias": "claude-primary",
+      "capabilities": ["architecture", "complex-debugging", "security-review"],
+      "domains": ["frontend-architecture", "backend", "security"],
+      "auth_mode": "subscription_oauth",
+      "billing_mode": "subscription",
+      "enabled": true
+    }
+  ],
+  "quality_threshold": 0.8,
+  "budget": {"max_attempts": 3, "max_duration_seconds": 1800},
+  "safety_overrides": [
+    {"when": "critical-risk-or-security-sensitive-change", "require_review": true, "minimum_capability": "advanced-reasoning"}
+  ],
+  "retry_policy": {
+    "max_attempts": 3,
+    "new_attempt_per_retry": true,
+    "quota_evasion_forbidden": true,
+    "escalation_triggers": ["verification_failed", "review_rejected", "runtime_error"]
+  },
+  "telemetry": {"trace_required": true, "payload_capture": "metadata_only", "usage_source_required": true}
+}

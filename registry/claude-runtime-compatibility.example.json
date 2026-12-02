@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "snapshotId": "example-unverified-snapshot",
+  "capturedAt": "2026-11-29T00:00:00Z",
+  "provider": "claude-code",
+  "billingMode": "subscription",
+  "authentication": {
+    "status": "not_tested",
+    "method": "local_interactive",
+    "apiKeyFallbackAllowed": false
+  },
+  "host": {
+    "os": "unknown",
+    "architecture": "unknown",
+    "cliVersion": "not-captured"
+  },
+  "capabilities": {
+    "modelSelection": {
+      "status": "not_run"
+    },
+    "headlessJson": {
+      "status": "not_run"
+    },
+    "boundedEdit": {
+      "status": "not_run"
+    },
+    "sessionIdObserved": {
+      "status": "not_run"
+    },
+    "subagents": {
+      "status": "not_run"
+    },
+    "worktreeIsolation": {
+      "status": "not_run"
+    },
+    "cancellation": {
+      "status": "not_run"
+    },
+    "sessionResume": {
+      "status": "not_run"
+    },
+    "permissionDenial": {
+      "status": "not_run"
+    },
+    "structuredOutput": {
+      "status": "not_run"
+    }
+  },
+  "evidence": [],
+  "source": "unverified-example"
+}

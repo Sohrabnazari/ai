@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "decision_id": "skill-route-demo-001",
+  "task_id": "task-demo-001",
+  "project_id": "project-demo",
+  "registry_version": "0.1.0",
+  "authorized_scopes": ["global", "project"],
+  "retrieval_method": "hybrid",
+  "candidates": [
+    {"skill_id": "react-component-development", "version": "1.2.0", "scope": "global", "relevance": 0.96, "eligible": true, "reason": "React implementation match", "content_hash": "sha256:demo-react"},
+    {"skill_id": "tanstack-query-integration", "version": "1.0.0", "scope": "project", "relevance": 0.9, "eligible": true, "reason": "API data integration match", "content_hash": "sha256:demo-query"},
+    {"skill_id": "laravel-api-maintenance", "version": "1.0.0", "scope": "global", "relevance": 0.12, "eligible": true, "reason": "Low task relevance", "content_hash": "sha256:demo-laravel"}
+  ],
+  "selected_skill_ids": ["react-component-development", "tanstack-query-integration"],
+  "loaded_skills": [
+    {"skill_id": "react-component-development", "version": "1.2.0", "content_hash": "sha256:demo-react", "load_status": "loaded", "estimated_tokens": 1100},
+    {"skill_id": "tanstack-query-integration", "version": "1.0.0", "content_hash": "sha256:demo-query", "load_status": "loaded", "estimated_tokens": 850}
+  ],
+  "omissions": [{"skill_id": "laravel-api-maintenance", "reason": "Below relevance threshold"}],
+  "created_at": "2026-11-29T14:00:01Z"
+}

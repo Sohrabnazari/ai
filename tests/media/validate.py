@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Validate media production schemas and fixtures using a supported JSON Schema subset."""
+import json, re
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+PACK=ROOT/"packs/media-production"
+FIXTURES=ROOT/"tests/media/fixtures"
+def fail(msg): raise SystemExit("media contract validation failed: "+msg)
+def load(path):
+ try: return json.loads(path.read_text(encoding="utf-8"))
+ except Exception as exc: fail(f"{path}: {exc}")
+def validate(value,schema,path="$"):
+ typ=schema.get("type")
+ if typ=="object":
+  if not isinstance(value,dict): fail(path+": expected object")
+  for key in schema.get("required",[]):
+   if key not in value: fail(path+": missing "+key)
+  props=schema.get("properties",{})
+  if schema.get("additionalProperties") is False and set(value)-set(props): fail(path+": unexpected keys")
+  for key,item in value.items():
+   if key in props: validate(item,props[key],path+"."+key)
+   elif isinstance(schema.get("additionalProperties"),dict): validate(item,schema["additionalProperties"],path+"."+key)
+ elif typ=="array":
+  if not isinstance(value,list) or len(value)<schema.get("minItems",0): fail(path+": invalid array")
+  for i,item in enumerate(value): validate(item,schema.get("items",{}),f"{path}[{i}]")
+ elif typ=="string":
+  if not isinstance(value,str) or len(value)<schema.get("minLength",0): fail(path+": invalid string")
+  if "pattern" in schema and not re.fullmatch(schema["pattern"],value): fail(path+": pattern mismatch")
+ elif typ=="integer":
+  if not isinstance(value,int) or isinstance(value,bool): fail(path+": expected integer")
+ elif typ=="number":
+  if not isinstance(value,(int,float)) or isinstance(value,bool): fail(path+": expected number")
+ elif typ=="boolean" and not isinstance(value,bool): fail(path+": expected boolean")
+ if "const" in schema and value!=schema["const"]: fail(path+": const mismatch")
+ if "enum" in schema and value not in schema["enum"]: fail(path+": enum mismatch")
+ if isinstance(value,(int,float)) and not isinstance(value,bool):
+  if value<schema.get("minimum",value) or value>schema.get("maximum",value): fail(path+": numeric bound")
+def main():
+ for schema_name,fixture_name in [("production-brief.schema.json","production-brief.json"),("run-evidence.schema.json","run-evidence.json")]:
+  schema=load(PACK/"schemas"/schema_name); fixture=load(FIXTURES/fixture_name)
+  if schema.get("$schema")!="https://json-schema.org/draft/2020-12/schema": fail(schema_name+": wrong draft")
+  validate(fixture,schema)
+ print("Validated 2 media schemas and 2 fixtures.")
+if __name__=="__main__": main()

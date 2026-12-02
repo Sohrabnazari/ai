@@ -1,0 +1,268 @@
+{
+  "schema_version": "1.0.0",
+  "reviewed_at": "2026-11-29",
+  "scope": "Official public documentation review for consumer subscription plan and usage evidence. This is a source-availability register, not a live account inventory or API adapter.",
+  "interpretation": {
+    "consumer_account_api_status": "not_documented_in_reviewed_sources means the reviewed official pages describe user-facing account surfaces but do not document a supported public API for reading personal subscription tier and usage. It is not a claim that no private/internal API exists.",
+    "default_capture": "operator_ui",
+    "confidence_default": "operator_attested",
+    "unknown_usage_action": "needs_human",
+    "plan_tier_grants_model_access": false,
+    "plan_tier_grants_quota": false,
+    "credential_or_cookie_access_allowed": false,
+    "undocumented_endpoint_access_allowed": false
+  },
+  "providers": [
+    {
+      "id": "openai_chatgpt",
+      "provider": "openai",
+      "product": "ChatGPT consumer subscription",
+      "plan_capture": {
+        "method": "operator_ui",
+        "entrypoint": "ChatGPT Settings > Billing",
+        "fields": [
+          "plan_tier",
+          "subscription_state"
+        ],
+        "confidence": "operator_attested"
+      },
+      "usage_capture": {
+        "method": "not_documented",
+        "entrypoint": "No supported consumer plan-usage API identified in the reviewed billing documentation",
+        "fields": [
+          "usage_state"
+        ],
+        "default_state": "unknown",
+        "confidence": "unknown"
+      },
+      "consumer_account_api_status": "not_documented_in_reviewed_sources",
+      "adapter_status": "manual_capture_only",
+      "shared_pool_group": null,
+      "billing_separation": "ChatGPT subscription billing and OpenAI API billing are separate systems. API credits do not establish ChatGPT plan entitlement or remaining ChatGPT usage.",
+      "routing_notes": [
+        "Free is a valid plan tier and must not be treated as a paid subscription.",
+        "API billing must not be used as evidence of ChatGPT subscription allowance.",
+        "Do not infer model availability or quota from the plan label."
+      ],
+      "official_sources": [
+        {
+          "title": "Managing billing for ChatGPT and the API platform",
+          "url": "https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform",
+          "supports": "ChatGPT billing settings and separation from API billing"
+        }
+      ]
+    },
+    {
+      "id": "anthropic_claude",
+      "provider": "anthropic",
+      "product": "Claude consumer subscription and Claude Code",
+      "plan_capture": {
+        "method": "operator_ui",
+        "entrypoint": "Claude account plan/billing settings",
+        "fields": [
+          "plan_tier",
+          "subscription_state"
+        ],
+        "confidence": "operator_attested"
+      },
+      "usage_capture": {
+        "method": "operator_ui_or_provider_cli_user_run",
+        "entrypoint": "Claude Settings > Usage; Claude Code /status when run by the account owner",
+        "fields": [
+          "usage_state",
+          "reset_window"
+        ],
+        "default_state": "unknown",
+        "confidence": "operator_attested"
+      },
+      "consumer_account_api_status": "not_documented_in_reviewed_sources",
+      "adapter_status": "manual_capture_only",
+      "shared_pool_group": null,
+      "billing_separation": "Claude subscription allowance and Claude Console/API usage are distinct. Choosing API credits in Claude Code changes billing to standard API rates; it is not subscription allowance.",
+      "routing_notes": [
+        "The account owner runs /status locally; this repository must not execute it against another user's session.",
+        "No OAuth/session token, browser cookie, or private account-page scraping.",
+        "Anthropic restricts third parties from collecting or intermediating Claude subscription credentials; keep authentication in the unmodified user-controlled Claude Code flow."
+      ],
+      "official_sources": [
+        {
+          "title": "Claude pricing and plan descriptions",
+          "url": "https://claude.com/pricing",
+          "supports": "Published Free, Pro, Max, Ultra and organization plan descriptions"
+        },
+        {
+          "title": "Use Claude Code with your Pro, Max, or Ultra plan",
+          "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
+          "supports": "Local /status usage check and distinction between subscription allocation and API credits"
+        },
+        {
+          "title": "Claude Code legal and compliance",
+          "url": "https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use",
+          "supports": "Restrictions on third-party collection/intermediation of subscription credentials"
+        }
+      ]
+    },
+    {
+      "id": "xai_grok",
+      "provider": "xai",
+      "product": "Grok and The X Subscription",
+      "plan_capture": {
+        "method": "operator_ui",
+        "entrypoint": "Grok account billing/settings",
+        "fields": [
+          "plan_tier",
+          "subscription_state"
+        ],
+        "confidence": "operator_attested"
+      },
+      "usage_capture": {
+        "method": "operator_ui",
+        "entrypoint": "Grok Settings > Usage",
+        "fields": [
+          "usage_state",
+          "weekly_pool",
+          "reset_at",
+          "product_breakdown",
+          "extra_usage_credits"
+        ],
+        "default_state": "unknown",
+        "confidence": "operator_attested"
+      },
+      "consumer_account_api_status": "not_documented_in_reviewed_sources",
+      "adapter_status": "manual_capture_only",
+      "shared_pool_group": "x_subscription_grok_cursor_weekly_pool",
+      "billing_separation": "The X Subscription describes a shared included weekly pool across Grok and Cursor. Extra Usage Credits/top-ups are separate from the included pool and must not be counted as remaining subscription allowance.",
+      "routing_notes": [
+        "Record whether the account uses The X Subscription or a legacy product plan.",
+        "Grok and Cursor must not double-count the same shared X Subscription pool.",
+        "Keep extra credits and pay-as-you-go balances separate from included subscription usage."
+      ],
+      "official_sources": [
+        {
+          "title": "Grok usage and limits FAQ",
+          "url": "https://docs.x.ai/grok/faq",
+          "supports": "Settings > Usage, weekly pool, reset schedule, product breakdown and extra usage credits"
+        },
+        {
+          "title": "The X Subscription overview",
+          "url": "https://docs.x.ai/x-subscription/overview",
+          "supports": "Shared weekly included pool across Grok and Cursor"
+        }
+      ]
+    },
+    {
+      "id": "cursor",
+      "provider": "cursor",
+      "product": "Cursor current X Subscription and legacy Cursor plans",
+      "plan_capture": {
+        "method": "operator_ui",
+        "entrypoint": "Cursor account billing dashboard",
+        "fields": [
+          "plan_tier",
+          "subscription_state",
+          "plan_generation"
+        ],
+        "confidence": "operator_attested"
+      },
+      "usage_capture": {
+        "method": "operator_ui",
+        "entrypoint": "X Subscription Usage dashboard or legacy Cursor Spending dashboard",
+        "fields": [
+          "usage_state",
+          "usage_pool_type",
+          "reset_at",
+          "prepaid_credit"
+        ],
+        "default_state": "unknown",
+        "confidence": "operator_attested"
+      },
+      "consumer_account_api_status": "not_documented_in_reviewed_sources",
+      "adapter_status": "manual_capture_only",
+      "shared_pool_group": "x_subscription_grok_cursor_weekly_pool",
+      "billing_separation": "Current X Subscription plans share a weekly Grok/Cursor pool. Legacy Cursor plans have different monthly pools. Third-party model usage is billed separately at API list price and is not included in the subscription pool.",
+      "routing_notes": [
+        "Capture current X Subscription versus legacy Cursor plan explicitly; never normalize them into one quota window.",
+        "For X Subscription, share one pool record with Grok rather than duplicating allowance.",
+        "Third-party model/API charges are a separate billing mode."
+      ],
+      "official_sources": [
+        {
+          "title": "Cursor usage and limits",
+          "url": "https://prod.cursor.com/help/models-and-usage/usage-limits",
+          "supports": "Current and legacy plan usage pools and where to inspect usage"
+        },
+        {
+          "title": "Cursor models and pricing",
+          "url": "https://prod.cursor.com/docs/models-and-pricing",
+          "supports": "Shared X Subscription pool and separately billed third-party models"
+        }
+      ]
+    },
+    {
+      "id": "google_gemini",
+      "provider": "google",
+      "product": "Gemini Apps consumer subscription",
+      "plan_capture": {
+        "method": "operator_ui",
+        "entrypoint": "Google One membership / Gemini Manage subscription",
+        "fields": [
+          "plan_tier",
+          "subscription_state"
+        ],
+        "confidence": "operator_attested"
+      },
+      "usage_capture": {
+        "method": "operator_ui",
+        "entrypoint": "Gemini Apps Settings > Usage limits",
+        "fields": [
+          "usage_state",
+          "model_limit",
+          "reset_at",
+          "ai_credit_overage_setting"
+        ],
+        "default_state": "unknown",
+        "confidence": "operator_attested"
+      },
+      "consumer_account_api_status": "not_documented_in_reviewed_sources",
+      "adapter_status": "manual_capture_only",
+      "shared_pool_group": null,
+      "billing_separation": "Gemini Apps plan limits and Gemini Developer API billing are separate. Google AI credits can be enabled for extra usage after base limits; record this as a separate overage/credit source, not included subscription allowance.",
+      "routing_notes": [
+        "Usage limits vary by plan, model and feature and may change; do not hard-code published prompt counts as a quota.",
+        "Capture whether AI credits/overage are enabled.",
+        "Gemini API free/paid tiers do not prove Gemini Apps subscription entitlement."
+      ],
+      "official_sources": [
+        {
+          "title": "Gemini Apps limits and feature availability",
+          "url": "https://support.google.com/gemini/answer/16275805",
+          "supports": "Plan-dependent usage limits, refresh notifications and Settings > Usage limits"
+        },
+        {
+          "title": "Use Google AI Pro benefits",
+          "url": "https://support.google.com/googleone/answer/14534406",
+          "supports": "Product-specific limits and optional AI credits"
+        },
+        {
+          "title": "Gemini Developer API pricing",
+          "url": "https://ai.google.dev/gemini-api/docs/pricing",
+          "supports": "Separate developer API free/paid tiers and API billing"
+        }
+      ]
+    }
+  ],
+  "adapter_gate": {
+    "minimum_requirements": [
+      "documented_supported_source",
+      "provider_terms_review",
+      "explicit_user_authorization",
+      "source_specific_freshness",
+      "provenance_and_confidence",
+      "redacted_local_storage",
+      "provider_specific_tests"
+    ],
+    "current_public_account_api_adapters": 0,
+    "current_live_account_verifications": 0,
+    "next_allowed_step": "manual UI capture only; do not implement network adapters until a provider documents and permits a supported account interface"
+  }
+}
