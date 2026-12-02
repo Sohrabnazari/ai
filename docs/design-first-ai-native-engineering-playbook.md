@@ -297,7 +297,7 @@ This roadmap is intentionally separate from the existing platform milestone regi
 | Phase | Work | Dependencies | Exit criteria |
 |---|---|---|---|
 | D1 — Align and map | Map this playbook to canonical Brain, Engineering OS, Agent Intelligence, orchestration and control-plane contracts | Existing docs and PR #156 | Every concept has one canonical owner; duplicate proposals are rejected |
-| D2 — Design workflow | Add design-interview brief, decision log, glossary and interface contract templates to the existing pack/skill system | D1 | Templates are linked from existing workflow; no duplicate registry |
+| D2 — Design workflow | Add design-interview brief, decision log, glossary, prototype record, specification, test-seam and handoff templates to the existing pack/skill system | D1 | [Agent-ready artifact templates](design-first-workflow-artifact-templates.md) are linked from the existing workflow; templates have one canonical owner and no duplicate registry |
 | D3 — Task and worker enforcement | Reuse task DAG, owner-file claims, worktree manager and provider policy to enforce bounded delegation | D1, existing runtime contracts | Conflict, scope escape, cancellation and recovery tests pass |
 | D4 — Verification loop | Wire test-impact selection, fast hooks, independent verifier and evidence manifest into the existing workflow | D3, project test metadata | Required checks derive from actual project targets; skipped checks remain visible |
 | D5 — Knowledge feedback | Integrate conversation/agent-trace capture, atomic notes, provenance, conflict/supersession handling and reviewed knowledge proposals | D1, Brain contracts | Scope, privacy, provenance, conflict and promotion tests pass |
@@ -543,3 +543,17 @@ Skills are reusable engineering procedures, not a second policy system, permissi
 - **Governance:** skill additions, edits, provider projections, and retirement are reviewed changes. A retrospective may propose them but must not silently rewrite or self-promote its own instructions. Skills remain subordinate to repository instructions, deterministic policy, and human approval.
 
 Do not copy a skill implementation from a video as a substitute for understanding its behavior. Adopt the reusable workflow contract, verify it against this repository's existing owners, and implement only the missing procedure.
+
+
+### 14.13 Use the agent-ready artifact templates
+
+Use [Design-First Workflow: Agent-Ready Artifact Templates](design-first-workflow-artifact-templates.md) for the copy-ready design brief, decision log, repository fact report, glossary, prototype record, specification, vertical ticket, independent review report, reviewer-first PR and retrospective proposal.
+
+The companion defines the minimum information required at each handoff and the gates that prevent an agent from silently moving from discovery to implementation. It is the concrete D2 artifact set; this playbook remains the lifecycle and policy authority.
+
+Future implementation agents must:
+- Reuse the existing Engineering OS, AI Hub, Agent Intelligence, Brain, skills/packs and approval contracts.
+- Create only artifacts needed for the current task and link them to canonical issue/task IDs and revisions.
+- Keep repository observations separate from human decisions and unverified assumptions.
+- Require owner approval of the specification and test seams before implementation.
+- Keep runtime enforcement, hooks, schemas and provider adapters in separate, tested implementation slices.
