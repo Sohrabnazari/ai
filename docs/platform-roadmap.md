@@ -254,13 +254,13 @@ Phase 11 defines provider-neutral contracts for task classification, difficulty/
 
 | ID | Deliverable | State | Evidence / next gate |
 |---|---|---|---|
-| R1 | Routing architecture and policy contract | In progress | Architecture, policy schema/example and validation fixture |
-| R2 | Model capability and route registry | In progress | Model/runtime/auth/billing capability fields; no credentials or fixed provider model IDs |
-| R3 | Scope-aware skill discovery and selection | In progress | Candidate/selected/loaded distinction, scope and content-version evidence |
-| R4 | Routing decision and usage telemetry | In progress | Immutable decision and model-usage event schemas/fixtures |
-| R5 | Golden evaluation and benchmark protocol | Planned | Sanitized task dataset and repeatable stratified comparisons |
-| R6 | Operator observability specification | Planned | Trace hierarchy, dashboards, metrics, alerts and retention |
-| R7 | Shadow, canary and adaptive policy governance | Planned | Offline/shadow evaluation, approval-gated promotion and rollback |
+| R11 | Routing architecture and policy contract | In progress | Architecture, policy schema/example and validation fixture |
+| R12 | Model capability and route registry | In progress | Model/runtime/auth/billing capability fields; no credentials or fixed provider model IDs |
+| R13 | Scope-aware skill discovery and selection | In progress | Candidate/selected/loaded distinction, scope and content-version evidence |
+| R14 | Routing decision and usage telemetry | In progress | Immutable decision and model-usage event schemas/fixtures |
+| R15 | Golden evaluation and benchmark protocol | Planned | Sanitized task dataset and repeatable stratified comparisons |
+| R16 | Operator observability specification | Planned | Trace hierarchy, dashboards, metrics, alerts and retention |
+| R17 | Shadow, canary and adaptive policy governance | Planned | Offline/shadow evaluation, approval-gated promotion and rollback |
 
 ### Phase 11 progress
 

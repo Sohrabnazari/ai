@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/agent-definition.schema.json",
+  "title": "Provider-neutral agent definition",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "version",
+    "role",
+    "summary",
+    "responsibilities",
+    "anti_jobs",
+    "capabilities",
+    "permissions",
+    "runtime",
+    "context",
+    "output_contract",
+    "approval",
+    "department",
+    "responsibility",
+    "prohibited_actions",
+    "allowed_tools",
+    "autonomy",
+    "approval_policy",
+    "model_policy"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,63}$"
+    },
+    "department": {
+      "enum": [
+        "management",
+        "research",
+        "knowledge",
+        "learning",
+        "content",
+        "quality",
+        "production",
+        "distribution"
+      ]
+    },
+    "responsibility": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "prohibited_actions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "allowed_tools": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "autonomy": {
+      "enum": [
+        "read_only",
+        "draft_only",
+        "scoped_write",
+        "approval_gated_action"
+      ]
+    },
+    "approval_policy": {
+      "enum": [
+        "none",
+        "canonical_write",
+        "global_promotion",
+        "external_publication",
+        "per_action"
+      ]
+    },
+    "model_policy": {
+      "type": "object",
+      "required": [
+        "tier",
+        "provider_neutral"
+      ],
+      "properties": {
+        "tier": {
+          "enum": [
+            "fast",
+            "balanced",
+            "reasoning"
+          ]
+        },
+        "provider_neutral": {
+          "const": true
+        },
+        "max_retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "additionalProperties": false
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$"
+    },
+    "role": {
+      "enum": [
+        "coordinator",
+        "architect",
+        "analyst",
+        "implementer",
+        "test_engineer",
+        "reviewer",
+        "operations_monitor"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "responsibilities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "anti_jobs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "filesystem",
+        "git",
+        "tools",
+        "secrets",
+        "external_actions"
+      ],
+      "properties": {
+        "filesystem": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "none",
+                "read_only",
+                "scoped_write"
+              ]
+            },
+            "write_scope": {
+              "enum": [
+                "none",
+                "task_owner_files"
+              ]
+            }
+          }
+        },
+        "git": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "push",
+            "merge"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "none",
+                "read_only",
+                "branch_write"
+              ]
+            },
+            "push": {
+              "type": "boolean"
+            },
+            "merge": {
+              "type": "boolean"
+            }
+          }
+        },
+        "tools": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "allow",
+            "deny"
+          ],
+          "properties": {
+            "allow": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "deny": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "secrets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "access"
+          ],
+          "properties": {
+            "access": {
+              "enum": [
+                "none",
+                "explicit_grant"
+              ]
+            }
+          }
+        },
+        "external_actions": {
+          "enum": [
+            "none",
+            "approval_required"
+          ]
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providers"
+      ],
+      "properties": {
+        "providers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "claude",
+              "codex",
+              "cursor",
+              "gemini",
+              "grok"
+            ]
+          }
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed_scopes",
+        "excluded_sensitivity",
+        "max_tokens"
+      ],
+      "properties": {
+        "allowed_scopes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "global",
+              "project",
+              "repository",
+              "task"
+            ]
+          }
+        },
+        "excluded_sensitivity": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "confidential",
+              "restricted"
+            ]
+          }
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 100000
+        }
+      }
+    },
+    "output_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "required_fields"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "markdown",
+            "json"
+          ]
+        },
+        "required_fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "before_execution",
+        "before_external_action",
+        "before_completion"
+      ],
+      "properties": {
+        "before_execution": {
+          "enum": [
+            "none",
+            "human_plan"
+          ]
+        },
+        "before_external_action": {
+          "enum": [
+            "none",
+            "action_bound_human"
+          ]
+        },
+        "before_completion": {
+          "enum": [
+            "none",
+            "action_bound_human"
+          ]
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}
