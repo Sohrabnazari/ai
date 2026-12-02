@@ -2,5 +2,6 @@
   "frontend-workflow": "skills/frontend-workflow",
   "review-loop": "skills/review-loop",
   "multi-agent-evaluation": "skills/multi-agent-evaluation",
-  "agent-toolchain-integration": "skills/agent-toolchain-integration"
+  "agent-toolchain-integration": "skills/agent-toolchain-integration",
+  "architecture-learning-lab": "skills/architecture-learning-lab"
 }
