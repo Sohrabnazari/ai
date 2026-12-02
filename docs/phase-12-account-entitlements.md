@@ -151,53 +151,12 @@ The catalog deliberately does not translate plan tiers into fixed token quotas o
 Official sources and their capture date are recorded in `registry/claude-plan-entitlements.json`. See also [Claude pricing](https://claude.com/pricing), [Claude Code plan access](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [Claude Code usage and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code), and [usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work).
 
 
-## P9 — Tier-aware entitlement decision evaluator
+## Native Claude auth probe (stacked follow-up)
 
-P9 consumes the P8 Claude account evidence and returns a deterministic dispatch eligibility decision. It is deliberately separate from the live AI Coding Hub scheduler.
+The companion native-discovery PR uses the documented read-only `claude auth status` command. The official CLI reference states that it returns JSON containing login state and `authMethod`; it does not report plan tier or remaining usage. The probe parses only those allowlisted fields, ignores raw output and identifiers, and checks only the presence (never the value) of `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`. It classifies only `authMethod=claude.ai` as subscription authentication; `oauth_token` remains ambiguous because `claude auth login --console` also supports API-usage billing.
 
-### Decision inputs and gates
+After the probe, the operator confirms the plan in Settings > Billing, current usage in `/usage` or Settings > Usage, and model aliases in `/model`. These UI-entered observations are labelled **observed**. They cannot satisfy P7's authoritative usage gate or authorize unattended dispatch. Unknown, stale, near-limit or limit-reached usage remains fail-closed.
 
-- Subscription status must be active or trial; expired/suspended subscriptions are blocked and unknown status requires human review.
-- Authentication must be verified and no older than 60 minutes. An API-key environment ambiguity blocks the subscription-only route.
-- Plan evidence must be verified and no older than 7 days.
-- Requested model alias must appear in the exact current Claude Code model observation, no older than 24 hours. Plan tier never grants access to Opus, Fable, or another alias.
-- Usage must be authoritative and no older than 15 minutes. Unknown/estimated usage requires human review; an authoritative limit pauses.
-- API billing and external-provider fallback are disabled. The plan catalog's maximum concurrency remains two; premium tier does not raise it.
+The local snapshot is written with mode 0600, create-only behavior, symlink rejection, and a guard against paths inside this public repository. It stores no email, provider account ID, config directory, OAuth token, API key value, raw command output or billing details.
 
-### Decision states
-
-| Decision | Meaning |
-|---|---|
-| eligible | Fresh authentication, active subscription, verified plan, requested model, and authoritative available usage |
-| needs_human | Missing, stale, unknown, estimated, near-limit, or ambiguous evidence |
-| paused | Authoritative usage says the limit is reached |
-| blocked | Unsupported provider/auth, API-key ambiguity, expired/suspended plan, non-subscription billing, or requested model absent from runtime evidence |
-
-### P9 artifacts and validation
-
-- Decision contract: schemas/account-entitlement-decision.schema.json
-- Local evaluator: tools/account_entitlement_decision.py
-- Regression suite: tests/machine/test_account_entitlement_decision.py (26 tests)
-- CI: the existing Phase 12 entitlement workflow now compiles and runs P9 in addition to P7/P8 checks.
-
-Run the local evaluator with a private snapshot outside Git:
-
-~~~bash
-python3 tools/account_entitlement_decision.py --snapshot ~/.config/ai-dev-kit/accounts/claude-primary.json --model sonnet
-python3 tests/machine/test_account_entitlement_decision.py
-~~~
-
-The synthetic Max/Ultra/unknown fixtures are test data only. They do not represent the operator's real plan, remaining quota, authentication, or model access.
-
-### P9 delivery progress
-
-| Sub-phase | Deliverable | Artifact state | Live runtime |
-|---|---|---|---|
-| P9.1 | Reuse P8 account snapshot and dated plan catalog | Present | Not implemented |
-| P9.2 | Fresh auth, active-plan and billing-mode gates | Present | Not implemented |
-| P9.3 | Exact runtime model capability gate | Present | Not implemented |
-| P9.4 | Authoritative usage and pause/needs-human states | Present | Not implemented |
-| P9.5 | Decision schema, evaluator, 26 tests, CI and docs | Present; CI pending | Not implemented |
-| P9.6 | Hub dispatch integration and live account adapter | Planned | Not implemented |
-
-**P9 artifact coverage: 5/6 (83.3%). Live runtime integration: 0/1.** CI and owner review remain gates. No account was inspected and no provider task was dispatched.
+Reference: [Claude Code CLI reference — `claude auth status`](https://code.claude.com/docs/en/cli-reference#cli-commands).

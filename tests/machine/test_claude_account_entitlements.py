@@ -4,8 +4,8 @@ import copy
 import json
 import sys
 import tempfile
-import stat
 import unittest
+from unittest.mock import Mock
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -57,63 +57,6 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertEqual(result["status"], "eligible")
         self.assertTrue(result["advanced_model_available"])
 
-    def test_template_is_private_and_written_outside_repository(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            output = account.write_template(Path(temporary) / "accounts" / "claude.json")
-            self.assertTrue(output.is_file())
-            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o600)
-            self.assertFalse(output.is_relative_to(ROOT))
-
-
-    def test_usage_evidence_requires_capture_mode_without_key_error(self):
-        snapshot = load_fixture("claude-account-entitlement-max.example.json")
-        del snapshot["usage_evidence"]["capture_mode"]
-        with self.assertRaisesRegex(account.AccountError, "Invalid usage_evidence fields"):
-            account.validate_snapshot(snapshot, catalog())
-
-    def test_fable_52_uses_exact_release_model_alias(self):
-        snapshot = load_fixture("claude-account-entitlement-max.example.json")
-        snapshot["available_model_aliases"].append("claude-fable-5-2")
-        result = account.recommend(snapshot, catalog(), self.NOW)
-        self.assertTrue(result["fable_model_visible_in_runtime"])
-        self.assertTrue(result["fable_available_by_plan_and_runtime"])
-        self.assertEqual(result["fable_entitlement"], "included_with_separate_weekly_limit")
-
-    def test_legacy_fable_alias_does_not_prove_fable_52_access(self):
-        snapshot = load_fixture("claude-account-entitlement-max.example.json")
-        snapshot["available_model_aliases"].append("fable")
-        result = account.recommend(snapshot, catalog(), self.NOW)
-        self.assertFalse(result["fable_model_visible_in_runtime"])
-        self.assertFalse(result["fable_available_by_plan_and_runtime"])
-
-    def test_pro_fable_visibility_does_not_imply_included_allowance(self):
-        snapshot = load_fixture("claude-account-entitlement-max.example.json")
-        snapshot["plan_tier"] = "pro"
-        snapshot["available_model_aliases"].append("claude-fable-5-2")
-        result = account.recommend(snapshot, catalog(), self.NOW)
-        self.assertTrue(result["fable_model_visible_in_runtime"])
-        self.assertFalse(result["fable_available_by_plan_and_runtime"])
-        self.assertEqual(result["fable_entitlement"], "usage_credits_only")
-
-    def test_cli_template_uses_private_writer_and_refuses_repository_path(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            output = Path(temporary) / "accounts" / "claude.json"
-            self.assertEqual(account.main(["template", "--output", str(output)]), 0)
-            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o600)
-        self.assertEqual(account.main(["template", "--output", str(ROOT / "unsafe-account.json")]), 2)
-
-    def test_template_refuses_to_write_inside_public_repository(self):
-        with self.assertRaisesRegex(account.AccountError, "outside the public repository"):
-            account.write_template(ROOT / "account-snapshot.json")
-
-    def test_template_does_not_overwrite_an_existing_snapshot(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            output = Path(temporary) / "existing.json"
-            output.write_text("keep", encoding="utf-8")
-            with self.assertRaises(FileExistsError):
-                account.write_template(output)
-            self.assertEqual(output.read_text(encoding="utf-8"), "keep")
-
     def test_max_subscription_is_eligible_with_fresh_authoritative_evidence(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
         result = account.recommend(snapshot, catalog(), self.NOW)
@@ -163,13 +106,6 @@ class AccountEntitlementTests(unittest.TestCase):
         result = account.recommend(snapshot, catalog(), self.NOW)
         self.assertEqual(result["status"], "blocked")
 
-    def test_manual_usage_observation_never_authorizes_dispatch(self):
-        snapshot = load_fixture("claude-account-entitlement-max.example.json")
-        snapshot["usage_evidence"]["confidence"] = "observed"
-        snapshot["usage_evidence"]["capture_mode"] = "manual_observation"
-        result = account.recommend(snapshot, catalog(), self.NOW)
-        self.assertEqual(result["status"], "needs_human")
-
     def test_unknown_or_estimated_usage_never_allows_dispatch(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
         snapshot["usage_evidence"]["confidence"] = "estimated"
@@ -203,24 +139,6 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertEqual(result["recommended_default_model"], "haiku")
         self.assertFalse(result["advanced_model_available"])
 
-    def test_team_premium_fable_is_included_only_after_admin_plan_confirmation(self):
-        snapshot = load_fixture("claude-account-entitlement-max.example.json")
-        snapshot["plan_tier"] = "team_premium"
-        snapshot["plan_evidence"]["source"] = "team_admin"
-        snapshot["available_model_aliases"].append("claude-fable-5-2")
-        result = account.recommend(snapshot, catalog(), self.NOW)
-        self.assertTrue(result["fable_available_by_plan_and_runtime"])
-        self.assertEqual(result["fable_entitlement"], "included_with_separate_weekly_limit_and_eligible_reset")
-
-    def test_team_standard_fable_requires_usage_credits_after_promotion(self):
-        snapshot = load_fixture("claude-account-entitlement-max.example.json")
-        snapshot["plan_tier"] = "team_standard"
-        snapshot["plan_evidence"]["source"] = "team_admin"
-        snapshot["available_model_aliases"].append("claude-fable-5-2")
-        result = account.recommend(snapshot, catalog(), self.NOW)
-        self.assertFalse(result["fable_available_by_plan_and_runtime"])
-        self.assertEqual(result["fable_entitlement"], "usage_credits_only_after_2026_11_16")
-
     def test_team_plan_requires_admin_evidence(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
         snapshot["plan_tier"] = "team_premium"
@@ -241,13 +159,6 @@ class AccountEntitlementTests(unittest.TestCase):
         snapshot["email"] = "private@example.invalid"
         with self.assertRaisesRegex(account.AccountError, "Private or credential"):
             account.validate_snapshot(snapshot, catalog())
-
-    def test_enterprise_seat_usage_billing_is_not_subscription_allowance(self):
-        for tier in ("enterprise_seat", "enterprise_usage_based"):
-            snapshot = load_fixture("claude-account-entitlement-max.example.json")
-            snapshot["plan_tier"] = tier
-            result = account.recommend(snapshot, catalog(), self.NOW)
-            self.assertEqual(result["status"], "blocked")
 
     def test_api_payg_is_not_misrepresented_as_subscription(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
@@ -283,6 +194,204 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertFalse(data["capacity_policy"]["tier_may_raise_concurrency"])
         self.assertTrue(data["capacity_policy"]["actual_usage_gate_required_before_each_run"])
 
+
+
+    def test_native_auth_probe_reads_only_sanitized_json_fields(self):
+        payload = {
+            "loggedIn": True,
+            "authMethod": "claude.ai",
+            "email": "private@example.invalid",
+            "accountId": "private-account-id",
+            "configDirectory": "/home/private/.claude",
+        }
+        runner = Mock(return_value=type("Completed", (), {
+            "returncode": 0,
+            "stdout": json.dumps(payload),
+            "stderr": "private diagnostic output",
+        })())
+        result = account.probe_claude_auth(
+            runner=runner,
+            which=lambda name: "/usr/bin/claude",
+            environ={},
+            now=self.NOW,
+        )
+        self.assertEqual(result["probe_status"], "authenticated")
+        self.assertEqual(result["auth_kind"], "claude_account")
+        self.assertEqual(result["authentication_state"], "verified")
+        self.assertNotIn("email", json.dumps(result))
+        self.assertNotIn("accountId", json.dumps(result))
+        runner.assert_called_once_with(
+            ["/usr/bin/claude", "auth", "status"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+
+    def test_native_auth_probe_uses_documented_exit_code_without_login_flag(self):
+        runner = Mock(return_value=type("Completed", (), {
+            "returncode": 0,
+            "stdout": json.dumps({"authMethod": "claude.ai"}),
+            "stderr": "",
+        })())
+        result = account.probe_claude_auth(
+            runner=runner,
+            which=lambda name: "/usr/bin/claude",
+            environ={},
+            now=self.NOW,
+        )
+        self.assertTrue(result["logged_in"])
+        self.assertEqual(result["auth_kind"], "claude_account")
+        self.assertEqual(result["authentication_state"], "verified")
+
+    def test_api_key_environment_presence_overrides_subscription_auth_kind(self):
+        runner = Mock(return_value=type("Completed", (), {
+            "returncode": 0,
+            "stdout": json.dumps({"loggedIn": True, "authMethod": "claude.ai"}),
+            "stderr": "",
+        })())
+        result = account.probe_claude_auth(
+            runner=runner,
+            which=lambda name: "/usr/bin/claude",
+            environ={"ANTHROPIC_API_KEY": "must-never-be-returned"},
+            now=self.NOW,
+        )
+        self.assertTrue(result["api_key_env_present"])
+        self.assertEqual(result["auth_kind"], "api_key")
+        self.assertNotIn("must-never-be-returned", json.dumps(result))
+
+    def test_oauth_token_is_ambiguous_between_subscription_and_console_billing(self):
+        runner = Mock(return_value=type("Completed", (), {
+            "returncode": 0,
+            "stdout": json.dumps({"loggedIn": True, "authMethod": "oauth_token"}),
+            "stderr": "",
+        })())
+        result = account.probe_claude_auth(
+            runner=runner,
+            which=lambda name: "/usr/bin/claude",
+            environ={},
+            now=self.NOW,
+        )
+        self.assertTrue(result["logged_in"])
+        self.assertEqual(result["auth_kind"], "unknown")
+
+    def test_auth_token_environment_presence_also_blocks_subscription_auth(self):
+        runner = Mock(return_value=type("Completed", (), {
+            "returncode": 0,
+            "stdout": json.dumps({"loggedIn": True, "authMethod": "claude.ai"}),
+            "stderr": "",
+        })())
+        result = account.probe_claude_auth(
+            runner=runner,
+            which=lambda name: "/usr/bin/claude",
+            environ={"ANTHROPIC_AUTH_TOKEN": "must-never-be-returned"},
+            now=self.NOW,
+        )
+        self.assertTrue(result["api_key_env_present"])
+        self.assertEqual(result["auth_kind"], "api_key")
+        self.assertNotIn("must-never-be-returned", json.dumps(result))
+
+    def test_native_auth_probe_handles_missing_cli_and_invalid_json(self):
+        missing = account.probe_claude_auth(which=lambda name: None, environ={}, now=self.NOW)
+        self.assertEqual(missing["probe_status"], "cli_missing")
+        self.assertEqual(missing["authentication_state"], "unknown")
+        runner = Mock(return_value=type("Completed", (), {
+            "returncode": 0, "stdout": "not-json", "stderr": "private output"
+        })())
+        invalid = account.probe_claude_auth(
+            runner=runner, which=lambda name: "/usr/bin/claude", environ={}, now=self.NOW
+        )
+        self.assertEqual(invalid["probe_status"], "invalid_response")
+        self.assertNotIn("private output", json.dumps(invalid))
+
+    def test_ultra_capture_requires_explicit_settings_and_usage_confirmation(self):
+        probe = {
+            "probe_status": "authenticated",
+            "cli_available": True,
+            "logged_in": True,
+            "auth_kind": "claude_account",
+            "api_key_env_present": False,
+            "authentication_state": "verified",
+            "authentication_observed_at": self.NOW.isoformat(),
+        }
+        answers = iter(["ultra", "yes", "active", "yes", "yes", "available", "yes", "haiku, sonnet, opus"])
+        snapshot = account.capture_account_snapshot(
+            probe, "claude-primary", input_fn=lambda prompt: next(answers), now=self.NOW
+        )
+        self.assertEqual(snapshot["plan_tier"], "ultra")
+        self.assertEqual(snapshot["auth_method"], "claude_subscription")
+        self.assertEqual(snapshot["plan_evidence"]["source"], "claude_settings_billing")
+        self.assertEqual(snapshot["subscription_status"], "active")
+        self.assertEqual(snapshot["ultra_verification"], "verified")
+        self.assertEqual(snapshot["usage_evidence"]["confidence"], "observed")
+        self.assertEqual(snapshot["usage_evidence"]["capture_mode"], "manual_observation")
+        self.assertEqual(snapshot["models_source"], "claude_code_model")
+        self.assertEqual(snapshot["available_model_aliases"], ["haiku", "opus", "sonnet"])
+        account.validate_snapshot(snapshot, catalog())
+
+    def test_manual_usage_observation_never_authorizes_automated_dispatch(self):
+        probe = {
+            "probe_status": "authenticated", "cli_available": True, "logged_in": True,
+            "auth_kind": "claude_account", "api_key_env_present": False,
+            "authentication_state": "verified", "authentication_observed_at": self.NOW.isoformat(),
+        }
+        answers = iter(["max", "yes", "active", "yes", "available", "yes", "haiku, sonnet"])
+        snapshot = account.capture_account_snapshot(
+            probe, "claude-primary", input_fn=lambda prompt: next(answers), now=self.NOW
+        )
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertEqual(snapshot["usage_evidence"]["confidence"], "observed")
+        self.assertEqual(result["status"], "needs_human")
+        self.assertIn("not authoritatively available", result["reason"])
+
+    def test_enterprise_usage_billing_is_not_subscription_allowance(self):
+        for tier in ("enterprise_seat", "enterprise_usage_based"):
+            snapshot = load_fixture("claude-account-entitlement-max.example.json")
+            snapshot["plan_tier"] = tier
+            result = account.recommend(snapshot, catalog(), self.NOW)
+            self.assertEqual(result["status"], "blocked")
+
+    def test_unverified_plan_never_becomes_subscription_auth(self):
+        probe = {
+            "probe_status": "authenticated",
+            "cli_available": True,
+            "logged_in": True,
+            "auth_kind": "claude_account",
+            "api_key_env_present": False,
+            "authentication_state": "verified",
+            "authentication_observed_at": self.NOW.isoformat(),
+        }
+        answers = iter(["ultra", "no", "no", "no", "no"])
+        snapshot = account.capture_account_snapshot(
+            probe, "claude-primary", input_fn=lambda prompt: next(answers), now=self.NOW
+        )
+        self.assertEqual(snapshot["plan_evidence"]["state"], "unverified")
+        self.assertEqual(snapshot["auth_method"], "unknown")
+        self.assertEqual(snapshot["subscription_status"], "unknown")
+
+    def test_private_snapshot_is_mode_600_and_never_overwrites(self):
+        snapshot = account.make_template()
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "claude-account.json"
+            saved = account.write_private_snapshot(output, snapshot)
+            self.assertEqual(saved.stat().st_mode & 0o777, 0o600)
+            with self.assertRaisesRegex(account.AccountError, "Refusing to overwrite"):
+                account.write_private_snapshot(output, snapshot)
+
+    def test_private_snapshot_rejects_symlink_destination(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "target.json"
+            link = Path(directory) / "account.json"
+            link.symlink_to(target)
+            with self.assertRaisesRegex(account.AccountError, "symlink"):
+                account.write_private_snapshot(link, account.make_template())
+            self.assertFalse(target.exists())
+
+    def test_private_snapshot_refuses_public_repository_paths(self):
+        output = account.ROOT / ".account-snapshot-test.json"
+        with self.assertRaisesRegex(account.AccountError, "inside the public repository"):
+            account.write_private_snapshot(output, account.make_template())
+        self.assertFalse(output.exists())
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,14 +1,37 @@
 # Changelog
 
-## Unreleased — Phase 12 P5 safe project attachment
+## Unreleased — Phase 12 P8 native Claude account preflight
 
-- Extended the existing safe installer with an explicit Claude project attach command; the default pack install behavior remains unchanged.
-- Added manifest-declared Claude agent projections using create-if-missing and a hooks-only JSON settings projection that preserves unowned settings and rejects drift in managed settings.
-- Included native projection files in the existing ownership lock, transaction backups, and all-or-nothing rollback.
-- Added manual skill CLI command reporting without executing npx or changing project skills automatically.
-- Added schema/manifest validation and installer integration coverage for dry-run, preservation, drift, symlink and rollback behavior.
-- No model selection, permissions, sandbox, MCP, global settings, or root project instruction files are automatically modified.
+- Added a read-only `claude auth status` JSON probe with allowlisted auth fields only.
+- Added guided plan/usage/model confirmation and private local snapshot capture with mode 0600, create-only, symlink and repository-path protections.
+- Manual usage transcription is recorded as observed, never authoritative; P7 remains the dispatch gate.
+- No credentials, raw CLI output, account identifiers, private billing data, or live account quota are stored in Git.
 
+## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
+
+- Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
+- Added fail-closed eligibility checks for account state, authentication freshness, plan evidence, exact model capability, and authoritative usage freshness.
+- Added account selection rules: one eligible subscription may be recommended; multiple eligible subscriptions require operator choice; API candidates are approval-gated and never selected automatically.
+- Explicitly prohibited plan-tier-as-capability inference, quota pooling, identity switching, automatic rotation, automatic upgrades, and silent API fallback.
+- Added an Anthropic/Claude plan catalog and operator-guided local evidence helper for /status, /usage, /model, and Settings > Billing. No provider login, private API call, or credential read is performed.
+- Added synthetic Max/Ultra/unknown fixtures, privacy/freshness/selection regression tests, and a dedicated CI workflow that also re-runs inherited P7 recovery tests.
+- P8 remains a draft contract slice: local-private inventory storage, provider-specific discovery adapters, and live Hub routing remain future runtime work.
+
+## Unreleased — Phase 12 P7 usage-aware recovery
+
+- Added versioned checkpoint, authoritative subscription-usage gate, and append-only recovery-event schemas.
+- Added a policy registry that bounds concurrency to two sessions and retries to two, prohibits API/external-provider fallback, and requires human approval for resume.
+- Added synthetic checkpoint/usage/event fixtures, a standard-library consistency validator, and regression tests for unknown usage, estimated quota, invalid transitions, approval gates, and privacy exclusions.
+- Reused the Phase 11 usage-event contract and Phase 12 P6 runtime capability ledger; no duplicate usage ledger or live scheduler is introduced.
+- P7 contract work is in progress; runtime checkpoint storage and live pause/resume evidence remain pending.
+
+## Unreleased — Phase 12 P6 Claude Code runtime compatibility evidence
+
+- Added a versioned capability evidence schema and an explicitly unverified example for sessions, subagents, worktrees, cancellation, and structured output.
+- Added a private local evidence ledger that captures only CLI version/host metadata and SHA-256 evidence digests; raw prompts, output, credentials, and private paths are never stored.
+- Added a runbook with bounded operator-run test scenarios and exact CLI references.
+- Reused PR #61's existing Haiku JSON preflight rather than duplicating its bounded edit test.
+- Added standard-library regression tests and CI validation. Live authenticated runtime checks remain pending; P6 is in progress, not complete.
 
 ## Unreleased — Phase 12 Portable Claude Max machine kit
 
@@ -83,3 +106,18 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+## Unreleased — Phase 12 P8 account entitlement discovery
+
+- Added a provider-neutral, privacy-safe account entitlement snapshot schema and a synthetic fixture.
+- Added a tier-aware eligibility policy that prefers already connected eligible accounts but requires fresh authentication and runtime model/tool capability evidence.
+- Explicitly disabled quota pooling, account identity switching, automatic account rotation, automatic plan upgrades, and unapproved API fallback.
+- Added a standard-library contract validator, safety regression tests, and a dedicated GitHub Actions workflow.
+- Real account inventory and provider entitlement adapters remain local-runtime work; no live account was queried and no real account details are committed.
+
+- Added the first provider-specific Claude account profile, published-plan entitlement catalog, local doctor/template/validate/recommend commands, and synthetic Free/Max/Ultra/unknown fixtures. Verified Ultra behavior is gated by explicit verification; plan tier never raises the two-session concurrency cap.
+- Added explicit active/trial/expired/suspended subscription status and fresh authentication evidence; stale authentication, expired/suspended plans, unknown status, stale usage, and unverified model access fail closed.
+- Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
+- Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
+- Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
