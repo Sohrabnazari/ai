@@ -49,7 +49,7 @@ The safe manager is `installer/manage.py`. It is intentionally separate from the
 
 Pack files are staged under `.ai/vendor/packs/<pack-id>/`. The project lockfile is `.ai/lock.json`; backups are stored under `.ai/backups/<UTC timestamp>/`.
 
-The manager supports plan, dry-run install, explicit install --apply, opt-in attach, status, and rollback. Pack files remain under .ai/vendor. The attach command may project declared Claude agent files under .claude/agents and a hooks-only fragment into .claude/settings.json. It rejects path traversal, duplicate destinations, unknown packs, dependency cycles, and symlinked managed paths. Unowned agent files are preserved; existing unowned Claude settings are never merged or overwritten. A drifted managed settings file aborts the whole operation before writes. Apply uses temporary files, backups, and atomic replacement.
+The manager supports plan, dry-run install, explicit install --apply, status, and rollback. It rejects path traversal, duplicate destinations, unknown packs, dependency cycles, unowned existing files, and locally modified or symlinked managed paths. A conflict aborts before any write. Apply uses temporary files, backups, and atomic replacement.
 
 Rollback checks the transaction lockfile, installed file hashes, and backup hashes before restoring anything. A post-install local edit blocks the entire rollback instead of being overwritten or partially restored.
 
@@ -95,7 +95,7 @@ This phase does not remove other provider adapters or provider-neutral agent con
 
 ## Machine portability boundary (Phase 12)
 
-The machine profile and export/import utility are distribution tooling, not a remote runtime. They carry only an allowlisted profile and integrity manifest. Authentication, local settings, secrets, private Brain data, project checkouts, task state and worker artifacts remain local or in their owning runtime. Use installer/machine.py for machine profiles and installer/manage.py for project packs and explicitly requested provider projections; do not merge these responsibilities.
+The machine profile and export/import utility are distribution tooling, not a remote runtime. They carry only an allowlisted profile and integrity manifest. Authentication, local settings, secrets, private Brain data, project checkouts, task state and worker artifacts remain local or in their owning runtime. Use installer/machine.py for machine profiles and installer/manage.py for project packs; do not merge these responsibilities.
 
 
 ### Cross-platform bootstrap (Phase 12 P4)
@@ -103,6 +103,15 @@ The machine profile and export/import utility are distribution tooling, not a re
 `installer/bootstrap.py` is a separate, explicit machine prerequisite bootstrap. `plan` is read-only; `apply` executes only fixed argument vectors for detected OS package managers. It does not invoke a shell, run remote installer scripts, inspect authentication, transfer credentials, change project files, or edit native Claude settings. Linux native Claude Code installation remains a manual command for the operator to review and run. The machine bootstrap does not replace `installer/manage.py` or `installer/machine.py`.
 
 
-### Safe project attachment (Phase 12 P5)
+### Usage-aware run recovery (Phase 12 P7)
 
-Project attachment extends the existing `installer/manage.py`; it does not create a second installer. The default install path still stages pack payloads under `.ai/vendor/`. The explicit `attach --provider claude` path additionally projects only manifest-declared Claude agent files and a hooks-only settings fragment. Agent destinations use create-if-missing. The settings fragment is merged only when the destination is absent or already owned and hash-unchanged; existing unowned settings are preserved and reported for manual review. Skills remain a separate CLI install workflow. Every written file is recorded in the existing lock and transaction backup so rollback covers both vendor payloads and native projections.
+The recovery contracts define checkpoints, authoritative subscription-usage decisions, and append-only run events. The AI Coding Hub runtime owns checkpoint persistence and execution. Raw prompts, model outputs, credentials, session IDs, and private paths are excluded. Unknown usage pauses for human review; token/API-equivalent estimates are never treated as subscription allowance. Same-session resume requires P6 runtime evidence, and all resume operations require explicit human approval.
+
+
+## Subscription account entitlement and capacity (Phase 13)
+
+Phase 13 adds a privacy-safe account snapshot and evidence-based capacity decision contract. The distribution repository owns schemas, synthetic fixtures, policy examples and local decision logic; the AI Coding Hub owns live provider account discovery, secret injection, authoritative usage ingestion, scheduling and operator dashboard runtime.
+
+Plan tiers are provider-defined and versioned rather than hard-coded to mutable commercial plan names. Authentication does not prove plan entitlement; a CLI token count does not prove remaining subscription allowance. Only documented provider entitlement/usage sources can authorize automatic capacity growth. Operator attestations remain display-only.
+
+Capacity is bounded by the minimum of verified tier limits, runtime-tested concurrency, operator limits, policy ceilings and authoritative usage state. The initial ceiling is two global sessions and two per account. Growth requires repeated authoritative observations, successful canary tasks and explicit operator approval. Automatic account rotation, quota failover, API fallback and mid-task identity changes are prohibited.

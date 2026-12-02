@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit; Phase 13 adds subscription account entitlement discovery and evidence-based capacity scaling. Runtime evidence is reported separately.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -249,13 +249,13 @@
       "name": "Agent Intelligence & Compatibility (Phase 10)",
       "items": [
         {
-          "id": "G1",
+          "id": "I1",
           "title": "Research source catalog and governance",
           "state": "in_progress",
           "evidence": "feat/agent-intelligence-compatibility-phase-10-2026-11-29"
         },
         {
-          "id": "G2",
+          "id": "I2",
           "title": "Versioned provider-independent agent profiles",
           "state": "planned",
           "depends_on": [
@@ -263,7 +263,7 @@
           ]
         },
         {
-          "id": "G3",
+          "id": "I3",
           "title": "Instruction and prompt-pattern registry",
           "state": "planned",
           "depends_on": [
@@ -271,7 +271,7 @@
           ]
         },
         {
-          "id": "G4",
+          "id": "I4",
           "title": "Scope-safe context compiler contract",
           "state": "planned",
           "depends_on": [
@@ -280,7 +280,7 @@
           ]
         },
         {
-          "id": "G5",
+          "id": "I5",
           "title": "Provider-neutral workflow catalog",
           "state": "planned",
           "depends_on": [
@@ -289,7 +289,7 @@
           ]
         },
         {
-          "id": "G6",
+          "id": "I6",
           "title": "Provider compatibility and version registry",
           "state": "planned",
           "depends_on": [
@@ -297,22 +297,22 @@
           ]
         },
         {
-          "id": "G7",
+          "id": "I7",
           "title": "Agent evaluation and regression harness",
           "state": "planned",
           "depends_on": [
-            "G2",
-            "G3",
-            "G4",
-            "G6"
+            "I2",
+            "I3",
+            "I4",
+            "I6"
           ]
         },
         {
-          "id": "G8",
+          "id": "I8",
           "title": "Research ingestion and reviewed promotion pipeline",
           "state": "planned",
           "depends_on": [
-            "G1",
+            "I1",
             "B3",
             "B6"
           ]
@@ -372,43 +372,43 @@
       "name": "Claude Subscription Orchestration & Efficiency (Phase 11)",
       "items": [
         {
-          "id": "I1",
+          "id": "W1",
           "title": "Claude subscription-only execution and billing boundary",
           "state": "in_progress",
           "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
         },
         {
-          "id": "I2",
+          "id": "W2",
           "title": "Runtime-discovered Claude Code model capability registry",
           "state": "in_progress",
           "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
         },
         {
-          "id": "I3",
+          "id": "W3",
           "title": "Task intelligence, complexity/risk scoring, and skill matching",
           "state": "in_progress",
           "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
         },
         {
-          "id": "I4",
+          "id": "W4",
           "title": "Capability-based model routing and evidence-based escalation",
           "state": "in_progress",
           "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
         },
         {
-          "id": "I5",
+          "id": "W5",
           "title": "Bounded agent orchestration, worktree ownership, and approvals",
           "state": "in_progress",
           "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
         },
         {
-          "id": "I6",
+          "id": "W6",
           "title": "Usage telemetry, efficiency metrics, and operator reporting",
           "state": "in_progress",
           "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
         },
         {
-          "id": "I7",
+          "id": "W7",
           "title": "Golden-task evaluation, feedback, and versioned policy governance",
           "state": "in_progress",
           "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
@@ -455,12 +455,12 @@
             "P1",
             "P4"
           ],
-          "evidence": "feat/phase-12-safe-project-attachment-2026-11-29"
+          "evidence": "parallel draft variants: PR #76, #78, #79"
         },
         {
           "id": "P6",
           "title": "Claude Code runtime compatibility and session evidence",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "P2",
             "P3"
@@ -470,7 +470,7 @@
         {
           "id": "P7",
           "title": "Usage-aware orchestration, pause/resume and recovery",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "P5",
             "P6"
@@ -498,6 +498,78 @@
             "P7"
           ],
           "evidence": "feat/phase-12-p9-dispatch-evaluator-canonical-2026-11-29"
+        }
+      ]
+    },
+    {
+      "id": "subscription-account-capacity",
+      "name": "Subscription account entitlement and capacity discovery (Phase 13)",
+      "items": [
+        {
+          "id": "G1",
+          "title": "Privacy-safe multi-provider subscription account inventory",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29"
+        },
+        {
+          "id": "G2",
+          "title": "Provider-defined premium tier discovery and provenance",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "G1"
+          ]
+        },
+        {
+          "id": "G3",
+          "title": "Authoritative usage-window and reset observation",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "G1",
+            "G2"
+          ]
+        },
+        {
+          "id": "G4",
+          "title": "Runtime-tested per-account concurrency capability",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "G2"
+          ]
+        },
+        {
+          "id": "G5",
+          "title": "Evidence-based account and aggregate capacity calculator",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "G2",
+            "G3",
+            "G4"
+          ]
+        },
+        {
+          "id": "G6",
+          "title": "Canary-gated scaling and explicit account assignment",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "G5"
+          ]
+        },
+        {
+          "id": "G7",
+          "title": "Operator visibility, privacy validation and CI conformance",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "G1",
+            "G3",
+            "G5",
+            "G6"
+          ]
         }
       ]
     },
@@ -586,7 +658,7 @@
             "R27",
             "R28",
             "R29",
-            "G7"
+            "I7"
           ],
           "evidence": "feat/model-skill-routing-evaluation-phase-11-2026-11-29"
         },
@@ -637,7 +709,7 @@
           "depends_on": [
             "C11",
             "A2",
-            "G6"
+            "I6"
           ]
         },
         {
@@ -668,7 +740,7 @@
             "C13",
             "C14",
             "C15",
-            "G7"
+            "I7"
           ]
         },
         {
@@ -698,7 +770,7 @@
           "evidence": "feat/phase-11-adaptive-provider-routing-2026-11-29",
           "depends_on": [
             "H0",
-            "G6",
+            "I6",
             "F3"
           ]
         },
@@ -709,7 +781,7 @@
           "depends_on": [
             "R18",
             "A2",
-            "G6"
+            "I6"
           ]
         },
         {
@@ -729,7 +801,7 @@
           "depends_on": [
             "R19",
             "A4",
-            "G5"
+            "I5"
           ]
         },
         {
@@ -765,7 +837,7 @@
             "R21",
             "R22",
             "R23",
-            "G7"
+            "I7"
           ]
         },
         {
@@ -1567,8 +1639,8 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 15,
-    "in_progress": 73,
-    "planned": 78,
+    "in_progress": 82,
+    "planned": 76,
     "complete": 3
   }
 }

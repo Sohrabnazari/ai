@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "decision_id": "synthetic-capacity-decision-001",
+  "snapshot_id": "synthetic-account-snapshot-001",
+  "account_ref": "claude-slot-a",
+  "evaluated_at": "2026-11-29T12:00:05Z",
+  "eligible": true,
+  "reason_codes": ["eligible"],
+  "capacity": { "provider_tier_cap": 2, "runtime_tested_cap": 1, "operator_cap": 1, "policy_cap": 2, "usage_cap": 2, "effective_cap": 1 },
+  "scaling": { "previous_cap": 1, "next_cap": 1, "action": "hold", "requires_operator_approval": true, "evidence_refs": ["synthetic-runtime-probe-001"] }
+}

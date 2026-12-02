@@ -104,7 +104,7 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, G1).
+- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, I1).
 - 24 planned milestones.
 
 ~~~mermaid
@@ -262,13 +262,13 @@ Phase 11 adds a Claude Code subscription-only execution policy. It does not add 
 
 | ID | Deliverable | State on this branch | Runtime evidence |
 |---|---|---|---|
-| I1 | Subscription-only execution and billing boundary | Contract added | Not run |
-| I2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
-| I3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
-| I4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
-| I5 | Bounded orchestration and human approvals | Safety policy added | Not run |
-| I6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
-| I7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
+| W1 | Subscription-only execution and billing boundary | Contract added | Not run |
+| W2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
+| W3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
+| W4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
+| W5 | Bounded orchestration and human approvals | Safety policy added | Not run |
+| W6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
+| W7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
 
 ### Phase 11 progress
 
@@ -300,30 +300,28 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 | P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
 | P2 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
 | P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
-| P4 | Cross-platform dependency bootstrap and upgrade | In progress | Dry-run, allowlisted package-manager actions and explicit apply gates; real-host verification pending |
-| P5 | Safe project attachment and native configuration projection | In progress | Existing installer attach command, Claude agent projection, hooks-only merge, ownership and rollback tests |
-| P6 | Claude Code runtime compatibility and session evidence | Planned | Pinned CLI matrix and live smoke tests for sessions, subagents, worktrees and cancellation |
+| P4 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
+| P5 | Safe project attachment and native configuration projection | In progress | PRs #76/#78/#79: competing project attachment approaches; select one canonical implementation before merge |
+| P6 | Claude Code runtime compatibility and session evidence | In progress | PRs #77/#80: competing compatibility-evidence approaches; this P7 stack uses #77 |
 | P7 | Usage-aware orchestration, pause/resume and recovery | Planned | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
 
 ### Phase 12 progress
 
-- Milestones: 5 of 7 in progress; 2 planned.
+- Milestones: 7 of 7 in progress; 0 planned; 0 accepted complete.
 - Profile schema and preset: added in this branch; CI result pending.
 - Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
 - Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
-- Cross-platform bootstrap: implemented; real-host installation verification remains pending.
-- Safe project attachment and Claude native projection: implemented as an opt-in extension of the existing installer; target-project smoke tests remain pending.
-- Live Claude Code runtime tests and quota-aware scheduler: not implemented.
+- P4 cross-platform bootstrap is in PR #60; P5 has competing drafts in PRs #76/#78/#79; P6 has competing drafts in PRs #77/#80; P7 recovery contracts are in this branch. Real-host installation, live CLI scenarios, and the runtime scheduler remain unverified.
 
 ```mermaid
 xychart-beta
   title "Phase 12 milestone state"
   x-axis ["In progress", "Planned"]
   y-axis "Milestones" 0 --> 7
-  bar [5, 2]
+  bar [7, 0]
 ```
 
-This chart reports milestone state, not effort-weighted completion. The five in-progress milestones remain open pending review and real-machine evidence. GitHub Actions run #598 passed; target-project attachment smoke tests remain pending. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. All seven milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 
@@ -331,8 +329,79 @@ This chart reports milestone state, not effort-weighted completion. The five in-
 |---|---:|---:|
 | Merged | 1 | 1.9% |
 | Open stacked draft PR | 6 | 11.3% |
-| In progress | 20 | 37.7% |
-| Planned | 26 | 49.1% |
+| In progress | 22 | 41.5% |
+| Planned | 24 | 45.3% |
 | **Total** | **53** | **100%** |
 
 Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
+
+
+~~~mermaid
+xychart-beta
+  title "Integrated roadmap milestones after P7"
+  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
+  y-axis "Milestones" 0 --> 24
+  bar [1, 6, 22, 24]
+~~~
+
+
+## Phase 13 — Subscription Account Entitlement and Capacity Discovery
+
+Phase 13 closes the gap between subscription usage gates (Phase 11/12) and actual account-level capacity. It inventories available provider accounts, verifies the provider-defined plan tier, checks authoritative usage windows, and scales concurrency only when entitlement and runtime evidence support it.
+
+| ID | Deliverable | Contract state | Runtime evidence |
+|---|---|---|---|
+| G1 | Privacy-safe account inventory | Added | No live accounts probed |
+| G2 | Provider-defined plan/tier discovery | Added | No live tier verified |
+| G3 | Authoritative usage-window and reset observation | Added | No live usage source connected |
+| G4 | Runtime-tested per-account concurrency | Added | No live concurrency probe |
+| G5 | Evidence-based account/global capacity calculator | Added | Synthetic fixture only |
+| G6 | Canary-gated scaling and explicit account assignment | Added | No live scale-up |
+| G7 | Operator visibility, privacy validation and CI | Added | CI pending |
+
+### Capacity policy
+
+`effective_account_cap = min(provider_tier_cap, runtime_tested_cap, operator_cap, policy_cap, usage_cap)`
+
+`effective_global_cap = min(sum(eligible_account_caps), global_policy_cap)`
+
+The initial policy starts at one session and caps the rollout at two global sessions and two per account. Premium tier alone does not grant more concurrency. Scale-up requires a verified tier, fresh authoritative usage, passed concurrency evidence, two consecutive usage observations, three successful canary tasks, and operator approval.
+
+Unknown or stale usage means zero automatic capacity and human review. Automatic identity rotation, quota failover, API billing fallback and mid-task account switching remain disabled.
+
+### Phase 13 progress
+
+- Subphases with contract artifacts: **7/7**.
+- Live account authentication/tier/usage probes: **0**.
+- Runtime concurrency evidence: **0/7 verified**.
+- Approved live capacity increases: **0**.
+
+```mermaid
+xychart-beta
+  title "Phase 13 contract coverage vs live runtime evidence"
+  x-axis ["Contract areas", "Runtime verified"]
+  y-axis "Subphases" 0 --> 7
+  bar [7, 0]
+```
+
+### Integrated roadmap snapshot after Phase 13
+
+The machine-readable registry now tracks **60 milestones across 13 numbered phases/workstreams**:
+
+| State | Count | Share |
+|---|---:|---:|
+| Merged | 1 | 1.7% |
+| Open stacked draft PR | 6 | 10.0% |
+| In progress | 29 | 48.3% |
+| Planned | 24 | 40.0% |
+| **Total** | **60** | **100%** |
+
+```mermaid
+xychart-beta
+  title "60 platform milestones by delivery state"
+  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
+  y-axis "Milestones" 0 --> 29
+  bar [1, 6, 29, 24]
+```
+
+These are roadmap item counts, not effort-weighted completion. The 7/7 figure refers to Phase 13 contract artifacts, not live account integration. The canonical snapshot is [registry/platform-roadmap.json](../registry/platform-roadmap.json).

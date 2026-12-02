@@ -210,15 +210,11 @@ python3 installer/machine.py detect
 python3 installer/machine.py doctor
 python3 installer/machine.py export --output ./claude-max-portable.tar.gz
 python3 installer/machine.py import ./claude-max-portable.tar.gz
-
-# Attach packs and opt-in Claude project files (dry-run first)
-python3 installer/manage.py attach /absolute/path/to/project frontend review-loop --provider claude
-python3 installer/manage.py attach /absolute/path/to/project frontend review-loop --provider claude --apply
 ```
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P5 are in progress; P6–P7 remain planned. P4 bootstrap and P5 safe project attachment are implemented as reviewable contract/code slices; real-host and target-project smoke tests remain pending.
+Phase 12 tracks 7 milestones: P1–P7 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. This branch stacks on P6 variant #77 and adds P7 recovery contracts; consolidate the competing P5/P6 drafts before merge.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -234,18 +230,45 @@ python3 installer/bootstrap.py upgrade
 
 The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#seven-milestones).
 
-P4 and P5 are **in progress**; Phase 12 has 5/7 milestones in progress and 2/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
+P4 is now **in progress**; Phase 12 has 4/7 milestones in progress and 3/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
 
 
-### Phase 12 P5 — safe project attachment
+### Phase 12 P6 — Claude Code runtime compatibility
 
-Use the existing safe installer to stage pack files and, only when requested, project Claude agents and the hooks-only settings fragment:
+The capability matrix separates CLI documentation/flag support from real runtime evidence. It records the exact CLI version and host, then tracks sessions, subagents, worktrees, cancellation, and schema-validated structured output.
 
-```bash
-python3 installer/manage.py attach /absolute/path/to/project frontend review-loop --provider claude
-python3 installer/manage.py attach /absolute/path/to/project frontend review-loop --provider claude --apply
-python3 installer/manage.py status /absolute/path/to/project
-python3 installer/manage.py rollback /absolute/path/to/project
-```
+\`\`\`bash
+python3 tools/claude_cli_compatibility.py init
+python3 tools/claude_cli_compatibility.py report ~/.local/share/ai-dev-kit/runtime-evidence/claude-code-capabilities.json
+\`\`\`
 
-The attach command never overwrites an unowned agent or settings file. Existing `.claude/settings.json` is preserved; hooks are merged only when the file is absent or already managed and unchanged. Skill CLI commands are printed for review and are not executed automatically.
+See [P6 test scenarios and evidence rules](docs/phase-12-runtime-compatibility.md). Existing [PR #61 Haiku preflight](https://github.com/Sohrabnazari/ai/pull/61) is reused for its bounded JSON smoke test; this matrix adds the remaining capability evidence. The committed example is intentionally unverified (0/5).
+
+
+### Phase 12 P7 — Usage-aware orchestration and recovery
+
+P7 adds versioned run checkpoints, an authoritative subscription-usage gate, and an append-only recovery event contract. It reuses Phase 11 usage events and P6 runtime capability evidence; it does not add a runtime scheduler or store credentials/session IDs.
+
+~~~bash
+python3 tools/claude_recovery_contracts.py
+python3 tests/machine/test_claude_recovery_contracts.py
+~~~
+
+Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+
+
+## Phase 13 — Subscription Account Entitlement and Capacity Discovery
+
+Phase 13 adds account-level discovery on top of Phase 11 routing and Phase 12 usage/recovery contracts. It checks which configured subscription slots are authenticated, what provider-defined premium tier each account actually has, whether the subscription is active, what authoritative usage window remains, and what concurrency the installed runtime has proven.
+
+- [Architecture, account data contract and rollout](docs/subscription-account-capacity-discovery.md)
+- [Account snapshot schema](schemas/subscription-account-snapshot.schema.json)
+- [Capacity decision schema](schemas/subscription-capacity-decision.schema.json)
+- [Example policy](registry/subscription-account-capacity-policy.example.json)
+- [Decision engine](tools/subscription_account_capacity.py)
+
+The initial rollout starts at one global session and allows growth only up to two global sessions/two per account. The effective cap is the minimum of verified tier limits, tested runtime concurrency, operator limits, policy limits and authoritative usage headroom. A higher premium tier alone does not increase concurrency; scale-up also needs two fresh authoritative observations, three successful canary tasks and explicit operator approval.
+
+Unknown plan/usage, stale observations or unverified runtime evidence block automatic growth. Account rotation, quota failover, API fallback and mid-task account switching are prohibited. The committed examples are synthetic; no real account was queried or exported.
+
+Phase 13 has **7 subphases (G1–G7)**. Contract artifacts are represented **7/7**; live account and concurrency verification is **0/7**. The integrated roadmap now tracks **60 milestones across 13 numbered phases/workstreams** (1 merged, 6 draft PR, 29 in progress, 24 planned).
