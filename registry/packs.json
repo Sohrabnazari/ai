@@ -1,5 +1,18 @@
 {
   "frontend": "packs/frontend",
   "review-loop": "packs/review-loop",
+  "multi-agent-orchestration": "packs/multi-agent-orchestration",
+  "agent-toolchain-integrations": "packs/agent-toolchain-integrations",
+  "architecture-learning-lab": "packs/architecture-learning-lab",
+  "production-engineering": "packs/production-engineering",
+  "subscription-orchestration": "packs/subscription-orchestration",
+  "langgraph-orchestration": "packs/langgraph-orchestration",
+  "dify-workflows": "packs/dify-workflows",
+  "personal-visibility-os": "packs/personal-visibility-os",
+  "agentic-dev": "packs/agentic-dev",
+  "claude-multi-model": "packs/claude-multi-model",
+  "career-intelligence": "packs/career-intelligence",
+  "agent-intelligence": "packs/agent-intelligence",
+  "personal-visibility": "packs/personal-visibility",
   "media-production": "packs/media-production"
 }

@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "orchestrator": {
+    "provider": "claude",
+    "model": "opus",
+    "authority": "plan-integrate-approve",
+    "workersMayMerge": false
+  },
+  "routing": {
+    "mode": "subscription-only",
+    "maxParallelWriters": 2,
+    "requireIsolatedWorktree": true,
+    "requireSmokeTest": true,
+    "apiBillingFallback": false,
+    "fallbackOrder": [
+      "grok-build",
+      "cursor",
+      "gemini",
+      "zai",
+      "codex",
+      "zai-manual"
+    ],
+    "reviewMustBeIndependent": true,
+    "quotaSnapshotMaxAgeMinutes": 360
+  },
+  "providers": {
+    "claude": {
+      "enabled": true,
+      "adapter": "native",
+      "auth": "claude-code-account-session",
+      "orchestratorModel": "opus",
+      "subagentModels": [
+        "sonnet",
+        "haiku"
+      ],
+      "command": "claude"
+    },
+    "gemini": {
+      "enabled": true,
+      "adapter": "gemini-cli",
+      "command": "gemini",
+      "auth": "google-account-subscription",
+      "model": "auto",
+      "interactiveCommand": [
+        "gemini",
+        "-i"
+      ],
+      "reviewCommand": [
+        "gemini",
+        "-p",
+        "{prompt}",
+        "--output-format",
+        "json",
+        "--approval-mode",
+        "default"
+      ],
+      "allowedBillingModes": [
+        "google-ai-pro",
+        "google-ai-ultra"
+      ],
+      "subscriptionVerified": false,
+      "billingMode": "unverified",
+      "capabilities": [
+        "implementation",
+        "review",
+        "debugging"
+      ]
+    },
+    "zai-manual": {
+      "enabled": false,
+      "adapter": "manual-zcode-handoff",
+      "product": "ZCode",
+      "model": "GLM-5.4",
+      "auth": "zai-coding-plan-account",
+      "billingMode": "coding-plan",
+      "requiresHumanConfirmation": true,
+      "apiBillingFallback": false,
+      "subscriptionVerified": false,
+      "allowedBillingModes": [
+        "coding-plan"
+      ],
+      "capabilities": [
+        "implementation",
+        "review",
+        "debugging"
+      ]
+    },
+    "deepseek": {
+      "enabled": false,
+      "adapter": "unsupported-subscription",
+      "reason": "The post's DeepSeek 4.1 Pro label has no verified subscription-authenticated coding CLI/model ID in this pack. The documented API-key path is not subscription routing."
+    },
+    "codex": {
+      "enabled": true,
+      "adapter": "codex-cli",
+      "command": "codex",
+      "auth": "chatgpt-account-login",
+      "model": "auto",
+      "billingMode": "chatgpt-plan",
+      "allowedBillingModes": [
+        "chatgpt-plan"
+      ],
+      "subscriptionVerified": false,
+      "capabilities": [
+        "implementation",
+        "review",
+        "debugging"
+      ],
+      "sandbox": {
+        "review": "read-only",
+        "implementation": "workspace-write"
+      },
+      "approval": {
+        "review": "never",
+        "implementation": "on-request"
+      }
+    },
+    "zai": {
+      "enabled": false,
+      "adapter": "claude-code-zai",
+      "command": "claude",
+      "auth": "zai-coding-plan-api-key",
+      "keyEnv": "ZAI_CODING_PLAN_API_KEY",
+      "baseUrl": "https://api.z.ai/api/anthropic",
+      "model": "glm-5.4[1m]",
+      "billingMode": "unverified",
+      "allowedBillingModes": [
+        "coding-plan"
+      ],
+      "subscriptionVerified": false,
+      "capabilities": [
+        "implementation",
+        "review",
+        "debugging"
+      ],
+      "requiresHumanConfirmation": false
+    },
+    "cursor": {
+      "enabled": true,
+      "adapter": "cursor-cli",
+      "command": "cursor-agent",
+      "auth": "cursor-browser-account-login",
+      "model": "auto",
+      "billingMode": "legacy-other-models",
+      "allowedBillingModes": [
+        "legacy-other-models"
+      ],
+      "subscriptionVerified": false,
+      "capabilities": [
+        "implementation",
+        "review",
+        "debugging"
+      ],
+      "modelAliases": {
+        "Neon High": {
+          "verified": true,
+          "modelName": "Gemini 4 Neon",
+          "modelId": "gemini-4-neon",
+          "effortLabel": "high-intelligence",
+          "effortAppliedByCli": false
+        },
+        "Carbon High": {
+          "verified": true,
+          "modelName": "Gemini 4 Carbon",
+          "modelId": "gemini-4-carbon",
+          "requestedEffort": "high",
+          "effortAppliedByCli": false,
+          "requiresUiSelection": true
+        }
+      },
+      "reviewMode": "ask-read-only",
+      "implementationMode": "interactive"
+    },
+    "grok-build": {
+      "enabled": true,
+      "adapter": "grok-cli",
+      "command": "grok",
+      "auth": "browser-oauth",
+      "subscriptionVerified": false,
+      "billingMode": "legacy-other-models",
+      "allowedBillingModes": [
+        "legacy-other-models"
+      ],
+      "capabilities": [
+        "implementation",
+        "review",
+        "debugging"
+      ],
+      "modelAliases": {
+        "Neon High": {
+          "verified": true,
+          "modelName": "Gemini 4 Neon",
+          "modelId": "gemini-4-neon",
+          "effort": null,
+          "effortAppliedByCli": true
+        },
+        "Carbon High": {
+          "verified": true,
+          "modelName": "Gemini 4 Carbon",
+          "modelId": "gemini-4-carbon",
+          "effort": "high",
+          "effortAppliedByCli": true
+        }
+      }
+    }
+  },
+  "worktrees": {
+    "directory": ".claude/worktrees",
+    "branchPrefix": "ai/",
+    "removeDirtyWorktrees": false
+  },
+  "usageLedger": {
+    "storage": "xdg-state-home",
+    "recordPromptText": false,
+    "recordCredentials": false,
+    "recordProviderUsageStats": true
+  }
+}

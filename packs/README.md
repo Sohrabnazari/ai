@@ -8,7 +8,8 @@ A pack is a versioned, independently selectable set of engineering capabilities 
 | --- | --- | --- | --- |
 | `frontend` | Frontend workflow, agents, prompts, and ticket templates | Core; `frontend-workflow` skill | Implemented |
 | `review-loop` | Independent review, verification, and evidence workflow | Core; `frontend` pack; `review-loop` skill | Implemented with a declared frontend dependency |
-| `production-engineering` | Future full engineering-team workflow | Not declared | Not implemented; intentionally excluded from the registry |
+| `production-engineering` | Reserved full engineering-team workflow | Not registered in this branch; separate Phase 8 PR exists | Placeholder in this branch |
+| `personal-visibility` | Profile audits, content production, community discovery, and analytics workflows | Core; `personal-visibility-agency` skill | Phase 10 review branch; pending CI and review |
 
 The machine-readable catalog is [`registry/packs.json`](../registry/packs.json). Each registered pack must have a `manifest.json`.
 
@@ -55,3 +56,8 @@ The validator checks registered manifests, schema-compatible fields, provider an
 8. Test installation into a temporary project before calling the pack implemented.
 
 A pack is not complete merely because its manifest exists. It needs reusable files, a valid dependency contract, a working installation path, and tests.
+
+
+## Personal Visibility pack
+
+The personal-visibility pack provides provider-neutral role definitions, profile/content/community workflows, human-approval policy, task templates, and schemas. It does not connect accounts, publish, or contain personal social data. See the [Phase 10 overview](../docs/personal-visibility-agency.md).

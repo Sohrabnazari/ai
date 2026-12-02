@@ -1,0 +1,33 @@
+{
+  "adapter_id": "trypost-agent-adapter",
+  "name": "TryPost evaluation fixture",
+  "version": "research-snapshot",
+  "source_url": "https://github.com/trypostit/trypost",
+  "license": "AGPL-3.0",
+  "deployment": "self_hosted",
+  "integration_surfaces": ["rest", "mcp", "webhook"],
+  "supported_platforms": ["linkedin", "x", "instagram", "facebook", "threads", "youtube", "tiktok"],
+  "capabilities": {
+    "draft": true,
+    "schedule": true,
+    "publish": true,
+    "analytics": true,
+    "comments": false,
+    "webhooks": true
+  },
+  "authentication": {
+    "modes": ["oauth2", "api_key"],
+    "scopes_documented": false,
+    "credential_storage_documented": false
+  },
+  "approval": {
+    "approval_required": true,
+    "payload_bound": true,
+    "fail_closed": true,
+    "provider_native": false
+  },
+  "scheduler_owner": "adapter",
+  "analytics_freshness": "unknown",
+  "rate_limit_behavior_documented": false,
+  "notes": "Synthetic contract fixture only. Capability declarations must be verified against the selected release and official platform API before any connection."
+}

@@ -181,7 +181,7 @@ Phase 10 adds a provider-independent agent registry, instruction/pattern governa
 - [Phase 10 implementation plan](docs/agent-intelligence-implementation-plan.md)
 - [Research source registry](registry/agent-research-sources.json)
 
-Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source catalog, governance policy, schemas, and CI validator. A2–A8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
+Phase 10 contains 8 milestones (W1–W8). W1 is in progress with the source catalog, governance policy, schemas, and CI validator. W2–W8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
 
 
 ## Phase 11 — Media Production Pipeline
