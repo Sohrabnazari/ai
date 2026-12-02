@@ -145,3 +145,12 @@
 - Audited the existing eight-server stdio template without claiming protocol support before local runtime evidence.
 - Added an offline validator, ten regression tests, and a dedicated GitHub Actions workflow.
 - Preserved the existing MCP server configuration and kept global legacy negotiation disabled; live workstation/server verification remains pending.
+
+## Unreleased — AI Native Engineering Control Plane integration
+
+- Added an integrated implementation guide that composes existing Brain, Engineering OS, AI Coding Hub, Agent Intelligence, multi-agent orchestration and Claude setup contracts without duplicating their state owners.
+- Documented the Second Brain's five maturity levels: routed source files, indexed notes, hybrid retrieval, relational knowledge graph, and always-on capture with governed memory promotion.
+- Added the Idea-to-MVP workflow, Claude Code instructions/skills/hooks/MCP/plugins/LSP/worktree responsibilities, test-impact analysis, observability and human approval gates.
+- Added a read-only modernization and rollback plan for provider, CLI, MCP, skills, plugins, hooks, LSP, project runtimes and agent orchestration.
+- Added a machine-readable integration map, schema, standard-library validator, regression tests and CI workflow.
+- Runtime services, private Brain data, credentials, live provider account inspection and autonomous merge/deployment remain out of scope.
