@@ -1,3 +1,31 @@
+## Unreleased — Spec-driven coding-agent workflow detail
+
+- Extended the existing design-first engineering playbook with decision-frontier interviews, repository fact-finding versus human-owned decisions, glossary disambiguation, disposable prototypes, explicit specification test seams, context-bounded vertical tickets, dependency-aware parallel implementation, independent two-axis reviews, reviewer-first PR evidence and merge-danger analysis, and governed retrospectives.
+- Kept the workflow provider-neutral and reused existing Engineering OS, Agent Intelligence, AI Coding Hub, worker, issue-tracker and approval authorities; no parallel task store, skill registry, scheduler or autonomous merge path was introduced.
+- Treated the approximately 150k-token context figure as a heuristic, not a universal model limit; implementation must use verified runtime context capability and measured task size.
+- Added skill lifecycle guidance: progressive disclosure where supported, concise entrypoints, explicit boundaries, context-budget accounting, provider compatibility, and owner-reviewed retirement when native capabilities make a skill redundant.
+- Documentation-only; runtime workflow implementation and productivity improvements are not claimed.
+
+## Unreleased — Software Agency commercial and client-safety boundaries
+
+- Extended the AI-Native Automation and Agent-Team Patterns guide with qualification/proposal acceptance gates, versioned commercial artifacts, change-request authority and action-bound client communication approvals.
+- Added client/project isolation requirements, synthetic identity tests, secret-handling and owner-reviewed reuse of client-derived knowledge.
+- Kept Personal Visibility OS as a separate domain and data scope; no second agency blueprint or product-specific data store is introduced.
+
+## Unreleased — Local inference hardware decision record
+
+- Extended the supervised local-worker guide with the discussed single-model 32B Q4 hardware scope and a dated Mac mini M5 Pro 64 GB versus RTX 3090 workstation comparison.
+- Marked the historical price and throughput figures as planning estimates, not current quotes or verified benchmarks; requires an exact-host, end-to-end golden-task benchmark before procurement.
+- Preserved the replaceable local inference/runtime boundary and avoided a premature multi-GPU or 128 GB+ workstation requirement.
+
+## Unreleased — Herdr multi-agent terminal workspace guide
+
+- Added an operator guide positioning Herdr as an optional, human-facing terminal workspace for the existing Engineering OS / AI Coding Hub architecture.
+- Mapped Herdr workspaces, panes, agent status and SSH sessions to existing project/task/worktree ownership without creating another orchestrator, scheduler, task store or agent registry.
+- Documented the project constraints: one writer per file, mandatory worktree guard, no permission bypass, company-managed machines only for company repositories, and no agent commits or pushes.
+- Verified product naming, supported-agent behavior, CLI/agent automation, persistence/SSH and plugin trust boundaries against official Herdr documentation.
+- Kept the Herdr skill personal/global and excluded it from the public repository; no Herdr plugin, runtime integration, installation or pilot is claimed.
+
 # Changelog
 
 ## Unreleased — Phase 12 P9 tier-aware entitlement dispatch evaluator
@@ -147,6 +175,10 @@
 - Preserved the existing MCP server configuration and kept global legacy negotiation disabled; live workstation/server verification remains pending.
 
 ## Unreleased — AI Native Engineering Control Plane integration
+
+- Extended the discussion-to-implementation map with Codex plan-tier attestation (PR #153), provider-neutral run usage (PR #154), and the P8 + Q5 + P13 capacity integration (PR #165), keeping plan, authentication, feature entitlement, usage, runtime capacity and dispatch as separate evidence.
+- Added implementation-agent acceptance rules for private plan evidence, manual-only provider sources, explicit parallel-session entitlement, synthetic-only fixtures and P9 dispatch authority.
+- Linked the agent architecture/safe-operations and supervised local-worker guides from the README.
 
 - Added an integrated implementation guide that composes existing Brain, Engineering OS, AI Coding Hub, Agent Intelligence, multi-agent orchestration and Claude setup contracts without duplicating their state owners.
 - Documented the Second Brain's five maturity levels: routed source files, indexed notes, hybrid retrieval, relational knowledge graph, and always-on capture with governed memory promotion.

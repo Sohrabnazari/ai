@@ -144,6 +144,10 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 
 The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
+- [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Claude Code event-driven MCP automation](docs/claude-code-event-driven-mcp-automation.md)
+- [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
+- [Herdr multi-agent terminal workspace](docs/herdr-multi-agent-terminal-workspace.md)
 - [Integrated platform blueprint](docs/platform-integration-blueprint.md)
 - [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
 - [Platform data model and ownership](docs/platform-data-model.md)
@@ -292,3 +296,18 @@ Validate the integration contracts:
 python3 tools/validate_ai_native_control_plane.py
 python3 tests/platform/test_ai_native_control_plane.py
 ~~~
+
+
+## Design-first AI Native engineering
+
+The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects the recent AI-native engineering discussions to existing architecture owners and implementation steps, including the Software Agency workspace, stage-gated delivery and agent-team requirements.
+
+- [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md)
+- [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
+- [Agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
+- [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
+- [AI-native agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
+
+
+The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md) guide connects Dify workflows, AIDA-derived specialist roles, Personal Visibility agency packs, runtime evaluation and event-driven hooks into one implementation sequence. It reuses existing platform authorities and does not introduce another orchestrator or task store.
