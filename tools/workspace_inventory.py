@@ -30,8 +30,51 @@ PROVIDER_BINARIES = {
 }
 
 
-def load_policy() -> dict:
-    return json.loads(POLICY_PATH.read_text(encoding="utf-8"))
+def _validate_relative_roots(roots: object, field: str) -> list[str]:
+    if not isinstance(roots, list):
+        raise ValueError(f"{field} must be an array of relative paths")
+    validated = []
+    seen = set()
+    for value in roots:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{field} entries must be non-empty strings")
+        path = Path(value)
+        if path.is_absolute() or chr(92) in value or value.startswith("~") or ".." in path.parts or value in {".", "./"}:
+            raise ValueError(f"{field} entries must stay inside the workspace: {value!r}")
+        if value in seen:
+            raise ValueError(f"{field} contains a duplicate root: {value!r}")
+        seen.add(value)
+        validated.append(value)
+    return validated
+
+
+def load_policy(config_path: Path | None = None, workspace_root: Path | None = None) -> dict:
+    """Load tracked defaults and optionally overlay only local workspace roots."""
+    policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
+    if config_path is None:
+        return policy
+    if workspace_root is None:
+        raise ValueError("workspace_root is required when a local config is supplied")
+
+    candidate = config_path if config_path.is_absolute() else workspace_root / config_path
+    if not contained(candidate, workspace_root):
+        raise ValueError("local config must resolve inside the workspace root")
+    if not candidate.is_file():
+        raise ValueError("local config must be an existing JSON file")
+
+    overlay = json.loads(candidate.read_text(encoding="utf-8"))
+    if not isinstance(overlay, dict) or set(overlay) != {"workspace"}:
+        raise ValueError("local config may contain only the workspace object")
+    workspace_overlay = overlay["workspace"]
+    if not isinstance(workspace_overlay, dict) or not workspace_overlay:
+        raise ValueError("local config workspace must contain at least one root override")
+    allowed = {"code_roots", "knowledge_roots"}
+    unknown = set(workspace_overlay) - allowed
+    if unknown:
+        raise ValueError(f"local config cannot override policy fields: {sorted(unknown)}")
+    for key, value in workspace_overlay.items():
+        policy["workspace"][key] = _validate_relative_roots(value, key)
+    return policy
 
 
 def relative(path: Path, root: Path) -> str:
@@ -156,13 +199,19 @@ def write_inventory(output: Path, workspace_root: Path, payload: dict) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="workspace root (default: current directory)")
+    parser.add_argument("--config", type=Path, help="local JSON root overrides; file must be inside --root")
     parser.add_argument("--probe-provider-versions", action="store_true", help="run detected CLIs with --version (5s timeout)")
     parser.add_argument("--output", type=Path, help="explicitly write under Planning/agent-orchestration/")
     args = parser.parse_args(argv)
     root = args.root.expanduser().resolve()
     if not root.is_dir():
         parser.error("--root must be an existing directory")
-    payload = build_inventory(root, load_policy(), args.probe_provider_versions)
+    try:
+        policy = load_policy(args.config, root)
+    except (OSError, json.JSONDecodeError, ValueError) as error:
+        print(f"workspace config refused: {error}", file=sys.stderr)
+        return 2
+    payload = build_inventory(root, policy, args.probe_provider_versions)
     if args.output:
         try:
             write_inventory(args.output, root, payload)

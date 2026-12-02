@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "registry/workspace-orchestration.json"
 SCHEMA = ROOT / "schemas/workspace-orchestration.schema.json"
 FIXTURE = ROOT / "tests/platform/fixtures/workspace-inventory.example.json"
+OVERLAY_SCHEMA = ROOT / "schemas/workspace-policy-overlay.schema.json"
+OVERLAY_FIXTURE = ROOT / "tests/platform/fixtures/workspace-policy-overlay.example.json"
 
 def fail(message):
     raise SystemExit(f"Workspace orchestration validation failed: {message}")
@@ -102,10 +104,18 @@ def validate_fixture(f):
 
 def main():
     config,schema,fixture=load(REGISTRY),load(SCHEMA),load(FIXTURE)
+    overlay_schema,overlay_fixture=load(OVERLAY_SCHEMA),load(OVERLAY_FIXTURE)
     if schema.get("$schema")!="https://json-schema.org/draft/2020-12/schema": fail("wrong JSON Schema draft")
-    try: validate_schema_instance(config,schema)
+    if overlay_schema.get("$schema")!="https://json-schema.org/draft/2020-12/schema": fail("wrong local overlay schema draft")
+    try:
+        validate_schema_instance(config,schema)
+        validate(overlay_fixture,overlay_schema)
     except (ValueError,KeyError,TypeError) as error: fail(str(error))
     semantic_checks(config); validate_fixture(fixture)
+    for key in ("code_roots","knowledge_roots"):
+        for path in overlay_fixture["workspace"][key]:
+            if path.startswith("/") or chr(92) in path or ".." in Path(path).parts:
+                fail(f"unsafe local overlay path: {path}")
     unsafe=copy.deepcopy(config); unsafe["knowledge"]["default_access"]="read_write"
     try: validate_schema_instance(unsafe,schema)
     except ValueError: pass

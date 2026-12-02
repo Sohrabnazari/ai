@@ -150,15 +150,9 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Implementation boundaries](docs/platform-implementation-boundaries.md)
 - [Machine-readable roadmap](registry/platform-roadmap.json)
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
-- [Second Brain Core architecture](docs/second-brain-core-architecture.md)
-- [Second Brain Core API and adapter contracts](docs/second-brain-core-api-contract.md)
-- [Second Brain Core workstation storage and Phase 1 setup](docs/second-brain-core-workstation-storage.md)
-- [Read-only P1.1 storage discovery helper](examples/second-brain-storage-discover.sh)
-- [Second Brain Core implementation plan and progress](docs/second-brain-core-implementation-plan.md)
-- [Second Brain Core machine-readable roadmap](registry/second-brain-core-roadmap.json)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The platform roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 7 active contract milestones (B1, B2, B3, E1, E2, E3, H0), and 17 planned milestones. The Second Brain Core sub-plan has 7 delivery phases (SBC-0 through SBC-6): its design baseline includes the Ubuntu SSD/HDD workstation storage contract and a tested read-only P1.1 discovery helper. Actual host discovery and all 6 private-runtime phases remain pending (0% runtime completion). The storage example is generic; host UUIDs, personal paths, source files, and credentials stay outside this public repository. CI validates the platform, Second Brain roadmap, and workstation storage contracts.
+The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -168,3 +162,30 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
 The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Phase 9 — Brain ingestion, concurrency, and Hub preflight
+
+The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
+
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Brain agent workforce, learning, and content
+
+- [Brain Agent Workforce architecture](docs/brain-agent-workforce-architecture.md)
+- [Agent role registry](registry/brain-agent-workforce.json)
+- [Durable Brain workflows](registry/brain-workflows.json)
+- [Learning journey schema](schemas/learning-journey.schema.json)
+- [Content brief schema](schemas/content-brief.schema.json)
+
+Phase 10 adds reusable contracts for specialist agent roles, research-to-knowledge ingestion, goal-to-learning journeys, and knowledge-to-content production. These are validated definitions and fixtures, not a deployed Brain runtime or automatic publishing service. See the Phase 10 section in [the platform roadmap](docs/platform-roadmap.md) and the [machine-readable roadmap](registry/platform-roadmap.json).
+
+## Phase 12 — Workspace-wide agent and Brain integration
+
+- [Workspace integration architecture and six-phase plan](docs/workspace-agent-brain-integration.md)
+- [Machine-readable workspace policy](registry/workspace-orchestration.json)
+- [Workspace policy schema](schemas/workspace-orchestration.schema.json)
+- [Example repository/Brain inventory](tests/platform/fixtures/workspace-inventory.example.json)
+
+Phase 12 defines workspace-root discovery, project/worktree inventory, provider-neutral Sol/Luna routing, optional adapters, and privacy-first Brain access. The inventory CLI accepts a private local JSON overlay for workspace-specific code and knowledge roots without committing personal paths. It is reusable tooling, not a running orchestration service. Contract/tooling progress is 4/6 phases with artifacts; runtime progress is 0/6 verified.
