@@ -93,18 +93,21 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Implementation boundaries](docs/platform-implementation-boundaries.md)
 - [Machine-readable roadmap](registry/platform-roadmap.json)
 
-The roadmap records the foundation and Phases 2–7 as merged milestones, and Global Brain / Engineering OS / hub runtime milestones as planned. CI validates it with `python3 tests/platform/validate_roadmap.py`.
+| File | Role |
+| --- | --- |
+| `skills/frontend-workflow/template/ai.config.example.json` | Checks on. The no-storybook example is the same file. |
+| `skills/frontend-workflow/template/ai.config.json` | Checks off. Copied as `ai.config.quiet.json`. |
+| `skills/frontend-workflow/template/mcp.json` | Docs, graphify, Playwright, Chrome DevTools, Next DevTools, Ant Design, Context7, and breaking-changes. No `nx-mcp` server. |
+| `packs/frontend/claude.settings.json` | Nx plugin and the `/tmp/.nx` sandbox. Applied only when the target has `nx.json`. |
+| `packs/frontend/worktrees.md` | One checkout per ticket. |
+| `packs/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
+| `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
 
-The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
+## Remote AI Hub implementation plans
+
+Reusable, project-agnostic implementation plans for the H0 readiness work are in [`docs/h0-implementation-plans/`](docs/h0-implementation-plans/README.md). They cover provider CLI execution, isolated workers and Git workspaces, and deployment/identity/secrets. Use them when onboarding a new project; fill project-specific discovery and decision records in that project rather than copying environment-specific assumptions into this toolkit.
 
 
-## Universal AI Development Platform
+## Closed pull request plan archive
 
-The platform supports three independently selectable operating modes (monitoring, orchestration, hybrid), three autonomy presets (supervised, semi-autonomous, highly autonomous), and policy inheritance from organization through project, workflow, task, and session. Existing coding agents and developer workflows can be observed or attached without replacing them.
-
-- [Universal platform architecture and eight-phase delivery plan](docs/universal-ai-development-platform.md)
-- [Autonomy policy, capability grants, and approval controls](docs/autonomy-policy-and-execution.md)
-- [External coding-agent and tool integration contract](docs/external-agent-integration.md)
-- [Platform API, database, lifecycle, and dashboard data contracts](docs/platform-api-and-storage-contracts.md)
-- [Execution profile schema](schemas/execution-profile.schema.json)
-- [Reusable execution profile presets](registry/execution-profiles.json)
+Historical design notes for closed or superseded implementation PRs are indexed in [docs/pr/](docs/pr/README.md). Each archived PR has its own folder and README documenting scope, changes, validation, closure reason, and canonical successor. These are historical records, not proof of current runtime readiness.
