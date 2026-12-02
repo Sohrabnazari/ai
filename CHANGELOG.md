@@ -1,3 +1,9 @@
+## Unreleased — remote execution boundaries in AI-native engineering guide
+
+- Connected provider-hosted remote sessions, self-hosted Hub workers, local worktrees and SSH/Tmux/Herdr operator access without conflating their responsibilities.
+- Linked the integrated implementation guide to the existing Remote AI Hub and Herdr specifications; no remote-session manager or runtime was added.
+- Required host/data-residency, permission, isolation, recovery, audit and billing evidence before remote pilots.
+
 # Changelog
 
 ## Unreleased — Claude parallel max: sub-agent fan-out and agent teams
