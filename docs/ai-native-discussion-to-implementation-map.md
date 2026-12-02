@@ -31,7 +31,6 @@ The goal is not maximum autonomy or agent count. It is more accepted engineering
 |---|---|---|---|---|
 | Design-first engineering and video-derived principles | Decision-frontier interview, domain glossary, prototypes, explicit spec/test seams, context-bounded tickets, independent review, reviewer-first PRs, governed retrospectives, and progressive skill lifecycle | [Design-first playbook](design-first-ai-native-engineering-playbook.md), [Matt Pocock Skills v1.3 walkthrough](https://www.youtube.com/watch?v=BsJGo1wFTvQ), [Agent Intelligence](agent-intelligence-architecture.md), [control plane](ai-native-engineering-control-plane.md), PR #156 and PR #164 | Reduces ambiguity, rework, context overload and agent interpretation drift while preserving human decision authority | Implement D2 templates and skill lifecycle guidance in the existing skill/pack system; measure context overhead and retire redundant skills through owner review; do not create a new workflow engine or registry |
 | Second Brain upgrade | Source-preserving knowledge, project/global scope, retrieval, provenance, governed promotion | [Second Brain Core](second-brain-core-architecture.md), [Brain taxonomy](brain-taxonomy.md), [Second Brain API and adapter contract](second-brain-core-api-contract.md), PR #156 | Better context reuse, fewer repeated investigations, traceable decisions and less context waste | Extend the existing Brain contracts and local-first capture path; preserve canonical source ownership |
-| GraphRAG and knowledge-graph retrieval | Ontology-constrained entity/assertion extraction, provenance-bearing graph projections, entity resolution, community summaries, hybrid query routing and evidence-grounded synthesis | [GraphRAG for the Global Brain and Project Brains](graphrag-brain-retrieval.md), [Brain taxonomy](brain-taxonomy.md), [B3 ingestion contract](brain-ingestion-contract.md), [Second Brain Core](second-brain-core-architecture.md) | Enables multi-hop relationship questions and corpus-wide synthesis while retaining source traceability, scope isolation and the existing Brain as the source of truth | Start with a bounded non-sensitive corpus and golden-query baseline; extend existing ingestion/retrieval contracts; prove extraction, resolution, answer grounding, privacy and cost before adopting a graph database or broad rollout |
 | Workstation HDD/SSD and source preservation | HDD originals, SSD application/index/cache, guarded stable links, non-destructive migration, incremental processing | [Workstation storage runbook](second-brain-core-workstation-storage.md), [Second Brain Core architecture](second-brain-core-architecture.md), merged PR #56 | Keeps source files durable while making agent retrieval fast; prevents accidental writes to missing disks or destructive migration | Implement only the documented read-only discovery, mount guard, verified copy/symlink, provenance and incremental ingestion steps; obtain private host evidence before changing a workstation |
 | Jev + AvalAI | Typed decision signals and provider-neutral model access | PR #163; Jev/AvalAI decision contract and schemas on `feat/jev-avalai-decision-routing-2026-12-02` | Separates classification/risk/decision support from execution; enables provider choice without binding the platform to one model vendor | Complete the bounded adapter and shadow evaluation only after contract review; never let Jev override deterministic policy |
 | Agent-framework comparison | A replaceable runtime adapter behind stable task, context and tool contracts | [Agent Intelligence](agent-intelligence-architecture.md), [orchestrator](ai-development-orchestrator.md), [Agent Intelligence architecture](agent-intelligence-architecture.md) and [AI development orchestrator](ai-development-orchestrator.md) | Avoids framework lock-in and makes quality/cost/reliability comparisons possible | Benchmark candidate runtimes on the same golden tasks before adopting one |
@@ -522,21 +521,37 @@ The Software Agency workbench is a UI over canonical APIs/events. It does not ow
 **Status:** documentation and workflow guidance only. No CRM, agency runtime, client integration or production dashboard is claimed.
 
 
-## 18. GraphRAG: relationship-aware retrieval within the existing Brain
+## 18. LLM Wiki and incremental knowledge compounding
 
-The supplied GraphRAG walkthrough demonstrates a useful pattern for questions that require cross-document connections and corpus-level sense-making: constrain entity/relationship extraction with an ontology, validate structured output, construct a property graph, detect communities, summarize them, and synthesize answers from relevant evidence.
+The LLM Wiki walkthrough adds a specific maintenance pattern to the existing Second Brain architecture: preserve raw sources, incrementally synthesize them into linked Markdown knowledge pages, reconcile new evidence with existing claims, and periodically lint the resulting wiki. The implementation specification is [LLM Wiki: governed knowledge compounding](llm-wiki-knowledge-compounding.md).
 
-Use [GraphRAG for the Global Brain and Project Brains](graphrag-brain-retrieval.md) as the implementation guide. It extends the existing Brain taxonomy and B3 source-ingestion contract; it does not create another memory system, graph database authority, crawler, orchestrator or task store.
+### Existing foundation and missing behavior
 
-### Decisions preserved for implementation
+- Reuse merged PR #56 / Second Brain Core for Markdown-first storage, source preservation and the private runtime boundary.
+- Reuse PR #156 for the five-level Brain maturity model, B1–B8 ownership, ingestion, retrieval, local-first capture and governed promotion.
+- Reuse PR #48 for Agent Intelligence roles and context compilation.
+- Reuse PR #164 for design-first delivery and governed learning.
+- The gap is the explicit incremental page-synthesis contract: stable page identity, claim-level citations, minimal page deltas, contradiction/supersession handling, wiki lint findings and a safe repair workflow.
 
-- Keep lexical, vector, relational/metadata and graph retrieval as complementary paths. Route by query class; do not send every query through GraphRAG.
-- Treat entity and relationship extraction as source-grounded assertions with exact evidence spans, model/prompt versions and review state—not objective facts merely because an LLM returned valid JSON.
-- Version a small domain ontology. Preserve ambiguous entity matches, contradictory claims and temporal validity; never merge solely on similar names.
-- Treat graph projections, embeddings and community summaries as rebuildable derived indexes. The immutable, scope-bound source record remains canonical.
-- Use community summaries to discover relevant areas, then retrieve original assertions and source spans. Summaries are lossy and must not be the sole evidence for material answers.
-- Enforce authorization before retrieval and at graph, summary and cache boundaries. Never allow a cross-project or private relationship to leak through aggregate summaries.
-- Benchmark extraction quality, entity resolution, evidence recall, grounded answer quality, abstention, latency and total indexing/query cost against existing lexical/vector/hybrid baselines.
-- Begin with a bounded, non-sensitive corpus. A dedicated graph database, broad crawler or always-on graph pipeline requires measured need and owner approval.
+### Engineering benefit
 
-**Status:** architecture guidance only. No GraphRAG runtime, graph database, extraction service or production retrieval capability is claimed.
+- Avoids recomputing cross-document synthesis for every question.
+- Gives agents reusable, navigable project and global knowledge with source traceability.
+- Makes conflicts, stale claims, orphan pages and missing evidence observable.
+- Reduces repeated research while retaining raw-source verification.
+- Provides a measurable alternative to raw-source-only RAG, not a replacement for retrieval.
+
+### Ownership and implementation boundary
+
+The wiki is a derived knowledge projection, not a new Brain/database or source of truth. B3 remains authoritative for immutable ingestion; B1/B2 remain authoritative for taxonomy/provenance; SBC remains authoritative for knowledge/retrieval; Project Brain owns project-local Markdown/ADRs; Engineering OS owns tasks; AI Hub owns runs and orchestration. Obsidian is optional and not a runtime dependency.
+
+### Future-agent action
+
+1. Reconcile the page and claim metadata against existing B1–B8 schemas; do not invent another ID namespace or lifecycle.
+2. Build synthetic fixtures and deterministic link/frontmatter/provenance validation first.
+3. Implement dry-run, idempotent source-to-wiki deltas using the existing ingestion/knowledge interfaces.
+4. Add contradiction/freshness lint and a review queue; keep semantic repair, trust promotion and cross-scope publication human-gated.
+5. Compare raw-source RAG, wiki-only and wiki-first-plus-source-verification on the same golden question set.
+6. Keep runtime implementation in the private SBC service; this repository receives only reusable contracts, templates, fixtures and validators.
+
+**Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
