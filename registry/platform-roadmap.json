@@ -84,25 +84,26 @@
         {
           "id": "B1",
           "title": "Domain taxonomy and source-of-truth policy",
-          "state": "planned",
+          "state": "in_progress",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "B2",
           "title": "Knowledge metadata and provenance schema",
-          "state": "planned",
+          "state": "in_progress",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "B3",
           "title": "Immutable source ingestion and deduplication",
-          "state": "planned",
+          "state": "in_progress",
           "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
         },
         {
           "id": "B4",
           "title": "Replaceable retrieval and indexing abstraction",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "feat/second-brain-retrieval-context-assembly-2026-11-29"
         },
         {
           "id": "B5",
@@ -133,19 +134,19 @@
         {
           "id": "E1",
           "title": "Project and initiative registry",
-          "state": "planned",
+          "state": "in_progress",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "E2",
           "title": "Task and dependency state machine",
-          "state": "planned",
+          "state": "in_progress",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "E3",
           "title": "Ownership claims and concurrency scheduler",
-          "state": "planned",
+          "state": "in_progress",
           "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
         },
         {
@@ -187,7 +188,7 @@
         {
           "id": "H0",
           "title": "Provider execution and worker isolation spikes",
-          "state": "planned",
+          "state": "in_progress",
           "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
         },
         {
@@ -747,7 +748,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 11,
-    "planned": 50,
-    "in_progress": 18
+    "in_progress": 26,
+    "planned": 42
   }
 }

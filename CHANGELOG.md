@@ -1,48 +1,82 @@
-## Unreleased — H0 redacted host inventory collector
+## Unreleased — Second Brain retrieval and context contracts (B4 / SBC-4)
 
-- Added a standard-library, read-only inventory utility for OS/kernel/architecture, CPU/RAM, allowlisted storage mount points, Docker availability/version, and installed provider CLI versions.
-- Added a strict inventory schema, synthetic example, and regression tests for environment-secret exclusion, version redaction, ambiguous Cursor command avoidance, and exclusive owner-only output creation.
-- Documented the H0-03 mapping and explicit limits: no authentication, provider execution, worker isolation test, network request, or service mutation is performed.
-- H0 remains incomplete until real provider and worker evidence and owner decisions are recorded.
+- Added versioned retrieval request/result, ranking configuration, context capsule, and evaluation JSON Schemas.
+- Added a PostgreSQL FTS starter profile with pgvector disabled by default, deterministic RRF, bounded reranking controls, and explicit token budgets.
+- Added four synthetic evaluation cases covering project-only, global-plus-project, exact-identifier, and private/other-project exclusion.
+- Added a standard-library retrieval validator and CI coverage. Runtime search, embeddings, context API, and production metrics remain unimplemented; runtime completion stays 0/6.
+
+## Unreleased — Second Brain Core workstation storage foundation
+
+- Added the Ubuntu ext4 HDD / SSD workspace placement contract and non-destructive mount/migration runbook.
+- Added a reusable storage configuration schema, generic example, and read-only HDD mount/UUID preflight script.
+- Expanded existing SBC Phase 1 with storage discovery, stable mount, safe symlink, fail-closed writes, and encrypted outbox work packages.
+- Expanded ingestion planning to cover documents, media, databases, archives, source code, and datasets with source-specific locators.
+- Defined multi-provider cloud AI routing with deny-by-default uploads, secret scanning, and explicit private/restricted-data policy.
+- Runtime completion remains 0/6; this change adds public contracts and runbooks, not a live storage service or host configuration.
 
 # Changelog
 
-## Unreleased
+## Unreleased — Second Brain Core architecture and delivery plan
 
-### Architecture Learning Lab — Phase 2
-- Added a traditional Fastify/TypeScript monolith backed by PostgreSQL 16.
-- Added initial schema migration, deterministic product seeder, health/products/orders/payment/cancel/report endpoints, and persisted idempotency.
-- Added transaction-based inventory reservation, immutable order-line snapshots, fake payment attempts, and paid-only sales aggregation.
-- Added PostgreSQL integration tests for all 16 shared behavioral scenarios and CI typecheck/test steps.
-- Added Phase 2 architecture notes and updated the roadmap progress to 19.8% ticket workflow progress; no phase or architecture variant is marked verified until CI and review gates pass.
+- Added the private hybrid Second Brain Core architecture, explicitly aligned with the existing Global Brain and Project Brain ownership contracts.
+- Defined AgentMemory as a replaceable local session-capture adapter, not the canonical knowledge store.
+- Added REST/MCP, connector, retrieval, context assembly, hybrid deployment, security, migration, and operational contracts.
+- Added a seven-phase machine-readable delivery plan and progress validator.
+- Progress is reported separately: 1/1 design phase delivered; 0/6 private runtime phases complete. No runtime service or deployment is claimed.
 
-### Architecture Learning Lab — Phase 1
-- Added the approved generic Order Management System reference project under examples/architecture-learning-lab/.
-- Added domain invariants, order state machine, idempotency, transaction, consistency, and error rules.
-- Added OpenAPI 3.1 contract, 16 language-neutral behavioral scenarios, deterministic fixtures, architecture matrix, and ADR-0001.
-- Added dependency-free contract validation and a GitHub Actions validation step.
-- Added progress board and chart data; Phase 1 is in review, with no architecture implementation or benchmark claimed complete.
-- Clarified the approved educational-example exception while keeping reusable core/providers/packs/skills generic.
 
-### Phase 8 — Architecture Learning Lab capability
-- Added reusable architecture-learning-lab capability pack and skill.
-- Added eight-phase roadmap, architecture advisor, legacy PHP/Node.js analyst, project templates, comparison record, and benchmark CSV schema.
-- Kept real legacy source, credentials, customer data, and target-specific artifacts out of reusable kit directories.
+
+## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
+
+- Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.
+- Added Engineering OS ownership-lease schema with normalized path claims, expiry, and fencing tokens.
+- Added a ten-scenario provider/worker H0 experiment evidence schema and protocol; fixtures explicitly state that no live experiments have run.
+- Added contract fixtures and a standard-library validator for digest linkage, scope ownership, path safety, write conflicts, and H0 evidence gates.
+- Updated the roadmap to 7 active contract milestones, 17 planned milestones, and 1 merged + 6 stacked draft-PR milestones.
+- No live ingestion service, distributed scheduler, provider adapter runtime, or worker deployment is claimed.
+
+## Unreleased — Brain and Engineering OS contracts
+
+- Added the Global Brain knowledge taxonomy, scope/trust lifecycle, and source-of-truth policy (B1).
+- Added JSON Schema contracts for knowledge items, immutable source records, projects, initiatives, engineering tasks, and task transition events (B2/E1/E2).
+- Added a machine-readable Engineering OS task state machine with explicit approval gates and terminal-state rules.
+- Added representative fixtures and a standard-library contract validator to CI.
+- Updated roadmap milestone states and chart: B1, B2, E1, and E2 are in progress on the implementation branch.
+- No Brain ingestion service, Engineering OS database/API, scheduler, or remote worker runtime is claimed as implemented.
+
+## Unreleased — AI Native platform integration
+
+- Added the integrated Global Brain / Project Brain / Engineering OS / AI Coding Hub architecture and explicit ownership boundaries.
+- Added the platform data model, including task/run/approval/usage/audit and knowledge provenance entities.
+- Added a 31-milestone machine-readable roadmap, dependency graph, and milestone-state chart.
+- Added a standard-library roadmap validator and CI coverage.
+- Documented the separate runtime repository boundary and preserved the existing safe installer and remote-hub H0-H6 plan.
 
 ## 0.3.0
 
 ### Phase 6 — Regression hardening
+
 - Expanded installer integration coverage from 6 to 11 tests.
 - Added idempotent re-installation, upgrade rollback, post-install file drift, lockfile drift, and symlink-path regression tests.
-- Made rollback verify transaction lockfile, installed file hashes, and backup hashes before restoring.
+- Made rollback verify the transaction lockfile, installed file hashes, and backup hashes before restoring any file.
 - Made rollback abort without partial restoration when project files changed after installation.
-- Added provider-by-provider runtime smoke-test matrix for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.
-- GitHub Actions passed provider validation, pack validation, and all 11 installer tests on the Phase 6 branch.
+- Removed the installer-created lockfile when rolling back a first-time installation.
+- Added a provider-by-provider runtime smoke-test matrix with evidence requirements for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.
 
 ### Phase 5 — Safe installer foundation
-- Added dependency-aware pack resolution, per-file install mappings, lockfile ownership, SHA-256 drift detection, backup/restore, path traversal protections, and temporary-repository tests.
-- Kept legacy copy-into.sh behavior intact; new manager stages .ai/vendor only.
+
+- Added dependency-aware pack resolution.
+- Added explicit per-file install mappings to pack manifests.
+- Added installer/manage.py with plan, dry-run, apply, status, and rollback commands.
+- Added project lockfile ownership records and SHA-256 drift detection.
+- Added backup/restore and path traversal protections.
+- Added temporary-repository integration tests.
+- Kept legacy copy-into.sh behavior intact during migration.
+- Limited the new manager to .ai/vendor/; native provider wiring and managed project files remain out of scope until their merge strategies are separately tested.
 
 ### Phase 4 — Capability pack contracts
-- Added pack manifest schema, catalog validator, dependency checks, and provider/skill reference validation.
+
+- Added a Draft 2020-12 JSON Schema for pack manifests.
+- Documented pack boundaries, dependencies, supported providers, and installation expectations.
+- Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.

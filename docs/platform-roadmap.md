@@ -1,80 +1,83 @@
 # AI Native Software Engineering — integrated roadmap
 
-Status: consolidated roadmap. Phase states below distinguish merged work, open draft PR work, and work not yet implemented. Planned items are not represented as completed implementation.
+Status: consolidated roadmap. Phase states distinguish merged work, open draft PR work, active implementation in a review branch, and work not yet started.
 
 ## Current repository delivery status
 
-The reusable template foundation is on `main`. Six follow-on template/hub phases exist as open stacked draft PRs. The Dify D1/D2 work is a separate stacked draft-PR workstream layered onto the integration branch; it does not renumber Phases 1–7.
+The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. This branch begins implementation of the first four Global Brain / Engineering OS contract milestones.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
-| Template foundation | 1 | Merged | Phase 1 on `main` |
+| Template foundation | 1 | Merged | Phase 1 on main |
 | Shared core | 1 | Draft PR | #1 |
 | Provider integrations | 1 | Draft PR | #2, depends on #1 |
 | Capability packs | 1 | Draft PR | #3, depends on #2 |
 | Safe installer | 1 | Draft PR | #4, depends on #3 |
 | Installer regression/release | 1 | Draft PR | #5, depends on #4 |
 | Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
-| Dify workflow orchestration | 2 of 5 | Draft PR | D1 in PR #39; D2 in this PR; D3–D5 remain planned |
-| Global Brain | 8 | Planned | B1–B8 below |
-| Engineering OS | 9 | Planned | E1–E9 below |
-| Remote hub runtime | 7 | Proposed | H0–H6 in remote-hub implementation plan |
+| Global Brain | 8 | 2 in progress, 6 planned | B1–B2 in this branch; B3–B8 planned |
+| Engineering OS | 9 | 2 in progress, 7 planned | E1–E2 in this branch; E3–E9 planned |
+| Remote hub runtime | 7 | Planned | H0–H6 in remote-hub implementation plan |
 
 ## Delivery dependency graph
 
-```mermaid
+~~~mermaid
 flowchart TD
-  F1[Phase 1: foundation<br/>merged] --> F2[Phase 2: shared core<br/>PR #1]
-  F2 --> F3[Phase 3: providers<br/>PR #2]
-  F3 --> F4[Phase 4: capability packs<br/>PR #3]
-  F4 --> F5[Phase 5: safe installer<br/>PR #4]
-  F5 --> F6[Phase 6: regression and release<br/>PR #5]
-  F6 --> F7[Phase 7: remote hub architecture<br/>PR #6]
+  F1[Phase 1 foundation - merged] --> F2[Phase 2 shared core - PR 1]
+  F2 --> F3[Phase 3 providers - PR 2]
+  F3 --> F4[Phase 4 capability packs - PR 3]
+  F4 --> F5[Phase 5 safe installer - PR 4]
+  F5 --> F6[Phase 6 regression and release - PR 5]
+  F6 --> F7[Phase 7 remote hub architecture - PR 6]
   F7 --> B[Global Brain B1-B8]
   F7 --> E[Engineering OS E1-E9]
-  F7 --> H0[Hub H0: technical spikes]
+  F7 --> H0[Hub H0 technical spikes]
   B --> E
-  E --> H1[Hub H1: control plane]
+  E --> H1[Hub H1 control plane]
   H0 --> H1
-  H1 --> H2[Hub H2: workers]
-  H2 --> H3[Hub H3: model/provider gateway]
-  H3 --> H4[Hub H4: orchestration and approvals]
-  H4 --> H5[Hub H5: operator experience]
-  H5 --> H6[Hub H6: hardening and limited release]
-```
+  H1 --> H2[Hub H2 workers]
+  H2 --> H3[Hub H3 model/provider gateway]
+  H3 --> H4[Hub H4 orchestration and approvals]
+  H4 --> H5[Hub H5 operator experience]
+  H5 --> H6[Hub H6 hardening and limited release]
+~~~
 
 Global Brain and Engineering OS contracts can progress in parallel with H0. Production runtime implementation should not begin before H0 has evidence-backed provider and worker decisions.
 
 ## Global Brain track
 
-| ID | Deliverable | Acceptance gate |
-|---|---|---|
-| B1 | Brain domain taxonomy and source-of-truth policy | Knowledge, skills, agents, policies, templates, evaluations, sources, and project scope are distinct |
-| B2 | Canonical metadata and provenance schema | Every item has stable ID, type, scope, source, timestamps, confidence, and review state |
-| B3 | Ingestion pipeline | Raw imports are immutable, deduplicated, source-linked, and never silently treated as trusted knowledge |
-| B4 | Retrieval/index abstraction | Keyword-first retrieval works; semantic/vector index is optional and replaceable |
-| B5 | Project Brain contract | Project context is isolated and owned by its project repository |
-| B6 | Knowledge promotion/harvesting workflow | Project learnings require review and sanitization before global promotion |
-| B7 | Skill/agent/template registries | Versioned, composable, dependency-aware, and validated |
-| B8 | Backup, export, and lifecycle policy | Rebuildable indexes, portable source data, retention and deletion documented |
+| ID | Deliverable | Acceptance gate | State |
+|---|---|---|---|
+| B1 | Brain domain taxonomy and source-of-truth policy | Knowledge, skills, agents, policies, templates, evaluations, sources, and project scope are distinct | In progress |
+| B2 | Canonical metadata and provenance schema | Every item has stable ID, type, scope, source, timestamps, confidence, and review state | In progress |
+| B3 | Immutable source ingestion and deduplication | Imports are immutable, source-linked, hash-addressed and idempotent | Planned |
+| B4 | Replaceable retrieval and indexing abstraction | Scope-first lexical/hybrid retrieval contracts, versioned ranking, context capsules, and golden evaluation fixtures | In progress |
+| B5 | Project Brain contract and isolation | Project context is isolated and owned by its project repository | Planned |
+| B6 | Reviewed knowledge harvesting and promotion | Project learnings require review and sanitization before global promotion | Planned |
+| B7 | Versioned skill, agent, and template registries | Versioned, composable, dependency-aware, and validated | Planned |
+| B8 | Backup, export, and lifecycle policy | Rebuildable indexes, portable source data, retention and deletion documented | Planned |
+
+B1 is specified in [brain-taxonomy.md](brain-taxonomy.md) and [knowledge-taxonomy.json](../registry/knowledge-taxonomy.json). B2 is represented by [knowledge-item.schema.json](../schemas/knowledge-item.schema.json) and [source-record.schema.json](../schemas/source-record.schema.json).
 
 ## Engineering OS track
 
-| ID | Deliverable | Acceptance gate |
-|---|---|---|
-| E1 | Project/initiative registry | Links Git repo, default branch, Project Brain, template pin, and policy profile |
-| E2 | Task/dependency state machine | Uses existing task/evidence contracts; transitions are validated and auditable |
-| E3 | Ownership and concurrency scheduler | Rejects overlapping write scopes or serializes them explicitly |
-| E4 | Planning and advisor review | Acceptance criteria and owner files are approved before implementation |
-| E5 | Evidence and verification pipeline | Exact commands, exit codes, artifacts, and criterion evidence are captured |
-| E6 | Approval inbox | Decisions bind to immutable action payloads with actor and timestamp |
-| E7 | Board, roadmap, and progress views | Metrics are derived from task state and declared weights, never agent-reported percentages |
-| E8 | Workflow orchestration integration | Hub runs are linked to OS tasks without duplicating task state |
-| E9 | Knowledge harvesting | Completed tasks propose scoped learnings with provenance and review status |
+| ID | Deliverable | Acceptance gate | State |
+|---|---|---|---|
+| E1 | Project/initiative registry | Links Git repo, default branch, Project Brain, template pin, and policy profile | In progress |
+| E2 | Task/dependency state machine | Uses canonical task/evidence contracts; transitions are validated and auditable | In progress |
+| E3 | Ownership and concurrency scheduler | Rejects overlapping write scopes or serializes them explicitly | Planned |
+| E4 | Planning and advisor review | Acceptance criteria and owner files are approved before implementation | Planned |
+| E5 | Evidence and verification pipeline | Exact commands, exit codes, artifacts, and criterion evidence are captured | Planned |
+| E6 | Approval inbox | Decisions bind to immutable action payloads with actor and timestamp | Planned |
+| E7 | Board, roadmap, and progress views | Metrics are derived from task state and declared weights, never agent-reported percentages | Planned |
+| E8 | Workflow orchestration integration | Hub runs are linked to OS tasks without duplicating task state | Planned |
+| E9 | Knowledge harvesting | Completed tasks propose scoped learnings with provenance and review status | Planned |
+
+E1 schemas: [project.schema.json](../schemas/project.schema.json) and [initiative.schema.json](../schemas/initiative.schema.json). E2 schemas and allowed transitions: [engineering-task.schema.json](../schemas/engineering-task.schema.json), [task-transition.schema.json](../schemas/task-transition.schema.json), and [task-state-machine.json](../registry/task-state-machine.json).
 
 ## Remote AI Coding Hub track
 
-The detailed H0-H6 implementation plan remains in [remote-ai-hub-implementation-plan.md](remote-ai-hub-implementation-plan.md).
+The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementation-plan.md](remote-ai-hub-implementation-plan.md).
 
 | ID | Scope | Exit condition |
 |---|---|---|
@@ -92,49 +95,86 @@ The detailed H0-H6 implementation plan remains in [remote-ai-hub-implementation-
 2. Run H0 provider and worker spikes; do not infer runtime compatibility from documentation alone.
 3. Implement B1/B2 and E1/E2 as versioned contracts and schemas in this repository.
 4. Build the first hub vertical slice in a separate runtime repository.
-5. Connect the hub to pinned template versions and project-local `.ai/` output.
+5. Connect the hub to pinned template versions and project-local .ai/ output.
 6. Expand Brain ingestion/retrieval, OS workflow UI, additional providers, and evaluations from observed usage.
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts are milestone counts, not code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **31 milestones**, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
-- 8 open draft-PR milestones (Phases 2–7 plus Dify D1–D2).
-- 27 planned milestones across Global Brain (8), Engineering OS (9), Hub runtime (7), and Dify D3–D5 (3).
-- 36 total milestones. These are delivery states, not effort percentages.
+- 6 open draft-PR milestones (F2–F7).
+- 8 active milestones across the contract implementation branches (B1, B2, B3, B4, E1, E2, E3, H0).
+- 17 planned milestones.
 
-```mermaid
+~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
-  x-axis ["Merged", "Draft PR", "Planned"]
-  y-axis "Milestones" 0 --> 27
-  bar [1, 8, 27]
-```
+  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
+  y-axis "Milestones" 0 --> 16
+  bar [1, 6, 8, 16]
+~~~
 
-The chart counts roadmap items only. It does not claim that 1/31 of all engineering effort is complete or that each milestone has equal effort. Update the JSON registry when a milestone's state changes; regenerate or update the table/chart in the same change.
+This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
 
 
-## Dify workflow orchestration track
+## Phase 9 — Brain ingestion, ownership concurrency, and H0 preflight
 
-Dify is an optional workflow runtime connected through the AI Coding Hub. It does not own task state, approvals, project Git access, canonical Brain records, or native coding-agent model sessions.
+Phase 9 continues the Global Brain and Engineering OS tracks while preparing the Remote AI Hub runtime without moving runtime code into this repository.
 
-See [Dify architecture and integration boundaries](dify-workflow-orchestration.md) and the [five-phase implementation plan](dify-implementation-plan.md).
-
-| ID | Deliverable | Acceptance gate | State |
+| Milestone | Deliverable | State | Exit evidence |
 |---|---|---|---|
-| D1 | Fit assessment, routing/MCP/data contracts, reusable pack and skill | Architecture boundaries and distribution contracts reviewed; validators pass | Draft PR |
-| D2 | Four Dify DSL 0.7.0 prototypes, registry, pack mappings, deterministic fixtures, and CI validator | Local structural/behavior tests pass; target Dify instance accepts all four DSL apps | Draft PR |
-| D3 | Hub adapter, MCP grants, task/run correlation | Hub records immutable workflow runs and enforces policy without duplicating task state | Planned |
-| D4 | Quality evaluation, tracing, redaction, and cost attribution | Comparable quality/cost/latency evidence and budget enforcement | Planned |
-| D5 | Private pilot and adoption decision | Security/license review plus at least five representative runs per accepted workflow | Planned |
+| B3 | Immutable source ingestion, idempotency, scope-aware deduplication | In progress | Event/receipt schemas, fixtures, validator; live ingestion service remains future work |
+| E3 | Exclusive write leases, path overlap checks, lease expiry, fencing tokens | In progress | Ownership claim schema, fixture, conflict validator; distributed scheduler remains future work |
+| H0 | Provider execution and worker isolation experiments | In progress | Ten-scenario evidence contract and execution protocol; fixture is explicitly not_run |
 
-**Dify accepted progress: 1/5 phases (20%); Phase 2 is in review.** Four DSL prototypes and deterministic tests are authored, but the target Dify instance import/check has not been run. No Dify service is deployed and no production workflow is validated.
+### Phase 9 progress
+
+- Contract artifacts: 3 of 3 milestone contracts added.
+- Automated contract validation: added to CI; result pending this branch's workflow run.
+- Live Brain ingestion service: not implemented.
+- Distributed ownership scheduler: not implemented.
+- Live provider/worker experiments: 0 of 10 scenarios executed in the fixture; H0 is not complete.
 
 ```mermaid
 xychart-beta
-  title "Dify workstream phase state"
-  x-axis ["Complete", "In review", "Planned"]
-  y-axis "Phases" 0 --> 5
-  bar [1, 1, 3]
+  title "Phase 9 milestone contract delivery"
+  x-axis ["B3 ingestion", "E3 ownership", "H0 experiment protocol"]
+  y-axis "Contract artifacts (%)" 0 --> 100
+  bar [100, 100, 100]
 ```
+
+The chart measures contract-artifact delivery only. It is not a runtime completion percentage. H0 cannot exit until real CLI/worker experiments produce evidence and a decision record.
+
+### Updated platform milestone state
+
+| State | Count | Share |
+|---|---:|---:|
+| Merged foundation | 1 | 3.2% |
+| Open stacked draft PR milestones | 6 | 19.4% |
+| Active implementation milestones | 7 | 22.6% |
+| Planned milestones | 17 | 54.8% |
+| **Total** | **31** | **100%** |
+
+Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
+
+
+## Second Brain Core implementation sub-plan
+
+The private, engineering-first Second Brain Core is a delivery sub-plan within the existing Global Brain B1–B8 track, not a new top-level platform phase and not an expansion of the 31 F/B/E/H milestone count.
+
+- [Architecture and ownership boundaries](second-brain-core-architecture.md)
+- [REST, MCP, AgentMemory, and connector contracts](second-brain-core-api-contract.md)
+- [Seven-phase implementation plan and progress charts](second-brain-core-implementation-plan.md)
+- [Machine-readable phase registry](../registry/second-brain-core-roadmap.json)
+
+The sub-plan has **7 phases (SBC-0 through SBC-6)**: 1 design/boundary phase delivered by the documentation branch and 6 runtime phases planned for a separate private runtime repository. Runtime completion is **0/6 (0%)**; documentation delivery is not runtime delivery.
+
+The plan reuses B1/B2/B3 taxonomy, metadata, and ingestion contracts; maps retrieval to B4, Project Brain isolation to B5, reviewed knowledge harvesting to B6, registry integration to B7, and backup/export/lifecycle to B8. The runtime does not duplicate Engineering OS task state or AI Coding Hub execution state.
+
+
+## B4 — Retrieval and context contract
+
+B4 contract artifacts are available in [the retrieval contract](second-brain-retrieval-contract.md), [request schema](../schemas/retrieval-request.schema.json), [starter profile](../registry/retrieval-config.json), and [synthetic evaluation fixture](../tests/platform/fixtures/retrieval-evaluation.json).
+
+The milestone is in progress at the contract layer. The private retrieval runtime is not implemented and remains dependent on SBC-2 and SBC-3. No runtime completion or benchmark result is implied by the schemas and fixtures.
