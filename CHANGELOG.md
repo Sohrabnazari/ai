@@ -1,3 +1,9 @@
+## Unreleased — Software Agency commercial and client-safety boundaries
+
+- Extended the canonical Software Agency OS and Multi-Agent SDLC guide with qualification/proposal acceptance gates, versioned commercial artifacts, change-request authority and action-bound client communication approvals.
+- Added client/project isolation requirements, synthetic identity tests, secret-handling and owner-reviewed reuse of client-derived knowledge.
+- Kept Personal Visibility OS as a separate domain and data scope; no second agency blueprint or product-specific data store is introduced.
+
 ## Unreleased — Local inference hardware decision record
 
 - Extended the supervised local-worker guide with the discussed single-model 32B Q4 hardware scope and a dated Mac mini M5 Pro 64 GB versus RTX 3090 workstation comparison.
