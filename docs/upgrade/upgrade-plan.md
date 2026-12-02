@@ -89,6 +89,30 @@ Do not enable MCP Tasks, elicitation or other 2026-07-28 features in this step. 
 3. Move provider-independent procedures to `.agents/skills`, and keep provider-specific ones in their own directory.
 4. Check discovery and invocation in each agent.
 
+## Run log: 2026-12-02
+
+Taken after a verified backup of the agent configurations and the OpenCode database. Validation items beyond the version checks below were **not run**: no `doctor` command, configuration-load check or MCP connectivity check was performed after any upgrade.
+
+| Step | Component | Before | After | Result |
+| --- | --- | --- | --- | --- |
+| 1 | Codex npm copies, both nvm Node lines | 0.167.0 and 0.173.0 | removed | Done. `codex` resolves to the standalone install only |
+| 1 | pnpm global npm copies | 12.18.0 and 12.25.1 | removed | Done. `pnpm` resolves to the standalone install, 12.25.1 |
+| 2 | T3 Code | 0.1.9 | 0.1.9 | Not changed. `t3 update` downloaded 0.1.13 but the app and launcher did not switch. Needs the desktop app's Update button |
+| 2 | Cursor Agent | 2026.11.05-86047df | 2026.12.02-5c6ebdc | Done |
+| 2 | Codex | 0.169.0 | 0.169.0 | Skipped on request. The 192 MB download timed out at about 170 MB |
+| 2 | OpenCode | 2.4.1 | 2.4.3 | Done. The database file was byte-identical to the backup afterwards |
+| 2 | Claude Code | 2.1.331 | 2.1.331 | Failed twice: a download deadline, then a dropped connection on three attempts. An empty 2.1.334 placeholder file remains |
+| other | npm | 12.2.2 | 12.2.3 | Done, after repairing a global install that an interrupted `npm -g install` had left without command links |
+| other | Node.js | 26.13.1 | 26.13.1 | Not changed. 26.14.0 waits for validation step 22 |
+
+Cause of the failures: a speed sample to the Anthropic download host measured about 189 bytes per second on this machine, so large downloads time out. Retrying on a faster connection is the fix, not a different command.
+
+Remaining actions:
+- Click Update in the T3 Code desktop app, then confirm it connects to OpenCode 2.4.3 (validation step 18).
+- Run `claude update` in your own terminal, and `codex update` when you want Codex 0.173.0.
+- Run the validation checklist for the components that were upgraded (Cursor Agent, OpenCode, npm, pnpm).
+- Take the Node 26.14.0 patch after validation step 22.
+
 ## Out of scope
 
 Replacing the model default, installing Gemini CLI, application dependency upgrades, and any change to MCP server versions.
