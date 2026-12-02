@@ -13,5 +13,6 @@
   "claude-multi-model": "packs/claude-multi-model",
   "career-intelligence": "packs/career-intelligence",
   "agent-intelligence": "packs/agent-intelligence",
-  "personal-visibility": "packs/personal-visibility"
+  "personal-visibility": "packs/personal-visibility",
+  "media-production": "packs/media-production"
 }

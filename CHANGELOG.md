@@ -1,46 +1,25 @@
-## Unreleased — Phase 10 account-aware social growth
-
-- Added a private social-account inventory and growth-plan schema using opaque account references.
-- Separated social subscription tiers, individual entitlements, and operational/API access evidence.
-- Added an offline deterministic growth planner with explicit fit weights and fail-closed eligibility.
-- Added synthetic account fixtures, regression tests, Q10 roadmap/task tracking, and account authorization blockers.
-- Kept social-platform accounts separate from AI coding-provider subscription inventories; no real account or billing data is included.
-
-## Unreleased — Phase 10 Personal Visibility Agency
-
-- Added a reusable personal-visibility capability pack and distributable skill.
-- Added six specialist role definitions, profile-audit, weekly-content, and community-engagement workflows.
-- Added publishing/engagement approval policy, task board, ticket template, content brief, and profile audit templates.
-- Added social content and account-audit schemas with synthetic fixtures and validation gates.
-- Added AI Employees, OpenCompany, GitHub Squad, YouTube Agency, and GitHub topic research evaluation.
-- Added Phase 10 roadmap, data model, and platform integration documentation. No live account access or publication is claimed.
-
 # Changelog
 
-## Unreleased — Personal Visibility operating contracts
+## Unreleased — Phase 11 Media Production Pipeline
 
-- Added a timezone-aware recommended routine schedule with budgets, dependencies, pause/recovery behavior, and no automatic external actions.
-- Added an append-only user correction and voice-learning policy with explicit precedence and immutable safety controls.
-- Added a performance-review workflow, weekly report, voice profile, and correction-record templates.
-- Registered all new artifacts in the Personal Visibility install manifest and extended role contracts and the task board.
-- No schedules are activated and no social accounts are accessed or modified.
-
-
-## Unreleased — Personal Visibility offline rehearsal
-
-- Added an explicitly synthetic 30-day reporting fixture for LinkedIn, X, GitHub, and blog metrics.
-- Added deterministic validation for date windows, platform-native metrics, privacy/credential exclusion, and zero external writes.
-- Added CI coverage, reproducible Markdown reporting, and a charted dry-run report. Live profile auditing and publishing remain blocked pending explicit authorization.
+- Added a provider-neutral media-production capability pack and agent skill for optional OpenMontage, HyperFrames, and VoiceStudio workflows.
+- Added production-brief and run-evidence schemas, templates, fixtures, and validation.
+- Added tool responsibility, license, consent, approval, architecture, and integration-boundary documentation.
+- Added a six-phase roadmap and an Ahriman 60-second cinematic pilot brief.
+- Updated the platform roadmap to 45 milestones and added Phase 11 progress data/charts.
+- No upstream applications, adapters, API keys, model weights, or rendered media are claimed as installed or tested.
 
 
-## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
+## Unreleased — Phase 10 Agent Intelligence & Compatibility
 
-- Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.
-- Added Engineering OS ownership-lease schema with normalized path claims, expiry, and fencing tokens.
-- Added a ten-scenario provider/worker H0 experiment evidence schema and protocol; fixtures explicitly state that no live experiments have run.
-- Added contract fixtures and a standard-library validator for digest linkage, scope ownership, path safety, write conflicts, and H0 evidence gates.
-- Updated the roadmap to 7 active contract milestones, 17 planned milestones, and 1 merged + 6 stacked draft-PR milestones.
-- No live ingestion service, distributed scheduler, provider adapter runtime, or worker deployment is claimed.
+- Added provider-independent Agent Intelligence architecture, keeping AgentMemory canonical and separating roles from provider/model routing.
+- Catalogued the seven supplied prompt/agent research repositories as untrusted, metadata-only research inputs; no prompt corpus is vendored.
+- Added research provenance, license-review, quarantine, and human-promotion governance.
+- Added JSON Schema contracts for research sources, agent profiles, and compiled context packages.
+- Added a standard-library validator and synthetic research-source fixture.
+- Added an eight-milestone Phase 10 roadmap track and progress charts; W1 is in progress and W2–W8 remain planned.
+- Reconciled Phase 9 roadmap registry states for B3, E3, and H0 with the Phase 9 documentation.
+- No live context compiler, AgentMemory schema migration, provider adapter runtime, prompt ingestion service, or evaluation engine is claimed.
 
 ## Unreleased — Brain and Engineering OS contracts
 
@@ -87,14 +66,3 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
-
-
-## Unreleased — Phase 10 R10.5 private social-account capture
-
-- Added an offline, operator-guided CLI to capture one or more social-platform accounts using opaque local references.
-- Added strict schema validation, secret/email/handle/URL/numeric-ID rejection, and account-UI evidence requirements for verified plan tiers and individual premium entitlements.
-- Added private file handling (0600 files, 0700 newly created parent directories), no-overwrite-by-default, explicit append, duplicate-alias rejection, and symlink-input rejection.
-- Extended growth-plan output to preserve plan and premium-entitlement verification source/time; evidence expires after 30 days and stale features become unknown/conditional.
-- Added Markdown/JSON reports showing account plan tier, evidence, eligibility, fit scores, premium dependencies, and a Mermaid chart.
-- Added regression coverage for verified/unverified plan evidence, entitlement provenance, privacy, file permissions, and tier-neutral scoring.
-- No real account was connected or inspected; live profile audit and growth experiments remain blocked pending explicit account authorization.

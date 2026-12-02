@@ -20,6 +20,7 @@ providers/gemini/                 Gemini settings and GEMINI.md
 providers/grok/                   Grok workflow and the rules pointer
 packs/frontend/                   frontend pack
 packs/review-loop/                review-loop pack; declares a dependency on frontend
+packs/media-production/            optional video/audio production capability
 skills/                           skills for npx skills add; not copied into every pack
 installer/                        copy-into.sh and the ownership notes
 registry/                         pack, provider, and skill index
@@ -152,7 +153,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The roadmap tracks 41 milestones: 1 merged foundation, 6 open draft-PR milestones, 16 in-progress milestones, and 18 planned milestones. These are registry states, not effort-weighted completion. Phase 10 adds the Personal Visibility Agency track. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
+The integrated roadmap tracks 45 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, 2 complete Phase 11 research/contract milestones, and 28 planned across the template, Brain, Engineering OS, Hub, Agent Intelligence, and Media Production tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -161,30 +162,35 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The integrated platform roadmap tracks 41 milestones: 1 merged, 6 in draft PRs, 16 in progress, and 18 planned. See the machine-readable registry for current state. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+The platform roadmap currently tracks 45 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, 2 complete Phase 11 research/contract milestones, and 28 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
 
 
-## Personal Visibility Agency — Phase 10
+## Phase 9 — Brain ingestion, concurrency, and Hub preflight
 
-A reusable, human-governed capability for professional profile audits, evidence-based social content, community discovery, and measured iteration. It uses existing pack, skill, task, and approval contracts; it does not store personal account data in this repository.
+The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-- [Personal Visibility Agency](docs/personal-visibility-agency.md)
-- [Research evaluation](docs/personal-visibility-research.md)
-- [Employee and publisher integration evaluation](docs/personal-visibility-integration-evaluation.md)
-- [OpenCompany employee runtime assessment and adapter contract](docs/personal-visibility-opencompany-runtime.md)
-- [Data model](docs/personal-visibility-data-model.md)
-- [Ten-subphase delivery plan and progress](docs/personal-visibility-roadmap.md)
-- [Account-aware social growth and verified plan entitlements](docs/personal-visibility-account-aware-growth.md)
-- [V8b read-only profile audit and 30-day experiment planner](docs/personal-visibility-v8b.md)
+The platform roadmap currently tracks 45 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, 2 complete Phase 11 research/contract milestones, and 28 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
 
-R10.5 adds a local-private account capture and plan-aware report CLI. It records only operator-confirmed plan/entitlement/access facts; it does not connect accounts or perform external actions:
 
-```bash
-python3 tools/personal_visibility_accounts.py capture --output "$HOME/.local/state/ai-dev-kit/social-accounts.json"
-python3 tools/personal_visibility_accounts.py validate "$HOME/.local/state/ai-dev-kit/social-accounts.json"
-python3 tools/personal_visibility_accounts.py report "$HOME/.local/state/ai-dev-kit/social-accounts.json" --require-capability profile_read --require-capability analytics_read
-```
+## Phase 10 — Agent Intelligence & Compatibility
 
-Use `capture --append` to add another opaque account reference. The report displays the plan label, plan/entitlement evidence source and time, eligibility and fit score. Evidence expires after 30 days; stale premium entitlements become unknown. Tier is not a score factor; unknown evidence remains conditional. Real account access remains blocked pending explicit authorization.
-- [Installable pack](packs/personal-visibility/README.md)
-- [Distributable skill](skills/personal-visibility-agency/SKILL.md)
+Phase 10 adds a provider-independent agent registry, instruction/pattern governance, context compilation, workflow catalog, compatibility evidence, and evaluation plan. The seven prompt-research repositories are metadata-only research sources; they are not runtime dependencies and their prompt contents are not vendored.
+
+- [Agent Intelligence architecture](docs/agent-intelligence-architecture.md)
+- [Research governance and trust policy](docs/agent-prompt-research-governance.md)
+- [Phase 10 implementation plan](docs/agent-intelligence-implementation-plan.md)
+- [Research source registry](registry/agent-research-sources.json)
+
+Phase 10 contains 8 milestones (W1–W8). W1 is in progress with the source catalog, governance policy, schemas, and CI validator. W2–W8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
+
+
+## Phase 11 — Media Production Pipeline
+
+The optional `media-production` pack defines workflows for [OpenMontage](https://github.com/OpenMontageInc/OpenMontage), [HyperFrames](https://github.com/heygen-com/hyperframes), and [VoiceStudio](https://github.com/debpalash/VoiceStudio). OpenMontage is the pipeline candidate, HyperFrames the optional deterministic renderer, and VoiceStudio the optional local voice tool.
+
+- [Pack and install instructions](packs/media-production/README.md)
+- [Architecture and integration contract](packs/media-production/architecture.md)
+- [Tool/license assessment](packs/media-production/provider-assessment.md)
+- [Six-phase roadmap and progress](packs/media-production/roadmap.md)
+
+Phase 11 has 2/6 research/contract phases complete (33.3% by phase count) and 0/4 runtime phases executed. No app installation, adapter, or rendered media is claimed.

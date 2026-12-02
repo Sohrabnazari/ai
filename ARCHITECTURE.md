@@ -34,8 +34,8 @@ The registry is `registry/packs.json`. Every registered pack has a manifest vali
 
 - frontend: reusable frontend workflows and templates.
 - review-loop: review and evidence workflows; declares frontend as a dependency.
-- production-engineering: placeholder only in this Phase 9 base branch; separate Phase 8 work exists on another review branch.
-- personal-visibility: Phase 10 reusable, human-governed social-media and professional-visibility capability.
+- media-production: optional media workflow contracts, skill, and evidence templates; runtime tools remain external.
+- production-engineering: placeholder only; not registered or installable.
 
 The dependency graph is acyclic. The safe installer resolves dependencies recursively and installs dependencies before dependents.
 
@@ -72,11 +72,21 @@ Prefer a separate `ai-hub` server repository so the kit's release cadence remain
 8. Runtime secrets, private Brain data, and project source do not belong here.
 
 
-## Personal Visibility boundary
+## Agent Intelligence & Compatibility
 
-Personal Visibility is a capability pack, not a sixth platform plane or a social-media runtime. It consumes approved Global/Project Brain knowledge and Engineering OS tasks/approvals. Account connections, raw exports, unpublished drafts, personal identifiers, credentials, and analytics remain in private/project storage. Publishing and engagement are human-approved external actions.
+Agent Intelligence is a cross-cutting subsystem, not a sixth data plane and not a replacement for AgentMemory. It consumes canonical Global/Project Brain knowledge, Engineering OS task scope, and shared workflow contracts, then compiles provider-specific context projections through versioned adapters.
+
+Its responsibilities are:
+- versioned provider-independent agent role/profile metadata;
+- canonical instructions and reviewed prompt patterns;
+- scope-safe context compilation with provenance, budget, conflict, and omission records;
+- provider-neutral workflow definitions and provider capability/version records;
+- reproducible evaluation and compatibility evidence;
+- quarantined research intake with human-reviewed promotion.
+
+The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.
 
 
-### R10.5 local social-account evidence boundary
+## Media production boundary
 
-`tools/personal_visibility_accounts.py` is an offline, operator-guided capture/report utility. It stores only opaque account references, normalized plan labels, per-feature entitlement evidence, access states, and fit ratings in local-private files. It does not connect to platforms, read browser profiles, store credentials, or perform external writes. Verified plan/entitlement claims require account Billing/Plan UI evidence and timestamps. The existing growth planner remains authoritative for deterministic scoring; plan tier is metadata and never a direct score factor. Actual account inventory and growth experiments remain blocked until separately authorized.
+The `media-production` pack is an optional downstream capability. It consumes approved task intent and emits project-owned media artifacts plus evidence. It does not own task state, Brain data, provider credentials, model routing, or the Remote AI Hub runtime. External tools are not considered integrated until preflight, smoke tests, and output verification pass.

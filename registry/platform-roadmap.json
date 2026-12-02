@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 includes reusable Personal Visibility roles, workflows, privacy/approval contracts, evaluated publisher adapters, OpenCompany runtime contracts, and account-aware social growth planning; live account audit and publishing are not included.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is an additional Agent Intelligence track; runtime implementation is tracked separately from contract delivery.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -240,6 +240,253 @@
           "state": "planned",
           "depends_on": [
             "H5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agent-intelligence",
+      "name": "Agent Intelligence & Compatibility (Phase 10)",
+      "items": [
+        {
+          "id": "W1",
+          "title": "Research source catalog and governance",
+          "state": "in_progress",
+          "evidence": "feat/agent-intelligence-compatibility-phase-10-2026-11-29"
+        },
+        {
+          "id": "W2",
+          "title": "Versioned provider-independent agent profiles",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "W3",
+          "title": "Instruction and prompt-pattern registry",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "W4",
+          "title": "Scope-safe context compiler contract",
+          "state": "planned",
+          "depends_on": [
+            "B2",
+            "B4"
+          ]
+        },
+        {
+          "id": "W5",
+          "title": "Provider-neutral workflow catalog",
+          "state": "planned",
+          "depends_on": [
+            "F2",
+            "F3"
+          ]
+        },
+        {
+          "id": "W6",
+          "title": "Provider compatibility and version registry",
+          "state": "planned",
+          "depends_on": [
+            "F3"
+          ]
+        },
+        {
+          "id": "W7",
+          "title": "Agent evaluation and regression harness",
+          "state": "planned",
+          "depends_on": [
+            "W2",
+            "W3",
+            "W4",
+            "W6"
+          ]
+        },
+        {
+          "id": "W8",
+          "title": "Research ingestion and reviewed promotion pipeline",
+          "state": "planned",
+          "depends_on": [
+            "W1",
+            "B3",
+            "B6"
+          ]
+        },
+        {
+          "id": "K1",
+          "title": "Agent definition schema and versioned registry",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "K2",
+          "title": "Specialist profiles, anti-jobs, and permission contracts",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "K3",
+          "title": "Context manifest and compilation policy",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "K4",
+          "title": "Delegation DAG and workflow contract",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "K5",
+          "title": "Provider/runtime compatibility matrix",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "K6",
+          "title": "Engineering OS approval integration contract",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "K7",
+          "title": "Usage, audit, and operations metrics contract",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "K8",
+          "title": "Agent/workflow templates and evaluation contract",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "G1",
+          "title": "Research source catalog and governance",
+          "state": "in_progress",
+          "evidence": "feat/agent-intelligence-phase-10-2026-11-29"
+        },
+        {
+          "id": "G2",
+          "title": "Versioned provider-independent agent profiles",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "G3",
+          "title": "Instruction and prompt-pattern registry",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "G4",
+          "title": "Scope-safe context compiler contract",
+          "state": "planned",
+          "depends_on": [
+            "B2",
+            "B4"
+          ]
+        },
+        {
+          "id": "G5",
+          "title": "Provider-neutral workflow catalog",
+          "state": "planned",
+          "depends_on": [
+            "F2",
+            "F3"
+          ]
+        },
+        {
+          "id": "G6",
+          "title": "Provider compatibility and version registry",
+          "state": "planned",
+          "depends_on": [
+            "F3"
+          ]
+        },
+        {
+          "id": "G7",
+          "title": "Agent evaluation and regression harness",
+          "state": "planned",
+          "depends_on": [
+            "G2",
+            "G3",
+            "G4",
+            "G6"
+          ]
+        },
+        {
+          "id": "G8",
+          "title": "Research ingestion and reviewed promotion pipeline",
+          "state": "planned",
+          "depends_on": [
+            "G1",
+            "B3",
+            "B6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "media-production",
+      "name": "Media Production Pipeline (Phase 11)",
+      "items": [
+        {
+          "id": "X1",
+          "title": "Research and license baseline for OpenMontage, HyperFrames, and VoiceStudio",
+          "state": "complete",
+          "depends_on": [
+            "F4"
+          ]
+        },
+        {
+          "id": "X2",
+          "title": "Media production architecture, schemas, skill, and safe capability pack",
+          "state": "complete",
+          "depends_on": [
+            "X1"
+          ]
+        },
+        {
+          "id": "X3",
+          "title": "HyperFrames deterministic renderer adapter and smoke tests",
+          "state": "planned",
+          "depends_on": [
+            "X2"
+          ]
+        },
+        {
+          "id": "X4",
+          "title": "VoiceStudio local voice adapter, consent, and language-quality evaluation",
+          "state": "planned",
+          "depends_on": [
+            "X2"
+          ]
+        },
+        {
+          "id": "X5",
+          "title": "OpenMontage pipeline adapter, tool discovery, and checkpoint mapping",
+          "state": "planned",
+          "depends_on": [
+            "X3",
+            "X4"
+          ]
+        },
+        {
+          "id": "X6",
+          "title": "End-to-end Ahriman cinematic and technical-demo pilot with go/no-go evidence",
+          "state": "planned",
+          "depends_on": [
+            "X5"
           ]
         }
       ]
@@ -702,129 +949,6 @@
           "evidence": "PR #12",
           "depends_on": [
             "F7"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "agent-intelligence",
-      "name": "Phase 10 \u2014 Agent Intelligence and delegated workflows",
-      "items": [
-        {
-          "id": "K1",
-          "title": "Agent definition schema and versioned registry",
-          "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
-        },
-        {
-          "id": "K2",
-          "title": "Specialist profiles, anti-jobs, and permission contracts",
-          "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
-        },
-        {
-          "id": "K3",
-          "title": "Context manifest and compilation policy",
-          "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
-        },
-        {
-          "id": "K4",
-          "title": "Delegation DAG and workflow contract",
-          "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
-        },
-        {
-          "id": "K5",
-          "title": "Provider/runtime compatibility matrix",
-          "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
-        },
-        {
-          "id": "K6",
-          "title": "Engineering OS approval integration contract",
-          "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
-        },
-        {
-          "id": "K7",
-          "title": "Usage, audit, and operations metrics contract",
-          "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
-        },
-        {
-          "id": "K8",
-          "title": "Agent/workflow templates and evaluation contract",
-          "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
-        },
-        {
-          "id": "G1",
-          "title": "Research source catalog and governance",
-          "state": "in_progress",
-          "evidence": "feat/agent-intelligence-phase-10-2026-11-29"
-        },
-        {
-          "id": "G2",
-          "title": "Versioned provider-independent agent profiles",
-          "state": "planned",
-          "depends_on": [
-            "B7"
-          ]
-        },
-        {
-          "id": "G3",
-          "title": "Instruction and prompt-pattern registry",
-          "state": "planned",
-          "depends_on": [
-            "B7"
-          ]
-        },
-        {
-          "id": "G4",
-          "title": "Scope-safe context compiler contract",
-          "state": "planned",
-          "depends_on": [
-            "B2",
-            "B4"
-          ]
-        },
-        {
-          "id": "G5",
-          "title": "Provider-neutral workflow catalog",
-          "state": "planned",
-          "depends_on": [
-            "F2",
-            "F3"
-          ]
-        },
-        {
-          "id": "G6",
-          "title": "Provider compatibility and version registry",
-          "state": "planned",
-          "depends_on": [
-            "F3"
-          ]
-        },
-        {
-          "id": "G7",
-          "title": "Agent evaluation and regression harness",
-          "state": "planned",
-          "depends_on": [
-            "G2",
-            "G3",
-            "G4",
-            "G6"
-          ]
-        },
-        {
-          "id": "G8",
-          "title": "Research ingestion and reviewed promotion pipeline",
-          "state": "planned",
-          "depends_on": [
-            "G1",
-            "B3",
-            "B6"
           ]
         }
       ]
@@ -1333,7 +1457,8 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 15,
-    "in_progress": 68,
-    "planned": 63
+    "in_progress": 69,
+    "planned": 74,
+    "complete": 2
   }
 }

@@ -168,6 +168,12 @@ Deliver one thin vertical slice before expanding scope: one project, one persist
 See [platform roadmap](platform-roadmap.md), [platform data model](platform-data-model.md), and the machine-readable [roadmap registry](../registry/platform-roadmap.json).
 
 
-## Personal Visibility capability (Phase 10)
+## Agent Intelligence & Compatibility subsystem
 
-Personal Visibility is a user-facing capability consuming Global/Project Brain knowledge and Engineering OS task/approval contracts. It is not a sixth platform plane. The reusable pack defines roles, workflows, policies, and schemas; a separate authorized adapter provides optional account analytics or publishing. Account data and drafts remain private. Every external write is approval-bound to the exact content revision, destination account, and action. See [Phase 10 overview](personal-visibility-agency.md).
+Agent Intelligence is a cross-cutting subsystem that makes the Knowledge, Engineering, Execution, and Distribution planes usable by multiple coding agents. It is not another Brain database, task store, provider runtime, or sixth ownership plane.
+
+It owns provider-independent agent profiles, reviewed instruction/prompt patterns, workflow definitions, context-package contracts, provider compatibility evidence, and evaluation fixtures. It consumes Global Brain/AgentMemory through stable interfaces, Project Brain through authorized scope-aware retrieval, and Engineering OS task/owner-file approvals. It emits reproducible context packages and provider-specific projections through adapters.
+
+The context compiler must authorize scopes before retrieval, preserve source provenance/trust/revision, resolve or surface conflicts, enforce token budgets, and record omissions. Provider adapters cannot widen permissions or data scope. Role identifiers remain independent of provider/model IDs.
+
+The seven prompt-research repositories are research-only inputs. See [Agent Intelligence architecture](agent-intelligence-architecture.md), [research governance](agent-prompt-research-governance.md), and [source registry](../registry/agent-research-sources.json). Raw prompt dumps and reconstructed prompts remain untrusted/quarantined; only independently authored, licensed, reviewed patterns can be promoted. AgentMemory remains the canonical memory foundation.
