@@ -7,7 +7,6 @@ on:
       - main
       - "feat/phase-*"
       - "feat/ai-native-*"
-      - "feat/second-brain-*"
 
 permissions:
   contents: read
@@ -30,7 +29,7 @@ jobs:
         run: python3 tests/platform/validate_contracts.py
       - name: Validate Phase 9 ingestion, ownership, and H0 contracts
         run: python3 tests/platform/validate_next_phase.py
-      - name: Validate Second Brain Core phase plan
-        run: python3 tests/platform/validate_second_brain_core.py
+      - name: Validate conversation archive contracts and roadmap
+        run: python3 tests/platform/validate_conversation_archive.py
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py

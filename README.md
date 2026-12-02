@@ -140,22 +140,38 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
 
+## AI Native Software Engineering platform
 
-## Claude Pro + Grok subscription orchestration (opt-in)
+The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
-The `subscription-orchestration` pack supports a fixed Claude Pro ($20/month) + Grok subscription ($30/month) workflow. Claude Code leads planning and final review; a supported Grok coding-agent integration handles bounded implementation, tests and independent review. The pack does not use GPT, Codex, Gemini, local inference, additional model subscriptions or API billing.
+- [Integrated platform blueprint](docs/platform-integration-blueprint.md)
+- [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
+- [Platform data model and ownership](docs/platform-data-model.md)
+- [Implementation boundaries](docs/platform-implementation-boundaries.md)
+- [Machine-readable roadmap](registry/platform-roadmap.json)
+- [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
+- [Canonical task state machine](docs/task-state-machine.md)
 
-This is an opt-in profile; existing provider packs and generic templates remain available and are not silently removed. Subscription authentication must use a supported interactive sign-in flow. Consumer subscriptions are not treated as unrestricted API access.
+The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
 
-- [Pack overview](packs/subscription-orchestration/README.md)
-- [Execution workflow](packs/subscription-orchestration/workflow.md)
-- [Autonomy modes](packs/subscription-orchestration/autonomy-modes.md)
-- [Dashboard specification and sample metrics](packs/subscription-orchestration/dashboard/README.md)
-- [Seven-phase roadmap and progress](docs/subscription-orchestration-roadmap.md)
-- [Installable skill](skills/subscription-orchestration/SKILL.md)
+The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
-Install the skill with:
 
-```bash
-npx skills add Sohrabnazari/ai --skill subscription-orchestration -y -a claude-code
-```
+## Phase 9 — Brain ingestion, concurrency, and Hub preflight
+
+The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
+
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Unified conversation archive
+
+The Conversation Archive track defines provider-neutral contracts for preserving complete AI conversations separately from reviewed Global Brain knowledge. It remains a reusable specification and template in this repository; personal transcripts and archive runtime services belong in the separately deployed Brain/runtime environment.
+
+- [Conversation archive architecture](docs/conversation-archive-architecture.md)
+- [Eight-phase implementation plan and progress](docs/conversation-archive-implementation-plan.md)
+- [Provider/client capability registry](registry/conversation-providers.json)
+- [Machine-readable delivery roadmap](registry/conversation-archive-roadmap.json)
+- [Conversation Archive skill](skills/conversation-archive/SKILL.md)
+
+Run `python3 tests/platform/validate_conversation_archive.py` to validate the new synthetic fixtures, provider registry and eight-phase roadmap. Provider adapters are all marked planned until source formats, permissions, tests and versioned evidence are verified.
