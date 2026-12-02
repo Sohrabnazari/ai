@@ -1,15 +1,49 @@
 {
+  "id": "subscription-orchestration",
   "name": "subscription-orchestration",
   "version": "0.1.0",
   "description": "Claude Pro-led engineering orchestration with Grok subscription-based implementation",
-  "providers": ["claude-code", "grok"],
-  "dependencies": ["review-loop"],
-  "entrypoint": "README.md",
+  "dependencies": {
+    "core": "0.3.0",
+    "packs": [
+      "review-loop"
+    ]
+  },
+  "providers": [
+    "claude",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install /path subscription-orchestration --apply",
   "files": [
-    "README.md",
-    "workflow.md",
-    "autonomy-modes.md",
-    "dashboard/README.md",
-    "dashboard/sample-usage.json"
+    {
+      "source": "README.md",
+      "destination": ".ai/vendor/packs/subscription-orchestration/README.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "autonomy-modes.md",
+      "destination": ".ai/vendor/packs/subscription-orchestration/autonomy-modes.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "dashboard/README.md",
+      "destination": ".ai/vendor/packs/subscription-orchestration/dashboard/README.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "dashboard/sample-usage.json",
+      "destination": ".ai/vendor/packs/subscription-orchestration/dashboard/sample-usage.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflow.md",
+      "destination": ".ai/vendor/packs/subscription-orchestration/workflow.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "pack-metadata.json",
+      "destination": ".ai/vendor/packs/subscription-orchestration/pack-metadata.json",
+      "strategy": "replace-if-unmodified"
+    }
   ]
 }
