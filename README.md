@@ -301,4 +301,6 @@ The design-first playbook turns the engineering principles into a repeatable wor
 
 - [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
+- [Agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
+- [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
 - [AI-native agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
