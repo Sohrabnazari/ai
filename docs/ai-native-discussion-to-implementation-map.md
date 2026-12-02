@@ -311,6 +311,22 @@ The system is successful when it improves accepted outcomes and engineering qual
 These are pointers to existing work, not a claim that every PR is merged or every runtime is operational. Check current GitHub state before implementation.
 
 
+## 13. Remote execution and operator access
+
+The remote-development discussions describe several different mechanisms. They must remain separate adapters and access paths, not become a new orchestration layer:
+
+| Mode | Correct responsibility | Required guardrail |
+|---|---|---|
+| Local task worker | Execute bounded work in a task-specific local worktree | Existing task ownership, worker policy and independent verification |
+| Provider-hosted session (Cloud / Remote Control / Dispatch / Channels) | Optional provider-native remote session capability | Verify exact version, account entitlement, repository/data access, permissions, cancellation, artifacts and billing; never infer availability from a plan label |
+| Self-hosted Remote AI Hub worker | Run isolated work on an approved remote host | Preserve control-plane/worker separation, host identity, least privilege, scoped egress, budgets, audit and recovery |
+| SSH/Tmux/Herdr | Human operator access to persistent terminal sessions | Company-managed hosts only; terminal status is observational, not task acceptance or approval |
+
+Reuse [Remote AI Hub architecture](remote-ai-hub-architecture.md), [Remote AI Hub implementation plan](remote-ai-hub-implementation-plan.md) and [Herdr operator guide](herdr-multi-agent-terminal-workspace.md). A future agent must verify current provider-native feature support and account eligibility from authoritative product/runtime evidence before enabling it. Do not create another session manager, scheduler, task store or permission layer.
+
+Benefits include safer remote collaboration, persistent supervised sessions, clearer source/data residency, and consistent verification regardless of where a worker runs. Measure remote pilots by accepted-task quality, recovery success, isolation violations, audit completeness, cost and lead time—not by the number of remote sessions.
+
+
 ## 11. Supervised local implementation worker
 
 The local-AI hardware and delegation discussions converge on one optional execution profile: a high-capability lead agent (Claude in the proposed setup) owns design and review, while a local model performs approved, bounded implementation tasks.
