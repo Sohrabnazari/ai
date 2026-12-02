@@ -444,9 +444,6 @@ class MultiModelCliTests(unittest.TestCase):
         self.cli("quota", "record", "--provider", "codex", "--model", "auto",
                  "--task", "unknown-plan", "--status", "available",
                  "--remaining", "test fixture", "--source", "test fixture")
-        fake_codex = self.fake_bin / "codex"
-        fake_codex.write_text("#!/usr/bin/env python3\\nraise SystemExit(0)\\n")
-        fake_codex.chmod(0o755)
         route = self.cli("route", "--task-type", "review", check=False)
         self.assertEqual(route.returncode, 2)
         self.assertEqual(json.loads(route.stdout)["fallback_order_checked"][0]["reason"], "plan-tier-unknown-or-stale")
