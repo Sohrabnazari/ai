@@ -1,0 +1,44 @@
+name: Phase 13 provider-neutral usage gate
+
+on:
+  pull_request:
+    paths:
+      - "schemas/provider-usage-gate-decision.schema.json"
+      - "tools/provider_usage_gate.py"
+      - "tools/provider_usage_capacity_adapter.py"
+      - "tools/subscription_account_capacity.py"
+      - "tools/account_entitlements.py"
+      - "registry/subscription-account-capacity-policy.example.json"
+      - "registry/account-entitlement-source-matrix.json"
+      - "tests/platform/fixtures/provider-usage-gate.synthetic.json"
+      - "tests/platform/test_provider_usage_gate.py"
+      - "tests/platform/test_provider_usage_capacity_adapter.py"
+      - "tests/platform/fixtures/provider-capacity-*.synthetic.json"
+      - "docs/provider-neutral-usage-gate.md"
+      - "docs/subscription-account-capacity-discovery.md"
+      - ".github/workflows/phase-13-provider-usage-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provider-usage-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Parse schema and synthetic evidence
+        run: python3 -m json.tool schemas/provider-usage-gate-decision.schema.json > /dev/null && python3 -m json.tool tests/platform/fixtures/provider-usage-gate.synthetic.json > /dev/null
+      - name: Compile evaluator and tests
+        run: python3 -m py_compile tools/provider_usage_gate.py tools/provider_usage_capacity_adapter.py tools/subscription_account_capacity.py tools/account_entitlements.py tests/platform/test_provider_usage_gate.py tests/platform/test_provider_usage_capacity_adapter.py
+      - name: Run provider-neutral usage-gate regression tests
+        run: python3 tests/platform/test_provider_usage_gate.py
+      - name: Run provider-neutral capacity integration regression tests
+        run: python3 tests/platform/test_provider_usage_capacity_adapter.py
+      - name: Evaluate synthetic usage evidence
+        run: python3 tools/provider_usage_gate.py tests/platform/fixtures/provider-usage-gate.synthetic.json --now 2026-12-02T12:15:00Z | python3 -m json.tool > /dev/null
+      - name: Evaluate integrated synthetic capacity decision
+        run: python3 tools/provider_usage_capacity_adapter.py --p8-snapshot tests/platform/fixtures/provider-capacity-p8.synthetic.json --capacity-evidence tests/platform/fixtures/provider-capacity-p13.synthetic.json --usage-evidence tests/platform/fixtures/provider-capacity-usage.synthetic.json --now 2026-12-02T12:15:00Z

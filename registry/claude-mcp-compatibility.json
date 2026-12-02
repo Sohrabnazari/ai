@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0.0",
+  "workstream": "claude_mcp_v2_runtime_readiness",
+  "captured_at": "2026-12-02T00:00:00Z",
+  "claude_code_baseline": "2.1.321",
+  "mcp_sdk_generation": "2.0",
+  "protocol_revision": "2026-07-28",
+  "runtime_selection": {
+    "feature_flag_sessions_min_cli": "2.1.232",
+    "no_feature_flag_default_min_cli": "2.1.274",
+    "automatic_negotiation": true,
+    "requires_local_runtime_probe": true
+  },
+  "legacy_overrides": {
+    "MCP_SDK_GENERATION": "v1",
+    "MCP_PROTOCOL_NEGOTIATION": "legacy",
+    "global_legacy_override_enabled": false
+  },
+  "transport_policy": {
+    "local_default": "stdio",
+    "remote_preferred": "streamable_http",
+    "legacy_sse": "deprecated",
+    "keep_existing_stdio_servers": true
+  },
+  "features": [
+    {
+      "id": "stateless_protocol_revision",
+      "status": "supported_by_runtime",
+      "minimum_cli_version": "2.1.274",
+      "notes": "The v2 client runtime negotiates MCP 2026-07-28 with servers that support it and retains compatibility with older protocol revisions. The minimum is the documented default path when feature-flag fetching is disabled; sessions fetching feature flags can use v2 from 2.1.232."
+    },
+    {
+      "id": "automatic_protocol_negotiation",
+      "status": "supported_by_runtime",
+      "minimum_cli_version": "2.1.232",
+      "notes": "Claude Code asks configured HTTP, stdio, and claude.ai connector servers whether they support the newer revision and uses it when supported. Do not force a protocol revision globally."
+    },
+    {
+      "id": "server_side_tasks_extension",
+      "status": "conditional",
+      "minimum_cli_version": "2.1.304",
+      "notes": "Requires a server that implements the Tasks extension and a session/surface where Anthropic has enabled MCP tasks. Runtime negotiation alone does not prove task support. Verify the exact call path, session type, feature flags, persistence, cancellation, and resume behavior."
+    },
+    {
+      "id": "automatic_backgrounding",
+      "status": "supported_by_runtime",
+      "minimum_cli_version": null,
+      "notes": "A main-conversation MCP call still running after about two minutes can move to a client-managed background task. This is distinct from a server-side MCP Tasks extension. Calls from subagents do not use this automatic backgrounding path in ordinary terminal sessions."
+    },
+    {
+      "id": "form_and_url_elicitation",
+      "status": "supported_by_runtime",
+      "minimum_cli_version": "2.1.287",
+      "notes": "Claude Code declares form and URL elicitation for 2026-07-28 connections. It also declares both modes for configured stdio, SSE, HTTP, and WebSocket servers on older protocol revisions from 2.1.287. Older claude.ai connector connections may expose form mode only."
+    },
+    {
+      "id": "channels_on_new_protocol_revision",
+      "status": "incompatible_on_new_revision",
+      "minimum_cli_version": null,
+      "notes": "The current Claude Code MCP documentation says a channel server negotiating 2026-07-28 cannot deliver channel messages. A channel server needing the earlier handshake requires a dedicated legacy-negotiation session; MCP_PROTOCOL_NEGOTIATION=legacy affects every server in that Claude Code process."
+    },
+    {
+      "id": "skills_over_mcp",
+      "status": "not_available_in_baseline",
+      "minimum_cli_version": "2.1.331",
+      "notes": "Claude Code documents Skills over MCP as public beta from 2.1.331. It is newer than this 2.1.321 baseline and must not be enabled or claimed as available here."
+    },
+    {
+      "id": "mcp_apps_in_claude_code",
+      "status": "not_verified_for_claude_code",
+      "minimum_cli_version": null,
+      "notes": "MCP Apps are part of the MCP 2026-07-28 extensions ecosystem and Claude product rollout, but this registry does not claim support in the Claude Code CLI baseline without a Claude Code-specific capability statement and runtime probe."
+    }
+  ],
+  "configured_servers": [
+    {
+      "name": "docs-manager",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "unpinned"
+    },
+    {
+      "name": "graphify",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "repository_local"
+    },
+    {
+      "name": "playwright",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "floating_latest"
+    },
+    {
+      "name": "chrome-devtools",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "floating_latest"
+    },
+    {
+      "name": "next-devtools",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "floating_latest"
+    },
+    {
+      "name": "antd",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "unpinned"
+    },
+    {
+      "name": "context7",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "floating_latest"
+    },
+    {
+      "name": "breaking-changes",
+      "transport": "stdio",
+      "protocol_revision_observed": "unknown",
+      "version_policy": "unpinned"
+    }
+  ],
+  "safety_policy": {
+    "no_global_legacy_override": true,
+    "no_credentials_in_repository": true,
+    "project_scope_requires_review": true,
+    "pin_server_versions_before_team_rollout": true,
+    "mcp_tools_are_untrusted_inputs": true
+  },
+  "sources": [
+    {
+      "title": "Claude Code MCP reference",
+      "url": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "title": "MCP 2026-07-28 specification release",
+      "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/"
+    },
+    {
+      "title": "Anthropic: Bringing MCP 2026-07-28 to Claude",
+      "url": "https://claude.com/resources/articles/bringing-mcp-2026-07-28-to-claude"
+    }
+  ]
+}

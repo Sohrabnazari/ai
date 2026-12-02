@@ -21,7 +21,8 @@
       "zai-manual"
     ],
     "reviewMustBeIndependent": true,
-    "quotaSnapshotMaxAgeMinutes": 360
+    "quotaSnapshotMaxAgeMinutes": 360,
+    "accountAttestationMaxAgeDays": 30
   },
   "providers": {
     "claude": {

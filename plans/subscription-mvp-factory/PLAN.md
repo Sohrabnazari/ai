@@ -1,6 +1,6 @@
 # Subscription-Only Multi-Agent MVP Factory
 
-**Status:** Proposed plan — design only, not implemented  
+**Status:** Phase 0 in progress — partial preflight tooling exists in `packs/claude-multi-model`; this roadmap is not complete  
 **Owner:** AI Native Software Engineering  
 **Orchestrator:** Claude Code  
 **Goal:** Produce a client-reviewable MVP every working day using authenticated coding subscriptions, parallel agents, isolated worktrees, and a repeatable delivery pipeline.
@@ -293,6 +293,20 @@ Never store credentials, raw prompts containing secrets, client personal data, o
 
 **Exit criteria:** Every enabled provider has a verified subscription-only login path and a safe smoke test.
 
+**Current Phase 0 implementation status (after the account-attestation slice):**
+
+| Check | Current evidence | State |
+|---|---|---|
+| Installed CLI discovery | Existing `doctor` checks configured executable presence; it does not yet capture every CLI version | Partial |
+| Subscription authentication | Existing adapters check selected CLI login surfaces; no live provider account probes were run for this PR | Partial |
+| Plan-tier evidence | New local `account attest` supports a manual Codex/ChatGPT plan observation, with a 30-day freshness window | Implemented for Codex only |
+| Quota evidence | Existing `quota record` stores a manual, timestamped snapshot outside the repository; freshness is enforced before routing | Implemented |
+| Live provider smoke tests | No live provider session was invoked or account quota inspected | Not run |
+
+Codex entitlement interpretation is plan-aware: Free and Go allow limited local Codex CLI use but not Codex Cloud; Plus, Pro, Business, Enterprise, Healthcare, and Education may be Cloud-eligible subject to rollout/workspace settings. The pack's current worker adapter is local Codex CLI only. A plan attestation does not prove OAuth login or remaining quota.
+
+
+
 ### Phase 1 — Claude MVP orchestration
 
 - Add Claude command/skill for client intake, MVP brief, task DAG, contracts, and demo checklist.
@@ -339,6 +353,39 @@ Never store credentials, raw prompts containing secrets, client personal data, o
 - Only then enable more parallel workers by default.
 
 **Exit criteria:** Three consecutive daily MVP cycles complete with a demonstrable workflow, recorded evidence, and no unsafe worktree or billing behavior.
+
+### Roadmap progress accounting
+
+The roadmap has **6 phases (0–5)**. Existing PR #148 supplies reusable pack primitives, but those artifacts do not satisfy every exit criterion in this client-delivery plan.
+
+| Phase | Scope | Current state |
+|---|---|---|
+| 0 | Provider and environment preflight | In progress — partial CLI/auth/quota tooling; Codex plan-tier attestation added |
+| 1 | Claude MVP orchestration | Partial — shared multi-model command and reviewer/auditor agents exist; client brief-to-approved-plan flow remains |
+| 2 | Parallel worker runtime | Partial — isolated worktrees and guarded dispatch exist; plan-specific task packets, cancellation and concurrency proof remain |
+| 3 | Quota-aware scheduler | Partial — manual snapshots, freshness and fail-closed fallback exist; live provider evidence and broader adapter coverage remain |
+| 4 | MVP delivery pipeline | Planned |
+| 5 | Pilot and tuning | Planned |
+
+**Accepted phase completion: 0/6 (0%).** Phases 0–3 have partial reusable artifacts, but none has met all exit criteria for this factory. Phase 4 and Phase 5 have not started. No live account probes, client pilots, or measured delivery outcomes are claimed.
+
+~~~mermaid
+xychart-beta
+  title "Subscription MVP factory — accepted phase completion"
+  x-axis ["P0", "P1", "P2", "P3", "P4", "P5"]
+  y-axis "Accepted phases" 0 --> 1
+  bar [0, 0, 0, 0, 0, 0]
+~~~
+
+~~~mermaid
+xychart-beta
+  title "Phase 0 preflight evidence"
+  x-axis ["CLI discovery", "Auth checks", "Plan tier", "Quota snapshot", "Live smoke"]
+  y-axis "Coverage state (0–2)" 0 --> 2
+  bar [1, 1, 2, 2, 0]
+~~~
+
+Coverage values are artifact status indicators (0 absent, 1 partial, 2 implemented), not verified account access or quota percentages.
 
 ## 12. Safety and approval gates
 

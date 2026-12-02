@@ -1,0 +1,274 @@
+{
+  "schema_version": "1.0.0",
+  "workstream": "ai_native_control_plane_integration",
+  "captured_at": "2026-12-02T00:00:00Z",
+  "repository_boundary": "reusable_contracts_and_setup_only",
+  "authorities": {
+    "platform_blueprint": "docs/platform-integration-blueprint.md",
+    "brain_architecture": "docs/second-brain-core-architecture.md",
+    "brain_implementation": "docs/second-brain-core-implementation-plan.md",
+    "agent_intelligence": "docs/agent-intelligence-architecture.md",
+    "engineering_orchestrator": "docs/ai-development-orchestrator.md",
+    "orchestrator_plan": "docs/ai-development-orchestrator-plan.md",
+    "multi_agent_integrations": "docs/agent-orchestration-integration.md",
+    "remote_hub": "docs/remote-ai-hub-architecture.md",
+    "task_state": "docs/task-state-machine.md",
+    "ownership_contract": "docs/engineering-ownership-contract.md",
+    "claude_routing": "docs/claude-subscription-orchestration-architecture.md",
+    "claude_release": "docs/claude-code-2.1.321-release-adoption.md",
+    "claude_mcp_v2": "docs/claude-code-mcp-v2-readiness.md",
+    "brain_taxonomy": "docs/brain-taxonomy.md"
+  },
+  "components": [
+    {
+      "id": "global_brain",
+      "owner": "global_brain",
+      "responsibility": "Own reusable, reviewed knowledge, global policy, evidence-backed patterns, and approved cross-project learnings.",
+      "canonical_state": "Private Second Brain Core store; this public repository contains only contracts and templates."
+    },
+    {
+      "id": "project_brain",
+      "owner": "project_brain",
+      "responsibility": "Own repository-specific architecture, ADRs, domain context, local conventions, and project learning.",
+      "canonical_state": "The owning project repository; indexes are derived views."
+    },
+    {
+      "id": "engineering_os",
+      "owner": "engineering_os",
+      "responsibility": "Own initiatives, tasks, dependency DAGs, acceptance criteria, ownership leases, approvals, and verified task state.",
+      "canonical_state": "Engineering OS task and evidence contracts."
+    },
+    {
+      "id": "ai_coding_hub",
+      "owner": "ai_coding_hub",
+      "responsibility": "Own agent sessions, run attempts, provider/model routing, budgets, MCP policy, retries, usage, audit, and dispatch coordination.",
+      "canonical_state": "Private Hub runtime database and append-only audit."
+    },
+    {
+      "id": "worker_runtime",
+      "owner": "worker_runtime",
+      "responsibility": "Execute one bounded task in an isolated workspace/worktree with least-privilege tools, captured logs, patches, checks, and evidence.",
+      "canonical_state": "Task-specific workspace plus immutable run artifacts."
+    },
+    {
+      "id": "instruction_and_skill_packages",
+      "owner": "distribution_repo",
+      "responsibility": "Distribute shared instructions, project rules, progressive-disclosure skills, specialist agent profiles, and reusable workflow templates.",
+      "canonical_state": "Versioned files, manifests, and registries in this repository."
+    },
+    {
+      "id": "hooks",
+      "owner": "worker_runtime",
+      "responsibility": "Run deterministic local lifecycle checks and side effects at supported agent events; report outcomes to the controller.",
+      "canonical_state": "Reviewed hook definitions and execution results; never canonical task state."
+    },
+    {
+      "id": "mcp_gateway",
+      "owner": "ai_coding_hub",
+      "responsibility": "Expose explicitly granted tools/resources through scoped MCP connections and record tool use and outcomes.",
+      "canonical_state": "Hub tool policy and audit; MCP servers own only their external domain."
+    },
+    {
+      "id": "plugins",
+      "owner": "distribution_repo",
+      "responsibility": "Package reviewed combinations of skills, agents, hooks, and MCP servers for optional installation.",
+      "canonical_state": "Versioned plugin/pack manifests; installation is opt-in."
+    },
+    {
+      "id": "lsp_code_intelligence",
+      "owner": "worker_runtime",
+      "responsibility": "Provide language-aware diagnostics, definitions, references, and symbol navigation inside the coding workspace.",
+      "canonical_state": "Language server process and project configuration; not task or knowledge authority."
+    },
+    {
+      "id": "worktree_manager",
+      "owner": "worker_runtime",
+      "responsibility": "Create one task-specific Git worktree per implementation task and enforce non-overlapping write scopes.",
+      "canonical_state": "Git refs and worktree metadata linked to Hub run and Engineering OS task IDs."
+    },
+    {
+      "id": "observability",
+      "owner": "ai_coding_hub",
+      "responsibility": "Correlate task/run/provider/model/skill/tool events, usage, latency, failures, approvals, and evidence without leaking secrets.",
+      "canonical_state": "Hub audit and usage events plus trace backend."
+    }
+  ],
+  "brain_maturity": [
+    {
+      "level": 1,
+      "name": "Routed Markdown and source files",
+      "capability": "Project/global instructions, ADRs, notes, and documents with clear ownership and paths.",
+      "state": "available",
+      "implementation_rule": "Keep original files canonical. Use AGENTS.md/CLAUDE.md and links to route agents to relevant material. This is a documented/local-file capability, not a live centralized Brain service."
+    },
+    {
+      "level": 2,
+      "name": "Wiki and indexed notes",
+      "capability": "Curated pages, stable IDs, backlinks, metadata, topic maps, and source references.",
+      "state": "available",
+      "implementation_rule": "Add structure and indexes without changing source ownership; preserve provenance and review state. This is a documented/indexed-note capability, not a live centralized Brain service."
+    },
+    {
+      "level": 3,
+      "name": "Hybrid semantic retrieval",
+      "capability": "Exact/keyword search plus embeddings, ranking, deduplication, and token-budgeted context assembly.",
+      "state": "architecture_defined",
+      "implementation_rule": "Start with PostgreSQL full-text search and pgvector plus reciprocal rank fusion; evaluate on a golden query set before adding Qdrant."
+    },
+    {
+      "level": 4,
+      "name": "Entity and relationship graph",
+      "capability": "Typed entities and bounded relationships across projects, decisions, systems, people/roles, and source records.",
+      "state": "architecture_defined",
+      "implementation_rule": "Start with relational entity/relationship tables in PostgreSQL. Add a graph database only when measured traversal needs justify it."
+    },
+    {
+      "level": 5,
+      "name": "Always-on capture and governed memory",
+      "capability": "Session capture, durable local outbox, asynchronous extraction, proactive retrieval, and reviewed memory proposals.",
+      "state": "runtime_unverified",
+      "implementation_rule": "Capture is not approval. Scope authorization precedes retrieval; writes remain draft-first; a supervisor may suggest work but cannot silently promote knowledge or execute external side effects."
+    }
+  ],
+  "idea_to_mvp": [
+    {
+      "step": 1,
+      "name": "Intake goal, project, risk, and success measure",
+      "owner": "engineering_os",
+      "exit_evidence": "A scoped initiative with owner, desired outcome, constraints, and acceptance intent."
+    },
+    {
+      "step": 2,
+      "name": "Read-only repository and environment audit",
+      "owner": "ai_coding_hub",
+      "exit_evidence": "Inventory of architecture, scripts, versions, tests, permissions, MCP servers, skills, hooks, and known gaps."
+    },
+    {
+      "step": 3,
+      "name": "Write specification and acceptance criteria",
+      "owner": "engineering_os",
+      "exit_evidence": "Approved specification with non-goals, measurable acceptance criteria, and risk classification."
+    },
+    {
+      "step": 4,
+      "name": "Build dependency DAG and reserve owner-file scopes",
+      "owner": "engineering_os",
+      "exit_evidence": "Acyclic task graph, dependencies, bounded write sets, budgets, and ownership leases."
+    },
+    {
+      "step": 5,
+      "name": "Advisor review and human plan approval",
+      "owner": "human",
+      "exit_evidence": "Approved plan revision and exact action/permission boundaries."
+    },
+    {
+      "step": 6,
+      "name": "Compile scoped Brain context and select skills",
+      "owner": "global_brain",
+      "exit_evidence": "Versioned context package with source references, trust, revisions, omissions, and token budget."
+    },
+    {
+      "step": 7,
+      "name": "Resolve role-to-model route and dispatch isolated workers",
+      "owner": "ai_coding_hub",
+      "exit_evidence": "Runtime-verified provider/model route, run ID, workspace, policy snapshot, and bounded concurrency."
+    },
+    {
+      "step": 8,
+      "name": "Implement incrementally with hooks, MCP grants, and targeted tests",
+      "owner": "worker_runtime",
+      "exit_evidence": "Patch, command logs, changed paths, test-impact map, exit codes, and no write-scope violation."
+    },
+    {
+      "step": 9,
+      "name": "Independent review, verification, and PR preparation",
+      "owner": "worker_runtime",
+      "exit_evidence": "Read-only review findings, test/build/type/lint evidence, acceptance mapping, and reviewable PR."
+    },
+    {
+      "step": 10,
+      "name": "Human approval for merge, release, or deployment",
+      "owner": "human",
+      "exit_evidence": "Approval bound to the exact commit and action payload; otherwise the change remains unmerged."
+    },
+    {
+      "step": 11,
+      "name": "Monitor outcome and propose reusable knowledge",
+      "owner": "global_brain",
+      "exit_evidence": "Outcome evidence and draft memory with provenance; promotion requires owner review."
+    }
+  ],
+  "delivery_phases": [
+    {
+      "id": "I1",
+      "name": "Repository audit and authority map",
+      "state": "complete",
+      "exit_evidence": "Current Brain, OS, Hub, agent, orchestration, Claude, and MCP documents inspected; duplicate owners identified."
+    },
+    {
+      "id": "I2",
+      "name": "Integrated control-plane architecture and Second Brain maturity map",
+      "state": "artifact_staged",
+      "exit_evidence": "Ownership map, five-level memory maturity model, and Idea-to-MVP flow documented."
+    },
+    {
+      "id": "I3",
+      "name": "Claude setup layers and MCP v2 compatibility",
+      "state": "artifact_staged",
+      "exit_evidence": "Hooks/skills/plugins/MCP/LSP/worktree responsibilities and MCP SDK 2.0 readiness linked to current setup."
+    },
+    {
+      "id": "I4",
+      "name": "Modernization, verification, and implementation backlog",
+      "state": "artifact_staged",
+      "exit_evidence": "Read-only audit, upgrade decision, test-impact, rollback, and runtime vertical-slice plan documented."
+    },
+    {
+      "id": "I5",
+      "name": "Machine-readable integration map and CI validation",
+      "state": "ci_pending",
+      "exit_evidence": "Schema, registry, validator, regression tests, and workflow are present; Actions execution remains unverified."
+    },
+    {
+      "id": "I6",
+      "name": "Private runtime vertical slice and live workstation proof",
+      "state": "planned",
+      "exit_evidence": "One project, one scoped Brain context, one approved task DAG, one isolated worker, independent verification, and human-approved PR with runtime evidence."
+    }
+  ],
+  "safety_invariants": {
+    "single_brain_authority": true,
+    "single_task_authority": true,
+    "hub_owns_run_state": true,
+    "human_merge_and_deploy": true,
+    "no_api_billing_requirement": true,
+    "no_automatic_account_rotation": true,
+    "no_unreviewed_memory_promotion": true,
+    "no_graph_db_before_evaluation": true,
+    "no_qdrant_before_evaluation": true,
+    "mcp_tools_are_untrusted": true,
+    "hooks_are_not_security_boundary": true
+  },
+  "sources": [
+    {
+      "title": "Claude Code hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks"
+    },
+    {
+      "title": "Claude Code skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "title": "Claude Code plugins overview",
+      "url": "https://code.claude.com/docs/en/plugins/overview"
+    },
+    {
+      "title": "Claude Code MCP reference",
+      "url": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "title": "Claude Code agentic loop and architecture",
+      "url": "https://code.claude.com/docs/en/how-claude-code-works"
+    }
+  ]
+}
