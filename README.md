@@ -85,6 +85,8 @@ After `review-loop`, fill `tickets/PROJECT.md` from that checkout:
 
 ## Workflow
 
+Git naming and commit-message policy for developers and coding agents is documented in the [branch and commit convention guide](docs/git-branch-and-commit-conventions.md). It specifies separate Commitlint, branch-validator, hook and CI responsibilities; it is a policy specification, not an installed enforcement claim.
+
 Brainstorm, write the plan, implement, test-driven development, review, one worktree per ticket, then finish the branch.
 
 1. Brainstorm the outcome. Read `tickets/software-engineering-plan.md`.
