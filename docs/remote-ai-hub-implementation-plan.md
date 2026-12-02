@@ -2,15 +2,19 @@
 
 Status: proposed execution plan. The architecture contract is in remote-ai-hub-architecture.md. The provider execution-mode preflight is in provider-execution-matrix.md. No hub services are implemented by these documents.
 
+The reproducible H0 test protocol and evidence template are in [h0-discovery-runbook.md](h0-discovery-runbook.md). Keep H0 marked open until provider runtime tests, worker isolation tests, and deployment decisions have actual evidence.
+
 ## Delivery strategy
 
 Build a thin vertical slice first: one user, one project, one persistent worker, one provider adapter, one bounded task, and one approval-gated branch result. Do not start with a broad dashboard, multi-tenant platform, Kubernetes, or a large agent framework.
 
 ## H0 — Technical spikes and deployment decisions
 
+Execution protocol: [h0-spike-protocol.md](h0-spike-protocol.md). Infrastructure decision template: [hub-h0-decision-record.md](hub-h0-decision-record.md). Record each provider/version/scenario using `schemas/h0-spike-evidence.schema.json`; CI validates the provider and worker examples through `tests/platform/validate_contracts.py`. H0 remains planned until actual runtime evidence and owner approval exist.
+
 - Use provider-execution-matrix.md as the starting point; verify every claim against exact pinned CLI versions.
-- Run one disposable fixture task for each candidate provider: read-only exploration, bounded file edit, denied action, structured output, session resume, cancellation, and credential isolation.
-- Validate Docker worker isolation and persistent Git worktree lifecycle.
+- Follow h0-discovery-runbook.md and run one disposable fixture task for each candidate provider: read-only exploration, bounded file edit, denied action, structured output, session resume, cancellation, and credential isolation.
+- Validate Docker worker isolation and persistent Git worktree lifecycle using the worker test cases in the runbook.
 - Decide single-user vs multi-user, VPN vs public exposure, OIDC, secret storage, host OS, and concurrency target.
 - Benchmark a realistic repository task; record cost, latency, memory, and failure modes.
 

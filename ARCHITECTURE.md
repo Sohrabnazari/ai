@@ -69,3 +69,20 @@ Prefer a separate `ai-hub` server repository so the kit's release cadence remain
 6. Placeholder packs are not registered.
 7. Skills CLI installation remains separate from pack installation.
 8. Runtime secrets, private Brain data, and project source do not belong here.
+
+
+## Optional workflow framework boundary
+
+LangGraph.js is an optional execution-graph adapter candidate, not a new platform control plane.
+
+- Engineering OS owns task status, dependencies, acceptance criteria, and approvals.
+- AI Coding Hub owns run attempts, usage, artifacts, and audit.
+- The custom orchestrator owns model/provider routing, budgets, MCP policy, and execution profiles.
+- The worker manager owns workspace and path-scoped write grants.
+- LangGraph may own resumable graph execution and checkpoint state only.
+- The current Claude Code CLI executor remains the default; API-backed model integrations are not the default and require a separate credential/budget approval.
+- The custom SQLite workflow engine remains the baseline and fallback.
+
+Checkpoints must not duplicate task state. Every resumed run revalidates approval hashes, base SHA, policy snapshot, and workspace lease. Side effects must be idempotent, retries create new immutable run attempts, and merge/deployment remain disabled in the initial pilot.
+
+See [LangChain / LangGraph assessment](docs/langchain-adoption-assessment.md), [workflow contract](docs/langgraph-workflow-contract.md), and [adoption roadmap](docs/langgraph-adoption-roadmap.md).

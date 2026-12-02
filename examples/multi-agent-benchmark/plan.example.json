@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "multi-agent-coding-initial-pilot",
+  "repetitions": 5,
+  "randomize_order": true,
+  "seed": 20261129,
+  "tasks": [
+    {
+      "task_id": "replace-with-project-task",
+      "prompt": "Replace with one representative bounded engineering task. Keep the task and acceptance criteria identical across configurations.",
+      "acceptance_criteria": [
+        "Replace with measurable acceptance criterion"
+      ],
+      "verification": [
+        {
+          "name": "project-tests",
+          "argv": [
+            "python3",
+            "-m",
+            "unittest"
+          ],
+          "timeout_seconds": 900
+        }
+      ]
+    }
+  ],
+  "configurations": [
+    {
+      "config_id": "A-single-agent",
+      "label": "Single-agent baseline",
+      "kind": "single-agent",
+      "runtime": "replace-with-runtime",
+      "argv": [
+        "python3",
+        "/absolute/path/to/adapter.py",
+        "--task-file",
+        "{task_file}",
+        "--worktree",
+        "{worktree}",
+        "--result-file",
+        "{result_file}"
+      ],
+      "pass_env": [],
+      "timeout_seconds": 3600
+    },
+    {
+      "config_id": "B-coordinated-team",
+      "label": "Coordinator plus bounded specialists",
+      "kind": "coordinated-team",
+      "runtime": "replace-with-runtime",
+      "argv": [
+        "python3",
+        "/absolute/path/to/adapter.py",
+        "--task-file",
+        "{task_file}",
+        "--worktree",
+        "{worktree}",
+        "--result-file",
+        "{result_file}"
+      ],
+      "pass_env": [],
+      "timeout_seconds": 5400
+    },
+    {
+      "config_id": "D-hermes-parent-child",
+      "label": "Hermes parent with two or three bounded children",
+      "kind": "hermes-parent-child",
+      "runtime": "hermes",
+      "argv": [
+        "python3",
+        "/absolute/path/to/hermes-adapter.py",
+        "--task-file",
+        "{task_file}",
+        "--worktree",
+        "{worktree}",
+        "--result-file",
+        "{result_file}"
+      ],
+      "pass_env": [],
+      "timeout_seconds": 5400
+    }
+  ]
+}
