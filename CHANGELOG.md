@@ -3,7 +3,7 @@
 - Added a private social-account inventory and growth-plan schema using opaque account references.
 - Separated social subscription tiers, individual entitlements, and operational/API access evidence.
 - Added an offline deterministic growth planner with explicit fit weights and fail-closed eligibility.
-- Added synthetic account fixtures, regression tests, V10 roadmap/task tracking, and account authorization blockers.
+- Added synthetic account fixtures, regression tests, Q10 roadmap/task tracking, and account authorization blockers.
 - Kept social-platform accounts separate from AI coding-provider subscription inventories; no real account or billing data is included.
 
 ## Unreleased — Phase 10 Personal Visibility Agency
@@ -13,12 +13,25 @@
 - Added publishing/engagement approval policy, task board, ticket template, content brief, and profile audit templates.
 - Added social content and account-audit schemas with synthetic fixtures and validation gates.
 - Added AI Employees, OpenCompany, GitHub Squad, YouTube Agency, and GitHub topic research evaluation.
-- Added an optional OpenCompany employee-runtime assessment and adapter contract covering delegation, scoped memory, Temporal schedules, browser/tool boundaries, social connector gaps, exact-payload approvals, self-hosting, and maturity.
-- Added a versioned OpenCompany capability fixture and extended Personal Visibility validation with runtime-specific system-of-record, approval, browser and connector safety assertions.
-- Added optional runtime adapter instructions to the Personal Visibility installer manifest; OpenCompany remains optional and is not installed by the pack.
 - Added Phase 10 roadmap, data model, and platform integration documentation. No live account access or publication is claimed.
 
 # Changelog
+
+## Unreleased — Personal Visibility operating contracts
+
+- Added a timezone-aware recommended routine schedule with budgets, dependencies, pause/recovery behavior, and no automatic external actions.
+- Added an append-only user correction and voice-learning policy with explicit precedence and immutable safety controls.
+- Added a performance-review workflow, weekly report, voice profile, and correction-record templates.
+- Registered all new artifacts in the Personal Visibility install manifest and extended role contracts and the task board.
+- No schedules are activated and no social accounts are accessed or modified.
+
+
+## Unreleased — Personal Visibility offline rehearsal
+
+- Added an explicitly synthetic 30-day reporting fixture for LinkedIn, X, GitHub, and blog metrics.
+- Added deterministic validation for date windows, platform-native metrics, privacy/credential exclusion, and zero external writes.
+- Added CI coverage, reproducible Markdown reporting, and a charted dry-run report. Live profile auditing and publishing remain blocked pending explicit authorization.
+
 
 ## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
 
@@ -76,7 +89,7 @@
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
 
 
-## Unreleased — Phase 10 V10.5 private social-account capture
+## Unreleased — Phase 10 R10.5 private social-account capture
 
 - Added an offline, operator-guided CLI to capture one or more social-platform accounts using opaque local references.
 - Added strict schema validation, secret/email/handle/URL/numeric-ID rejection, and account-UI evidence requirements for verified plan tiers and individual premium entitlements.

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Career or collaboration opportunity",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "kind",
+    "title",
+    "source_url",
+    "status",
+    "fit",
+    "evidence_checked_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "job",
+        "collaboration",
+        "speaking",
+        "mentorship",
+        "open_source",
+        "partnership"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "organization": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "location": {
+      "type": "string"
+    },
+    "work_mode": {
+      "enum": [
+        "remote",
+        "hybrid",
+        "onsite",
+        "relocation",
+        "unknown"
+      ]
+    },
+    "compensation": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "period": {
+          "enum": [
+            "hour",
+            "month",
+            "year",
+            "unknown"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "advertised",
+            "estimated",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "discovered",
+        "qualified",
+        "saved",
+        "preparing",
+        "awaiting_approval",
+        "applied",
+        "interviewing",
+        "closed",
+        "rejected"
+      ]
+    },
+    "fit": {
+      "type": "object",
+      "required": [
+        "score",
+        "dimensions"
+      ],
+      "properties": {
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "dimensions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    "evidence_checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
