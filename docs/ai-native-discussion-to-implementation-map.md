@@ -512,13 +512,10 @@ Before creating a branch, inspect the canonical pack, registry, schema, roadmap 
 
 ## 17. Software Agency SDLC and framework research
 
-The agency website/workbench and role composition are described in section 12 above. The nine-stage engineering delivery sequence and framework research are now consolidated in [AI-Native Automation and Agent-Team Patterns](ai-native-automation-and-agent-team-patterns.md).
+The Software Agency combines the engineering lifecycle and workbench in [AI-Native Automation and Agent-Team Patterns](ai-native-automation-and-agent-team-patterns.md#software-agency-engineering-lifecycle), with the commercial pipeline, client communication approvals, cross-client isolation and Personal Visibility OS boundary in its §11. Reuse the existing Engineering OS, AI Coding Hub, Agent Intelligence, Brain and worker contracts; do not introduce a second task store, CRM, scheduler, agent registry or orchestration runtime.
 
-The engineering sequence is distinct from the commercial opportunity pipeline: discovery/intake, product definition, research/architecture, UX/UI, planning/task DAG, implementation, testing/independent review, delivery and knowledge compounding. It is an adaptable workflow template, not a fixed nine-agent chain.
+The guide separates the agency's commercial pipeline from engineering execution. Proposal acceptance is bound to an exact version before kickoff; client-facing communication and commercial commitments require action-bound human approval. Client data remains project-scoped, and client-derived knowledge is promoted only after rights review, redaction and owner approval.
 
-The framework comparison records YouTube-Agency, Cowork Forge, MetaGPT, cto-agent-team, TAKT and Agency Swarm as research references, not adopted dependencies. The website remains a projection over canonical APIs/events; the optional local worker remains specified by [Supervised Local Agent Execution Worker](supervised-local-agent-execution-worker.md).
+The Software Agency workbench is a UI over canonical APIs/events. It does not own task, run, memory, approval or permission state. Personal Visibility OS is a separate domain and data scope, even though it may reuse generic BrainSystem and agent-team capabilities.
 
-Engineering OS, AI Hub, Agent Intelligence, Brain and Workspace Manager remain the canonical authorities. This is documentation-only refinement; no second agency platform, dashboard runtime, task store, scheduler or framework adapter is introduced.
-
-
-The commercial/client-safety addendum also specifies versioned opportunity and proposal artifacts, change-request authority, client-scoped Brain/workspace access, synthetic identity tests, owner-reviewed reuse of client-derived knowledge and pilot outcome measures. Personal Visibility OS remains a separate domain and must not share personal identity, career, relationship or social-account data with client workspaces.
+**Status:** documentation and workflow guidance only. No CRM, agency runtime, client integration or production dashboard is claimed.
