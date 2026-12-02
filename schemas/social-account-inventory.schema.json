@@ -109,7 +109,37 @@
                 "format": "date-time"
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "verification_state": {
+                      "const": "verified"
+                    }
+                  },
+                  "required": [
+                    "verification_state"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "verification_source",
+                    "verified_at"
+                  ],
+                  "properties": {
+                    "tier_class": {
+                      "enum": [
+                        "free",
+                        "paid",
+                        "business",
+                        "enterprise"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
           },
           "access": {
             "type": "object",
@@ -222,7 +252,35 @@
                   "type": "string"
                 }
               },
-              "additionalProperties": false
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "verification_state": {
+                        "const": "verified"
+                      }
+                    },
+                    "required": [
+                      "verification_state"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "source",
+                      "verified_at"
+                    ],
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "available",
+                          "unavailable"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
             },
             "uniqueItems": true
           },

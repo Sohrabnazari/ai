@@ -249,6 +249,92 @@
       "name": "Personal Visibility Agency",
       "items": [
         {
+          "id": "R1",
+          "title": "AI employee and agent-team research",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29"
+        },
+        {
+          "id": "R2",
+          "title": "Agency architecture and privacy boundary",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "R1"
+          ]
+        },
+        {
+          "id": "R3",
+          "title": "Specialist roles and publishing policy",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "R2"
+          ]
+        },
+        {
+          "id": "R4",
+          "title": "Profile, content, and community workflows",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "R3"
+          ]
+        },
+        {
+          "id": "R5",
+          "title": "Task board and ticket templates",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "R4"
+          ]
+        },
+        {
+          "id": "R6",
+          "title": "Social content and profile audit contracts",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "R5"
+          ]
+        },
+        {
+          "id": "R7",
+          "title": "Pack registration, installer, and CI validation",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "R6"
+          ]
+        },
+        {
+          "id": "R8",
+          "title": "Real profile audit and 30-day improvement cycle",
+          "state": "planned",
+          "depends_on": [
+            "R7"
+          ]
+        },
+        {
+          "id": "R9",
+          "title": "Evaluate employee runtimes and social publishing adapters",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-employee-publisher-adapter-evaluation-2026-11-29",
+          "depends_on": [
+            "R7"
+          ]
+        },
+        {
+          "id": "R10",
+          "title": "Account inventory, verified social plan entitlements, and account-aware growth planning",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-v10-1-private-social-capture-rebased-2026-11-29 (stacked on PR #116)",
+          "depends_on": [
+            "R9"
+          ]
+        },
+        {
           "id": "Q1",
           "title": "AI employee and agent-team research",
           "state": "in_progress",
@@ -1247,7 +1333,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 15,
-    "in_progress": 59,
-    "planned": 62
+    "in_progress": 68,
+    "planned": 63
   }
 }

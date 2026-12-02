@@ -157,10 +157,12 @@ def main() -> None:
             fail("fixture must not claim native LinkedIn or Instagram publishing")
         if any(runtime["operational_state"][key] for key in ("installed", "account_connected", "published")):
             fail("source-review fixture must not claim installation, account connection, or publication")
+    inventory_time = datetime.fromisoformat(inventory["captured_at"].replace("Z", "+00:00"))
     plan = evaluate_inventory(
         inventory,
         required_capabilities=["profile_read", "analytics_read"],
         required_entitlements=["advanced_audience_insights"],
+        now=inventory_time,
     )
     try:
         validate(plan, load(SCHEMAS / "social-growth-plan.schema.json"), "growth_plan")

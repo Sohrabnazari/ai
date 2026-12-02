@@ -155,9 +155,42 @@
                   "unknown",
                   "not_applicable"
                 ]
+              },
+              "verification_source": {
+                "enum": [
+                  "account_billing_ui",
+                  "platform_account_ui",
+                  "user_confirmed",
+                  "official_documentation",
+                  "unknown"
+                ]
+              },
+              "verified_at": {
+                "type": "string",
+                "format": "date-time"
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "verification_state": {
+                      "const": "verified"
+                    }
+                  },
+                  "required": [
+                    "verification_state"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "verification_source",
+                    "verified_at"
+                  ]
+                }
+              }
+            ]
           },
           "verified_entitlements": {
             "type": "array",
@@ -180,9 +213,39 @@
                 },
                 "verification_state": {
                   "const": "verified"
+                },
+                "source": {
+                  "enum": [
+                    "account_billing_ui",
+                    "platform_account_ui"
+                  ]
+                },
+                "verified_at": {
+                  "type": "string",
+                  "format": "date-time"
                 }
               },
-              "additionalProperties": false
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "verification_state": {
+                        "const": "verified"
+                      }
+                    },
+                    "required": [
+                      "verification_state"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "source",
+                      "verified_at"
+                    ]
+                  }
+                }
+              ]
             }
           }
         },
