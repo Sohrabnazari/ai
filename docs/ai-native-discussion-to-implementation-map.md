@@ -29,16 +29,18 @@ The goal is not maximum autonomy or agent count. It is more accepted engineering
 
 | Discussion area | Capability needed | Canonical owner / existing work | Engineering benefit | Future-agent action |
 |---|---|---|---|---|
-| Design-first engineering and video-derived principles | Design interview, explicit assumptions, domain glossary, contracts, acceptance examples | [Design-first playbook](design-first-ai-native-engineering-playbook.md), [control plane](ai-native-engineering-control-plane.md), PR #156 and PR #164 | Reduces ambiguity, rework and agent interpretation drift | Implement the D2 templates in the existing skill/pack system; do not create a new workflow engine |
+| Design-first engineering and video-derived principles | Decision-frontier interview, domain glossary, prototypes, explicit spec/test seams, context-bounded tickets, independent review, reviewer-first PRs, governed retrospectives, and progressive skill lifecycle | [Design-first playbook](design-first-ai-native-engineering-playbook.md), [Matt Pocock Skills v1.3 walkthrough](https://www.youtube.com/watch?v=BsJGo1wFTvQ), [Agent Intelligence](agent-intelligence-architecture.md), [control plane](ai-native-engineering-control-plane.md), PR #156 and PR #164 | Reduces ambiguity, rework, context overload and agent interpretation drift while preserving human decision authority | Implement D2 templates and skill lifecycle guidance in the existing skill/pack system; measure context overhead and retire redundant skills through owner review; do not create a new workflow engine or registry |
 | Second Brain upgrade | Source-preserving knowledge, project/global scope, retrieval, provenance, governed promotion | [Second Brain Core](second-brain-core-architecture.md), [Brain taxonomy](brain-taxonomy.md), [Second Brain API and adapter contract](second-brain-core-api-contract.md), PR #156 | Better context reuse, fewer repeated investigations, traceable decisions and less context waste | Extend the existing Brain contracts and local-first capture path; preserve canonical source ownership |
 | Workstation HDD/SSD and source preservation | HDD originals, SSD application/index/cache, guarded stable links, non-destructive migration, incremental processing | [Workstation storage runbook](second-brain-core-workstation-storage.md), [Second Brain Core architecture](second-brain-core-architecture.md), merged PR #56 | Keeps source files durable while making agent retrieval fast; prevents accidental writes to missing disks or destructive migration | Implement only the documented read-only discovery, mount guard, verified copy/symlink, provenance and incremental ingestion steps; obtain private host evidence before changing a workstation |
 | Jev + AvalAI | Typed decision signals and provider-neutral model access | PR #163; Jev/AvalAI decision contract and schemas on `feat/jev-avalai-decision-routing-2026-12-02` | Separates classification/risk/decision support from execution; enables provider choice without binding the platform to one model vendor | Complete the bounded adapter and shadow evaluation only after contract review; never let Jev override deterministic policy |
 | Agent-framework comparison | A replaceable runtime adapter behind stable task, context and tool contracts | [Agent Intelligence](agent-intelligence-architecture.md), [orchestrator](ai-development-orchestrator.md), [Agent Intelligence architecture](agent-intelligence-architecture.md) and [AI development orchestrator](ai-development-orchestrator.md) | Avoids framework lock-in and makes quality/cost/reliability comparisons possible | Benchmark candidate runtimes on the same golden tasks before adopting one |
 | AIDA-inspired specialist engineering team | Specialist roles, explicit anti-jobs, coordinator-led DAG delegation, bounded context, action-bound approvals and measurable team operations | [Agent architecture and safe operations](ai-native-agent-architecture-and-safe-operations.md), merged PR #48, PRs #20/#21/#46 | Gives agents clear responsibilities without creating a swarm of overlapping agents or duplicating task state | Reuse Agent Intelligence role, workflow, policy and evaluation contracts; implement enforcement in the existing Hub/worker host rather than prompts |
 | Dify workflow use cases | Optional visual workflow runtime for deterministic task routing, evidence-based PR review, authorized Brain search and verified-change summaries | PRs #39 (architecture/pack) and #67 (four DSL prototypes); Engineering OS and Hub remain authoritative | Makes repeatable non-coding workflows inspectable and portable while separating workflow logic from coding-agent execution | Validate DSL imports against a pinned disposable Dify instance; only then consider the existing Hub adapter plan; do not deploy a second orchestrator |
-| Event-driven MCP automation | Trigger only relevant, bounded MCP tools from lifecycle events; coalesce work and record freshness/failure evidence | [Claude event-driven MCP automation](claude-code-event-driven-mcp-automation.md), PR #166; control plane PR #156 | Reduces manual tool invocation while avoiding noisy calls, hidden side effects and duplicated task acceptance | Discover actual server tool schemas, then pilot one idempotent Graphify/Nx action; keep Engineering OS/Hub acceptance authoritative |
+| Event-driven MCP automation | Trigger only relevant, bounded MCP tools from lifecycle events; coalesce work and record freshness/failure evidence | [Claude event-driven MCP automation](claude-code-event-driven-mcp-automation.md); control plane PR #156; original draft PR #166 is closed unmerged and consolidated here | Reduces manual tool invocation while avoiding noisy calls, hidden side effects and duplicated task acceptance | Discover actual server tool schemas, then pilot one idempotent Graphify/Nx action; keep Engineering OS/Hub acceptance authoritative |
 | Hermes Agent assessment | Optional execution runtime for parallel work, independent review, persistent sessions/skills and scheduled maintenance | Existing Hermes adapter/benchmark work and Agent Intelligence contracts | May improve parallel throughput and persistent work, if quality and coordination gains exceed overhead | Keep Hermes optional; use isolated worktrees and compare against native Claude Code/Codex/OpenCode workflows |
+| Herdr multi-agent terminal workspace | Mouse-first, persistent terminal workspaces for supervising existing coding agents, task-scoped panes, agent-state visibility and approved SSH sessions | [Herdr operator guide](herdr-multi-agent-terminal-workspace.md); official Herdr docs | Gives the operator one visible surface for concurrent agent sessions without moving task state or permissions out of Engineering OS/Hub | Keep Herdr optional and UI/runtime-only; use canonical task contracts and isolated worktrees; agents do not commit/push; only approved company machines; personal Herdr skill stays personal; plugins require review and pinned revisions |
 | Supervised local execution worker | Claude-led task contracts delegated to a local coding runtime through a bounded controller; isolated worktrees, lifecycle tools, local inference evidence and independent verification | [Supervised local execution worker](supervised-local-agent-execution-worker.md), PRs #42, #53, #61, #87, #96 and #156 | Moves bounded implementation to local compute without losing task ownership, policy, review or evidence; can reduce cloud usage for eligible tasks | Implement the fake-runner contract first in the AI Hub runtime; add local runtime adapters only after P8 smoke-test and golden-task evidence |
+| Agent-team workspace and operations website | Project-centred Software Agency workbench: customizable role teams, project setup, task graph, handoffs, artifacts/previews, approvals and event-derived activity | [agent-team workspace and operations website section](#13-agent-team-workspace-and-operations-website), merged [multi-agent orchestration pack](../packs/multi-agent-orchestration/README.md), [team operating model](../packs/multi-agent-orchestration/team-operating-model.md), [AI Native Engineering Control Plane](ai-native-engineering-control-plane.md) and [PR #156](https://github.com/Sohrabnazari/ai/pull/156), PRs #20 and #156 | Gives engineers and stakeholders one inspectable place to understand who is doing what, why a task is waiting, what artifacts exist and what evidence supports completion | Treat the website as a UI over Engineering OS and Hub APIs/events; deliver read-only visibility first, then validated team configuration and action-bound approvals; do not create another task store, scheduler, agent registry or memory database |
 | Claude Code hooks and automatic after-action checks | Lifecycle-triggered formatting, targeted tests, file-change observation, diff-grounded plain-language change summaries and final verification | [Control plane hook guidance](ai-native-engineering-control-plane.md), [agent architecture and safe operations](ai-native-agent-architecture-and-safe-operations.md), Claude provider configuration and PR #156 | Fast feedback after edits and a trustworthy explanation for non-developer reviewers, while keeping expensive acceptance checks at task boundaries | Use PostToolUse for Write/Edit checks; FileChanged or Hub watcher for external changes; derive summaries from the exact staged/outgoing diff and actual test evidence; keep hooks non-mutating and preserve a separate blocking acceptance gate |
 | Account-aware provider use | Separate authentication, billing mode, plan evidence, runtime capability, entitlement, usage, capacity and policy eligibility | Phase 11–13 contracts; P7/P8/P9/P13 and PRs #153–#154, #163, #165 | Prevents false assumptions about premium tiers, hidden API billing, concurrency and unsafe dispatch | Consume the canonical inventory/evidence/usage/capacity owners; unknown or stale evidence must fail closed |
 
@@ -403,3 +405,139 @@ Important current limitation: the source matrix still marks the reviewed consume
 - [ ] Report synthetic contract coverage, verified provider sources, real account evidence and live runtime capacity separately.
 
 **Current status:** PR #153 provides local-private Codex plan-attestation primitives; PR #154 provides the provider-neutral usage contract/evaluator; PR #165 stages the P8 + Q5 + P13 integration. All are draft/unmerged or otherwise require current GitHub-state verification before implementation decisions. No provider source is currently promoted to automatic live usage evidence by these artifacts.
+
+
+## 13. Agent-team workspace and operations website
+
+The earlier agent-team website discussion describes a **Software Agency workspace**, not a second orchestration backend. The detailed product and interaction requirements are in the [agent-team workspace and operations website section](#13-agent-team-workspace-and-operations-website). The UI should make the existing engineering team and lifecycle understandable and operable without owning canonical task, run, knowledge or permission state.
+
+### Product surface
+
+Use a project-centred workspace with these navigable areas:
+
+- **Projects/workspaces:** project brief, current stage, architecture decisions, backlog, delivery health and links to the owning repository.
+- **Team and agents:** human owners, role profiles, current assignments, capabilities, availability and anti-jobs. Display configured roles; do not instantiate a fixed number of bots.
+- **Skills and standards:** versioned reusable procedures, project conventions, quality gates and policy references, sourced from the existing registries and project configuration.
+- **Knowledge:** scoped project/global Brain references with provenance and access checks; show source and freshness rather than copying private knowledge into a dashboard database.
+- **Tasks and handoffs:** dependency graph, owner, lease, worktree/branch, status, blockers, retry history, handoff summary and next action.
+- **Artifacts and previews:** PRs, diffs, test reports, screenshots, build previews and other access-controlled artifact references.
+- **Approvals and verification:** exact pending action, approver, policy reason, required checks, evidence, reviewer findings and final human decision.
+- **Activity/workflow view:** live graph of actual task, run, decision, tool, retry, approval and verification events, including loops and failed paths.
+
+### Lifecycle and role composition
+
+The initial agency lifecycle is:
+
+`idea → brief/PRD → architecture → UX/design → task decomposition → implementation → testing/review → delivery → knowledge proposal`
+
+Tailor stages to the task. A documentation fix should not be forced through UX design; a cross-service feature should not skip architecture and interface review.
+
+Use the existing role model: human owner, advisor/architect, coordinator, explorer, implementer, verifier, reviewer and knowledge curator. Domain specialists such as frontend, backend, QA, DevOps and security are capability profiles assigned only when the task needs them. The advisor challenges and reviews; the coordinator manages dependencies; implementers work within explicit file ownership; the verifier records actual check output; the reviewer is independent. No agent self-approves, changes its own scope or publishes an irreversible action.
+
+### UI and runtime boundaries
+
+- Reuse the merged [PR #20 multi-agent orchestration pack](https://github.com/Sohrabnazari/ai/pull/20) for provider-neutral roles, team operating sequence, worktree isolation, benchmark discipline and approval rules.
+- Reuse [PR #156's local-first companion and observability specification](https://github.com/Sohrabnazari/ai/pull/156) for the local companion, shared dashboard, event envelope, event-derived graph, offline behavior and realtime updates.
+- Reuse Engineering OS as the source of task ownership, dependencies, leases, approvals and evidence state; reuse AI Hub as the source of run/session, routing, policy, budget and audit state.
+- The website is a read/write client only through authorized owner APIs. Its graph is a projection of recorded events and canonical state, not an independently editable workflow truth.
+- Store artifacts in their existing local/Hub artifact stores and expose permission-checked references or previews. Do not duplicate source files or private Brain content into dashboard storage.
+- Keep the team baseline usable with the existing supported coding agent and deterministic policy. Personal model providers, Jev, local-model preferences and advanced routing remain opt-in; a team member must not need a personal API key to use the standard workflow.
+- Use the existing event/outbox and realtime gateway contracts. Do not add another event ledger, queue, scheduler or websocket service merely for the website.
+- Show provenance and freshness for recommendations, model/agent capability, and usage. An attractive status badge must not turn unknown or unverified evidence into a fact.
+
+### Future implementation sequence
+
+1. Audit the AI Hub API, Engineering OS task/lease/approval contracts, Agent Intelligence registry, Brain scope API, artifact storage and the PR #156 event schema. Record which read/write operations already exist.
+2. Produce page-level information architecture and role-based access matrix before selecting components or building screens.
+3. Define typed UI view models as projections of canonical APIs/events; keep IDs and source references so each displayed state is traceable.
+4. Build a read-only project/task/workflow explorer against synthetic event fixtures first, including retries, blocked approvals, failed checks, stale events, offline local runs and missing telemetry.
+5. Add authorized mutations only for operations already supported by the owning API (for example, assign, request approval or cancel); bind approvals to the exact action payload and re-check policy server-side.
+6. Add artifact previews with access control and redaction; never expose secrets, raw prompts or unrestricted logs by default.
+7. Evaluate usability and operational value with engineers and reviewers before adding autonomous controls or more agent roles.
+
+### Acceptance criteria
+
+- [ ] A user can trace a project task from intake through PR and knowledge proposal without switching between disconnected status sources.
+- [ ] Agent assignments, ownership leases, handoffs and blockers reflect Engineering OS/Hub state, not browser-local guesses.
+- [ ] Workflow nodes and loops are reconstructed from real event IDs and correlation/parent relationships; unsupported telemetry is shown as unavailable.
+- [ ] Every artifact, preview, decision and approval links to its canonical source and respects access policy.
+- [ ] The UI distinguishes proposed, running, blocked, failed, verified and human-approved states.
+- [ ] The baseline works without a personal API key, paid decision provider or remote worker.
+- [ ] The UI cannot grant permissions, bypass policy, approve its own action, or merge/deploy without the existing human gate.
+- [ ] No duplicate task store, run ledger, agent registry, knowledge store, scheduler or event ledger is introduced.
+
+**Current status:** PR #20 supplies the merged reusable team operating model; PR #156 supplies the proposed local-first dashboard/event architecture. This section makes their relationship to the earlier Software Agency website concept explicit. It is a documentation bridge, not an implemented website or dashboard runtime.
+
+
+## 14. Event-driven MCP automation: trigger the right capability at the right boundary
+
+The operational specification is now included in [Claude Code event-driven MCP automation](claude-code-event-driven-mcp-automation.md). It extends the existing hook and MCP ownership model; it does not introduce another hook manager, MCP registry, task store, scheduler or acceptance authority.
+
+The key engineering decisions are:
+
+- MCP server configuration makes capabilities available; it does not automatically execute their tools.
+- Use PostToolUse for cheap, narrow checks; PostToolBatch to coalesce a parallel tool batch; FileChanged/Hub watcher for external-process edits; and synchronous task acceptance for required verification.
+- Discover each server's exact tool names, input schema, version, side effects and timeout behavior before enabling a hook. Never invent MCP tool names or infer behavior from a server label.
+- Start with a single idempotent Graphify refresh or Nx impact-analysis action. Coalesce by change-set fingerprint, lock per worktree, exclude generated output, verify artifact freshness and preserve stale/failure status.
+- Keep reasoning-oriented tools such as Context7, Ant Design, Playwright and browser diagnostics agent-invoked unless a bounded deterministic operation is demonstrated.
+- Record operation reason, tool/version, input fingerprint, duration, result and evidence reference through existing Hub/Engineering OS records.
+- Treat hooks as defense-in-depth, not a sandbox. Preserve least privilege, explicit approval for external/destructive actions, and human approval for merge/release/deployment.
+
+### Implementation order
+
+1. Audit current MCP configuration, hook registration, installer merge logic and server versions.
+2. Discover actual tool contracts and classify side effects; add them to the existing compatibility/automation registry.
+3. Implement tested change-set detection, coalescing, idempotency, locking, timeouts and structured evidence for one derived-artifact operation.
+4. Add Nx impact analysis and other triggers only after their exact contracts and project metadata are verified.
+5. Connect operation results to existing task acceptance; run a supervised pilot and measure latency, stale-artifact rate, failure rate and developer interruption.
+
+The original standalone draft [PR #166](https://github.com/Sohrabnazari/ai/pull/166) was closed unmerged and its three-file change was not merged. Its guide is consolidated into this documentation branch to avoid leaving a second, stale PR stacked on an older revision of PR #164.
+
+
+## 15. Herdr: supervised terminal operations, not another orchestrator
+
+The Herdr discussion is captured as an operator guide in [Herdr multi-agent terminal workspace](herdr-multi-agent-terminal-workspace.md). Herdr provides persistent terminal panes, workspaces/tabs, agent-state visibility, mouse/keyboard interaction, SSH attachment and a CLI/socket/plugin surface. It is a replaceable operator surface for existing agents, not a canonical task or policy system.
+
+The recommended composition is:
+- Engineering OS and AI Coding Hub continue to own task identity, state, dependencies, assignment, permissions, budgets, verification and acceptance.
+- The advisor and coordinator continue to own design, decomposition and task scheduling under the existing role contracts.
+- Workspace Manager creates a distinct worktree per implementation task and enforces `owner_files`.
+- Herdr presents the sessions and allows the operator to inspect agent panes, logs and blockers.
+- Independent verification and human approval remain mandatory.
+
+The operator guide records the specific project constraints: one writer per file, mandatory worktree guard, no permission bypass, company-managed machines only for company repositories, and no agent commits or pushes. It also distinguishes Herdr's observed terminal status from task completion evidence and explains why a blocked/idle/unknown pane must be inspected rather than treated as an authorization decision.
+
+The Herdr skill is intentionally not vendored: it remains an optional personal/global agent skill. Plugins are treated as executable user-level code, reviewed and pinned before use. No custom plugin, runtime adapter, installer or Herdr configuration is implemented by this documentation update.
+
+**Adoption state:** documentation only. H1–H6 in the Herdr guide remain planned until a supervised company-machine pilot records exact version, commands, results and acceptance evidence.
+
+
+## 16. AI workflow automation and agent-team patterns
+
+The November 28–29 discussions on AI automation, Dify use cases, AIDA integration, agent frameworks and Personal Visibility agency design converge on one composition rule: **Engineering OS owns work; Agent Intelligence defines roles; AI Coding Hub coordinates execution; Dify runs optional bounded workflows; coding runtimes execute approved tasks; hooks provide fast feedback; independent verification determines acceptance.**
+
+Use [AI-Native Automation and Agent-Team Patterns](ai-native-automation-and-agent-team-patterns.md) as the implementation guide. It specifies the mechanism-selection matrix, Dify boundaries, agent-team design, event-driven hook use, safety requirements, implementation order and acceptance checklist.
+
+### Existing artifacts to reuse
+
+- **Dify:** merged PRs #39 and #67 provide the optional workflow architecture, pack, registry, four deterministic DSL prototypes and validator. They do not prove a Dify service has been deployed or the DSL imported into a target instance.
+- **AIDA / Agent Intelligence:** merged PR #48 provides reusable specialist roles and delegated workflow contracts. Preserve role mission, anti-jobs, permissions, context, handoff and verification; do not clone a vendor-specific bot catalogue.
+- **Personal Visibility:** merged PRs #40 and #54 provide domain-specific roles, workflows, schemas, templates and approval policies. Treat the agency as a capability pack over shared platform services, not a new platform plane.
+- **Framework evaluation:** keep Hermes and other candidate frameworks as replaceable runtime adapters. Compare them on equivalent golden tasks, quality, rework, lead time, cost, conflicts and security.
+- **Lifecycle automation:** use hooks for cheap event-scoped feedback and the Hub/Engineering OS verifier for authoritative task acceptance. Discover actual hook payloads and MCP schemas before enabling handlers.
+
+### Implementation-agent decision
+
+Before creating a branch, inspect the canonical pack, registry, schema, roadmap and current PR state. Implement only a missing vertical slice. Start with a read-only or synthetic workflow, retain existing state owners, and require owner approval for broader permissions, live accounts, paid API use, publication or deployment. The companion guide is prescriptive about boundaries; the linked architecture and runtime contracts remain authoritative if details conflict.
+
+
+
+## 17. Software Agency SDLC and framework research
+
+The Software Agency combines the engineering lifecycle and workbench in [AI-Native Automation and Agent-Team Patterns](ai-native-automation-and-agent-team-patterns.md#software-agency-engineering-lifecycle), with the commercial pipeline, client communication approvals, cross-client isolation and Personal Visibility OS boundary in its §11. Reuse the existing Engineering OS, AI Coding Hub, Agent Intelligence, Brain and worker contracts; do not introduce a second task store, CRM, scheduler, agent registry or orchestration runtime.
+
+The guide separates the agency's commercial pipeline from engineering execution. Proposal acceptance is bound to an exact version before kickoff; client-facing communication and commercial commitments require action-bound human approval. Client data remains project-scoped, and client-derived knowledge is promoted only after rights review, redaction and owner approval.
+
+The Software Agency workbench is a UI over canonical APIs/events. It does not own task, run, memory, approval or permission state. Personal Visibility OS is a separate domain and data scope, even though it may reuse generic BrainSystem and agent-team capabilities.
+
+**Status:** documentation and workflow guidance only. No CRM, agency runtime, client integration or production dashboard is claimed.

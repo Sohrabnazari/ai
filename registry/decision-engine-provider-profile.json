@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "avalai-jev-systemone",
+  "provider": "avalai",
+  "provider_type": "decision_model_gateway",
+  "status": "documented_not_live_verified_in_this_repository",
+  "base_url": "https://api.avalai.ir/v1",
+  "endpoint": "/systemone",
+  "http_method": "POST",
+  "authentication_env": "AVALAI_API_KEY",
+  "request_schema": "schemas/jev-systemone-request.schema.json",
+  "response_schema": "schemas/jev-systemone-response.schema.json",
+  "models": [
+    {
+      "id": "jev-latest",
+      "upstream_provider": "TYPESAFE AI",
+      "documented_version": "jev-1.14.0",
+      "catalog_snapshot_date": "2026-10-23",
+      "status": "documented"
+    },
+    {
+      "id": "jev-preview",
+      "upstream_provider": "TYPESAFE AI",
+      "documented_version": "jev-1.13.0",
+      "catalog_snapshot_date": "2026-10-23",
+      "status": "documented"
+    }
+  ],
+  "default_model": "jev-latest",
+  "fallback_policy": "disabled",
+  "transport": "native_systemone",
+  "decision_primitives": [
+    "choice",
+    "score",
+    "noul"
+  ],
+  "execution_authority": false,
+  "may_grant_permissions": false,
+  "may_select_unregistered_models": false,
+  "live_api_verified_by_repository": false,
+  "pricing_policy": "fetch_or_review_current_provider_catalog; never hardcode prices as runtime truth",
+  "references": [
+    "https://docs.avalai.org/en/api-reference/systemone",
+    "https://docs.avalai.org/en/api-reference/decisions",
+    "https://docs.avalai.org/en/guides/decision-models",
+    "https://docs.avalai.org/en/providers/typesafe",
+    "https://docs.avalai.org/en/examples/decision_models_with_jev"
+  ]
+}

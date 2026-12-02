@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 import re
+import stat
 import sys
 import tempfile
 from datetime import datetime, timezone
@@ -270,6 +271,18 @@ def capture_account(input_fn=input, now: datetime | None = None) -> dict:
     return account
 
 
+def require_private_permissions(path: Path) -> None:
+    """Refuse to read a real inventory that other users can read. Synthetic fixtures are exempt."""
+    if os.name != "posix":
+        return
+    expanded = path.expanduser()
+    fixtures = (ROOT / "tests" / "platform" / "fixtures").resolve()
+    if expanded.resolve().is_relative_to(fixtures):
+        return
+    mode = stat.S_IMODE(expanded.stat().st_mode)
+    require(not mode & 0o077, f"{expanded} is not private (mode {mode:04o}); run chmod 600 on the file.")
+
+
 def require_private_path(path: Path) -> Path:
     expanded = path.expanduser()
     require(not expanded.is_symlink(), "Refusing symlinked private inventory/report paths.")
@@ -421,6 +434,7 @@ def main(argv: list[str] | None = None) -> int:
                 write_private_json(output, inventory, overwrite=False)
             print(json.dumps({"saved": True, "account_ref": account["account_ref"], "account_count": len(inventory["accounts"]), "permissions": "0600"}, indent=2))
             return 0
+        require_private_permissions(args.inventory)
         inventory = read_json(args.inventory)
         validate_inventory(inventory)
         if args.command == "validate":

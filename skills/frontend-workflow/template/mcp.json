@@ -2,7 +2,7 @@
   "mcpServers": {
     "docs-manager": {
       "command": "npx",
-      "args": ["-y", "mcp-docs-service", "./docs"]
+      "args": ["-y", "mcp-docs-service@7.2.1", "./docs"]
     },
     "graphify": {
       "command": "node",
@@ -12,33 +12,33 @@
       "command": "npx",
       "args": [
         "-y",
-        "@playwright/mcp@latest",
+        "@playwright/mcp@0.0.86",
         "--browser=chrome",
         "--caps=testing,network,storage"
       ]
     },
     "chrome-devtools": {
       "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest", "--headless=true"]
+      "args": ["-y", "chrome-devtools-mcp@1.14.0", "--headless=true"]
     },
     "next-devtools": {
       "command": "npx",
-      "args": ["-y", "next-devtools-mcp@latest"],
+      "args": ["-y", "next-devtools-mcp@0.4.2"],
       "env": {
         "NEXT_TELEMETRY_DISABLED": "1"
       }
     },
     "antd": {
       "command": "npx",
-      "args": ["-y", "@ant-design/cli", "mcp"]
+      "args": ["-y", "@ant-design/cli@6.7.2", "mcp"]
     },
     "context7": {
       "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp@latest"]
+      "args": ["-y", "@upstash/context7-mcp@4.9.2"]
     },
     "breaking-changes": {
       "command": "npx",
-      "args": ["-y", "breaking-changes-mcp"]
+      "args": ["-y", "breaking-changes-mcp@0.1.0"]
     }
   }
 }

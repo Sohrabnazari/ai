@@ -3,7 +3,11 @@
   "policy_id": "subscription-account-capacity-default-v1",
   "providers": [
     "claude-code",
-    "grok-cli"
+    "grok-cli",
+    "openai-chatgpt",
+    "codex",
+    "cursor",
+    "gemini-apps"
   ],
   "discovery": {
     "read_only": true,
