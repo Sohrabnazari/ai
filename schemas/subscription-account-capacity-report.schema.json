@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/subscription-account-capacity-report.schema.json",
+  "title": "Sanitized subscription account capacity report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "observed_at",
+    "discovery_status",
+    "accounts",
+    "global_capacity"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "discovery_status": {
+      "enum": [
+        "complete",
+        "partial",
+        "unavailable",
+        "not_run"
+      ]
+    },
+    "accounts": {
+      "type": "array",
+      "items": {
+        "$ref": "subscription-capacity-decision.schema.json"
+      }
+    },
+    "global_capacity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "effective_cap",
+        "current_cap",
+        "maximum_cap",
+        "growth_status",
+        "scale_up_ready",
+        "scale_up_requires_operator_approval",
+        "consecutive_observations_required",
+        "canary_successes_required"
+      ],
+      "properties": {
+        "effective_cap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "current_cap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "maximum_cap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "growth_status": {
+          "enum": [
+            "blocked",
+            "hold_at_current_cap",
+            "operator_review_required"
+          ]
+        },
+        "scale_up_ready": {
+          "const": false
+        },
+        "scale_up_requires_operator_approval": {
+          "const": true
+        },
+        "consecutive_observations_required": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "canary_successes_required": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

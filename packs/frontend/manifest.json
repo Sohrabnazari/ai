@@ -1,7 +1,7 @@
 {
   "id": "frontend",
   "name": "Frontend",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Frontend workflow, agents, prompts, and reusable ticket templates.",
   "dependencies": {
     "core": "0.3.0",
@@ -31,6 +31,11 @@
     {
       "source": "agents/ticket-explorer.md",
       "destination": ".ai/vendor/packs/frontend/agents/ticket-explorer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/ticket-worker.md",
+      "destination": ".ai/vendor/packs/frontend/agents/ticket-worker.md",
       "strategy": "replace-if-unmodified"
     },
     {
@@ -82,6 +87,29 @@
       "source": "worktrees.md",
       "destination": ".ai/vendor/packs/frontend/worktrees.md",
       "strategy": "replace-if-unmodified"
+    }
+  ],
+  "projections": [
+    {
+      "provider": "claude",
+      "kind": "agent",
+      "source": "agents/ticket-explorer.md",
+      "destination": ".claude/agents/ticket-explorer.md",
+      "strategy": "create-if-missing"
+    },
+    {
+      "provider": "claude",
+      "kind": "agent",
+      "source": "agents/ticket-reviewer.md",
+      "destination": ".claude/agents/ticket-reviewer.md",
+      "strategy": "create-if-missing"
+    },
+    {
+      "provider": "claude",
+      "kind": "agent",
+      "source": "agents/ticket-test-runner.md",
+      "destination": ".claude/agents/ticket-test-runner.md",
+      "strategy": "create-if-missing"
     }
   ]
 }

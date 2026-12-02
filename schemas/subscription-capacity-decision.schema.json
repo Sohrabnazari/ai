@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/subscription-capacity-decision.schema.json",
+  "title": "Evidence-based subscription capacity decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "decision_id",
+    "snapshot_id",
+    "account_ref",
+    "evaluated_at",
+    "eligible",
+    "account_summary",
+    "reason_codes",
+    "capacity",
+    "scaling",
+    "dispatch_authorized",
+    "dispatch_gate_owner"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "decision_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "account_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "eligible": {
+      "type": "boolean"
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "eligible",
+          "disabled",
+          "authentication_unverified",
+          "subscription_inactive",
+          "plan_unverified",
+          "usage_not_authoritative",
+          "usage_near_limit",
+          "usage_limit_reached",
+          "runtime_not_verified",
+          "tier_limit_unknown",
+          "operator_limit",
+          "policy_limit",
+          "snapshot_stale",
+          "provider_concurrency_limit_not_published_policy_cap_used"
+        ]
+      },
+      "minItems": 1
+    },
+    "capacity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_state_cap",
+        "provider_concurrency_cap",
+        "runtime_tested_cap",
+        "operator_cap",
+        "policy_cap",
+        "usage_cap",
+        "effective_cap"
+      ],
+      "properties": {
+        "runtime_tested_cap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "operator_cap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "policy_cap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "usage_cap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "effective_cap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "account_state_cap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "provider_concurrency_cap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        }
+      }
+    },
+    "scaling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "previous_cap",
+        "next_cap",
+        "action",
+        "requires_operator_approval"
+      ],
+      "properties": {
+        "previous_cap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "next_cap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "action": {
+          "enum": [
+            "hold",
+            "scale_up",
+            "scale_down",
+            "pause"
+          ]
+        },
+        "requires_operator_approval": {
+          "type": "boolean"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "account_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "plan",
+        "subscription_state",
+        "authentication_state",
+        "usage_state",
+        "usage_confidence",
+        "runtime_probe_state",
+        "workload_band",
+        "tier_may_raise_concurrency",
+        "provider_concurrency_cap_source"
+      ],
+      "properties": {
+        "provider": {
+          "enum": [
+            "claude-code",
+            "grok-cli"
+          ]
+        },
+        "plan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tier_id",
+            "tier_label",
+            "verification",
+            "source"
+          ],
+          "properties": {
+            "tier_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tier_label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "verification": {
+              "enum": [
+                "verified",
+                "operator_attested",
+                "unverified",
+                "unknown"
+              ]
+            },
+            "source": {
+              "enum": [
+                "official_entitlement_source",
+                "provider_cli",
+                "operator_attestation",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "subscription_state": {
+          "enum": [
+            "active",
+            "grace_period",
+            "expired",
+            "suspended",
+            "unknown"
+          ]
+        },
+        "authentication_state": {
+          "enum": [
+            "authenticated",
+            "unauthenticated",
+            "expired",
+            "unknown"
+          ]
+        },
+        "usage_state": {
+          "enum": [
+            "available",
+            "near_limit",
+            "limit_reached",
+            "unknown",
+            "unavailable"
+          ]
+        },
+        "usage_confidence": {
+          "enum": [
+            "authoritative",
+            "observed",
+            "estimated",
+            "unknown"
+          ]
+        },
+        "runtime_probe_state": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_run"
+          ]
+        },
+        "workload_band": {
+          "enum": [
+            "not_eligible",
+            "bounded",
+            "balanced",
+            "sustained",
+            "organization_bounded",
+            "organization_balanced",
+            "separately_budgeted",
+            "unknown"
+          ]
+        },
+        "tier_may_raise_concurrency": {
+          "const": false
+        },
+        "provider_concurrency_cap_source": {
+          "enum": [
+            "official_provider_documentation",
+            "official_entitlement_source",
+            "policy_ceiling",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "dispatch_authorized": {
+      "const": false
+    },
+    "dispatch_gate_owner": {
+      "const": "phase12-p9-entitlement-dispatch"
+    },
+    "p8_snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "p7_usage_decision_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capacity_evidence_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

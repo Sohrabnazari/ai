@@ -2,10 +2,12 @@
 """Tests for tier-aware Claude account entitlement evidence and recommendations."""
 import copy
 import json
+import io
 import sys
 import tempfile
 import stat
 import unittest
+from contextlib import redirect_stdout, redirect_stderr
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -77,6 +79,46 @@ class AccountEntitlementTests(unittest.TestCase):
                 account.write_template(output)
             self.assertEqual(output.read_text(encoding="utf-8"), "keep")
 
+    def test_template_cli_uses_private_writer_and_writes_valid_json(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "accounts" / "claude.json"
+            with redirect_stdout(io.StringIO()):
+                result = account.main(["template", "--output", str(output)])
+            self.assertEqual(result, 0)
+            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o600)
+            self.assertEqual(stat.S_IMODE(output.parent.stat().st_mode), 0o700)
+            rendered = output.read_text(encoding="utf-8")
+            self.assertTrue(rendered.endswith("\n"))
+            self.assertEqual(json.loads(rendered)["plan_tier"], "unknown")
+
+    def test_template_cli_refuses_repository_paths(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+            output = Path(temporary) / "claude.json"
+            with redirect_stderr(io.StringIO()):
+                result = account.main(["template", "--output", str(output)])
+            self.assertEqual(result, 2)
+            self.assertFalse(output.exists())
+
+    def test_template_refuses_symbolic_link_destinations(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary) / "target.json"
+            target.write_text("preserve", encoding="utf-8")
+            link = Path(temporary) / "claude.json"
+            link.symlink_to(target)
+            with self.assertRaisesRegex(account.AccountError, "symbolic link"):
+                account.write_template(link)
+            self.assertEqual(target.read_text(encoding="utf-8"), "preserve")
+
+    def test_template_cli_does_not_overwrite_existing_files(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "claude.json"
+            output.write_text("preserve", encoding="utf-8")
+            with redirect_stderr(io.StringIO()):
+                result = account.main(["template", "--output", str(output)])
+            self.assertEqual(result, 2)
+            self.assertEqual(output.read_text(encoding="utf-8"), "preserve")
+
+
     def test_max_subscription_is_eligible_with_fresh_authoritative_evidence(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
         result = account.recommend(snapshot, catalog(), self.NOW)
@@ -126,6 +168,13 @@ class AccountEntitlementTests(unittest.TestCase):
         snapshot["api_key_env_present"] = True
         result = account.recommend(snapshot, catalog(), self.NOW)
         self.assertEqual(result["status"], "blocked")
+
+    def test_manual_usage_observation_never_authorizes_dispatch(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["usage_evidence"]["confidence"] = "observed"
+        snapshot["usage_evidence"]["capture_mode"] = "manual_observation"
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertEqual(result["status"], "needs_human")
 
     def test_unknown_or_estimated_usage_never_allows_dispatch(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")

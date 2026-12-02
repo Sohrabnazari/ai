@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "offline-first-claude",
+  "provider": "claude-code",
+  "account": {
+    "plan_tier": "max",
+    "plan_variant": null,
+    "evidence_status": "operator_declared",
+    "observed_at": null,
+    "evidence_sha256": null
+  },
+  "offline_policy": {
+    "default_mode": "offline_preferred",
+    "on_network_loss": "continue_local_only",
+    "local_fallback": "verified_local_runtime_only",
+    "api_billing_fallback": false,
+    "external_provider_fallback": false
+  },
+  "local_inference": {
+    "runtime": "none",
+    "model_id": null,
+    "smoke_test_status": "not_run",
+    "smoke_tested_at": null,
+    "evidence_sha256": null
+  }
+}

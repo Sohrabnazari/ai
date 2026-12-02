@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_id": "synthetic-account-snapshot-001",
+  "observed_at": "2026-11-29T12:00:00Z",
+  "discovery_status": "partial",
+  "accounts": [
+    {
+      "account_ref": "claude-slot-a",
+      "provider": "claude-code",
+      "enabled": true,
+      "authentication": {
+        "state": "authenticated",
+        "source": "native_cli_status",
+        "observed_at": "2026-11-29T11:59:00Z"
+      },
+      "subscription": {
+        "state": "active",
+        "billing_mode": "subscription",
+        "observed_at": "2026-11-29T11:59:00Z"
+      },
+      "plan": {
+        "tier_id": "max",
+        "tier_label": "Synthetic Max tier",
+        "verification": "verified",
+        "source": "official_entitlement_source",
+        "catalog_version": "fixture-1",
+        "observed_at": "2026-11-29T11:58:00Z"
+      },
+      "usage": {
+        "state": "available",
+        "source": "account_usage_source",
+        "confidence": "authoritative",
+        "availability": "available",
+        "remaining_ratio": 0.72,
+        "window_type": "provider_defined",
+        "reset_at": "2026-11-29T17:00:00Z",
+        "observed_at": "2026-11-29T11:58:30Z"
+      },
+      "runtime": {
+        "probe_state": "passed",
+        "tested_max_concurrent_sessions": 1,
+        "observed_at": "2026-11-29T11:57:00Z",
+        "capability_evidence_ref": "synthetic-runtime-probe-001"
+      },
+      "limits": {
+        "provider_tier_max_sessions": 0,
+        "operator_max_sessions": 1,
+        "provider_tier_cap_verified": false,
+        "provider_tier_cap_source": "not_published"
+      }
+    },
+    {
+      "account_ref": "grok-slot-a",
+      "provider": "grok-cli",
+      "enabled": true,
+      "authentication": {
+        "state": "authenticated",
+        "source": "native_cli_status",
+        "observed_at": "2026-11-29T11:59:00Z"
+      },
+      "subscription": {
+        "state": "active",
+        "billing_mode": "subscription",
+        "observed_at": "2026-11-29T11:59:00Z"
+      },
+      "plan": {
+        "tier_id": "provider-tier-example-unknown",
+        "tier_label": "Unverified provider tier",
+        "verification": "unknown",
+        "source": "unknown",
+        "observed_at": "2026-11-29T11:58:00Z"
+      },
+      "usage": {
+        "state": "unknown",
+        "source": "unknown",
+        "confidence": "unknown",
+        "availability": "not_reported",
+        "observed_at": "2026-11-29T11:58:30Z"
+      },
+      "runtime": {
+        "probe_state": "not_run",
+        "tested_max_concurrent_sessions": 0,
+        "observed_at": "2026-11-29T11:57:00Z"
+      },
+      "limits": {
+        "provider_tier_max_sessions": 0,
+        "operator_max_sessions": 1,
+        "provider_tier_cap_verified": false,
+        "provider_tier_cap_source": "unknown"
+      }
+    }
+  ],
+  "privacy": {
+    "credentials_exported": false,
+    "account_identifiers_exported": false,
+    "raw_usage_exports_saved": false
+  }
+}

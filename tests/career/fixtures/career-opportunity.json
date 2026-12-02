@@ -1,0 +1,27 @@
+{
+  "job_id": "job_example-frontend-role",
+  "company": "Example Company",
+  "role_title": "Senior Frontend Engineer",
+  "canonical_url": "https://example.com/jobs/frontend",
+  "location": "Example City",
+  "work_mode": "remote",
+  "seniority": "senior",
+  "captured_at": "2026-11-29T12:00:00Z",
+  "source": {"kind": "company_site", "reference": "https://example.com/jobs/frontend"},
+  "requirements": [
+    {
+      "description": "Production React and TypeScript experience",
+      "importance": "must_have",
+      "evidence_refs": ["ach_example-feature-delivery"],
+      "match": "supported"
+    }
+  ],
+  "assessment": {
+    "score": 80,
+    "decision": "pursue",
+    "review_state": "pending",
+    "hard_constraints": [],
+    "unknowns": ["Compensation range"],
+    "rationale": "Illustrative fixture only."
+  }
+}
