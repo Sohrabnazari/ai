@@ -1,3 +1,9 @@
+## Unreleased — GraphRAG knowledge-graph retrieval guidance
+
+- Added an implementation-ready GraphRAG architecture guide for the existing Global Brain and Project Brains, covering hybrid retrieval, ontology-constrained extraction, provenance-bearing assertions, entity resolution, community summaries, query routing, scope isolation and evidence-grounded answers.
+- Updated the discussion-to-implementation map and README navigation; reused the existing Brain taxonomy and B3 ingestion contract rather than introducing a second memory system or graph database authority.
+- Defined an evidence-led adoption plan and evaluation gates; this is documentation only and does not claim a running GraphRAG service or measured quality improvement.
+
 ## Unreleased — Spec-driven coding-agent workflow detail
 
 - Extended the existing design-first engineering playbook with decision-frontier interviews, repository fact-finding versus human-owned decisions, glossary disambiguation, disposable prototypes, explicit specification test seams, context-bounded vertical tickets, dependency-aware parallel implementation, independent two-axis reviews, reviewer-first PR evidence and merge-danger analysis, and governed retrospectives.
