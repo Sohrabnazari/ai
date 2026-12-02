@@ -151,29 +151,41 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Machine-readable roadmap](registry/platform-roadmap.json)
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
-- [Brain ingestion contract](docs/brain-ingestion-contract.md)
-- [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
-- [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
-- [Brain ingestion contract](docs/brain-ingestion-contract.md)
-- [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
-- [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
-- [Brain ingestion contract](docs/brain-ingestion-contract.md)
-- [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
-- [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
 
-The roadmap tracks 49 milestones: 1 merged foundation, 6 open draft-PR milestones (F2–F7), 6 in-progress Brain/Engineering OS contract milestones (B1, B2, B3, E1, E2, E3), 3 Phase 10 Personal Visibility OS milestones proposed in this draft PR, and 33 planned milestones. B3 ingestion and E3 scheduler runtimes remain unimplemented. H0 remains planned until real provider/worker evidence exists. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
+The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
 
-## Personal Visibility OS — Phase 10
+## Phase 9 — Brain ingestion, concurrency, and Hub preflight
 
-A reusable, privacy-first capability pack for professional brand building, international career opportunities, meaningful networking, community discovery, and personal storytelling.
+The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-- [Personal Visibility OS architecture](docs/personal-visibility-os-architecture.md)
-- [Phase 10 roadmap and progress](docs/personal-visibility-os-roadmap.md)
-- [Private runtime data model](docs/personal-visibility-os-data-model.md)
-- [Evaluation and privacy checks](docs/personal-visibility-os-evaluation.md)
-- [Capability pack](packs/personal-visibility-os/README.md)
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
 
-Phase 10 has **6 delivery phases and 18 milestones**. The current draft proposes the first 3 milestones (16.7% by milestone count); no runtime application, personal-data integrations, or automated publishing is implemented.
+
+## Phase 9 — Brain ingestion, concurrency, and Hub preflight
+
+The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
+
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Brain agent workforce, learning, and content
+
+- [Brain Agent Workforce architecture](docs/brain-agent-workforce-architecture.md)
+- [Agent role registry](registry/brain-agent-workforce.json)
+- [Durable Brain workflows](registry/brain-workflows.json)
+- [Learning journey schema](schemas/learning-journey.schema.json)
+- [Content brief schema](schemas/content-brief.schema.json)
+
+Phase 10 adds reusable contracts for specialist agent roles, research-to-knowledge ingestion, goal-to-learning journeys, and knowledge-to-content production. These are validated definitions and fixtures, not a deployed Brain runtime or automatic publishing service. See the Phase 10 section in [the platform roadmap](docs/platform-roadmap.md) and the [machine-readable roadmap](registry/platform-roadmap.json).
+
+## Phase 12 — Workspace-wide agent and Brain integration
+
+- [Workspace integration architecture and six-phase plan](docs/workspace-agent-brain-integration.md)
+- [Machine-readable workspace policy](registry/workspace-orchestration.json)
+- [Workspace policy schema](schemas/workspace-orchestration.schema.json)
+- [Example repository/Brain inventory](tests/platform/fixtures/workspace-inventory.example.json)
+
+Phase 12 defines workspace-root discovery, project/worktree inventory, provider-neutral Sol/Luna routing, optional adapters, and privacy-first Brain access. It is a reusable contract, not a local scanner or running orchestration service. Contract/tooling progress is 4/6 phases with artifacts; runtime progress is 0/6 verified.

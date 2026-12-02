@@ -7,7 +7,7 @@ on:
       - main
       - "feat/phase-*"
       - "feat/ai-native-*"
-      - "feat/langgraph-*"
+      - "feat/workspace-*"
 
 permissions:
   contents: read
@@ -28,11 +28,11 @@ jobs:
         run: python3 tests/installer/test_manage.py
       - name: Validate Brain and Engineering OS contracts
         run: python3 tests/platform/validate_contracts.py
-      - name: Validate Phase 9 ingestion, ownership, and H0 contracts
-        run: python3 tests/platform/validate_next_phase.py
-      - name: Validate LangGraph adoption workstream and pack wiring
-        run: python3 tests/platform/validate_langgraph_adoption.py
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
-      - name: Validate Personal Visibility OS pack and privacy boundaries
-        run: python3 tests/platform/validate_personal_visibility.py
+      - name: Validate Brain agent workforce and workflows
+        run: python3 tests/platform/validate_brain_workforce.py
+      - name: Validate workspace agent and Brain orchestration policy
+        run: python3 tests/platform/validate_workspace_orchestration.py
+      - name: Test read-only workspace inventory
+        run: python3 tests/platform/test_workspace_inventory.py

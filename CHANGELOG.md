@@ -1,31 +1,5 @@
 # Changelog
 
-## Unreleased — Brain ingestion, ownership, and H0 spike contracts
-
-- Added immutable source-ingestion event schema with idempotency, raw/normalized digests, scope boundaries, revision links, and quarantine disposition.
-- Defined content-addressed write-once storage, scope-aware deduplication, source revisioning, and ingestion security requirements.
-- Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
-- Added a pure path normalization/conflict helper and unit tests; it is not a distributed scheduler.
-- Added H0 evidence schema and repeatable provider/worker spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
-- Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
-
-## Unreleased — Brain ingestion, ownership, and H0 spike contracts
-
-- Added immutable source-ingestion event schema with idempotency, raw/normalized digests, scope boundaries, revision links, and quarantine disposition.
-- Defined content-addressed write-once storage, scope-aware deduplication, source revisioning, and ingestion security requirements.
-- Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
-- Added a pure path normalization/conflict helper and unit tests; it is not a distributed scheduler.
-- Added H0 evidence schema and repeatable provider/worker spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
-- Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
-
-## Unreleased — Brain ingestion, ownership, and H0 spike contracts
-
-- Added immutable source-ingestion event schema with idempotency, raw/normalized digests, scope boundaries, revision links, and quarantine disposition.
-- Defined content-addressed write-once storage, scope-aware deduplication, source revisioning, and ingestion security requirements.
-- Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
-- Added H0 evidence schema and repeatable provider/worker technical-spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
-- Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
-
 ## Unreleased — Brain and Engineering OS contracts
 
 - Added the Global Brain knowledge taxonomy, scope/trust lifecycle, and source-of-truth policy (B1).
@@ -72,10 +46,23 @@
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
 
+## Unreleased — Phase 10 Brain Agent Workforce
 
-## Unreleased — Phase 10 Personal Visibility OS
+- Added provider-neutral specialist agent definitions and a machine-readable workforce registry.
+- Added durable workflow contracts for research-to-knowledge, goal-to-learning, and knowledge-to-content.
+- Added learning journey and source-grounded content brief schemas with representative fixtures.
+- Added deterministic validation for agent permissions, workflow dependencies, approval gates, and fixtures; wired it into CI.
+- Documented Phase 10 architecture, implementation subphases, repository boundaries, safety controls, and runtime work still outstanding.
+- No live agent runtime, personal Brain data, publishing credentials, or external publishing integrations are included.
 
-- Add a reusable privacy-first capability pack for personal brand, proof-of-work content, international career discovery, relationship intelligence, community discovery, and weekly visibility review.
-- Add profile, content, opportunity, relationship, and event schemas plus provider-neutral agents and workflows.
-- Add a six-phase, 18-milestone Phase 10 roadmap and validation.
-- No personal records, credentials, runtime services, or automatic publishing are included.
+## Unreleased — Phase 12 Workspace-wide Agent and Brain Integration
+
+- Added a machine-readable workspace orchestration policy and Draft 2020-12 schema.
+- Defined Sol as advisor and Luna as runner with Claude Opus/Haiku mappings and user-configured model IDs for other providers.
+- Added optional provider discovery rules, Git worktree isolation, task lifecycle requirements, and human approval gates.
+- Added privacy-first Brain defaults: read-only access, allowlist indexing, sensitive-data exclusions, and relative-path-only inventory.
+- Added a representative workspace inventory fixture and standard-library regression validator.
+- Added a read-only workspace inventory CLI with Git/worktree discovery, optional bounded provider version probes, and an explicit allowlisted output path.
+- Added temporary-workspace tests for repository discovery, worktree markers, generated-directory pruning, external symlink blocking, and output-path enforcement.
+- Documented the six-phase rollout and separated contract progress from runtime verification.
+- No private Brain content, local absolute paths, credentials, live provider execution, or orchestration runtime is included.
