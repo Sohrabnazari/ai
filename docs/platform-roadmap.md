@@ -254,11 +254,11 @@ This workstream extends H3 (model gateway) and H5 (operator observability); it d
 
 | Milestone | Deliverable | State in this review branch |
 |---|---|---|
-| C1 | Historical usage baseline and routing requirements | In progress |
-| C2 | Normalized append-only usage-event contract | In progress |
-| C3 | Role-based model routing and budget policy | In progress |
-| C4 | Runtime router, pricing snapshots, budget enforcement, and usage ledger | Planned; separate Hub runtime |
-| C5 | Reproducible evaluation, cost dashboard, and controlled rollout | Planned; separate Hub runtime |
+| C6 | Historical usage baseline and routing requirements | In progress |
+| C7 | Normalized append-only usage-event contract | In progress |
+| C8 | Role-based model routing and budget policy | In progress |
+| C9 | Runtime router, pricing snapshots, budget enforcement, and usage ledger | Planned; separate Hub runtime |
+| C10 | Reproducible evaluation, cost dashboard, and controlled rollout | Planned; separate Hub runtime |
 
 The workstream has **5 milestones**: 3 are staged in this draft PR and 2 remain planned. These are milestone states, not effort-weighted completion. See [the detailed five-phase plan](model-routing-evaluation-plan.md).
 
@@ -270,6 +270,6 @@ xychart-beta
   bar [3, 2]
 ```
 
-The machine-readable source is `registry/platform-roadmap.json`. Its current snapshot after this addition is 44 milestones: 1 merged, 6 draft-PR, 11 in progress, and 26 planned. The counts include all existing tracks and the five C1–C5 items. They do not imply 44 equal units of engineering effort.
+The machine-readable source is `registry/platform-roadmap.json`. Its current snapshot after this addition is 44 milestones: 1 merged, 6 draft-PR, 11 in progress, and 26 planned. The counts include all existing tracks and the five C6–C10 items. They do not imply 44 equal units of engineering effort.
 
 The runtime work remains blocked on the existing H0/H3 prerequisites and belongs in the separate AI Coding Hub repository. This public template repository contains only reusable contracts, policy, fixtures, and validation.
