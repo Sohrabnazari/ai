@@ -512,15 +512,13 @@ Before creating a branch, inspect the canonical pack, registry, schema, roadmap 
 
 ## 18. Software Agency SDLC and framework research
 
-The Software Agency domain workflow is owned by [Software Agency Department Blueprint](agent-team-workbench-product-ux.md). It defines the commercial/client lifecycle, specialist roles, canonical artifacts, website/operator experience, safety boundaries and implementation sequence.
+The agency website/workbench and role composition are described in section 12 above. The nine-stage engineering delivery sequence and framework research are now consolidated in [AI-Native Automation and Agent-Team Patterns](ai-native-automation-and-agent-team-patterns.md).
 
-The engineering delivery sub-lifecycle is now explicitly separated from the commercial opportunity pipeline. It defines nine adaptable stages from discovery and product definition through architecture, UX/UI, task DAG, implementation, independent verification, delivery and knowledge compounding. It reuses Engineering OS, AI Hub, Agent Intelligence, Brain and Workspace Manager rather than adding a new workflow engine.
+The engineering sequence is distinct from the commercial opportunity pipeline: discovery/intake, product definition, research/architecture, UX/UI, planning/task DAG, implementation, testing/independent review, delivery and knowledge compounding. It is an adaptable workflow template, not a fixed nine-agent chain.
 
-The agent-framework comparison is recorded in [AI-Native Automation and Agent-Team Patterns](ai-native-automation-and-agent-team-patterns.md): YouTube-Agency, Cowork Forge, MetaGPT, cto-agent-team, TAKT and Agency Swarm are research references, not adopted dependencies. Framework selection remains evidence-based and benchmarked against the native-agent baseline.
+The framework comparison records YouTube-Agency, Cowork Forge, MetaGPT, cto-agent-team, TAKT and Agency Swarm as research references, not adopted dependencies. The website remains a projection over canonical APIs/events; the optional local worker remains specified by [Supervised Local Agent Execution Worker](supervised-local-agent-execution-worker.md).
 
-The website/workbench remains a projection over canonical APIs/events. The optional local worker remains specified by [Supervised Local Agent Execution Worker](supervised-local-agent-execution-worker.md). Hardware/model choices are exploratory, not procurement or runtime proof.
-
-**Status:** documentation-only refinement of existing canonical documents. No second agency platform, dashboard runtime, task store, scheduler or framework adapter is introduced.
+Engineering OS, AI Hub, Agent Intelligence, Brain and Workspace Manager remain the canonical authorities. This is documentation-only refinement; no second agency platform, dashboard runtime, task store, scheduler or framework adapter is introduced.
 
 
 The commercial/client-safety addendum also specifies versioned opportunity and proposal artifacts, change-request authority, client-scoped Brain/workspace access, synthetic identity tests, owner-reviewed reuse of client-derived knowledge and pilot outcome measures. Personal Visibility OS remains a separate domain and must not share personal identity, career, relationship or social-account data with client workspaces.
