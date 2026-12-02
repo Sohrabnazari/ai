@@ -4,7 +4,7 @@
   "title": "Provider-neutral subscription usage gate decision",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "decision_id", "evaluated_at", "run_id", "task_id", "attempt", "provider", "product", "account_ref", "billing_mode", "usage_signal", "decision", "reason", "policy_snapshot", "privacy"],
+  "required": ["schema_version", "run_id", "task_id", "attempt", "provider", "product", "account_ref", "billing_mode", "usage_signal", "policy_snapshot", "privacy"],
   "properties": {
     "schema_version": { "const": "1.0.0" },
     "decision_id": { "type": "string", "minLength": 1 },
