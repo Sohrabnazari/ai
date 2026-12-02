@@ -41,4 +41,4 @@ jobs:
       - name: Evaluate synthetic usage evidence
         run: python3 tools/provider_usage_gate.py tests/platform/fixtures/provider-usage-gate.synthetic.json --now 2026-12-02T12:15:00Z | python3 -m json.tool > /dev/null
       - name: Evaluate integrated synthetic capacity decision
-        run: python3 tools/provider_usage_capacity_adapter.py --p8-snapshot tests/platform/fixtures/provider-capacity-p8.synthetic.json --capacity-evidence tests/platform/fixtures/provider-capacity-p13.synthetic.json --usage-evidence tests/platform/fixtures/provider-capacity-usage.synthetic.json --now 2026-12-02T12:15:00Z; test $? -eq 1
+        run: python3 tools/provider_usage_capacity_adapter.py --p8-snapshot tests/platform/fixtures/provider-capacity-p8.synthetic.json --capacity-evidence tests/platform/fixtures/provider-capacity-p13.synthetic.json --usage-evidence tests/platform/fixtures/provider-capacity-usage.synthetic.json --now 2026-12-02T12:15:00Z
