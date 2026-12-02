@@ -33,15 +33,21 @@ npx skills add Sohrabnazari/ai --skill multi-agent-evaluation -y -a claude-code
 - [Benchmark protocol](benchmark-protocol.md)
 - [Agent Teams AI assessment](research-assessment.md)
 - [Five-phase adoption roadmap](roadmap.md)
+- [Hermes runtime integration contract](hermes-runtime-integration.md)
 
 ## Explicit non-goals
 
 - No claim that multi-agent execution is faster, cheaper, or more reliable than a single agent.
-- No embedded copy of the Agent Teams AI desktop application.
+- No embedded copy of the Agent Teams AI desktop application or Hermes runtime.
 - No provider credentials, private project data, or runtime services.
 - No automatic push, merge, release, or deployment.
 - No replacement for Engineering OS task state or the Remote AI Hub runtime.
 
 ## Evidence status
 
-The upstream model gauntlet is a narrow integration test of agent communication through one OpenCode execution path. Its small sample size and infrastructure-blocked cases do not establish general coding productivity. Use the protocol in this pack to collect local, reproducible evidence before adopting multi-agent execution.
+The upstream model gauntlet is a narrow integration test of agent communication through one OpenCode execution path. Its small sample size and infrastructure-blocked cases do not establish general coding productivity. Hermes documentation establishes runtime capabilities, not productivity or security in this deployment. Use the protocol in this pack to collect local, reproducible evidence before adopting multi-agent execution.
+
+
+## Hermes runtime integration
+
+The pack now includes an optional [Hermes Agent runtime integration contract](hermes-runtime-integration.md). Hermes is an execution backend for bounded parent/child runs, not the task database, scheduler, provider gateway, or workspace authority.

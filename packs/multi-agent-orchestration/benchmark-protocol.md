@@ -81,3 +81,36 @@ Do not fabricate unavailable metrics. Store raw outputs and evaluator decisions 
 ## Initial pilot recommendation
 
 Use one isolated, representative feature in a non-production project. Run A and B five times each against the same base commit. Include a task with a cleanly separable frontend/API or module boundary, but do not choose an artificially parallel task that guarantees B wins. Publish the run-level dataset before interpreting the result.
+
+
+## Hermes configuration and instrumentation
+
+Add a Hermes configuration **D — Hermes parent/child team** to the baseline configurations above: one Hermes parent delegates to two or three bounded children. Record whether routing uses built-in delegation settings, an approved delegation backend, or the optional Teammates plugin. Keep the same Hub-owned task worktree and policy.
+
+For every Hermes run, additionally record:
+
+- Hermes release/commit, delegation backend, plugin IDs/versions.
+- Parent provider/model and every resolved child provider/model.
+- Maximum child count, nesting depth, and whether child delegation was enabled.
+- Worker backend and whether Hub task-worktree isolation was verified.
+- Whether Hermes child worktree isolation was enabled and whether a distinct child branch/worktree was actually observed.
+- Parent/child start and completion times, cancellation propagation, and partial artifacts after failures.
+
+Additional metrics:
+
+| Metric | Definition |
+|---|---|
+| Isolation conformance | Concurrent-writer runs with verified distinct worktrees / concurrent-writer runs |
+| Delegation overhead | Parent/child setup, coordination time, and token usage |
+
+Classify Hermes worktree fallback to a shared checkout as a coordination/integration failure, not as successful isolation. Do not infer isolation from a config flag; inspect the resulting worktree/branch metadata.
+
+Extend the run record with:
+
+~~~text
+orchestrator_runtime,orchestrator_version,delegation_backend,plugin_versions,
+parent_model,child_models,max_children,max_spawn_depth,worktree_backend,
+worktree_isolation_verified
+~~~
+
+For the first Hermes comparison, run configuration A (single agent) against configuration D (Hermes parent/child team) at least five times each from the same immutable base commit. Do not claim productivity gains before those runs complete.

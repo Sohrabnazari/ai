@@ -72,3 +72,39 @@ Use it as an orchestration candidate for one isolated feature. Compare one agent
 - [Desktop comparison](https://github.com/777genius/agent-teams-ai/blob/main/docs/research/desktop-comparison-2026-11-06.md)
 - [Agent protocols and routing research](https://github.com/777genius/agent-teams-ai/blob/main/docs/research/ai-agent-protocols-and-routing.md)
 - [Security policy](https://github.com/777genius/agent-teams-ai/blob/main/.github/SECURITY.md)
+
+
+## Hermes Agent assessment
+
+Hermes is an agent runtime with built-in subagent delegation, independent child conversations and terminal sessions, configurable delegation routing, profiles, skills, memory, and optional Git worktree isolation. It can serve as an execution backend under the AI Coding Hub; it should not replace Engineering OS or Hub durable task, policy, and budget state.
+
+### Documented capabilities
+
+- Built-in `delegate_task` spawns child agents with isolated conversation context and terminal sessions; only final summaries return to the parent.
+- `delegation.model` and `delegation.provider` can route a delegation batch to a worker model/provider. Default delegation does not expose a per-task model argument.
+- Optional `advanced-delegation` plugin adds model-map and profile-route strategies.
+- Optional `hermes-teammates` marketplace plugin adds named teammates with standing instructions, narrower toolsets, optional model routing, and a per-profile run ledger.
+- Child worktree isolation is opt-in and scoped to Git/local-terminal operation. Unsupported backends can fall back to shared workspace behavior.
+- Built-in children inherit parent enabled toolsets and provider credentials, with some tools blocked for leaf subagents. This is not equivalent to per-child least-privilege isolation.
+
+### Integration caveats
+
+1. Hub-owned task worktrees remain mandatory; do not rely solely on Hermes local child-worktree setting.
+2. Keep delegation flat (`max_spawn_depth: 1`) for the first pilot. Nested orchestration increases cost and recovery complexity.
+3. Use Teammates only when role-specific tool restrictions are needed; pin/review plugin and inherited MCP access.
+4. Capture child routes, lifecycle events, worktree metadata, logs, and artifacts in Hub. Parent summaries alone are not verification evidence.
+5. Keep secrets out of prompts/workspaces; use task-scoped credentials and enforce budgets/concurrency outside Hermes.
+6. Keep messaging gateways and cron outside the first coding-runtime integration.
+7. Hermes stock `/review` is full-privilege; use a Hub-controlled read-only reviewer or restricted Teammates role when read-only review is required.
+
+### Official documentation
+
+- [Hermes subagent delegation](https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation)
+- [Hermes configuration](https://hermes-agent.nousresearch.com/docs/user-guide/configuration)
+- [Hermes Git worktrees](https://hermes-agent.nousresearch.com/docs/user-guide/git-worktrees)
+- [Delegation provider plugins](https://hermes-agent.nousresearch.com/docs/developer-guide/delegation-provider-plugin)
+- [hermes-teammates marketplace plugin](https://hermes-agent.nousresearch.com/marketplace/hermes-teammates)
+
+These are documented capabilities, not measured productivity or security results. Revalidate against pinned releases and plugins during benchmark and pilot phases.
+
+Recommendation: run a controlled Hermes pilot as an optional runtime adapter. Keep Engineering OS authoritative for tasks, dependencies, approvals, and evidence; keep Hub authoritative for runtime sessions, provider routing, budgets, and execution attempts.

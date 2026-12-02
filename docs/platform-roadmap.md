@@ -4,7 +4,7 @@ Status: consolidated roadmap. Phase states below distinguish merged work, open d
 
 ## Current repository delivery status
 
-The reusable template foundation is on `main`. Six follow-on phases exist as open stacked draft PRs. The integration branch includes those commits as ancestry and adds this cross-system architecture, data model, and machine-readable roadmap.
+The reusable template foundation is on `main`. Six follow-on phases exist as open stacked draft PRs. The project-template engine adds a separate six-step workstream: its first three milestones are included in this draft PR and the remaining three are planned. The integration branch includes those commits as ancestry and adds this cross-system architecture, data model, and machine-readable roadmap.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
@@ -15,6 +15,7 @@ The reusable template foundation is on `main`. Six follow-on phases exist as ope
 | Safe installer | 1 | Draft PR | #4, depends on #3 |
 | Installer regression/release | 1 | Draft PR | #5, depends on #4 |
 | Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
+| Project template engine | 6 | 4 draft PR, 2 planned | P1–P4 in PR #10 |
 | Global Brain | 8 | Planned | B1–B8 below |
 | Engineering OS | 9 | Planned | E1–E9 below |
 | Remote hub runtime | 7 | Proposed | H0–H6 in remote-hub implementation plan |
@@ -56,6 +57,20 @@ Global Brain and Engineering OS contracts can progress in parallel with H0. Prod
 | B6 | Knowledge promotion/harvesting workflow | Project learnings require review and sanitization before global promotion |
 | B7 | Skill/agent/template registries | Versioned, composable, dependency-aware, and validated |
 | B8 | Backup, export, and lifecycle policy | Rebuildable indexes, portable source data, retention and deletion documented |
+
+## Project template engine track
+
+The template generator is part of Global Brain B7 and the repository distribution plane. It composes existing packs; it does not create a second pack registry or installer. See [templates/README.md](../templates/README.md).
+
+| ID | Deliverable | Acceptance gate |
+|---|---|---|
+| P1 | Versioned schema, catalog, and archetype contracts | Catalog is validated; available and planned templates are explicit |
+| P2 | Project discovery and read-only planning CLI | Existing repositories can be inspected without writes |
+| P3 | Safe project bootstrap | Existing pack manager installs dependencies; project metadata is never silently overwritten |
+| P4 | Provider-native projections | Shared AGENTS.md and native provider bridges; create-if-missing and additive Gemini JSON merge |
+
+| P5 | Template lifecycle and upgrades | Pinned versions, drift detection, migration, backup, and rollback work |
+| P6 | Evaluations and release | Representative stack/provider fixtures pass; compatibility is documented |
 
 ## Engineering OS track
 
@@ -99,15 +114,15 @@ The detailed H0-H6 implementation plan remains in [remote-ai-hub-implementation-
 The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts are milestone counts, not code-completion percentages:
 
 - 1 merged foundation milestone.
-- 6 open draft-PR milestones (Phases 2–7).
-- 24 planned milestones across Global Brain (8), Engineering OS (9), and Hub runtime (7).
+- 10 draft-PR milestones: six existing stacked phases (2–7) and P1–P4 of the project-template engine.
+- 26 planned milestones across Global Brain (8), Engineering OS (9), Hub runtime (7), and template-engine follow-up (P5–P6).
 
 ```mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "Planned"]
-  y-axis "Milestones" 0 --> 24
-  bar [1, 6, 24]
+  y-axis "Milestones" 0 --> 26
+  bar [1, 10, 26]
 ```
 
-The chart counts roadmap items only. It does not claim that 1/31 of all engineering effort is complete or that each milestone has equal effort. Update the JSON registry when a milestone's state changes; regenerate or update the table/chart in the same change.
+The chart counts roadmap items only. It does not claim that 1/37 of all engineering effort is complete or that each milestone has equal effort. Update the JSON registry when a milestone's state changes; regenerate or update the table/chart in the same change.
