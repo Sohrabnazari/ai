@@ -141,3 +141,8 @@ P9 does not set concurrency and never authorizes dispatch by itself. It returns 
 ## Phase 12 P9 agent-role model constraints
 
 The canonical P9 entitlement evaluator can apply explicit role-to-model requirements: advisor requests require Opus and worker requests require Haiku. A role/model mismatch is blocked; no silent downgrade is allowed. These constraints do not grant dispatch permission or concurrency. The P7 usage gate and Phase 13 capacity decision remain mandatory.
+
+
+## Account entitlement and subscription capacity
+
+Provider account identity, plan tier, feature entitlement, authentication, usage, and runtime concurrency are separate evidence domains. P8 owns account/plan/authentication, Q5 owns per-run provider usage decisions, P13 owns tested capacity and scaling, and P9 owns dispatch authorization. The provider-neutral adapter joins these sources without creating duplicate inventories or ledgers. Premium labels never imply remaining quota or parallel-session entitlement; the source registry and account-specific capability evidence must independently authorize any capacity decision.
