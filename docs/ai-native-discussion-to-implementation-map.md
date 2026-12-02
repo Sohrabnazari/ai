@@ -510,7 +510,7 @@ Before creating a branch, inspect the canonical pack, registry, schema, roadmap 
 
 
 
-## 18. Software Agency SDLC and framework research
+## 17. Software Agency SDLC and framework research
 
 The agency website/workbench and role composition are described in section 12 above. The nine-stage engineering delivery sequence and framework research are now consolidated in [AI-Native Automation and Agent-Team Patterns](ai-native-automation-and-agent-team-patterns.md).
 
