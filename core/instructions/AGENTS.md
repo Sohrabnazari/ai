@@ -34,6 +34,11 @@ Read `package.json` `scripts` and `packageManager` in this checkout before runni
 - Two tickets run together only when their file lists do not overlap.
 - A checkout that is already a linked worktree opens the agent in that directory. A normal clone uses one worktree per ticket.
 
+## Skills
+
+- When a separate skill overlaps the project skill, the project skill wins. Ignore generic hints that contradict it.
+- Keep each skill description short and different from the others. If a request fits no skill, ask which one before loading any.
+
 ## Boundaries
 
 - Do not read `.env`, `.env.*`, `secrets/`, `~/.aws`, or `~/.ssh`.

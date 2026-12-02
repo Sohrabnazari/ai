@@ -1,6 +1,6 @@
 Work only on ticket TICKET-000 in this checkout.
 
-Read that ticket, `tickets/SE-PLAN.md`, `tickets/PROJECT.md`, and the Standard development workflow in `CLAUDE.md`. Move the ticket status as each step finishes. Update the board row to match.
+Read that ticket, `tickets/software-engineering-plan.md`, `tickets/PROJECT.md`, and the Standard development workflow in `CLAUDE.md`. Move the ticket status as each step finishes. Update the board row to match.
 
 Use the explorer while exploring, the worker only inside `owner_files`, the reviewer before the pull request, and the verifier to run checks. Provider roles are in `providers/`.
 

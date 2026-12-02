@@ -37,7 +37,15 @@ What is true when this ticket is done, in one or two sentences.
 
 ## Acceptance criteria
 
-- [ ] AC-01: observable and testable criterion
+- [ ] Criterion 1: observable and testable
+
+## Completion contract
+
+One row per acceptance criterion. See the completion contract in `tickets/software-engineering-plan.md`.
+
+| Acceptance criterion | Evidence that proves it | Result |
+| --- | --- | --- |
+| Criterion 1 | Test name, command, browser check, or diff | |
 
 ## Dependencies and parallelism
 
@@ -48,7 +56,7 @@ What is true when this ticket is done, in one or two sentences.
 
 ## Plan and ownership
 
-- [ ] Opus approved plan
+- [ ] Opus approved plan and completion contract
 - [ ] `owner_files` locked
 - [ ] File and side-effect conflicts checked
 

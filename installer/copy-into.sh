@@ -267,6 +267,10 @@ mkdir -p "$TARGET/.claude/agents" "$TARGET/.claude/skills/review-loop" \
 
 cp -f "$TEMPLATE/agents/"*.md "$TARGET/.claude/agents/"
 cp -f "$LOOP/agents/cursor/"*.md "$TARGET/.cursor/agents/"
+cp -f "$LOOP/agents/claude/"*.md "$TARGET/.claude/agents/"
+mkdir -p "$TARGET/.claude/hooks"
+cp -f "$LOOP/tools/scope-guard.py" "$TARGET/.claude/hooks/scope-guard.py"
+chmod +x "$TARGET/.claude/hooks/scope-guard.py"
 cp -f "$ROOT/skills/review-loop/SKILL.md" "$TARGET/.claude/skills/review-loop/SKILL.md"
 cp -f "$LOOP/prompts/"*.md "$TARGET/prompts/"
 cp -f "$LOOP/providers/"*.md "$TARGET/providers/"
@@ -281,11 +285,13 @@ fi
 if [[ ! -f $TARGET/tickets/PROJECT.md ]]; then
   cp "$TEMPLATE/tickets/PROJECT.md" "$TARGET/tickets/PROJECT.md"
 fi
-if [[ ! -f $TARGET/tickets/SE-PLAN.md ]]; then
-  cp "$LOOP/se-plan.md" "$TARGET/tickets/SE-PLAN.md"
+# A project that already has the plan, under its new or its old name, keeps its own copy.
+if [[ ! -f $TARGET/tickets/software-engineering-plan.md && ! -f $TARGET/tickets/SE-PLAN.md ]]; then
+  cp "$LOOP/software-engineering-plan.md" "$TARGET/tickets/software-engineering-plan.md"
 fi
 
 merge_settings "$LOOP/settings.claude.json" "hooks"
+merge_settings "$LOOP/hooks.claude.json" "hooks"
 plant_hooks
 wire_shared
 upsert_blocks "$TARGET/CLAUDE.md" "$TEMPLATE/CLAUDE.workflow.md" "$LOOP/rules/claude-review-loop.md"

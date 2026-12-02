@@ -45,7 +45,7 @@ Running the review-loop on a target generates this inside that project. These pa
   providers/grok.md
   prompts/orchestrator.md
   prompts/ticket-worker.md
-  tickets/SE-PLAN.md
+  tickets/software-engineering-plan.md
   tickets/BOARD.md
   tickets/PROJECT.md
   tickets/TICKET.template.md
@@ -87,7 +87,7 @@ After `review-loop`, fill `tickets/PROJECT.md` from that checkout:
 
 Brainstorm, write the plan, implement, test-driven development, review, one worktree per ticket, then finish the branch.
 
-1. Brainstorm the outcome. Read `tickets/SE-PLAN.md`.
+1. Brainstorm the outcome. Read `tickets/software-engineering-plan.md`.
 2. Write the plan. Lock `owner_files`. The advisor sees it before implementation.
 3. Implement on that ticket's branch, only inside `owner_files`.
 4. When the repo has a test runner: failing test, then the change, then the refactor.
@@ -137,7 +137,7 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `skills/frontend-workflow/template/mcp.json` | Docs, graphify, Playwright, Chrome DevTools, Next DevTools, Ant Design, Context7, and breaking-changes. No `nx-mcp` server. |
 | `packs/frontend/claude.settings.json` | Nx plugin and the `/tmp/.nx` sandbox. Applied only when the target has `nx.json`. |
 | `packs/frontend/worktrees.md` | One checkout per ticket. |
-| `packs/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
+| `packs/review-loop/software-engineering-plan.md` | The ten engineering steps, the completion contract, and the review rounds, copied to `tickets/software-engineering-plan.md` when the project has no plan yet. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
 
 ## AI Native Software Engineering platform

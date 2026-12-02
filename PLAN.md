@@ -38,7 +38,7 @@ AI/
     prompts/ticket-worker.md
     rules/AGENTS.md
     rules/review-loop.mdc
-    se-plan.md
+    software-engineering-plan.md
     tickets/BOARD.md
     tickets/TICKET.template.md
     tickets/PROJECT.md
@@ -91,7 +91,7 @@ Rules:
 
 ## Software-engineering steps
 
-`packs/review-loop/se-plan.md` is the phase list copied into a project as `tickets/SE-PLAN.md` only when that file is missing. The steps are the work order. Each step links to the ticket ids that carry it. Commands stay blank until someone fills `tickets/PROJECT.md` from that checkout.
+`packs/review-loop/software-engineering-plan.md` is the phase list copied into a project as `tickets/software-engineering-plan.md` only when that file is missing. The steps are the work order. Each step links to the ticket ids that carry it. Commands stay blank until someone fills `tickets/PROJECT.md` from that checkout.
 
 1. Requirements. Outcome and constraints, taken from the repo's docs and the current code.
 2. Explore. `ticket-explorer` or `read-only-explorer` names the files.
@@ -112,7 +112,7 @@ Rules:
 - The default branch is the branch `origin/HEAD` points at.
 - A checkout that is already a linked worktree opens the agent in that directory. A normal clone starts each independent ticket with `claude --worktree <branch>`.
 
-Filling `SE-PLAN.md` and the tickets happens in the checkout passed to `copy-into.sh`. The first pass reads that repo's `package.json`, docs, and current diff. This kit does not store a folder per product.
+Filling the software engineering plan and the tickets happens in the checkout passed to `copy-into.sh`. The first pass reads that repo's `package.json`, docs, and current diff. This kit does not store a folder per product.
 
 ## Jira-like ticket
 
@@ -184,6 +184,6 @@ From a temp directory:
 
 1. `npx skills add Sohrabnazari/ai --list` shows `frontend-workflow` and `review-loop`.
 2. `./copy-into.sh /tmp/fe` still writes checks-on `ai.config.json`, checks-off `ai.config.quiet.json`, Haiku forced in `.claude/settings.json`, and an `.mcp.json` with no `nx-mcp` server.
-3. `./copy-into.sh /tmp/loop review-loop` writes the Claude agents, the four Cursor agents, `tickets/SE-PLAN.md`, `tickets/BOARD.md`, `tickets/PROJECT.md`, and `tickets/evidence.template.json`.
+3. `./copy-into.sh /tmp/loop review-loop` writes the Claude agents, the four Cursor agents, `tickets/software-engineering-plan.md`, `tickets/BOARD.md`, `tickets/PROJECT.md`, and `tickets/evidence.template.json`.
 4. Cursor explorer, reviewer, and verifier are `readonly: true`. The worker is not.
 5. Both temp directories are removed after the check.
