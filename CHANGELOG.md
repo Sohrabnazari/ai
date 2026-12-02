@@ -1,3 +1,4 @@
+- Added a dated inventory of the focused draft PRs observed during the audit so future agents can distinguish pending proposals from merged capabilities and avoid duplicate implementation.
 ## Unreleased — remote execution boundaries in AI-native engineering guide
 
 - Connected provider-hosted remote sessions, self-hosted Hub workers, local worktrees and SSH/Tmux/Herdr operator access without conflating their responsibilities.
