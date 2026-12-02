@@ -1,0 +1,127 @@
+{
+  "id": "personal-visibility-os",
+  "name": "Personal Visibility OS",
+  "version": "0.1.0",
+  "description": "Privacy-first reusable workflows for personal branding, career opportunities, relationships, communities, and personal storytelling.",
+  "dependencies": {
+    "core": "0.3.0",
+    "skills": [
+      "personal-visibility-os"
+    ]
+  },
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install /path personal-visibility-os --apply",
+  "files": [
+    {
+      "source": "README.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/README.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/identity-steward.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/agents/identity-steward.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/brand-strategist.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/agents/brand-strategist.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/content-editor.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/agents/content-editor.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/career-opportunity-analyst.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/agents/career-opportunity-analyst.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/relationship-researcher.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/agents/relationship-researcher.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/community-discovery.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/agents/community-discovery.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/privacy-reviewer.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/agents/privacy-reviewer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/content-lifecycle.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/workflows/content-lifecycle.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/career-opportunity-triage.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/workflows/career-opportunity-triage.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/relationship-follow-up.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/workflows/relationship-follow-up.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/community-discovery.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/workflows/community-discovery.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/weekly-visibility-review.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/workflows/weekly-visibility-review.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "schemas/identity-profile.schema.json",
+      "destination": ".ai/vendor/packs/personal-visibility-os/schemas/identity-profile.schema.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "schemas/content-proposal.schema.json",
+      "destination": ".ai/vendor/packs/personal-visibility-os/schemas/content-proposal.schema.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "schemas/opportunity.schema.json",
+      "destination": ".ai/vendor/packs/personal-visibility-os/schemas/opportunity.schema.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "schemas/relationship.schema.json",
+      "destination": ".ai/vendor/packs/personal-visibility-os/schemas/relationship.schema.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "schemas/event.schema.json",
+      "destination": ".ai/vendor/packs/personal-visibility-os/schemas/event.schema.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/identity-profile.example.json",
+      "destination": ".ai/vendor/packs/personal-visibility-os/templates/identity-profile.example.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/weekly-review.template.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/templates/weekly-review.template.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/content-brief.template.md",
+      "destination": ".ai/vendor/packs/personal-visibility-os/templates/content-brief.template.md",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
+}

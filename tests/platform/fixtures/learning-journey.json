@@ -1,0 +1,41 @@
+{
+  "id": "lj_multi-agent-systems",
+  "topic": "Multi-agent systems",
+  "goal": "Build and evaluate a bounded multi-agent workflow.",
+  "target_proficiency": "working",
+  "learner_context_ref": "private://learning-profile/example",
+  "estimated_hours": 24,
+  "status": "draft",
+  "modules": [
+    {
+      "id": "mod_agent-fundamentals",
+      "title": "Agent fundamentals",
+      "objectives": [
+        "Explain agent boundaries and tool use"
+      ],
+      "prerequisites": [],
+      "resources": [
+        {
+          "source_id": "src_agent-basics",
+          "purpose": "Core terminology"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_draw-architecture",
+          "description": "Draw a single-agent tool workflow.",
+          "evidence_required": true
+        }
+      ],
+      "assessment": {
+        "rubric": [
+          "Correctly identify model, tools, state, and policy"
+        ],
+        "pass_threshold": 0.8
+      }
+    }
+  ],
+  "progress_events": [],
+  "created_at": "2026-11-29T10:00:00Z",
+  "updated_at": "2026-11-29T10:00:00Z"
+}

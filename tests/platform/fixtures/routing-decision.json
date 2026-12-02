@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "decision_id": "route-demo-001",
+  "task_id": "task-demo-001",
+  "project_id": "project-demo",
+  "policy_id": "engineering-task-routing",
+  "policy_version": "0.1.0",
+  "classifier_version": "classifier-0.1.0",
+  "classification": {
+    "domain": "frontend",
+    "task_type": "implementation",
+    "technologies": ["react", "typescript", "tanstack-query"],
+    "difficulty": {"reasoning": 2, "scope": 2, "uncertainty": 2, "risk": 1, "verification": 2, "weighted_score": 1.8},
+    "risk": "low",
+    "confidence": 0.93
+  },
+  "candidates": [
+    {"route_alias": "grok-standard", "eligible": true, "capability_fit": 0.91, "quality_estimate": 0.86, "latency_estimate_ms": 30000, "reasons": ["routine-react-implementation", "required-tests-supported"]},
+    {"route_alias": "claude-reasoning", "eligible": true, "capability_fit": 0.95, "quality_estimate": 0.92, "latency_estimate_ms": 45000, "reasons": ["capable-but-higher-cost-tier"]}
+  ],
+  "selected_route": {"route_alias": "grok-standard", "provider": "grok", "runtime": "grok-cli", "model_alias": "grok-configured-default", "account_alias": "grok-primary"},
+  "selected_agent_profile": "frontend-implementer",
+  "skill_decision_id": "skill-route-demo-001",
+  "reason_codes": ["eligible", "quality-threshold-met", "lowest-estimated-resource-cost"],
+  "confidence": 0.91,
+  "manual_override": false,
+  "decision_mode": "offline_replay",
+  "created_at": "2026-11-29T14:00:00Z"
+}

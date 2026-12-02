@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "decision_id": "usage-decision-example-001",
+  "evaluated_at": "2026-11-29T14:00:01Z",
+  "run_id": "run-example-001",
+  "task_id": "task-example-001",
+  "attempt": 1,
+  "usage_signal": {
+    "state": "unknown",
+    "source": "unknown",
+    "confidence": "unknown",
+    "availability": "not_reported",
+    "observed_at": "2026-11-29T14:00:00Z"
+  },
+  "decision": "needs_human",
+  "reason": "usage_signal_unknown",
+  "policy_snapshot": {
+    "max_concurrent_sessions": 2,
+    "max_retries_per_run": 2,
+    "api_fallback_allowed": false,
+    "external_provider_fallback_allowed": false,
+    "automatic_resume_after_limit": false,
+    "human_approval_after_limit": true
+  }
+}
