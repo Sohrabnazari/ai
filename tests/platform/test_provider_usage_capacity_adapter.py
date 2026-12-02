@@ -26,7 +26,8 @@ class ProviderUsageCapacityAdapterTests(unittest.TestCase):
         # Test-only promotion proves the adapter path after a source has passed its
         # separate documentation/terms review. The checked-in matrix remains manual-only.
         self.source_matrix["providers"] = [
-            dict(item, adapter_status="provider_cli_verified")
+            dict(item, adapter_status="provider_cli_verified",
+                 usage_capture=dict(item["usage_capture"], method="provider_cli", confidence="authoritative"))
             if item["id"] == "anthropic_claude" else item
             for item in self.source_matrix["providers"]
         ]
