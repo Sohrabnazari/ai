@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude workstation and account-entitlement work; Phase 13 adds provider-neutral account entitlement discovery. Contract/code delivery and live runtime evidence are reported separately. Provider account inventories remain local-private.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately. Phase 12 P8 adds local-private provider account entitlement discovery; real account identities and snapshots are excluded from this public repository.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -249,13 +249,13 @@
       "name": "Agent Intelligence & Compatibility (Phase 10)",
       "items": [
         {
-          "id": "G1",
+          "id": "W1",
           "title": "Research source catalog and governance",
           "state": "in_progress",
           "evidence": "feat/agent-intelligence-compatibility-phase-10-2026-11-29"
         },
         {
-          "id": "G2",
+          "id": "W2",
           "title": "Versioned provider-independent agent profiles",
           "state": "planned",
           "depends_on": [
@@ -263,7 +263,7 @@
           ]
         },
         {
-          "id": "G3",
+          "id": "W3",
           "title": "Instruction and prompt-pattern registry",
           "state": "planned",
           "depends_on": [
@@ -271,7 +271,7 @@
           ]
         },
         {
-          "id": "G4",
+          "id": "W4",
           "title": "Scope-safe context compiler contract",
           "state": "planned",
           "depends_on": [
@@ -280,7 +280,7 @@
           ]
         },
         {
-          "id": "G5",
+          "id": "W5",
           "title": "Provider-neutral workflow catalog",
           "state": "planned",
           "depends_on": [
@@ -289,7 +289,7 @@
           ]
         },
         {
-          "id": "G6",
+          "id": "W6",
           "title": "Provider compatibility and version registry",
           "state": "planned",
           "depends_on": [
@@ -297,22 +297,22 @@
           ]
         },
         {
-          "id": "G7",
+          "id": "W7",
           "title": "Agent evaluation and regression harness",
           "state": "planned",
           "depends_on": [
-            "G2",
-            "G3",
-            "G4",
-            "G6"
+            "W2",
+            "W3",
+            "W4",
+            "W6"
           ]
         },
         {
-          "id": "G8",
+          "id": "W8",
           "title": "Research ingestion and reviewed promotion pipeline",
           "state": "planned",
           "depends_on": [
-            "G1",
+            "W1",
             "B3",
             "B6"
           ]
@@ -417,7 +417,7 @@
     },
     {
       "id": "portable-claude-runtime",
-      "name": "Portable Claude Max machine kit (Phase 12)",
+      "name": "Portable Claude workstation and account entitlements (Phase 12)",
       "items": [
         {
           "id": "P1",
@@ -480,14 +480,14 @@
         {
           "id": "P8",
           "title": "Provider account entitlement, premium-tier discovery, and capability-aware eligibility",
-          "state": "in_progress",
+          "state": "draft_pr",
           "depends_on": [
             "P6",
             "P7",
             "P2",
             "P4"
           ],
-          "evidence": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29"
+          "evidence": "PR #112"
         },
         {
           "id": "P9",
@@ -506,38 +506,31 @@
       "name": "Provider Account Entitlement Discovery & Routing (Phase 13)",
       "items": [
         {
-          "id": "Q1",
+          "id": "M1",
           "title": "Privacy-safe cross-provider account inventory schema",
           "state": "in_progress",
           "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
         },
         {
-          "id": "Q2",
+          "id": "M2",
           "title": "Plan-tier and subscription-state evidence model",
           "state": "in_progress",
           "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
         },
         {
-          "id": "Q3",
+          "id": "M3",
           "title": "Explicit model and feature entitlement evidence",
           "state": "in_progress",
           "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
         },
         {
-          "id": "Q4",
+          "id": "M4",
           "title": "Official provider account and quota source adapters",
-          "state": "in_progress",
-          "evidence": "PR #110: official UI source matrix reviewed for five provider products; supported automatic adapters remain 0/5."
+          "state": "planned"
         },
         {
-          "id": "Q5",
+          "id": "M5",
           "title": "Fail-closed account and dispatch eligibility",
-          "state": "in_progress",
-          "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
-        },
-        {
-          "id": "Q6",
-          "title": "Local-private inventory init, validation, and reporting CLI",
           "state": "in_progress",
           "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
         },
@@ -546,6 +539,12 @@
           "title": "Local inventory, CLI discovery, and guided plan-tier capture",
           "state": "draft_pr",
           "evidence": "PR #107"
+        },
+        {
+          "id": "Q6",
+          "title": "Local-private inventory init, validation, and reporting CLI",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
         }
       ]
     },
@@ -586,7 +585,8 @@
             "R27",
             "R28",
             "R29",
-            "G7"
+            "G7",
+            "I7"
           ],
           "evidence": "feat/model-skill-routing-evaluation-phase-11-2026-11-29"
         },
@@ -637,7 +637,8 @@
           "depends_on": [
             "C11",
             "A2",
-            "G6"
+            "G6",
+            "I6"
           ]
         },
         {
@@ -668,7 +669,8 @@
             "C13",
             "C14",
             "C15",
-            "G7"
+            "G7",
+            "I7"
           ]
         },
         {
@@ -699,7 +701,8 @@
           "depends_on": [
             "H0",
             "G6",
-            "F3"
+            "F3",
+            "I6"
           ]
         },
         {
@@ -709,7 +712,8 @@
           "depends_on": [
             "R18",
             "A2",
-            "G6"
+            "G6",
+            "I6"
           ]
         },
         {
@@ -729,7 +733,8 @@
           "depends_on": [
             "R19",
             "A4",
-            "G5"
+            "G5",
+            "I5"
           ]
         },
         {
@@ -765,7 +770,8 @@
             "R21",
             "R22",
             "R23",
-            "G7"
+            "G7",
+            "I7"
           ]
         },
         {
@@ -1562,13 +1568,85 @@
           ]
         }
       ]
+    },
+    {
+      "id": "subscription-account-capacity",
+      "name": "Subscription account entitlement and capacity discovery (Phase 13)",
+      "items": [
+        {
+          "id": "G1",
+          "title": "Privacy-safe multi-provider subscription account inventory",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29"
+        },
+        {
+          "id": "G2",
+          "title": "Provider-defined premium tier discovery and provenance",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "G1"
+          ]
+        },
+        {
+          "id": "G3",
+          "title": "Authoritative usage-window and reset observation",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "G1",
+            "G2"
+          ]
+        },
+        {
+          "id": "G4",
+          "title": "Runtime-tested per-account concurrency capability",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "G2"
+          ]
+        },
+        {
+          "id": "G5",
+          "title": "Evidence-based account and aggregate capacity calculator",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "G2",
+            "G3",
+            "G4"
+          ]
+        },
+        {
+          "id": "G6",
+          "title": "Canary-gated scaling and explicit account assignment",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "G5"
+          ]
+        },
+        {
+          "id": "G7",
+          "title": "Operator visibility, privacy validation and CI conformance",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "depends_on": [
+            "G1",
+            "G3",
+            "G5",
+            "G6"
+          ]
+        }
+      ]
     }
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 15,
-    "in_progress": 75,
-    "planned": 76,
+    "draft_pr": 16,
+    "in_progress": 80,
+    "planned": 77,
     "complete": 3
   }
 }

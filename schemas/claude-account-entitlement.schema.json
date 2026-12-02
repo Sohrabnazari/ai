@@ -65,9 +65,9 @@
         "enterprise_usage_based",
         "api_payg",
         "unknown",
-        "max_20x",
         "team",
-        "enterprise"
+        "enterprise",
+        "max_20x"
       ]
     },
     "plan_source": {

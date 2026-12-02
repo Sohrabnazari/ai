@@ -6,25 +6,25 @@
   "additionalProperties": false,
   "required": [
     "schema_version",
-    "snapshot_kind",
     "snapshot_id",
-    "provider_id",
     "account_ref",
+    "provider",
+    "captured_at",
     "account_state",
-    "selected_for_execution",
-    "auth_mode",
+    "authentication",
     "billing_mode",
     "plan",
+    "capabilities",
+    "source",
+    "snapshot_kind",
+    "provider_id",
+    "selected_for_execution",
+    "auth_mode",
     "entitlements",
     "runtime_compatibility",
     "observed_at",
     "expires_at",
-    "privacy",
-    "provider",
-    "captured_at",
-    "authentication",
-    "capabilities",
-    "source"
+    "privacy"
   ],
   "properties": {
     "schema_version": {
@@ -36,7 +36,7 @@
     },
     "account_ref": {
       "type": "string",
-      "pattern": "^acct_[a-z0-9]{8,32}$",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
       "description": "Local opaque alias; never an email, account ID, username, or credential."
     },
     "provider": {
@@ -56,12 +56,12 @@
     },
     "account_state": {
       "enum": [
+        "available",
+        "unavailable",
+        "unknown",
         "connected",
         "disconnected",
-        "reauth_required",
-        "unknown",
-        "available",
-        "unavailable"
+        "reauth_required"
       ]
     },
     "authentication": {
@@ -107,26 +107,26 @@
     "billing_mode": {
       "enum": [
         "subscription",
-        "api_metered",
-        "unknown",
         "api",
         "managed_workspace",
-        "local"
+        "local",
+        "unknown",
+        "api_metered"
       ]
     },
     "plan": {
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "tier",
         "status",
+        "evidence_source",
+        "confidence",
         "provider_plan_id",
         "display_name",
         "tier_class",
-        "evidence_source",
         "evidence_ref",
-        "observed_at",
-        "tier",
-        "confidence"
+        "observed_at"
       ],
       "properties": {
         "tier": {
@@ -152,26 +152,26 @@
         },
         "status": {
           "enum": [
-            "verified",
-            "unverified",
-            "unavailable",
-            "unknown",
             "active",
             "trial",
             "expired",
-            "cancelled"
+            "cancelled",
+            "unknown",
+            "verified",
+            "unverified",
+            "unavailable"
           ]
         },
         "evidence_source": {
           "enum": [
-            "provider_documented_cli",
-            "provider_documented_api",
-            "operator_confirmed",
-            "unknown",
             "provider_account_api",
             "provider_cli",
             "operator_assertion",
-            "manual_import"
+            "manual_import",
+            "unknown",
+            "provider_documented_cli",
+            "provider_documented_api",
+            "operator_confirmed"
           ]
         },
         "confidence": {

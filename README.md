@@ -192,7 +192,7 @@ The Claude-only execution profile routes tasks across runtime-verified Haiku, So
 - [Routing policy](registry/claude-routing-policy.json)
 - [Runtime capability example](registry/claude-runtime-capabilities.example.json)
 
-Phase 11 contains 7 milestones (I1–I7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
+Phase 11 contains 7 milestones (C1–C7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
 
 The integrated roadmap tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Contract delivery and runtime evidence are reported separately.
 
@@ -257,16 +257,31 @@ python3 tests/machine/test_claude_recovery_contracts.py
 Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
 
 
-## Phase 13 — Account entitlement-aware routing
+## Phase 13 — Subscription Account Entitlement and Capacity Discovery
 
-The provider-neutral account inventory records verified plan tier, authentication, model/feature access, billing mode, and quota evidence without storing account IDs or credentials. Unknown or stale entitlement data fails closed. The tool is local/offline; it does not inspect provider credential stores or call account APIs.
+Phase 13 adds account-level discovery on top of Phase 11 routing and Phase 12 usage/recovery contracts. It checks which configured subscription slots are authenticated, what provider-defined premium tier each account actually has, whether the subscription is active, what authoritative usage window remains, and what concurrency the installed runtime has proven.
 
-See [account entitlement discovery](docs/account-entitlement-discovery.md) and [Phase 13 workstream reconciliation](docs/phase-13-workstream-reconciliation.md). Create a local inventory with:
+- [Architecture, account data contract and rollout](docs/subscription-account-capacity-discovery.md)
+- [Account snapshot schema](schemas/subscription-account-snapshot.schema.json)
+- [Capacity decision schema](schemas/subscription-capacity-decision.schema.json)
+- [Sanitized account capacity report schema](schemas/subscription-account-capacity-report.schema.json)
+- [Example policy](registry/subscription-account-capacity-policy.example.json)
+- [Decision engine](tools/subscription_account_capacity.py)
+
+The initial rollout starts at one global session and allows growth only up to two global sessions/two per account. The effective cap is the minimum of account-state eligibility, verified tier limits, fresh runtime-tested concurrency, operator limits, policy limits and authoritative usage headroom. A higher premium tier alone does not increase concurrency; scale-up also needs two fresh authoritative observations, three successful canary tasks and explicit operator approval.
+
+Inspect all configured subscription accounts and their plan/capacity evidence:
 
 ```bash
-python3 tools/account_entitlements.py init --output ~/.config/ai-dev-kit/account-entitlements.json
-python3 tools/account_entitlements.py validate ~/.config/ai-dev-kit/account-entitlements.json
-python3 tools/account_entitlements.py report ~/.config/ai-dev-kit/account-entitlements.json
+python3 tools/subscription_account_capacity.py --report \
+  --snapshot ~/.config/ai-dev-kit/accounts/subscriptions.json \
+  --policy registry/subscription-account-capacity-policy.example.json
 ```
 
-Never commit a populated account inventory. Phase 13 has six canonical work packages (Q1–Q6): artifacts are represented for 6/6, with 0/6 accepted complete. Q4 source research covers five provider products; supported automatic account/quota adapters remain 0/5 and live account verification remains 0.
+The report shows the verified plan label, authentication/subscription/usage state, runtime-tested concurrency, per-account effective cap, and aggregate cap. It never treats a premium tier alone as permission to scale. Future-dated or stale observations fail closed. Use `--output <private-path>` to save a new report outside this repository with mode `0600`; existing files are not overwritten.
+
+
+
+Unknown plan/usage, stale observations or unverified runtime evidence block automatic growth. Account rotation, quota failover, API fallback and mid-task account switching are prohibited. The committed examples are synthetic; no real account was queried or exported.
+
+Phase 13 has **7 subphases (AC1–AC7)**. Contract artifacts are represented **7/7**; live account and concurrency verification is **0/7**. The integrated roadmap now tracks **60 milestones across 13 numbered phases/workstreams** (1 merged, 6 draft PR, 29 in progress, 24 planned).

@@ -1,0 +1,29 @@
+name: Phase 13 subscription account capacity validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - "feat/phase-13-subscription-account-capacity-*"
+
+permissions:
+  contents: read
+
+jobs:
+  account-capacity-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Parse account schemas, policy and synthetic fixtures
+        run: python3 -m json.tool schemas/subscription-account-snapshot.schema.json > /dev/null && python3 -m json.tool schemas/subscription-capacity-decision.schema.json > /dev/null && python3 -m json.tool schemas/subscription-account-capacity-report.schema.json > /dev/null && python3 -m json.tool registry/subscription-account-capacity-policy.example.json > /dev/null && python3 -m json.tool tests/platform/fixtures/subscription-account-snapshot.example.json > /dev/null && python3 -m json.tool tests/platform/fixtures/subscription-capacity-decision.example.json > /dev/null
+      - name: Compile account capacity engine and tests
+        run: python3 -m py_compile tools/subscription_account_capacity.py tests/platform/test_subscription_account_capacity.py
+      - name: Validate synthetic account snapshot and single-account capacity decision
+        run: python3 tools/subscription_account_capacity.py --now 2026-11-29T12:00:00Z
+      - name: Render all-account plan-tier and capacity report
+        run: python3 tools/subscription_account_capacity.py --report --now 2026-11-29T12:00:00Z | python3 -m json.tool > /dev/null
+      - name: Run account entitlement and scaling regression tests
+        run: python3 tests/platform/test_subscription_account_capacity.py
