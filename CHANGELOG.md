@@ -1,3 +1,10 @@
+## Unreleased — Spec-driven coding-agent workflow detail
+
+- Extended the existing design-first engineering playbook with decision-frontier interviews, repository fact-finding versus human-owned decisions, glossary disambiguation, disposable prototypes, explicit specification test seams, context-bounded vertical tickets, dependency-aware parallel implementation, independent two-axis reviews, reviewer-first PR evidence and merge-danger analysis, and governed retrospectives.
+- Kept the workflow provider-neutral and reused existing Engineering OS, Agent Intelligence, AI Coding Hub, worker, issue-tracker and approval authorities; no parallel task store, skill registry, scheduler or autonomous merge path was introduced.
+- Treated the approximately 150k-token context figure as a heuristic, not a universal model limit; implementation must use verified runtime context capability and measured task size.
+- Documentation-only; runtime workflow implementation and productivity improvements are not claimed.
+
 ## Unreleased — Software Agency commercial and client-safety boundaries
 
 - Extended the AI-Native Automation and Agent-Team Patterns guide with qualification/proposal acceptance gates, versioned commercial artifacts, change-request authority and action-bound client communication approvals.
