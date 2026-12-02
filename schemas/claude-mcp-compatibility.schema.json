@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/claude-mcp-compatibility.schema.json",
+  "title": "Claude Code MCP runtime compatibility registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "workstream", "captured_at", "claude_code_baseline", "mcp_sdk_generation", "protocol_revision", "runtime_selection", "legacy_overrides", "transport_policy", "features", "configured_servers", "safety_policy", "sources"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "workstream": { "const": "claude_mcp_v2_runtime_readiness" },
+    "captured_at": { "type": "string", "format": "date-time" },
+    "claude_code_baseline": { "type": "string", "pattern": "^2\\.\\d+\\.\\d+$" },
+    "mcp_sdk_generation": { "const": "2.0" },
+    "protocol_revision": { "const": "2026-07-28" },
+    "runtime_selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feature_flag_sessions_min_cli", "no_feature_flag_default_min_cli", "automatic_negotiation", "requires_local_runtime_probe"],
+      "properties": {
+        "feature_flag_sessions_min_cli": { "type": "string" },
+        "no_feature_flag_default_min_cli": { "type": "string" },
+        "automatic_negotiation": { "const": true },
+        "requires_local_runtime_probe": { "const": true }
+      }
+    },
+    "legacy_overrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["MCP_SDK_GENERATION", "MCP_PROTOCOL_NEGOTIATION", "global_legacy_override_enabled"],
+      "properties": {
+        "MCP_SDK_GENERATION": { "const": "v1" },
+        "MCP_PROTOCOL_NEGOTIATION": { "const": "legacy" },
+        "global_legacy_override_enabled": { "const": false }
+      }
+    },
+    "transport_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["local_default", "remote_preferred", "legacy_sse", "keep_existing_stdio_servers"],
+      "properties": {
+        "local_default": { "const": "stdio" },
+        "remote_preferred": { "const": "streamable_http" },
+        "legacy_sse": { "const": "deprecated" },
+        "keep_existing_stdio_servers": { "const": true }
+      }
+    },
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "minimum_cli_version", "notes"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "status": { "enum": ["supported_by_runtime", "conditional", "not_available_in_baseline", "not_verified_for_claude_code", "incompatible_on_new_revision"] },
+          "minimum_cli_version": { "type": ["string", "null"] },
+          "notes": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "configured_servers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "transport", "protocol_revision_observed", "version_policy"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+          "transport": { "const": "stdio" },
+          "protocol_revision_observed": { "const": "unknown" },
+          "version_policy": { "enum": ["floating_latest", "unpinned", "repository_local"] }
+        }
+      }
+    },
+    "safety_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["no_global_legacy_override", "no_credentials_in_repository", "project_scope_requires_review", "pin_server_versions_before_team_rollout", "mcp_tools_are_untrusted_inputs"],
+      "properties": {
+        "no_global_legacy_override": { "const": true },
+        "no_credentials_in_repository": { "const": true },
+        "project_scope_requires_review": { "const": true },
+        "pin_server_versions_before_team_rollout": { "const": true },
+        "mcp_tools_are_untrusted_inputs": { "const": true }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "url"],
+        "properties": {
+          "title": { "type": "string" },
+          "url": { "type": "string", "format": "uri", "pattern": "^https://" }
+        }
+      }
+    }
+  }
+}
