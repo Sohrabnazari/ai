@@ -10,7 +10,7 @@ Classification terms: Current (keep), Upgrade recommended (a newer release exist
 | --- | --- | --- | --- | --- |
 | Claude Code | 2.1.331 | 2.1.334 | Upgrade recommended | Read the changelog for the three releases before upgrading |
 | Codex CLI | 0.169.0 (first on `PATH`) | 0.173.0 | Upgrade recommended, Duplicate | Three installs: standalone 0.169.0 and nvm copies at 0.167.0 |
-| OpenCode | 2.4.1 | 2.4.3 | Upgrade recommended, Duplicate | Package is `@opencode/cli`. `opencode-ai` on npm is the 1.x line (1.19.6). Two identical binaries are installed |
+| OpenCode | 2.4.1 | 2.4.3 | Upgrade recommended | Package is `@opencode/cli`. `opencode-ai` on npm is the 1.x line (1.19.6). One install, reached through a symlink |
 | Cursor Agent | 2026.11.05-86047df | not verified | Unverified | `agent` also resolves to this build, see the `PATH` finding |
 | Grok Build | 1.0.97 | not verified | Unverified | Installs a second `agent` executable |
 | Gemini CLI | not installed | not applicable | Unnecessary unless a Gemini worker is wanted | Provider files exist in this repository |

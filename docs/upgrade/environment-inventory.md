@@ -30,8 +30,8 @@ This is a dated snapshot, not proof of runtime behavior. Authentication, permiss
 | CLI | Installed | Where |
 | --- | --- | --- |
 | Claude Code | 2.1.331 | standalone install in the user bin directory |
-| Codex CLI | 0.169.0 first on `PATH` | The nvm copies for Node 26 and Node 24 are 0.167.0, and the global npm listing shows 0.167.0 |
-| OpenCode | 2.4.1 | Two identical binaries, one in the user bin directory and one in the OpenCode directory |
+| Codex CLI | 0.169.0 first on `PATH` | Standalone install. Older standalone release 0.160.0 is kept on disk. The nvm copies for Node 26 and Node 24 are 0.167.0, and the global npm listing shows 0.167.0 |
+| OpenCode | 2.4.1 | One binary in the OpenCode directory, reached through a symlink from the user bin directory |
 | Cursor Agent | 2026.11.05-86047df | Reached as `cursor-agent` and as `agent` |
 | Grok Build | 1.0.97 | Also installs an `agent` executable |
 | Gemini CLI | not installed | |

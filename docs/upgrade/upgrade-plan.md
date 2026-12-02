@@ -1,0 +1,84 @@
+# ANSE-UPGRADE-001 upgrade plan
+
+Status: proposed. Nothing here has been run. Every command below was checked against the installed CLI's own help output on 2026-12-02, but not executed.
+
+Inputs: [environment inventory](environment-inventory.md), [compatibility matrix](compatibility-matrix.md), [configuration audit](configuration-audit.md). Recovery steps are in the [rollback plan](rollback-plan.md) and acceptance tests in the [validation checklist](upgrade-validation.md).
+
+## Rules
+
+1. Take the backup in the rollback plan first. No step starts without it.
+2. Upgrade one component at a time and run its validation before the next.
+3. Stop at the first failed validation. Do not continue to the next component.
+4. Run the upgrades from a terminal outside the agent being upgraded.
+5. Do not touch application dependencies (Next.js, Nx). They are a separate decision.
+6. Close every running Claude Code, Codex, OpenCode and Cursor session before its upgrade.
+
+## Decisions needed before step 1
+
+| Decision | Options | Why it blocks |
+| --- | --- | --- |
+| `advisorModel` policy | Keep it in user settings and drop the validator rule, or remove it from user settings | The pack validator and the user settings disagree (audit finding 6) |
+| Default model | Keep `haiku` as the user default, or follow the pack's `opus` default | Audit finding 7. It changes what every new session costs |
+| Node.js line | Stay on v26 or move the default to another line | Check each project's `engines` field first |
+| Is T3 Code used? | Yes or no, and its version | The OpenCode minimum version for T3 Code is unconfirmed |
+
+## Step 1: remove duplicates
+
+Goal: one install of each tool, so a version check means what it says.
+
+| Duplicate | Keep | Remove |
+| --- | --- | --- |
+| Codex npm copies (0.167.0) under the Node 26 and Node 24 nvm lines | The standalone install that `codex` resolves to | Run `npm uninstall -g @openai/codex` once under each nvm Node line |
+| pnpm global npm copy (12.18.0) | The standalone `pnpm` that resolves first | Run `npm uninstall -g pnpm` |
+
+Check after each removal: `type -a codex` and `type -a pnpm` list one entry, and `codex --version` and `pnpm --version` still print.
+
+Do not remove anything else in this step. The `agent` ambiguity is fixed by naming `cursor-agent` explicitly in scripts, not by deleting a file.
+
+## Step 2: upgrade the agent CLIs
+
+Order: Cursor Agent, Codex, OpenCode, Claude Code. The last one is the tool most of your work depends on, so it goes last, after the procedure is proven.
+
+| CLI | Check first | Upgrade | Target | Then |
+| --- | --- | --- | --- | --- |
+| Cursor Agent | `cursor-agent update --help` for the channel list | `cursor-agent update` | newest build on the default channel | `cursor-agent --version` |
+| Codex CLI | `codex update --help` | `codex update` | 0.173.0 | `codex --version`, then `codex doctor` |
+| OpenCode | `opencode upgrade --help` | `opencode upgrade 2.4.3` | 2.4.3 | `opencode --version` |
+| Claude Code | `claude update --help` | `claude update` | 2.1.334 | `claude --version`, then `claude doctor` |
+| Grok Build | `~/.grok/bin/agent update --help` | `~/.grok/bin/agent update --check` first, then `update` | newest | `~/.grok/bin/agent --version` |
+
+Notes:
+- OpenCode stays on the 2.x line. Do not run `opencode-ai`, which is the 1.x package. A 1.x process against the same data would not match the 2.x database.
+- Read the changelog for 2.1.332 through 2.1.334 before upgrading Claude Code, and for Codex releases 0.170 through 0.173 before upgrading Codex.
+- Use the full path for the Grok build, because plain `agent` currently resolves to Cursor.
+
+After each upgrade run the matching checks in the validation checklist.
+
+## Step 3: upgrade runtimes (only after the decisions above)
+
+| Tool | Command | Condition |
+| --- | --- | --- |
+| pnpm | `pnpm self-update 12.25.1` | The workspace's `packageManager` field still accepts it |
+| Node.js | `nvm install 26.14.0` | Only if Node v26 stays the default, and each project's `engines` allows it |
+
+Keep v24.22.2 installed until every project is confirmed on the chosen line.
+
+## Step 4: MCP compatibility
+
+Do not enable MCP Tasks, elicitation or other 2026-07-28 features in this step. First collect evidence.
+
+1. For each agent, list the configured servers from its configuration file. Do not run `claude mcp list` or `opencode mcp list` as an inventory step, because they connect to servers and can start local processes. Run them only when you accept that.
+2. For each server record: transport, package and version, and the protocol revision it negotiates.
+3. Compare against the 2026-07-28 changelog, noting the removed handshake and session header, and the deprecated Roots, Sampling and Logging.
+4. Add one compatibility test per server to the repository, then decide per server whether to upgrade.
+
+## Step 5: shared skills
+
+1. Inventory `.agents/skills` and `.claude/skills` with their descriptions.
+2. List duplicates and conflicting rules, and keep one copy of each.
+3. Move provider-independent procedures to `.agents/skills`, and keep provider-specific ones in their own directory.
+4. Check discovery and invocation in each agent.
+
+## Out of scope
+
+Replacing the model default, installing Gemini CLI, T3 Code installation, application dependency upgrades, and any change to MCP server versions.

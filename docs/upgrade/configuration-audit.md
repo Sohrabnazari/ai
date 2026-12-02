@@ -7,7 +7,7 @@ Snapshot date: 2026-12-02. Findings from the inventory and from this repository.
 | # | Finding | Evidence | Suggested action |
 | --- | --- | --- | --- |
 | 1 | Three Codex installs at two versions | Standalone 0.169.0 is first on `PATH`. The two nvm copies are 0.167.0 | Keep one install, then upgrade it |
-| 2 | Two OpenCode binaries | Both report 2.4.1 | Keep one. Never run 1.x and 2.x against the same configuration, because the first 2.x launch converts the shared database |
+| 2 | OpenCode is a single install reached by symlink | The user-bin entry points at the OpenCode directory binary, version 2.4.1 | No cleanup needed. Never run 1.x and 2.x against the same configuration, because the first 2.x launch converts the shared database |
 | 3 | `agent` is ambiguous | The Cursor build is found first, the Grok build second | Call `cursor-agent` explicitly. The H0 inventory collector already does |
 | 4 | Two pnpm installs | 12.23.0 on `PATH`, 12.18.0 as a global npm package | Remove the global npm copy |
 | 5 | Two Node.js lines installed | v26.13.1 active, v24.22.2 available | Confirm which line each project targets before changing the default |
