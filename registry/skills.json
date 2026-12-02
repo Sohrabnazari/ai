@@ -5,5 +5,6 @@
   "agent-toolchain-integration": "skills/agent-toolchain-integration",
   "architecture-learning-lab": "skills/architecture-learning-lab",
   "subscription-orchestration": "skills/subscription-orchestration",
-  "langgraph-orchestration": "skills/langgraph-orchestration"
+  "langgraph-orchestration": "skills/langgraph-orchestration",
+  "react-frontend-engineering": "skills/react-frontend-engineering"
 }

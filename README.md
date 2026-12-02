@@ -140,40 +140,15 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
 
-## AI Native Software Engineering platform
 
-The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
+## React frontend engineering standards
 
-- [Integrated platform blueprint](docs/platform-integration-blueprint.md)
-- [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
-- [Platform data model and ownership](docs/platform-data-model.md)
-- [Implementation boundaries](docs/platform-implementation-boundaries.md)
-- [Machine-readable roadmap](registry/platform-roadmap.json)
-- [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
-- [Canonical task state machine](docs/task-state-machine.md)
+The `react-frontend-engineering` skill provides practical React and TypeScript guidance for component boundaries, feature-oriented architecture, state ownership, server-state fetching, performance, testing, accessibility, and documentation. It is separate from the ticket-based `frontend-workflow`.
 
-The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
+Install it with:
 
-The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
+```bash
+npx skills add Sohrabnazari/ai --skill react-frontend-engineering -y -a claude-code
+```
 
-
-## Phase 9 — Brain ingestion, concurrency, and Hub preflight
-
-The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
-
-The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
-
-
-## LangChain / LangGraph evaluation
-
-A separate six-phase workstream evaluates LangGraph.js as an optional stateful workflow engine. It does not replace the existing Claude Code CLI executor, custom provider router, Engineering OS task ownership, AI Coding Hub run ledger, or SQLite baseline.
-
-- [LangChain / LangGraph architecture assessment](docs/langchain-adoption-assessment.md)
-- [LangGraph workflow contract](docs/langgraph-workflow-contract.md)
-- [Six-phase adoption roadmap and progress charts](docs/langgraph-adoption-roadmap.md)
-- [Comparative benchmark protocol](docs/langgraph-benchmark-protocol.md)
-- [Machine-readable workstream registry](registry/langgraph-adoption-roadmap.json)
-- [Installable LangGraph orchestration pack](packs/langgraph-orchestration/ORCHESTRATION.md)
-- [Companion skill](skills/langgraph-orchestration/SKILL.md)
-
-Current workstream progress: **2/6 phases complete (33.3%)**. The assessment and reusable contracts are complete in this branch. Runtime implementation and benchmark execution remain at 0%; no LangChain/LangGraph runtime dependency or additional paid provider is introduced.
+The full reference guide lives in [docs/frontend-engineering/](docs/frontend-engineering/README.md), with architecture examples, quality gates, and a phased adoption plan.
