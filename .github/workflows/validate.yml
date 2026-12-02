@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - "feat/phase-*"
+      - "feat/ai-native-*"
 
 permissions:
   contents: read
@@ -24,5 +25,9 @@ jobs:
         run: python3 tests/packs/validate.py
       - name: Test safe installer
         run: python3 tests/installer/test_manage.py
-      - name: Validate Architecture Learning Lab contracts
-        run: python3 examples/architecture-learning-lab/scripts/validate_contract.py
+      - name: Validate Brain and Engineering OS contracts
+        run: python3 tests/platform/validate_contracts.py
+      - name: Test ownership path conflict rules
+        run: PYTHONPATH=. python3 -m unittest discover -s tests/platform -p 'test_ownership_policy.py'
+      - name: Validate integrated platform roadmap
+        run: python3 tests/platform/validate_roadmap.py

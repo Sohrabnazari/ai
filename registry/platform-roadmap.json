@@ -84,17 +84,20 @@
         {
           "id": "B1",
           "title": "Domain taxonomy and source-of-truth policy",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "B2",
           "title": "Knowledge metadata and provenance schema",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "B3",
           "title": "Immutable source ingestion and deduplication",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "PR #13; contract only, runtime pending"
         },
         {
           "id": "B4",
@@ -130,17 +133,20 @@
         {
           "id": "E1",
           "title": "Project and initiative registry",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "E2",
           "title": "Task and dependency state machine",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "E3",
           "title": "Ownership claims and concurrency scheduler",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "PR #13; contract only, runtime pending"
         },
         {
           "id": "E4",
@@ -242,7 +248,7 @@
       "items": [
         {
           "id": "U1",
-          "title": "Phase 0 — Product contracts, operating modes, autonomy and policy boundaries",
+          "title": "Phase 0 \u2014 Product contracts, operating modes, autonomy and policy boundaries",
           "state": "planned",
           "depends_on": [
             "F7"
@@ -250,7 +256,7 @@
         },
         {
           "id": "U2",
-          "title": "Phase 1 — Project/task dashboard and derived analytics",
+          "title": "Phase 1 \u2014 Project/task dashboard and derived analytics",
           "state": "planned",
           "depends_on": [
             "U1",
@@ -261,7 +267,7 @@
         },
         {
           "id": "U3",
-          "title": "Phase 2 — Integration gateway, local companion and external sessions",
+          "title": "Phase 2 \u2014 Integration gateway, local companion and external sessions",
           "state": "planned",
           "depends_on": [
             "U1",
@@ -271,7 +277,7 @@
         },
         {
           "id": "U4",
-          "title": "Phase 3 — Hierarchical autonomy policy engine and approvals",
+          "title": "Phase 3 \u2014 Hierarchical autonomy policy engine and approvals",
           "state": "planned",
           "depends_on": [
             "U1",
@@ -281,7 +287,7 @@
         },
         {
           "id": "U5",
-          "title": "Phase 4 — Managed agent adapters and isolated execution",
+          "title": "Phase 4 \u2014 Managed agent adapters and isolated execution",
           "state": "planned",
           "depends_on": [
             "U3",
@@ -292,7 +298,7 @@
         },
         {
           "id": "U6",
-          "title": "Phase 5 — Workflow templates, scheduling, verification and review",
+          "title": "Phase 5 \u2014 Workflow templates, scheduling, verification and review",
           "state": "planned",
           "depends_on": [
             "U5",
@@ -303,7 +309,7 @@
         },
         {
           "id": "U7",
-          "title": "Phase 6 — Security hardening, analytics, observability and recovery",
+          "title": "Phase 6 \u2014 Security hardening, analytics, observability and recovery",
           "state": "planned",
           "depends_on": [
             "U2",
@@ -315,7 +321,7 @@
         },
         {
           "id": "U8",
-          "title": "Phase 7 — Highly autonomous policy-controlled development lifecycle",
+          "title": "Phase 7 \u2014 Highly autonomous policy-controlled development lifecycle",
           "state": "planned",
           "depends_on": [
             "U6",
@@ -328,6 +334,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "planned": 32
+    "in_progress": 6,
+    "planned": 26
   }
 }

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/ownership-claim.schema.json",
+  "title": "Engineering OS file ownership claim",
+  "type": "object",
+  "required": [
+    "claim_id",
+    "project_id",
+    "task_id",
+    "owner",
+    "paths",
+    "access_mode",
+    "base_revision",
+    "fencing_token",
+    "lease_started_at",
+    "lease_expires_at",
+    "status"
+  ],
+  "properties": {
+    "claim_id": {
+      "type": "string",
+      "pattern": "^clm_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^prj_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^tsk_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "owner": {
+      "type": "object",
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "agent",
+            "user",
+            "system"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "paths": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "access_mode": {
+      "enum": [
+        "shared_read",
+        "exclusive_write"
+      ]
+    },
+    "base_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{7,64}$"
+    },
+    "fencing_token": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "lease_started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "lease_expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "heartbeat_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "released",
+        "expired",
+        "revoked"
+      ]
+    }
+  },
+  "additionalProperties": false
+}
