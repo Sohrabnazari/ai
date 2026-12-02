@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/provider-handoff-package.schema.json",
+  "title": "Provider Handoff Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["handoffId", "taskId", "source", "destination", "artifacts", "scope", "redaction", "approval"],
+  "properties": {
+    "handoffId": {"type": "string", "minLength": 1},
+    "taskId": {"type": "string", "minLength": 1},
+    "source": {
+      "type": "object",
+      "required": ["provider", "model"],
+      "properties": {
+        "provider": {"type": "string"},
+        "model": {"type": "string"},
+        "sessionId": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "destination": {
+      "type": "object",
+      "required": ["provider", "model"],
+      "properties": {
+        "provider": {"type": "string"},
+        "model": {"type": "string"},
+        "sessionId": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256", "mediaType"],
+        "properties": {
+          "path": {"type": "string"},
+          "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+          "mediaType": {"type": "string"},
+          "required": {"type": "boolean"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "scope": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "redaction": {
+      "type": "object",
+      "required": ["completed", "policyVersion"],
+      "properties": {
+        "completed": {"type": "boolean"},
+        "policyVersion": {"type": "string"},
+        "excludedPaths": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "approval": {
+      "type": "object",
+      "required": ["required", "approved"],
+      "properties": {
+        "required": {"type": "boolean"},
+        "approved": {"type": "boolean"},
+        "approvalId": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

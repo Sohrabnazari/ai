@@ -192,7 +192,7 @@ The Claude-only execution profile routes tasks across runtime-verified Haiku, So
 - [Routing policy](registry/claude-routing-policy.json)
 - [Runtime capability example](registry/claude-runtime-capabilities.example.json)
 
-Phase 11 contains 7 milestones (C1–C7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
+Phase 11 contains 7 milestones (C18–C24). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
 
 The integrated roadmap tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Contract delivery and runtime evidence are reported separately.
 
@@ -214,4 +214,4 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P3 are in progress; P4–P7 remain planned. Cross-platform bootstrap, project attachment, live Claude CLI compatibility and usage-aware orchestration remain future work.
+Phase 12 tracks 7 milestones: P10–P12 are in progress; P13–P16 remain planned. Cross-platform bootstrap, project attachment, live Claude CLI compatibility and usage-aware orchestration remain future work.

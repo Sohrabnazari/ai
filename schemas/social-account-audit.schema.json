@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/social-account-audit.schema.json",
+  "title": "Private social account profile audit snapshot",
+  "type": "object",
+  "required": [
+    "audit_id",
+    "platform",
+    "captured_at",
+    "baseline_state",
+    "objectives",
+    "findings",
+    "metrics"
+  ],
+  "properties": {
+    "audit_id": {
+      "type": "string",
+      "pattern": "^aud_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "platform": {
+      "enum": [
+        "linkedin",
+        "x",
+        "github",
+        "personal_blog",
+        "dev_to",
+        "instagram",
+        "youtube",
+        "other"
+      ]
+    },
+    "account_label": {
+      "type": "string"
+    },
+    "profile_url": {
+      "type": "string"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "enum": [
+        "user_provided",
+        "public_profile",
+        "authorized_connector",
+        "manual_review"
+      ]
+    },
+    "reporting_window": {
+      "type": "object",
+      "required": [
+        "start",
+        "end",
+        "timezone"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timezone": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "baseline_state": {
+      "enum": [
+        "not_connected",
+        "partial",
+        "captured"
+      ]
+    },
+    "objectives": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "professional_visibility",
+          "relevant_connections",
+          "career_opportunities",
+          "community_participation"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "area",
+          "observation",
+          "priority"
+        ],
+        "properties": {
+          "area": {
+            "type": "string"
+          },
+          "observation": {
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "evidence_ref": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "value",
+          "unit",
+          "source",
+          "period_start",
+          "period_end"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0
+          },
+          "unit": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": false
+}

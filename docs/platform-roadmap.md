@@ -104,7 +104,7 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A1).
+- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A41).
 - 24 planned milestones.
 
 ~~~mermaid
@@ -262,13 +262,13 @@ Phase 11 adds a Claude Code subscription-only execution policy. It does not add 
 
 | ID | Deliverable | State on this branch | Runtime evidence |
 |---|---|---|---|
-| C1 | Subscription-only execution and billing boundary | Contract added | Not run |
-| C2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
-| C3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
-| C4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
-| C5 | Bounded orchestration and human approvals | Safety policy added | Not run |
-| C6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
-| C7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
+| C18 | Subscription-only execution and billing boundary | Contract added | Not run |
+| C19 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
+| C20 | Task intelligence and existing-skill matching | Policy contract added | Not run |
+| C21 | Capability routing and evidence-based escalation | Policy contract added | Not run |
+| C22 | Bounded orchestration and human approvals | Safety policy added | Not run |
+| C23 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
+| C24 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
 
 ### Phase 11 progress
 
@@ -297,13 +297,13 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 
 | ID | Deliverable | State | Evidence / next gate |
 |---|---|---|---|
-| P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
-| P2 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
-| P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
-| P4 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
-| P5 | Safe project attachment and native configuration projection | Planned | Reuse existing safe installer; preserve project-owned files and native settings |
-| P6 | Claude Code runtime compatibility and session evidence | Planned | Pinned CLI matrix and live smoke tests for sessions, subagents, worktrees and cancellation |
-| P7 | Usage-aware orchestration, pause/resume and recovery | Planned | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
+| P10 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
+| P11 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
+| P12 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
+| P13 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
+| P14 | Safe project attachment and native configuration projection | Planned | Reuse existing safe installer; preserve project-owned files and native settings |
+| P15 | Claude Code runtime compatibility and session evidence | Planned | Pinned CLI matrix and live smoke tests for sessions, subagents, worktrees and cancellation |
+| P16 | Usage-aware orchestration, pause/resume and recovery | Planned | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
 
 ### Phase 12 progress
 

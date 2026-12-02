@@ -1,0 +1,21 @@
+{
+ "contractVersion":"1.0.0",
+ "scenarios":[
+  {"id":"ORD-001","name":"Create valid order","given":"Active product and sufficient stock","when":"Customer creates order with positive quantity","then":["PENDING_PAYMENT order created","Price/name snapshots stored","Inventory reserved atomically"],"priority":"P0"},
+  {"id":"ORD-002","name":"Reject empty order","given":"Valid customer fixture","when":"No lines submitted","then":["VALIDATION_ERROR returned","No order or reservation created"],"priority":"P0"},
+  {"id":"ORD-003","name":"Reject invalid quantity","given":"Active product exists","when":"Quantity is zero or negative","then":["VALIDATION_ERROR returned","Inventory unchanged"],"priority":"P0"},
+  {"id":"ORD-004","name":"Reject inactive product","given":"Product is inactive","when":"Customer orders it","then":["PRODUCT_INACTIVE returned","No order or reservation created"],"priority":"P0"},
+  {"id":"ORD-005","name":"Atomic stock rejection","given":"One line exceeds available stock","when":"Multi-line order submitted","then":["INSUFFICIENT_STOCK returned","No order or partial reservation remains"],"priority":"P0"},
+  {"id":"ORD-006","name":"Price snapshot","given":"Product has known price","when":"Catalog price changes after order creation","then":["Existing line keeps original price","Order total unchanged"],"priority":"P0"},
+  {"id":"ORD-007","name":"Idempotent order retry","given":"Order created with key","when":"Same customer repeats same request/key","then":["Original result returned","No duplicate order/reservation"],"priority":"P0"},
+  {"id":"ORD-008","name":"Idempotency payload conflict","given":"Key already used","when":"Same key reused with different body","then":["IDEMPOTENCY_KEY_REUSED returned","No additional side effect"],"priority":"P0"},
+  {"id":"PAY-001","name":"Successful payment lifecycle","given":"Order is PENDING_PAYMENT","when":"Authorization and capture succeed","then":["Transitions to PAYMENT_AUTHORIZED then PAID","Inventory remains reserved"],"priority":"P0"},
+  {"id":"PAY-002","name":"Authorization failure releases stock","given":"Order is PENDING_PAYMENT","when":"Fake provider declines","then":["Order becomes PAYMENT_FAILED","Reservation released once"],"priority":"P0"},
+  {"id":"PAY-003","name":"Capture failure is retryable","given":"Order is PAYMENT_AUTHORIZED","when":"Capture simulator fails","then":["State remains PAYMENT_AUTHORIZED","Reservation remains held","Later retry can succeed"],"priority":"P1"},
+  {"id":"ORD-009","name":"Cancel pending order","given":"Order is PENDING_PAYMENT","when":"Customer cancels","then":["Order becomes CANCELLED","Inventory released once"],"priority":"P0"},
+  {"id":"ORD-010","name":"Cancel authorized order","given":"Order is PAYMENT_AUTHORIZED","when":"Customer cancels","then":["Fake authorization voided","Order CANCELLED","Inventory released once"],"priority":"P1"},
+  {"id":"ORD-011","name":"Reject payment after cancellation","given":"Order is CANCELLED","when":"Authorization or capture requested","then":["ORDER_STATE_CONFLICT returned","No side effect"],"priority":"P0"},
+  {"id":"ORD-012","name":"Reject cancellation after payment","given":"Order is PAID","when":"Customer cancels","then":["ORDER_STATE_CONFLICT returned","Paid order unchanged"],"priority":"P1"},
+  {"id":"RPT-001","name":"Paid-only sales report","given":"Paid and unpaid orders exist","when":"Sales report requested","then":["Only PAID orders included","Currency totals never mixed"],"priority":"P1"}
+ ]
+}

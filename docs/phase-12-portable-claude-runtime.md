@@ -22,13 +22,13 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 
 | ID | Milestone | State | Deliverable / exit gate |
 |---|---|---|---|
-| P1 | Machine profile contract | In progress | Versioned schema and Claude Max profile; secret-bearing fields rejected |
-| P2 | Machine detection and doctor | In progress | OS/architecture/runtime discovery; missing-prerequisite report; no credential inspection |
-| P3 | Portable profile export/import | In progress | Integrity-checked archive; safe import; no secrets; overwrite refused unless explicit |
-| P4 | Cross-platform bootstrap | Planned | Idempotent Linux/macOS/Windows setup with dry-run, backups and explicit permission boundaries |
-| P5 | Project attachment and config projection | Planned | Attach selected packs/skills and project-local config without overwriting native settings |
-| P6 | Claude runtime adapter evidence | Planned | Pinned CLI capability matrix for sessions, subagents, worktrees, cancellation and structured output |
-| P7 | Usage-aware orchestration and recovery | Planned | Bounded concurrency, resumable attempts, usage-limit pause behavior and audit evidence |
+| P10 | Machine profile contract | In progress | Versioned schema and Claude Max profile; secret-bearing fields rejected |
+| P11 | Machine detection and doctor | In progress | OS/architecture/runtime discovery; missing-prerequisite report; no credential inspection |
+| P12 | Portable profile export/import | In progress | Integrity-checked archive; safe import; no secrets; overwrite refused unless explicit |
+| P13 | Cross-platform bootstrap | Planned | Idempotent Linux/macOS/Windows setup with dry-run, backups and explicit permission boundaries |
+| P14 | Project attachment and config projection | Planned | Attach selected packs/skills and project-local config without overwriting native settings |
+| P15 | Claude runtime adapter evidence | Planned | Pinned CLI capability matrix for sessions, subagents, worktrees, cancellation and structured output |
+| P16 | Usage-aware orchestration and recovery | Planned | Bounded concurrency, resumable attempts, usage-limit pause behavior and audit evidence |
 
 ## Implemented in this branch
 
