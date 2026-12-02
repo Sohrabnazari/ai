@@ -127,7 +127,7 @@ Model aliases such as fast, balanced, and reasoning map to provider/model versio
 
 ## Project template generation
 
-The canonical project AI configuration is `.ai/`. A versioned template composes:
+The canonical project AI configuration is `.ai/`. The first project template CLI is documented in [templates/README.md](../templates/README.md) and exposed through `python3 installer/project.py`. A versioned template composes:
 
 - Core instructions and workflow contracts.
 - One or more capability packs.
@@ -149,6 +149,14 @@ The existing safe installer remains the only pack installer. Do not add a second
 8. Push, PR publication, merge, release, deploy, production access, destructive operations, and scope/budget expansion are approval-gated.
 9. Approval binds to the exact action payload and expires when that payload changes.
 10. Raw imports and agent-generated knowledge remain untrusted until provenance and review requirements are satisfied.
+
+## Configurable operating modes and autonomy
+
+The platform exposes three independent operating modes: monitoring (observe existing workflows without dispatch), orchestration (platform-managed execution), and hybrid (managed and external sessions together). Each project, workflow, task, and session can select a mode where permitted.
+
+Autonomy is a separate preset: supervised, semi-autonomous, or highly autonomous. Agent/provider selection is a third independent setting. Policies bind at organization, project, workflow, task, and session scope. Effective permissions are capability-level least-privilege intersections; child scopes cannot exceed organization/project restrictions. Each run stores an immutable resolved policy snapshot. Monitoring remains observation-only regardless of autonomy preset.
+
+Existing tools integrate through managed, observed, or attached control modes. External events and platform-dispatched runs normalize into one execution/evidence model. See [universal platform architecture](universal-ai-development-platform.md), [autonomy policy](autonomy-policy-and-execution.md), [external integrations](external-agent-integration.md), and [API/storage contracts](platform-api-and-storage-contracts.md).
 
 ## Repository boundaries
 
