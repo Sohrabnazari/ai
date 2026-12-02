@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The current canonical roadmap tracks 54 milestones across 12 numbered phases/delivery tracks: 1 merged, 6 in open stacked draft PRs, 23 in progress, and 24 planned. Phase 12 has 8 milestones (P1–P8), all in progress; P8 has artifacts staged for 4/6 sub-phases, with runtime account discovery still 0%. Phase 13 work exists in separate draft branches and is not yet integrated into this registry. Counts are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
+The integrated roadmap tracks 39 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, and 24 planned across the template, Brain, Engineering OS, Hub, and Agent Intelligence tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -161,7 +161,14 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-Historical Phase 9 checkpoint: the registry contained 31 milestones (1 merged, 6 draft-PR, 7 active, 17 planned). This snapshot is superseded by the current 54-milestone registry above.
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Phase 9 — Brain ingestion, concurrency, and Hub preflight
+
+The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
+
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
 
 
 ## Phase 10 — Agent Intelligence & Compatibility
@@ -187,10 +194,10 @@ The Claude-only execution profile routes tasks across runtime-verified Haiku, So
 
 Phase 11 contains 7 milestones (C1–C7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
 
-Historical Phase 11 checkpoint: the registry contained 46 milestones across Phases 1–11. This snapshot is superseded by the current 54-milestone registry above; contract delivery and runtime evidence remain separate.
+The integrated roadmap tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Contract delivery and runtime evidence are reported separately.
 
 
-## Phase 12 — Portable Claude workstation and account entitlement discovery
+## Phase 12 — Portable Claude Max machine kit
 
 Phase 12 makes the Claude Code setup reusable across machines without transferring credentials or copying a developer's home directory. It adds a versioned machine profile, host diagnostics and integrity-checked profile export/import. Authentication is completed locally on every machine.
 
@@ -207,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 8 milestones: P1–P8 are in progress; none is accepted complete. P8 adds local-private account entitlement evidence and premium-tier-aware eligibility; live account discovery remains pending. P5 has competing drafts #76/#78/#79; P6 has competing evidence drafts #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement is in this branch stacked on P7. Consolidate the competing P5/P6 drafts before merging.
+Phase 12 tracks 7 milestones: P1–P7 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. This branch stacks on P6 variant #77 and adds P7 recovery contracts; consolidate the competing P5/P6 drafts before merge.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -221,9 +228,9 @@ python3 installer/bootstrap.py apply
 python3 installer/bootstrap.py upgrade
 ```
 
-The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#eight-milestones).
+The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#seven-milestones).
 
-P4 is now **in progress**. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
+P4 is now **in progress**; Phase 12 has 4/7 milestones in progress and 3/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
 
 
 ### Phase 12 P6 — Claude Code runtime compatibility
@@ -247,30 +254,34 @@ python3 tools/claude_recovery_contracts.py
 python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
-Phase 12 now has 8/8 milestones in progress and 0/8 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
 
 
-## Phase 12 P8 — account entitlement and premium-tier discovery
+## Phase 13 — Subscription Account Entitlement and Capacity Discovery
 
-P8 adds privacy-safe contracts for discovering which provider accounts are already connected, what plan tier is reported, and which model/tools are actually available. The plan tier is informational: dispatch requires fresh authentication and runtime capability evidence. Real account snapshots remain local-private; no credentials, emails, account IDs, billing details, or real snapshots belong in this repository.
+Phase 13 adds account-level discovery on top of Phase 11 routing and Phase 12 usage/recovery contracts. It checks which configured subscription slots are authenticated, what provider-defined premium tier each account actually has, whether the subscription is active, what authoritative usage window remains, and what concurrency the installed runtime has proven.
 
-- [P8 account entitlement and tier-aware routing plan](docs/phase-12-account-entitlements.md)
-- [Account entitlement snapshot schema](schemas/account-entitlement-snapshot.schema.json)
-- [Account entitlement routing policy](registry/account-entitlement-routing-policy.json)
+- [Architecture, account data contract and rollout](docs/subscription-account-capacity-discovery.md)
+- [Account snapshot schema](schemas/subscription-account-snapshot.schema.json)
+- [Capacity decision schema](schemas/subscription-capacity-decision.schema.json)
+- [Sanitized account capacity report schema](schemas/subscription-account-capacity-report.schema.json)
+- [Example policy](registry/subscription-account-capacity-policy.example.json)
+- [Decision engine](tools/subscription_account_capacity.py)
 
-The policy prefers existing eligible subscription entitlements, keeps subscription and API budgets separate, and forbids quota pooling, identity switching, automatic account rotation, or automatic plan upgrades. Plan tier is descriptive metadata: actual model/tool access and usage must be verified separately. Multiple eligible subscriptions require operator choice; API candidates are never selected automatically.
+The initial rollout starts at one global session and allows growth only up to two global sessions/two per account. The effective cap is the minimum of account-state eligibility, verified tier limits, fresh runtime-tested concurrency, operator limits, policy limits and authoritative usage headroom. A higher premium tier alone does not increase concurrency; scale-up also needs two fresh authoritative observations, three successful canary tasks and explicit operator approval.
 
-
-The first provider-specific entitlement profile is Claude Code: `installer/account.py` offers a local doctor, blank snapshot template, validation, and tier-aware recommendation using the dated `registry/claude-plan-entitlements.json` catalog. It does not read OAuth state or raw account data. See [P8 account entitlement plan](docs/phase-12-account-entitlements.md).
-
-Use the local evidence helper after manually confirming the account in Claude Code:
+Inspect all configured subscription accounts and their plan/capacity evidence:
 
 ```bash
-python3 installer/account.py doctor
-python3 installer/account.py template --output ~/.config/ai-dev-kit/accounts/claude-primary.json
-python3 installer/account.py validate ~/.config/ai-dev-kit/accounts/claude-primary.json
-python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-primary.json
+python3 tools/subscription_account_capacity.py --report \
+  --snapshot ~/.config/ai-dev-kit/accounts/subscriptions.json \
+  --policy registry/subscription-account-capacity-policy.example.json
 ```
 
-The template starts with unknown values and does not inspect or connect an account. The template writer refuses repository/symlink destinations, creates private files with mode 0600 and never overwrites an existing snapshot. Populate it only from sanitized facts in `/status`, `/usage`, `/model`, and account Settings. Keep the resulting snapshot outside Git.
+The report shows the verified plan label, authentication/subscription/usage state, runtime-tested concurrency, per-account effective cap, and aggregate cap. It never treats a premium tier alone as permission to scale. Future-dated or stale observations fail closed. Use `--output <private-path>` to save a new report outside this repository with mode `0600`; existing files are not overwritten.
 
+
+
+Unknown plan/usage, stale observations or unverified runtime evidence block automatic growth. Account rotation, quota failover, API fallback and mid-task account switching are prohibited. The committed examples are synthetic; no real account was queried or exported.
+
+Phase 13 has **7 subphases (AC1–AC7)**. Contract artifacts are represented **7/7**; live account and concurrency verification is **0/7**. The integrated roadmap now tracks **60 milestones across 13 numbered phases/workstreams** (1 merged, 6 draft PR, 29 in progress, 24 planned).

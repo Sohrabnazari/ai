@@ -3,11 +3,14 @@
 from __future__ import annotations
 import copy
 import json
+import os
+import stat
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-from tools.subscription_account_capacity import ContractError, aggregate_effective_capacity, evaluate_account, validate_decision, validate_policy, validate_snapshot
+from tools.subscription_account_capacity import ContractError, aggregate_effective_capacity, build_report, evaluate_account, validate_decision, validate_policy, validate_report, validate_snapshot, write_private_json
 
 
 def load(name):
@@ -149,6 +152,100 @@ class SubscriptionCapacityTests(unittest.TestCase):
         result = self.evaluate()
         self.assertEqual(result["capacity"]["effective_cap"], 0)
         self.assertIn("runtime_not_verified", result["reason_codes"])
+
+    def test_future_dated_authentication_is_rejected(self):
+        self.snapshot["accounts"][0]["authentication"]["observed_at"] = "2026-11-29T12:31:00Z"
+        result = self.evaluate()
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["capacity"]["effective_cap"], 0)
+        self.assertIn("authentication_unverified", result["reason_codes"])
+        validate_decision(result)
+
+    def test_future_dated_subscription_is_rejected(self):
+        self.snapshot["accounts"][0]["subscription"]["observed_at"] = "2026-11-29T12:31:00Z"
+        result = self.evaluate()
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["capacity"]["effective_cap"], 0)
+        self.assertIn("subscription_inactive", result["reason_codes"])
+        validate_decision(result)
+
+    def test_future_dated_plan_is_rejected(self):
+        self.snapshot["accounts"][0]["plan"]["observed_at"] = "2026-11-29T12:31:00Z"
+        result = self.evaluate()
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["capacity"]["effective_cap"], 0)
+        self.assertIn("plan_unverified", result["reason_codes"])
+        validate_decision(result)
+
+    def test_future_dated_usage_is_rejected(self):
+        self.snapshot["accounts"][0]["usage"]["observed_at"] = "2026-11-29T12:31:00Z"
+        result = self.evaluate()
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["capacity"]["effective_cap"], 0)
+        self.assertIn("usage_not_authoritative", result["reason_codes"])
+        validate_decision(result)
+
+    def test_stale_runtime_evidence_blocks_capacity(self):
+        self.snapshot["accounts"][0]["runtime"]["observed_at"] = "2026-11-29T10:00:00Z"
+        result = self.evaluate()
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["capacity"]["runtime_tested_cap"], 0)
+        self.assertEqual(result["capacity"]["effective_cap"], 0)
+        self.assertIn("runtime_not_verified", result["reason_codes"])
+        validate_decision(result)
+
+    def test_future_dated_runtime_evidence_blocks_capacity(self):
+        self.snapshot["accounts"][0]["runtime"]["observed_at"] = "2026-11-29T12:31:00Z"
+        result = self.evaluate()
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["capacity"]["runtime_tested_cap"], 0)
+        self.assertIn("runtime_not_verified", result["reason_codes"])
+        validate_decision(result)
+
+    def test_stale_root_snapshot_blocks_capacity(self):
+        self.snapshot["observed_at"] = "2026-11-29T11:00:00Z"
+        result = self.evaluate()
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["capacity"]["account_state_cap"], 0)
+        self.assertIn("snapshot_stale", result["reason_codes"])
+        validate_decision(result)
+
+    def test_report_exposes_verified_plan_and_effective_capacity(self):
+        report = build_report(self.snapshot, self.policy, now=self.now)
+        self.assertEqual(len(report["accounts"]), 2)
+        claude = next(item for item in report["accounts"] if item["account_ref"] == "claude-slot-a")
+        grok = next(item for item in report["accounts"] if item["account_ref"] == "grok-slot-a")
+        self.assertEqual(claude["account_summary"]["plan"]["tier_label"], "Synthetic premium tier")
+        self.assertEqual(claude["account_summary"]["plan"]["verification"], "verified")
+        self.assertEqual(grok["account_summary"]["plan"]["verification"], "unknown")
+        self.assertEqual(report["global_capacity"]["effective_cap"], 1)
+        self.assertFalse(report["global_capacity"]["scale_up_ready"])
+        self.assertEqual(report["global_capacity"]["growth_status"], "hold_at_current_cap")
+        self.assertTrue(validate_report(report, self.policy))
+
+    def test_report_cannot_self_authorize_scale_up(self):
+        report = build_report(self.snapshot, self.policy, now=self.now)
+        report["global_capacity"]["scale_up_ready"] = True
+        with self.assertRaises(ContractError):
+            validate_report(report, self.policy)
+
+    def test_report_global_capacity_must_match_account_decisions(self):
+        report = build_report(self.snapshot, self.policy, now=self.now)
+        report["global_capacity"]["effective_cap"] = 2
+        with self.assertRaises(ContractError):
+            validate_report(report, self.policy)
+
+    def test_private_report_writer_uses_private_permissions_and_no_overwrite(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = write_private_json(Path(temporary) / "reports" / "capacity.json", {"ok": True})
+            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o600)
+            self.assertFalse(output.is_relative_to(ROOT))
+            with self.assertRaises(FileExistsError):
+                write_private_json(output, {"ok": False})
+
+    def test_private_report_writer_rejects_repository_paths(self):
+        with self.assertRaisesRegex(ContractError, "outside this repository"):
+            write_private_json(ROOT / "capacity-report.json", {"ok": True})
 
     def test_decision_cannot_exceed_effective_capacity(self):
         result = self.evaluate()

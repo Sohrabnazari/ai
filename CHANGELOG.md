@@ -1,19 +1,15 @@
 # Changelog
 
-## Unreleased — Phase 12 P8 private snapshot writer hardening
+## Unreleased — Phase 13 account capacity reporting and freshness
 
-- Hardened the local unknown-only template writer with repository/symlink rejection, private parent-directory checks, owner-only file mode, no-follow and create-only flags, flush/fsync, and no-overwrite behavior.
-- Kept the writer local-only; it does not inspect provider credentials or store real account details in Git.
+- Added an all-account report that exposes sanitized provider, plan tier/verification, authentication, subscription, usage, runtime probe, per-account capacity, and aggregate global capacity.
+- Added a strict report schema and included it in the Phase 13 CI workflow.
+- Changed CLI freshness evaluation to use current UTC time by default; CI uses a fixed fixture time. Future-dated and stale snapshot/auth/subscription/plan/usage/runtime evidence now fails closed.
+- Added an explicit account-state cap so disabled, stale, unauthenticated, or inactive accounts always produce zero effective capacity.
+- Kept scale-up non-automatic: reports can only request operator review; two authoritative observations, three successful canaries, and explicit approval remain required.
+- Added private report output with home-path expansion, repository-path rejection, mode 0600, and no-overwrite behavior.
+- Expanded regression tests for future/stale evidence, plan visibility, report invariants, and private output. No live account was queried.
 
-## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
-
-- Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
-- Added fail-closed eligibility checks for account state, authentication freshness, plan evidence, exact model capability, and authoritative usage freshness.
-- Added account selection rules: one eligible subscription may be recommended; multiple eligible subscriptions require operator choice; API candidates are approval-gated and never selected automatically.
-- Explicitly prohibited plan-tier-as-capability inference, quota pooling, identity switching, automatic rotation, automatic upgrades, and silent API fallback.
-- Added an Anthropic/Claude plan catalog and operator-guided local evidence helper for /status, /usage, /model, and Settings > Billing. No provider login, private API call, or credential read is performed.
-- Added synthetic Max/Ultra/unknown fixtures, privacy/freshness/selection regression tests, and a dedicated CI workflow that also re-runs inherited P7 recovery tests.
-- P8 remains a draft contract slice: local-private inventory storage, provider-specific discovery adapters, and live Hub routing remain future runtime work.
 
 ## Unreleased — Phase 12 P7 usage-aware recovery
 
@@ -104,18 +100,3 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
-
-
-## Unreleased — Phase 12 P8 account entitlement discovery
-
-- Added a provider-neutral, privacy-safe account entitlement snapshot schema and a synthetic fixture.
-- Added a tier-aware eligibility policy that prefers already connected eligible accounts but requires fresh authentication and runtime model/tool capability evidence.
-- Explicitly disabled quota pooling, account identity switching, automatic account rotation, automatic plan upgrades, and unapproved API fallback.
-- Added a standard-library contract validator, safety regression tests, and a dedicated GitHub Actions workflow.
-- Real account inventory and provider entitlement adapters remain local-runtime work; no live account was queried and no real account details are committed.
-
-- Added the first provider-specific Claude account profile, published-plan entitlement catalog, local doctor/template/validate/recommend commands, and synthetic Free/Max/Ultra/unknown fixtures. Verified Ultra behavior is gated by explicit verification; plan tier never raises the two-session concurrency cap.
-- Added explicit active/trial/expired/suspended subscription status and fresh authentication evidence; stale authentication, expired/suspended plans, unknown status, stale usage, and unverified model access fail closed.
-- Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
-- Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
-- Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.

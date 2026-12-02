@@ -51,9 +51,9 @@ Each account is represented by an opaque local alias, provider, authentication s
 
 For each account:
 
-`effective_account_cap = min(provider_tier_cap, runtime_tested_cap, operator_cap, policy_cap, usage_cap)`
+`effective_account_cap = min(account_state_cap, provider_tier_cap, runtime_tested_cap, operator_cap, policy_cap, usage_cap)`
 
-Usage caps in the initial policy:
+Account-state cap is zero when the account is disabled, authentication/subscription is inactive or unverified, or the root snapshot is stale. Runtime cap is zero when the concurrency probe is stale or unverified. Usage caps in the initial policy:
 - authoritative available: up to 2;
 - near limit: at most 1;
 - limit reached: 0 (pause);
@@ -106,6 +106,23 @@ Dashboard cards should show account aliases, provider, plan label/verification, 
 | I7 | Dashboard/CI conformance | Synthetic data, privacy tests, docs and CI workflow | Added; CI pending |
 
 **Phase 13 contract artifacts: 7/7 represented. Runtime account discovery: 0 accounts probed. Runtime scaling evidence: 0/7 verified.** These are distinct measures; a contract fixture is not a live account test.
+
+## Sanitized account report and freshness gates
+
+The decision engine now reports each configured account's opaque alias, provider, exact plan label, verification source, subscription state, authentication state, usage state/confidence, runtime probe state, each independent capacity cap, and the resulting effective capacity. It also reports the aggregate global cap and whether the evidence only supports holding, blocking, or requesting operator review.
+
+Use `--report` to evaluate every account in the local snapshot:
+
+```bash
+python3 tools/subscription_account_capacity.py \
+  --snapshot ~/.config/ai-dev-kit/accounts/subscriptions.json \
+  --policy registry/subscription-account-capacity-policy.example.json \
+  --report
+```
+
+The report does not authorize scale-up. A higher effective cap is labelled `operator_review_required`; the two-observation, three-canary, and explicit-approval gates remain mandatory. Optional `--output` writes a new file outside this repository with mode `0600` and refuses overwrite.
+
+All snapshot, authentication, subscription, plan, usage, and runtime timestamps must be fresh and not future-dated. A future timestamp is not treated as fresh. CLI evaluation uses current UTC time by default; CI supplies an explicit fixture time for deterministic tests.
 
 ## Verification and rollout
 
