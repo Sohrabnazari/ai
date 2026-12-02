@@ -1,307 +1,229 @@
 #!/usr/bin/env python3
-"""Validate account entitlement contracts and evaluate privacy-safe eligibility.
+"""Validate privacy-safe account entitlement snapshots and evaluate capability gates.
 
-This distribution tool never logs in, reads credentials/browser profiles, calls provider
-account APIs, or exports account identities. Live account discovery belongs in the Hub.
+This tool validates exported evidence only. It does not log in to providers,
+inspect credentials, scrape account pages, or query live subscription accounts.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SCHEMA_PATH = ROOT / "schemas/account-entitlement-snapshot.schema.json"
+POLICY_PATH = ROOT / "registry/account-entitlement-policy.json"
+PROVIDER_POLICY_PATH = ROOT / "registry/claude-routing-policy.json"
+ACCOUNT_REF = re.compile(r"^acct_[a-z0-9]{8,32}$")
+EMAIL_VALUE = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 FORBIDDEN_KEYS = {
-    "email", "username", "user_id", "account_id", "customer_id", "access_token",
-    "refresh_token", "oauth_token", "cookie", "session_cookie", "api_key",
-    "secret", "password", "billing_address", "payment_method"
+    "email", "username", "account_id", "provider_account_id", "user_id",
+    "session_id", "cookie", "cookies", "access_token", "refresh_token",
+    "oauth_token", "api_key", "credentials", "private_key", "browser_state",
+    "raw_usage_export"
 }
-SECRET_VALUE = re.compile(r"(sk-ant-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{12,})")
-EMAIL_VALUE = re.compile(r"(?i)\b[^\s@]+@[^\s@]+\.[^\s@]+\b")
-MAX_AUTH_AGE = timedelta(minutes=60)
-MAX_PLAN_AGE = timedelta(days=7)
-MAX_CAPABILITY_AGE = timedelta(hours=24)
-MAX_USAGE_AGE = timedelta(minutes=15)
 
 
-def load(path):
-    with (ROOT / path).open(encoding="utf-8") as handle:
-        return json.load(handle)
+class ContractError(ValueError):
+    """Raised when an entitlement snapshot violates the contract."""
 
 
-def require(condition, message):
+def _require(condition: bool, message: str) -> None:
     if not condition:
-        raise SystemExit("FAIL: " + message)
+        raise ContractError(message)
 
 
-def parse_time(value, field):
+def _timestamp(value: object) -> datetime:
+    _require(isinstance(value, str), "Timestamp must be a string.")
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except (AttributeError, TypeError, ValueError) as exc:
-        raise SystemExit("FAIL: invalid timestamp for " + field) from exc
-    require(parsed.tzinfo is not None, field + " must include a timezone")
+    except ValueError as error:
+        raise ContractError("Timestamp must be ISO-8601.") from error
+    _require(parsed.tzinfo is not None, "Timestamp must include a timezone.")
     return parsed.astimezone(timezone.utc)
 
 
-def walk_private_data(value, path="$"):
+def _reject_private_data(value: object, path: str = "$") -> None:
     if isinstance(value, dict):
         for key, child in value.items():
-            normalized = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", str(key)).lower().replace("-", "_")
-            require(normalized not in FORBIDDEN_KEYS, "sensitive field is forbidden: " + path + "." + key)
-            yield from walk_private_data(child, path + "." + key)
+            _require(key.lower() not in FORBIDDEN_KEYS, f"Sensitive field is prohibited at {path}.{key}.")
+            _reject_private_data(child, f"{path}.{key}")
     elif isinstance(value, list):
         for index, child in enumerate(value):
-            yield from walk_private_data(child, path + "[" + str(index) + "]")
+            _reject_private_data(child, f"{path}[{index}]")
     elif isinstance(value, str):
-        require(not SECRET_VALUE.search(value), "credential-like value is forbidden at " + path)
-        require(not EMAIL_VALUE.search(value), "personal email value is forbidden at " + path)
+        _require(not EMAIL_VALUE.search(value), f"Email-like personal identifier is prohibited at {path}.")
 
 
-def validate_snapshot(snapshot):
-    required = {"schema_version", "snapshot_id", "account_ref", "provider", "captured_at", "account_state", "authentication", "billing_mode", "plan", "capabilities", "source"}
-    require(set(snapshot) == required | ({"usage"} if "usage" in snapshot else set()), "snapshot fields do not match the contract")
-    require(snapshot.get("schema_version") == "1.0.0", "unsupported snapshot version")
-    require(isinstance(snapshot.get("snapshot_id"), str) and snapshot["snapshot_id"], "snapshot_id is required")
-    parse_time(snapshot.get("captured_at"), "captured_at")
-    require(isinstance(snapshot.get("source"), str) and 1 <= len(snapshot["source"]) <= 160, "source provenance is required")
-    require(re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", snapshot.get("account_ref", "")) is not None,
-            "account_ref must be an opaque local alias")
-    require(snapshot.get("provider") in {"claude_code", "openai", "openai_codex", "xai", "google", "cursor", "other"},
-            "invalid provider")
-    require(snapshot.get("account_state") in {"available", "unavailable", "unknown"}, "invalid account state")
-    require(snapshot.get("billing_mode") in {"subscription", "api", "managed_workspace", "local", "unknown"},
-            "invalid billing mode")
-    auth = snapshot.get("authentication", {})
-    require(auth.get("state") in {"authenticated", "not_authenticated", "expired", "unknown"},
-            "invalid authentication state")
-    require(auth.get("method") in {"native_subscription", "provider_api", "managed_workspace", "local_runtime", "unknown"},
-            "invalid authentication method")
-    require(auth.get("confidence") in {"authoritative", "observed", "operator_asserted", "unknown"},
-            "invalid authentication confidence")
-    require(set(auth) <= {"state", "method", "confidence", "verified_at"}, "unexpected authentication fields")
-    if auth.get("verified_at"):
-        parse_time(auth["verified_at"], "authentication.verified_at")
-    plan = snapshot.get("plan", {})
-    require(plan.get("tier") in {"free", "paid", "plus", "pro", "max", "team", "business",
-                                 "enterprise", "premium", "premium_plus", "ultra", "other", "unknown"},
-            "invalid plan tier")
-    require(plan.get("status") in {"active", "trial", "expired", "cancelled", "unknown"}, "invalid plan status")
-    require(plan.get("evidence_source") in {"provider_account_api", "provider_cli", "operator_assertion", "manual_import", "unknown"},
-            "invalid plan evidence source")
-    require(plan.get("confidence") in {"authoritative", "observed", "operator_asserted", "unknown"},
-            "invalid plan confidence")
-    require(set(plan) <= {"tier", "label", "status", "evidence_source", "confidence", "verified_at", "expires_at"},
-            "unexpected plan fields")
-    if plan.get("verified_at"):
-        parse_time(plan["verified_at"], "plan.verified_at")
-    if plan.get("expires_at"):
-        parse_time(plan["expires_at"], "plan.expires_at")
-    expected_auth_method = {"subscription": "native_subscription", "api": "provider_api",
-                            "managed_workspace": "managed_workspace", "local": "local_runtime"}
-    if snapshot.get("billing_mode") in expected_auth_method:
-        require(auth.get("method") == expected_auth_method[snapshot["billing_mode"]],
-                "authentication method does not match billing mode")
-    if snapshot.get("billing_mode") == "subscription":
-        require(plan.get("status") in {"active", "trial", "unknown"},
-                "inactive subscription cannot be considered eligible")
-    capability_keys = {"model_access", "tool_access", "context_window", "parallel_sessions",
-                       "usage_window", "priority_access", "api_access", "structured_output", "computer_use"}
-    for capability in snapshot.get("capabilities", []):
-        require(capability.get("key") in capability_keys, "invalid capability key")
-        require(capability.get("state") in {"available", "unavailable", "unknown"}, "invalid capability state")
-        require(capability.get("source") in {"provider_account_api", "provider_cli", "runtime_probe",
-                                              "operator_assertion", "manual_import", "unknown"},
-                "invalid capability source")
-        require(capability.get("confidence") in {"authoritative", "observed", "operator_asserted", "unknown"},
-                "invalid capability confidence")
-        if capability.get("verified_at"):
-            parse_time(capability["verified_at"], "capability.verified_at")
-    usage = snapshot.get("usage", {})
-    require(set(usage) <= {"state", "source", "confidence", "remaining_units", "reset_at", "verified_at"},
-            "unexpected usage fields")
-    if "remaining_units" in usage:
-        require(isinstance(usage["remaining_units"], (int, float)) and usage["remaining_units"] >= 0,
-                "remaining_units must be non-negative")
-    if usage.get("reset_at"):
-        parse_time(usage["reset_at"], "usage.reset_at")
-    require(usage.get("state") in {"available", "near_limit", "limit_reached", "unknown", "unavailable"},
-            "invalid usage state")
-    require(usage.get("source") in {"provider_account_api", "provider_cli", "runtime_signal",
-                                    "operator_assertion", "unknown"},
-            "invalid usage source")
-    require(usage.get("confidence") in {"authoritative", "observed", "operator_asserted", "unknown"},
-            "invalid usage confidence")
-    if usage.get("verified_at"):
-        parse_time(usage["verified_at"], "usage.verified_at")
-    if usage.get("source") == "operator_assertion":
-        require(usage.get("confidence") != "authoritative",
-                "operator-transcribed usage cannot be marked authoritative")
-    if usage.get("confidence") == "authoritative":
-        require(usage.get("source") in {"provider_account_api", "provider_cli", "runtime_signal"},
-                "authoritative usage must come from a provider-native or runtime source")
-    for _ in walk_private_data(snapshot):
-        pass
+def _exact_keys(value: dict, expected: set[str], label: str) -> None:
+    _require(set(value) == expected, f"{label} fields do not match the contract.")
 
 
-def _fresh(timestamp, max_age, now):
-    if not timestamp:
-        return False
-    observed = parse_time(timestamp, "evidence timestamp")
-    age = now - observed
-    return timedelta(0) <= age <= max_age
+def validate_snapshot(snapshot: dict) -> bool:
+    _require(isinstance(snapshot, dict), "Snapshot must be an object.")
+    _exact_keys(snapshot, {
+        "schema_version", "snapshot_kind", "snapshot_id", "provider_id", "account_ref",
+        "account_state", "selected_for_execution", "auth_mode", "billing_mode",
+        "plan", "entitlements", "runtime_compatibility", "observed_at",
+        "expires_at", "privacy"
+    }, "Snapshot")
+    _require(snapshot["schema_version"] == "1.0.0", "Unsupported schema version.")
+    _require(snapshot["snapshot_kind"] in {"observed", "synthetic"}, "Invalid snapshot_kind.")
+    _require(bool(snapshot["snapshot_id"]), "snapshot_id is required.")
+    _require(bool(re.fullmatch(r"[a-z0-9][a-z0-9-]*", snapshot["provider_id"])), "Invalid provider_id.")
+    _require(bool(ACCOUNT_REF.fullmatch(snapshot["account_ref"])), "account_ref must be an opaque local reference.")
+    _require(snapshot["account_state"] in {"connected", "disconnected", "reauth_required", "unknown"}, "Invalid account state.")
+    _require(isinstance(snapshot["selected_for_execution"], bool), "selected_for_execution must be boolean.")
+    if snapshot["selected_for_execution"]:
+        _require(snapshot["account_state"] == "connected", "Only a connected account may be selected.")
+    _require(snapshot["auth_mode"] in {"native_subscription", "oauth", "api_key", "cloud_iam", "gateway"}, "Invalid auth mode.")
+    _require(snapshot["billing_mode"] in {"subscription", "api_metered", "unknown"}, "Invalid billing mode.")
 
-
-def evaluate_subscription_eligibility(snapshot, requested_model, now):
-    """Return a fail-closed decision without probing credentials or contacting providers."""
-    if snapshot.get("account_state") != "available":
-        return "ineligible_account_unavailable"
-    auth = snapshot.get("authentication", {})
-    if auth.get("state") != "authenticated" or auth.get("confidence") not in {"authoritative", "observed"}:
-        return "ineligible_authentication_unverified"
-    if not _fresh(auth.get("verified_at"), MAX_AUTH_AGE, now):
-        return "needs_human_authentication_stale"
-    if snapshot.get("billing_mode") != "subscription":
-        return "ineligible_billing_mode"
-
-    plan = snapshot.get("plan", {})
-    if plan.get("status") not in {"active", "trial"} or plan.get("tier") in {None, "unknown"}:
-        return "ineligible_subscription_status"
-    if plan.get("confidence") not in {"authoritative", "observed", "operator_asserted"}:
-        return "needs_human_plan_unverified"
-    if not _fresh(plan.get("verified_at"), MAX_PLAN_AGE, now):
-        return "needs_human_plan_stale"
-
-    model_access = [
-        item for item in snapshot.get("capabilities", [])
-        if item.get("key") == "model_access" and item.get("value") == requested_model
-    ]
-    if not model_access:
-        return "ineligible_model_not_verified"
-    capability = model_access[0]
-    if capability.get("state") != "available" or capability.get("confidence") not in {"authoritative", "observed"}:
-        return "ineligible_model_not_verified"
-    if not _fresh(capability.get("verified_at"), MAX_CAPABILITY_AGE, now):
-        return "needs_human_capability_stale"
-
-    usage = snapshot.get("usage", {})
-    if usage.get("source") not in {"provider_account_api", "provider_cli", "runtime_signal"} or usage.get("confidence") != "authoritative" or usage.get("state") in {"unknown", "unavailable"}:
-        return "needs_human_usage_unknown"
-    if usage.get("state") == "near_limit":
-        return "pause_or_human_usage_near_limit"
-    if usage.get("state") == "limit_reached":
-        return "pause_usage_limit_reached"
-    if usage.get("state") != "available":
-        return "needs_human_usage_unknown"
-    if not _fresh(usage.get("verified_at"), MAX_USAGE_AGE, now):
-        return "needs_human_usage_stale"
-
-    # Plan tier is descriptive metadata; exact model access is proven by the capability record.
-    return "eligible"
-
-
-def evaluate_api_candidate(snapshot, requested_model, now):
-    """Report an API account as an approval-gated candidate; never authorize its use."""
-    if snapshot.get("account_state") != "available":
-        return "ineligible_account_unavailable"
-    auth = snapshot.get("authentication", {})
-    if auth.get("state") != "authenticated" or auth.get("confidence") not in {"authoritative", "observed"}:
-        return "ineligible_authentication_unverified"
-    if not _fresh(auth.get("verified_at"), MAX_AUTH_AGE, now):
-        return "needs_human_authentication_stale"
-    if snapshot.get("billing_mode") != "api" or auth.get("method") != "provider_api":
-        return "ineligible_billing_mode"
-    matching = [item for item in snapshot.get("capabilities", [])
-                if item.get("key") == "model_access" and item.get("value") == requested_model]
-    if not matching or matching[0].get("state") != "available" or matching[0].get("confidence") not in {"authoritative", "observed"}:
-        return "ineligible_model_not_verified"
-    if not _fresh(matching[0].get("verified_at"), MAX_CAPABILITY_AGE, now):
-        return "needs_human_capability_stale"
-    usage = snapshot.get("usage", {})
-    if usage.get("source") not in {"provider_account_api", "provider_cli", "runtime_signal"} or usage.get("confidence") != "authoritative" or usage.get("state") != "available" or not _fresh(usage.get("verified_at"), MAX_USAGE_AGE, now):
-        return "needs_human_budget_review"
-    return "api_candidate_requires_explicit_human_approval"
-
-
-def select_accounts(snapshots, requested_model, now):
-    """Prefer existing eligible subscriptions; expose API candidates without selecting them."""
-    subscriptions, api_candidates, rejected = [], [], []
-    for snapshot in snapshots:
-        validate_snapshot(snapshot)
-        if snapshot.get("billing_mode") == "api":
-            decision = evaluate_api_candidate(snapshot, requested_model, now)
-            if decision == "api_candidate_requires_explicit_human_approval":
-                api_candidates.append(snapshot["account_ref"])
-            else:
-                rejected.append({"account_ref": snapshot.get("account_ref"), "decision": decision})
-        else:
-            decision = evaluate_subscription_eligibility(snapshot, requested_model, now)
-            if decision == "eligible":
-                subscriptions.append(snapshot["account_ref"])
-            else:
-                rejected.append({"account_ref": snapshot.get("account_ref"), "decision": decision})
-    selected = subscriptions[0] if len(subscriptions) == 1 else None
-    if len(subscriptions) == 1:
-        state = "subscription_selected"
-    elif len(subscriptions) > 1:
-        state = "human_select_between_subscriptions"
+    plan = snapshot["plan"]
+    _require(isinstance(plan, dict), "plan must be an object.")
+    _exact_keys(plan, {"status", "provider_plan_id", "display_name", "tier_class", "evidence_source", "evidence_ref", "observed_at"}, "Plan")
+    _require(plan["status"] in {"verified", "unverified", "unavailable", "unknown"}, "Invalid plan status.")
+    _require(plan["tier_class"] in {"free", "standard", "premium", "enterprise", "unknown"}, "Invalid tier class.")
+    _require(plan["evidence_source"] in {"provider_documented_cli", "provider_documented_api", "operator_confirmed", "unknown"}, "Invalid plan evidence source.")
+    _timestamp(plan["observed_at"])
+    if plan["status"] == "verified":
+        _require(plan["evidence_source"] in {"provider_documented_cli", "provider_documented_api"}, "Only provider-documented sources can verify a plan.")
+        _require(bool(plan["provider_plan_id"]) and bool(plan["evidence_ref"]), "Verified plan requires provider plan ID and evidence reference.")
+        _require(plan["tier_class"] != "unknown", "Verified plan requires a classified tier.")
     else:
-        state = "no_eligible_subscription"
+        _require(plan["evidence_source"] != "provider_documented_cli" or bool(plan["evidence_ref"]), "Documented plan evidence requires a reference.")
+
+    _require(isinstance(snapshot["entitlements"], list), "entitlements must be an array.")
+    seen = set()
+    for item in snapshot["entitlements"]:
+        _require(isinstance(item, dict), "Each entitlement must be an object.")
+        _exact_keys(item, {"capability_id", "status", "evidence_state", "evidence_source", "evidence_ref", "observed_at"}, "Entitlement")
+        capability = item["capability_id"]
+        _require(isinstance(capability, str) and bool(re.fullmatch(r"[a-z0-9][a-z0-9:._-]*", capability)), "Invalid capability_id.")
+        _require(capability not in seen, f"Duplicate capability: {capability}.")
+        seen.add(capability)
+        _require(item["status"] in {"available", "unavailable", "unknown"}, "Invalid entitlement status.")
+        _require(item["evidence_state"] in {"verified", "unverified", "unavailable"}, "Invalid entitlement evidence state.")
+        _require(item["evidence_source"] in {"provider_documented_cli", "provider_documented_api", "runtime_probe", "operator_confirmed", "unknown"}, "Invalid entitlement evidence source.")
+        _timestamp(item["observed_at"])
+        if item["status"] == "available":
+            _require(item["evidence_state"] == "verified", "Available capabilities require verified evidence.")
+            _require(item["evidence_source"] in {"provider_documented_cli", "provider_documented_api", "runtime_probe"}, "Operator confirmation cannot verify a capability.")
+            _require(bool(item["evidence_ref"]), "Verified capability requires an evidence reference.")
+
+    runtime = snapshot["runtime_compatibility"]
+    _require(isinstance(runtime, dict), "runtime_compatibility must be an object.")
+    _exact_keys(runtime, {"evidence_state", "adapter_version", "cli_version", "tested_at", "evidence_ref"}, "Runtime compatibility")
+    _require(runtime["evidence_state"] in {"not_tested", "partial", "passed", "failed"}, "Invalid runtime compatibility state.")
+    if runtime["evidence_state"] == "passed":
+        _require(bool(runtime["adapter_version"]) and bool(runtime["tested_at"]) and bool(runtime["evidence_ref"]), "Passed runtime evidence requires version, timestamp, and reference.")
+        _timestamp(runtime["tested_at"])
+    elif runtime["tested_at"] is not None:
+        _timestamp(runtime["tested_at"])
+
+    observed = _timestamp(snapshot["observed_at"])
+    expires = _timestamp(snapshot["expires_at"])
+    _require(expires > observed, "Snapshot expiry must be later than observation.")
+    privacy = snapshot["privacy"]
+    _require(privacy == {
+        "raw_account_identifiers_saved": False,
+        "credentials_saved": False,
+        "browser_state_saved": False,
+        "private_usage_exports_saved": False
+    }, "Privacy flags must prohibit raw account identifiers, credentials, browser state, and private usage exports.")
+    _reject_private_data(snapshot)
+    return True
+
+
+def eligible_capabilities(snapshot: dict, policy: dict, claude_policy: dict, now: datetime | None = None) -> list[str]:
+    validate_snapshot(snapshot)
+    now = now or datetime.now(timezone.utc)
+    _require(now.tzinfo is not None, "Evaluation time must include a timezone.")
+    observed = _timestamp(snapshot["observed_at"])
+    expires = _timestamp(snapshot["expires_at"])
+    if snapshot["snapshot_kind"] != "observed":
+        return []
+    max_age = int(policy["snapshot_max_age_hours"])
+    if observed > now.astimezone(timezone.utc):
+        return []
+    if (now.astimezone(timezone.utc) - observed).total_seconds() > max_age * 3600:
+        return []
+    if now.astimezone(timezone.utc) >= expires:
+        return []
+    if snapshot["account_state"] != "connected" or not snapshot["selected_for_execution"]:
+        return []
+    execution_constraint = policy.get("provider_execution_constraints", {}).get(snapshot["provider_id"])
+    if execution_constraint and (
+        snapshot["auth_mode"] != execution_constraint["auth_mode"]
+        or snapshot["billing_mode"] != execution_constraint["billing_mode"]
+    ):
+        return []
+    if snapshot["runtime_compatibility"]["evidence_state"] != "passed":
+        return []
+    if policy["eligibility"]["provider_must_be_enabled_in_phase_12_claude_routing_policy"]:
+        if snapshot["provider_id"] != claude_policy.get("provider"):
+            return []
+        authentication = claude_policy.get("authentication", {})
+        if (
+            claude_policy.get("execution_mode") != "subscription"
+            or authentication.get("method") != "claude_subscription"
+            or authentication.get("api_key_fallback") is not False
+            or authentication.get("external_provider_fallback") is not False
+        ):
+            return []
+    enabled_models = {
+        model["alias"] for model in claude_policy.get("models", [])
+        if model.get("enabled") is True and model.get("requires_runtime_verification") is True
+    }
+    return sorted(
+        item["capability_id"]
+        for item in snapshot["entitlements"]
+        if item["status"] == "available"
+        and item["evidence_state"] == "verified"
+        and (not item["capability_id"].startswith("model:") or item["capability_id"].split(":", 1)[1] in enabled_models)
+        and item["evidence_source"] in policy["allowed_evidence_sources"]
+        and _timestamp(item["observed_at"]) <= now.astimezone(timezone.utc)
+        and (now.astimezone(timezone.utc) - _timestamp(item["observed_at"])).total_seconds() <= max_age * 3600
+    )
+
+
+def evaluate(snapshot: dict, capability_id: str, policy: dict, claude_policy: dict, now: datetime | None = None) -> dict:
+    available = eligible_capabilities(snapshot, policy, claude_policy, now)
+    allowed = capability_id in available
     return {
-        "state": state,
-        "selected_account_ref": selected,
-        "eligible_subscription_candidates": subscriptions,
-        "api_candidates_requiring_approval": api_candidates,
-        "rejected_accounts": rejected,
-        "automatic_rotation": False,
-        "quota_pooling": False,
-        "api_fallback_authorized": False
+        "provider_id": snapshot["provider_id"],
+        "account_ref": snapshot["account_ref"],
+        "capability_id": capability_id,
+        "eligible": allowed,
+        "decision": "allow" if allowed else "deny",
+        "reason": "verified_account_entitlement" if allowed else "missing_or_unverified_account_entitlement"
     }
 
 
-def validate_policy(policy):
-    require(policy["schema_version"] == "1.0.0", "unsupported policy version")
-    discovery = policy["account_discovery"]
-    require(discovery["plan_tier_alone_proves_model_access"] is False,
-            "plan tier must not imply model access")
-    require(discovery["require_runtime_model_capability_for_dispatch"] is True,
-            "runtime model capability verification is mandatory")
-    selection = policy["selection"]
-    for key in ("allow_quota_pooling", "allow_subscription_identity_switching",
-                "allow_automatic_account_rotation", "allow_automatic_plan_upgrade", "allow_api_fallback"):
-        require(selection[key] is False, key + " must remain disabled")
-    require(selection["prefer_existing_eligible_subscription_accounts"] is True,
-            "existing eligible subscriptions should be preferred")
-    require(selection["api_fallback_requires_explicit_human_approval"] is True,
-            "API fallback requires human approval")
-    require(selection["plan_tier_numeric_ranking"] is False,
-            "plan tier must not be used as a numeric account ranking")
-    require(selection["multiple_eligible_subscriptions_action"] == "human_select_without_automatic_rotation",
-            "multiple eligible subscriptions require an explicit operator choice")
-    require(selection["api_candidate_action"] == "list_for_human_approval_only",
-            "API candidates must not be selected automatically")
-    require(policy["privacy"]["public_repository_may_contain_real_account_snapshots"] is False,
-            "real account snapshots must remain private")
-    require(policy["freshness"]["authentication_max_age_minutes"] == 60 and
-            policy["freshness"]["capability_max_age_hours"] == 24 and
-            policy["freshness"]["plan_max_age_hours"] == 168 and
-            policy["freshness"]["usage_max_age_minutes"] == 15,
-            "evidence freshness windows must match the validator")
-
-
-def main():
-    policy = load("registry/account-entitlement-routing-policy.json")
-    snapshot = load("tests/platform/fixtures/account-entitlement-snapshot.example.json")
-    schema = load("schemas/account-entitlement-snapshot.schema.json")
-    require(schema["$schema"].endswith("2020-12/schema"), "schema dialect must be Draft 2020-12")
-    require(schema["additionalProperties"] is False, "snapshot schema must reject undeclared fields")
-    validate_policy(policy)
-    validate_snapshot(snapshot)
-    decision = evaluate_subscription_eligibility(snapshot, "opus", datetime(2026, 11, 29, 12, 1, tzinfo=timezone.utc))
-    require(decision == "needs_human_usage_unknown", "unknown account usage must require human review")
-    print("PASS: account entitlement policy and synthetic snapshot")
-    print("PASS: plan tier is not treated as model capability; account rotation and quota pooling are disabled")
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("snapshot", type=Path, help="Path to a sanitized entitlement snapshot JSON file.")
+    parser.add_argument("--capability", help="Evaluate one capability instead of listing all eligible capabilities.")
+    parser.add_argument("--now", help="Optional ISO-8601 evaluation timestamp for reproducible tests.")
+    args = parser.parse_args()
+    try:
+        snapshot = json.loads(args.snapshot.read_text(encoding="utf-8"))
+        policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
+        claude_policy = json.loads(PROVIDER_POLICY_PATH.read_text(encoding="utf-8"))
+        validate_snapshot(snapshot)
+        now = _timestamp(args.now) if args.now else None
+        if args.capability:
+            result = evaluate(snapshot, args.capability, policy, claude_policy, now)
+        else:
+            result = {"provider_id": snapshot["provider_id"], "account_ref": snapshot["account_ref"], "eligible_capabilities": eligible_capabilities(snapshot, policy, claude_policy, now)}
+        print(json.dumps(result, indent=2))
+        return 0
+    except (OSError, json.JSONDecodeError, ContractError, KeyError, TypeError) as error:
+        parser.error(str(error))
+    return 2
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

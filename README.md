@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 8 milestones: P1–P7 have draft implementation artifacts; none is accepted complete. P8 adds local account entitlement preflight in this draft. P5 has competing implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. Consolidate competing P5/P6 drafts before merge.
+Phase 12 tracks 8 milestones: P1–P8 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. The P7 recovery contracts are in PR #81. P8 adds account entitlement and premium-tier discovery contracts; consolidate the competing P5/P6 drafts before merge.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -228,9 +228,9 @@ python3 installer/bootstrap.py apply
 python3 installer/bootstrap.py upgrade
 ```
 
-The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#seven-milestones).
+The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#eight-milestones).
 
-P4 is now **in progress**; Phase 12 has 4/7 milestones in progress and 3/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
+P4 is **in progress**; Phase 12 has 8/8 milestones in progress and 0/8 accepted complete. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
 
 
 ### Phase 12 P6 — Claude Code runtime compatibility
@@ -254,18 +254,16 @@ python3 tools/claude_recovery_contracts.py
 python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
-Phase 12 now has 8 milestones: P1–P7 have draft artifacts and P8 is in this draft PR; 0/8 are accepted complete. P7 live pause/resume and P8 actual account verification remain unverified.
+Phase 12 now has 8/8 milestones in progress and 0/8 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
 
 
-### Phase 12 P8 — Claude Ultra account entitlement preflight
+### Phase 12 P8 — account entitlement and premium-tier discovery
 
-P8 adds a local-only capture tool for the plan tier and weekly usage shown in your Claude account settings. It does not read OAuth/session files, call Anthropic endpoints, or upload the resulting snapshot.
+P8 defines how the runtime identifies connected provider accounts, verifies plan metadata through documented provider-native sources, and evaluates each model/feature entitlement independently. Premium tier labels alone never grant capabilities. Unknown or stale evidence fails closed; account references are opaque and pinned per run.
 
-~~~bash
-python3 tools/claude_entitlements.py capture
-python3 tools/claude_entitlements.py status
-~~~
+- [P8 design and six-sub-phase plan](docs/phase-12-account-entitlement-discovery.md)
+- [Account entitlement snapshot schema](schemas/account-entitlement-snapshot.schema.json)
+- [Account entitlement policy](registry/account-entitlement-policy.json)
+- [Snapshot validator and capability evaluator](tools/account_entitlements.py)
 
-The local policy is configured for one Ultra subscription. A non-Ultra or unknown plan requires review; API-key/provider overrides and Usage credits pay-as-you-go fallback are blocked. The 80% review and 95% pause thresholds are local safety thresholds, not Anthropic quota values. The generated snapshot stays under the user's private XDG config directory.
-
-See [P8 account entitlement preflight](docs/phase-12-account-entitlement-preflight.md), [snapshot schema](schemas/claude-account-entitlement.schema.json), and [policy](registry/claude-entitlement-policy.json). The committed example is synthetic; actual account tier and usage remain unverified until the owner runs the local capture.
+The checked-in examples are synthetic. No real account, subscription tier, credentials, or quota was inspected. P8 contract progress: 4/6 sub-phases complete (66.7%); live account discovery: 0 providers verified.
