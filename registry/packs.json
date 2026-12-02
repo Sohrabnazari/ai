@@ -15,5 +15,6 @@
   "agent-intelligence": "packs/agent-intelligence",
   "personal-visibility": "packs/personal-visibility",
   "media-production": "packs/media-production",
-  "claude-ultra-efficiency": "packs/claude-ultra-efficiency"
+  "claude-ultra-efficiency": "packs/claude-ultra-efficiency",
+  "claude-parallel-max": "packs/claude-parallel-max"
 }

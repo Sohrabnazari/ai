@@ -1,0 +1,23 @@
+{
+  "id": "claude-parallel-max",
+  "name": "Claude parallel max",
+  "version": "0.1.0",
+  "description": "Three-lane policy for maximum safe parallel work in Claude Code: read-only Haiku fan-out, capped writer workers, and opt-in agent teams with a task gate hook.",
+  "dependencies": {
+    "core": "0.3.0",
+    "packs": [],
+    "skills": ["claude-parallel-max"]
+  },
+  "providers": ["claude"],
+  "install": "python3 installer/manage.py install /path claude-parallel-max --apply",
+  "files": [
+    { "source": "README.md", "destination": ".ai/vendor/packs/claude-parallel-max/README.md", "strategy": "replace-if-unmodified" },
+    { "source": "policy.md", "destination": ".ai/vendor/packs/claude-parallel-max/policy.md", "strategy": "replace-if-unmodified" },
+    { "source": "hooks/team-task-gate.py", "destination": ".ai/vendor/packs/claude-parallel-max/hooks/team-task-gate.py", "strategy": "replace-if-unmodified" },
+    { "source": "settings/agent-teams.settings.example.json", "destination": ".ai/vendor/packs/claude-parallel-max/settings/agent-teams.settings.example.json", "strategy": "replace-if-unmodified" }
+  ],
+  "projections": [
+    { "provider": "claude", "kind": "agent", "source": "agents/fanout-explorer.md", "destination": ".claude/agents/fanout-explorer.md", "strategy": "create-if-missing" },
+    { "provider": "claude", "kind": "agent", "source": "agents/fanout-reviewer.md", "destination": ".claude/agents/fanout-reviewer.md", "strategy": "create-if-missing" }
+  ]
+}
