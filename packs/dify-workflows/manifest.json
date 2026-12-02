@@ -1,0 +1,37 @@
+{
+  "id": "dify-workflows",
+  "name": "Dify Workflow Orchestration",
+  "version": "0.1.0",
+  "description": "Optional Dify workflow and MCP integration contracts for AI workflow routing, engineering review, Brain retrieval, and verified-change summaries.",
+  "dependencies": {
+    "core": "0.3.0",
+    "skills": [
+      "dify-workflow-design"
+    ]
+  },
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install /path dify-workflows --apply",
+  "files": [
+    {
+      "source": "README.md",
+      "destination": ".ai/vendor/packs/dify-workflows/README.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflow-catalog.md",
+      "destination": ".ai/vendor/packs/dify-workflows/workflow-catalog.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "mcp-tools.md",
+      "destination": ".ai/vendor/packs/dify-workflows/mcp-tools.md",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
+}
