@@ -197,7 +197,7 @@ Phase 11 contains 7 milestones (C1–C7). This branch represents all 7 contract 
 The integrated roadmap tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Contract delivery and runtime evidence are reported separately.
 
 
-## Phase 12 — Portable Claude workstation and account entitlement discovery
+## Phase 12 — Portable Claude Max machine kit
 
 Phase 12 makes the Claude Code setup reusable across machines without transferring credentials or copying a developer's home directory. It adds a versioned machine profile, host diagnostics and integrity-checked profile export/import. Authentication is completed locally on every machine.
 
@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 9 milestones (P1–P9); none is accepted complete. P8 provides account/plan/capability evidence; P9 adds a deterministic dispatch evaluator requiring current authentication, active subscription, fresh plan/usage evidence and exact runtime model availability. Fable 5.2 additionally requires Claude Code v2.1.321+, the exact `claude-fable-5-2` alias, and separate authoritative Fable usage; ordinary Claude usage is not a substitute. P9 does not set concurrency or authorize dispatch; it requires the Phase 13 PR #105 capacity decision, which owns any controlled scale-up after runtime/canary/approval gates. P5 and P6 still have competing drafts (#76/#78/#79 and #77/#80); PR #109 proposes canonical P8 ownership before P9 is merged.
+Phase 12 tracks 7 milestones: P1–P7 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. This branch stacks on P6 variant #77 and adds P7 recovery contracts; consolidate the competing P5/P6 drafts before merge.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -228,9 +228,9 @@ python3 installer/bootstrap.py apply
 python3 installer/bootstrap.py upgrade
 ```
 
-The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#eight-milestones).
+The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#seven-milestones).
 
-P4 is now **in progress**. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
+P4 is now **in progress**; Phase 12 has 4/7 milestones in progress and 3/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
 
 
 ### Phase 12 P6 — Claude Code runtime compatibility
@@ -254,44 +254,11 @@ python3 tools/claude_recovery_contracts.py
 python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
-Phase 12 now has 9 milestones in progress/draft and 0/9 accepted complete. P7 live recovery, P8 live account discovery and P9 Hub dispatch integration remain unverified.
+Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
 
 
-## Phase 12 P8 — account entitlement and premium-tier discovery
+## Phase 12 P8 — Account entitlement discovery
 
-P8 adds privacy-safe contracts for discovering which provider accounts are already connected, what plan tier is reported, and which model/tools are actually available. The plan tier is informational: dispatch requires fresh authentication and runtime capability evidence. Real account snapshots remain local-private; no credentials, emails, account IDs, billing details, or real snapshots belong in this repository.
+P8 adds an offline-first, sanitized Claude account entitlement snapshot. It distinguishes first-party subscription authentication from API/third-party access, records plan tier and per-feature evidence, and keeps unknown/conditional features disabled until verified. It never reads credentials or infers quota. See [P8 guide](docs/phase-12-account-entitlement-discovery.md), [schema](schemas/claude-account-entitlement.schema.json), and the deliberately unverified [example](registry/claude-account-entitlement.example.json).
 
-- [P8 account entitlement and tier-aware routing plan](docs/phase-12-account-entitlements.md)
-- [Account entitlement snapshot schema](schemas/account-entitlement-snapshot.schema.json)
-- [Account entitlement routing policy](registry/account-entitlement-routing-policy.json)
-
-The policy prefers existing eligible subscription entitlements, keeps subscription and API budgets separate, and forbids quota pooling, identity switching, automatic account rotation, or automatic plan upgrades. Plan tier is descriptive metadata: actual model/tool access and usage must be verified separately. Multiple eligible subscriptions require operator choice; API candidates are never selected automatically.
-
-
-The first provider-specific entitlement profile is Claude Code: `installer/account.py` offers a local doctor, blank snapshot template, validation, and tier-aware recommendation using the dated `registry/claude-plan-entitlements.json` catalog. It does not read OAuth state or raw account data. See [P8 account entitlement plan](docs/phase-12-account-entitlements.md).
-
-Use the local evidence helper after manually confirming the account in Claude Code:
-
-```bash
-python3 installer/account.py doctor
-python3 installer/account.py template --output ~/.config/ai-dev-kit/accounts/claude-primary.json
-python3 installer/account.py validate ~/.config/ai-dev-kit/accounts/claude-primary.json
-python3 installer/account.py recommend ~/.config/ai-dev-kit/accounts/claude-primary.json
-```
-
-The template starts with unknown values and does not inspect or connect an account. Populate it only from sanitized facts in `/status`, `/usage`, `/model`, and account Settings. Keep the resulting snapshot outside Git.
-
-
-
-### Phase 12 P9 — entitlement-aware dispatch evaluator
-
-P9 evaluates a supplied private Claude account snapshot against P8's plan catalog/policy and P7's authoritative usage boundary. It returns `eligible`, `needs_human`, `paused`, or `blocked`; it never launches a task or changes accounts.
-
-```bash
-python3 tools/account_entitlement_decision.py \
-  --snapshot ~/.local/share/ai-dev-kit/private/claude-entitlement.json \
-  --model opus
-python3 tests/machine/test_account_entitlement_decision.py
-```
-
-The evaluator validates the P8 snapshot, then requires verified authentication, active subscription, fresh plan evidence, authoritative usage, and the exact model alias in the current Claude Code `/model` observation. It denies API/external-provider fallback and returns `dispatch_authorized=false` plus `capacity_check_required=true`; Phase 13 owns capacity. See [P9 evaluator design](docs/phase-12-p9-entitlement-dispatch-evaluator.md) and [P9 progress](docs/phase-12-account-entitlements.md#p9-tier-aware-dispatch-evaluator).
+Validate: `python3 tools/claude_entitlements.py registry/claude-account-entitlement.example.json` and `python3 tests/machine/test_claude_entitlements.py`.

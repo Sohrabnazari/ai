@@ -1,108 +1,71 @@
-# Phase 12 P8 — Account entitlement and premium-tier discovery
+# Phase 12 P8 — Offline-first account entitlement discovery
 
-## Objective
+## Goal
+Choose Claude Code execution paths from the account tier and feature eligibility actually observed on the local machine. A plan name is not proof that every feature works; API credentials are not a subscription; separate account slots never imply pooled quota.
 
-Discover which provider accounts are actually connected, identify their subscription plan only when a provider-supported source exposes it, and build a verified capability matrix from the entitlements that account can use.
+This is a contract and local evidence workflow in the reusable distribution repository. It does not log in, switch accounts, inspect credential stores, scrape private endpoints, or run paid tasks.
 
-P8 extends Phase 12 without changing the existing P1–P7 work. It reuses Phase 11 provider registration/routing and P7's authoritative usage gate. It does not create another provider registry, usage ledger, credential store, or live runtime in this distribution repository.
+## Evidence collection
+1. Complete first-party authentication through Claude Code's normal interactive flow.
+2. Inspect the interactive /status surface and account settings manually. Record only the plan tier and a SHA-256 digest of a separately retained, redacted evidence note.
+3. Distinguish claude.ai subscription, Anthropic API, third-party provider, and unknown authentication. API and third-party auth cannot claim a Claude subscription tier.
+4. Record capabilities individually as available, unavailable, conditional, unknown, or not_tested. Plan documentation is eligibility evidence, not proof of local runtime support.
+5. Never infer remaining usage, reset time, concurrency, or quota from plan tier. P7 remains the authoritative usage gate.
 
-## Repository audit and task selection
-
-- Phase 11 PR #50 already defines provider adapters, runtime model discovery, subscription/API billing separation, usage provenance, and the R3 subscription-aware budget milestone.
-- Phase 11 PR #37 defines Claude subscription routing, runtime capability snapshots, and a usage-event contract, but its own plan records that no account-specific runtime snapshot or authoritative allowance source has been connected.
-- Phase 11 PR #26 defines the cost-aware usage ledger and routing policy; API-equivalent estimates are not subscription allowance.
-- Phase 12 P7 / PR #81 already defines the authoritative usage gate and fail-closed recovery behavior.
-- Phase 12 had an account-entitlement branch name before P8 work, but that ref pointed at the P7 commit and contained no P8 files or PR. This implementation uses a new branch based on the P7 branch rather than duplicating or overwriting that ref.
-
-## Deliverables
-
-| Area | Artifact | Purpose |
+## Documented eligibility snapshot
+| Capability | Published eligibility/conditions | Local verification |
 |---|---|---|
-| Snapshot contract | `schemas/account-entitlement-snapshot.schema.json` | Provider account state, opaque account reference, plan evidence, entitlements, runtime compatibility, expiry, privacy |
-| Policy | `registry/account-entitlement-policy.json` | Allowed discovery sources, account pinning, freshness, fail-closed capability rules |
-| Validator/evaluator | `tools/account_entitlements.py` | Validate snapshots and evaluate explicit capabilities against the Phase 12 Claude subscription routing policy |
-| Fixtures | `tests/platform/fixtures/account-entitlement-*.example.json` | Synthetic verified-premium and unknown-plan examples |
-| Regression tests | `tests/machine/test_account_entitlements.py` | Plan evidence, entitlement gating, stale data, disabled providers, and privacy tests |
-| Documentation | This guide plus Phase 12 plan and README | Adoption boundaries and phase progress |
-| CI | Phase 12 validation workflow | Compile, validate fixtures, and run regression tests |
+| Claude Code subscription | Free, Pro, Max, Ultra, Team, Enterprise subscription auth | Local interactive sign-in |
+| Cloud sessions | Pro, Max, Ultra, Team, Enterprise; Enterprise may require eligible seats/roles | Verify account, org role and CLI |
+| CLI computer use | Pro, Max, Ultra; macOS and interactive; not Team/Enterprise | Verify OS, /mcp exposure and permission |
+| Subagents | Runtime capability; plan tier alone is insufficient | CLI smoke test |
+| Agent Teams | Runtime/version/config dependent | Explicit opt-in smoke test |
+| Session resume/teleport | First-party claude.ai subscription authentication | Same-account CLI smoke test |
+| Structured output | CLI/version dependent | Local schema-output smoke test |
 
-## Discovery and trust model
+Official sources:
+- https://code.claude.com/docs/en/claude-code-on-the-web
+- https://code.claude.com/docs/en/computer-use
+- https://code.claude.com/docs/en/settings
+- https://code.claude.com/docs/en/legal-and-compliance
 
-1. Use only provider-documented CLI output or documented provider APIs for machine-verifiable plan/entitlement facts.
-2. Interactive operator confirmation may be recorded as unverified context, but it cannot unlock a capability or turn a plan into verified evidence.
-3. If the provider does not expose the plan name or entitlement, record `unknown` / `unavailable`. Do not infer Max/Pro/Plus/Business from model names, CLI presence, token counts, pricing, or user assumptions.
-4. A plan tier is descriptive metadata. It does not grant every premium feature. Each capability requires its own verified evidence and a passing runtime compatibility check.
-5. The account must be connected, explicitly selected, and pinned to a run. No automatic account switching or identity fallback is permitted.
-6. The provider must also be enabled by the existing Claude subscription routing policy. An account snapshot cannot enable a disabled provider.
+Recheck the official matrix before enabling a feature; eligibility can change.
 
-## Account and capability model
+## Policy
+- Unknown plan/auth means premium-only routes stay disabled.
+- API-key or third-party auth keeps subscription tier unknown.
+- A plan matrix can mark a feature conditional, never automatically available.
+- Local smoke evidence is required before routing work to a capability.
+- No account switching, quota pooling, API fallback, or automatic upgrade.
+- Account slots remain independent; no shared allowance or concurrency is inferred.
+- P7's authoritative usage gate remains the only subscription-usage decision source.
 
-- `account_ref` is an opaque local-generated reference. It is not an email, provider account ID, or credential.
-- `plan.tier_class` is one of free, standard, premium, enterprise, or unknown. Provider-specific plan names remain opaque; no plan price or quota is inferred.
-- `plan.status=verified` requires a provider-documented source and evidence reference. Operator confirmation remains unverified.
-- Every entitlement is evaluated independently. An account may have a verified plan while a particular model, parallel-session feature, context window, or usage-reporting capability remains unknown.
-- Capability availability requires verified provider documentation or a successful runtime probe. Unknown or stale evidence denies the capability.
-- P7 remains the source of truth for run-time usage decisions. P8 does not treat plan tier, token telemetry, or estimated cost as remaining quota.
+## Acceptance gates
+1. Schema/validator reject secrets, account IDs, raw evidence and unsupported plan/auth combinations.
+2. Unknown evidence never enables premium features.
+3. API/third-party auth cannot claim a subscription tier.
+4. Conditional features require conditions; available features require evidence.
+5. Synthetic fixtures and negative tests pass.
+6. CI performs no login, credential read, network request, account switch or paid execution.
 
-## Privacy and security boundaries
-
-- Never inspect browser cookies, OAuth/session files, keychains, environment secrets, or private provider endpoints.
-- Never scrape account pages or reverse-engineer undocumented APIs.
-- Never store emails, usernames, provider account IDs, credentials, access tokens, browser state, or private usage exports in the public repository.
-- Real snapshots belong in a local private runtime store. Only synthetic fixtures belong here.
-- Account selection is explicit and immutable for a run. Switching accounts requires stopping the run and an operator-approved new run.
-- Unknown, stale, or contradictory evidence fails closed.
-
-## Example commands
-
-Validate a sanitized local snapshot:
-
-```bash
-python3 tools/account_entitlements.py tests/platform/fixtures/account-entitlement-premium.example.json
-```
-
-Evaluate one capability:
-
-```bash
-python3 tools/account_entitlements.py tests/platform/fixtures/account-entitlement-premium.example.json --capability model:opus --now 2026-11-29T13:00:00Z
-```
-
-These commands validate synthetic examples. They do not connect to a real account or prove the account's actual subscription plan.
-
-## P8 delivery phases
-
-| Sub-phase | Deliverable | State |
+## P8 progress
+| Step | Deliverable | State |
 |---|---|---|
-| 1 | Audit existing Phase 11/12 branches and avoid duplicate usage/account systems | Complete |
-| 2 | Versioned account-entitlement snapshot schema and privacy policy | Complete |
-| 3 | Synthetic verified-premium and unknown fixtures | Complete |
-| 4 | Fail-closed capability evaluator and account pinning rules | Complete |
-| 5 | Regression tests and CI integration | In progress — GitHub Actions startup failure before jobs; tests not executed |
-| 6 | Live provider-native discovery adapter and local private snapshot store | Planned; separate runtime integration |
+| 1 | Plan/auth and capability evidence model | Added |
+| 2 | Strict schema and unverified example | Added |
+| 3 | Offline validator and synthetic fixture | Added |
+| 4 | Regression tests, docs and CI | Added; CI pending |
+| 5 | Local operator collection and real account smoke evidence | Not run; requires user action |
 
-**P8 contract delivery: 4/6 complete (66.7%), 1/6 in progress, 1/6 planned.**  
-**Live account discovery: 0 providers verified.**  
-**Real account snapshots: 0.**  
-**Runtime capability evidence: synthetic fixtures only.**
+**P8 contract delivery: 4/5 (80%). Real account evidence: 0/1.** This is artifact progress only, not evidence of a real account tier, quota or capability.
 
-```mermaid
+## Phase 12 progress
+Phase 12 has **8 milestones (P1–P8)**. P1–P7 remain in progress in their existing draft PR stack; P8 artifacts are staged here. **Accepted completion: 0/8.**
+
+~~~mermaid
 xychart-beta
-  title "P8 delivery sub-phases"
-  x-axis ["Complete", "In progress", "Planned"]
-  y-axis "Sub-phases" 0 --> 6
-  bar [4, 1, 1]
-```
-
-## Acceptance criteria
-
-- [x] Snapshot schema separates account state, plan evidence, capability evidence, and runtime compatibility.
-- [x] Premium tier alone cannot unlock a model or feature.
-- [x] Operator-confirmed plan names remain unverified.
-- [x] Disabled providers cannot become eligible through account snapshots.
-- [x] Unknown, disconnected, unselected, stale, and expired snapshots fail closed.
-- [x] Public fixtures contain synthetic data only.
-- [ ] CI compiles and runs the validator/tests successfully.
-- [ ] Runtime adapter discovers account state through documented provider-native interfaces.
-- [ ] At least one real account's plan and capabilities are verified without storing personal identifiers or credentials.
-
-The final three gates are not claimed complete by this repository-only PR. The live adapter and private storage belong in the separate AI Coding Hub runtime after the contract is reviewed.
+ title "Phase 12 milestone state"
+ x-axis ["Accepted","In progress / draft","Planned"]
+ y-axis "Milestones" 0 --> 8
+ bar [0,8,0]
+~~~

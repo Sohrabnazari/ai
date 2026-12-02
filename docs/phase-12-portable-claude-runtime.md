@@ -1,10 +1,10 @@
-# Phase 12 — Portable Claude workstation and account entitlement discovery
+# Phase 12 — Portable Claude Max machine kit
 
 Status: implementation branch. This phase makes the reusable AI engineering kit reproducible across developer machines while keeping authentication and private runtime state local.
 
 ## Objective
 
-Reuse the same Claude Code setup on a new workstation, validate prerequisites, export/import a portable machine profile, and attach projects using the existing safe pack installer. The initial machine profile targets Claude Code, but P8 adds provider-neutral account entitlement evidence. It does not assume that the user has a Max/Ultra plan, that every provider is connected, or that a plan label guarantees model access.
+Reuse the same Claude Code setup on a new workstation, validate prerequisites, export/import a portable machine profile, and attach projects using the existing safe pack installer. The execution target is Claude Code authenticated locally with a Claude Max subscription. The profile does not assume API access, quota pooling, cross-account switching, or transferable subscription credentials.
 
 This repository remains the distribution plane. The running AI Coding Hub, remote worker service, database, dashboard backend, and secret store remain separate runtime products.
 
@@ -18,7 +18,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 6. Existing skills, MCP definitions, AGENTS.md, CLAUDE.md, provider settings, project templates and worktree conventions retain their current ownership layers.
 7. Machine profiles are portable preferences, not a backup of a developer home directory or runtime state.
 
-## Eight milestones
+## Seven milestones
 
 | ID | Milestone | State | Deliverable / exit gate |
 |---|---|---|---|
@@ -28,8 +28,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P4 | Cross-platform bootstrap | In progress | OS/package-manager detection, dry-run plan, allowlisted argv-only package installs, and explicit manual native-installer steps |
 | P5 | Project attachment and config projection | In progress — PRs #76/#78/#79 | Competing attachment/config-projection drafts; select one canonical implementation before merge |
 | P6 | Claude runtime adapter evidence | In progress — PRs #77/#80 | Competing compatibility-evidence drafts; this P7 branch stacks on #77; live runs pending |
-| P7 | Usage-aware orchestration and recovery | In progress — PR #81 / parent branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
-| P8 | Account entitlement and premium-tier discovery | In progress — this branch | Local account evidence, plan/capability eligibility, privacy policy and CI; live discovery pending |
+| P7 | Usage-aware orchestration and recovery | In progress — this branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
 
 ## Implemented in this branch
 
@@ -93,7 +92,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 8 milestones: all 8 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement and tier-aware eligibility are in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5. P8 account discovery/runtime integration remains unimplemented.
+Phase 12 has 7 milestones: all 7 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
@@ -120,63 +119,8 @@ See [P7 pause/resume and recovery contracts](phase-12-recovery-and-pause-resume.
 P7 contract artifacts: phases 1–4 complete (4/6, 66.7%); phase 5 validation pending CI; phase 6 runtime planned. Runtime verification: 0/5 scenarios. The runtime scheduler, encrypted checkpoint store, and live pause/resume tests remain future work.
 
 
-## P8 — Account entitlement and premium-tier discovery
+## P8 — Offline-first account entitlement discovery
 
-P8 extends Phase 12 beyond the portable Claude machine profile. It does not assume that every provider account is connected or that a paid plan exposes every model.
+P8 adds a sanitized account entitlement snapshot distinguishing first-party subscription authentication from API/third-party authentication. It records plan tier and per-capability evidence; unknown and conditional capabilities remain disabled until verified. It does not inspect credentials or infer remaining quota. See [P8 guide](phase-12-account-entitlement-discovery.md).
 
-### Eight milestones
-
-| ID | Milestone | State | Exit evidence |
-|---|---|---|---|
-| P1 | Machine profile contract | In progress — PR #57 | Versioned profile schema and preset |
-| P2 | Machine detection and doctor | In progress — PR #57 | OS/runtime prerequisites |
-| P3 | Credential-safe profile export/import | In progress — PR #57 | Integrity-checked, secret-free archive |
-| P4 | Cross-platform bootstrap | In progress — PR #60 | Allowlisted package-manager actions |
-| P5 | Safe project attachment/config projection | In progress — competing PRs #76/#78/#79 | One canonical implementation selected and tested |
-| P6 | Claude runtime compatibility evidence | In progress — competing PRs #77/#80 | Runtime capability evidence |
-| P7 | Usage-aware pause/resume and recovery | In progress — PR #81 | Authoritative usage gate and recovery contracts |
-| **P8** | **Account entitlement and premium-tier discovery** | **In progress — this branch** | Account snapshot, privacy policy, eligibility rules, validator and CI |
-
-### P8 delivery phases
-
-| Sub-phase | Deliverable | State |
-|---|---|---|
-| 1 | Provider-neutral account/plan/entitlement schema | Added in this branch |
-| 2 | Local-private account inventory and opaque aliases | Planned for Hub runtime |
-| 3 | Provider-specific account/plan/capability discovery adapters | Planned; provider support must be verified |
-| 4 | Entitlement-aware route eligibility and existing-subscription preference | Policy added in this branch |
-| 5 | Synthetic fixtures, safety validator, regression tests and CI | Added in this branch; CI pending |
-| 6 | Real account onboarding, stale-state refresh and live routing integration | Planned for Hub runtime |
-
-**P8 progress: 0/6 accepted complete; 4/6 have staged artifacts in this branch (66.7% staged).** The Claude-specific tier catalog and guided local profile are included, but do not automatically inspect account state. Other provider adapters, local inventory management, and live Hub integration remain planned.
-
-### Account selection rules
-
-1. Inventory only accounts the operator has explicitly connected to the runtime.
-2. Store only opaque local aliases; raw account identity remains in the provider's native credential store.
-3. Record plan tier and evidence provenance separately from model/tool capability.
-4. Before dispatch, require fresh authentication and a current runtime capability signal for the exact model/tool.
-5. Use authoritative usage data when available. Unknown/stale usage goes to human review; never infer allowance from tokens or API-equivalent estimates.
-6. Prefer an already connected eligible subscription account. Keep API billing separate and disabled unless explicitly approved.
-7. Never pool quotas, switch identities to evade a limit, rotate accounts automatically, or upgrade a plan automatically.
-
-### Account privacy and discovery boundary
-
-No real account identity, plan tier, remaining allowance, or model-access snapshot is committed to this public repository. The checked-in account snapshots are synthetic fixtures only.
-
-This P8 slice provides a provider-neutral inventory contract and a Claude Code plan-specific local recommendation tool. The operator records facts from supported provider surfaces; the tool does not log in, inspect browser profiles, read credential stores, or call private account APIs. ChatGPT, Grok, Cursor, and other provider-specific discovery adapters remain future runtime work.
-
-The synthetic example in `tests/platform/fixtures/account-entitlement-snapshot.example.json` is test data only; it is not evidence that any real account has a Max plan or model entitlement.
-
-### Runtime acceptance gates
-
-- [ ] Enumerate only explicitly connected provider profiles without reading or exporting secrets.
-- [ ] Discover plan tier with provenance and freshness; preserve unsupported plan data as unknown.
-- [ ] Discover actual model/tool availability independently of plan tier.
-- [ ] Distinguish subscription, API, managed-workspace and local billing.
-- [ ] Pause or request human review on unknown/stale usage; no estimated quota.
-- [ ] Verify no identity switching, quota pooling, automatic rotation, or silent API fallback.
-- [ ] Run account-selection tests against synthetic and operator-approved local profiles.
-
-
-The first provider-specific P8 implementation is a Claude Code local profile: `installer/account.py`, `schemas/claude-account-entitlement.schema.json`, `registry/claude-plan-entitlements.json`, and synthetic Max/Ultra/unknown fixtures. It supports local doctor, template, validate and recommend commands. It does not automatically log in or query account state. Other provider adapters remain planned.
+Phase 12 now tracks eight milestones (P1–P8): 0/8 accepted complete, 8/8 in progress or draft. P8 contract delivery is 4/5 (80%); real account evidence is 0/1.
