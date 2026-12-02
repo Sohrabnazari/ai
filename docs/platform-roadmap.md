@@ -4,7 +4,7 @@ Status: consolidated roadmap. Phase states distinguish merged work, open draft P
 
 ## Current repository delivery status
 
-The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. This branch begins implementation of the first four Global Brain / Engineering OS contract milestones.
+The reusable template foundation is on main. Six template-engineering milestones remain in the stacked draft-PR sequence. Global Brain, Engineering OS, and Hub contracts are progressing on implementation branches; this branch adds the N2 private Career Brain contract slice on top of the N1 foundation.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
@@ -15,9 +15,9 @@ The reusable template foundation is on main. Six follow-on phases exist as open 
 | Safe installer | 1 | Draft PR | #4, depends on #3 |
 | Installer regression/release | 1 | Draft PR | #5, depends on #4 |
 | Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
-| Global Brain | 8 | 3 in progress, 5 planned | B1–B3 in this branch; B4–B8 planned |
-| Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 in this branch; E4–E9 planned |
-| Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol/contract work is in this branch; runtime experiments remain not run |
+| Global Brain | 8 | 3 in progress, 5 planned | B1–B3 in progress; B4–B8 planned |
+| Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 in progress; E4–E9 planned |
+| Remote hub runtime | 7 | 1 in progress, 6 planned | H0 in progress; H1–H6 planned |
 
 ## Delivery dependency graph
 
@@ -100,19 +100,19 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **39 milestones**, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **37 milestones**, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
-- 6 open draft-PR milestones (F2–F7).
-- 7 active milestones across the contract implementation branches (B1, B2, B3, E1, E2, E3, H0).
-- 17 planned milestones.
+- 7 open draft-PR milestones (F2–F7 and N1).
+- 8 active milestones across the contract implementation branches (B1, B2, B3, E1, E2, E3, H0, N2).
+- 21 planned milestones.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 18
-  bar [1, 6, 7, 17]
+  y-axis "Milestones" 0 --> 22
+  bar [1, 7, 8, 21]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
@@ -151,49 +151,35 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 | State | Count | Share |
 |---|---:|---:|
 | Merged foundation | 1 | 3.2% |
-| Open stacked draft PR milestones | 6 | 19.4% |
-| Active implementation milestones | 7 | 22.6% |
-| Planned milestones | 17 | 54.8% |
-| **Total** | **31** | **100%** |
+| Open stacked draft PR milestones | 7 | 18.9% |
+| Active implementation milestones | 8 | 21.6% |
+| Planned milestones | 21 | 56.8% |
+| **Total** | **37** | **100%** |
 
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
 
 
-## Personal Visibility Agency — Phase 10
+## Career Intelligence track — six phases
 
-| ID | Deliverable | Acceptance gate | State |
-|---|---|---|---|
-| M1 | AI employee and agent-team research | Source-linked comparison and license boundaries | In progress |
-| M2 | Agency architecture and privacy boundary | Clear ownership across Brain, Engineering OS, and runtime | In progress |
-| M3 | Specialist roles and publishing policy | Role contracts and human approval gates | In progress |
-| M4 | Profile, content, and community workflows | Reusable procedures with exit criteria | In progress |
-| M5 | Task board and ticket templates | Dependencies, blockers, and evidence fields | In progress |
-| M6 | Social content and profile audit contracts | Schemas, synthetic fixtures, safety validation | In progress |
-| M7 | Pack registration, installer, and CI validation | Safe install and CI evidence | In progress |
-| M8 | Real profile audit and 30-day improvement cycle | Authorized account baseline and measured outcomes | Planned |
+Career Intelligence is a private Global Brain capability. This repository contains reusable contracts, blank templates, and workflows only. Real CVs, work history, recruiter contacts, applications, and interview notes stay in the user's private Brain.
 
-The Personal Visibility Agency is a capability pack, not a separate runtime or sixth platform plane. Account data stays in private/project storage. See [Phase 10 architecture](personal-visibility-agency.md), [research](personal-visibility-research.md), and [roadmap](personal-visibility-roadmap.md).
-
-### Updated roadmap counts
-
-The machine-readable registry contains 39 milestones across five tracks: 1 merged, 6 draft PR, 14 in progress, and 18 planned. Counts represent milestone states, not effort-weighted completion. Phase 10 kit milestones are on a review branch; M8 requires authorized real account data.
-
-
-## Top-level phase map
-
-The repository's current program is organized into **10 top-level phases**. Phase 8 contains two parallel reusable-capability workstreams; they are separate review branches and are not silently merged into this Phase 10 branch.
-
-| Phase | Scope | Repository evidence |
+| Phase | Scope | State |
 |---|---|---|
-| 1 | Initial template foundation | Main |
-| 2 | Shared engineering core | Draft PR #1 |
-| 3 | Provider integrations | Draft PR #2 |
-| 4 | Capability pack contracts | Draft PR #3 |
-| 5 | Safe dependency-aware installer | Draft PR #4 |
-| 6 | Installer regression and release safety | Draft PR #5 |
-| 7 | Remote AI Hub architecture | Draft PR #6 and integration follow-ups |
-| 8 | Reusable capability expansions | Architecture Learning Lab PR #11; Production Engineering PR #12 |
-| 9 | Brain ingestion, Engineering OS ownership, and H0 validation contracts | Phase 9 parent branch; runtime H0 experiments remain not run |
-| 10 | Personal Visibility Agency | This review branch / PR |
+| N1 | Domain foundation, privacy policy, schemas, pack, skill, and blank templates | Draft PR |
+| N2 | Private career Brain, source ingestion, achievement bank, resume variants | In progress (contracts) |
+| N3 | Job discovery, deduplication, AIHawk adapter | Planned |
+| N4 | LinkedIn profile, interview story bank, and content workflows | Planned |
+| N5 | Job-fit evaluation, gap analysis, tailored CV and cover letters | Planned |
+| N6 | Application CRM, contacts, follow-ups, interview feedback, analytics | Planned |
 
-The Phase 10 workstream has eight subphases (M1–M8), detailed in [the dedicated roadmap](personal-visibility-roadmap.md).
+~~~mermaid
+xychart-beta
+  title "Career Intelligence phases by delivery state"
+  x-axis ["Draft PR", "In progress", "Planned"]
+  y-axis "Phases" 0 --> 6
+  bar [1, 1, 4]
+~~~
+
+**Career progress: 2/6 phases (33.3%) have implementation work in review branches.** N1 awaits review and merge; N2 contract work is in progress; N3-N6 are planned. Runtime completion remains 0/6. This is a phase-activity count, not effort-weighted progress or production readiness.
+
+Detailed plan: docs/career-intelligence-roadmap.md. Domain and privacy boundaries: docs/career-intelligence-architecture.md.

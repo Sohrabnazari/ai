@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 adds a Personal Visibility capability pack; real account audit is not included.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Career Intelligence has a separate six-phase C1-C6 delivery track; C2 contracts are in progress.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -245,6 +245,121 @@
       ]
     },
     {
+      "id": "career-intelligence",
+      "name": "Career Intelligence",
+      "items": [
+        {
+          "id": "N1",
+          "title": "Career domain foundation, private-data policy, schemas, skill, and capability pack",
+          "state": "draft_pr",
+          "evidence": "feat/career-intelligence-application-system-sync-2026-11-29",
+          "depends_on": [
+            "F4",
+            "B1",
+            "B2"
+          ]
+        },
+        {
+          "id": "N2",
+          "title": "Private career Brain, source ingestion, and achievement evidence bank",
+          "state": "in_progress",
+          "depends_on": [
+            "N1",
+            "B3",
+            "B5"
+          ],
+          "evidence": "feat/career-private-brain-c2-evidence-bank-2026-11-29"
+        },
+        {
+          "id": "N3",
+          "title": "Job discovery, deduplication, and AIHawk adapter",
+          "state": "planned",
+          "depends_on": [
+            "N2"
+          ]
+        },
+        {
+          "id": "N4",
+          "title": "LinkedIn profile, story bank, and content workflows",
+          "state": "planned",
+          "depends_on": [
+            "N2"
+          ]
+        },
+        {
+          "id": "N5",
+          "title": "Job evaluation and tailored application preparation",
+          "state": "planned",
+          "depends_on": [
+            "N3",
+            "N4"
+          ]
+        },
+        {
+          "id": "N6",
+          "title": "Application CRM, interview feedback, and analytics",
+          "state": "planned",
+          "depends_on": [
+            "N5"
+          ]
+        },
+        {
+          "id": "I1",
+          "title": "Career domain foundation, private-data policy, schemas, skill, and capability pack",
+          "state": "draft_pr",
+          "evidence": "feat/career-intelligence-application-system-sync-2026-11-29",
+          "depends_on": [
+            "F4",
+            "B1",
+            "B2"
+          ]
+        },
+        {
+          "id": "I2",
+          "title": "Private career Brain, source ingestion, and achievement evidence bank",
+          "state": "planned",
+          "depends_on": [
+            "I1",
+            "B3",
+            "B5"
+          ]
+        },
+        {
+          "id": "I3",
+          "title": "Job discovery, deduplication, and AIHawk adapter",
+          "state": "planned",
+          "depends_on": [
+            "I2"
+          ]
+        },
+        {
+          "id": "I4",
+          "title": "LinkedIn profile, story bank, and content workflows",
+          "state": "planned",
+          "depends_on": [
+            "I2"
+          ]
+        },
+        {
+          "id": "I5",
+          "title": "Job evaluation and tailored application preparation",
+          "state": "planned",
+          "depends_on": [
+            "I3",
+            "I4"
+          ]
+        },
+        {
+          "id": "I6",
+          "title": "Application CRM, interview feedback, and analytics",
+          "state": "planned",
+          "depends_on": [
+            "I5"
+          ]
+        }
+      ]
+    },
+    {
       "id": "personal-visibility",
       "name": "Personal Visibility Agency",
       "items": [
@@ -461,66 +576,6 @@
             "G1",
             "B3",
             "B6"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "career-intelligence",
-      "name": "Career Intelligence",
-      "items": [
-        {
-          "id": "I1",
-          "title": "Career domain foundation, private-data policy, schemas, skill, and capability pack",
-          "state": "draft_pr",
-          "evidence": "feat/career-intelligence-application-system-sync-2026-11-29",
-          "depends_on": [
-            "F4",
-            "B1",
-            "B2"
-          ]
-        },
-        {
-          "id": "I2",
-          "title": "Private career Brain, source ingestion, and achievement evidence bank",
-          "state": "planned",
-          "depends_on": [
-            "I1",
-            "B3",
-            "B5"
-          ]
-        },
-        {
-          "id": "I3",
-          "title": "Job discovery, deduplication, and AIHawk adapter",
-          "state": "planned",
-          "depends_on": [
-            "I2"
-          ]
-        },
-        {
-          "id": "I4",
-          "title": "LinkedIn profile, story bank, and content workflows",
-          "state": "planned",
-          "depends_on": [
-            "I2"
-          ]
-        },
-        {
-          "id": "I5",
-          "title": "Job evaluation and tailored application preparation",
-          "state": "planned",
-          "depends_on": [
-            "I3",
-            "I4"
-          ]
-        },
-        {
-          "id": "I6",
-          "title": "Application CRM, interview feedback, and analytics",
-          "state": "planned",
-          "depends_on": [
-            "I5"
           ]
         }
       ]
@@ -1028,8 +1083,8 @@
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 14,
-    "in_progress": 41,
-    "planned": 56
+    "draft_pr": 15,
+    "in_progress": 42,
+    "planned": 60
   }
 }

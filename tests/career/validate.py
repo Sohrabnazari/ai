@@ -88,6 +88,8 @@ def main():
         "career-achievement.schema.json",
         "career-opportunity.schema.json",
         "career-application.schema.json",
+        "career-record-envelope.schema.json",
+        "career-resume-variant.schema.json",
     ]
     schemas = {}
     for filename in schema_files:
@@ -96,14 +98,18 @@ def main():
             fail(f"{filename}: wrong JSON Schema draft")
         schemas[filename] = schema
 
+    templates = ROOT / "packs/career-intelligence/templates"
     fixtures = [
-        ("career-profile.template.json", "career-profile.schema.json", ROOT / "packs/career-intelligence/templates"),
-        ("application-record.template.json", "career-application.schema.json", ROOT / "packs/career-intelligence/templates"),
-        ("career-achievement.json", "career-achievement.schema.json", FIXTURES),
-        ("career-opportunity.json", "career-opportunity.schema.json", FIXTURES),
+        (templates / "career-profile.template.json", "career-profile.schema.json"),
+        (templates / "application-record.template.json", "career-application.schema.json"),
+        (templates / "resume-variant.template.json", "career-resume-variant.schema.json"),
+        (FIXTURES / "career-achievement.json", "career-achievement.schema.json"),
+        (FIXTURES / "career-opportunity.json", "career-opportunity.schema.json"),
+        (FIXTURES / "career-record-envelope.json", "career-record-envelope.schema.json"),
+        (FIXTURES / "career-resume-variant.json", "career-resume-variant.schema.json"),
     ]
-    for filename, schema_name, folder in fixtures:
-        validate(load(folder / filename), schemas[schema_name], filename)
+    for path, schema_name in fixtures:
+        validate(load(path), schemas[schema_name], path.name)
 
     packs = load(ROOT / "registry/packs.json")
     skills = load(ROOT / "registry/skills.json")
@@ -127,7 +133,27 @@ def main():
         if destination.is_absolute() or ".." in destination.parts or not str(destination).startswith(".ai/vendor/"):
             fail(f"unsafe pack destination: {mapping['destination']}")
 
-    print("Validated 4 Career Intelligence schemas, 4 fixtures/templates, pack registration, and skill registration.")
+    record_schema = schemas["career-record-envelope.schema.json"]
+    if record_schema["properties"]["scope"].get("const") != "private" or record_schema["properties"]["sensitivity"].get("const") != "restricted":
+        fail("career record schema must enforce private scope and restricted sensitivity")
+    if "private_owner_id" not in record_schema.get("required", []):
+        fail("career record schema must require private owner binding")
+    taxonomy = load(ROOT / "registry/knowledge-taxonomy.json")
+    brain_schema = load(SCHEMAS / "knowledge-item.schema.json")
+    for career_type in ("career_profile", "career_achievement", "career_resume_variant", "career_interview_story"):
+        if career_type not in taxonomy.get("types", []) or career_type not in brain_schema["properties"]["type"]["enum"]:
+            fail(f"career knowledge type is missing from Brain taxonomy: {career_type}")
+
+    envelope = load(FIXTURES / "career-record-envelope.json")
+    resume = load(FIXTURES / "career-resume-variant.json")
+    if envelope["scope"] != "private" or envelope["sensitivity"] != "restricted" or not envelope.get("private_owner_id"):
+        fail("career record envelope must be private, restricted, and owner-bound")
+    if any(not claim.get("evidence_refs") for claim in resume["claims"]):
+        fail("every resume claim must reference evidence")
+    if any(claim.get("review_state") == "approved" and not claim.get("evidence_refs") for claim in resume["claims"]):
+        fail("approved resume claims require evidence")
+
+    print("Validated 6 Career Intelligence schemas, 7 fixtures/templates, private scope and owner invariants, Brain taxonomy mapping, evidence-linked resume claims, pack registration, and skill registration.")
 
 
 if __name__ == "__main__":
