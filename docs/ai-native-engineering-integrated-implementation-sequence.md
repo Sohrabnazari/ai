@@ -165,6 +165,19 @@ Claude Code, Codex, OpenCode, Hermes and local/cloud worker runtimes are replace
 
 The workbench, local companion and Herdr may show task DAGs, run states, agent panes, diffs, previews, approvals and audit history. They must read from canonical Engineering OS/Hub APIs and events. Their UI state is a projection, not a second task database. Terminal pane status is not task acceptance evidence.
 
+### Remote execution and operator access
+
+Remote access is a transport and execution-placement choice, not a new authority layer. Keep these modes distinct:
+
+- **Local worker:** runs in a task-specific worktree on the developer workstation, under the existing worker and tool policy.
+- **Provider-hosted remote session:** product-native modes discussed in the source material (for example Cloud, Remote Control, Dispatch or Channels) are optional runtime capabilities. Verify the exact installed product/version, supported repository access, data handling, permissions, cancellation, reconnect behavior, artifacts, logs and billing before use. Do not assume these modes are interchangeable or available to every account.
+- **Self-hosted Hub worker:** executes on an approved remote host behind the existing control-plane/worker trust boundary. The Hub owns run policy; Engineering OS owns task state; the worker receives only task-scoped credentials, files and tools.
+- **SSH/Tmux/Herdr operator access:** provides human access to an approved machine or persistent terminal session. It does not establish worker isolation, task completion, authorization or acceptance. Use company-managed hosts only for company data.
+
+Before a remote pilot, verify host identity and ownership, repository/data classification, source-code residency, secret handling, network egress, worktree isolation, resource/time limits, cancellation/recovery, audit evidence and cost attribution. Never transfer credentials through prompts, workspace files or terminal-pane automation. A remote session must not bypass the same write scopes, policy checks, independent verification or human approval required locally.
+
+Reuse the [Remote AI Hub architecture](remote-ai-hub-architecture.md) and [implementation plan](remote-ai-hub-implementation-plan.md) for self-hosted workers, and the [Herdr operator guide](herdr-multi-agent-terminal-workspace.md) for supervised SSH terminal access. Keep provider-native remote modes behind the existing runtime adapter and capability-evidence contracts; do not create a second remote-session manager in this repository.
+
 ## 7. Hooks, MCP and Dify
 
 ### Hooks
@@ -317,3 +330,5 @@ This section exists to prevent a future agent from mistaking several parallel dr
 - [Claude Code automation and hooks playbook](claude-code-automation-and-hooks-playbook.md), [event-driven MCP automation](claude-code-event-driven-mcp-automation.md) and [hook debugging](hook-debugging.md)
 - [Agent architecture and safe operations](ai-native-agent-architecture-and-safe-operations.md)
 - [Supervised local agent execution worker](supervised-local-agent-execution-worker.md)
+- [Remote AI Hub architecture](remote-ai-hub-architecture.md) and [implementation plan](remote-ai-hub-implementation-plan.md)
+- [Herdr multi-agent terminal workspace](herdr-multi-agent-terminal-workspace.md)
