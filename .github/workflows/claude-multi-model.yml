@@ -1,0 +1,33 @@
+name: Claude multi-model pack
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "packs/claude-multi-model/**"
+      - "installer/copy-into.sh"
+      - "copy-into.sh"
+      - ".github/workflows/claude-multi-model.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "packs/claude-multi-model/**"
+      - "installer/copy-into.sh"
+      - "copy-into.sh"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run pack checks
+        run: bash packs/claude-multi-model/check.sh

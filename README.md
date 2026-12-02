@@ -185,7 +185,7 @@ The Claude-only execution profile routes tasks across runtime-verified Haiku, So
 - [Routing policy](registry/claude-routing-policy.json)
 - [Runtime capability example](registry/claude-runtime-capabilities.example.json)
 
-Phase 11 contains 7 milestones (C1–C7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
+Phase 11 contains 7 milestones (I1–I7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
 
 Historical Phase 11 checkpoint: the registry contained 46 milestones across Phases 1–11. This snapshot is superseded by the current 54-milestone registry above; contract delivery and runtime evidence remain separate.
 

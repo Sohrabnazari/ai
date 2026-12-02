@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_kind": "synthetic",
+  "snapshot_id": "snapshot-example-premium-001",
+  "provider_id": "claude-code",
+  "account_ref": "acct_a1b2c3d4e5f6",
+  "account_state": "connected",
+  "selected_for_execution": true,
+  "auth_mode": "native_subscription",
+  "billing_mode": "subscription",
+  "plan": {
+    "status": "verified",
+    "provider_plan_id": "example-plan-max",
+    "display_name": "Example Max (synthetic)",
+    "tier_class": "premium",
+    "evidence_source": "provider_documented_cli",
+    "evidence_ref": "synthetic-evidence-plan-001",
+    "observed_at": "2026-11-29T12:00:00Z"
+  },
+  "entitlements": [
+    {
+      "capability_id": "model:haiku",
+      "status": "available",
+      "evidence_state": "verified",
+      "evidence_source": "runtime_probe",
+      "evidence_ref": "synthetic-evidence-haiku",
+      "observed_at": "2026-11-29T12:00:00Z"
+    },
+    {
+      "capability_id": "model:sonnet",
+      "status": "available",
+      "evidence_state": "verified",
+      "evidence_source": "runtime_probe",
+      "evidence_ref": "synthetic-evidence-sonnet",
+      "observed_at": "2026-11-29T12:00:00Z"
+    },
+    {
+      "capability_id": "model:opus",
+      "status": "available",
+      "evidence_state": "verified",
+      "evidence_source": "runtime_probe",
+      "evidence_ref": "synthetic-evidence-opus",
+      "observed_at": "2026-11-29T12:00:00Z"
+    },
+    {
+      "capability_id": "parallel_sessions:2",
+      "status": "unknown",
+      "evidence_state": "unavailable",
+      "evidence_source": "unknown",
+      "evidence_ref": null,
+      "observed_at": "2026-11-29T12:00:00Z"
+    }
+  ],
+  "runtime_compatibility": {
+    "evidence_state": "passed",
+    "adapter_version": "example-adapter-0.1.0",
+    "cli_version": "example-cli-0.0.0",
+    "tested_at": "2026-11-29T12:00:00Z",
+    "evidence_ref": "synthetic-runtime-check-001"
+  },
+  "observed_at": "2026-11-29T12:00:00Z",
+  "expires_at": "2026-11-30T12:00:00Z",
+  "privacy": {
+    "raw_account_identifiers_saved": false,
+    "credentials_saved": false,
+    "browser_state_saved": false,
+    "private_usage_exports_saved": false
+  }
+}

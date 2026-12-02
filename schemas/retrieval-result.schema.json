@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Retrieval result",
+  "type": "object",
+  "required": [
+    "query_id",
+    "scope",
+    "retrieval_config_version",
+    "data_snapshot",
+    "generated_at",
+    "results"
+  ],
+  "properties": {
+    "query_id": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "project_id"
+      ],
+      "properties": {
+        "workspace_id": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "retrieval_config_version": {
+      "type": "string"
+    },
+    "data_snapshot": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "knowledge_item_id",
+          "rank",
+          "score",
+          "channels",
+          "sources"
+        ],
+        "properties": {
+          "knowledge_item_id": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0
+          },
+          "channels": {
+            "type": "object",
+            "required": [
+              "lexical_rank",
+              "vector_rank",
+              "rrf_score"
+            ],
+            "properties": {
+              "lexical_rank": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "vector_rank": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "rrf_score": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_id",
+                "locator"
+              ],
+              "properties": {
+                "source_id": {
+                  "type": "string"
+                },
+                "locator": {
+                  "type": "string"
+                },
+                "excerpt_hash": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "trust_state": {
+            "enum": [
+              "unreviewed",
+              "verified",
+              "rejected",
+              "superseded"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

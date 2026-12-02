@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/project-attachment.schema.json",
+  "title": "Claude project profile projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "provider",
+    "execution",
+    "roles",
+    "integrations",
+    "selectedPacks",
+    "selectedSkills",
+    "authentication"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "profileId": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtime",
+        "planFamily"
+      ],
+      "properties": {
+        "runtime": {
+          "const": "claude-code"
+        },
+        "planFamily": {
+          "const": "max"
+        }
+      }
+    },
+    "execution": {
+      "type": "object"
+    },
+    "roles": {
+      "type": "object"
+    },
+    "integrations": {
+      "type": "object"
+    },
+    "selectedPacks": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+    },
+    "selectedSkills": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+    },
+    "authentication": {
+      "const": "local-interactive-not-projected"
+    }
+  }
+}
