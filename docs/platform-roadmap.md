@@ -106,7 +106,7 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 - 6 open draft-PR milestones (F2–F7).
 - 8 in-progress milestones across Brain, Engineering OS, Hub preflight, and Agent Intelligence.
 - 30 planned milestones.
-- 1 complete C1 contract milestone; its runtime remains unimplemented.
+- 1 complete C11 contract milestone; its runtime remains unimplemented.
 
 ~~~mermaid
 xychart-beta
@@ -244,7 +244,7 @@ This chart reports milestone state, not implementation effort. A1 is not complet
 | Open stacked draft PR | 6 | 13.04% |
 | In progress | 8 | 17.39% |
 | Planned | 30 | 65.22% |
-| Contract complete (C1; runtime pending) | 1 | 2.17% |
+| Contract complete (C11; runtime pending) | 1 | 2.17% |
 | **Total** | **46** | **100%** |
 
 Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
@@ -256,19 +256,19 @@ This is a seven-phase, single-subscription optimization workstream under Agent I
 
 | ID | Deliverable | State | Exit evidence |
 |---|---|---|---|
-| C1 | Usage event and benchmark contracts, redacted baseline definition, Claude-only policy pack and skill | Complete (contract only) | Schemas, synthetic fixtures, validator, pack, skill, and CI step |
-| C2 | Local session/hook ingestion and subscription-mode reconciliation | Planned | Append-only normalized events; no prompt/response content; billing mode explicit |
-| C3 | Explainable task classifier and Claude model routing | Planned | Version-verified aliases, route reasons, fail-closed behavior |
-| C4 | Context retrieval, session handoff, duplicate-work reduction, cache-aware prompts | Planned | Equivalent golden tasks show reduced redundant context without quality regression |
-| C5 | Bounded Claude subagents, dependency scheduling, isolated worktrees | Planned | Two-worker baseline; third worker only after benchmark evidence |
-| C6 | Controlled benchmark runner, quality metrics, usage analytics and chart data | Planned | Repeatable same-task baseline/optimized comparisons with sample size |
-| C7 | Allowance guardrails, runbooks, dashboard integration and continuous calibration | Planned | Subscription-only execution and human approval gates verified |
+| C11 | Usage event and benchmark contracts, redacted baseline definition, Claude-only policy pack and skill | Complete (contract only) | Schemas, synthetic fixtures, validator, pack, skill, and CI step |
+| C12 | Local session/hook ingestion and subscription-mode reconciliation | Planned | Append-only normalized events; no prompt/response content; billing mode explicit |
+| C13 | Explainable task classifier and Claude model routing | Planned | Version-verified aliases, route reasons, fail-closed behavior |
+| C14 | Context retrieval, session handoff, duplicate-work reduction, cache-aware prompts | Planned | Equivalent golden tasks show reduced redundant context without quality regression |
+| C15 | Bounded Claude subagents, dependency scheduling, isolated worktrees | Planned | Two-worker baseline; third worker only after benchmark evidence |
+| C16 | Controlled benchmark runner, quality metrics, usage analytics and chart data | Planned | Repeatable same-task baseline/optimized comparisons with sample size |
+| C17 | Allowance guardrails, runbooks, dashboard integration and continuous calibration | Planned | Subscription-only execution and human approval gates verified |
 
-### C1 progress and implementation boundary
+### C11 progress and implementation boundary
 
 - Contract/documentation delivery: 1 of 7 phases complete (14.3%).
 - Runtime/evidence delivery: 0 of 7 phases complete (0%).
-- C1 does not claim a live collector, subscription quota API, router, scheduler, or dashboard.
+- C11 does not claim a live collector, subscription quota API, router, scheduler, or dashboard.
 - Historical workload proportions are normalized and redacted; absolute token counts and spend are not committed.
 - The 25% per-task reduction / 33.3% throughput improvement is a benchmark hypothesis, not a measured result.
 

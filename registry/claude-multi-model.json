@@ -1,0 +1,5 @@
+{
+  "id": "claude-multi-model",
+  "path": "packs/claude-multi-model",
+  "manifest": "packs/claude-multi-model/manifest.json"
+}

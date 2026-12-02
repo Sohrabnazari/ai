@@ -119,11 +119,11 @@ def main() -> None:
         if item["id"] in EXPECTED_PHASES
     }
     if phases != EXPECTED_PHASES:
-        fail(f"roadmap must include all seven C1-C7 milestones; found {sorted(phases)}")
+        fail(f"roadmap must include all seven C11-C17 milestones; found {sorted(phases)}")
 
     print(
         "Validated Claude Code usage-event contract, efficiency-benchmark contract, "
-        "synthetic fixtures, and all seven C1-C7 roadmap milestones."
+        "synthetic fixtures, and all seven C11-C17 roadmap milestones."
     )
 
 

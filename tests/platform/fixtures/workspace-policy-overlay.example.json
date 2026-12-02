@@ -1,0 +1,14 @@
+{
+  "workspace": {
+    "code_roots": [
+      "Code",
+      "Projects"
+    ],
+    "knowledge_roots": [
+      "Brain",
+      "Memory",
+      "Planning",
+      "Documentation"
+    ]
+  }
+}

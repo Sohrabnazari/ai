@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — Claude Ultra Engineering Efficiency (Phase C1)
+## Unreleased — Claude Ultra Engineering Efficiency (Phase C11)
 
 - Added a seven-phase Claude Ultra subscription-only efficiency workstream under Agent Intelligence.
 - Added normalized Claude Code usage-event and efficiency-benchmark JSON Schemas.
@@ -8,7 +8,7 @@
 - Added a Claude-only capability pack and installable skill for model routing, context/cache efficiency, and bounded concurrency.
 - Documented subscription/API billing separation, explicit allowance-observation provenance, and the prohibition on inferring quota from token counts.
 - Kept runtime collectors, orchestration, storage, and dashboards in the separate AI Coding Hub boundary.
-- C1 contract foundation is complete; C2–C7 remain planned. Runtime implementation remains 0/7 phases.
+- C11 contract foundation is complete; C12–C17 remain planned. Runtime implementation remains 0/7 phases.
 
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
 

@@ -1,19 +1,87 @@
 {
   "schema_version": "1.0.0",
   "event_id": "synthetic-usage-001",
-  "occurred_at": "2026-11-29T12:00:00Z",
-  "source": { "kind": "claude-code-session", "capture_mode": "synthetic-fixture", "version": "fixture" },
+  "project_id": "fixture-project",
+  "task_id": "fixture-task",
+  "run_id": "fixture-run-1",
+  "parent_run_id": null,
+  "attempt": 1,
+  "agent_id": "implementer-1",
+  "parent_agent_id": "coordinator-1",
+  "role": "implementer",
   "provider": "anthropic",
+  "model": {
+    "requested_alias": "sonnet",
+    "resolved_model_id": "fixture-model-id",
+    "route_reason": "routine implementation fixture"
+  },
+  "model_version": null,
+  "transport": "api",
+  "endpoint": "responses",
+  "provider_request_id": "fixture-request-id",
+  "provider_session_id": null,
+  "pricing_snapshot_id": "pricing-2026-11-29",
+  "started_at": "2026-11-29T10:00:00Z",
+  "ended_at": "2026-11-29T10:00:02Z",
+  "duration_ms": 2000,
+  "status": "succeeded",
+  "tokens": {
+    "input": 1200,
+    "output": 240,
+    "cache_read": 8000,
+    "cache_write": 1000,
+    "reasoning": null,
+    "cache_creation_input": 160,
+    "cache_read_input": 4200
+  },
+  "cost": {
+    "amount": 0.0012,
+    "currency": "USD",
+    "basis": "provider_reported",
+    "reconciled_amount": null,
+    "reconciled_at": null
+  },
+  "retry": {
+    "is_retry": false,
+    "retry_reason": null,
+    "retry_of_run_id": null
+  },
+  "task_outcome": "not_final",
+  "metadata": {
+    "fixture": true,
+    "contains_private_prompt": false
+  },
+  "occurred_at": "2026-11-29T12:00:00Z",
+  "source": {
+    "kind": "claude-code-session",
+    "capture_mode": "synthetic-fixture",
+    "version": "fixture"
+  },
   "product": "claude-code",
   "billing_mode": "subscription",
   "subscription_plan": "ultra",
   "session_id": "redacted-session",
   "project_ref": "fixture-project",
   "task_ref": "TASK-SYNTHETIC-001",
-  "model": { "requested_alias": "sonnet", "resolved_model_id": "fixture-model-id", "route_reason": "routine implementation fixture" },
-  "agent": { "role": "implementer", "is_subagent": false, "parent_session_ref": null },
-  "tokens": { "input": 1200, "output": 240, "cache_creation_input": 160, "cache_read_input": 4200 },
-  "execution": { "duration_ms": 95000, "tool_call_count": 5, "compaction_count": 0 },
-  "allowance_observation": { "source": "unavailable", "observed_at": "2026-11-29T12:00:00Z", "remaining_percent": null },
-  "outcome": { "status": "succeeded", "verification": "passed", "rework_count": 0, "human_intervention_count": 1 }
+  "agent": {
+    "role": "implementer",
+    "is_subagent": false,
+    "parent_session_ref": null
+  },
+  "execution": {
+    "duration_ms": 95000,
+    "tool_call_count": 5,
+    "compaction_count": 0
+  },
+  "allowance_observation": {
+    "source": "unavailable",
+    "observed_at": "2026-11-29T12:00:00Z",
+    "remaining_percent": null
+  },
+  "outcome": {
+    "status": "succeeded",
+    "verification": "passed",
+    "rework_count": 0,
+    "human_intervention_count": 1
+  }
 }

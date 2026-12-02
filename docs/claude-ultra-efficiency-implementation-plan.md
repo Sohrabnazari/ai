@@ -8,25 +8,25 @@ One Claude Ultra subscription, one Anthropic account, Claude Code execution, no 
 
 | Phase | Milestone | Deliverables | Exit criteria | Initial state |
 |---|---|---|---|---|
-| C1 | Usage intelligence and baseline contracts | Architecture, event schema, benchmark schema, fixtures, validator, Claude-only policy pack | Schemas/fixtures validate; privacy and billing-mode invariants are explicit | Complete — repository contract only |
-| C2 | Usage ingestion and subscription reconciliation | Local session/hook collector, normalized event pipeline, billing-mode detection, allowance observation adapter | Events are append-only; no transcript content; subscription and API modes cannot be confused | Planned |
-| C3 | Intelligent Claude model routing | Task classifier, risk/complexity rubric, alias registry, routing audit, escalation policy | Every route is explainable; unsupported aliases fail closed; no cross-provider fallback | Planned |
-| C4 | Context and prompt-cache optimization | Project index integration, task-scoped retrieval, context package builder, session handoff, duplicate-work detection | Golden retrieval tasks show less redundant context without lower task quality; useful cache reuse retained | Planned |
-| C5 | Agent orchestration and concurrency | Native Claude Code subagent orchestration, dependency DAG, ownership checks, worktree lifecycle, retry/cancellation | Two-worker baseline validated first; three-worker mode enabled only with evidence; no overlapping write scopes | Planned |
-| C6 | Benchmarking and performance analytics | Golden task suite, baseline/optimized runner, quality scoring, usage aggregation, report/chart data | Repeatable runs compare equivalent tasks and include quality, rework, latency, and sample size | Planned |
-| C7 | Operational rollout and continuous optimization | Usage guardrails, alerts, runbooks, rollback, dashboard integration, monthly calibration | Subscription-only mode verified; budget/allowance controls tested; human approvals enforced | Planned |
+| C11 | Usage intelligence and baseline contracts | Architecture, event schema, benchmark schema, fixtures, validator, Claude-only policy pack | Schemas/fixtures validate; privacy and billing-mode invariants are explicit | Complete — repository contract only |
+| C12 | Usage ingestion and subscription reconciliation | Local session/hook collector, normalized event pipeline, billing-mode detection, allowance observation adapter | Events are append-only; no transcript content; subscription and API modes cannot be confused | Planned |
+| C13 | Intelligent Claude model routing | Task classifier, risk/complexity rubric, alias registry, routing audit, escalation policy | Every route is explainable; unsupported aliases fail closed; no cross-provider fallback | Planned |
+| C14 | Context and prompt-cache optimization | Project index integration, task-scoped retrieval, context package builder, session handoff, duplicate-work detection | Golden retrieval tasks show less redundant context without lower task quality; useful cache reuse retained | Planned |
+| C15 | Agent orchestration and concurrency | Native Claude Code subagent orchestration, dependency DAG, ownership checks, worktree lifecycle, retry/cancellation | Two-worker baseline validated first; three-worker mode enabled only with evidence; no overlapping write scopes | Planned |
+| C16 | Benchmarking and performance analytics | Golden task suite, baseline/optimized runner, quality scoring, usage aggregation, report/chart data | Repeatable runs compare equivalent tasks and include quality, rework, latency, and sample size | Planned |
+| C17 | Operational rollout and continuous optimization | Usage guardrails, alerts, runbooks, rollback, dashboard integration, monthly calibration | Subscription-only mode verified; budget/allowance controls tested; human approvals enforced | Planned |
 
 ## Dependencies
 
-- C1 precedes every other phase.
-- C2 provides trustworthy usage events for C3–C6.
-- C3 depends on Agent Intelligence agent-profile and provider-compatibility contracts (A2/A6).
-- C4 depends on the context-package contract (A4) and canonical Brain/Project Brain access boundaries.
-- C5 depends on Engineering OS ownership/concurrency contracts (E2/E3) and Hub worker preflight (H0).
-- C6 depends on C2–C5 and the Agent Intelligence evaluation workstream (A7).
-- C7 depends on C6 and the Hub runtime foundations (H1–H6).
+- C11 precedes every other phase.
+- C12 provides trustworthy usage events for C13–C16.
+- C13 depends on Agent Intelligence agent-profile and provider-compatibility contracts (A34/A38).
+- C14 depends on the context-package contract (A36) and canonical Brain/Project Brain access boundaries.
+- C15 depends on Engineering OS ownership/concurrency contracts (E2/E3) and Hub worker preflight (H0).
+- C16 depends on C12–C15 and the Agent Intelligence evaluation workstream (A39).
+- C17 depends on C16 and the Hub runtime foundations (H1–H6).
 
-## C1 implementation included in this repository branch
+## C11 implementation included in this repository branch
 
 - Provider-neutral usage-event and efficiency-benchmark schemas.
 - Synthetic fixtures that contain no private session data.

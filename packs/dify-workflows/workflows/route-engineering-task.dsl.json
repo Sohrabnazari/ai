@@ -1,0 +1,255 @@
+{
+  "app": {
+    "description": "Deterministic, policy-bounded routing recommendation. Does not call a model or route native IDE/CLI sessions.",
+    "icon": "🧩",
+    "icon_background": "#E4E7FF",
+    "mode": "workflow",
+    "name": "Engineering Task Router",
+    "use_icon_as_answer_icon": false
+  },
+  "dependencies": [],
+  "kind": "app",
+  "version": "0.7.0",
+  "workflow": {
+    "conversation_variables": [],
+    "environment_variables": [],
+    "features": {},
+    "graph": {
+      "edges": [
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "start",
+            "targetType": "code"
+          },
+          "id": "start-source-process-target",
+          "source": "start",
+          "sourceHandle": "source",
+          "target": "process",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "code",
+            "targetType": "end"
+          },
+          "id": "process-source-end-target",
+          "source": "process",
+          "sourceHandle": "source",
+          "target": "end",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        }
+      ],
+      "nodes": [
+        {
+          "data": {
+            "desc": "Caller-supplied, policy-scoped input.",
+            "selected": false,
+            "title": "Start",
+            "type": "start",
+            "variables": [
+              {
+                "label": "task id",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "text-input",
+                "variable": "task_id"
+              },
+              {
+                "label": "domain",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "text-input",
+                "variable": "domain"
+              },
+              {
+                "label": "risk",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "text-input",
+                "variable": "risk"
+              },
+              {
+                "label": "context size",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "text-input",
+                "variable": "context_size"
+              },
+              {
+                "label": "requires repo tools",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "text-input",
+                "variable": "requires_repo_tools"
+              },
+              {
+                "label": "max budget usd",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "number",
+                "variable": "max_budget_usd"
+              },
+              {
+                "label": "allowed aliases json",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "paragraph",
+                "variable": "allowed_aliases_json"
+              }
+            ]
+          },
+          "height": 210,
+          "id": "start",
+          "position": {
+            "x": 30,
+            "y": 240
+          },
+          "positionAbsolute": {
+            "x": 30,
+            "y": 240
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "code": "import json\n\ndef main(task_id: str, domain: str, risk: str, context_size: str, requires_repo_tools: str, max_budget_usd: float, allowed_aliases_json: str) -> dict:\n    allowed = json.loads(allowed_aliases_json or '[\"fast\", \"balanced\", \"reasoning\"]')\n    if not isinstance(allowed, list) or not all(x in (\"fast\", \"balanced\", \"reasoning\") for x in allowed):\n        return {\"result_json\": json.dumps({\"status\": \"invalid_policy\", \"reason\": \"allowed_aliases_json must contain only fast, balanced, reasoning\"}, sort_keys=True)}\n    allowed = list(dict.fromkeys(allowed))\n    domain = (domain or \"unknown\").strip().lower()\n    risk = (risk or \"unknown\").strip().lower()\n    context_size = (context_size or \"unknown\").strip().lower()\n    needs_tools = str(requires_repo_tools).strip().lower() in (\"true\", \"1\", \"yes\")\n    high_risk = risk in (\"high\", \"critical\") or domain == \"security\"\n    if high_risk:\n        preferred = \"reasoning\"\n        rationale = \"High/critical risk or security work requires the reasoning route.\"\n    elif context_size == \"very_large\":\n        preferred = \"reasoning\"\n        rationale = \"Very large context requires the reasoning route.\"\n    elif context_size == \"large\" or needs_tools or domain in (\"frontend\", \"backend\", \"test\"):\n        preferred = \"balanced\"\n        rationale = \"Implementation work, repository tools, or large context uses the balanced route.\"\n    else:\n        preferred = \"fast\"\n        rationale = \"Low-risk lightweight work uses the fast route.\"\n    if preferred in allowed:\n        selected = preferred\n    elif high_risk:\n        selected = None\n    else:\n        selected = next((x for x in (\"balanced\", \"fast\", \"reasoning\") if x in allowed), None)\n    status = \"recommended\" if selected else \"blocked_no_safe_route\"\n    result = {\n        \"task_id\": task_id,\n        \"status\": status,\n        \"recommended_alias\": selected,\n        \"fallback_alias\": None,\n        \"rationale\": rationale if selected else rationale + \" No permitted safe alias is available; the workflow will not expand the allowlist.\",\n        \"requires_human_approval\": high_risk or selected is None,\n        \"policy_flags\": [\"high_risk\"] if high_risk else [],\n        \"allowed_aliases\": allowed,\n        \"budget_ceiling_usd\": max_budget_usd,\n        \"decision_method\": \"deterministic_policy\",\n        \"provider_model_resolution\": \"hub_owned\",\n        \"native_cli_routing\": False\n    }\n    return {\"result_json\": json.dumps(result, sort_keys=True)}",
+            "code_language": "python3",
+            "desc": "Deterministic, policy-bounded routing recommendation. Does not call a model or route native IDE/CLI sessions.",
+            "outputs": {
+              "result_json": {
+                "children": null,
+                "type": "string"
+              }
+            },
+            "selected": false,
+            "title": "Validate and process",
+            "type": "code",
+            "variables": [
+              {
+                "value_selector": [
+                  "start",
+                  "task_id"
+                ],
+                "variable": "task_id"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "domain"
+                ],
+                "variable": "domain"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "risk"
+                ],
+                "variable": "risk"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "context_size"
+                ],
+                "variable": "context_size"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "requires_repo_tools"
+                ],
+                "variable": "requires_repo_tools"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "max_budget_usd"
+                ],
+                "variable": "max_budget_usd"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "allowed_aliases_json"
+                ],
+                "variable": "allowed_aliases_json"
+              }
+            ]
+          },
+          "height": 90,
+          "id": "process",
+          "position": {
+            "x": 360,
+            "y": 240
+          },
+          "positionAbsolute": {
+            "x": 360,
+            "y": 240
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "desc": "JSON string matching the workflow output contract.",
+            "outputs": [
+              {
+                "value_selector": [
+                  "process",
+                  "result_json"
+                ],
+                "value_type": "string",
+                "variable": "result_json"
+              }
+            ],
+            "selected": false,
+            "title": "End",
+            "type": "end"
+          },
+          "height": 90,
+          "id": "end",
+          "position": {
+            "x": 690,
+            "y": 240
+          },
+          "positionAbsolute": {
+            "x": 690,
+            "y": 240
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        }
+      ],
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 0.8
+      }
+    }
+  }
+}

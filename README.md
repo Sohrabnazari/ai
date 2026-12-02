@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The integrated roadmap tracks 46 milestones: 1 merged foundation, 6 open stacked draft-PR milestones, 8 in-progress milestones, 30 planned milestones, and 1 complete C1 contract milestone. Counts represent delivery states, not effort-weighted completion. CI validates roadmap, contracts, Agent Intelligence, and Claude Ultra efficiency with python3 tests/platform/validate_roadmap.py, python3 tests/platform/validate_contracts.py, python3 tests/platform/validate_agent_intelligence.py, and python3 tests/platform/validate_claude_efficiency.py.
+The integrated roadmap tracks 46 milestones: 1 merged foundation, 6 open stacked draft-PR milestones, 8 in-progress milestones, 30 planned milestones, and 1 complete C11 contract milestone. Counts represent delivery states, not effort-weighted completion. CI validates roadmap, contracts, Agent Intelligence, and Claude Ultra efficiency with python3 tests/platform/validate_roadmap.py, python3 tests/platform/validate_contracts.py, python3 tests/platform/validate_agent_intelligence.py, and python3 tests/platform/validate_claude_efficiency.py.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
