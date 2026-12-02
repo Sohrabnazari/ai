@@ -809,7 +809,7 @@ def cmd_quota_report(args: argparse.Namespace) -> int:
             continue
         total += 1
         name = event.get("provider", "unknown")
-        summary = providers.setdefault(name, {"invocations": 0, "quota_snapshots": 0, "last_snapshot": None, "reported_tokens": 0})
+        summary = providers.setdefault(name, {"invocations": 0, "quota_snapshots": 0, "account_attestations": 0, "last_snapshot": None, "last_account_attestation": None, "reported_tokens": 0})
         if event.get("event") == "invocation":
             summary["invocations"] += 1
             usage = event.get("usage_stats", {})
@@ -821,6 +821,13 @@ def cmd_quota_report(args: argparse.Namespace) -> int:
                 "status": event.get("status"),
                 "remaining": event.get("remaining"),
                 "reset_at": event.get("reset_at"),
+                "source": event.get("source"),
+            }
+        elif event.get("event") == "account_attestation":
+            summary["account_attestations"] += 1
+            summary["last_account_attestation"] = {
+                "timestamp": event.get("timestamp"),
+                "plan_tier": event.get("plan_tier"),
                 "source": event.get("source"),
             }
     print(json.dumps({"events": total, "ledger": str(path), "providers": providers}, indent=2))
