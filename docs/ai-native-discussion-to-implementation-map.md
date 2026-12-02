@@ -189,12 +189,61 @@ A plan name alone does not prove model access, tool access, context size, concur
 
 The existing P7 usage/recovery authority remains responsible for remaining allowance and pause/resume. P8 supplies entitlement evidence. P9 evaluates eligibility. Existing routing/budget owners make the final deterministic dispatch decision. Do not create another usage ledger or router.
 
+### Provider-neutral usage gate: contract-to-runtime handoff
+
+PR #154 adds the missing Phase 13 Q5 artifact: a provider-neutral, run-scoped usage decision contract and offline evaluator. Treat it as a contract boundary, not a claim that all providers expose machine-readable subscription quotas.
+
+**Canonical ownership**
+
+| Concern | Authoritative owner | What an implementation agent must not do |
+|---|---|---|
+| Account alias, authentication, subscription and plan entitlement | P8 account snapshot / entitlement contracts | Re-discover identity or infer plan from CLI presence |
+| Current allowance, native window, freshness and pause/continue decision | P7 usage-gate contract; provider-neutral extension proposed in PR #154 | Create another usage ledger or reuse a previous run's decision |
+| Runtime capability and tested concurrency | P6 runtime evidence and P13 capacity evidence | Infer concurrency from a premium tier or quota multiplier |
+| Task eligibility, budget, permissions and dispatch | P9 and existing router / Hub policy | Let a usage observation or model decide authorize execution |
+| Provider source support | Official source matrix and documented provider interfaces | Scrape private account pages, reverse-engineer endpoints or invent CLI/API capabilities |
+
+The PR #154 contract keeps these dimensions separate:
+
+- Provider and product identity, with an opaque local account reference.
+- Billing mode (subscription, included, API-metered, managed-workspace, local, unknown).
+- Run/task/attempt identity so a decision cannot silently authorize a different attempt.
+- Usage state, provider-native window, observation timestamp, source, confidence and availability.
+- Optional remaining ratio/reset time and an opaque shared-pool reference.
+- Explicit fail-closed decision and privacy assertions.
+
+**Decision rule:** only a fresh, authoritative, available signal from a documented provider API or provider CLI, combined with subscription/included billing, can produce continue. Unknown, unavailable, stale, future-dated, estimated or operator-attested evidence requires human review or pause. A manual UI observation is useful operational evidence but is not automatically authoritative. Preserve native windows; never compare or sum raw quota units across providers.
+
+**Important implementation boundaries**
+
+- A plan/tier is entitlement evidence, not remaining-usage evidence and not a concurrency grant.
+- API-metered usage, managed-workspace billing and local execution are not subscription allowance.
+- Grok and Cursor may refer to the same X Subscription pool through an opaque reference; this does not permit quota aggregation, transfer, parallelization or identity rotation.
+- The synthetic Grok CLI fixture is contract-test data only. It does not establish that xAI publishes a supported CLI usage interface.
+- The current source register does not establish five verified provider-neutral usage adapters. Keep unsupported provider signals unknown until an official, documented, terms-compliant read-only source is verified.
+- No account IDs, emails, credentials, cookies, raw account HTML, private usage exports or real account snapshots belong in the public repository.
+
+**Next implementation sequence (not a new Phase 13 work package)**
+
+| Order | Work item | Dependency | Acceptance evidence |
+|---|---|---|---|
+| 1 | Review and stabilize PR #154 schema/evaluator against P7 semantics | P7 contract owner + PR review | Schema/contract review, offline tests, explicit compatibility mapping |
+| 2 | Integrate provider-neutral decisions into the existing P13 capacity adapter | Step 1; P8/P7/P13 ownership | Adapter consumes one fresh decision per run/attempt; existing Claude path remains backward-compatible; unknown fails closed |
+| 3 | Add provider adapters only for officially documented read-only usage surfaces | Source matrix update and terms review per provider | Source URL/version, supported fields, freshness semantics, negative tests and provenance |
+| 4 | Verify local account evidence with operator authorization | Steps 2–3; local credentials supplied by operator | Sanitized local report; no private account data committed; explicit unknowns retained |
+| 5 | Validate concurrency and dispatch through existing gates | P6 runtime evidence, P9 policy, operator approval | One-session baseline, bounded canaries, independent quality checks and approval record |
+
+Do not skip directly from a passing synthetic fixture to live provider execution. Contract coverage, verified source adapters, real account evidence, runtime concurrency evidence and dispatch authorization are separate acceptance states.
+
 ### Benefits
 
 - Avoids unexpected spend and incorrect premium-tier assumptions.
 - Prevents a provider label from being treated as runtime capability.
 - Makes unknown/stale account evidence visible and safe.
 - Allows multi-provider execution without leaking credentials or private account data.
+- Prevents a stale usage decision from being reused across tasks or attempts.
+- Gives future agents a concrete integration order while preserving P7/P8/P9/P13 ownership.
+- Makes the difference between a documented source, an offline contract, a verified adapter and live operational evidence measurable.
 
 ## 8. Implementation-agent execution contract
 
