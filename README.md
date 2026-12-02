@@ -175,6 +175,7 @@ A reusable, human-governed capability for professional profile audits, evidence-
 - [Data model](docs/personal-visibility-data-model.md)
 - [Ten-subphase delivery plan and progress](docs/personal-visibility-roadmap.md)
 - [Account-aware social growth and verified plan entitlements](docs/personal-visibility-account-aware-growth.md)
+- [V8b read-only profile audit and 30-day experiment planner](docs/personal-visibility-v8b.md)
 
 R10.5 adds a local-private account capture and plan-aware report CLI. It records only operator-confirmed plan/entitlement/access facts; it does not connect accounts or perform external actions:
 
