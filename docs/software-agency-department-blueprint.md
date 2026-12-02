@@ -67,6 +67,22 @@ flowchart TD
 
 A stage can be blocked, returned for clarification or closed. Do not fabricate a linear success state when evidence is missing. Keep stage-specific opportunity/proposal status in the domain integration that owns it; once work becomes engineering execution, Engineering OS remains the task-state authority.
 
+### Engineering delivery sub-lifecycle
+
+The commercial agency lifecycle above governs opportunity intake, qualification, proposal and client handover. Once a project is approved, its **software-engineering delivery** follows this focused nine-stage workflow. This is a nested project workflow, not a replacement for the agency lifecycle or Engineering OS.
+
+1. **Discovery and intake:** clarify the request, current system, users, constraints and desired outcome; record unknowns and source evidence.
+2. **Product definition:** prepare the PRD or lightweight brief, user stories, non-goals, acceptance examples and success measures; obtain product-owner approval.
+3. **Research and architecture:** inspect the repository and canonical docs, compare options, define module boundaries and interfaces, record ADRs and failure/migration strategy; obtain approval for material trade-offs.
+4. **UX/UI design:** define user journeys, information architecture, responsive layouts, loading/empty/error states, accessibility and design-system constraints before implementation where the change needs a user interface.
+5. **Planning and task DAG:** decompose approved work into dependency-aware tasks with one owner, explicit file scopes, base revisions, isolated worktrees, test-impact plans, budgets and exit criteria.
+6. **Implementation:** build a thin vertical slice, use TDD/short feedback loops and run bounded independent tasks concurrently only after shared contracts are agreed.
+7. **Testing and independent review:** run checks selected from project metadata, capture commands and exit codes, perform security/accessibility/browser checks as applicable, and use a reviewer independent from the builder.
+8. **Delivery:** prepare the PR, evidence bundle, release notes and rollback plan; merge, release and deployment remain human-approved.
+9. **Knowledge compounding:** update project docs/ADRs and propose reusable skills or Brain notes only from verified evidence, preserving scope, provenance and owner-reviewed promotion.
+
+Each stage must have explicit inputs, outputs, owner, acceptance gate, failure/return path and evidence. Stages may be skipped only when the change genuinely does not need them; document the reason. Parallelism is allowed inside a stage only for dependency-ready tasks with disjoint write scopes and isolated worktrees. Reuse Engineering OS for task state, AI Hub for run state/policy/budget/audit, Agent Intelligence for role contracts and the existing Brain for scoped knowledge. Do not create another nine-stage engine or state store.
+
 ## 3. Specialist team design
 
 Use stable provider-neutral Agent Intelligence roles. These are profiles and skill bundles, not a mandate to create a permanent bot for every title.
