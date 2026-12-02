@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately. Phase 12 P8 adds local-private provider account entitlement discovery; real account identities and snapshots are excluded from this public repository.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately. Phase 12 P8 adds verified account entitlement evidence and fail-closed feature eligibility; live account-source verification remains separate.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -417,7 +417,7 @@
     },
     {
       "id": "portable-claude-runtime",
-      "name": "Portable Claude workstation and account entitlements (Phase 12)",
+      "name": "Portable Claude Max machine kit (Phase 12)",
       "items": [
         {
           "id": "P1",
@@ -479,13 +479,13 @@
         },
         {
           "id": "P8",
-          "title": "Provider account entitlement, premium-tier discovery, and capability-aware eligibility",
+          "title": "Verified account entitlements and adaptive capability routing",
           "state": "in_progress",
           "depends_on": [
             "P6",
             "P7"
           ],
-          "evidence": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29"
+          "evidence": "feat/phase-12-p8-verified-account-entitlements-2026-11-29"
         }
       ]
     },
