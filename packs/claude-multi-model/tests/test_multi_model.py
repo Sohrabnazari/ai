@@ -449,6 +449,18 @@ class MultiModelCliTests(unittest.TestCase):
         route = self.cli("route", "--task-type", "review", check=False)
         self.assertEqual(route.returncode, 2)
         self.assertEqual(json.loads(route.stdout)["fallback_order_checked"][0]["reason"], "plan-tier-unknown-or-stale")
+
+    def test_codex_plan_attestation_expires_after_30_days(self):
+        self.cli("account", "attest", "--provider", "codex", "--plan-tier", "free", "--source", "chatgpt-settings-plan")
+        repo_key = hashlib.sha256(str(self.root.resolve()).encode("utf-8")).hexdigest()[:16]
+        ledger = self.state / "ai-multi-model" / repo_key / "usage.jsonl"
+        event = json.loads(ledger.read_text().splitlines()[0])
+        event["timestamp"] = "2000-01-01T00:00:00+00:00"
+        ledger.write_text(json.dumps(event) + "\\n")
+        report = json.loads(self.cli("account", "report", "--provider", "codex").stdout)
+        self.assertFalse(report["fresh"])
+        self.assertIsNone(report["entitlements"])
+
     def test_cursor_browser_subscription_worker_uses_read_only_ask_mode(self):
         config_path = self.root / ".ai/multi-model.json"
         config = json.loads(config_path.read_text())
