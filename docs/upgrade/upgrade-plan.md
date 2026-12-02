@@ -65,6 +65,14 @@ After each upgrade run the matching checks in the validation checklist.
 
 Keep v24.22.2 installed until every project is confirmed on the chosen line.
 
+### Other global npm packages
+
+After step 1, update the packages that are not duplicates of a standalone install:
+
+    npm -g install ccusage@20.1.2 npm@12.2.3
+
+Hold two of them back: `npkill` 1.0.0 is a major release, so read its notes first, and `cf` 1.0.0-rc.7 is a release candidate. Do not use the single combined command that `ncu` prints, because it would also reinstall the Codex and pnpm npm copies that step 1 removes. Run this under the Node line that is the default (v26).
+
 ## Step 4: MCP compatibility
 
 Do not enable MCP Tasks, elicitation or other 2026-07-28 features in this step. First collect evidence.
