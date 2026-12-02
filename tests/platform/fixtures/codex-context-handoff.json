@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "handoff_id": "fixture-context-001",
+  "created_at": "2026-11-29T12:00:00Z",
+  "source": {
+    "provider": "openai",
+    "client": "chatgpt-web",
+    "conversation_title": "Synthetic project planning conversation",
+    "conversation_id": "fixture-conversation-001",
+    "capture_method": "manual-summary"
+  },
+  "project": {
+    "name": "Example project",
+    "repository": "https://github.com/example/project",
+    "branch": "main"
+  },
+  "scope": "project",
+  "summary": "Synthetic fixture only. Preserve current behavior while implementing a small, reviewable feature.",
+  "current_task": {
+    "title": "Implement a sample feature",
+    "status": "ready",
+    "description": "Use this fixture to verify the context handoff renderer. It contains no real project or user data."
+  },
+  "goals": ["Keep the implementation incremental."],
+  "requirements": ["Preserve existing public interfaces."],
+  "constraints": ["Use the repository's existing conventions."],
+  "non_goals": ["Do not introduce a new runtime service."],
+  "decisions": [
+    {
+      "id": "DEC-001",
+      "status": "confirmed",
+      "decision": "Keep the handoff as project-local Markdown files.",
+      "rationale": "Codex can read explicitly referenced workspace files.",
+      "alternatives": ["Attempt direct private-chat access."]
+    }
+  ],
+  "open_questions": ["Which integration should be implemented next?"],
+  "acceptance_criteria": ["The generated files preserve the context and provenance.", "Existing output directories are never overwritten."],
+  "next_steps": ["Review the generated Markdown.", "Start Codex in the target repository and reference the handoff directory."],
+  "relevant_files": [
+    {
+      "path": "README.md",
+      "reason": "Repository setup and usage instructions."
+    }
+  ],
+  "risks": ["A conversation summary may contain unverified assumptions."],
+  "review": {
+    "review_status": "user-reviewed",
+    "sensitive_data_reviewed": true,
+    "raw_transcript_included": false
+  }
+}

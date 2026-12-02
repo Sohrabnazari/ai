@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Personal Visibility OS identity profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "visibility_preferences",
+    "professional",
+    "personal_interests",
+    "privacy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "public_positioning": {
+      "type": "string"
+    },
+    "visibility_preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "career_weight",
+        "personal_weight",
+        "channels"
+      ],
+      "properties": {
+        "career_weight": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "personal_weight": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "channels": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "linkedin",
+              "github",
+              "personal_website",
+              "technical_blog",
+              "instagram",
+              "youtube",
+              "community"
+            ]
+          }
+        },
+        "location_mode": {
+          "enum": [
+            "manual",
+            "calendar_context",
+            "disabled"
+          ]
+        },
+        "home_base": {
+          "type": "string"
+        },
+        "travel_radius_km": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        }
+      }
+    },
+    "professional": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headline",
+        "target_roles",
+        "skills"
+      ],
+      "properties": {
+        "headline": {
+          "type": "string"
+        },
+        "target_roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "industries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "work_modes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "remote",
+              "hybrid",
+              "onsite",
+              "relocation"
+            ]
+          }
+        },
+        "target_regions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "compensation_preferences": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "currency": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 3
+            },
+            "minimum": {
+              "type": "number",
+              "minimum": 0
+            },
+            "period": {
+              "enum": [
+                "hour",
+                "month",
+                "year"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "personal_interests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topic",
+          "category"
+        ],
+        "properties": {
+          "topic": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "enum": [
+              "creative",
+              "learning",
+              "social",
+              "outdoors",
+              "fitness",
+              "gaming",
+              "culture",
+              "other"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          }
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_visibility",
+        "public_profile_approved",
+        "journal_private_by_default"
+      ],
+      "properties": {
+        "default_visibility": {
+          "enum": [
+            "private",
+            "internal",
+            "public"
+          ]
+        },
+        "public_profile_approved": {
+          "type": "boolean"
+        },
+        "journal_private_by_default": {
+          "const": true
+        },
+        "allow_contact_enrichment": {
+          "type": "boolean",
+          "default": false
+        },
+        "allow_location_personalization": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}
