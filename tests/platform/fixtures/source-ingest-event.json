@@ -1,0 +1,14 @@
+{
+  "event_id": "ing_fixture-ingest-001",
+  "source_id": "src_example-handbook",
+  "scope": "global",
+  "canonical_uri": "https://github.com/example/engineering-handbook",
+  "raw_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "normalized_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "idempotency_key": "fixture-global-source-content-v1",
+  "disposition": "created",
+  "captured_at": "2026-11-29T10:00:00Z",
+  "ingested_at": "2026-11-29T10:01:00Z",
+  "content_ref": "sha256/aa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "license_state": "unknown"
+}
