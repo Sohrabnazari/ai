@@ -34,7 +34,6 @@ The registry is `registry/packs.json`. Every registered pack has a manifest vali
 
 - frontend: reusable frontend workflows and templates.
 - review-loop: review and evidence workflows; declares frontend as a dependency.
-- media-production: optional media workflow contracts, skill, and evidence templates; runtime tools remain external.
 - production-engineering: placeholder only; not registered or installable.
 
 The dependency graph is acyclic. The safe installer resolves dependencies recursively and installs dependencies before dependents.
@@ -87,6 +86,8 @@ Its responsibilities are:
 The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.
 
 
-## Media production boundary
+## Claude subscription orchestration (Phase 11)
 
-The `media-production` pack is an optional downstream capability. It consumes approved task intent and emits project-owned media artifacts plus evidence. It does not own task state, Brain data, provider credentials, model routing, or the Remote AI Hub runtime. External tools are not considered integrated until preflight, smoke tests, and output verification pass.
+Phase 11's Claude-only routing and usage contracts live in `docs/claude-subscription-orchestration-architecture.md`, `registry/claude-routing-policy.json`, and `schemas/`. The runtime belongs to the AI Coding Hub, not this distribution repository.
+
+This phase does not remove other provider adapters or provider-neutral agent contracts. It defines a constrained execution profile for the Claude subscription workflow. The profile prohibits API-key fallback, external provider execution, autonomous production release, and unverified model aliases. Token telemetry, API-equivalent estimates, and actual subscription allowance remain separate data classes.

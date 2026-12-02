@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is an additional Agent Intelligence track; runtime implementation is tracked separately from contract delivery.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is Agent Intelligence; Phase 11 is Claude subscription orchestration and usage efficiency. Contract delivery and runtime evidence are reported separately.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -249,6 +249,75 @@
       "name": "Agent Intelligence & Compatibility (Phase 10)",
       "items": [
         {
+          "id": "Y1",
+          "title": "Research source catalog and governance",
+          "state": "in_progress",
+          "evidence": "feat/agent-intelligence-compatibility-phase-10-2026-11-29"
+        },
+        {
+          "id": "Y2",
+          "title": "Versioned provider-independent agent profiles",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "Y3",
+          "title": "Instruction and prompt-pattern registry",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "Y4",
+          "title": "Scope-safe context compiler contract",
+          "state": "planned",
+          "depends_on": [
+            "B2",
+            "B4"
+          ]
+        },
+        {
+          "id": "Y5",
+          "title": "Provider-neutral workflow catalog",
+          "state": "planned",
+          "depends_on": [
+            "F2",
+            "F3"
+          ]
+        },
+        {
+          "id": "Y6",
+          "title": "Provider compatibility and version registry",
+          "state": "planned",
+          "depends_on": [
+            "F3"
+          ]
+        },
+        {
+          "id": "Y7",
+          "title": "Agent evaluation and regression harness",
+          "state": "planned",
+          "depends_on": [
+            "Y2",
+            "Y3",
+            "Y4",
+            "Y6"
+          ]
+        },
+        {
+          "id": "Y8",
+          "title": "Research ingestion and reviewed promotion pipeline",
+          "state": "planned",
+          "depends_on": [
+            "Y1",
+            "B3",
+            "B6"
+          ]
+        },
+        {
           "id": "W1",
           "title": "Research source catalog and governance",
           "state": "in_progress",
@@ -433,6 +502,54 @@
             "B3",
             "B6"
           ]
+        }
+      ]
+    },
+    {
+      "id": "claude-subscription-orchestration",
+      "name": "Claude Subscription Orchestration & Efficiency (Phase 11)",
+      "items": [
+        {
+          "id": "Z1",
+          "title": "Claude subscription-only execution and billing boundary",
+          "state": "in_progress",
+          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+        },
+        {
+          "id": "Z2",
+          "title": "Runtime-discovered Claude Code model capability registry",
+          "state": "in_progress",
+          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+        },
+        {
+          "id": "Z3",
+          "title": "Task intelligence, complexity/risk scoring, and skill matching",
+          "state": "in_progress",
+          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+        },
+        {
+          "id": "Z4",
+          "title": "Capability-based model routing and evidence-based escalation",
+          "state": "in_progress",
+          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+        },
+        {
+          "id": "Z5",
+          "title": "Bounded agent orchestration, worktree ownership, and approvals",
+          "state": "in_progress",
+          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+        },
+        {
+          "id": "Z6",
+          "title": "Usage telemetry, efficiency metrics, and operator reporting",
+          "state": "in_progress",
+          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+        },
+        {
+          "id": "Z7",
+          "title": "Golden-task evaluation, feedback, and versioned policy governance",
+          "state": "in_progress",
+          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
         }
       ]
     },
@@ -1457,8 +1574,8 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 15,
-    "in_progress": 69,
-    "planned": 74,
+    "in_progress": 77,
+    "planned": 81,
     "complete": 2
   }
 }

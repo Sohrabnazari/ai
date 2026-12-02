@@ -20,7 +20,6 @@ providers/gemini/                 Gemini settings and GEMINI.md
 providers/grok/                   Grok workflow and the rules pointer
 packs/frontend/                   frontend pack
 packs/review-loop/                review-loop pack; declares a dependency on frontend
-packs/media-production/            optional video/audio production capability
 skills/                           skills for npx skills add; not copied into every pack
 installer/                        copy-into.sh and the ownership notes
 registry/                         pack, provider, and skill index
@@ -153,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The integrated roadmap tracks 45 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, 2 complete Phase 11 research/contract milestones, and 28 planned across the template, Brain, Engineering OS, Hub, Agent Intelligence, and Media Production tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
+The integrated roadmap tracks 39 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, and 24 planned across the template, Brain, Engineering OS, Hub, and Agent Intelligence tracks. These are milestone counts, not effort-weighted completion percentages.ndation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -162,14 +161,14 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap currently tracks 45 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, 2 complete Phase 11 research/contract milestones, and 28 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
 
 
 ## Phase 9 — Brain ingestion, concurrency, and Hub preflight
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap currently tracks 45 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, 2 complete Phase 11 research/contract milestones, and 28 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
 
 
 ## Phase 10 — Agent Intelligence & Compatibility
@@ -181,16 +180,18 @@ Phase 10 adds a provider-independent agent registry, instruction/pattern governa
 - [Phase 10 implementation plan](docs/agent-intelligence-implementation-plan.md)
 - [Research source registry](registry/agent-research-sources.json)
 
-Phase 10 contains 8 milestones (W1–W8). W1 is in progress with the source catalog, governance policy, schemas, and CI validator. W2–W8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
+Phase 10 contains 8 milestones (Y1–Y8). Y1 is in progress with the source catalog, governance policy, schemas, and CI validator. Y2–Y8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
 
 
-## Phase 11 — Media Production Pipeline
+## Phase 11 — Claude Subscription Orchestration & Efficiency
 
-The optional `media-production` pack defines workflows for [OpenMontage](https://github.com/OpenMontageInc/OpenMontage), [HyperFrames](https://github.com/heygen-com/hyperframes), and [VoiceStudio](https://github.com/debpalash/VoiceStudio). OpenMontage is the pipeline candidate, HyperFrames the optional deterministic renderer, and VoiceStudio the optional local voice tool.
+The Claude-only execution profile routes tasks across runtime-verified Haiku, Sonnet, and Opus capabilities using task complexity, risk, scope, uncertainty, autonomy, and existing skill matches. It adds evidence-based escalation, bounded concurrency, independent verification, usage telemetry, and policy evaluation. This phase does not use API billing or external model providers.
 
-- [Pack and install instructions](packs/media-production/README.md)
-- [Architecture and integration contract](packs/media-production/architecture.md)
-- [Tool/license assessment](packs/media-production/provider-assessment.md)
-- [Six-phase roadmap and progress](packs/media-production/roadmap.md)
+- [Phase 11 architecture](docs/claude-subscription-orchestration-architecture.md)
+- [Phase 11 implementation plan and progress](docs/claude-subscription-orchestration-plan.md)
+- [Routing policy](registry/claude-routing-policy.json)
+- [Runtime capability example](registry/claude-runtime-capabilities.example.json)
 
-Phase 11 has 2/6 research/contract phases complete (33.3% by phase count) and 0/4 runtime phases executed. No app installation, adapter, or rendered media is claimed.
+Phase 11 contains 7 milestones (Z1–Z7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
+
+The integrated roadmap tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Contract delivery and runtime evidence are reported separately.
