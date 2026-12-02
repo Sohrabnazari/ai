@@ -299,13 +299,13 @@ python3 tests/platform/test_ai_native_control_plane.py
 
 ## Design-first AI Native engineering
 
-The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects the recent AI-native engineering discussions to existing architecture owners and implementation steps. The agent-team workbench blueprint captures the product/UX direction for a later project-centred team website without duplicating the Engineering OS or Hub.
+The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects the recent AI-native engineering discussions to existing architecture owners and implementation steps. The Software Agency department blueprint captures the project-centred team operating model and website/operator experience over the existing Engineering OS and Hub.
 
 - [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
 - [Software Agency department blueprint](docs/software-agency-department-blueprint.md)
+- [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md)
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
 - [Agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
-- [Agent-team Workbench product/UX blueprint](docs/agent-team-workbench-product-ux.md)
 - [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
 - [AI-native agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
 
