@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 includes reusable Personal Visibility roles, workflows, privacy/approval contracts, and evaluated replaceable publisher adapters; live account audit and runtime publishing are not included.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 includes reusable Personal Visibility roles, workflows, privacy/approval contracts, evaluated publisher adapters, OpenCompany runtime contracts, and account-aware social growth planning; live account audit and publishing are not included.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -248,6 +248,92 @@
       "id": "personal-visibility",
       "name": "Personal Visibility Agency",
       "items": [
+        {
+          "id": "Q1",
+          "title": "AI employee and agent-team research",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29"
+        },
+        {
+          "id": "Q2",
+          "title": "Agency architecture and privacy boundary",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "Q1"
+          ]
+        },
+        {
+          "id": "Q3",
+          "title": "Specialist roles and publishing policy",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "Q2"
+          ]
+        },
+        {
+          "id": "Q4",
+          "title": "Profile, content, and community workflows",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "Q3"
+          ]
+        },
+        {
+          "id": "Q5",
+          "title": "Task board and ticket templates",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "Q4"
+          ]
+        },
+        {
+          "id": "Q6",
+          "title": "Social content and profile audit contracts",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "Q5"
+          ]
+        },
+        {
+          "id": "Q7",
+          "title": "Pack registration, installer, and CI validation",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "depends_on": [
+            "Q6"
+          ]
+        },
+        {
+          "id": "Q8",
+          "title": "Real profile audit and 30-day improvement cycle",
+          "state": "planned",
+          "depends_on": [
+            "Q7"
+          ]
+        },
+        {
+          "id": "Q9",
+          "title": "Evaluate employee runtimes and social publishing adapters",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-employee-publisher-adapter-evaluation-2026-11-29",
+          "depends_on": [
+            "Q7"
+          ]
+        },
+        {
+          "id": "Q10",
+          "title": "Account inventory, verified social plan entitlements, and account-aware growth planning",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-account-aware-growth-planning-rebased-2026-11-29",
+          "depends_on": [
+            "Q9"
+          ]
+        },
         {
           "id": "P1",
           "title": "AI employee and agent-team research",
@@ -1161,7 +1247,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 15,
-    "in_progress": 50,
-    "planned": 61
+    "in_progress": 59,
+    "planned": 62
   }
 }

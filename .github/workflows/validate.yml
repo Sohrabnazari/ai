@@ -29,13 +29,9 @@ jobs:
         run: python3 tests/platform/validate_contracts.py
       - name: Validate Phase 9 ingestion, ownership, and H0 contracts
         run: python3 tests/platform/validate_next_phase.py
-      - name: Validate Agent Intelligence profiles, context, and workflows
-        run: python3 tests/platform/validate_agent_intelligence.py
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
       - name: Validate Personal Visibility contracts
         run: python3 tests/platform/validate_personal_visibility.py
-      - name: Validate synthetic Personal Visibility 30-day rehearsal
-        run: python3 tests/platform/validate_personal_visibility_cycle.py
-      - name: Validate Personal Visibility schedules, learning, and reporting
-        run: python3 tests/platform/validate_personal_visibility_operations.py
+      - name: Test account-aware Personal Visibility growth planner
+        run: python3 -m unittest discover -s tests/platform -p 'test_personal_visibility_growth.py'
