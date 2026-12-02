@@ -2,12 +2,20 @@
 
 ## 0.3.0
 
-Shared rules, provider files, and packs are separate directories. `frontend/` is `packs/frontend/`. `review-loop/` is `packs/review-loop/`. `instructions/AGENTS.md` is `core/instructions/AGENTS.md`. Claude, Cursor, Gemini, and Grok files are under `providers/`. `./copy-into.sh` still installs a pack and still skips an existing `AGENTS.md`.
+### Phase 5 — Safe installer foundation
+
+- Added dependency-aware pack resolution.
+- Added explicit per-file install mappings to pack manifests.
+- Added `installer/manage.py` with plan, dry-run, apply, status, and rollback commands.
+- Added project lockfile ownership records and SHA-256 drift detection.
+- Added backup/restore and path traversal protections.
+- Added temporary-repository integration tests.
+- Kept legacy `copy-into.sh` behavior intact during migration.
+- Limited the new manager to `.ai/vendor/`; native provider wiring and managed project files remain out of scope until their merge strategies are separately tested.
 
 ### Phase 4 — Capability pack contracts
 
 - Added a Draft 2020-12 JSON Schema for pack manifests.
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
-- Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and the review-loop/frontend file contract.
-- Kept production-engineering explicitly unregistered until it has reusable content and a tested installer path.
-- Confirmed dependency resolution is not yet implemented by the compatibility installer; frontend must be installed before review-loop.
+- Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
+- Kept production-engineering unregistered until it has reusable content and a tested installation path.

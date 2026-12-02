@@ -1,0 +1,26 @@
+name: Validate AI templates
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - "feat/phase-*"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate provider manifests
+        run: python3 tests/providers/validate.py
+      - name: Validate capability pack manifests
+        run: python3 tests/packs/validate.py
+      - name: Test safe installer
+        run: python3 tests/installer/test_manage.py
