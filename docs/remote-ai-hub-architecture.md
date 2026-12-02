@@ -39,6 +39,21 @@ Developer/browser/CLI connects over HTTPS and OIDC to the API. The API persists 
 
 Do not run agent processes inside the API container. Workers are disposable compute instances with persistent workspace volumes, not privileged long-lived pets.
 
+## Four-module AI-assisted development core
+
+The first coding workflow is intentionally implemented as four small modules rather than a general-purpose agent framework:
+
+| Module | Responsibility | Existing owner boundary |
+|---|---|---|
+| Agent Router | Resolve advisor/worker roles to provider and model | Model/provider policy |
+| DAG Scheduler | Validate dependencies and dispatch ready tasks within concurrency limits | Orchestration |
+| Agent Runtime | Launch the provider CLI/SDK and normalize events/results | Provider adapter execution |
+| Workspace Manager | Create, inspect, and clean task-specific Git worktrees | Worker/workspace lifecycle |
+
+The initial Claude profile uses Opus for the primary advisor and Haiku for every delegated task worker. Start with three concurrent workers and one Git worktree per implementation task. Reuse the Engineering OS task/evidence contracts; do not create a second task state machine.
+
+Detailed module contracts and the six-phase delivery plan are in [ai-development-orchestrator.md](ai-development-orchestrator.md) and [ai-development-orchestrator-plan.md](ai-development-orchestrator-plan.md). This repository stores the reusable contracts; runtime implementation remains in the separate Hub repository.
+
 ## Domain model
 
 - User: authenticated principal and roles.

@@ -1,25 +1,30 @@
-## Unreleased
-
-### Claude Opus-led parallel engineering workflow
-
-- Makes Opus the actual Claude Code main-session model; removes reliance on the non-native `advisorModel` setting.
-- Forces all Claude Code subagents to Haiku and adds an isolated `ticket-worker` subagent for one approved task per worktree.
-- Adds dependency-aware scheduling, bounded default concurrency, locked file ownership, and shared-side-effect conflict checks.
-- Adds independent verification/review against the exact task worktree and commit, evidence-backed completion, and one PR per task under Opus coordination.
-- Adds the configurable 15-stage software engineering lifecycle and expands Jira-like task/board templates.
-- Updates pack manifests, legacy installer model merging, documentation, and pack validation.
-
-## Unreleased
-
-### Phase 8 — Production Engineering capability pack
-
-- Promotes the reserved production-engineering directory into a registered capability pack.
-- Adds 20 specialist roles across eight departments, with Sol and Luna documented as coordination identities.
-- Adds seven workflows, five policies, three evidence/role contracts, and five project/engineering/operations templates.
-- Integrates the pack with the safe installer and registry.
-- Keeps the Remote AI Hub server, workers, secrets, and production runtime outside this template repository.
-
 # Changelog
+
+## Unreleased — AI-assisted development orchestrator foundation
+
+- Defined four separate runtime module contracts: Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager.
+- Added the Opus advisor / Haiku delegated-worker routing profile and bounded concurrency defaults.
+- Added a machine-readable execution-plan schema, representative DAG fixture, and cycle/ownership-scope validator.
+- Added a six-phase implementation plan with separate contract and runtime progress reporting.
+- Kept runtime code, Jira integration, and dashboard work outside this reusable template repository.
+
+
+## Unreleased — Brain and Engineering OS contracts
+
+- Added the Global Brain knowledge taxonomy, scope/trust lifecycle, and source-of-truth policy (B1).
+- Added JSON Schema contracts for knowledge items, immutable source records, projects, initiatives, engineering tasks, and task transition events (B2/E1/E2).
+- Added a machine-readable Engineering OS task state machine with explicit approval gates and terminal-state rules.
+- Added representative fixtures and a standard-library contract validator to CI.
+- Updated roadmap milestone states and chart: B1, B2, E1, and E2 are in progress on the implementation branch.
+- No Brain ingestion service, Engineering OS database/API, scheduler, or remote worker runtime is claimed as implemented.
+
+## Unreleased — AI Native platform integration
+
+- Added the integrated Global Brain / Project Brain / Engineering OS / AI Coding Hub architecture and explicit ownership boundaries.
+- Added the platform data model, including task/run/approval/usage/audit and knowledge provenance entities.
+- Added a 31-milestone machine-readable roadmap, dependency graph, and milestone-state chart.
+- Added a standard-library roadmap validator and CI coverage.
+- Documented the separate runtime repository boundary and preserved the existing safe installer and remote-hub H0-H6 plan.
 
 ## 0.3.0
 
@@ -30,18 +35,18 @@
 - Made rollback verify the transaction lockfile, installed file hashes, and backup hashes before restoring any file.
 - Made rollback abort without partial restoration when project files changed after installation.
 - Removed the installer-created lockfile when rolling back a first-time installation.
-- Added a provider-by-provider runtime smoke-test matrix with evidence requirements for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.\n- GitHub Actions passed provider validation, pack validation, and all 11 installer tests on the Phase 6 branch.
+- Added a provider-by-provider runtime smoke-test matrix with evidence requirements for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.
 
 ### Phase 5 — Safe installer foundation
 
 - Added dependency-aware pack resolution.
 - Added explicit per-file install mappings to pack manifests.
-- Added `installer/manage.py` with plan, dry-run, apply, status, and rollback commands.
+- Added installer/manage.py with plan, dry-run, apply, status, and rollback commands.
 - Added project lockfile ownership records and SHA-256 drift detection.
 - Added backup/restore and path traversal protections.
 - Added temporary-repository integration tests.
-- Kept legacy `copy-into.sh` behavior intact during migration.
-- Limited the new manager to `.ai/vendor/`; native provider wiring and managed project files remain out of scope until their merge strategies are separately tested.
+- Kept legacy copy-into.sh behavior intact during migration.
+- Limited the new manager to .ai/vendor/; native provider wiring and managed project files remain out of scope until their merge strategies are separately tested.
 
 ### Phase 4 — Capability pack contracts
 
@@ -49,3 +54,12 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+## Unreleased — Phase 10 Brain Agent Workforce
+
+- Added provider-neutral specialist agent definitions and a machine-readable workforce registry.
+- Added durable workflow contracts for research-to-knowledge, goal-to-learning, and knowledge-to-content.
+- Added learning journey and source-grounded content brief schemas with representative fixtures.
+- Added deterministic validation for agent permissions, workflow dependencies, approval gates, and fixtures; wired it into CI.
+- Documented Phase 10 architecture, implementation subphases, repository boundaries, safety controls, and runtime work still outstanding.
+- No live agent runtime, personal Brain data, publishing credentials, or external publishing integrations are included.
