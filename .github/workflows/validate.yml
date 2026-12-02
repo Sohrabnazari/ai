@@ -7,6 +7,8 @@ on:
       - main
       - "feat/phase-*"
       - "feat/ai-native-*"
+      - "feat/project-template-*"
+      - "feat/claude-ultra-*"
 
 permissions:
   contents: read
@@ -31,3 +33,5 @@ jobs:
         run: python3 -m json.tool examples/multi-agent-benchmark/plan.example.json > /dev/null && python3 -m json.tool schemas/multi-agent-benchmark-plan.schema.json > /dev/null
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
+      - name: Validate execution profiles and autonomy presets
+        run: python3 tests/platform/validate_execution_profiles.py

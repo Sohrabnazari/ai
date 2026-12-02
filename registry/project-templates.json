@@ -1,0 +1,100 @@
+{
+  "$schema": "../schemas/project-template.schema.json",
+  "schema_version": "1.0.0",
+  "templates": [
+    {
+      "id": "generic",
+      "name": "Generic AI Project",
+      "version": "1.0.0",
+      "status": "available",
+      "description": "Project Brain bootstrap and reusable engineering workflow metadata without installing a domain pack.",
+      "packs": [],
+      "roles": ["advisor", "coordinator", "explorer", "implementer", "reviewer", "verifier"],
+      "workflows": ["brainstorm", "planning", "implementation", "tdd", "code-review", "verification", "branch-completion"],
+      "providers": ["claude", "codex", "cursor", "gemini", "grok"]
+    },
+    {
+      "id": "frontend",
+      "name": "Frontend Engineering",
+      "version": "1.0.0",
+      "status": "available",
+      "description": "Frontend project bootstrap using the existing frontend capability pack.",
+      "packs": ["frontend"],
+      "roles": ["advisor", "coordinator", "explorer", "frontend-engineer", "reviewer", "verifier"],
+      "workflows": ["feature-development", "bug-fix", "tdd", "code-review", "verification"],
+      "providers": ["claude", "codex", "cursor", "gemini", "grok"]
+    },
+    {
+      "id": "frontend-review",
+      "name": "Frontend with Review Loop",
+      "version": "1.0.0",
+      "status": "available",
+      "description": "Frontend engineering plus the existing independent review and evidence pack.",
+      "packs": ["review-loop"],
+      "roles": ["advisor", "coordinator", "explorer", "frontend-engineer", "reviewer", "verifier"],
+      "workflows": ["feature-development", "bug-fix", "tdd", "code-review", "verification", "evidence-capture"],
+      "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+      "extends": ["frontend"]
+    },
+    {
+      "id": "backend",
+      "name": "Backend Engineering",
+      "version": "1.0.0",
+      "status": "planned",
+      "description": "Backend engineering profile for APIs, domain logic, data access, security, and integration testing.",
+      "packs": [],
+      "roles": ["advisor", "coordinator", "backend-engineer", "database-engineer", "security-engineer", "reviewer", "verifier"],
+      "workflows": ["api-design", "implementation", "migration-review", "integration-testing", "security-review"],
+      "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+      "notes": "Requires a backend capability pack and tested installation mappings before activation."
+    },
+    {
+      "id": "fullstack",
+      "name": "Fullstack Engineering",
+      "version": "1.0.0",
+      "status": "planned",
+      "description": "Composable frontend, backend, API-contract, database, and end-to-end engineering environment.",
+      "packs": [],
+      "roles": ["advisor", "coordinator", "frontend-engineer", "backend-engineer", "database-engineer", "qa-engineer", "security-engineer", "reviewer", "verifier"],
+      "workflows": ["feature-development", "api-contract", "tdd", "integration-testing", "e2e-testing", "code-review"],
+      "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+      "notes": "Requires the backend pack and cross-pack contract tests."
+    },
+    {
+      "id": "monorepo",
+      "name": "Monorepo Engineering",
+      "version": "1.0.0",
+      "status": "planned",
+      "description": "Workspace-aware engineering for Nx and other monorepo toolchains, boundaries, generators, and CI.",
+      "packs": [],
+      "roles": ["advisor", "coordinator", "workspace-architect", "frontend-engineer", "backend-engineer", "qa-engineer", "reviewer", "verifier"],
+      "workflows": ["workspace-analysis", "dependency-boundary-review", "generator-development", "affected-testing", "release"],
+      "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+      "notes": "Requires monorepo detection, workspace-specific skills, and a validated capability pack."
+    },
+    {
+      "id": "microservices",
+      "name": "Distributed Systems",
+      "version": "1.0.0",
+      "status": "planned",
+      "description": "Service-oriented and event-driven architecture with contracts, messaging, resilience, and observability.",
+      "packs": [],
+      "roles": ["advisor", "coordinator", "software-architect", "backend-engineer", "database-engineer", "sre", "security-engineer", "reviewer"],
+      "workflows": ["service-design", "contract-testing", "event-schema-review", "resilience-testing", "incident-response"],
+      "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+      "notes": "Requires distributed-systems capability content and integration fixtures."
+    },
+    {
+      "id": "ai-native-production",
+      "name": "AI-Native Production Engineering",
+      "version": "1.0.0",
+      "status": "planned",
+      "description": "Composable full engineering lifecycle with governance, security, CI/CD, observability, and agent evaluation.",
+      "packs": [],
+      "roles": ["advisor", "coordinator", "product-analyst", "software-architect", "frontend-engineer", "backend-engineer", "database-engineer", "qa-engineer", "security-engineer", "devops-engineer", "sre", "reviewer", "verifier", "release-operator"],
+      "workflows": ["requirements-to-plan", "feature-development", "bug-fix", "code-review", "security-review", "release", "incident-response", "evaluation"],
+      "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+      "notes": "Requires all domain packs, policy fixtures, provider projections, and end-to-end evaluations."
+    }
+  ]
+}
