@@ -365,7 +365,7 @@ This guide does not authorize:
 - [Second Brain retrieval and context contract](second-brain-retrieval-contract.md) — authorization-first hybrid retrieval and context capsules.
 - [Brain taxonomy](brain-taxonomy.md) — knowledge types, scopes, trust, and ownership.
 - [Brain ingestion contract](brain-ingestion-contract.md) — immutable sources, idempotency, and receipts.
-- [AI Native local-first companion](ai-native-local-first-companion-and-observability.md) — local event capture and provider integration boundaries.
+- [Claude Code event-driven automation](claude-code-event-driven-mcp-automation.md) — local event capture and provider integration boundaries.
 - [Discussion-to-implementation map](ai-native-discussion-to-implementation-map.md) — traceability to existing platform work.
 
 ## 13. Source and claim limitations
