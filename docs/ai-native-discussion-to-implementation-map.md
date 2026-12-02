@@ -226,13 +226,15 @@ The PR #154 contract keeps these dimensions separate:
 
 **Next implementation sequence (not a new Phase 13 work package)**
 
-| Order | Work item | Dependency | Acceptance evidence |
+| Order | Work item | Current state | Dependency / acceptance evidence |
 |---|---|---|---|
-| 1 | Review and stabilize PR #154 schema/evaluator against P7 semantics | P7 contract owner + PR review | Schema/contract review, offline tests, explicit compatibility mapping |
-| 2 | Integrate provider-neutral decisions into the existing P13 capacity adapter | Step 1; P8/P7/P13 ownership | Adapter consumes one fresh decision per run/attempt; existing Claude path remains backward-compatible; unknown fails closed |
-| 3 | Add provider adapters only for officially documented read-only usage surfaces | Source matrix update and terms review per provider | Source URL/version, supported fields, freshness semantics, negative tests and provenance |
-| 4 | Verify local account evidence with operator authorization | Steps 2–3; local credentials supplied by operator | Sanitized local report; no private account data committed; explicit unknowns retained |
-| 5 | Validate concurrency and dispatch through existing gates | P6 runtime evidence, P9 policy, operator approval | One-session baseline, bounded canaries, independent quality checks and approval record |
+| 1 | Review and stabilize PR #154 schema/evaluator against P7 semantics | Draft PR #154 | P7 contract-owner review, offline tests, explicit compatibility mapping and accepted PR |
+| 2 | Integrate provider-neutral decisions into the existing P13 capacity adapter | Implemented as an artifact in draft PR #165; not accepted or live-verified | Preserve Claude compatibility; require verified P8 parallel-session entitlement and source-matrix approval; consume fresh run/task/attempt evidence; keep P9 as dispatch authority |
+| 3 | Add provider adapters only for officially documented read-only usage surfaces | Not implemented; 0/5 verified | Source URL/version, supported fields, freshness semantics, terms review, negative tests and provenance |
+| 4 | Verify local account evidence with operator authorization | Not performed | Sanitized local report; no private account data committed; explicit unknowns retained |
+| 5 | Validate concurrency and dispatch through existing gates | Not performed | P6 runtime evidence, P9 policy, one-session baseline, bounded canaries, independent quality checks and operator approval |
+
+PR #165 is stacked on PR #154 and adds tools/provider_usage_capacity_adapter.py, synthetic P8/P13/Q5 fixtures, regression tests and a CI workflow extension. It keeps all real provider sources at manual_capture_only, requires a separately verified P8 parallel_sessions capability, and leaves every result with dispatch_authorized=false. Its workflow runs ended in startup_failure before jobs were created (zero jobs), so no test pass is claimed. Do not create another capacity-integration branch unless a fresh audit identifies a specific missing requirement not covered by #165.
 
 Do not skip directly from a passing synthetic fixture to live provider execution. Contract coverage, verified source adapters, real account evidence, runtime concurrency evidence and dispatch authorization are separate acceptance states.
 
@@ -295,6 +297,7 @@ The system is successful when it improves accepted outcomes and engineering qual
 - [PR #163 — AvalAI + Jev decision-engine contracts](https://github.com/Sohrabnazari/ai/pull/163)
 - [PR #164 — design-first engineering playbook](https://github.com/Sohrabnazari/ai/pull/164)
 - [PR #154 — provider-neutral subscription usage gate](https://github.com/Sohrabnazari/ai/pull/154)
+- [PR #165 — provider-neutral usage-to-capacity integration](https://github.com/Sohrabnazari/ai/pull/165)
 - Existing Hermes adapter and multi-agent benchmark work on their current branches/PRs.
 - Existing Brain, Engineering OS, Agent Intelligence, task ownership, provider routing, usage and worktree contracts.
 
