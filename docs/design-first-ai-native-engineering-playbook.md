@@ -210,6 +210,36 @@ Keep raw source, normalized notes, derived indexes and approved knowledge distin
 
 A lightweight Markdown/wiki approach is a valid first stage. Add embeddings, graph stores or dedicated RAG infrastructure only when a measured retrieval benchmark shows that the simpler indexed approach is insufficient.
 
+### Conversation-to-knowledge capture
+
+Conversations, agent traces and review discussions are candidate source material, not canonical truth. The capture pipeline must prevent transient or incorrect statements from silently becoming project instructions.
+
+1. **Detect candidates:** identify durable decisions, verified facts, constraints, reusable procedures, failed approaches and unresolved questions. Ignore greetings, speculative suggestions and task-specific noise.
+2. **Preserve provenance:** record source conversation or artifact reference, author/role, timestamp, project and scope, relevant repository revision, and the exact supporting excerpt or event IDs.
+3. **Classify evidence:** distinguish user-approved decisions, repository-observed facts, tool-verified results, hypotheses, estimates and unverified claims.
+4. **Normalize atomically:** create small, independently reviewable records with stable IDs, topic links, confidence, freshness/expiry and supersession relationships.
+5. **Resolve conflicts:** do not silently overwrite contradictory knowledge. Prefer newer evidence only when it has equal or stronger authority and scope; otherwise mark the conflict and request owner arbitration.
+6. **Stage privately:** apply project/user access controls before indexing or retrieval. Do not export private conversation content, credentials, personal data or unrelated project context into shared memory.
+7. **Review and promote:** propose changes to the existing Brain, ADR, glossary, skill or project docs. Require the owning human to approve canonical promotion; retain rejection and supersession history.
+8. **Audit retrieval:** when an agent relies on captured knowledge, retain source references and revision so a reviewer can trace the decision back to evidence.
+
+A correction from the owner must update the candidate record's status and supersession chain; it must not be hidden by an older summary. Raw transcripts remain source artifacts under their existing retention and privacy policy, not a substitute for curated memory. Reuse the existing Brain ingestion, scope, provenance, outbox and promotion contracts rather than adding another memory store.
+
+### Evidence-based research and improvement loop
+
+Research should be a controlled engineering loop, not an autonomous permission to rewrite the system or chase novelty.
+
+1. **Observe:** collect accepted-task outcomes, defects, latency, rework, retrieval misses, provider failures and policy denials from existing telemetry.
+2. **Form a hypothesis:** state the observed problem, proposed change, expected measurable effect, risks and a falsifiable success threshold.
+3. **Research:** compare primary documentation, reproducible experiments and relevant implementation evidence. Record source date/version, limitations, license and confidence; distinguish external claims from locally reproduced results.
+4. **Design a bounded experiment:** define a baseline, golden tasks, sample size, control configuration, permitted resources, time/cost budget and rollback path before execution.
+5. **Run in isolation:** use a dedicated branch/worktree or sandbox, synthetic or approved data, least privilege and no production writes. Never expand permissions, paid API spend or concurrency automatically.
+6. **Verify independently:** reproduce the result, run regression/security/quality checks and compare against the baseline. Record commands, versions, raw results and failures; an unstarted check is not a pass.
+7. **Decide:** classify the result as adopt, revise, defer or reject. The advisor may recommend; the owner approves architecture, policy and rollout changes.
+8. **Capture the learning:** submit the evidence, decision and reusable lesson through the governed conversation-to-knowledge process above. Update canonical docs only after review.
+
+A research loop is successful only when it improves accepted engineering outcomes without degrading reliability, maintainability, security, privacy or total cost. A benchmark win on a narrow synthetic task is not sufficient evidence for general adoption. No agent may self-approve a change to its own evaluation criteria.
+
 ## 9. Tooling and automation boundaries
 
 | Capability | Use it for | Do not use it for |
@@ -270,8 +300,8 @@ This roadmap is intentionally separate from the existing platform milestone regi
 | D2 — Design workflow | Add design-interview brief, decision log, glossary and interface contract templates to the existing pack/skill system | D1 | Templates are linked from existing workflow; no duplicate registry |
 | D3 — Task and worker enforcement | Reuse task DAG, owner-file claims, worktree manager and provider policy to enforce bounded delegation | D1, existing runtime contracts | Conflict, scope escape, cancellation and recovery tests pass |
 | D4 — Verification loop | Wire test-impact selection, fast hooks, independent verifier and evidence manifest into the existing workflow | D3, project test metadata | Required checks derive from actual project targets; skipped checks remain visible |
-| D5 — Knowledge feedback | Integrate staging, wiki/index navigation, context provenance and reviewed knowledge proposals | D1, Brain contracts | Scope, provenance, conflict and promotion tests pass |
-| D6 — Evaluation | Create golden tasks and baseline metrics for design quality, retrieval, verification and delivery | D2–D5 | Reproducible benchmark and threshold policy reviewed by owner |
+| D5 — Knowledge feedback | Integrate conversation/agent-trace capture, atomic notes, provenance, conflict/supersession handling and reviewed knowledge proposals | D1, Brain contracts | Scope, privacy, provenance, conflict and promotion tests pass |
+| D6 — Evaluation | Create golden tasks, baseline metrics and a bounded research-to-improvement loop for design, retrieval, verification and delivery | D2–D5 | Reproducible experiments, independent verification and owner-reviewed adoption thresholds |
 | D7 — Controlled rollout | Pilot one project and one thin vertical slice; tune limits from observed evidence | D2–D6 | Human-approved PR delivered with complete evidence; no autonomous merge/deploy |
 
 ### Suggested future agent task order
