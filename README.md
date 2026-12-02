@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The integrated roadmap tracks 47 milestones across the template, Brain, Engineering OS, Remote Hub, Agent Intelligence, and provider-routing tracks: 1 merged, 6 in open draft PRs, 9 in progress, and 31 planned. Counts describe milestone state, not effort-weighted completion.
+The integrated roadmap tracks 39 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, and 24 planned across the template, Brain, Engineering OS, Hub, and Agent Intelligence tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -161,14 +161,14 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap tracks 47 milestones: 1 merged, 6 represented by open stacked draft PRs, 9 in progress, and 31 planned. Phase 11 adds the provider-routing workstream; counts are milestone states, not effort-weighted progress.
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
 
 
 ## Phase 9 — Brain ingestion, concurrency, and Hub preflight
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap tracks 47 milestones: 1 merged, 6 represented by open stacked draft PRs, 9 in progress, and 31 planned. Phase 11 adds the provider-routing workstream; counts are milestone states, not effort-weighted progress.
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
 
 
 ## Phase 10 — Agent Intelligence & Compatibility
@@ -183,22 +183,68 @@ Phase 10 adds a provider-independent agent registry, instruction/pattern governa
 Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source catalog, governance policy, schemas, and CI validator. A2–A8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
 
 
-## Phase 11 — Adaptive Provider Routing & Cross-Provider Handoff
+## Phase 11 — Claude Subscription Orchestration & Efficiency
 
-Phase 11 adds provider-independent task routing, subscription-aware budgets, provider adapter contracts, and checkpointed cross-provider handoff. Claude Code native subscription authentication is the only enabled provider in the initial policy; Codex, Gemini, Grok, and Cursor remain registered but disabled until compatibility evidence, authentication, and explicit budget approval exist.
+The Claude-only execution profile routes tasks across runtime-verified Haiku, Sonnet, and Opus capabilities using task complexity, risk, scope, uncertainty, autonomy, and existing skill matches. It adds evidence-based escalation, bounded concurrency, independent verification, usage telemetry, and policy evaluation. This phase does not use API billing or external model providers.
 
-- [Provider routing architecture](docs/provider-routing-architecture.md)
-- [Eight-stage implementation plan and progress](docs/provider-routing-implementation-plan.md)
-- [Provider adapter schema](schemas/provider-adapter.schema.json)
-- [Routing policy registry](registry/provider-routing.json)
+- [Phase 11 architecture](docs/claude-subscription-orchestration-architecture.md)
+- [Phase 11 implementation plan and progress](docs/claude-subscription-orchestration-plan.md)
+- [Routing policy](registry/claude-routing-policy.json)
+- [Runtime capability example](registry/claude-runtime-capabilities.example.json)
 
-Phase 11 has 8 stages: 0 complete, 1 in progress (R1 contract foundation), and 7 planned. Runtime provider routing and handoff execution remain unimplemented; this repository change supplies contracts and CI validation only.
+Phase 11 contains 7 milestones (I1–I7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
+
+The integrated roadmap tracks 53 milestones across Phases 1–12: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, 7 Phase 11 Claude orchestration milestones, and 7 Phase 12 machine-portability milestones. Contract delivery and runtime evidence are reported separately.
 
 
-## Phase 11 workstream reconciliation
+## Phase 12 — Portable Claude Max machine kit
 
-Several open draft PRs cover overlapping Claude subscription routing, model/skill routing, usage accounting, provider handoff, and orchestration contracts. Review their dependencies and shared schema ownership before starting another implementation:
-- [Phase 11 workstream reconciliation](docs/phase-11-workstream-reconciliation.md)
-- [Machine-readable workstream registry](registry/phase-11-workstreams.json)
+Phase 12 makes the Claude Code setup reusable across machines without transferring credentials or copying a developer's home directory. It adds a versioned machine profile, host diagnostics and integrity-checked profile export/import. Authentication is completed locally on every machine.
 
-The coordination registry is a snapshot, not a merge-status source. Draft PR artifacts are not counted as merged, and runtime implementation remains in the separate AI Coding Hub repository.
+- Implementation plan and progress: docs/phase-12-portable-claude-runtime.md
+- Machine profile schema: schemas/machine-profile.schema.json
+- Portable Claude Max profile: profiles/claude-max.json
+
+```bash
+python3 installer/machine.py detect
+python3 installer/machine.py doctor
+python3 installer/machine.py export --output ./claude-max-portable.tar.gz
+python3 installer/machine.py import ./claude-max-portable.tar.gz
+```
+
+The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
+
+Phase 12 tracks 7 milestones: P1–P5 are in progress; P6–P7 remain planned. P5 adds explicit project-local projection of selected skills, agents, rules, and non-conflicting Claude settings after pack staging.
+
+
+### Phase 12 P4 — cross-platform bootstrap
+
+Inspect the machine and review the generated plan before applying package-manager actions:
+
+```bash
+python3 installer/bootstrap.py detect
+python3 installer/bootstrap.py plan
+python3 installer/bootstrap.py apply
+python3 installer/bootstrap.py upgrade
+```
+
+The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#seven-milestones).
+
+P4 is **in progress**; Phase 12 now has 5/7 milestones in progress and 2/7 planned. Package-manager success on real hosts remains a separate smoke-test requirement.
+
+
+### Phase 12 P5 — safe project attachment and configuration projection
+
+Stage the selected packs first, then project their Claude-specific assets into a target project:
+
+```bash
+python3 installer/manage.py plan /path/to/project frontend review-loop
+python3 installer/manage.py install /path/to/project frontend review-loop --apply
+python3 installer/attach.py plan /path/to/project frontend review-loop
+python3 installer/attach.py apply /path/to/project frontend review-loop --yes
+python3 installer/attach.py status /path/to/project
+```
+
+The attachment step installs only project-local `.claude/skills/`, `.claude/agents/`, `.claude/rules/`, and a conflict-checked merge into `.claude/settings.json`. Existing scalar settings are never overwritten; array entries are unioned without duplicates. Unowned files with different content and locally modified managed files stop the plan. Backups and an ownership/hash ledger are written under `.ai/`. Use `--no-settings` to project assets without merging Claude settings. User-level Claude configuration, MCP credentials, project root `CLAUDE.md`/`AGENTS.md`, and private Brain data are untouched.
+
+P5 is **in progress**; Phase 12 has 5/7 milestones in progress and 2/7 planned. No private project was scanned or modified; real-project smoke testing remains a separate gate.

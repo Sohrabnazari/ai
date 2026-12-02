@@ -19,6 +19,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Test portable machine profile and export/import
+        run: python3 tests/machine/test_machine.py
+      - name: Test cross-platform machine bootstrap planning and safety
+        run: python3 tests/machine/test_bootstrap.py
+      - name: Test project attachment and Claude settings projection
+        run: python3 tests/machine/test_project_attach.py
       - name: Validate provider manifests
         run: python3 tests/providers/validate.py
       - name: Validate capability pack manifests
@@ -31,8 +37,5 @@ jobs:
         run: python3 tests/platform/validate_roadmap.py
       - name: Validate Agent Intelligence contracts and research registry
         run: python3 tests/platform/validate_agent_intelligence.py
-      - name: Validate provider routing contracts
-        run: python3 tests/platform/validate_provider_routing.py
-
-      - name: Validate Phase 11 workstream reconciliation
-        run: python3 tests/platform/validate_phase11_workstreams.py
+      - name: Validate Claude subscription orchestration contracts
+        run: python3 tests/platform/validate_claude_orchestration.py
