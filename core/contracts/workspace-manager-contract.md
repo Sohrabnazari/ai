@@ -37,3 +37,8 @@ Create and manage isolated task workspaces using Git worktrees. It owns Git work
 - Both worktrees start from their recorded base revision.
 - Dirty worktrees are preserved during cleanup.
 - Changes outside owner files are reported as scope violations.
+
+
+## Phase 2 conformance
+
+Detailed lifecycle, security, idempotency, cleanup, and acceptance rules are in docs/workspace-manager-phase-2.md. Persisted workspace records conform to schemas/task-workspace.schema.json. This is a workspace record, not a second task record or task state machine.
