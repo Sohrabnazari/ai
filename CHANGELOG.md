@@ -137,3 +137,11 @@
 - Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
 - Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
 - Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
+
+## Unreleased — Claude Code MCP SDK 2.0 / protocol 2026-07-28
+
+- Added a versioned compatibility registry and schema for the Claude Code 2.1.321 MCP SDK 2.0 runtime and MCP 2026-07-28 negotiation.
+- Documented runtime selection thresholds, automatic legacy fallback, Streamable HTTP preference, deprecated SSE, conditional Tasks support, elicitation, channels, and the later 2.1.331 Skills-over-MCP requirement.
+- Audited the existing eight-server stdio template without claiming protocol support before local runtime evidence.
+- Added an offline validator, ten regression tests, and a dedicated GitHub Actions workflow.
+- Preserved the existing MCP server configuration and kept global legacy negotiation disabled; live workstation/server verification remains pending.
