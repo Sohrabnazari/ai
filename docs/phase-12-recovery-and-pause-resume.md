@@ -93,3 +93,8 @@ The checked-in examples are synthetic contract fixtures, not runtime records. CI
 | 6 | Runtime scheduler, encrypted checkpoint store, live resume/recovery tests | Planned |
 
 **P7 contract implementation: 4/6 phases represented (66.7%); runtime verification: 0/5 scenarios.** Phase 5 is complete only after CI passes. Phase 6 requires the separate runtime repository and authenticated Claude Code evidence.
+
+
+## P8 account entitlement workstream ownership
+
+P8 drafts are reconciled in [the P8 workstream document](phase-12-p8-workstream-reconciliation.md). P8 supplies account/plan/capability evidence only. P7 remains the sole authority for authoritative usage, pause/resume and recovery. P8 must not create a competing usage ledger, route executor, credential store or account-rotation mechanism.

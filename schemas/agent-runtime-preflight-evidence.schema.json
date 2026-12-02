@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/agent-runtime-preflight-evidence.schema.json",
+  "title": "Sanitized agent runtime preflight evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["evidence_kind", "provider", "model", "scenario", "status", "cli_version"],
+  "properties": {
+    "evidence_kind": {"enum": ["operator_preflight", "synthetic_fixture"]},
+    "provider": {"const": "claude-code"},
+    "model": {"enum": ["haiku", "sonnet", "opus"]},
+    "scenario": {"const": "bounded_workspace_edit"},
+    "status": {"enum": ["passed", "failed", "not_run"]},
+    "cli_version": {"type": "string", "minLength": 1},
+    "exit_code": {"type": ["integer", "null"]},
+    "elapsed_seconds": {"type": "number", "minimum": 0},
+    "timeout_seconds": {"type": "number", "exclusiveMinimum": 0},
+    "reason": {"type": "string"},
+    "session_id_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "changed_file": {"const": "RESULT.txt"},
+    "result_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "stdout_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "stderr_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

@@ -129,3 +129,8 @@ A plan label is not proof of model, tool, context-window, parallelism, or remain
 The policy prefers an already connected eligible subscription. It prohibits quota pooling, identity switching to evade limits, automatic account rotation, automatic upgrades, and silent API fallback. Multiple eligible subscription accounts require operator selection; API candidates are only surfaced for explicit human approval. Credentials, account IDs, emails, billing data and real account snapshots never belong in this repository.
 
 See [P8 account entitlement plan](docs/phase-12-account-entitlements.md), [snapshot schema](schemas/account-entitlement-snapshot.schema.json), and [routing policy](registry/account-entitlement-routing-policy.json).
+
+
+## Phase 12 P9 — entitlement decision evaluation
+
+P9 evaluates the local Claude subscription snapshot against the P8 plan catalog, exact runtime model observation, authentication freshness, and authoritative usage evidence. It returns eligible, needs_human, paused, or blocked; it never dispatches work. API and external-provider fallback remain disabled, and the conservative two-session concurrency cap is unchanged. Live account collection and dispatch remain in the separate AI Coding Hub runtime.

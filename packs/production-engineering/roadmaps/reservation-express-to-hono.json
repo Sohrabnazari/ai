@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "id": "reservation-express-to-hono-reference",
+  "title": "Reservation API: Express to Hono migration",
+  "purpose": "Illustrative delivery baseline derived from the supplied Reservation App Master Plan; not verified legacy behavior or application implementation.",
+  "baseline": {
+    "runtime": "Node.js",
+    "framework": "Hono",
+    "api": "REST JSON with OpenAPI",
+    "architecture": "Feature modules with explicit use cases and inward-facing dependencies",
+    "migration": "Incremental, one legacy module at a time",
+    "database": "Undecided pending inspection of existing models, queries, relationships, and transactions",
+    "orm_candidates": [
+      "PostgreSQL with Drizzle",
+      "PostgreSQL with Prisma"
+    ],
+    "legacy_source_available": false
+  },
+  "progress": {
+    "total_phases": 8,
+    "completed_phases": 3,
+    "blocked_phases": 2,
+    "planned_phases": 3,
+    "documentation_progress_percent": 37.5,
+    "application_migration_percent": 0
+  },
+  "phases": [
+    {
+      "id": "P1",
+      "name": "Repository and architecture alignment",
+      "status": "complete",
+      "exit_criteria": "Inspect the target repository boundary and existing production-engineering pack."
+    },
+    {
+      "id": "P2",
+      "name": "Architecture fundamentals",
+      "status": "complete",
+      "exit_criteria": "Document layers, use cases, repositories, DI, DDD-lite, SOLID, and Hono/Nest trade-offs."
+    },
+    {
+      "id": "P3",
+      "name": "Migration blueprint",
+      "status": "complete",
+      "exit_criteria": "Document target structure, API/testing strategy, module migration template, and baseline roadmap."
+    },
+    {
+      "id": "P4",
+      "name": "Legacy Express inventory",
+      "status": "blocked",
+      "blocked_reason": "Original Express source files and reservation-plan.md have not been supplied."
+    },
+    {
+      "id": "P5",
+      "name": "Domain and persistence design",
+      "status": "blocked",
+      "blocked_reason": "Must follow P4 so business rules, models, queries, and transaction needs are evidence-based."
+    },
+    {
+      "id": "P6",
+      "name": "Hono application foundation",
+      "status": "planned",
+      "exit_criteria": "Implement Node/Hono app factory, configuration, middleware, error mapping, validation, OpenAPI, and test harness."
+    },
+    {
+      "id": "P7",
+      "name": "Incremental feature migration",
+      "status": "planned",
+      "exit_criteria": "Migrate each supported module with compatibility and regression evidence."
+    },
+    {
+      "id": "P8",
+      "name": "Hardening and release",
+      "status": "planned",
+      "exit_criteria": "Verify authorization, concurrency, API contracts, full tests, cutover, rollback, and release acceptance."
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "../schemas/provider-projection.schema.json",
+  "schema_version": "1.0.0",
+  "shared_files": [
+    {
+      "source": "core/instructions/AGENTS.md",
+      "destination": "AGENTS.md",
+      "strategy": "create-if-missing"
+    }
+  ],
+  "providers": {
+    "claude": {
+      "files": [
+        {
+          "source": "providers/claude/instructions/CLAUDE.md",
+          "destination": "CLAUDE.md",
+          "strategy": "create-if-missing"
+        }
+      ]
+    },
+    "codex": { "files": [] },
+    "cursor": {
+      "files": [
+        {
+          "source": "providers/cursor/rules/agents-md.mdc",
+          "destination": ".cursor/rules/agents-md.mdc",
+          "strategy": "create-if-missing"
+        }
+      ]
+    },
+    "gemini": {
+      "files": [
+        {
+          "source": "providers/gemini/instructions/GEMINI.md",
+          "destination": "GEMINI.md",
+          "strategy": "create-if-missing"
+        },
+        {
+          "source": "providers/gemini/settings/settings.json",
+          "destination": ".gemini/settings.json",
+          "strategy": "merge-json"
+        }
+      ]
+    },
+    "grok": {
+      "files": [
+        {
+          "source": "providers/grok/rules/agents-md.md",
+          "destination": ".grok/rules/agents-md.md",
+          "strategy": "create-if-missing"
+        }
+      ]
+    }
+  }
+}
