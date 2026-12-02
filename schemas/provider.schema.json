@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/provider.schema.json",
+  "title": "AI Coding Provider Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "version", "instruction", "projectConfiguration", "capabilities", "limitations", "verification", "documentation"],
+  "properties": {
+    "id": { "type": "string", "enum": ["claude", "codex", "cursor", "gemini", "grok"] },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?$" },
+    "instruction": {
+      "type": "object", "additionalProperties": false,
+      "required": ["nativeFile", "sharedFile", "bridge", "example"],
+      "properties": {
+        "nativeFile": { "type": "string", "minLength": 1 },
+        "sharedFile": { "type": "string", "minLength": 1 },
+        "bridge": { "type": "string", "enum": ["native-discovery", "import", "settings-context-file"] },
+        "example": { "type": ["string", "null"] }
+      }
+    },
+    "projectConfiguration": {
+      "type": "object", "additionalProperties": false,
+      "required": ["directory", "files", "policy"],
+      "properties": {
+        "directory": { "type": "string", "minLength": 1 },
+        "files": { "type": "array", "items": { "type": "string" } },
+        "policy": { "type": "string", "enum": ["review-before-install", "opt-in-trusted-project", "create-if-missing", "merge-json", "opt-in"] }
+      }
+    },
+    "capabilities": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "verification": { "type": "array", "items": { "type": "string" } },
+    "documentation": { "type": "array", "items": { "type": "string", "format": "uri" } }
+  }
+}

@@ -1,5 +1,14 @@
-# Grok
+# Grok Build
 
-Grok reads `AGENTS.md` in the target. It does not load a top-level `GROK.md`.
+Grok Build discovers project instructions from the documented AGENTS.md filename family, including `AGENTS.md`. It also supports Markdown project rules under `.grok/rules/`.
 
-`rules/agents-md.md` is the file copied to `.grok/rules/agents-md.md`. `instructions/workflow.md` is the Grok workflow. `instructions/GROK.md` is a short pointer for people, not the loader.
+## Configuration boundaries
+
+- Keep shared instructions in the target root `AGENTS.md`.
+- `rules/agents-md.md` is a Grok-specific pointer to that shared file.
+- `instructions/workflow.md` contains Grok-specific workflow guidance.
+- `instructions/GROK.md` is a human-readable pointer, not a native instruction entrypoint.
+- Project settings belong in `.grok/config.toml`; project configuration supports a narrower set of options than user configuration.
+- Use `grok inspect` to see the loaded rules and instructions.
+
+See [the provider compatibility matrix](../../docs/provider-compatibility.md).
