@@ -144,10 +144,6 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 
 The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
-- [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
-- [Claude Code event-driven MCP automation](docs/claude-code-event-driven-mcp-automation.md)
-- [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
-- [Herdr multi-agent terminal workspace](docs/herdr-multi-agent-terminal-workspace.md)
 - [Integrated platform blueprint](docs/platform-integration-blueprint.md)
 - [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
 - [Platform data model and ownership](docs/platform-data-model.md)
@@ -228,7 +224,7 @@ Inspect the machine and review the generated plan before applying package-manage
 ```bash
 python3 installer/bootstrap.py detect
 python3 installer/bootstrap.py plan
-python3 installer/bootstrap.py apply --yes
+python3 installer/bootstrap.py apply
 python3 installer/bootstrap.py upgrade
 ```
 
@@ -267,47 +263,7 @@ P8 adds an offline-first, sanitized Claude account entitlement snapshot. It dist
 
 Validate: `python3 tools/claude_entitlements.py registry/claude-account-entitlement.example.json` and `python3 tests/machine/test_claude_entitlements.py`.
 
-## Claude Code MCP v2 runtime readiness
 
-The Claude Code 2.1.321 baseline uses the MCP TypeScript SDK 2.0 client runtime and negotiates the MCP 2026-07-28 protocol revision with compatible servers. The compatibility matrix, existing eight-server template inventory, legacy fallback policy, and five-phase adoption plan are in [Claude Code MCP v2 readiness](docs/claude-code-mcp-v2-readiness.md).
+## Account-aware subscription capacity
 
-Validate the registry against the current MCP template:
-
-~~~bash
-python3 tools/validate_claude_mcp_compatibility.py
-python3 tests/machine/test_claude_mcp_compatibility.py
-~~~
-
-No live server protocol negotiation is claimed. Keep server versions pinned before team-wide rollout, keep secrets out of shared configuration, and do not enable global legacy negotiation.
-
-## AI Native Engineering Control Plane
-
-The integrated implementation guide connects the existing Global Brain, Project Brains, Engineering OS, AI Coding Hub, workers, provider adapters and Claude Code capabilities without creating duplicate state owners. It also maps the five Second Brain maturity levels and the Idea-to-MVP delivery lifecycle.
-
-- [AI Native Engineering Control Plane](docs/ai-native-engineering-control-plane.md)
-- [Local-first developer companion and workflow observability](docs/ai-native-local-first-companion-and-observability.md)
-- [Read-only modernization and upgrade plan](docs/ai-native-engineering-modernization-plan.md)
-- [Machine-readable ownership and phase map](registry/ai-native-control-plane-integration.json)
-- [Integration schema](schemas/ai-native-control-plane-integration.schema.json)
-
-Validate the integration contracts:
-
-~~~bash
-python3 tools/validate_ai_native_control_plane.py
-python3 tests/platform/test_ai_native_control_plane.py
-~~~
-
-
-## Design-first AI Native engineering
-
-The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects the recent AI-native engineering discussions to existing architecture owners and implementation steps, including the Software Agency workspace, stage-gated delivery and agent-team requirements.
-
-- [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
-- [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md)
-- [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
-- [Agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
-- [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
-- [AI-native agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
-
-
-The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md) guide connects Dify workflows, AIDA-derived specialist roles, Personal Visibility agency packs, runtime evaluation and event-driven hooks into one implementation sequence. It reuses existing platform authorities and does not introduce another orchestrator or task store.
+Phase 12/13 account work uses private local evidence rather than public account snapshots. Plan tier, authentication, feature entitlement, usage and runtime capacity remain separate facts. The provider-neutral integration path is documented in [Phase 13 capacity discovery](docs/subscription-account-capacity-discovery.md) and [the Q5 provider usage gate](docs/provider-neutral-usage-gate.md). No live provider accounts or credentials are read by CI.

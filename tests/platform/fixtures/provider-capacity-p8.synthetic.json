@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_id": "p8-claude-max-synthetic-20261202",
+  "account_ref": "acct_claude_max",
+  "provider": "claude_code",
+  "captured_at": "2026-12-02T12:10:00Z",
+  "account_state": "available",
+  "authentication": {
+    "state": "authenticated",
+    "method": "native_subscription",
+    "confidence": "observed",
+    "verified_at": "2026-12-02T12:09:30Z"
+  },
+  "billing_mode": "subscription",
+  "plan": {
+    "tier": "max",
+    "label": "Synthetic Max tier",
+    "status": "active",
+    "evidence_source": "provider_cli",
+    "confidence": "observed",
+    "verified_at": "2026-12-02T12:09:00Z"
+  },
+  "capabilities": [
+    {
+      "key": "model_access",
+      "value": "opus",
+      "state": "available",
+      "source": "provider_cli",
+      "confidence": "observed",
+      "verified_at": "2026-12-02T12:09:00Z"
+    },
+    {
+      "key": "parallel_sessions",
+      "value": 2,
+      "state": "available",
+      "source": "provider_cli",
+      "confidence": "observed",
+      "verified_at": "2026-12-02T12:09:00Z"
+    }
+  ],
+  "usage": {
+    "state": "unknown",
+    "source": "unknown",
+    "confidence": "unknown"
+  },
+  "source": "synthetic P8 account entitlement snapshot"
+}

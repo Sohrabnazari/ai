@@ -54,7 +54,8 @@ Phase 13 retains **6 canonical work packages (Q1–Q6)**. This is a Q5 capacity/
 |---|---:|---:|
 | Q1–Q6 work packages with artifacts | 6/6 | 6/6 |
 | Q1–Q6 accepted complete | 0/6 | 0/6 |
-| Q5 capacity sub-items with artifacts | 7/7 | 8/8 |
+| Q5 capacity sub-items with artifacts | 8/8 | 9/9 |
+| Q5 P8 + usage + capacity integration adapter | 0/1 | 1/1 |
 | Q5 provider-neutral usage-gate contract | 0/1 | 1/1 |
 | Live provider account verifications | 0 | 0 |
 | Verified provider-neutral usage adapters | 0/5 | 0/5 |
@@ -87,8 +88,44 @@ xychart-beta
 - [x] Unknown, stale and non-authoritative evidence fails closed.
 - [x] Synthetic fixture and regression coverage.
 - [ ] Update source register only after a provider documents a supported read-only interface and terms.
-- [ ] Integrate the new contract into the P13 capacity adapter after a separate review; do not silently reinterpret existing Claude P7 decisions.
+- [x] Integrate the provider-neutral contract into a separate P8 + Q5 + P13 adapter; preserve the Claude-specific P7 compatibility path.
 - [ ] Verify real accounts locally with operator authorization; keep all real snapshots outside Git.
 - [ ] Live dispatch, concurrency canaries and scale-up require explicit operator approval.
 
 No credentials, cookies, account IDs, emails, private account HTML, raw usage exports, account switching, quota pooling, API fallback or automatic upgrades are implemented.
+
+
+## P8 + Q5 + P13 integration
+
+The follow-up adapter is `tools/provider_usage_capacity_adapter.py`. It joins, for one account and one task attempt:
+
+1. P8 account snapshot — account alias, authentication, subscription, verified plan, and separately evidenced `parallel_sessions` capability.
+2. Q5 usage evidence — provider/product, account alias, run/task/attempt, billing mode, native usage window, source, confidence and freshness.
+3. P13 capacity evidence — provider-specific runtime probe, published concurrency limit when documented, operator enablement and operator cap.
+
+The adapter creates an ephemeral P13 evaluation view; it does not persist another account inventory or usage ledger. It calls the existing provider-neutral Q5 evaluator and P13 capacity calculator. Every result remains `dispatch_authorized=false`; P9 remains the dispatch authority.
+
+**Premium-tier rule:** plan tier is displayed and can select an existing provider-specific workload band, but it does not establish remaining quota, parallel-session entitlement, or concurrency. Scaling requires a separately verified P8 `parallel_sessions` capability, current authentication/subscription, a source-matrix-approved authoritative usage source, a passed runtime probe, and P13 operator/policy gates. Free, unknown, generic-paid and unverified plan records cannot scale.
+
+### Provider-source gate
+
+The adapter reads `registry/account-entitlement-source-matrix.json`. A provider is not treated as automated merely because an input claims `provider_cli` or `official_account_api`. The matrix must explicitly graduate that product to `provider_cli_verified` or `official_api_verified`, with matching method and authoritative confidence.
+
+At this branch's starting point, all five consumer products are `manual_capture_only`. Therefore **all real-provider capacity decisions remain blocked** until a supported source is documented, terms are reviewed, and the registry is deliberately updated. The test suite uses an in-memory, test-only source-matrix promotion to exercise the positive path; it does not change the checked-in source registry or claim a real adapter.
+
+### Integration acceptance state
+
+| Gate | State |
+|---|---|
+| P8 + Q5 + P13 join contract | Implemented in this branch |
+| Explicit parallel-session entitlement required | Implemented |
+| Source registry required before automated usage trust | Implemented |
+| Provider-native windows preserved in Q5 decision | Reused |
+| Free/unknown/unverified plan cannot scale | Implemented |
+| API-metered usage cannot consume subscription capacity | Implemented |
+| Dispatch remains P9-owned | Enforced |
+| Live provider usage adapters verified | 0 / 5 |
+| Real account snapshots inspected | 0 |
+| Live capacity canaries | 0 |
+
+This is offline integration coverage, not evidence that an account is connected or has a premium entitlement.
