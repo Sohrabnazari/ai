@@ -555,3 +555,41 @@ The wiki is a derived knowledge projection, not a new Brain/database or source o
 6. Keep runtime implementation in the private SBC service; this repository receives only reusable contracts, templates, fixtures and validators.
 
 **Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
+
+## 19. GraphRAG for engineering knowledge and agent context
+
+The GraphRAG walkthrough demonstrates extracting typed entities and relationships, grouping connected entities into communities, and answering cross-source questions. The canonical design is [GraphRAG for the Global Brain and Project Brains](graphrag-brain-retrieval.md). The engineering-specific application is to connect requirements, architecture decisions, repository structure, tasks, pull requests, tests, releases and incidents through source-grounded evidence.
+
+### Existing foundation and missing integration
+
+- Reuse B1 taxonomy and the B3 immutable source-ingestion contract for scope, trust, source identity and provenance.
+- Reuse Second Brain Core SBC-4 for lexical/vector retrieval, relationship expansion, context capsules and token budgets.
+- Reuse Engineering OS for task state, dependencies, approvals and acceptance evidence; graph edges must not become a second task database.
+- Reuse Graphify for current repository code structure. Brain GraphRAG connects that code evidence to requirements, decisions, reviews, tests and operational records; it does not replace Graphify.
+- Reuse the LLM Wiki as a human-readable synthesis layer. Wiki pages, graph assertions and original sources remain distinct artifacts with different authority.
+
+The missing engineering-specific guidance is the concrete ontology, relation vocabulary, lifecycle query patterns and context-compiler contract for using graph relationships during discovery, design, planning, implementation, verification, review and incident analysis.
+
+### Engineering benefit
+
+- Better impact analysis by tracing a requirement or API change to downstream packages, callers, tests and active tasks.
+- Less architecture drift by retrieving applicable and superseding ADRs with their source evidence.
+- Better task decomposition by exposing dependencies and affected contracts before parallel implementation.
+- More complete verification by connecting acceptance criteria to tests and build evidence.
+- Stronger reviews by exposing downstream callers, migrations, permissions and release risks.
+- Faster incident investigation by connecting symptoms, code changes, tests and prior incidents.
+- Reusable lessons across projects only after the existing scope, rights, redaction and promotion review.
+
+These are expected benefits, not measured outcomes. A single bounded project pilot and golden-query comparison must demonstrate retrieval quality, citation correctness, security isolation, latency and total cost before broader adoption.
+
+### Future-agent action
+
+1. Inventory B1–B8, SBC-4, Engineering OS, Graphify, CI evidence and Agent Intelligence contracts; do not create a new graph service or ID namespace.
+2. Define synthetic engineering golden questions and reconcile a small ontology with existing schemas.
+3. Build one non-sensitive requirement-to-code-to-test vertical slice with exact evidence spans and revision IDs.
+4. Compare lexical, vector, existing hybrid and graph-assisted retrieval on identical query sets.
+5. Add graph retrieval to the existing context compiler only after authorization, freshness, fallback, token-budget and citation tests pass.
+6. Keep community detection optional until corpus-level evaluation justifies its indexing and maintenance cost.
+
+**Implementation boundary:** documentation and contracts only. No graph extraction worker, graph database, query API, agent runtime or productivity gain is claimed.
+
