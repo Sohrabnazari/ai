@@ -237,59 +237,89 @@
       ]
     },
     {
-      "id": "project-template-engine",
-      "name": "Composable AI project template engine",
+      "id": "universal-ai-platform",
+      "name": "Universal AI Development Platform",
       "items": [
         {
-          "id": "P1",
-          "title": "Versioned template schema, catalog, and archetype contracts",
-          "state": "draft_pr",
-          "evidence": "Project template engine PR",
-          "depends_on": [
-            "F5"
-          ]
-        },
-        {
-          "id": "P2",
-          "title": "Project discovery, template inspection, and read-only planning CLI",
-          "state": "draft_pr",
-          "evidence": "Project template engine PR",
-          "depends_on": [
-            "P1"
-          ]
-        },
-        {
-          "id": "P3",
-          "title": "Safe project bootstrap through the existing pack installer",
-          "state": "draft_pr",
-          "evidence": "Project template engine PR",
-          "depends_on": [
-            "P2"
-          ]
-        },
-        {
-          "id": "P4",
-          "title": "Provider-native projections and tested merge strategies",
-          "state": "draft_pr",
-          "depends_on": [
-            "P3"
-          ],
-          "evidence": "PR #10"
-        },
-        {
-          "id": "P5",
-          "title": "Pinned template upgrades, drift reporting, migrations, and rollback",
+          "id": "U1",
+          "title": "Phase 0 — Product contracts, operating modes, autonomy and policy boundaries",
           "state": "planned",
           "depends_on": [
-            "P4"
+            "F7"
           ]
         },
         {
-          "id": "P6",
-          "title": "Cross-stack/provider evaluations and release compatibility matrix",
+          "id": "U2",
+          "title": "Phase 1 — Project/task dashboard and derived analytics",
           "state": "planned",
           "depends_on": [
-            "P5"
+            "U1",
+            "E1",
+            "E2",
+            "E7"
+          ]
+        },
+        {
+          "id": "U3",
+          "title": "Phase 2 — Integration gateway, local companion and external sessions",
+          "state": "planned",
+          "depends_on": [
+            "U1",
+            "F3",
+            "H0"
+          ]
+        },
+        {
+          "id": "U4",
+          "title": "Phase 3 — Hierarchical autonomy policy engine and approvals",
+          "state": "planned",
+          "depends_on": [
+            "U1",
+            "E6",
+            "H1"
+          ]
+        },
+        {
+          "id": "U5",
+          "title": "Phase 4 — Managed agent adapters and isolated execution",
+          "state": "planned",
+          "depends_on": [
+            "U3",
+            "U4",
+            "H2",
+            "H3"
+          ]
+        },
+        {
+          "id": "U6",
+          "title": "Phase 5 — Workflow templates, scheduling, verification and review",
+          "state": "planned",
+          "depends_on": [
+            "U5",
+            "E2",
+            "E5",
+            "H4"
+          ]
+        },
+        {
+          "id": "U7",
+          "title": "Phase 6 — Security hardening, analytics, observability and recovery",
+          "state": "planned",
+          "depends_on": [
+            "U2",
+            "U3",
+            "U4",
+            "U6",
+            "H6"
+          ]
+        },
+        {
+          "id": "U8",
+          "title": "Phase 7 — Highly autonomous policy-controlled development lifecycle",
+          "state": "planned",
+          "depends_on": [
+            "U6",
+            "U7"
           ]
         }
       ]
@@ -297,7 +327,7 @@
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 10,
-    "planned": 26
+    "draft_pr": 6,
+    "planned": 32
   }
 }

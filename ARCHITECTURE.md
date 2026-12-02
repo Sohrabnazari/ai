@@ -17,6 +17,12 @@ This repository is the reusable distribution plane for shared AI engineering ins
 
 Terra, Sol and Luna are roles, not providers. Shared engineering rules have one canonical source: core/instructions/AGENTS.md.
 
+## Configurable platform operation
+
+Monitoring, orchestration, and hybrid are operating modes. Supervised, semi-autonomous, and highly autonomous are independent policy presets. Provider selection is separate. Policies resolve across organization, project, workflow, task, and session scopes.
+
+See docs/universal-ai-development-platform.md and docs/autonomy-policy-and-execution.md.
+
 ## Pack catalog and dependencies
 
 The registry is `registry/packs.json`. Every registered pack has a manifest validated by `schemas/pack.schema.json` and `tests/packs/validate.py`.

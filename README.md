@@ -98,13 +98,13 @@ The roadmap records the foundation and Phases 2–7 as merged milestones, and Gl
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
 
-## External AI coding toolchain
+## Universal AI Development Platform
 
-The reusable toolchain integration pack evaluates four optional components without duplicating platform ownership:
+The platform supports three independently selectable operating modes (monitoring, orchestration, hybrid), three autonomy presets (supervised, semi-autonomous, highly autonomous), and policy inheritance from organization through project, workflow, task, and session. Existing coding agents and developer workflows can be observed or attached without replacing them.
 
-- ECC for selective agent, skill, hook and workflow reuse.
-- RTK for command-output filtering.
-- Caveman for separately evaluated response/context optimization.
-- Claude-Mem for scoped session-memory experiments.
-
-Read [the integration guide](packs/agent-toolchain-integrations/README.md), [compatibility and ownership matrix](packs/agent-toolchain-integrations/compatibility-matrix.md), and [five-phase adoption roadmap](packs/agent-toolchain-integrations/adoption-roadmap.md). The pack does not install third-party software or assert runtime compatibility.
+- [Universal platform architecture and eight-phase delivery plan](docs/universal-ai-development-platform.md)
+- [Autonomy policy, capability grants, and approval controls](docs/autonomy-policy-and-execution.md)
+- [External coding-agent and tool integration contract](docs/external-agent-integration.md)
+- [Platform API, database, lifecycle, and dashboard data contracts](docs/platform-api-and-storage-contracts.md)
+- [Execution profile schema](schemas/execution-profile.schema.json)
+- [Reusable execution profile presets](registry/execution-profiles.json)

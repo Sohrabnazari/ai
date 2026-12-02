@@ -31,5 +31,5 @@ jobs:
         run: python3 -m unittest discover -s tests/templates -v
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
-      - name: Validate routing and telemetry contracts
-        run: python3 tests/routing/validate_contracts.py
+      - name: Validate execution profiles and autonomy presets
+        run: python3 tests/platform/validate_execution_profiles.py
