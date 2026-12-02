@@ -291,6 +291,7 @@ if [[ ! -f $TARGET/tickets/software-engineering-plan.md && ! -f $TARGET/tickets/
 fi
 
 merge_settings "$LOOP/settings.claude.json" "hooks"
+merge_settings "$LOOP/hooks.claude.json" "hooks"
 plant_hooks
 wire_shared
 upsert_blocks "$TARGET/CLAUDE.md" "$TEMPLATE/CLAUDE.workflow.md" "$LOOP/rules/claude-review-loop.md"
