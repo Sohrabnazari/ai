@@ -288,3 +288,85 @@ Merged means repository artifacts were accepted into the repository; it does not
 - [Design-first AI-native engineering playbook](design-first-ai-native-engineering-playbook.md)
 - [AI-native discussion-to-implementation map](ai-native-discussion-to-implementation-map.md)
 - [Supervised local agent execution worker](supervised-local-agent-execution-worker.md)
+
+
+## 11. Software Agency delivery lifecycle and client boundaries
+
+The Software Agency is a **domain workflow over the existing platform**, not a separate agent framework, CRM, scheduler or task system. It composes the roles and mechanisms above into a client-to-delivery operating model.
+
+### 11.1 Stage-gated lifecycle
+
+The engineering SDLC in §4 starts at discovery/intake. A real agency must qualify the opportunity and obtain explicit commercial acceptance before creating delivery commitments.
+
+| Stage | Required output | Exit authority / gate |
+|---|---|---|
+| Lead intake | Opportunity reference, requester/source, problem, desired outcome and missing information | Human business owner decides whether to qualify |
+| Qualification | Fit, capability, capacity, risk, compliance and conflict assessment | Human accepts, declines or requests information |
+| Discovery | Stakeholders, current workflow, evidence, glossary, assumptions, goals/non-goals and risks | Human approves the problem and discovery baseline |
+| Solution and estimate | Options, architecture outline, dependencies, estimate range, confidence and exclusions | Human approves the proposed solution and estimate basis |
+| Proposal | Immutable proposal version, deliverables, exclusions, terms, responsibilities and expiry | Human approves sending; acceptance must reference exact version |
+| Kickoff | Accepted proposal reference, project charter, repository/access scope, milestones and communication policy | Human/project owner authorizes project creation and access |
+| Requirements and architecture | Versioned requirements, acceptance examples, ADRs, interface contracts and migration/failure plan | Human approves material scope and architecture decisions |
+| Planning and delivery | Engineering OS task DAG, dependencies, owner files, isolated worktrees, budgets and verification plan | Hub/Engineering OS enforce task and run policy |
+| QA and security | Acceptance-to-evidence map, independent findings, test results and residual risks | Independent verifier/reviewer; exceptions require owner decision |
+| Release | Release notes, migration/rollback plan, operational readiness and verified artifacts | Human explicitly approves merge, release and deployment |
+| Handover and support | Delivered scope/version, operating docs, known limitations, support owner and follow-up tasks | Human/client owner accepts handover |
+| Retrospective and learning | Outcome metrics, evidence links and draft reusable lessons | Owner reviews knowledge promotion |
+
+A proposal becoming `accepted` is the explicit gate for kickoff. Acceptance must bind to the exact proposal version and evidence. A changed scope, amount, delivery date or responsibility requires a new proposal/change request and approval. Never infer acceptance from an agent summary or ambiguous message.
+
+If no CRM or contract system has been selected, keep those concerns behind an adapter boundary and use versioned synthetic files for the first prototype. Do not create a generic CRM database in this repository. Once work becomes engineering execution, Engineering OS remains the only task-state authority.
+
+### 11.2 Canonical agency artifacts
+
+| Artifact | Minimum information | Owner |
+|---|---|---|
+| Opportunity | Source, requester, problem, desired outcome, qualification owner and decision | Existing CRM/intake integration or approved intake record |
+| Discovery brief | Actors, current state, evidence, assumptions, glossary, risks and outcomes | Project Brain source artifact |
+| Solution/estimate | Options, dependencies, estimate range/confidence, exclusions and risks | Human-approved proposal workflow |
+| Proposal | Immutable version, scope, deliverables, terms, responsibilities, expiry and acceptance reference | Contract/proposal system |
+| Project charter | Accepted proposal, scope baseline, stakeholders, milestones, communication and access policy | Project system; Engineering OS project reference |
+| Change request | Scope delta, impact, revised estimate/date and approval | Existing project/contract owner |
+| Delivery plan | Task DAG, dependencies, owner files, runtime requirements, budgets and verification | Engineering OS |
+| Execution evidence | Base SHA, worktree/branch, changed paths, commands, exit codes and artifact references | Hub run + Engineering OS evidence |
+| QA/release report | Acceptance map, test/review evidence, residual risks and rollback plan | Project artifacts + Engineering OS evidence |
+| Handover/retrospective | Delivered version, operations, support, outcomes and proposed lessons | Project artifacts; draft Brain proposal |
+
+Original client artifacts remain authoritative. Summaries, embeddings, workflow views and dashboards are derived data and must retain source references, revisions/hashes, sensitivity and freshness.
+
+### 11.3 Client communication and commercial safety
+
+Agents may research, analyze and draft. They must not independently:
+- send client email/chat, proposals, invoices, public updates or other external communications;
+- accept or amend contracts, pricing, refunds, delivery dates or commercial commitments;
+- expand scope, authorize spending or promise service levels;
+- publish code, screenshots, previews or case studies outside the approved audience.
+
+A human must approve each external action. Bind approval to the exact project, action type, recipient/destination, content hash/version and relevant proposal version. Any change to recipient, content, amount, date or target invalidates approval. Keep internal notes separate from client-visible artifacts.
+
+### 11.4 Client data isolation
+
+- Give each engagement a distinct project identity, Brain scope, repository/workspace and authorization boundary.
+- Deny cross-client retrieval by default, including global search, dashboards, caches, analytics and agent context.
+- Keep client source, credentials, personal data and proprietary material out of public fixtures, shared prompts and global Brain knowledge by default.
+- Store secrets in approved secret stores; inject only into the minimum authorized runtime boundary. Never place secrets in prompts, logs, tickets, memory or test snapshots.
+- Promote a client-derived lesson to shared knowledge only after rights review, redaction and explicit owner approval.
+- Use synthetic client records and test identities for automated acceptance. Never use personal SSO or a production client identity as a fixture.
+
+### 11.5 Personal Visibility OS is a separate domain
+
+Personal Visibility OS (identity, personal brand, networking, career opportunities and social publishing) may reuse generic BrainSystem, Agent Intelligence, Engineering OS and Hub capabilities. It is not a client project or an agency workspace. Keep personal identity, relationships, career records, social accounts and publishing permissions in a separate domain and data scope. Publishing, replying, messaging and job applications require explicit human approval. Do not mix personal data with agency/client context or create product-specific private data in this generic repository.
+
+### 11.6 Agency pilot measures and implementation order
+
+Measure qualification-to-proposal and proposal-to-acceptance conversion, estimate range versus actual effort, requirement changes caused by missed assumptions, client-agreed outcome attainment, support load, escaped defects, review/intervention time, approval latency, rework and verified cost per accepted outcome. Report sample size and scope changes. Do not optimize conversion or lower intervention at the expense of honest qualification, consent, quality or necessary approvals.
+
+A future implementation agent should:
+1. Map each stage/artifact/action to its existing canonical owner and schema.
+2. Add versioned workflow templates and role profiles using the existing registries.
+3. Build a synthetic lead-to-approved-project-to-delivery-task-to-independent-verification vertical slice.
+4. Add negative tests for proposal-version mismatch, missing approval, cross-client retrieval, secret leakage, scope expansion, duplicate events and worker cancellation.
+5. Add a read-only workbench projection only after the synthetic lifecycle and access tests pass.
+6. Pilot with one permissioned project; keep client communication, commercial commitments, merge, release and deployment human-gated.
+
+Stop after the synthetic vertical slice until owner review and evidence justify live integration or a dashboard expansion.
