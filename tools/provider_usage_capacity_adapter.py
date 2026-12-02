@@ -171,12 +171,19 @@ def usage_source_is_verified(gate: dict, source_matrix: dict) -> bool:
     )
     if not provider_record:
         return False
+    capture = provider_record.get("usage_capture", {})
     expected_source = {
         "official_api_verified": "official_account_api",
         "provider_cli_verified": "provider_cli",
     }.get(provider_record.get("adapter_status"))
+    expected_method = {
+        "official_api_verified": "official_api",
+        "provider_cli_verified": "provider_cli",
+    }.get(provider_record.get("adapter_status"))
     return bool(
         expected_source
+        and capture.get("method") == expected_method
+        and capture.get("confidence") == "authoritative"
         and gate["usage_signal"]["source"] == expected_source
         and gate["usage_signal"]["confidence"] == "authoritative"
     )
