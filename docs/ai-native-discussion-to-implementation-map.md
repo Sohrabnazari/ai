@@ -509,18 +509,10 @@ Use [AI-Native Automation and Agent-Team Patterns](ai-native-automation-and-agen
 Before creating a branch, inspect the canonical pack, registry, schema, roadmap and current PR state. Implement only a missing vertical slice. Start with a read-only or synthetic workflow, retain existing state owners, and require owner approval for broader permissions, live accounts, paid API use, publication or deployment. The companion guide is prescriptive about boundaries; the linked architecture and runtime contracts remain authoritative if details conflict.
 
 
-## 17. Software Agency department workflow
-
-The Software Agency OS discussion is now specified as a reusable department profile in [Software Agency Department Blueprint](software-agency-department-blueprint.md). It composes existing Brain, Engineering OS, Agent Intelligence, Hub, worker and companion contracts into a gated lifecycle: lead intake → qualification → discovery → solution/estimate → human-approved proposal → kickoff → requirements/architecture → delivery → independent QA/security → human-approved release → handover/support → reviewed learning.
-
-This is a domain workflow, not a new platform. The blueprint defines stage inputs/outputs and decision owners, specialist role profiles and anti-jobs, canonical artifacts, client-data boundaries, external-communication approvals, operator UI navigation, outcome metrics, a seven-phase implementation sequence and acceptance tests. It requires a thin synthetic vertical slice before building a dashboard or piloting with a client.
-
-The Personal Visibility OS conversation is explicitly kept outside the agency domain. It may reuse generic BrainSystem capabilities, but identity, career, relationships, social accounts and publishing permissions require a separate scope and product boundary. Do not add personal-data schemas or product-specific folders to this generic repository.
-
 
 ## 18. Software Agency OS and stage-gated multi-agent SDLC
 
-The detailed design is in [Software Agency OS and Multi-Agent SDLC](software-agency-os-and-multi-agent-sdlc.md). It consolidates the earlier YouTube-Agency, Cowork Forge, MetaGPT, cto-agent-team, TAKT and Agency Swarm research without adopting a second framework.
+The detailed design is in [Software Agency OS and Multi-Agent SDLC](software-agency-os-and-multi-agent-sdlc.md). It consolidates the earlier YouTube-Agency, Cowork Forge, MetaGPT, cto-agent-team, TAKT and Agency Swarm research without adopting a second framework. Its commercial/client-safety addendum defines qualification and proposal acceptance gates, action-bound external communication approvals, cross-client data isolation, and the boundary between the Software Agency and Personal Visibility OS.
 
 The document adds the missing implementation-level synthesis:
 - Provider-neutral agency roles, responsibilities and anti-jobs, including product, architecture, project coordination, research, UX/UI, frontend, backend, QA, independent review, release and knowledge curation.
@@ -542,3 +534,6 @@ The document adds the missing implementation-level synthesis:
 - Existing D1–D7 adoption and platform milestone registries remain the only progress authorities; this addendum creates no new phase counter.
 
 **Status:** documentation only. The agency dashboard, nine-stage automation and framework adapters are not claimed to be implemented. The future implementation agent must re-audit the default branch and all open/stacked PRs before starting runtime work.
+
+
+The commercial/client-safety addendum also specifies versioned opportunity and proposal artifacts, change-request authority, client-scoped Brain/workspace access, synthetic identity tests, owner-reviewed reuse of client-derived knowledge and pilot outcome measures. Personal Visibility OS remains a separate domain and must not share personal identity, career, relationship or social-account data with client workspaces.
