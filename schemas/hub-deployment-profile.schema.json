@@ -1,0 +1,712 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hub-deployment-profile.schema.json",
+  "title": "Remote AI Hub initial deployment profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "id",
+    "status",
+    "approval",
+    "owner_constraints",
+    "host_inventory",
+    "decisions",
+    "owner_inputs_required",
+    "explicit_non_goals"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "const": "remote-ai-hub-initial-deployment"
+    },
+    "status": {
+      "type": "string",
+      "const": "proposed"
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner_approved",
+        "h1_authorized"
+      ],
+      "properties": {
+        "owner_approved": {
+          "type": "boolean",
+          "const": false
+        },
+        "h1_authorized": {
+          "type": "boolean",
+          "const": false
+        }
+      }
+    },
+    "owner_constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deployment_model", "autonomy_mode", "integration_model"],
+      "properties": {
+        "deployment_model": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "status"],
+          "properties": {
+            "value": { "const": "self_hosted" },
+            "status": { "const": "owner_confirmed" }
+          }
+        },
+        "autonomy_mode": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "status"],
+          "properties": {
+            "value": { "const": "semi_autonomous" },
+            "status": { "const": "owner_confirmed" }
+          }
+        },
+        "integration_model": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "status"],
+          "properties": {
+            "value": { "const": "unified_orchestration_separate_boundaries" },
+            "status": { "const": "owner_confirmed" }
+          }
+        }
+      }
+    },
+    "host_inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "evidence",
+        "note"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "const": "unknown"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 0
+        },
+        "note": {
+          "type": "string",
+          "minLength": 20
+        }
+      }
+    },
+    "decisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deployment_topology",
+        "user_model",
+        "network_exposure",
+        "identity",
+        "authorization",
+        "secret_storage",
+        "worker_secret_access",
+        "workload_trust",
+        "worker_isolation",
+        "multi_tenant_execution",
+        "network_egress",
+        "workspace_storage",
+        "artifact_storage",
+        "retention_and_deletion",
+        "concurrency",
+        "resource_envelope",
+        "backup_and_recovery",
+        "provider_eligibility"
+      ],
+      "properties": {
+        "deployment_topology": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "user_model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "network_exposure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "authorization": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "secret_storage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "worker_secret_access": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "workload_trust": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "worker_isolation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "multi_tenant_execution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "network_egress": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "workspace_storage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "artifact_storage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "retention_and_deletion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "concurrency": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "resource_envelope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "backup_and_recovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "provider_eligibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommendation",
+            "rationale",
+            "owner_confirmation_required"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "owner_input_required"
+              ]
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 20
+            },
+            "owner_confirmation_required": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "owner_inputs_required": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "string",
+        "minLength": 10
+      }
+    },
+    "explicit_non_goals": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3
+      }
+    }
+  }
+}

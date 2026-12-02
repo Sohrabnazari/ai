@@ -12,7 +12,8 @@
   },
   "usage_evidence": {
     "confidence": "authoritative",
-    "source": "claude_code_usage"
+    "source": "claude_code_usage",
+    "capture_mode": "provider_native"
   },
   "usage_state": "available",
   "usage_observed_at": "2026-11-29T10:05:00Z",

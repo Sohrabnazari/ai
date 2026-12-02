@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "status_note": "All adapters are planned. Entries describe target integration paths, not implemented or verified integrations.",
+  "providers": [
+    {"provider_id":"openai","client_id":"chatgpt-web","name":"ChatGPT Web","historical_methods":["account_export"],"ongoing_methods":["manual_upload"],"adapter_state":"planned","verification_required":true,"notes":"Use a user-requested official export where available. No continuous web sync is assumed."},
+    {"provider_id":"anthropic","client_id":"claude-web","name":"Claude Web","historical_methods":["account_export"],"ongoing_methods":["manual_upload"],"adapter_state":"planned","verification_required":true,"notes":"Use a user-requested official export where available. Fixture-test format and attachment coverage."},
+    {"provider_id":"anthropic","client_id":"claude-code","name":"Claude Code","historical_methods":["local_session"],"ongoing_methods":["provider_event"],"adapter_state":"planned","verification_required":true,"notes":"Verify local transcript format, lifecycle events and supported hook contract before implementation."},
+    {"provider_id":"openai","client_id":"codex-cli","name":"Codex CLI","historical_methods":["local_session"],"ongoing_methods":["provider_event"],"adapter_state":"planned","verification_required":true,"notes":"Verify local session format and supported event/hook contract for the pinned Codex version."},
+    {"provider_id":"cursor","client_id":"cursor-ide","name":"Cursor","historical_methods":["local_session"],"ongoing_methods":["provider_event"],"adapter_state":"planned","verification_required":true,"notes":"Do not assume undocumented local database formats are stable; verify supported export or extension interfaces."},
+    {"provider_id":"opencode","client_id":"opencode-cli","name":"OpenCode","historical_methods":["local_session"],"ongoing_methods":["provider_event"],"adapter_state":"planned","verification_required":true,"notes":"Evaluate documented session APIs and plugin/event callbacks; preserve provider-specific metadata."},
+    {"provider_id":"xai","client_id":"grok-web","name":"Grok Web","historical_methods":["manual_upload"],"ongoing_methods":["manual_upload"],"adapter_state":"planned","verification_required":true,"notes":"Use explicit user-provided exports only unless a supported export/API becomes available; no private-site scraping."},
+    {"provider_id":"xai","client_id":"grok-cli-or-router","name":"Grok through CLI or model router","historical_methods":["api_import"],"ongoing_methods":["provider_event"],"adapter_state":"planned","verification_required":true,"notes":"Capture at the user's own invocation/router boundary where permitted; distinct from Grok Web."},
+    {"provider_id":"google","client_id":"gemini-cli","name":"Gemini CLI","historical_methods":["local_session"],"ongoing_methods":["provider_event"],"adapter_state":"planned","verification_required":true,"notes":"Verify supported session and lifecycle interfaces before implementation."}
+  ]
+}

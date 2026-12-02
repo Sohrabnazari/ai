@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/dify-workflows.schema.json",
+  "title": "Dify workflow registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dsl_version",
+    "format_note",
+    "execution_profile",
+    "workflows"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "dsl_version": {
+      "const": "0.7.0"
+    },
+    "format_note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "execution_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "model_calls",
+        "network_calls",
+        "external_tool_calls",
+        "credentials_required"
+      ],
+      "properties": {
+        "mode": {
+          "const": "deterministic-code-only"
+        },
+        "model_calls": {
+          "const": false
+        },
+        "network_calls": {
+          "const": false
+        },
+        "external_tool_calls": {
+          "const": false
+        },
+        "credentials_required": {
+          "const": false
+        }
+      }
+    },
+    "workflows": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "path",
+          "input_fields",
+          "output_field",
+          "purpose"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^packs/dify-workflows/workflows/.+\\.dsl\\.json$"
+          },
+          "input_fields": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "output_field": {
+            "const": "result_json"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

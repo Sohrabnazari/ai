@@ -1,0 +1,41 @@
+{
+  "plan_id": "PLAN-AI-DEV-001",
+  "project_id": "fixture-project",
+  "base_revision": "0123456789abcdef0123456789abcdef01234567",
+  "max_concurrency": 3,
+  "retry_limit": 1,
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "Inspect existing API and agree on contract",
+      "agent_role": "explorer",
+      "depends_on": [],
+      "owner_files": [],
+      "required_checks": []
+    },
+    {
+      "id": "TASK-002",
+      "title": "Implement API handler",
+      "agent_role": "implementer",
+      "depends_on": ["TASK-001"],
+      "owner_files": ["src/api/handler.ts"],
+      "required_checks": ["pnpm test --filter api"]
+    },
+    {
+      "id": "TASK-003",
+      "title": "Implement frontend form",
+      "agent_role": "implementer",
+      "depends_on": ["TASK-001"],
+      "owner_files": ["src/components/form.tsx"],
+      "required_checks": ["pnpm test --filter web"]
+    },
+    {
+      "id": "TASK-004",
+      "title": "Run integration verification",
+      "agent_role": "verifier",
+      "depends_on": ["TASK-002", "TASK-003"],
+      "owner_files": [],
+      "required_checks": ["pnpm test", "pnpm run typecheck"]
+    }
+  ]
+}

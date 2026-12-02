@@ -1,0 +1,36 @@
+{
+  "controlPlane": "t3-code",
+  "writerIsolation": "git-worktree",
+  "peerSwarm": "tmux",
+  "optional": ["cmux-tui", "docker"],
+  "roles": {
+    "lead": {
+      "runsIn": "t3-thread",
+      "edits": false,
+      "duty": "Plan, delegate, and integrate. Do not edit files a child is writing."
+    },
+    "builder": {
+      "prefer": ["claude", "codex", "grok", "opencode", "cursor"],
+      "isolation": "worktree",
+      "duty": "Implement one disjoint file set."
+    },
+    "advisor": {
+      "prefer": ["claude"],
+      "fallback": "fresh read-only pass on the installed provider",
+      "edits": false,
+      "duty": "Review the plan before implementation and the evidence before done."
+    },
+    "reviewer": {
+      "mustDifferFrom": "builder-conversation",
+      "edits": false,
+      "duty": "Return findings only. The parent applies them."
+    }
+  },
+  "selection": [
+    "Use a provider only when discover-capabilities.sh marks it installed.",
+    "authenticated=unknown still allows the provider. authenticated=no does not.",
+    "A missing Opus, Sol, or other premium model falls through to the next installed provider.",
+    "The reviewer is a new thread or a fresh read-only pass, never the builder conversation.",
+    "Two builders run together only when their owner_files lists do not overlap."
+  ]
+}
