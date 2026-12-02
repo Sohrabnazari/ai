@@ -126,6 +126,16 @@ def main() -> None:
         if forbidden in lowered_script:
             fail(f"storage preflight contains forbidden destructive command: {forbidden}")
 
+    discover_script = (ROOT / "examples" / "second-brain-storage-discover.sh").read_text(encoding="utf-8")
+    for marker in ("lsblk", "findmnt --target", "findmnt --mountpoint", "df -hT", "SHOW_UUID=false"):
+        if marker not in discover_script:
+            fail(f"storage discovery helper is missing required behavior: {marker}")
+    for forbidden in ("mkfs.", "wipefs", "rm -rf", "rsync --delete", "sudo mount", "sudo umount"):
+        if forbidden in discover_script.lower():
+            fail(f"storage discovery helper contains a forbidden operation: {forbidden}")
+    if "UUID visibility: redacted (default)" not in discover_script:
+        fail("storage discovery must redact UUIDs by default")
+
     # Public examples must not encode a real host's home path, mount UUID, or credentials.
     serialized = json.dumps(example)
     if "/home/" in serialized or "/run/media/" in serialized or re.search(r"[0-9a-f]{8}-[0-9a-f-]{27,}", serialized):

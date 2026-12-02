@@ -30,7 +30,8 @@
         "AgentMemory adapter policy",
         "REST/MCP and connector contracts",
         "Seven-phase plan and progress registry",
-        "Ubuntu SSD/HDD workstation storage architecture, ext4 mount runbook, configuration schema/example, and fail-closed preflight"
+        "Ubuntu SSD/HDD workstation storage architecture, ext4 mount runbook, configuration schema/example, and fail-closed preflight",
+        "Read-only P1.1 storage discovery helper with UUID-redacted default output and mocked-command regression tests; actual host evidence remains operator-owned"
       ],
       "acceptance": [
         "Existing B1/B2/B3 contracts are reused without competing schemas",

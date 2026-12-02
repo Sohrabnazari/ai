@@ -1,0 +1,68 @@
+{
+  "$schema": "../schemas/toolchain-integrations.schema.json",
+  "schema_version": "1.0.0",
+  "updated_at": "2026-11-29",
+  "scope_note": "Capability and compatibility metadata is based on upstream documentation; runtime compatibility and savings require local verification.",
+  "integrations": [
+    {
+      "id": "ecc",
+      "name": "Everything Claude Code",
+      "repository": "https://github.com/affaan-m/ECC",
+      "version_observed": "2.2.3",
+      "license": "MIT",
+      "category": "agent-harness",
+      "owns": ["agent-definitions", "skills", "hooks", "workflow-profiles", "provider-adapters"],
+      "integrates_with": ["claude", "codex", "cursor", "opencode"],
+      "overlap_risks": ["existing-agent-catalog", "existing-hooks", "memory-hooks"],
+      "adoption": "selective",
+      "install_scope": "user-or-project",
+      "install_command": "pnpm dlx ecc-universal@2.2.3 setup",
+      "runtime_verified": false
+    },
+    {
+      "id": "rtk",
+      "name": "RTK",
+      "repository": "https://github.com/rtk-ai/rtk",
+      "version_observed": "upstream-release-not-pinned",
+      "license": "Apache-2.0 CLI; optional proxy is BUSL-1.1",
+      "category": "cli-output-filter",
+      "owns": ["command-output-filtering", "optional-pipelines", "optional-api-proxy"],
+      "integrates_with": ["claude", "codex", "cursor", "opencode"],
+      "overlap_risks": ["caveman-read-less", "caveman-output-compression"],
+      "adoption": "pilot-first",
+      "install_scope": "machine-global-hook-or-project",
+      "install_command": "rtk init -g",
+      "runtime_verified": false
+    },
+    {
+      "id": "caveman",
+      "name": "Caveman",
+      "repository": "https://github.com/JuliusBrussee/caveman",
+      "version_observed": "5.0.0",
+      "license": "Apache-2.0",
+      "category": "context-optimization",
+      "owns": ["response-compression", "tool-output-compression", "model-effort-selection", "code-mode-blocks"],
+      "integrates_with": ["claude", "codex", "gemini", "opencode"],
+      "overlap_risks": ["rtk-command-output-filtering", "hub-model-routing"],
+      "adoption": "optional-controlled-pilot",
+      "install_scope": "user-or-machine",
+      "install_command": "pnpm dlx @caveman-ai/cli@latest",
+      "runtime_verified": false
+    },
+    {
+      "id": "claude-mem",
+      "name": "Claude-Mem",
+      "repository": "https://github.com/thedotmack/claude-mem",
+      "version_observed": "upstream-release-not-pinned",
+      "license": "verify-upstream-license-at-install-time",
+      "category": "session-memory",
+      "owns": ["session-observation-capture", "memory-search", "context-injection", "optional-team-sharing"],
+      "integrates_with": ["claude", "codex", "cursor", "opencode", "t3code"],
+      "overlap_risks": ["global-project-brain", "ecc-memory", "screenshot-retention", "cloud-sync"],
+      "adoption": "memory-experiment",
+      "install_scope": "user-local-worker-and-host-hooks",
+      "install_command": "pnpm dlx claude-mem install --ide t3code",
+      "runtime_verified": false
+    }
+  ]
+}

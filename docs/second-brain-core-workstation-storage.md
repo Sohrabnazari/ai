@@ -307,13 +307,33 @@ sbc providers test <provider-id>
 
 CLI paths must be checked against configured roots after canonicalization. A symbolic link that escapes an allowed root is rejected unless an explicit per-collection grant permits it.
 
+## P1.1 — Read-only storage discovery
+
+Run the reusable discovery helper against the existing directory that currently contains the candidate HDD data:
+
+```bash
+bash examples/second-brain-storage-discover.sh --target "$OLD_PATH"
+```
+
+The helper collects block-device capacity/filesystem/labels, the filesystem and actual mount target containing the supplied path, whether that path is itself an exact mount point, and available capacity from `df -hT`.
+
+UUID values are omitted by default. Reveal the UUID only when recording it in a private, untracked host configuration:
+
+```bash
+bash examples/second-brain-storage-discover.sh --target "$OLD_PATH" --show-uuid
+```
+
+Treat output from `--show-uuid` as private host data. Do not paste it into this public repository or a public issue. The script is read-only: it does not use sudo, mount/unmount devices, edit `/etc/fstab`, create directories, or move files.
+
+**P1.1 status:** reusable discovery tooling and mocked-command tests are implemented in this branch. Actual workstation discovery evidence is still pending; no host disk or UUID has been inspected by CI.
+
 ## Phase 1 implementation work packages
 
 Phase 1 remains part of the existing seven-phase SBC plan; this storage foundation does not create a new top-level platform phase.
 
 | Work package | Deliverable | Exit evidence |
 |---|---|---|
-| P1.1 Storage discovery | Verified ext4 source, UUID, capacity, current mount target | Captured `lsblk`, `findmnt`, and `df` output with secrets redacted |
+| P1.1 Storage discovery | Read-only discovery helper; verify ext4 source, UUID, capacity, and actual current mount target | Mocked-command tests pass; operator captures and privately verifies `lsblk`, `findmnt`, and `df` evidence |
 | P1.2 Stable mount | UUID-based fstab entry and stable mount path | Reboot test and exact mount verification |
 | P1.3 SSD/HDD layout | Configured workspace, HDD originals, extracted/index/outbox directories | Layout check and ownership audit |
 | P1.4 Safe link and guard | SSD-visible symlink and reusable mount preflight | Correct link resolution; missing/wrong disk fails closed |
