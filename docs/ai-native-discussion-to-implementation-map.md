@@ -608,3 +608,51 @@ Use [GraphRAG for the Global and Project Brain](ai-native-graphrag-architecture.
 Evaluate the same sanitized golden queries against lexical-only, vector-only, hybrid lexical/vector and hybrid GraphRAG. Report quality by query class and corpus size, plus extraction/indexing cost, query latency, freshness lag, abstention quality and authorization failures. Do not claim accuracy or cost improvements until measured.
 
 **Status:** documentation and integration guidance only. The implementation specifications exist in merged PRs #176 and #177; no extraction worker, graph runtime, database migration, production query route or retrieval benchmark is claimed by this map update.
+
+### Query and evidence flow
+
+```mermaid
+flowchart TD
+  Q[User query] --> A[Authorize caller and project scope]
+  A --> C[Classify query intent]
+  C -->|Exact identifier| L[Lexical retrieval]
+  C -->|Semantic passage| V[Vector retrieval]
+  C -->|Structured filters| R[Relational and metadata retrieval]
+  C -->|Multi-hop relationships| G[GraphRAG traversal]
+  L --> E[Collect source evidence]
+  V --> E
+  R --> E
+  G --> E
+  E --> Z[Re-check scope, source revision and evidence spans]
+  Z --> S[Grounded answer synthesis]
+  S -->|Evidence sufficient| O[Answer with citations]
+  S -->|Missing or conflicting| H[Abstain or request clarification]
+  B3[Immutable B3 source records] --> P[Derived, versioned graph projection]
+  P --> G
+  B3 --> L
+  B3 --> V
+  B3 --> R
+```
+
+### Progress and acceptance reporting
+
+The architecture and implementation sequence are documented; runtime acceptance remains separate:
+
+| Measure | Current evidence |
+|---|---:|
+| GraphRAG implementation phases specified | 8/8 |
+| Runtime phases accepted | 0/8 |
+| Live extraction/indexing worker | Not implemented or verified |
+| Production GraphRAG query route | Not implemented or verified |
+| Golden-query benchmark | Not run |
+| Dedicated graph database selected | No |
+
+```mermaid
+xychart-beta
+  title "GraphRAG runtime phase acceptance"
+  x-axis ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7"]
+  y-axis "Accepted phases" 0 --> 1
+  bar [0, 0, 0, 0, 0, 0, 0, 0]
+```
+
+Do not convert documentation coverage into runtime completion or measured quality improvement.
