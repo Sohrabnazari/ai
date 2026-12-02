@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/social-growth-plan.schema.json",
+  "title": "Evidence-based account-aware growth plan",
+  "type": "object",
+  "required": [
+    "plan_id",
+    "generated_at",
+    "objective",
+    "scoring_model",
+    "account_rankings",
+    "safety"
+  ],
+  "properties": {
+    "plan_id": {
+      "type": "string",
+      "pattern": "^growth_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scoring_model": {
+      "type": "object",
+      "required": [
+        "weights",
+        "tier_is_direct_score_factor"
+      ],
+      "properties": {
+        "weights": {
+          "type": "object",
+          "required": [
+            "objective_fit",
+            "audience_fit",
+            "content_fit",
+            "measurement_fit",
+            "effort_fit"
+          ],
+          "properties": {
+            "objective_fit": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "audience_fit": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "content_fit": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "measurement_fit": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "effort_fit": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "tier_is_direct_score_factor": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "account_rankings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "account_ref",
+          "platform",
+          "plan_tier",
+          "verified_entitlements",
+          "score",
+          "eligibility",
+          "reasons",
+          "premium_dependency"
+        ],
+        "properties": {
+          "account_ref": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "eligibility": {
+            "enum": [
+              "eligible",
+              "conditional",
+              "manual_workflow",
+              "blocked"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "premium_dependency": {
+            "enum": [
+              "none",
+              "verified_available",
+              "unverified",
+              "unavailable",
+              "unknown"
+            ]
+          },
+          "recommended_next_step": {
+            "type": "string"
+          },
+          "plan_tier": {
+            "type": "object",
+            "required": [
+              "tier_label",
+              "tier_class",
+              "verification_state"
+            ],
+            "properties": {
+              "tier_label": {
+                "type": "string"
+              },
+              "tier_class": {
+                "enum": [
+                  "free",
+                  "paid",
+                  "business",
+                  "enterprise",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "verification_state": {
+                "enum": [
+                  "verified",
+                  "unverified",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "verification_source": {
+                "enum": [
+                  "account_billing_ui",
+                  "platform_account_ui",
+                  "user_confirmed",
+                  "official_documentation",
+                  "unknown"
+                ]
+              },
+              "verified_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "verification_state": {
+                      "const": "verified"
+                    }
+                  },
+                  "required": [
+                    "verification_state"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "verification_source",
+                    "verified_at"
+                  ]
+                }
+              }
+            ]
+          },
+          "verified_entitlements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "feature_id",
+                "state",
+                "verification_state"
+              ],
+              "properties": {
+                "feature_id": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "available",
+                    "unavailable"
+                  ]
+                },
+                "verification_state": {
+                  "const": "verified"
+                },
+                "source": {
+                  "enum": [
+                    "account_billing_ui",
+                    "platform_account_ui"
+                  ]
+                },
+                "verified_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "verification_state": {
+                        "const": "verified"
+                      }
+                    },
+                    "required": [
+                      "verification_state"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "source",
+                      "verified_at"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "safety": {
+      "type": "object",
+      "required": [
+        "no_upgrade_assumption",
+        "no_external_writes",
+        "unknown_is_not_available"
+      ],
+      "properties": {
+        "no_upgrade_assumption": {
+          "const": true
+        },
+        "no_external_writes": {
+          "const": true
+        },
+        "unknown_is_not_available": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,1 +1,84 @@
-{"schema_version":"1.0.0","snapshot_id":"example-unverified-account","observed_at":"2026-11-29T00:00:00Z","account_slot":"primary","provider":"claude-code","auth_surface":"unknown","plan_tier":"unknown","plan_evidence":{"source":"not_observed","confidence":"unknown","evidence_digest":"0000000000000000000000000000000000000000000000000000000000000000"},"capabilities":[{"capability":"claude_code_cli","state":"not_tested","evidence":"not_observed"},{"capability":"cloud_sessions","state":"unknown","evidence":"not_observed"},{"capability":"computer_use_cli","state":"unknown","evidence":"not_observed"},{"capability":"subagents","state":"not_tested","evidence":"not_observed"},{"capability":"agent_teams","state":"not_tested","evidence":"not_observed"},{"capability":"session_resume","state":"not_tested","evidence":"not_observed"},{"capability":"structured_output","state":"not_tested","evidence":"not_observed"}],"policy":{"account_switching_allowed":false,"api_fallback_allowed":false,"automatic_entitlement_upgrade":false},"privacy":{"credentials_stored":false,"account_identifiers_stored":false,"raw_evidence_stored":false},"notes":"Synthetic unverified example only; not a real account observation."}
+{
+  "schema_version": "1.0.0",
+  "snapshot_id": "example-unverified-account",
+  "observed_at": "2026-11-29T00:00:00Z",
+  "provider": "claude-code",
+  "plan_tier": "unknown",
+  "plan_source": "unknown",
+  "subscription_status": "unknown",
+  "cli": {
+    "available": false,
+    "version": null
+  },
+  "assessment": "unknown",
+  "execution": {
+    "mode": "needs_human",
+    "max_concurrent_sessions": 1,
+    "model_capabilities_verified": false,
+    "api_fallback_allowed": false,
+    "external_provider_fallback_allowed": false
+  },
+  "usage": {
+    "state": "unknown",
+    "source": "unknown",
+    "confidence": "unknown"
+  },
+  "privacy": {
+    "account_identifiers_saved": false,
+    "credentials_saved": false,
+    "raw_usage_saved": false,
+    "credentials_stored": false,
+    "account_identifiers_stored": false,
+    "raw_evidence_stored": false
+  },
+  "account_slot": "primary",
+  "auth_surface": "unknown",
+  "plan_evidence": {
+    "source": "not_observed",
+    "confidence": "unknown",
+    "evidence_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "capabilities": [
+    {
+      "capability": "claude_code_cli",
+      "state": "not_tested",
+      "evidence": "not_observed"
+    },
+    {
+      "capability": "cloud_sessions",
+      "state": "unknown",
+      "evidence": "not_observed"
+    },
+    {
+      "capability": "computer_use_cli",
+      "state": "unknown",
+      "evidence": "not_observed"
+    },
+    {
+      "capability": "subagents",
+      "state": "not_tested",
+      "evidence": "not_observed"
+    },
+    {
+      "capability": "agent_teams",
+      "state": "not_tested",
+      "evidence": "not_observed"
+    },
+    {
+      "capability": "session_resume",
+      "state": "not_tested",
+      "evidence": "not_observed"
+    },
+    {
+      "capability": "structured_output",
+      "state": "not_tested",
+      "evidence": "not_observed"
+    }
+  ],
+  "policy": {
+    "account_switching_allowed": false,
+    "api_fallback_allowed": false,
+    "automatic_entitlement_upgrade": false
+  },
+  "notes": "Synthetic unverified example only; not a real account observation."
+}

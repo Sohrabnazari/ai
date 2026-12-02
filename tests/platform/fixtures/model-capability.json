@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "grok-standard-profile",
+  "version": "0.1.0",
+  "provider": "grok",
+  "runtime": "grok-cli",
+  "model_alias": "grok-configured-default",
+  "resolved_model_id": "runtime-reported-model-id",
+  "account_alias": "grok-primary",
+  "capabilities": ["code-generation", "routine-debugging", "test-generation"],
+  "domains": ["frontend", "backend", "testing"],
+  "supported_features": ["terminal-tools", "file-edits"],
+  "limitations": ["model-id-and-usage-visibility-depend-on-runtime-version"],
+  "auth_mode": "subscription_oauth",
+  "billing_mode": "subscription",
+  "availability": "available",
+  "evidence_status": "unverified",
+  "evidence_refs": []
+}

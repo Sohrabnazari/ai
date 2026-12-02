@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Context capsule",
+  "type": "object",
+  "required": [
+    "project_id",
+    "repository_id",
+    "sections",
+    "sources",
+    "token_estimate",
+    "token_budget",
+    "retrieval_config_version",
+    "data_snapshot"
+  ],
+  "properties": {
+    "project_id": {
+      "type": "string"
+    },
+    "repository_id": {
+      "type": "string"
+    },
+    "task_reference": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sections": {
+      "type": "object",
+      "required": [
+        "global_rules",
+        "project_instructions",
+        "architecture_decisions",
+        "related_history",
+        "active_handoffs",
+        "task_evidence"
+      ],
+      "properties": {
+        "global_rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/context_entry"
+          }
+        },
+        "project_instructions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/context_entry"
+          }
+        },
+        "architecture_decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/context_entry"
+          }
+        },
+        "related_history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/context_entry"
+          }
+        },
+        "active_handoffs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/context_entry"
+          }
+        },
+        "task_evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/context_entry"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "knowledge_item_id",
+          "locator"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "knowledge_item_id": {
+            "type": "string"
+          },
+          "locator": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "token_estimate": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "token_budget": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "retrieval_config_version": {
+      "type": "string"
+    },
+    "data_snapshot": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "context_entry": {
+      "type": "object",
+      "required": [
+        "knowledge_item_id",
+        "title",
+        "content",
+        "trust_state",
+        "source_ids",
+        "token_estimate"
+      ],
+      "properties": {
+        "knowledge_item_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "trust_state": {
+          "enum": [
+            "unreviewed",
+            "verified",
+            "rejected",
+            "superseded"
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "token_estimate": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

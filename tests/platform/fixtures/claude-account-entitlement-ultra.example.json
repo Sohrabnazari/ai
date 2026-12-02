@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_id": "synthetic-ultra-account",
+  "provider": "claude-code",
+  "plan_tier": "ultra",
+  "auth_method": "claude_subscription",
+  "api_key_env_present": false,
+  "plan_evidence": {
+    "state": "verified",
+    "source": "claude_settings_billing",
+    "observed_at": "2026-11-29T10:00:00Z"
+  },
+  "usage_evidence": {
+    "confidence": "authoritative",
+    "source": "claude_code_usage",
+    "capture_mode": "provider_native"
+  },
+  "usage_state": "available",
+  "usage_observed_at": "2026-11-29T10:05:00Z",
+  "available_model_aliases": [
+    "haiku",
+    "sonnet",
+    "opus",
+    "claude-fable-5-2"
+  ],
+  "models_observed_at": "2026-11-29T10:04:00Z",
+  "ultra_verification": "verified",
+  "notes": "Synthetic fixture only; verified Ultra behavior must be confirmed on the actual account.",
+  "models_source": "claude_code_model",
+  "subscription_status": "active",
+  "authentication_state": "verified",
+  "authentication_observed_at": "2026-11-29T10:00:00Z",
+  "feature_usage_evidence": {
+    "fable": {
+      "state": "available",
+      "source": "claude_settings_usage",
+      "confidence": "authoritative",
+      "capture_mode": "provider_native",
+      "billing_mode": "included_weekly_limit",
+      "usage_credits_enabled": false,
+      "usage_credits_approved": false,
+      "observed_at": "2026-11-29T10:05:00Z",
+      "reset_at": "2026-12-06T00:00:00Z"
+    }
+  },
+  "cli_version": "2.1.321"
+}
