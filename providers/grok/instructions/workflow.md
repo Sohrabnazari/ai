@@ -4,7 +4,7 @@ The model id is `grok` for the builder, the advisor, and the sub-agents. Review 
 
 Read `AGENTS.md` in the project before the steps below. Follow `CONTEXT.md` at the root of the AI kit:
 
-1. Brainstorm, then read `tickets/SE-PLAN.md` and the ticket when they exist.
+1. Brainstorm, then read `tickets/software-engineering-plan.md` and the ticket when they exist.
 2. Write the plan and lock `owner_files`. Run an advisor pass on that plan before editing.
 3. Implement on this ticket's branch, only inside `owner_files`.
 4. When the repo has a test runner, write a failing test, make it pass, then refactor.

@@ -15,6 +15,10 @@
           {
             "type": "command",
             "command": "echo 'Before finishing: run the reviewer, apply findings at confidence 75 or above, run the verifier, and write tickets/<id>.evidence.json. Do not mark the ticket done from this hook.'"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/scope-guard.py\" --hook"
           }
         ]
       }

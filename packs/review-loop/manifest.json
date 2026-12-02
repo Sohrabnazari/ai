@@ -27,6 +27,11 @@
   ],
   "files": [
     {
+      "source": "agents/claude/ticket-security-auditor.md",
+      "destination": ".ai/vendor/packs/review-loop/agents/claude/ticket-security-auditor.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
       "source": "agents/cursor/code-reviewer.md",
       "destination": ".ai/vendor/packs/review-loop/agents/cursor/code-reviewer.md",
       "strategy": "replace-if-unmodified"
@@ -39,6 +44,11 @@
     {
       "source": "agents/cursor/read-only-explorer.md",
       "destination": ".ai/vendor/packs/review-loop/agents/cursor/read-only-explorer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/cursor/security-auditor.md",
+      "destination": ".ai/vendor/packs/review-loop/agents/cursor/security-auditor.md",
       "strategy": "replace-if-unmodified"
     },
     {
@@ -87,13 +97,13 @@
       "strategy": "replace-if-unmodified"
     },
     {
-      "source": "se-plan.md",
-      "destination": ".ai/vendor/packs/review-loop/se-plan.md",
+      "source": "settings.claude.json",
+      "destination": ".ai/vendor/packs/review-loop/settings.claude.json",
       "strategy": "replace-if-unmodified"
     },
     {
-      "source": "settings.claude.json",
-      "destination": ".ai/vendor/packs/review-loop/settings.claude.json",
+      "source": "software-engineering-plan.md",
+      "destination": ".ai/vendor/packs/review-loop/software-engineering-plan.md",
       "strategy": "replace-if-unmodified"
     },
     {
@@ -114,6 +124,11 @@
     {
       "source": "tickets/evidence.template.md",
       "destination": ".ai/vendor/packs/review-loop/tickets/evidence.template.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tools/scope-guard.py",
+      "destination": ".ai/vendor/packs/review-loop/tools/scope-guard.py",
       "strategy": "replace-if-unmodified"
     }
   ]

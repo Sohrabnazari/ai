@@ -1,6 +1,6 @@
 Break this feature into independent tickets and update `tickets/BOARD.md`.
 
-Read `tickets/SE-PLAN.md` and `tickets/PROJECT.md` first. For each ticket, copy `tickets/TICKET.template.md` and fill the id, title, category, size, priority, branch, acceptance criteria, and `owner_files`. A file may appear on one ticket only.
+Read `tickets/software-engineering-plan.md` and `tickets/PROJECT.md` first. For each ticket, copy `tickets/TICKET.template.md` and fill the id, title, category, size, priority, branch, acceptance criteria, and `owner_files`. A file may appear on one ticket only.
 
 Consult the advisor for this session's provider before locking the plan. The provider files are in `providers/`.
 

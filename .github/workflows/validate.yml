@@ -25,6 +25,8 @@ jobs:
         run: python3 tests/providers/validate.py
       - name: Validate capability pack manifests
         run: python3 tests/packs/validate.py
+      - name: Test the review-loop scope guard
+        run: python3 -m unittest tests/packs/test_scope_guard.py -v
       - name: Test safe installer
         run: python3 tests/installer/test_manage.py
       - name: Test multi-agent benchmark harness

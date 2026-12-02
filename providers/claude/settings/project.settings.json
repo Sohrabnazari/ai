@@ -24,6 +24,18 @@
       "Read(./.env)",
       "Read(./.env.*)",
       "Read(./secrets/**)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Edit(./**/.env)",
+      "Edit(./**/.env.*)",
+      "Edit(./secrets/**)",
+      "Write(./.env)",
+      "Write(./.env.*)",
+      "Write(./**/.env)",
+      "Write(./**/.env.*)",
+      "Write(./secrets/**)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
       "Bash(rm -rf *)",
       "Bash(git push --force *)",
       "Bash(git reset --hard *)",
@@ -58,7 +70,9 @@
   "sandbox": {
     "enabled": true,
     "filesystem": {
-      "allowWrite": ["/tmp/build"]
+      "allowWrite": [
+        "/tmp/build"
+      ]
     }
   }
 }

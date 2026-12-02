@@ -5,9 +5,9 @@ description: Run a ticket from plan through evidence, with a separate read-only 
 
 # Review loop
 
-Read `tickets/SE-PLAN.md`, `tickets/PROJECT.md`, the ticket, and `providers/` for the tool you are running. The source files live in `packs/review-loop/` of `Sohrabnazari/ai`. `copy-into.sh /path review-loop` plants them.
+Read `tickets/software-engineering-plan.md`, `tickets/PROJECT.md`, the ticket, and `providers/` for the tool you are running. The source files live in `packs/review-loop/` of `Sohrabnazari/ai`. `copy-into.sh /path review-loop` plants them.
 
-The builder edits. A different read-only pass reviews. A different read-only pass runs the checks and returns exit codes. The advisor sees the evidence file before the ticket is `done`.
+Write the completion contract on the ticket before implement: each acceptance criterion and the evidence that proves it. The builder edits. A different read-only pass reviews, in rounds: fix findings at confidence 75 or above, verify, and review again, at most three rounds before a person decides. A read-only security auditor also reviews high-risk changes. A different read-only pass runs the checks and returns exit codes. The advisor sees the evidence file before the ticket is `done`.
 
 | Provider | Builder | Advisor | Explore, review, verify |
 | --- | --- | --- | --- |

@@ -5,11 +5,11 @@ alwaysApply: true
 
 After a non-trivial edit on a ticket:
 
-1. Read `tickets/SE-PLAN.md` and the ticket note.
+1. Read `tickets/software-engineering-plan.md` and the ticket note.
 2. Invoke the `code-reviewer` subagent on the diff.
-3. Apply every finding with confidence 75 or above.
+3. Apply every finding with confidence 75 or above, run the verifier, and invoke `code-reviewer` again. Stop after three rounds that still have such a finding and ask a person. For a high-risk ticket, or one that touches authentication, sessions, money, personal data, or dependencies, also invoke `security-auditor`. Run `python3 .claude/hooks/scope-guard.py`.
 4. Invoke the `verifier` subagent. Copy its exit codes into `tickets/<id>.evidence.json`.
-5. Move the ticket to `review` only after that file exists.
+5. Move the ticket to `review` only after that file exists and every row of the completion contract points at its evidence.
 6. Move the ticket to `done` only after the advisor has seen the evidence and the required commands exited 0.
 
 Do this without waiting to be asked. Code edits stay in this checkout, on this ticket's branch, inside `owner_files`.
