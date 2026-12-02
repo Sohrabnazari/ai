@@ -29,7 +29,8 @@ The goal is not maximum autonomy or agent count. It is more accepted engineering
 
 | Discussion area | Capability needed | Canonical owner / existing work | Engineering benefit | Future-agent action |
 |---|---|---|---|---|
-| Design-first engineering and video-derived principles | Decision-frontier interview, domain glossary, prototypes, explicit spec/test seams, context-bounded tickets, independent review, reviewer-first PRs, governed retrospectives, and progressive skill lifecycle | [Design-first playbook](design-first-ai-native-engineering-playbook.md), [Matt Pocock Skills v1.3 walkthrough](https://www.youtube.com/watch?v=BsJGo1wFTvQ), [Agent Intelligence](agent-intelligence-architecture.md), [control plane](ai-native-engineering-control-plane.md), PR #156 and PR #164 | Reduces ambiguity, rework, context overload and agent interpretation drift while preserving human decision authority | Implement D2 templates and skill lifecycle guidance in the existing skill/pack system; measure context overhead and retire redundant skills through owner review; do not create a new workflow engine or registry |
+| Design-first engineering and video-derived principles | Design interview, explicit assumptions, domain glossary, contracts, acceptance examples | [Design-first playbook](design-first-ai-native-engineering-playbook.md), [control plane](ai-native-engineering-control-plane.md), PR #156 and PR #164 | Reduces ambiguity, rework and agent interpretation drift | Implement the D2 templates in the existing skill/pack system; do not create a new workflow engine |
+| Model, skill and agent routing articles (MindStudio, NHI, AI Hero, Addy Osmani, vudovn, SkillsRouter/SkillRouter paper, Brian Jenney) | Multi-dimensional task classification; independent skill retrieval and full-body loading; role/capability selection; hard eligibility gates; cost-aware model routing; escalation and telemetry | [Model and skill routing architecture](model-skill-routing-architecture.md), [provider routing](provider-routing-architecture.md), [routing evaluation plan](model-routing-evaluation-plan.md), merged PR #64 (skill routing) and PR #87 (Agent Router) | Better task-to-skill/model fit, fewer irrelevant prompts, safer fallback, measurable cost and quality per accepted task | Extend the existing classifier/registry/router contracts; benchmark on sanitized golden tasks; do not add a second router or skill store |
 | Second Brain upgrade | Source-preserving knowledge, project/global scope, retrieval, provenance, governed promotion | [Second Brain Core](second-brain-core-architecture.md), [Brain taxonomy](brain-taxonomy.md), [Second Brain API and adapter contract](second-brain-core-api-contract.md), PR #156 | Better context reuse, fewer repeated investigations, traceable decisions and less context waste | Extend the existing Brain contracts and local-first capture path; preserve canonical source ownership |
 | Workstation HDD/SSD and source preservation | HDD originals, SSD application/index/cache, guarded stable links, non-destructive migration, incremental processing | [Workstation storage runbook](second-brain-core-workstation-storage.md), [Second Brain Core architecture](second-brain-core-architecture.md), merged PR #56 | Keeps source files durable while making agent retrieval fast; prevents accidental writes to missing disks or destructive migration | Implement only the documented read-only discovery, mount guard, verified copy/symlink, provenance and incremental ingestion steps; obtain private host evidence before changing a workstation |
 | Jev + AvalAI | Typed decision signals and provider-neutral model access | PR #163; Jev/AvalAI decision contract and schemas on `feat/jev-avalai-decision-routing-2026-12-02` | Separates classification/risk/decision support from execution; enables provider choice without binding the platform to one model vendor | Complete the bounded adapter and shadow evaluation only after contract review; never let Jev override deterministic policy |
@@ -40,11 +41,57 @@ The goal is not maximum autonomy or agent count. It is more accepted engineering
 | Hermes Agent assessment | Optional execution runtime for parallel work, independent review, persistent sessions/skills and scheduled maintenance | Existing Hermes adapter/benchmark work and Agent Intelligence contracts | May improve parallel throughput and persistent work, if quality and coordination gains exceed overhead | Keep Hermes optional; use isolated worktrees and compare against native Claude Code/Codex/OpenCode workflows |
 | Herdr multi-agent terminal workspace | Mouse-first, persistent terminal workspaces for supervising existing coding agents, task-scoped panes, agent-state visibility and approved SSH sessions | [Herdr operator guide](herdr-multi-agent-terminal-workspace.md); official Herdr docs | Gives the operator one visible surface for concurrent agent sessions without moving task state or permissions out of Engineering OS/Hub | Keep Herdr optional and UI/runtime-only; use canonical task contracts and isolated worktrees; agents do not commit/push; only approved company machines; personal Herdr skill stays personal; plugins require review and pinned revisions |
 | Supervised local execution worker | Claude-led task contracts delegated to a local coding runtime through a bounded controller; isolated worktrees, lifecycle tools, local inference evidence and independent verification | [Supervised local execution worker](supervised-local-agent-execution-worker.md), PRs #42, #53, #61, #87, #96 and #156 | Moves bounded implementation to local compute without losing task ownership, policy, review or evidence; can reduce cloud usage for eligible tasks | Implement the fake-runner contract first in the AI Hub runtime; add local runtime adapters only after P8 smoke-test and golden-task evidence |
-| Agent-team workspace and operations website | Project-centred Software Agency workbench: customizable role teams, project setup, task graph, handoffs, artifacts/previews, approvals and event-derived activity | [agent-team workspace and operations website section](#13-agent-team-workspace-and-operations-website), merged [multi-agent orchestration pack](../packs/multi-agent-orchestration/README.md), [team operating model](../packs/multi-agent-orchestration/team-operating-model.md), [AI Native Engineering Control Plane](ai-native-engineering-control-plane.md) and [PR #156](https://github.com/Sohrabnazari/ai/pull/156), PRs #20 and #156 | Gives engineers and stakeholders one inspectable place to understand who is doing what, why a task is waiting, what artifacts exist and what evidence supports completion | Treat the website as a UI over Engineering OS and Hub APIs/events; deliver read-only visibility first, then validated team configuration and action-bound approvals; do not create another task store, scheduler, agent registry or memory database |
+| Agent-team workspace and operations website | Project-centred Software Agency workbench: customizable role teams, project setup, task graph, handoffs, artifacts/previews, approvals and event-derived activity | [Software Agency Department blueprint](software-agency-department-blueprint.md), merged [multi-agent orchestration pack](../packs/multi-agent-orchestration/README.md), [team operating model](../packs/multi-agent-orchestration/team-operating-model.md), [local-first companion and observability](ai-native-local-first-companion-and-observability.md), PRs #20 and #156 | Gives engineers and stakeholders one inspectable place to understand who is doing what, why a task is waiting, what artifacts exist and what evidence supports completion | Treat the website as a UI over Engineering OS and Hub APIs/events; deliver read-only visibility first, then validated team configuration and action-bound approvals; do not create another task store, scheduler, agent registry or memory database |
 | Claude Code hooks and automatic after-action checks | Lifecycle-triggered formatting, targeted tests, file-change observation, diff-grounded plain-language change summaries and final verification | [Control plane hook guidance](ai-native-engineering-control-plane.md), [agent architecture and safe operations](ai-native-agent-architecture-and-safe-operations.md), Claude provider configuration and PR #156 | Fast feedback after edits and a trustworthy explanation for non-developer reviewers, while keeping expensive acceptance checks at task boundaries | Use PostToolUse for Write/Edit checks; FileChanged or Hub watcher for external changes; derive summaries from the exact staged/outgoing diff and actual test evidence; keep hooks non-mutating and preserve a separate blocking acceptance gate |
 | Account-aware provider use | Separate authentication, billing mode, plan evidence, runtime capability, entitlement, usage, capacity and policy eligibility | Phase 11–13 contracts; P7/P8/P9/P13 and PRs #153–#154, #163, #165 | Prevents false assumptions about premium tiers, hidden API billing, concurrency and unsafe dispatch | Consume the canonical inventory/evidence/usage/capacity owners; unknown or stale evidence must fail closed |
 
 Links in this table are navigation hints. If a named path is absent on the selected base, find its canonical equivalent through the authority documents rather than creating a duplicate.
+
+
+## 2.1 Model, skill and agent routing: classify independently, execute deterministically
+
+The November 28 routing-article review and December 2 Anthropic guidance converge on a hybrid router. Routing is not a single model-name lookup and must not collapse task, skill, agent role and provider into one decision.
+
+1. **Task classification:** identify domain, task type, difficulty, risk, scope, autonomy level and verification burden. Preserve dimensions and reasons; a weighted score is a ranking hint, never authorization.
+2. **Skill retrieval:** retrieve candidates from task intent/domain and registry metadata, then load the selected skill's actual instructions before execution. Metadata-only routing may shortlist candidates but is not sufficient context for a specialist worker. Record candidate/selected skills, versions and which skill bodies were loaded.
+3. **Agent-role selection:** choose a role profile such as Architecture Advisor, Repository Analyst, Implementation Worker, Test Verifier, Independent Reviewer or Operations Monitor. Roles are provider-neutral; do not define a role as “the Opus agent” or “the Grok agent.”
+4. **Runtime/model selection:** select an authenticated, healthy runtime/model that satisfies role, capability, context, quality, latency, privacy, budget and subscription/entitlement constraints. Use measured capability evidence, not popularity or a tier label.
+5. **Execution and escalation:** dispatch only after hard eligibility checks. Verification failure, uncertainty, policy conflict or unsupported capability creates a bounded new attempt or human escalation; fallback must not bypass permissions, budget or approval.
+
+### Existing ownership and execution order
+
+The [Model and skill routing architecture](model-skill-routing-architecture.md) owns classification, skill retrieval, difficulty/risk, hard filters, model selection, telemetry and escalation. The [provider routing architecture](provider-routing-architecture.md) owns provider adapters, authentication, runtime compatibility, usage/budget and cross-provider handoff. The [Agent Intelligence architecture](agent-intelligence-architecture.md) owns reusable agent role/capability profiles. Engineering OS owns task state and approvals; AI Coding Hub owns routing decisions and immutable run attempts.
+
+- Build a bounded context package from approved task scope, repository facts, project conventions and relevant Brain evidence.
+- Classify the task and retrieve skills independently from model selection; load full selected skill content and only the context required.
+- Apply hard gates first: authentication, runtime health, exact model/tool availability, task permissions, data policy, account entitlement, usage/budget, concurrency and approval.
+- Rank only eligible candidates using measured capability fit, comparable-task success, latency, reliability and verified cost.
+- Record requested and actual provider/runtime/model, skill versions and load evidence, routing-policy version, reason codes, usage provenance, retries, verification and human acceptance.
+- On failure, preserve the task contract and create a new immutable run attempt. Escalate to a stronger model/role or human only according to existing policy.
+
+A provider or model change must never silently change approved task scope, role, file ownership, permissions, context scope, acceptance criteria or billing mode.
+
+### Practical routing profile
+
+The project may configure Claude Opus for architecture decisions and independent review, Claude Sonnet or an approved Grok subscription runtime for bounded implementation/debugging/testing, and a lightweight model for exploration/classification. These are examples of a versioned policy profile, not hard-coded role identities or a guarantee that a given account/runtime exposes a model. Exact provider set, subscription evidence, CLI versions, model discovery and task eligibility remain operator-configured runtime facts. Do not silently substitute paid API billing for subscription execution.
+
+Prefer a configured eligible subscription runtime over paid API execution. If none exists, stop, request approval or use an explicitly approved local runtime; do not silently incur API charges or switch identities/accounts. A premium tier does not prove exact model, tool, quota, context or concurrency access.
+
+### Evaluation and success evidence
+
+Reuse the existing routing evaluation plan and golden-task harness. Compare fixed-model and routed execution under equivalent constraints, including skill-loaded versus metadata-only context, one worker versus bounded parallel workers, and stronger-model use at plan/review gates versus every step. Record task class/difficulty/risk, base revision, acceptance criteria, candidate/selected/loaded skills and versions, role, provider/runtime/model, CLI and policy versions, hard-gate outcomes, route reasons, attempts, retries, escalations, concurrency, latency, provider-reported usage/cost, test and independent-review outcomes, human rework, regressions and final acceptance.
+
+Report median and p90 latency/cost, first-pass success, final acceptance, escalation/retry rate, rework and cost per accepted task. Use repeated golden-task runs sufficient to account for variance; do not claim improvement from one successful demo.
+
+### Existing work and future-agent boundary
+
+- Merged PR #64 supplies model/skill routing evaluation and contract foundations; merged PR #87 supplies Agent Router Phase 4 work. Verify the current main branch and linked contracts before editing.
+- Do not create another model router, skill registry, skill database, task classifier, provider adapter registry or usage ledger.
+- Project-specific technology profiles and skills belong to the target Project Brain/repository. Keep public examples generic and synthetic.
+- A routing dashboard or Routing Explorer is a later operator view over canonical decision/usage telemetry, not a new source of truth.
+
+This hybrid design improves task-to-skill/model fit without hard-coded provider personas and makes every routing choice explainable, reproducible and independently evaluable.
+
 
 ## 3. Second Brain: useful memory without another source of truth
 
@@ -170,6 +217,11 @@ Recommended sequence:
 4. Run a synchronous verifier; capture exact command, working directory, tool version, exit code and report reference.
 5. Keep asynchronous checks advisory and visibly pending until their result arrives.
 6. A worker cannot mark the canonical task complete merely because its own command succeeded.
+7. Use a synchronous Stop / TaskCompleted gate when implementation, configuration or test files changed: require independent review and test-generation checks, execute required tests, and return exact evidence before allowing completion. A model-generated statement that tests passed is not evidence.
+8. Bound stop-hook continuations (maximum eight retries in the discussed profile), detect repeated unchanged failures, and escalate rather than creating an infinite hook loop.
+9. Prefer command hooks for deterministic policy/enforcement and prompt/agent hooks for contextual assessment. A prompt hook is not a permission boundary.
+10. Validate hook names and payloads against the installed Claude Code version before enabling them. The reviewed lifecycle surface includes session/prompt, tool pre/post/failure, subagent start/stop, task/teammate, compaction/model-switch, worktree create/remove, stop/failure and session-end events; unsupported events remain disabled.
+
 
 ### Benefits
 
@@ -252,28 +304,6 @@ Do not skip directly from a passing synthetic fixture to live provider execution
 - Prevents a stale usage decision from being reused across tasks or attempts.
 - Gives future agents a concrete integration order while preserving P7/P8/P9/P13 ownership.
 - Makes the difference between a documented source, an offline contract, a verified adapter and live operational evidence measurable.
-
-### Cost-aware multi-provider routing and subscription-aware subagents
-
-The December 2 usage/cost discussion adds an operating-policy layer to the existing P8/Q5/P13 provider evidence and P9 dispatch authority. It is documented in [Cost-Aware Multi-Provider Agent Orchestration](cost-aware-multi-provider-agent-routing.md).
-
-This is an extension of the existing provider routing and capacity contracts, not a second router, scheduler, usage ledger or account inventory.
-
-The operator's current planning context is Claude Pro ($20/month) plus a Grok subscription ($30/month), alongside a historical coding-agent usage report and operator-supplied API price/benchmark comparisons. Those inputs are dated observations, not verified provider invoices, API entitlements, current model prices or reproducible benchmark evidence.
-
-The guide defines:
-- Subscription-backed Claude/Grok product usage separately from API-metered GPT/Claude/Grok/Qwen calls and local inference.
-- A cheap-first, task/risk-aware worker strategy with Claude as supervisor and Grok as an optional independent reviewer/research lane.
-- Model escalation only after a bounded worker fails, uncertainty remains or task risk requires stronger reasoning.
-- Per-task budgets, monthly API caps, no auto-top-up, no silent subscription-to-API fallback and no account/quota pooling.
-- A dashboard extension over existing Hub UsageEvent/AuditEvent contracts, including cost per accepted task, model benchmark provenance, account evidence, workflow state and autonomy mode.
-- Supervised, semi-autonomous and highly autonomous operating profiles enforced by the Hub/worker host rather than prompt text.
-- A golden-task evaluation method that compares quality, rework, latency and actual cost per accepted outcome.
-- A staged implementation plan: audit, registry/policy contracts, shadow routing, bounded worker execution, dashboard/evaluation and supervised pilot.
-
-The supplied weekly report's aggregate (10,270,645,412 displayed tokens and $1,826.55) and the supplied model price/benchmark tables remain operator-provided inputs. Reconcile them with provider invoices and documented sources before using them for production routing. In particular, cache-read token accounting, subscription allowances and API billing must not be conflated.
-
-**Implementation boundary:** begin with documentation/registry/policy reconciliation and shadow routing. Do not activate paid APIs, scrape private subscription pages, alter credentials, buy local hardware or claim model quality until the operator approves and measured evidence exists.
 
 ## 8. Implementation-agent execution contract
 
@@ -409,7 +439,7 @@ Important current limitation: the source matrix still marks the reviewed consume
 
 ## 13. Agent-team workspace and operations website
 
-The earlier agent-team website discussion describes a **Software Agency workspace**, not a second orchestration backend. The detailed product and interaction requirements are in the [agent-team workspace and operations website section](#13-agent-team-workspace-and-operations-website). The UI should make the existing engineering team and lifecycle understandable and operable without owning canonical task, run, knowledge or permission state.
+The earlier agent-team website discussion describes a **Software Agency workspace**, not a second orchestration backend. The detailed product and interaction requirements are in the [Agent-team Workbench product/UX blueprint](software-agency-department-blueprint.md). The UI should make the existing engineering team and lifecycle understandable and operable without owning canonical task, run, knowledge or permission state.
 
 ### Product surface
 
@@ -437,7 +467,7 @@ Use the existing role model: human owner, advisor/architect, coordinator, explor
 ### UI and runtime boundaries
 
 - Reuse the merged [PR #20 multi-agent orchestration pack](https://github.com/Sohrabnazari/ai/pull/20) for provider-neutral roles, team operating sequence, worktree isolation, benchmark discipline and approval rules.
-- Reuse [PR #156's local-first companion and observability specification](https://github.com/Sohrabnazari/ai/pull/156) for the local companion, shared dashboard, event envelope, event-derived graph, offline behavior and realtime updates.
+- Reuse [PR #156's local-first companion and observability specification](ai-native-local-first-companion-and-observability.md) for the local companion, shared dashboard, event envelope, event-derived graph, offline behavior and realtime updates.
 - Reuse Engineering OS as the source of task ownership, dependencies, leases, approvals and evidence state; reuse AI Hub as the source of run/session, routing, policy, budget and audit state.
 - The website is a read/write client only through authorized owner APIs. Its graph is a projection of recorded events and canonical state, not an independently editable workflow truth.
 - Store artifacts in their existing local/Hub artifact stores and expose permission-checked references or previews. Do not duplicate source files or private Brain content into dashboard storage.
@@ -531,13 +561,36 @@ Use [AI-Native Automation and Agent-Team Patterns](ai-native-automation-and-agen
 Before creating a branch, inspect the canonical pack, registry, schema, roadmap and current PR state. Implement only a missing vertical slice. Start with a read-only or synthetic workflow, retain existing state owners, and require owner approval for broader permissions, live accounts, paid API use, publication or deployment. The companion guide is prescriptive about boundaries; the linked architecture and runtime contracts remain authoritative if details conflict.
 
 
+## 17. Software Agency department workflow
 
-## 17. Software Agency SDLC and framework research
+The Software Agency OS discussion is now specified as a reusable department profile in [Software Agency Department Blueprint](software-agency-department-blueprint.md). It composes existing Brain, Engineering OS, Agent Intelligence, Hub, worker and companion contracts into a gated lifecycle: lead intake → qualification → discovery → solution/estimate → human-approved proposal → kickoff → requirements/architecture → delivery → independent QA/security → human-approved release → handover/support → reviewed learning.
 
-The Software Agency combines the engineering lifecycle and workbench in [AI-Native Automation and Agent-Team Patterns](ai-native-automation-and-agent-team-patterns.md#software-agency-engineering-lifecycle), with the commercial pipeline, client communication approvals, cross-client isolation and Personal Visibility OS boundary in its §11. Reuse the existing Engineering OS, AI Coding Hub, Agent Intelligence, Brain and worker contracts; do not introduce a second task store, CRM, scheduler, agent registry or orchestration runtime.
+This is a domain workflow, not a new platform. The blueprint defines stage inputs/outputs and decision owners, specialist role profiles and anti-jobs, canonical artifacts, client-data boundaries, external-communication approvals, operator UI navigation, outcome metrics, a seven-phase implementation sequence and acceptance tests. It requires a thin synthetic vertical slice before building a dashboard or piloting with a client.
 
-The guide separates the agency's commercial pipeline from engineering execution. Proposal acceptance is bound to an exact version before kickoff; client-facing communication and commercial commitments require action-bound human approval. Client data remains project-scoped, and client-derived knowledge is promoted only after rights review, redaction and owner approval.
+The Personal Visibility OS conversation is explicitly kept outside the agency domain. It may reuse generic BrainSystem capabilities, but identity, career, relationships, social accounts and publishing permissions require a separate scope and product boundary. Do not add personal-data schemas or product-specific folders to this generic repository.
 
-The Software Agency workbench is a UI over canonical APIs/events. It does not own task, run, memory, approval or permission state. Personal Visibility OS is a separate domain and data scope, even though it may reuse generic BrainSystem and agent-team capabilities.
 
-**Status:** documentation and workflow guidance only. No CRM, agency runtime, client integration or production dashboard is claimed.
+## 15. Software Agency OS and stage-gated multi-agent SDLC
+
+The detailed design is in [Software Agency OS and Multi-Agent SDLC](software-agency-os-and-multi-agent-sdlc.md). It consolidates the earlier YouTube-Agency, Cowork Forge, MetaGPT, cto-agent-team, TAKT and Agency Swarm research without adopting a second framework.
+
+The document adds the missing implementation-level synthesis:
+- Provider-neutral agency roles, responsibilities and anti-jobs, including product, architecture, project coordination, research, UX/UI, frontend, backend, QA, independent review, release and knowledge curation.
+- The nine-stage lifecycle: discovery/intake, product definition, research/architecture, UX/UI, planning/task DAG, implementation, testing/independent review, delivery and knowledge compounding.
+- Versioned stage/task contracts, exit gates, bounded parallelism, isolated worktrees, retry/cancellation and evidence requirements.
+- Framework comparison criteria focused on state ownership, durable execution, DAGs, worktree isolation, provider neutrality, security, artifacts, observability, evaluation and operating cost.
+- The Software Agency human-facing workspace: project overview, team, workflow graph, tasks, design artifacts, previews, test/review evidence, approvals and scoped knowledge.
+- Optional local/cloud worker profiles, preserving the previously documented Claude-led local Qwen3 32B Q4 / OpenCode / Ollama-or-llama.cpp experiment as a benchmark candidate—not a required dependency. The €3,500 budget and single-model concurrency assumption are recorded as exploration constraints, not procurement approval or performance evidence.
+
+### Ownership and implementation boundaries
+
+- Engineering OS remains authoritative for task state, dependencies, ownership, leases and approvals.
+- AI Coding Hub remains authoritative for runs, routing, policy, budgets, retries, usage and audit.
+- Agent Intelligence remains authoritative for role profiles, context and evaluation.
+- Brain systems remain authoritative for scoped knowledge and provenance.
+- Workspace Manager and worker runtime remain responsible for isolated execution.
+- The website is a read/write client over authorized APIs and a projection of canonical events; it is not a new workflow engine or state store.
+- The existing [Supervised Local Agent Execution Worker](supervised-local-agent-execution-worker.md) remains the local execution contract.
+- Existing D1–D7 adoption and platform milestone registries remain the only progress authorities; this addendum creates no new phase counter.
+
+**Status:** documentation only. The agency dashboard, nine-stage automation and framework adapters are not claimed to be implemented. The future implementation agent must re-audit the default branch and all open/stacked PRs before starting runtime work.
