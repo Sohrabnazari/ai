@@ -1,26 +1,28 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Sohrabnazari/ai/schemas/account-entitlement-decision.schema.json",
-  "title": "Request-level account entitlement decision",
+  "title": "Account entitlement evaluation decision",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
-    "snapshot_id",
     "decision",
     "provider",
     "plan_tier",
     "requested_model",
+    "requested_role",
     "workload_band",
     "effective_usage_window",
     "reason_codes",
+    "max_concurrent_sessions",
+    "subscription_only",
+    "api_fallback_allowed",
+    "external_provider_fallback_allowed",
+    "snapshot_id",
     "decision_scope",
     "capacity_check_required",
     "capacity_authority",
-    "dispatch_authorized",
-    "subscription_only",
-    "api_fallback_allowed",
-    "external_provider_fallback_allowed"
+    "dispatch_authorized"
   ],
   "properties": {
     "schema_version": {
@@ -99,7 +101,8 @@
           "feature_not_included_in_plan",
           "feature_specific_usage_evidence_missing",
           "authentication_method_unknown"
-        ]
+        ],
+        "type": "string"
       }
     },
     "decision_scope": {
@@ -122,6 +125,23 @@
     },
     "external_provider_fallback_allowed": {
       "const": false
+    },
+    "max_concurrent_sessions": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "requested_role": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "advisor",
+        "worker",
+        null
+      ],
+      "description": "Advisor must use Opus; worker must use Haiku."
     }
   }
 }

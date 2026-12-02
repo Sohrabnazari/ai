@@ -34,7 +34,8 @@ jobs:
         run: python3 tests/machine/test_claude_account_entitlements.py
       - name: Run account entitlement safety tests
         run: python3 tests/machine/test_account_entitlements.py
-      - name: Compile tier-aware dispatch evaluator
+
+      - name: Compile P9 dispatch evaluator and tests
         run: python3 -m py_compile tools/account_entitlement_decision.py tests/machine/test_account_entitlement_decision.py
-      - name: Run tier-aware dispatch decision tests
+      - name: Run role-aware dispatch decision tests
         run: python3 tests/machine/test_account_entitlement_decision.py

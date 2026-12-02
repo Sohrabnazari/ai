@@ -131,8 +131,6 @@ The policy prefers an already connected eligible subscription. It prohibits quot
 See [P8 account entitlement plan](docs/phase-12-account-entitlements.md), [snapshot schema](schemas/account-entitlement-snapshot.schema.json), and [routing policy](registry/account-entitlement-routing-policy.json).
 
 
-### Tier-aware dispatch evaluator (Phase 12 P9)
+### Tier-aware dispatch decision evaluator (Phase 12 P9)
 
-`tools/account_entitlement_decision.py` consumes an explicitly supplied local Claude snapshot, P8's plan catalog/routing policy, P6 runtime model evidence and P7's authoritative usage state. It emits a privacy-safe decision only; it does not dispatch, rotate identities, or perform billing. Unknown/stale authentication, subscription, plan, model or usage evidence fails closed. Fable requires its own usage evidence and cannot reuse Claude Code allowance.
-
-P9 does not set concurrency and never authorizes dispatch by itself. It returns `capacity_check_required=true` and identifies Phase 13 as the capacity authority. A higher tier changes only the catalog workload band; Phase 13's minimum-of-caps evaluator controls any scale-up using tested runtime capacity, authoritative usage observations, canaries and explicit approval.
+P9 evaluates a local P8 Claude entitlement snapshot against the dated plan catalog, P8 freshness policy, exact model evidence, and P7 authoritative usage evidence. It returns a decision record only; the AI Coding Hub must enforce the result before starting a worker. The advisor role is fixed to Opus and the worker role to Haiku. Unknown/stale evidence, separately billed Enterprise seats, API billing, role/model mismatch, or missing subscription access fails closed. Plan tier selects a workload band but never increases concurrency or proves model access. See the P9 account entitlement evaluator in docs/phase-12-account-entitlements.md.
