@@ -85,8 +85,6 @@ After `review-loop`, fill `tickets/PROJECT.md` from that checkout:
 
 ## Workflow
 
-Git naming and commit-message policy for developers and coding agents is documented in the [branch and commit convention guide](docs/git-branch-and-commit-conventions.md). It specifies separate Commitlint, branch-validator, hook and CI responsibilities; it is a policy specification, not an installed enforcement claim.
-
 Brainstorm, write the plan, implement, test-driven development, review, one worktree per ticket, then finish the branch.
 
 1. Brainstorm the outcome. Read `tickets/software-engineering-plan.md`.
@@ -146,6 +144,9 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 
 The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
+- [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Cost-aware multi-provider agent orchestration](docs/cost-aware-multi-provider-agent-routing.md)
+- [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
 - [Integrated platform blueprint](docs/platform-integration-blueprint.md)
 - [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
 - [Platform data model and ownership](docs/platform-data-model.md)
@@ -265,7 +266,42 @@ P8 adds an offline-first, sanitized Claude account entitlement snapshot. It dist
 
 Validate: `python3 tools/claude_entitlements.py registry/claude-account-entitlement.example.json` and `python3 tests/machine/test_claude_entitlements.py`.
 
+## Claude Code MCP v2 runtime readiness
 
-## Account-aware subscription capacity
+The Claude Code 2.1.321 baseline uses the MCP TypeScript SDK 2.0 client runtime and negotiates the MCP 2026-07-28 protocol revision with compatible servers. The compatibility matrix, existing eight-server template inventory, legacy fallback policy, and five-phase adoption plan are in [Claude Code MCP v2 readiness](docs/claude-code-mcp-v2-readiness.md).
 
-Phase 12/13 account work uses private local evidence rather than public account snapshots. Plan tier, authentication, feature entitlement, usage and runtime capacity remain separate facts. The provider-neutral integration path is documented in [Phase 13 capacity discovery](docs/subscription-account-capacity-discovery.md) and [the Q5 provider usage gate](docs/provider-neutral-usage-gate.md). No live provider accounts or credentials are read by CI.
+Validate the registry against the current MCP template:
+
+~~~bash
+python3 tools/validate_claude_mcp_compatibility.py
+python3 tests/machine/test_claude_mcp_compatibility.py
+~~~
+
+No live server protocol negotiation is claimed. Keep server versions pinned before team-wide rollout, keep secrets out of shared configuration, and do not enable global legacy negotiation.
+
+## AI Native Engineering Control Plane
+
+The integrated implementation guide connects the existing Global Brain, Project Brains, Engineering OS, AI Coding Hub, workers, provider adapters and Claude Code capabilities without creating duplicate state owners. It also maps the five Second Brain maturity levels and the Idea-to-MVP delivery lifecycle.
+
+- [AI Native Engineering Control Plane](docs/ai-native-engineering-control-plane.md)
+- [Read-only modernization and upgrade plan](docs/ai-native-engineering-modernization-plan.md)
+- [Machine-readable ownership and phase map](registry/ai-native-control-plane-integration.json)
+- [Integration schema](schemas/ai-native-control-plane-integration.schema.json)
+
+Validate the integration contracts:
+
+~~~bash
+python3 tools/validate_ai_native_control_plane.py
+python3 tests/platform/test_ai_native_control_plane.py
+~~~
+
+
+## Design-first AI Native engineering
+
+The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects recent work on the Second Brain, Jev/AvalAI, agent runtimes and Hermes, Claude Code hooks, and account-aware execution to existing architecture owners and implementation steps.
+
+- [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
+- [Agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
+- [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
+- [AI-native agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
