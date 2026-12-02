@@ -3,5 +3,6 @@
   "review-loop": "skills/review-loop",
   "multi-agent-evaluation": "skills/multi-agent-evaluation",
   "agent-toolchain-integration": "skills/agent-toolchain-integration",
-  "architecture-learning-lab": "skills/architecture-learning-lab"
+  "architecture-learning-lab": "skills/architecture-learning-lab",
+  "subscription-orchestration": "skills/subscription-orchestration"
 }
