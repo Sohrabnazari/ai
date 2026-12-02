@@ -41,7 +41,7 @@ python3 tests/installer/test_manage.py
 See docs/phase-12-portable-claude-runtime.md for machine detection and credential-safe profile export/import. Machine profile management is separate from project pack installation.
 
 
-## Cross-platform machine bootstrap (Phase 12 P4)
+## Cross-platform machine bootstrap (Phase 12 P20)
 
 The bootstrap is separate from profile import and project pack installation:
 

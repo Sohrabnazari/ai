@@ -17,7 +17,7 @@
 - Added read-only detection and dry-run planning plus an explicit apply command restricted to fixed package-manager argument vectors (no shell execution).
 - Kept Linux native Claude Code installation as an operator-run step; no remote install script is executed by the bootstrap.
 - Added cross-platform plan and execution-safety regression tests.
-- Updated Phase 12 P4 state to in progress; real-machine smoke tests remain pending.
+- Updated Phase 12 P20 state to in progress; real-machine smoke tests remain pending.
 
 - Added a strict, versioned machine-profile schema and a Claude Code / Max profile that inherits model selection from local Claude Code settings.
 - Added machine detection and doctor commands for Git and Claude Code prerequisites without inspecting authentication state.

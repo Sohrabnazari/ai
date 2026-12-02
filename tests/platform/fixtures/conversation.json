@@ -1,0 +1,19 @@
+{
+  "id":"cnv_fixture-001",
+  "source_id":"src_fixture-001",
+  "provider_id":"openai",
+  "client_id":"chatgpt-web",
+  "external_id":"export-conversation-001",
+  "title":"Synthetic architecture discussion",
+  "scope":"private",
+  "private_owner_id":"owner_fixture",
+  "sensitivity":"internal",
+  "status":"imported",
+  "model_id":"example-model",
+  "created_at":"2026-11-29T10:00:00Z",
+  "ingested_at":"2026-11-29T10:05:00Z",
+  "message_count":1,
+  "raw_content_ref":"object://fixture/conversation.json",
+  "raw_content_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "normalized_content_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+}
