@@ -18,6 +18,8 @@ The reusable template foundation is on main. Six follow-on phases exist as open 
 | Global Brain | 8 | 3 in progress, 5 planned | B1–B3 active; B4–B8 planned |
 | Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 active; E4–E9 planned |
 | Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 planned |
+| Agent Intelligence | 8 | 1 in progress, 7 planned | A25 source governance active; A26–A32 planned |
+| Provider routing and handoff | 8 | 1 in progress, 7 planned | R18 contracts active; R19–R25 planned |
 
 ## Delivery dependency graph
 
@@ -100,19 +102,19 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **39 milestones** across five delivery tracks, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **47 milestones** across seven delivery tracks, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A1).
-- 24 planned milestones.
+- 9 active milestones across Phase 9, Phase 10, and Phase 11 (B1–B3, E1–E3, H0, A25, R18).
+- 31 planned milestones.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 24
-  bar [1, 6, 8, 24]
+  y-axis "Milestones" 0 --> 31
+  bar [1, 6, 9, 31]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
@@ -248,43 +250,39 @@ This chart reports milestone state, not implementation effort. A1 is not complet
 Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
 
 
-## Phase 11 — Model and Skill Routing Observability
+## Phase 11 — Adaptive Provider Routing & Cross-Provider Handoff
 
-Phase 11 defines provider-neutral contracts for task classification, difficulty/risk-aware model selection, scope-aware skill retrieval, immutable routing decisions, usage attribution, evaluation and operator observability. The actual router, CLI adapters, telemetry ingestion, dashboard and persistent Hub services remain in the separate AI Coding Hub runtime.
+Phase 11 extends Agent Intelligence and the Remote AI Hub without creating a second task state machine or moving runtime services into this repository. It defines eight stages (R18–R25) for provider registration, intelligent routing, subscription-aware usage/budgets, skill/context routing, execution orchestration, checkpointed handoff, evaluation, and dynamic onboarding.
 
-| ID | Deliverable | State | Evidence / next gate |
+| ID | Deliverable | State | Exit evidence |
 |---|---|---|---|
-| R11 | Routing architecture and policy contract | In progress | Architecture, policy schema/example and validation fixture |
-| R12 | Model capability and route registry | In progress | Model/runtime/auth/billing capability fields; no credentials or fixed provider model IDs |
-| R13 | Scope-aware skill discovery and selection | In progress | Candidate/selected/loaded distinction, scope and content-version evidence |
-| R14 | Routing decision and usage telemetry | In progress | Immutable decision and model-usage event schemas/fixtures |
-| R15 | Golden evaluation and benchmark protocol | Planned | Sanitized task dataset and repeatable stratified comparisons |
-| R16 | Operator observability specification | Planned | Trace hierarchy, dashboards, metrics, alerts and retention |
-| R17 | Shadow, canary and adaptive policy governance | Planned | Offline/shadow evaluation, approval-gated promotion and rollback |
+| R18 | Provider adapter, routing policy, usage, and handoff contracts | In progress | Four JSON Schemas, Claude-only initial policy, fixtures, validator; CI/review pending |
+| R19 | Task classification and intelligent provider/model routing | Planned | Golden routing cases and explainable eligible-candidate decisions |
+| R20 | Subscription-aware authentication, usage, and budget controls | Planned | No silent billing switch; budget exhaustion safely stops |
+| R21 | Skill retrieval and scope-safe context routing | Planned | Reproducible scoped context and token-budget evidence |
+| R22 | Provider-neutral execution orchestration and escalation | Planned | Verified task lifecycle with immutable run attempts |
+| R23 | Checkpointed cross-provider handoff | Planned | Verified checkpoint and exclusive worktree ownership transfer |
+| R24 | Evaluation, telemetry, and adaptive optimization | Planned | Repeatable benchmark baseline and measured quality/cost/latency |
+| R25 | Dynamic provider onboarding and operator controls | Planned | Second provider added without orchestrator changes |
 
 ### Phase 11 progress
 
-- Milestones: **4 of 7 in progress; 3 planned; 0 complete**.
-- Contract foundation: architecture, four schemas, example policy, fixtures and validator are included in the review branch.
-- Runtime implementation: **0 of 7**; no live router, provider dispatch, telemetry backend or dashboard is claimed by this repository change.
-- CI validation: pending the branch workflow run and review.
+- Stages: 0 of 8 complete; R18 in progress; R19–R25 planned.
+- Contract artifacts in this PR: adapter, routing-policy, usage-event, and handoff schemas; provider registry; fixtures; validator.
+- Enabled provider: Claude Code native subscription only.
+- Optional providers: Codex, Gemini, Grok, and Cursor registered but disabled.
+- External API spend ceiling: USD 0; paid fallback requires explicit approval.
+- Live provider routing runs: 0.
+- Live cross-provider handoffs: 0.
 
 ~~~mermaid
 xychart-beta
-  title "Phase 11 milestone state"
-  x-axis ["In progress", "Planned", "Complete"]
-  y-axis "Milestones" 0 --> 7
-  bar [4, 3, 0]
+  title "Phase 11 stage status"
+  x-axis ["Complete", "In progress", "Planned"]
+  y-axis "Stages" 0 --> 8
+  bar [0, 1, 7]
 ~~~
 
-### Integrated roadmap after Phase 11 planning
+The stage chart is not effort-weighted. R18 is not complete until CI and review pass. Runtime progress is zero until provider/worker behavior is exercised in the separate AI Coding Hub.
 
-| State | Count | Share |
-|---|---:|---:|
-| Merged | 1 | 2.2% |
-| Open stacked draft PR | 6 | 13.0% |
-| In progress | 12 | 26.1% |
-| Planned | 27 | 58.7% |
-| **Total** | **46** | **100%** |
-
-These are milestone counts, not effort-weighted completion. Phase 11's 4 in-progress items are contract foundations, not completed runtime capabilities. The machine-readable source remains [registry/platform-roadmap.json](../registry/platform-roadmap.json).
+See [provider routing architecture](provider-routing-architecture.md) and [Phase 11 implementation plan](provider-routing-implementation-plan.md). The machine-readable state is in [platform-roadmap.json](../registry/platform-roadmap.json).

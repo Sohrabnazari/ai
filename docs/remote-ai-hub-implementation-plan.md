@@ -47,6 +47,8 @@ Exit: deterministic worker fixture can clone, run allowlisted commands, return a
 - Integrate the first provider only after H0 validates its execution mode.
 - Add model aliases, provider allowlists, budgets, rate limits, usage attribution, and timeouts.
 - Normalize adapter events/errors and persist resolved model/provider versions.
+- Consume the [Phase 11 provider adapter and routing contracts](provider-routing-architecture.md), beginning with Claude Code native subscription authentication; keep API billing separate.
+- Enforce a zero external API spend ceiling until another provider is explicitly enabled and budgeted.
 - Add fake-provider contract tests before live credentials.
 
 Exit: task invokes the chosen provider within a hard budget; secrets never enter the project workspace.
@@ -56,6 +58,8 @@ Exit: task invokes the chosen provider within a hard budget; secrets never enter
 - Implement plan approval, scoped implementation, read-only review, verification, and evidence gates.
 - Add task dependencies and file ownership conflict checks.
 - Make retries create immutable run attempts.
+- Add task classification, explainable provider/model routing, and bounded escalation using the Phase 11 policy.
+- Implement checkpointed provider handoff with exclusive worktree ownership; transfer task state and artifacts, not conversation transcripts.
 - Bind approvals to exact action payloads.
 - Gate branch push and PR creation behind approval; keep merge/deploy disabled in the first release.
 
@@ -112,3 +116,8 @@ If a monorepo is preferred, isolate server code under a top-level hub/ with its 
 - Every external side effect has an approval record and audit event.
 - Every run has a budget, timeout, provider/model identity, and immutable artifacts.
 - Recovery after worker/API restart is tested.
+
+
+## Phase 11 routing contract
+
+The reusable routing, usage, and handoff contracts are defined in [provider-routing-architecture.md](provider-routing-architecture.md). The eight-stage delivery status is tracked separately in [provider-routing-implementation-plan.md](provider-routing-implementation-plan.md). H3/H4 runtime work must consume these versioned contracts; this repository does not host the running gateway or provider processes.
