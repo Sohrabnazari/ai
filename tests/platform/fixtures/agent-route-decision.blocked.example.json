@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "decision_id": "00000000-0000-4000-8000-000000000001",
+  "decided_at": "2026-11-29T00:00:00Z",
+  "policy_id": "claude-opus-advisor-haiku-workers-v1",
+  "policy_version": "1.0.0",
+  "role": "advisor",
+  "provider": "claude-code",
+  "requested_model_alias": "opus",
+  "selected_model_alias": null,
+  "status": "blocked",
+  "reason_code": "runtime_preflight_missing",
+  "reason": "No operator preflight evidence was supplied; no route is enabled.",
+  "runtime_evidence": [],
+  "provider_fallback_used": false,
+  "model_fallback_used": false,
+  "tool_permissions_granted": false,
+  "write_scope_granted": false
+}

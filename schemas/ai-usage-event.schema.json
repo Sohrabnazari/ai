@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/ai-usage-event.schema.json",
+  "title": "AI Usage Event",
+  "description": "Append-only, task-correlated usage and execution telemetry. Sensitive prompt/source content is intentionally excluded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "eventType", "occurredAt", "projectId", "taskId", "runId", "source", "metrics"],
+  "properties": {
+    "eventId": {"type": "string", "minLength": 1},
+    "eventType": {"enum": ["task", "routing-decision", "model-call", "skill", "execution", "quality", "budget"]},
+    "occurredAt": {"type": "string", "format": "date-time"},
+    "projectId": {"type": "string", "minLength": 1},
+    "taskId": {"type": "string", "minLength": 1},
+    "runId": {"type": "string", "minLength": 1},
+    "parentEventId": {"type": "string"},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtime", "provider"],
+      "properties": {
+        "runtime": {"type": "string"},
+        "provider": {"type": "string"},
+        "sessionId": {"type": "string"},
+        "worktreeId": {"type": "string"},
+        "policyVersion": {"type": "string"}
+      }
+    },
+    "models": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requested": {"type": "string"},
+        "selected": {"type": "string"},
+        "actual": {"type": "string"}
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inputTokens": {"type": "integer", "minimum": 0},
+        "outputTokens": {"type": "integer", "minimum": 0},
+        "cacheReadTokens": {"type": "integer", "minimum": 0},
+        "cacheWriteTokens": {"type": "integer", "minimum": 0},
+        "latencyMs": {"type": "number", "minimum": 0},
+        "billableCost": {"type": "number", "minimum": 0},
+        "apiEquivalentEstimate": {"type": "number", "minimum": 0},
+        "subscriptionAllowanceUsed": {"type": "number", "minimum": 0},
+        "currency": {"type": "string"},
+        "status": {"enum": ["success", "failure", "cancelled", "unknown"]}
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "validationPassed": {"type": "boolean"},
+        "testsPassed": {"type": "integer", "minimum": 0},
+        "testsFailed": {"type": "integer", "minimum": 0},
+        "interventionCount": {"type": "integer", "minimum": 0},
+        "reworkCount": {"type": "integer", "minimum": 0},
+        "regressionCount": {"type": "integer", "minimum": 0}
+      }
+    },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sensitiveContentExcluded": {"type": "boolean"},
+        "redactionPolicyVersion": {"type": "string"}
+      }
+    }
+  }
+}

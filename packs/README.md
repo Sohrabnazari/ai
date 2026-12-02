@@ -5,9 +5,10 @@ A pack is a versioned, independently selectable set of engineering capabilities 
 ## Current catalog
 
 | Pack | Purpose | Dependencies | Status |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `frontend` | Frontend workflow, agents, prompts, and ticket templates | Core; `frontend-workflow` skill | Implemented |
 | `review-loop` | Independent review, verification, and evidence workflow | Core; `frontend` pack; `review-loop` skill | Implemented with a declared frontend dependency |
+| `multi-agent-orchestration` | Research, integration contracts, safe local spike tools, and benchmark protocol for orchestration frameworks | Core | Implemented as a contract/tooling pack; upstream runtimes remain unvalidated |
 | `production-engineering` | Future full engineering-team workflow | Not declared | Not implemented; intentionally excluded from the registry |
 
 The machine-readable catalog is [`registry/packs.json`](../registry/packs.json). Each registered pack must have a `manifest.json`.
@@ -22,16 +23,17 @@ The machine-readable catalog is [`registry/packs.json`](../registry/packs.json).
 - Pack-specific generated state belongs in the target repository, never in this template repository.
 - Do not register a placeholder directory as an implemented pack.
 
-## Install behavior today
+## Install behavior
 
-The existing compatibility installer supports:
+The safe installer supports dry-run and explicit apply:
 
 ```bash
-./copy-into.sh /absolute/path/to/project
-./copy-into.sh /absolute/path/to/project review-loop
+python3 installer/manage.py plan /path/to/project multi-agent-orchestration
+python3 installer/manage.py install /path/to/project multi-agent-orchestration
+python3 installer/manage.py install /path/to/project multi-agent-orchestration --apply
 ```
 
-This is not yet a general dependency resolver. The review-loop installer currently consumes shared files from the frontend pack; its manifest declares that dependency. Until the installer phase adds dependency resolution, install frontend before review-loop when using separate invocations.
+Review the plan before applying. Managed pack files are staged under `.ai/vendor/packs/<pack-id>/`.
 
 ## Validation
 
@@ -39,19 +41,20 @@ Run from the repository root:
 
 ```bash
 python3 tests/packs/validate.py
+python3 tests/platform/validate_orchestration_integrations.py
 ```
 
-The validator checks registered manifests, schema-compatible fields, provider and skill references, declared pack dependencies, dependency cycles, and the review-loop file contract. It uses only Python's standard library.
+The pack validator checks registered manifests, provider and skill references, dependencies, cycles, and file mappings. The orchestration validator checks the four-candidate registry and phase accounting.
 
 ## Adding a pack
 
 1. Create a generic directory under `packs/<pack-id>/`.
-2. Add real reusable content and a `manifest.json`; do not add a product-named directory.
-3. Declare the core version, pack dependencies, skill dependencies, and supported providers.
-4. Keep installation behavior honest: do not advertise a command the installer cannot execute.
-5. Add the pack ID and manifest path to `registry/packs.json`.
-6. Add fixtures or validation for any cross-pack file contract.
+2. Add reusable content and a `manifest.json`.
+3. Declare core version, dependencies, and supported providers.
+4. Keep installation behavior honest; do not advertise unsupported behavior.
+5. Register the pack in `registry/packs.json`.
+6. Add fixtures or validation for cross-pack contracts.
 7. Update this catalog and documentation.
-8. Test installation into a temporary project before calling the pack implemented.
+8. Test installation into a temporary project before calling the pack fully operational.
 
-A pack is not complete merely because its manifest exists. It needs reusable files, a valid dependency contract, a working installation path, and tests.
+A documentation pack is not evidence that its referenced external runtimes are integrated.

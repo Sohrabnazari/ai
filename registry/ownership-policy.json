@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "path_normalization": "Repository-relative POSIX paths; reject absolute paths, empty segments, '.', '..', NUL, backslashes, and symlink escapes.",
+  "overlap_rule": "Paths overlap when equal or when one is an ancestor directory of the other; compare path segments, not string prefixes.",
+  "compatibility": {
+    "shared_read": [
+      "shared_read"
+    ],
+    "exclusive_write": []
+  },
+  "atomicity": "Acquire all paths in one transaction or acquire none.",
+  "lease": {
+    "renewal_required": true,
+    "expired_claim_reclaim_requires_new_fencing_token": true,
+    "worker_must_check_fencing_token_before_write": true
+  },
+  "fencing": "Monotonically increasing per-project token; reject writes from stale workers.",
+  "scope": "Claims are project-scoped; a task cannot claim paths in another project workspace.",
+  "scheduler": "Read/read overlap is allowed. Any overlapping claim involving exclusive_write conflicts.",
+  "safety": "A lease is coordination, not a sandbox. Filesystem and worker isolation independently enforce project and path boundaries."
+}

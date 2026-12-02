@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "id": "${agent_id}",
+  "name": "${agent_name}",
+  "version": "1.0.0",
+  "role": "analyst",
+  "summary": "${one_sentence_purpose}",
+  "responsibilities": [
+    "${verifiable_responsibility}"
+  ],
+  "anti_jobs": [
+    "${explicit_prohibition}"
+  ],
+  "capabilities": [
+    "${capability}"
+  ],
+  "permissions": {
+    "filesystem": {
+      "mode": "read_only",
+      "write_scope": "none"
+    },
+    "git": {
+      "mode": "read_only",
+      "push": false,
+      "merge": false
+    },
+    "tools": {
+      "allow": [
+        "${allowed_tool}"
+      ],
+      "deny": [
+        "git_push",
+        "git_merge",
+        "deploy",
+        "read_secrets",
+        "modify_unowned_files",
+        "change_task_state_without_os"
+      ]
+    },
+    "secrets": {
+      "access": "none"
+    },
+    "external_actions": "none"
+  },
+  "runtime": {
+    "providers": [
+      "claude",
+      "codex",
+      "cursor",
+      "gemini",
+      "grok"
+    ]
+  },
+  "context": {
+    "allowed_scopes": [
+      "global",
+      "project",
+      "repository",
+      "task"
+    ],
+    "excluded_sensitivity": [
+      "confidential",
+      "restricted"
+    ],
+    "max_tokens": 8000
+  },
+  "output_contract": {
+    "format": "json",
+    "required_fields": [
+      "findings",
+      "evidence_refs"
+    ]
+  },
+  "approval": {
+    "before_execution": "none",
+    "before_external_action": "action_bound_human",
+    "before_completion": "action_bound_human"
+  }
+}

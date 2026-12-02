@@ -192,4 +192,4 @@ Phase 11 adds provider-neutral routing policy, model capability, skill-selection
 - [Phase 11 implementation plan](docs/model-skill-routing-implementation-plan.md)
 - [Example routing policy](registry/routing-policy.example.json)
 
-Phase 11 has 7 milestones: R1–R5 are in progress as contract foundations; R6–R7 are planned. R5 adds a synthetic, versioned benchmark corpus and evaluation-run contracts; no live benchmark has been executed. Runtime routing and dashboard delivery are tracked separately. See [routing evaluation protocol](docs/model-skill-routing-evaluation.md).
+Phase 11 has 7 milestones: R26–R30 are in progress as contract foundations; R31–R32 are planned. R30 adds a synthetic, versioned benchmark corpus and evaluation-run contracts; no live benchmark has been executed. Runtime routing and dashboard delivery are tracked separately. See [routing evaluation protocol](docs/model-skill-routing-evaluation.md).

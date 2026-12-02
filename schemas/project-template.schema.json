@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/project-template.schema.json",
+  "title": "AI project template catalog",
+  "type": "object",
+  "required": ["schema_version", "templates"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "templates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "version", "status", "description", "packs", "roles", "workflows", "providers"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "version": { "type": "string", "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$" },
+          "status": { "enum": ["available", "planned"] },
+          "description": { "type": "string", "minLength": 1 },
+          "packs": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+          "roles": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+          "workflows": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+          "providers": { "type": "array", "uniqueItems": true, "items": { "enum": ["claude", "codex", "cursor", "gemini", "grok"] } },
+          "extends": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+          "notes": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -104,7 +104,7 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 13 active milestones across Phase 9, Phase 10, and Phase 11 implementation branches (B1–B3, E1–E3, H0, A1, R1–R5).
+- 13 active milestones across Phase 9, Phase 10, and Phase 11 implementation branches (B1–B3, E1–E3, H0, A57, R26–R30).
 - 26 planned milestones.
 
 ~~~mermaid
@@ -254,19 +254,19 @@ Phase 11 defines provider-neutral contracts for task classification, difficulty/
 
 | ID | Deliverable | State | Evidence / next gate |
 |---|---|---|---|
-| R1 | Routing architecture and policy contract | In progress | Architecture, policy schema/example and validation fixture |
-| R2 | Model capability and route registry | In progress | Model/runtime/auth/billing capability fields; no credentials or fixed provider model IDs |
-| R3 | Scope-aware skill discovery and selection | In progress | Candidate/selected/loaded distinction, scope and content-version evidence |
-| R4 | Routing decision and usage telemetry | In progress | Immutable decision and model-usage event schemas/fixtures |
-| R5 | Golden evaluation and benchmark protocol | In progress | Synthetic corpus, run schemas, stratified protocol and CI validator; benchmark execution remains 0 |
-| R6 | Operator observability specification | Planned | Trace hierarchy, dashboards, metrics, alerts and retention |
-| R7 | Shadow, canary and adaptive policy governance | Planned | Offline/shadow evaluation, approval-gated promotion and rollback |
+| R26 | Routing architecture and policy contract | In progress | Architecture, policy schema/example and validation fixture |
+| R27 | Model capability and route registry | In progress | Model/runtime/auth/billing capability fields; no credentials or fixed provider model IDs |
+| R28 | Scope-aware skill discovery and selection | In progress | Candidate/selected/loaded distinction, scope and content-version evidence |
+| R29 | Routing decision and usage telemetry | In progress | Immutable decision and model-usage event schemas/fixtures |
+| R30 | Golden evaluation and benchmark protocol | In progress | Synthetic corpus, run schemas, stratified protocol and CI validator; benchmark execution remains 0 |
+| R31 | Operator observability specification | Planned | Trace hierarchy, dashboards, metrics, alerts and retention |
+| R32 | Shadow, canary and adaptive policy governance | Planned | Offline/shadow evaluation, approval-gated promotion and rollback |
 
 ### Phase 11 progress
 
 - Milestones: **5 of 7 in progress; 2 planned; 0 complete**.
 - Contract foundation: architecture, routing schemas, synthetic evaluation corpus, run schema, fixtures and validators are included in the stacked review branches.
-- R5 corpus: 8 synthetic cases across 6 domains; no private project prompts or production traces.
+- R30 corpus: 8 synthetic cases across 6 domains; no private project prompts or production traces.
 - Executed benchmark runs: **0**; no quality, latency, token-usage or cost result is claimed.
 - Runtime implementation: **0 of 7**; no live router, provider dispatch, telemetry backend, evaluator service or dashboard is claimed by this repository change.
 - CI validation: pending the branch workflow run and review.

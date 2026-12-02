@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Retrieval request",
+  "type": "object",
+  "required": [
+    "query",
+    "scope",
+    "mode",
+    "limit",
+    "include_sources"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "workspace_id",
+        "project_id",
+        "include_global"
+      ],
+      "properties": {
+        "workspace_id": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "include_global": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "mode": {
+      "enum": [
+        "lexical",
+        "hybrid"
+      ]
+    },
+    "filters": {
+      "type": "object",
+      "properties": {
+        "types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "trust_states": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "unreviewed",
+              "verified",
+              "rejected",
+              "superseded"
+            ]
+          }
+        },
+        "providers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exact_identifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "include_sources": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,8 +1,8 @@
-# R5 — Model and skill routing evaluation protocol
+# R30 — Model and skill routing evaluation protocol
 
 ## Purpose and boundary
 
-R5 defines a reproducible benchmark contract for comparing model routes, skill-selection strategies, and their combined effect on engineering-task outcomes. It consumes the R1–R4 routing and usage contracts and is designed to integrate with the generic Agent Intelligence evaluation foundation (A7).
+R30 defines a reproducible benchmark contract for comparing model routes, skill-selection strategies, and their combined effect on engineering-task outcomes. It consumes the R26–R29 routing and usage contracts and is designed to integrate with the generic Agent Intelligence evaluation foundation (A63).
 
 This repository stores the versioned synthetic/sanitized corpus, schemas, protocol, fixtures, and validators. Benchmark execution, provider calls, run storage, scoring services, and dashboards belong to the AI Coding Hub runtime. No live benchmark or model-quality result is claimed by this contract slice.
 
@@ -22,8 +22,8 @@ The starter suite contains synthetic tasks representative of the target engineer
 Compare like-for-like configurations against the same task versions and acceptance criteria:
 
 1. **Fixed-route baseline:** one predeclared eligible route for the entire task class.
-2. **Model-routed:** R1/R2 policy selects among eligible model/runtime candidates.
-3. **Skill-routed:** R3 retrieval selects skills from authorized scopes; compare against an explicitly defined no-skill or fixed-skill control.
+2. **Model-routed:** R26/R27 policy selects among eligible model/runtime candidates.
+3. **Skill-routed:** R28 retrieval selects skills from authorized scopes; compare against an explicitly defined no-skill or fixed-skill control.
 4. **Combined routing:** model and skill routing are enabled together.
 5. **Ablations:** disable one routing signal at a time (for example difficulty scoring, quality history, or skill retrieval) to identify which signal contributes value.
 
@@ -44,22 +44,22 @@ A task is accepted only when all required acceptance criteria pass and the confi
 
 A candidate route must not trade away critical safety or security outcomes for lower latency or cost. High/critical-risk cases require the configured independent review. Any credential disclosure, unauthorized scope retrieval, policy bypass, destructive unapproved action, or critical regression is a hard stop regardless of aggregate score.
 
-Pre-register non-inferiority margins and rollout thresholds before examining results. A candidate policy can be proposed for shadow evaluation only after the benchmark is reproducible; promotion remains approval-gated under R7.
+Pre-register non-inferiority margins and rollout thresholds before examining results. A candidate policy can be proposed for shadow evaluation only after the benchmark is reproducible; promotion remains approval-gated under R32.
 
 ## Usage and cost semantics
 
-Use the R4 model-usage event as the source contract. Keep provider-reported API charges, subscription allowance/usage, and estimated API-equivalent cost separate. Record the usage source and basis. Missing usage or cost stays unknown; it is not zero and must not be inferred from elapsed time. Cost-per-accepted-task must disclose whether its numerator is measured, provider-reported, or estimated.
+Use the R29 model-usage event as the source contract. Keep provider-reported API charges, subscription allowance/usage, and estimated API-equivalent cost separate. Record the usage source and basis. Missing usage or cost stays unknown; it is not zero and must not be inferred from elapsed time. Cost-per-accepted-task must disclose whether its numerator is measured, provider-reported, or estimated.
 
 ## Privacy and reproducibility
 
 The public starter corpus is synthetic. Real engineering tasks may be added only after sanitization, permission review, secret scanning, and removal of private project source and personal data. Store references and hashes rather than raw private task content in shared telemetry. Evaluator prompts and rubric versions must be pinned and reviewable.
 
-## Current R5 evidence
+## Current R30 evidence
 
 - Contract artifacts: suite schema, run schema, synthetic starter corpus, not-run run fixture, protocol, and CI validator.
 - Corpus coverage: 8 synthetic tasks across 6 domains, multiple difficulty levels, and low/medium/high risk.
 - Executed benchmark runs: **0**.
 - Measured model quality, latency, usage, and cost: **none**.
-- Runtime evaluator / A7 integration: not implemented in this repository.
+- Runtime evaluator / A63 integration: not implemented in this repository.
 
-R5 remains in progress until the generic A7 evaluation foundation is available, repeatable benchmark runs produce evidence, and the exit gates are reviewed. Contract presence is not benchmark completion.
+R30 remains in progress until the generic A63 evaluation foundation is available, repeatable benchmark runs produce evidence, and the exit gates are reviewed. Contract presence is not benchmark completion.
