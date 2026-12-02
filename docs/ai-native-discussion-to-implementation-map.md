@@ -555,3 +555,30 @@ The wiki is a derived knowledge projection, not a new Brain/database or source o
 6. Keep runtime implementation in the private SBC service; this repository receives only reusable contracts, templates, fixtures and validators.
 
 **Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
+
+
+## 19. Integrated implementation sequence for the current platform
+
+The discussions and merged PRs from 2026-12-02 now have a cross-cutting implementation sequence in [AI-Native Engineering: Integrated Implementation Sequence](ai-native-engineering-integrated-implementation-sequence.md).
+
+Use that guide when an implementation agent needs to connect the platform's design-first workflow, Engineering OS/Hub ownership, isolated workers, provider routing, governed memory, LLM Wiki, GraphRAG, Claude Code hooks, MCP and Dify into one adoption order.
+
+It adds no new platform owner or phase counter. Its implementation sequence is:
+
+1. Audit current main, branches, PRs and runtime evidence.
+2. Confirm canonical ownership and contracts.
+3. Establish design briefs, role contracts and task boundaries.
+4. Validate worker/worktree and bootstrap safety.
+5. Implement a small Brain memory/retrieval vertical slice.
+6. Add wiki synthesis and GraphRAG only where a measured query need justifies it.
+7. Introduce provider routing in shadow mode using entitlement, compatibility, usage and budget evidence.
+8. Add self-tested hooks and one bounded MCP/Dify workflow.
+9. Run a supervised end-to-end pilot and expand only on measured evidence.
+
+### Current implementation evidence and caveats
+
+- PRs #156, #164, #170, #172, #174–#180 are merged as repository artifacts. Their merge does not prove all described services, providers or integrations are deployed.
+- PRs #176 and #177 both contain GraphRAG architecture material. Reconcile their overlapping contracts before implementation; do not create two graph systems.
+- The hook self-test tool and debugging guide are merged, but script-level tests do not prove runtime hook registration. The bundled hooks' documented fail-open behavior and known destructive-command gaps must be addressed before treating hooks as security controls.
+- Provider prices, subscription entitlements, usage windows and model availability require fresh, source-backed evidence. Historical operator inputs are not live provider truth.
+- The guide's recommended first vertical slice is repository-only, read-only or synthetic, with shadow routing, isolated worker execution, independent verification and human approval.
