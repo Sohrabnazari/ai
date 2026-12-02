@@ -291,5 +291,4 @@ The event-driven MCP and agent-team documents are already present in the merged 
 - [GraphRAG retrieval design](graphrag-brain-retrieval.md) and [hybrid GraphRAG architecture](ai-native-graphrag-architecture.md)
 - [Claude Code automation and hooks playbook](claude-code-automation-and-hooks-playbook.md), [event-driven MCP automation](claude-code-event-driven-mcp-automation.md) and [hook debugging](hook-debugging.md)
 - [Agent architecture and safe operations](ai-native-agent-architecture-and-safe-operations.md)
-- [Software Agency OS and multi-agent SDLC](software-agency-os-and-multi-agent-sdlc.md)
 - [Supervised local agent execution worker](supervised-local-agent-execution-worker.md)
