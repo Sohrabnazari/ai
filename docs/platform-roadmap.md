@@ -104,7 +104,7 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A1).
+- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, G1).
 - 24 planned milestones.
 
 ~~~mermaid
@@ -262,13 +262,13 @@ Phase 11 adds a Claude Code subscription-only execution policy. It does not add 
 
 | ID | Deliverable | State on this branch | Runtime evidence |
 |---|---|---|---|
-| C1 | Subscription-only execution and billing boundary | Contract added | Not run |
-| C2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
-| C3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
-| C4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
-| C5 | Bounded orchestration and human approvals | Safety policy added | Not run |
-| C6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
-| C7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
+| I1 | Subscription-only execution and billing boundary | Contract added | Not run |
+| I2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
+| I3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
+| I4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
+| I5 | Bounded orchestration and human approvals | Safety policy added | Not run |
+| I6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
+| I7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
 
 ### Phase 11 progress
 

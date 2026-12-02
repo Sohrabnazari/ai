@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/claude-cli-compatibility-evidence.schema.json",
+  "title": "Claude Code CLI compatibility evidence snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "snapshot_id", "captured_at", "runtime", "capabilities", "privacy"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "snapshot_id": { "type": "string", "minLength": 1 },
+    "captured_at": { "type": "string", "format": "date-time" },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cli_version", "os", "architecture"],
+      "properties": {
+        "cli_version": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "os": { "enum": ["linux", "darwin", "windows"] },
+        "architecture": { "type": "string", "minLength": 1 }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sessions", "subagents", "worktrees", "cancellation", "structured_output"],
+      "properties": {
+        "sessions": { "$ref": "#/$defs/capability" },
+        "subagents": { "$ref": "#/$defs/capability" },
+        "worktrees": { "$ref": "#/$defs/capability" },
+        "cancellation": { "$ref": "#/$defs/capability" },
+        "structured_output": { "$ref": "#/$defs/capability" }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw_prompts_saved", "raw_output_saved", "credentials_saved", "private_paths_saved"],
+      "properties": {
+        "raw_prompts_saved": { "const": false },
+        "raw_output_saved": { "const": false },
+        "credentials_saved": { "const": false },
+        "private_paths_saved": { "const": false }
+      }
+    }
+  },
+  "$defs": {
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidence_level"],
+      "properties": {
+        "status": { "enum": ["not_run", "passed", "failed", "unsupported"] },
+        "evidence_level": { "enum": ["none", "smoke_tested"] },
+        "evidence_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "tested_at": { "type": "string", "format": "date-time" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "not_run" } }, "required": ["status"] },
+          "then": {
+            "properties": { "evidence_level": { "const": "none" } },
+            "not": { "anyOf": [{ "required": ["evidence_sha256"] }, { "required": ["tested_at"] }] }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["passed", "failed", "unsupported"] } }, "required": ["status"] },
+          "then": {
+            "required": ["evidence_sha256", "tested_at"],
+            "properties": { "evidence_level": { "const": "smoke_tested" } }
+          }
+        }
+      ]
+    }
+  }
+}

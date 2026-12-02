@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Phase 12 P6 Claude Code runtime compatibility evidence
+
+- Added a versioned capability evidence schema and an explicitly unverified example for sessions, subagents, worktrees, cancellation, and structured output.
+- Added a private local evidence ledger that captures only CLI version/host metadata and SHA-256 evidence digests; raw prompts, output, credentials, and private paths are never stored.
+- Added a runbook with bounded operator-run test scenarios and exact CLI references.
+- Reused PR #61's existing Haiku JSON preflight rather than duplicating its bounded edit test.
+- Added standard-library regression tests and CI validation. Live authenticated runtime checks remain pending; P6 is in progress, not complete.
+
 ## Unreleased — Phase 12 Portable Claude Max machine kit
 
 - Added a cross-platform prerequisite bootstrap planner for Linux package managers, Homebrew, and WinGet.

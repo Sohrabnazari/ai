@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "record_id": "cr_demo-achievement-001",
+  "record_type": "career_achievement",
+  "scope": "private",
+  "private_owner_id": "owner_demo_001",
+  "sensitivity": "restricted",
+  "status": "unreviewed",
+  "content_ref": "vault://private/career/records/cr_demo-achievement-001",
+  "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "source_refs": [
+    "src_demo-document-001"
+  ],
+  "knowledge_item_ref": "kn_demo-career-achievement-001",
+  "supersedes_ref": null,
+  "created_at": "2026-11-29T10:00:00Z",
+  "updated_at": "2026-11-29T10:00:00Z",
+  "review": {
+    "state": "pending",
+    "reviewed_at": null,
+    "reviewer_ref": null,
+    "notes_ref": null
+  }
+}

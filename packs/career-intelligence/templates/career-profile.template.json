@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "career_template",
+  "updated_at": "2000-01-01",
+  "professional_summary": "",
+  "target_roles": [],
+  "skills": [],
+  "experience": [],
+  "education": [],
+  "languages": [],
+  "links": [],
+  "preferences": {
+    "locations": [],
+    "work_modes": [],
+    "employment_types": [],
+    "relocation": "not_specified",
+    "salary_expectation": null,
+    "work_authorization": []
+  },
+  "resume_variants": []
+}

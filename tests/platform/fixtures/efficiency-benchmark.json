@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "synthetic-routing-context-demo",
+  "created_at": "2026-11-29T12:00:00Z",
+  "synthetic": true,
+  "task_set": { "id": "demo-task-set", "revision": "fixture-v1", "task_count": 2 },
+  "baseline": {
+    "configuration": { "routing": "single-model", "max_concurrency": 1, "context_policy": "baseline" },
+    "runs": [
+      { "task_ref": "TASK-A", "model_alias": "opus", "tokens": { "input": 10000, "output": 2000, "cache_creation_input": 1000, "cache_read_input": 20000 }, "duration_ms": 300000, "status": "succeeded", "verification": "passed", "rework_count": 0, "human_interventions": 1 },
+      { "task_ref": "TASK-B", "model_alias": "opus", "tokens": { "input": 12000, "output": 2400, "cache_creation_input": 1200, "cache_read_input": 22000 }, "duration_ms": 360000, "status": "succeeded", "verification": "passed", "rework_count": 1, "human_interventions": 2 }
+    ]
+  },
+  "optimized": {
+    "configuration": { "routing": "tiered-claude", "max_concurrency": 2, "context_policy": "task-scoped-cache-aware" },
+    "runs": [
+      { "task_ref": "TASK-A", "model_alias": "sonnet", "tokens": { "input": 7000, "output": 1600, "cache_creation_input": 600, "cache_read_input": 15000 }, "duration_ms": 220000, "status": "succeeded", "verification": "passed", "rework_count": 0, "human_interventions": 1 },
+      { "task_ref": "TASK-B", "model_alias": "opus", "tokens": { "input": 9000, "output": 2100, "cache_creation_input": 700, "cache_read_input": 16000 }, "duration_ms": 260000, "status": "succeeded", "verification": "passed", "rework_count": 0, "human_interventions": 1 }
+    ]
+  },
+  "notes": ["Synthetic fixture only; not measured performance, quota use, or a productivity claim."]
+}

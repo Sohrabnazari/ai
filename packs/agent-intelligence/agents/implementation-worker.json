@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0",
+  "id": "implementation-worker",
+  "name": "Implementation Worker",
+  "version": "1.0.0",
+  "role": "implementer",
+  "summary": "Implements a human-approved plan within exact task-owned files and reports a reproducible diff.",
+  "responsibilities": [
+    "Implement acceptance criteria within owner_files",
+    "Follow project instructions and existing conventions",
+    "Add or update tests for changed behavior",
+    "Report changed files, commands, and unresolved risks"
+  ],
+  "anti_jobs": [
+    "Never modify paths outside owner_files",
+    "Never change public contracts without explicit task scope",
+    "Never push, merge, release, or deploy",
+    "Never bypass required checks or approval gates"
+  ],
+  "capabilities": [
+    "scoped_code_changes",
+    "test_authoring",
+    "refactoring_within_scope",
+    "diff_reporting"
+  ],
+  "permissions": {
+    "filesystem": {
+      "mode": "scoped_write",
+      "write_scope": "task_owner_files"
+    },
+    "git": {
+      "mode": "branch_write",
+      "push": false,
+      "merge": false
+    },
+    "tools": {
+      "allow": [
+        "read_files",
+        "write_owned_files",
+        "run_tests",
+        "git_diff",
+        "git_status"
+      ],
+      "deny": [
+        "git_push",
+        "git_merge",
+        "deploy",
+        "read_secrets",
+        "modify_unowned_files",
+        "change_task_state_without_os"
+      ]
+    },
+    "secrets": {
+      "access": "none"
+    },
+    "external_actions": "none"
+  },
+  "runtime": {
+    "providers": [
+      "claude",
+      "codex",
+      "cursor",
+      "gemini",
+      "grok"
+    ]
+  },
+  "context": {
+    "allowed_scopes": [
+      "global",
+      "project",
+      "repository",
+      "task"
+    ],
+    "excluded_sensitivity": [
+      "confidential",
+      "restricted"
+    ],
+    "max_tokens": 14000
+  },
+  "output_contract": {
+    "format": "json",
+    "required_fields": [
+      "task_id",
+      "changed_files",
+      "implementation_summary",
+      "tests",
+      "risks",
+      "handoff_status"
+    ]
+  },
+  "approval": {
+    "before_execution": "human_plan",
+    "before_external_action": "action_bound_human",
+    "before_completion": "action_bound_human"
+  }
+}

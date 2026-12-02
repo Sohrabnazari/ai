@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_id": "example-unverified-claude-cli",
+  "captured_at": "2026-11-29T00:00:00Z",
+  "runtime": {
+    "cli_version": "not-captured",
+    "os": "linux",
+    "architecture": "x86_64"
+  },
+  "capabilities": {
+    "sessions": { "status": "not_run", "evidence_level": "none" },
+    "subagents": { "status": "not_run", "evidence_level": "none" },
+    "worktrees": { "status": "not_run", "evidence_level": "none" },
+    "cancellation": { "status": "not_run", "evidence_level": "none" },
+    "structured_output": { "status": "not_run", "evidence_level": "none" }
+  },
+  "privacy": {
+    "raw_prompts_saved": false,
+    "raw_output_saved": false,
+    "credentials_saved": false,
+    "private_paths_saved": false
+  }
+}

@@ -1,0 +1,23 @@
+{
+ "updatedAt":"2026-11-29",
+ "metric":"verified_phase_completion_percent",
+ "values":[
+  {"phase":1,"name":"Foundation and domain contract","completion":0},
+  {"phase":2,"name":"Traditional monolith","completion":0},
+  {"phase":3,"name":"Layered and Hexagonal","completion":0},
+  {"phase":4,"name":"CQRS","completion":0},
+  {"phase":5,"name":"Event-driven","completion":0},
+  {"phase":6,"name":"Modular monolith and combinations","completion":0},
+  {"phase":7,"name":"Microservices","completion":0},
+  {"phase":8,"name":"PHP/Node.js legacy and evaluation","completion":0}
+ ],
+ "ticket_workflow_progress_percent":19.8,
+ "ticket_points_total":59,
+ "ticket_points_in_review":13,
+ "primary_variants_ci_passing":1,
+ "primary_variants_verified":0,
+ "primary_variants_total":7,
+ "shared_scenarios":16,
+ "benchmark_runs":0,
+ "note":"Phase 1 and LAB-004 are in PR review (0.9 ticket weight); Phase 2 typecheck and 16/16 shared scenario tests passed in CI, but owner review remains open. No phase is fully verified."
+}
