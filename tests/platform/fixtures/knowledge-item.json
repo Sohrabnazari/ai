@@ -1,0 +1,37 @@
+{
+  "id": "kn_example-engineering-principle",
+  "type": "engineering_principle",
+  "scope": "global",
+  "status": "verified",
+  "sensitivity": "internal",
+  "title": "Prefer explicit ownership boundaries",
+  "summary": "Each platform plane owns one authoritative category of data.",
+  "content_ref": "brain://knowledge/kn_example-engineering-principle",
+  "tags": [
+    "architecture",
+    "ownership"
+  ],
+  "source_ids": [
+    "src_example-handbook"
+  ],
+  "provenance": [
+    {
+      "source_id": "src_example-handbook",
+      "captured_at": "2026-11-29T10:05:00Z",
+      "method": "manual_research",
+      "locator": "README.md",
+      "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "transformations": []
+    }
+  ],
+  "confidence": 0.95,
+  "review": {
+    "state": "approved",
+    "reviewer_id": "user:maintainer",
+    "reviewed_at": "2026-11-29T11:00:00Z",
+    "notes": "Reviewed example fixture."
+  },
+  "retention": "durable",
+  "created_at": "2026-11-29T10:05:00Z",
+  "updated_at": "2026-11-29T11:00:00Z"
+}

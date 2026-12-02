@@ -129,6 +129,16 @@ dest.write_text(text if text.endswith("\n") else text + "\n")
 PY
 }
 
+plant_hooks() {
+  mkdir -p "$TARGET/.claude/hooks"
+  cp -f "$ROOT/providers/claude/settings/hooks/block-destructive.sh" "$TARGET/.claude/hooks/block-destructive.sh"
+  cp -f "$ROOT/providers/claude/settings/hooks/post-edit-check.sh" "$TARGET/.claude/hooks/post-edit-check.sh"
+  chmod +x "$TARGET/.claude/hooks/block-destructive.sh" "$TARGET/.claude/hooks/post-edit-check.sh"
+  if [[ -f $TARGET/.gitignore ]] && ! grep -qxF '.claude/worktrees/' "$TARGET/.gitignore"; then
+    printf '\n.claude/worktrees/\n' >> "$TARGET/.gitignore"
+  fi
+}
+
 if [[ $MODE == frontend ]]; then
   mkdir -p "$TARGET/.claude/agents" "$TARGET/.claude/skills/frontend-workflow" \
     "$TARGET/tickets" "$TARGET/prompts"
@@ -174,7 +184,8 @@ PY
     cp "$CONFIG/mcp.json" "$TARGET/.mcp.json"
   fi
 
-  merge_settings "$TEMPLATE/settings.json" "no-hooks"
+  merge_settings "$TEMPLATE/settings.json" "hooks"
+  plant_hooks
   upsert_blocks "$TARGET/CLAUDE.md" "$TEMPLATE/CLAUDE.workflow.md" "$TEMPLATE/CLAUDE.frontend.md"
   wire_shared
   echo "Installed frontend into $TARGET"
@@ -208,6 +219,7 @@ if [[ ! -f $TARGET/tickets/SE-PLAN.md ]]; then
 fi
 
 merge_settings "$LOOP/settings.claude.json" "hooks"
+plant_hooks
 wire_shared
 upsert_blocks "$TARGET/CLAUDE.md" "$TEMPLATE/CLAUDE.workflow.md" "$LOOP/rules/claude-review-loop.md"
 upsert_blocks "$TARGET/AGENTS.md" "$LOOP/rules/agents-review-loop.md"

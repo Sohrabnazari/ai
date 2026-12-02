@@ -6,6 +6,8 @@ on:
     branches:
       - main
       - "feat/phase-*"
+      - "feat/ai-native-*"
+      - "feat/second-brain-*"
 
 permissions:
   contents: read
@@ -22,5 +24,17 @@ jobs:
         run: python3 tests/providers/validate.py
       - name: Validate capability pack manifests
         run: python3 tests/packs/validate.py
+      - name: Validate backend migration reference roadmap
+        run: python3 tests/backend-migration/validate.py
       - name: Test safe installer
         run: python3 tests/installer/test_manage.py
+      - name: Validate Brain and Engineering OS contracts
+        run: python3 tests/platform/validate_contracts.py
+      - name: Validate Phase 9 ingestion, ownership, and H0 contracts
+        run: python3 tests/platform/validate_next_phase.py
+      - name: Validate Second Brain Core phase plan
+        run: python3 tests/platform/validate_second_brain_core.py
+      - name: Validate Second Brain Life OS records and roadmap
+        run: python3 tests/platform/validate_second_brain_life_os.py
+      - name: Validate integrated platform roadmap
+        run: python3 tests/platform/validate_roadmap.py

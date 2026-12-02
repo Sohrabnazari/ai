@@ -1,0 +1,16 @@
+{
+  "id": "ini_example-foundation",
+  "project_id": "prj_example-portal",
+  "title": "Platform foundation",
+  "objective": "Establish the project's AI engineering workflow.",
+  "status": "active",
+  "priority": "high",
+  "task_ids": [
+    "tsk_example-api-contract"
+  ],
+  "owner_id": "user:maintainer",
+  "start_date": "2026-11-29",
+  "target_date": "2026-12-15",
+  "created_at": "2026-11-29T10:00:00Z",
+  "updated_at": "2026-11-29T10:00:00Z"
+}

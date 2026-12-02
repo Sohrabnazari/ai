@@ -1,0 +1,218 @@
+{
+  "$schema": "../schemas/task-state-machine.schema.json",
+  "schema_version": "1.0.0",
+  "initial_state": "queued",
+  "terminal_states": [
+    "completed",
+    "failed",
+    "cancelled"
+  ],
+  "states": [
+    "queued",
+    "preparing",
+    "exploring",
+    "awaiting_plan_approval",
+    "implementing",
+    "verifying",
+    "awaiting_review",
+    "awaiting_action_approval",
+    "completed",
+    "blocked",
+    "failed",
+    "cancelled"
+  ],
+  "transitions": [
+    {
+      "from": "queued",
+      "to": "preparing",
+      "action": "start_preparation",
+      "approval_required": false
+    },
+    {
+      "from": "preparing",
+      "to": "exploring",
+      "action": "begin_exploration",
+      "approval_required": false
+    },
+    {
+      "from": "exploring",
+      "to": "awaiting_plan_approval",
+      "action": "submit_plan",
+      "approval_required": false
+    },
+    {
+      "from": "awaiting_plan_approval",
+      "to": "implementing",
+      "action": "approve_plan",
+      "approval_required": true
+    },
+    {
+      "from": "awaiting_plan_approval",
+      "to": "blocked",
+      "action": "block_plan",
+      "approval_required": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "action": "submit_for_verification",
+      "approval_required": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "action": "request_rework",
+      "approval_required": false
+    },
+    {
+      "from": "verifying",
+      "to": "awaiting_review",
+      "action": "verification_passed",
+      "approval_required": false
+    },
+    {
+      "from": "awaiting_review",
+      "to": "implementing",
+      "action": "review_findings",
+      "approval_required": false
+    },
+    {
+      "from": "awaiting_review",
+      "to": "awaiting_action_approval",
+      "action": "review_accepted",
+      "approval_required": false
+    },
+    {
+      "from": "awaiting_action_approval",
+      "to": "completed",
+      "action": "approve_completion_action",
+      "approval_required": true
+    },
+    {
+      "from": "awaiting_action_approval",
+      "to": "implementing",
+      "action": "reject_completion_action",
+      "approval_required": false
+    },
+    {
+      "from": "awaiting_action_approval",
+      "to": "blocked",
+      "action": "block_completion",
+      "approval_required": false
+    },
+    {
+      "from": "blocked",
+      "to": "queued",
+      "action": "unblock",
+      "approval_required": false
+    },
+    {
+      "from": "queued",
+      "to": "failed",
+      "action": "fail",
+      "approval_required": false
+    },
+    {
+      "from": "preparing",
+      "to": "failed",
+      "action": "fail",
+      "approval_required": false
+    },
+    {
+      "from": "exploring",
+      "to": "failed",
+      "action": "fail",
+      "approval_required": false
+    },
+    {
+      "from": "awaiting_plan_approval",
+      "to": "failed",
+      "action": "fail",
+      "approval_required": false
+    },
+    {
+      "from": "implementing",
+      "to": "failed",
+      "action": "fail",
+      "approval_required": false
+    },
+    {
+      "from": "verifying",
+      "to": "failed",
+      "action": "fail",
+      "approval_required": false
+    },
+    {
+      "from": "awaiting_review",
+      "to": "failed",
+      "action": "fail",
+      "approval_required": false
+    },
+    {
+      "from": "awaiting_action_approval",
+      "to": "failed",
+      "action": "fail",
+      "approval_required": false
+    },
+    {
+      "from": "blocked",
+      "to": "failed",
+      "action": "fail",
+      "approval_required": false
+    },
+    {
+      "from": "queued",
+      "to": "cancelled",
+      "action": "cancel",
+      "approval_required": false
+    },
+    {
+      "from": "preparing",
+      "to": "cancelled",
+      "action": "cancel",
+      "approval_required": false
+    },
+    {
+      "from": "exploring",
+      "to": "cancelled",
+      "action": "cancel",
+      "approval_required": false
+    },
+    {
+      "from": "awaiting_plan_approval",
+      "to": "cancelled",
+      "action": "cancel",
+      "approval_required": false
+    },
+    {
+      "from": "implementing",
+      "to": "cancelled",
+      "action": "cancel",
+      "approval_required": false
+    },
+    {
+      "from": "verifying",
+      "to": "cancelled",
+      "action": "cancel",
+      "approval_required": false
+    },
+    {
+      "from": "awaiting_review",
+      "to": "cancelled",
+      "action": "cancel",
+      "approval_required": false
+    },
+    {
+      "from": "awaiting_action_approval",
+      "to": "cancelled",
+      "action": "cancel",
+      "approval_required": false
+    },
+    {
+      "from": "blocked",
+      "to": "cancelled",
+      "action": "cancel",
+      "approval_required": false
+    }
+  ]
+}

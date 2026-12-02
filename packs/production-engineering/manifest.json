@@ -230,6 +230,31 @@
       "source": "workflows/software-engineering-lifecycle.md",
       "destination": ".ai/vendor/packs/production-engineering/workflows/software-engineering-lifecycle.md",
       "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "guides/backend-architecture-fundamentals.md",
+      "destination": ".ai/vendor/packs/production-engineering/guides/backend-architecture-fundamentals.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "guides/express-to-hono-reservation-case-study.md",
+      "destination": ".ai/vendor/packs/production-engineering/guides/express-to-hono-reservation-case-study.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/backend-module-migration.md",
+      "destination": ".ai/vendor/packs/production-engineering/templates/backend-module-migration.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/domain-rules-catalog.md",
+      "destination": ".ai/vendor/packs/production-engineering/templates/domain-rules-catalog.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "roadmaps/reservation-express-to-hono.json",
+      "destination": ".ai/vendor/packs/production-engineering/roadmaps/reservation-express-to-hono.json",
+      "strategy": "replace-if-unmodified"
     }
   ]
 }
