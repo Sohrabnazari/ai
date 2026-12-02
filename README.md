@@ -281,6 +281,7 @@ No live server protocol negotiation is claimed. Keep server versions pinned befo
 The integrated implementation guide connects the existing Global Brain, Project Brains, Engineering OS, AI Coding Hub, workers, provider adapters and Claude Code capabilities without creating duplicate state owners. It also maps the five Second Brain maturity levels and the Idea-to-MVP delivery lifecycle.
 
 - [AI Native Engineering Control Plane](docs/ai-native-engineering-control-plane.md)
+- [Local-first developer companion and workflow observability](docs/ai-native-local-first-companion-and-observability.md)
 - [Read-only modernization and upgrade plan](docs/ai-native-engineering-modernization-plan.md)
 - [Machine-readable ownership and phase map](registry/ai-native-control-plane-integration.json)
 - [Integration schema](schemas/ai-native-control-plane-integration.schema.json)
