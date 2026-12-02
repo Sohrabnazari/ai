@@ -133,6 +133,24 @@ Do not equate a model file, server process or OpenAI-compatible endpoint with a 
 
 The model adapter must not silently route to a cloud provider. If local inference is unavailable, stop or return the task to the existing authorized native-agent path only when the Hub policy explicitly permits that alternate route. Do not silently switch billing mode or provider.
 
+
+### Hardware sizing and procurement decision record
+
+The November 28, 2026 discussion used a **single 32B Q4 local coding model** as the initial target, with a replaceable inference server and no requirement to build a multi-model GPU cluster.
+
+The options discussed were:
+
+| Candidate | Discussion estimate | Advantages | Trade-offs |
+|---|---:|---|---|
+| Mac mini M5 Pro, 64 GB unified memory | Approximately €3,229–€3,450; roughly 11–17 tokens/s for the discussed 32B Q4 workload | Quiet, low-power, compact, simple always-on local worker | Lower inference throughput; memory and thermal limits are less upgradeable |
+| RTX 3090 workstation | Approximately €2,800–€3,300; roughly 30–40 tokens/s for the discussed 32B Q4 workload | Higher CUDA throughput, upgradeable workstation and broader GPU experimentation | Larger, noisier and higher power; more host maintenance |
+
+These figures are **conversation-era planning estimates**, not verified current market prices, measured results on the user's workload, or a procurement recommendation. Actual performance depends on quantization, context length, backend, memory bandwidth, prompt size, concurrency and coding-tool overhead. Re-run a reproducible benchmark on the exact candidate hardware before purchasing.
+
+For the first implementation, prioritize a stable 64 GB-class single-worker host and a successful local coding smoke test over buying the largest possible machine. A Mac Studio-class 128 GB+ configuration was not required for the initial single-model scope discussed; revisit only if measured memory/context requirements justify it.
+
+A hardware decision must compare end-to-end accepted task quality, time-to-verified-result, sustained throughput, peak memory, idle/loaded power, noise, reliability, maintenance and total cost. Tokens/second alone is insufficient. Keep the worker interface and model adapter portable so the platform can change hardware without changing task contracts.
+
 ## 6. Security and isolation requirements
 
 - Create a dedicated task worktree from the exact approved base SHA. A Git worktree is not itself an OS security sandbox.
