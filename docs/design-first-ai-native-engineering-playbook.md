@@ -543,3 +543,98 @@ Skills are reusable engineering procedures, not a second policy system, permissi
 - **Governance:** skill additions, edits, provider projections, and retirement are reviewed changes. A retrospective may propose them but must not silently rewrite or self-promote its own instructions. Skills remain subordinate to repository instructions, deterministic policy, and human approval.
 
 Do not copy a skill implementation from a video as a substitute for understanding its behavior. Adopt the reusable workflow contract, verify it against this repository's existing owners, and implement only the missing procedure.
+
+
+### 14.13 Convert conversations and external material into repository changes safely
+
+Use this procedure when an owner asks an agent to turn a chat, meeting, video transcript, research note or other discussion into engineering documentation, implementation work or a pull request. This section operationalizes the conversation-to-knowledge capture and reviewer-first PR rules above; it does not create another knowledge store or workflow engine.
+
+#### A. Establish what the source actually says
+
+1. Preserve the supplied conversation/transcript or an authorized source reference as the evidence input. Do not treat a transcript, speaker claim or generated summary as verified repository fact.
+2. Extract only durable engineering ideas: decisions, requirements, constraints, failure modes, trade-offs, reusable procedures, measurable hypotheses and unresolved questions.
+3. Tag each extracted statement as one of:
+   - **Owner-approved decision** — explicitly selected by the human owner.
+   - **Repository-observed fact** — confirmed from the current target branch, files, code, schemas or PR metadata.
+   - **Externally verified claim** — checked against a current authoritative source, with date and citation.
+   - **Source-reported claim** — stated in the supplied transcript/material but not independently verified.
+   - **Inference or recommendation** — agent synthesis; never present it as a decision or fact.
+4. Preserve source attribution and enough context to understand qualifications. Do not convert illustrative demos, vendor claims, estimates or opinions into acceptance criteria without validation.
+5. Record uncertainties and competing interpretations instead of resolving them by guesswork.
+
+#### B. Audit the repository before proposing a change
+
+Perform the audit against the intended target branch, not a stale local summary or a branch from a previous task.
+
+1. Confirm the repository, default/target branch and current target commit.
+2. Inventory relevant open, draft, closed and merged PRs; include stacked PRs and their actual base/head relationships. Search by topic, paths, linked issues and branch names, not only exact title.
+3. Inspect the changed files and descriptions of the closest PRs. Fetch canonical architecture documents, schemas, registries, implementation plans and relevant source files.
+4. Check whether the idea is already:
+   - implemented and verified;
+   - documented as a contract only;
+   - planned or staged in an open PR;
+   - runtime-unverified;
+   - rejected or superseded; or
+   - genuinely missing.
+5. Identify the canonical owner for every proposed capability. A document link or PR description is not proof of runtime implementation.
+6. Record the audit date, target ref/SHA, relevant PR numbers, paths inspected and any unavailable evidence.
+
+If repository inventory tools return incomplete or empty results, do not interpret that as proof that no PRs or branches exist. Retry with a second supported query or report the limitation and avoid creating a potentially duplicate PR.
+
+#### C. Choose the smallest correct repository action
+
+| Finding | Correct action |
+|---|---|
+| The existing implementation and documentation fully cover the idea | No repository change; explain why |
+| A small missing detail belongs in an existing canonical document | Update that document |
+| An open PR already owns the same change | Propose a focused update to that PR/branch, or wait for its owner; do not create a competing PR |
+| A distinct reusable contract or procedure is missing | Add one focused document/schema/fixture in the canonical location |
+| Runtime behavior is missing but contracts are not settled | Document the gap and implementation prerequisites; do not invent a runtime |
+| The idea conflicts with an accepted decision or owner boundary | Record the conflict and ask for owner arbitration |
+
+Do not optimize for document count or PR count. A justified no-op is a successful result. Prefer extending an existing canonical artifact over creating another index, roadmap, registry, store or parallel architecture.
+
+#### D. Create a branch and PR with explicit lineage
+
+1. Choose the base from the actual intended integration target. Use the repository default branch for independent work.
+2. Stack on another PR only when the change genuinely depends on that PR's unmerged files or decisions. In that case, use the dependency PR's head branch as the base and state the dependency clearly in the PR body.
+3. Before opening the PR, compare head against base and confirm the intended changed files, commit count, ahead/behind state and absence of unrelated changes. A branch name or successful file write does not prove the PR is correctly based.
+4. Create one bounded PR for one coherent outcome. Keep it draft when architecture, contracts, validation or owner review is incomplete.
+5. Never open a duplicate PR merely because the existing PR is hard to find. Resolve the current state and ownership first.
+
+#### E. Verify the change after writing
+
+After creating or updating files:
+
+- Re-fetch each changed file from the exact branch and confirm the intended content is present.
+- Compare the branch against the exact PR base; inspect changed filenames and additions/deletions.
+- Check internal links, referenced paths, schema names and PR references against the repository.
+- Run available formatters, validators, tests and CI checks. Report each as passed, failed, skipped, blocked or not run.
+- Inspect the resulting PR metadata: number, URL, draft/open state, base, head, changed-file count and mergeability. If the status cannot be verified, say so.
+- Do not claim a PR is clean, mergeable, validated or merged based only on a successful create/update API response.
+- Do not merge, close, retarget, release or deploy without the owner's explicit authorization.
+
+#### F. Make the documentation implementation-ready
+
+When the requested output is intended for a future coding agent, include:
+
+- Problem and intended engineering outcome.
+- Current repository state and canonical owners.
+- Goals, non-goals, constraints and assumptions.
+- Existing contracts and files to reuse.
+- Explicit gaps and why they are not already covered.
+- Proposed architecture and data/control boundaries.
+- Ordered, bounded work packages with dependencies.
+- Acceptance criteria and deterministic test seams.
+- Security, privacy, permissions and human approval boundaries.
+- Observability, failure handling, rollback and recovery.
+- Open questions requiring owner decisions.
+- Clear status labels distinguishing documentation, contract, prototype, runtime implementation and verified production behavior.
+
+The implementation agent must read the target repository's current instructions and canonical owner documents again before coding. This document is a planning artifact, not authorization to execute its proposed work.
+
+#### Expected audit record
+
+A conversation-derived repository change should leave a compact, reviewable record containing: source reference; extracted decision/evidence labels; target branch and commit; PRs/paths audited; reuse-versus-gap decision; files changed; branch/base relationship; verification commands and outcomes; unresolved risks; and the human approval still required.
+
+The goal is a reliable path from discussion to accepted engineering change—not automatic conversion of every conversation into code or documentation.
