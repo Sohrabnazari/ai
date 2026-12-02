@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "currency": "USD",
+  "subscription_budget": {
+    "monthly_total": 50,
+    "claude_pro": 20,
+    "grok_subscription": 30,
+    "classification": "fixed_subscription_budget",
+    "actual_invoice_verified": false
+  },
+  "imported_report": {
+    "period": "2026-07-06/2026-11-23",
+    "reported_total_tokens": 10270645412,
+    "reported_cost_equivalent_usd": 1826.55,
+    "weekly_cost_rounding_sum_usd": 1826.57,
+    "rounding_note": "The weekly values supplied by the user sum to $1,826.57; the report's stated total is $1,826.55. Preserve both and flag the $0.02 discrepancy.",
+    "weekly": [
+      {"week":"2026-07-06","reported_cost_equivalent_usd":52.23},
+      {"week":"2026-07-13","reported_cost_equivalent_usd":22.98},
+      {"week":"2026-07-27","reported_cost_equivalent_usd":0.12},
+      {"week":"2026-08-03","reported_cost_equivalent_usd":2.47},
+      {"week":"2026-08-10","reported_cost_equivalent_usd":1.54},
+      {"week":"2026-08-17","reported_cost_equivalent_usd":0.05},
+      {"week":"2026-08-24","reported_cost_equivalent_usd":0.76},
+      {"week":"2026-08-31","reported_cost_equivalent_usd":4.27},
+      {"week":"2026-09-07","reported_cost_equivalent_usd":15.83},
+      {"week":"2026-09-14","reported_cost_equivalent_usd":0.03},
+      {"week":"2026-09-21","reported_cost_equivalent_usd":0.11},
+      {"week":"2026-09-28","reported_cost_equivalent_usd":28.11},
+      {"week":"2026-10-05","reported_cost_equivalent_usd":77.62},
+      {"week":"2026-10-12","reported_cost_equivalent_usd":131.33},
+      {"week":"2026-10-19","reported_cost_equivalent_usd":208.09},
+      {"week":"2026-10-26","reported_cost_equivalent_usd":264.87},
+      {"week":"2026-11-02","reported_cost_equivalent_usd":389.00},
+      {"week":"2026-11-09","reported_cost_equivalent_usd":360.61},
+      {"week":"2026-11-16","reported_cost_equivalent_usd":143.41},
+      {"week":"2026-11-23","reported_cost_equivalent_usd":123.14}
+    ]
+  },
+  "task_outcomes": {
+    "successful_tasks": null,
+    "total_tasks": null,
+    "cost_per_successful_task_usd": null,
+    "note": "Not derivable from the supplied weekly usage report; requires task-level attribution and verified outcomes."
+  }
+}

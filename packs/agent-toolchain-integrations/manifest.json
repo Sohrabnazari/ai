@@ -1,0 +1,17 @@
+{
+  "id": "agent-toolchain-integrations",
+  "name": "AI coding toolchain integrations",
+  "version": "0.1.0",
+  "description": "Reusable integration, ownership, safety, compatibility, and evaluation guidance for ECC, RTK, Caveman, and Claude-Mem.",
+  "dependencies": {
+    "core": "0.3.0",
+    "skills": ["agent-toolchain-integration"]
+  },
+  "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+  "install": "python3 installer/manage.py install /path agent-toolchain-integrations --apply",
+  "files": [
+    {"source": "README.md", "destination": ".ai/vendor/packs/agent-toolchain-integrations/README.md", "strategy": "replace-if-unmodified"},
+    {"source": "compatibility-matrix.md", "destination": ".ai/vendor/packs/agent-toolchain-integrations/compatibility-matrix.md", "strategy": "replace-if-unmodified"},
+    {"source": "adoption-roadmap.md", "destination": ".ai/vendor/packs/agent-toolchain-integrations/adoption-roadmap.md", "strategy": "replace-if-unmodified"}
+  ]
+}
