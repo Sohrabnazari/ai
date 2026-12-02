@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The roadmap tracks 39 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 14 in-progress milestones (B1–B3, E1–E3, H0, and V1–V7) on the current implementation branch, and 18 planned milestones. Phase 10 adds the Personal Visibility Agency track. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
+The roadmap tracks 39 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 14 in-progress milestones (B1–B3, E1–E3, H0, and M1–M7) on the current implementation branch, and 18 planned milestones. Phase 10 adds the Personal Visibility Agency track. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 

@@ -6,16 +6,16 @@ Phase 10 adds a reusable personal-brand/content/community capability to the AI e
 
 | Subphase | Scope | Exit evidence | Branch status |
 |---|---|---|---|
-| V1 | Research AI employee/team references and license boundaries | Source-linked comparison and adoption decisions | In progress |
-| V2 | Define agency scope, positioning workflow, and privacy boundary | Architecture and data ownership document | In progress |
-| V3 | Define specialist roles and human approval policy | Six role definitions and publishing policy | In progress |
-| V4 | Define profile, content, community, and weekly workflows | Reusable workflow specifications | In progress |
-| V5 | Define task board and ticket templates | Dependency-aware board with explicit blockers | In progress |
-| V6 | Define content/profile schemas and synthetic fixtures | Valid schemas, fixtures, and integrity checks | In progress |
-| V7 | Register/install pack, skill, and CI validation | Manifest validation, installer test, CI pass | In progress |
-| V8 | Audit real profiles and run a 30-day improvement cycle | Authorized baseline, approved strategy, published experiments, measured outcomes | Planned; requires account data |
+| M1 | Research AI employee/team references and license boundaries | Source-linked comparison and adoption decisions | In progress |
+| M2 | Define agency scope, positioning workflow, and privacy boundary | Architecture and data ownership document | In progress |
+| M3 | Define specialist roles and human approval policy | Six role definitions and publishing policy | In progress |
+| M4 | Define profile, content, community, and weekly workflows | Reusable workflow specifications | In progress |
+| M5 | Define task board and ticket templates | Dependency-aware board with explicit blockers | In progress |
+| M6 | Define content/profile schemas and synthetic fixtures | Valid schemas, fixtures, and integrity checks | In progress |
+| M7 | Register/install pack, skill, and CI validation | Manifest validation, installer test, CI pass | In progress |
+| M8 | Audit real profiles and run a 30-day improvement cycle | Authorized baseline, approved strategy, published experiments, measured outcomes | Planned; requires account data |
 
-V1–V7 artifacts are included on this branch but remain unmerged and subject to CI/review. V8 is not started: this branch has no access to the user's social accounts and contains no fabricated baseline.
+M1–M7 artifacts are included on this branch but remain unmerged and subject to CI/review. M8 is not started: this branch has no access to the user's social accounts and contains no fabricated baseline.
 
 ## Progress snapshot
 

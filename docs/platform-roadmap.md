@@ -163,20 +163,20 @@ Counts are milestone counts, not effort-weighted progress. The open PR stack and
 
 | ID | Deliverable | Acceptance gate | State |
 |---|---|---|---|
-| V1 | AI employee and agent-team research | Source-linked comparison and license boundaries | In progress |
-| V2 | Agency architecture and privacy boundary | Clear ownership across Brain, Engineering OS, and runtime | In progress |
-| V3 | Specialist roles and publishing policy | Role contracts and human approval gates | In progress |
-| V4 | Profile, content, and community workflows | Reusable procedures with exit criteria | In progress |
-| V5 | Task board and ticket templates | Dependencies, blockers, and evidence fields | In progress |
-| V6 | Social content and profile audit contracts | Schemas, synthetic fixtures, safety validation | In progress |
-| V7 | Pack registration, installer, and CI validation | Safe install and CI evidence | In progress |
-| V8 | Real profile audit and 30-day improvement cycle | Authorized account baseline and measured outcomes | Planned |
+| M1 | AI employee and agent-team research | Source-linked comparison and license boundaries | In progress |
+| M2 | Agency architecture and privacy boundary | Clear ownership across Brain, Engineering OS, and runtime | In progress |
+| M3 | Specialist roles and publishing policy | Role contracts and human approval gates | In progress |
+| M4 | Profile, content, and community workflows | Reusable procedures with exit criteria | In progress |
+| M5 | Task board and ticket templates | Dependencies, blockers, and evidence fields | In progress |
+| M6 | Social content and profile audit contracts | Schemas, synthetic fixtures, safety validation | In progress |
+| M7 | Pack registration, installer, and CI validation | Safe install and CI evidence | In progress |
+| M8 | Real profile audit and 30-day improvement cycle | Authorized account baseline and measured outcomes | Planned |
 
 The Personal Visibility Agency is a capability pack, not a separate runtime or sixth platform plane. Account data stays in private/project storage. See [Phase 10 architecture](personal-visibility-agency.md), [research](personal-visibility-research.md), and [roadmap](personal-visibility-roadmap.md).
 
 ### Updated roadmap counts
 
-The machine-readable registry contains 39 milestones across five tracks: 1 merged, 6 draft PR, 14 in progress, and 18 planned. Counts represent milestone states, not effort-weighted completion. Phase 10 kit milestones are on a review branch; V8 requires authorized real account data.
+The machine-readable registry contains 39 milestones across five tracks: 1 merged, 6 draft PR, 14 in progress, and 18 planned. Counts represent milestone states, not effort-weighted completion. Phase 10 kit milestones are on a review branch; M8 requires authorized real account data.
 
 
 ## Top-level phase map
@@ -196,4 +196,4 @@ The repository's current program is organized into **10 top-level phases**. Phas
 | 9 | Brain ingestion, Engineering OS ownership, and H0 validation contracts | Phase 9 parent branch; runtime H0 experiments remain not run |
 | 10 | Personal Visibility Agency | This review branch / PR |
 
-The Phase 10 workstream has eight subphases (V1–V8), detailed in [the dedicated roadmap](personal-visibility-roadmap.md).
+The Phase 10 workstream has eight subphases (M1–M8), detailed in [the dedicated roadmap](personal-visibility-roadmap.md).
