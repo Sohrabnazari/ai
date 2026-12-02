@@ -67,7 +67,7 @@
       "then": { "properties": { "decision": { "enum": ["pause", "needs_human", "stop"] } } }
     },
     {
-      "if": { "properties": { "usage_signal": { "properties": { "state": { "enum": ["unknown", "unavailable"] } } }, "required": ["usage_signal"] },
+      "if": { "properties": { "usage_signal": { "properties": { "state": { "enum": ["unknown", "unavailable"] } } } }, "required": ["usage_signal"] },
       "then": { "properties": { "decision": { "enum": ["needs_human", "stop"] } } }
     }
   ]
