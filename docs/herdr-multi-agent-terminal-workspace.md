@@ -139,7 +139,7 @@ No custom Herdr plugin is proposed by this guide. First validate the manual oper
 
 Herdr publishes its own agent skill for controlling Herdr from inside an agent pane. Keep that skill in the user's personal/global agent configuration. Do not vendor it into this public repository, copy it into every project, or install it into company-wide agent configuration without a separate security and ownership review.
 
-When a user chooses to install it, use the official Herdr skill source and the documented skills CLI command. Ask before writing to personal configuration locations. Do not make the skill a prerequisite for the AI-native platform; agents without it can use the documented CLI through an explicitly approved workflow.
+When a user chooses to install it, the official agent guide documents: `npx skills add herdrdev/herdr --skill herdr -g`. Ask before writing to personal configuration locations. Do not make the skill a prerequisite for the AI-native platform; agents without it can use the documented CLI through an explicitly approved workflow.
 
 ## 8. Adoption plan
 
@@ -180,14 +180,14 @@ Measure the pilot using accepted task completion, defect/rework rate, task lead 
 
 ## 11. Official references
 
-- [Herdr official documentation](https://herdr.dev/docs/)
-- [Quick start](https://herdr.dev/docs/quick-start/)
-- [Supported agents and status behavior](https://herdr.dev/docs/agents/)
-- [Agent automation and CLI patterns](https://herdr.dev/docs/agent-automation/)
-- [CLI reference](https://herdr.dev/docs/cli-reference/)
-- [Keyboard guide](https://herdr.dev/docs/keyboard/)
-- [Persistence and remote access](https://herdr.dev/docs/persistence-remote/)
-- [Plugins and plugin security](https://herdr.dev/docs/plugins/)
+- [Herdr official documentation](https://herdr.dev/tui/docs/)
+- [Quick start](https://herdr.dev/tui/docs/quick-start/)
+- [Supported agents and status behavior](https://herdr.dev/tui/docs/agents/)
+- [Agent automation and CLI patterns](https://herdr.dev/tui/docs/agent-automation/)
+- [CLI reference](https://herdr.dev/tui/docs/cli-reference/)
+- [Keyboard guide](https://herdr.dev/tui/docs/keyboard/)
+- [Persistence and remote access](https://herdr.dev/tui/docs/persistence-remote/)
+- [Plugins and plugin security](https://herdr.dev/tui/docs/plugins/)
 - [Official Herdr agent guide](https://herdr.dev/agent-guide.md)
 - [Official Herdr skill](https://github.com/herdrdev/herdr/tree/master/skills/herdr)
 
