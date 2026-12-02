@@ -1,6 +1,6 @@
-# Claude
+# Claude Code
 
-`instructions/CLAUDE.md` shows the import line `@AGENTS.md`. Shared rules stay in `core/instructions/AGENTS.md`.
+`instructions/CLAUDE.md` imports the shared project instructions using `@AGENTS.md`. Keep Claude-specific instructions below that import; do not duplicate the shared policy.
 
 `settings/` contains the user/project examples, ignore file, existing safety hooks, and the optional `advanced-control.settings.json` strict profile. These examples are not automatically merged by `copy-into.sh`.
 
