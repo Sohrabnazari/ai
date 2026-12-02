@@ -518,7 +518,7 @@ This is a domain workflow, not a new platform. The blueprint defines stage input
 The Personal Visibility OS conversation is explicitly kept outside the agency domain. It may reuse generic BrainSystem capabilities, but identity, career, relationships, social accounts and publishing permissions require a separate scope and product boundary. Do not add personal-data schemas or product-specific folders to this generic repository.
 
 
-## 15. Software Agency OS and stage-gated multi-agent SDLC
+## 18. Software Agency OS and stage-gated multi-agent SDLC
 
 The detailed design is in [Software Agency OS and Multi-Agent SDLC](software-agency-os-and-multi-agent-sdlc.md). It consolidates the earlier YouTube-Agency, Cowork Forge, MetaGPT, cto-agent-team, TAKT and Agency Swarm research without adopting a second framework.
 
