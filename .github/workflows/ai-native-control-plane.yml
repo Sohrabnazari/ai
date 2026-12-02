@@ -1,0 +1,49 @@
+name: AI Native Control Plane contracts
+
+on:
+  pull_request:
+    paths:
+      - "docs/ai-native-engineering-control-plane.md"
+      - "docs/ai-native-engineering-modernization-plan.md"
+      - "docs/claude-code-mcp-v2-readiness.md"
+      - "schemas/ai-native-control-plane-integration.schema.json"
+      - "registry/ai-native-control-plane-integration.json"
+      - "schemas/claude-mcp-compatibility.schema.json"
+      - "registry/claude-mcp-compatibility.json"
+      - "tools/validate_ai_native_control_plane.py"
+      - "tools/validate_claude_mcp_compatibility.py"
+      - "tests/platform/test_ai_native_control_plane.py"
+      - "tests/machine/test_claude_mcp_compatibility.py"
+      - "skills/frontend-workflow/template/mcp.json"
+      - ".github/workflows/ai-native-control-plane.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  control-plane-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Parse integration schemas and registries
+        run: |
+          python3 -m json.tool schemas/ai-native-control-plane-integration.schema.json > /dev/null
+          python3 -m json.tool registry/ai-native-control-plane-integration.json > /dev/null
+          python3 -m json.tool schemas/claude-mcp-compatibility.schema.json > /dev/null
+          python3 -m json.tool registry/claude-mcp-compatibility.json > /dev/null
+      - name: Compile validators and tests
+        run: |
+          python3 -m py_compile tools/validate_ai_native_control_plane.py tools/validate_claude_mcp_compatibility.py
+          python3 -m py_compile tests/platform/test_ai_native_control_plane.py tests/machine/test_claude_mcp_compatibility.py
+      - name: Validate integrated control-plane map
+        run: python3 tools/validate_ai_native_control_plane.py
+      - name: Run control-plane regression tests
+        run: python3 tests/platform/test_ai_native_control_plane.py
+      - name: Validate Claude MCP v2 compatibility
+        run: python3 tools/validate_claude_mcp_compatibility.py
+      - name: Run Claude MCP regression tests
+        run: python3 tests/machine/test_claude_mcp_compatibility.py

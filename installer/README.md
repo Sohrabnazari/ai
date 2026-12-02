@@ -52,7 +52,7 @@ The bootstrap is separate from profile import and project pack installation:
 python3 installer/bootstrap.py detect
 python3 installer/bootstrap.py plan
 # Review all package-manager actions and manual steps.
-python3 installer/bootstrap.py apply
+python3 installer/bootstrap.py apply --yes
 python3 installer/bootstrap.py upgrade
 ```
 
