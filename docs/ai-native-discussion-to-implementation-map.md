@@ -555,3 +555,56 @@ The wiki is a derived knowledge projection, not a new Brain/database or source o
 6. Keep runtime implementation in the private SBC service; this repository receives only reusable contracts, templates, fixtures and validators.
 
 **Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
+
+## 19. GraphRAG: relationship-aware retrieval inside the existing Brain
+
+The GraphRAG discussions add a retrieval strategy for questions that require connecting entities, decisions, events or claims across multiple authorized sources. GraphRAG complements lexical and vector retrieval; it does not replace ordinary RAG, the LLM Wiki, or the canonical Brain source records.
+
+Use [GraphRAG for the Global and Project Brain](ai-native-graphrag-architecture.md) as the canonical implementation specification. The earlier [GraphRAG retrieval guide](graphrag-brain-retrieval.md) is useful conceptual background and a source-transcript walkthrough. Keep the two guides aligned; do not create a third GraphRAG design or treat either guide as evidence of a deployed runtime.
+
+### Existing foundation and missing integration
+
+- Reuse the Brain taxonomy and B1/B2 trust/provenance contracts for scope, identity, source revision and trust.
+- Reuse B3 immutable ingestion for original source capture and deletion/revocation events.
+- Reuse Second Brain Core and its API/context contracts for storage, retrieval and context assembly.
+- Reuse Agent Intelligence for query classification and bounded context compilation.
+- Reuse PostgreSQL as the initial relational/metadata authority and pgvector only where measured retrieval quality justifies it.
+- Reuse Graphify for source-code structure only. Graphify code graphs and document GraphRAG are different projections with different extraction, freshness and query contracts.
+- The remaining integration work is to connect query intent, authorized candidate selection, graph traversal, evidence expansion, source-grounded synthesis and invalidation to the existing Brain APIs.
+
+### Engineering benefit
+
+- Enables multi-hop questions that lexical or vector similarity alone may not answer reliably.
+- Makes relationships, temporal facts, conflicting claims and cross-document evidence explicit.
+- Improves traceability by requiring claims to resolve to authorized source revisions and evidence spans.
+- Allows retrieval cost and quality to be compared by query class rather than enabling an expensive graph path for every request.
+- Keeps the graph rebuildable: mistakes in extraction or entity resolution do not become new canonical facts.
+
+### Architecture and safety invariants
+
+1. Original Brain sources remain canonical and immutable; graph nodes, edges, embeddings and community summaries are derived, versioned and rebuildable.
+2. Authorization and scope filtering occur before source discovery and again at graph traversal, summary, cache and answer boundaries.
+3. Every extracted relationship is a source-grounded assertion with source revision and evidence locator; model confidence or valid JSON is not proof of truth.
+4. Preserve ambiguous entity matches, contradictory claims and temporal validity. Do not auto-merge identities or let the newest timestamp silently win.
+5. Use query routing: lexical for exact identifiers, vector for semantic passage retrieval, relational/metadata for structured filters, and GraphRAG only for relationship/corpus-level questions.
+6. Community summaries are discovery aids; rehydrate source evidence before answering. Abstain when evidence is missing, conflicting or outside the caller's scope.
+7. PostgreSQL-first projection remains the initial storage direction. A dedicated graph database or new vector store requires a measured benchmark and an explicit architecture decision.
+8. Indexing is incremental, idempotent and invalidated on source update/deletion, trust changes and permission revocation. Do not rebuild the whole graph after every edit.
+9. GraphRAG must not add another Brain, task store, event ledger, provider router, scheduler or agent runtime.
+
+### Future-agent implementation order
+
+| Phase | Work | Acceptance evidence |
+|---|---|---|
+| G0 | Reconcile B1–B8, source ingestion, Brain API, context compiler and Graphify boundaries | Ownership map and threat model approved |
+| G1 | Define versioned ontology, assertion, entity and evidence-span schemas | Schema validation and synthetic fixtures |
+| G2 | Implement source-grounded extraction and scoped entity normalization | Provenance, ambiguity and contradiction tests |
+| G3 | Build a rebuildable relational graph projection | Idempotency, update/delete and revocation tests |
+| G4 | Add bounded hybrid query planning and evidence fusion | Golden-query results against lexical/vector/hybrid baselines |
+| G5 | Add optional community detection and evidence-grounded summaries | Summary provenance and authorization tests |
+| G6 | Integrate with existing Brain context assembly and agent routing | No duplicate context store; source references retained |
+| G7 | Shadow evaluation and controlled rollout | Quality, latency, cost, freshness and leakage gates pass |
+
+Evaluate the same sanitized golden queries against lexical-only, vector-only, hybrid lexical/vector and hybrid GraphRAG. Report quality by query class and corpus size, plus extraction/indexing cost, query latency, freshness lag, abstention quality and authorization failures. Do not claim accuracy or cost improvements until measured.
+
+**Status:** documentation and integration guidance only. The implementation specifications exist in merged PRs #176 and #177; no extraction worker, graph runtime, database migration, production query route or retrieval benchmark is claimed by this map update.
