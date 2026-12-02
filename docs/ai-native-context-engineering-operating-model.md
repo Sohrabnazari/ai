@@ -363,3 +363,203 @@ This specification does not:
 - claim a live runtime, benchmark result or productivity improvement.
 
 **Implementation boundary:** future agents may prepare synthetic schemas, validators and isolated prototypes after C0 approval. Live data access, permission expansion, infrastructure procurement and production rollout require explicit owner approval.
+
+
+## 15. Codebase documentation and API-contract intelligence
+
+This section makes the existing C6 code-context phase concrete for application repositories that expose REST or other HTTP APIs. It extends the current code-intelligence and context-compilation design; it is not a new context layer, retrieval service, graph database, implementation phase or source-of-truth owner.
+
+The goal is to let an implementation agent answer both:
+- How is this behavior implemented in the current checkout?
+- What does the API contract require, and where is that contract implemented and tested?
+
+### 15.1 Knowledge sources and authority
+
+Treat these as distinct, linked source families:
+
+| Source family | What to capture | Authority and freshness |
+|---|---|---|
+| Current repository | Source files, package/workspace manifests, build configuration, routes, services, schemas and tests | Current checked-out commit/worktree is authoritative for implementation facts |
+| Maintained codebase documentation | System overview, module maps, dependency boundaries, data flows, runbooks and developer guides | Reviewed documentation is explanatory; verify implementation claims against the current checkout |
+| Architecture decisions | ADRs, approved design constraints and supersession links | Approved/current ADR governs design intent; preserve superseded decisions as history |
+| API contracts | Machine-readable OpenAPI/Swagger specifications, schema components, operation IDs, security schemes and examples | Authority is explicitly declared per project/API; never assume the spec or implementation is canonical without recording the contract workflow |
+| Generated API artifacts | Generated clients, server stubs, typed SDKs and schema snapshots | Derived from a pinned generator/spec/toolchain; record generator and source versions |
+| Verification evidence | Contract tests, integration tests, schema validation, CI results and compatibility reports | Evidence is tied to exact source/spec revisions and actual executed commands |
+
+Do not treat a generated codebase overview, vector chunk, Swagger UI page, agent summary or stale index as authoritative source code or API contract.
+
+### 15.2 Codebase documentation inventory
+
+For each repository, build a versioned documentation inventory from existing material before generating anything. Reuse existing README files, package docs, ADRs, module documentation, OpenAPI descriptions and runbooks.
+
+Where a material gap exists, propose or generate focused documentation for:
+- System purpose, runtime boundaries and major entrypoints.
+- Workspace/package/module map and ownership boundaries.
+- Dependency graph and important cross-module relationships.
+- Domain concepts, entities, invariants and data flows.
+- Authentication, authorization and tenant/project boundaries.
+- API client/server boundaries and integration points.
+- Build, test, lint, type-check and local development commands.
+- Test strategy, fixtures, mocks and contract-test locations.
+- Deployment/runtime configuration and operational runbooks.
+- Known constraints, risks, unresolved questions and links to approved ADRs.
+
+Generated documentation must include repository, branch or commit, generation method/version, source paths and a generated/reviewed status. Do not silently overwrite human-maintained documentation. Prefer generated artifacts in a clearly marked location or a proposed diff for review.
+
+For monorepos, preserve workspace and package boundaries. Index project manifests, dependency constraints and build/test targets (including Nx project graph data when present), but derive current facts from the checkout rather than long-lived prose alone.
+
+### 15.3 OpenAPI / Swagger ingestion
+
+Prefer parsing the machine-readable contract (OpenAPI JSON/YAML) over scraping or embedding Swagger UI HTML. Swagger UI is a presentation and exploration interface; the underlying specification is the structured source for contract ingestion.
+
+Support an adapter boundary for:
+- OpenAPI 3.0 and 3.1.
+- Swagger/OpenAPI 2.0 where legacy specifications remain.
+- Multiple specifications, API versions and bounded service domains.
+- JSON and YAML inputs.
+- External references, with bounded and allowlisted resolution.
+- Security schemes, parameters, request bodies, response schemas/statuses, headers, media types, examples, tags and operation IDs.
+
+Normalize supported versions into a versioned internal representation while retaining the original specification, digest, canonical location and parser/version metadata. Do not discard vendor extensions or unsupported constructs silently; report them and preserve the original source for inspection.
+
+Every API contract record should include at least:
+- Stable API/specification ID and owning project/service.
+- Source locator, source revision or content digest, API version and capture time.
+- OpenAPI/Swagger version, parser version and validation status.
+- HTTP method, normalized path, operation ID, tags and summary.
+- Parameters, request-body schema, response schemas/statuses and relevant headers.
+- Security requirements and referenced security schemes.
+- Component/schema references, examples and deprecation/sunset metadata when present.
+- Environment/base-URL classification where applicable, without embedding credentials or private runtime values.
+- Declared contract authority: spec-first, code-first/generated, or manually maintained, with owner and review status.
+
+Resolve $ref references safely. Prevent unbounded remote-reference fetching, path traversal and access to private network resources. Do not index live tokens, API keys, cookies, passwords, real customer payloads or secrets accidentally included in examples.
+
+### 15.4 API-to-code relationship mapping
+
+Connect API operations to implementation and verification evidence using structured relationships, not only semantic similarity.
+
+Useful relationship types include:
+- operation_declared_in → OpenAPI operation/spec revision.
+- operation_implemented_by → backend route/handler/controller/resolver.
+- operation_consumed_by → frontend API client, SDK or integration.
+- operation_invoked_by → hook, service, component or workflow.
+- operation_validated_by → schema, middleware or validation rule.
+- operation_tested_by → unit, integration, contract or end-to-end test.
+- schema_used_by → generated type, DTO, validator or model.
+- contract_supersedes → previous API contract revision.
+
+Each relationship must preserve source paths, symbol/operation identifiers, line or source spans where available, repository commit, specification digest, extraction method and confidence/evidence status. A model-proposed link is a candidate assertion until deterministic evidence or review validates it.
+
+Use the strongest available evidence in this order:
+1. Explicit operation IDs, route metadata, generated-code provenance and declared mappings.
+2. Framework route registration and AST/symbol/import analysis.
+3. Contract tests and generated-client references.
+4. Exact endpoint/method references in source.
+5. Semantic similarity as candidate discovery only.
+
+Do not claim a definitive API-to-handler mapping from matching path strings alone. Framework routing, version prefixes, middleware, gateways and generated clients can make apparent matches misleading.
+
+### 15.5 Contract drift and compatibility checks
+
+The context layer should help agents identify drift; it should not automatically rewrite contracts or production APIs.
+
+For each declared API authority model, compare the relevant artifacts:
+- Spec-first: compare server implementation and contract tests against the approved OpenAPI revision.
+- Code-first: compare the generated OpenAPI output against the pinned source implementation and generator configuration.
+- Generated client: compare client types/operations against the exact specification digest used to generate them.
+- Manual/hybrid: require an explicit owner and verification policy before declaring either side authoritative.
+
+Flag potentially breaking changes such as removed or renamed operations, changed parameter requirements, narrower accepted request values, incompatible schema changes, removed response fields, changed authentication requirements and altered status-code behavior. Classify compatibility using the project's declared policy and semantic tooling; do not assume every textual diff is breaking or every additive change is safe.
+
+A drift report should identify:
+- Spec and implementation revisions compared.
+- Detected difference and affected operation/schema.
+- Potential consumers and tests.
+- Compatibility classification and rationale.
+- Evidence links and confidence.
+- Required owner decision or remediation.
+
+Run these checks in CI or an explicitly invoked review workflow. A retrieval query must not mutate API specifications, regenerate clients, change server routes or deploy anything.
+
+### 15.6 Retrieval and context assembly behavior
+
+For API and codebase questions, route to the most precise source first:
+
+| Question | Preferred retrieval |
+|---|---|
+| What does POST /accounts accept? | Exact OpenAPI operation and referenced schemas |
+| Where is account creation implemented? | Operation lookup + route/AST mapping + current source |
+| Which frontend features call this endpoint? | Client/hook/component references and current dependency graph |
+| What changes if this response field is removed? | API schema + code references + tests + bounded graph traversal |
+| Is the generated client current? | Spec digest + generator metadata + generated artifact revision |
+| Which API is used by this module? | Imports, API client registry and exact operation references |
+| Does the implementation match Swagger? | Contract authority policy + spec/route/schema/contract-test comparison |
+
+Return concise evidence packages containing the relevant operation, schema, implementation locations, related tests, source revisions, authority status and any drift warnings. Expand source files only when the agent needs more detail.
+
+The context compiler must apply project authorization before API/spec discovery and before graph traversal. Do not let a public-looking endpoint, shared schema name or semantically similar API leak another project's private contract.
+
+### 15.7 Agent-facing capabilities
+
+Expose these as logical operations through the existing Brain/context-compiler or code-intelligence boundary. Adapt names to existing APIs; do not create a parallel MCP server or service if an existing tool can be extended.
+
+- Search codebase documentation and module maps.
+- Retrieve a module overview with source and revision references.
+- Search API operations by method, path, operation ID, tag or schema.
+- Retrieve a complete operation and recursively referenced schemas.
+- Find candidate/verified backend implementations and frontend consumers.
+- Find related validation and test evidence.
+- Produce a read-only API contract drift report.
+- Explain dependency/impact paths with source evidence.
+
+Tool outputs must distinguish verified, candidate, stale, unsupported and unknown relationships. Every result should identify its repository/spec revision and evidence locator.
+
+### 15.8 Incremental indexing and invalidation
+
+Reuse the existing B3 immutable, scope-aware ingestion and Brain index lifecycle.
+
+- Re-index only changed source files, documentation and API specifications where dependency information permits.
+- Invalidate derived operation/schema records when the specification digest changes.
+- Invalidate code relationships when relevant files, generated clients, route registrations or the base commit change.
+- Remove deleted symbols and operations from active projections while retaining authorized historical revisions.
+- Rebuild affected relationship neighborhoods and cached context packages.
+- Record parser, extractor, generator and ontology versions.
+- Make indexing idempotent and safe to retry.
+- Keep source deletion, scope changes and permission revocation propagated to every derived index and cache.
+
+Do not use a stale code graph to answer a current-branch question. If the index revision does not match the current checkout, mark it stale and inspect the repository directly or refresh the relevant index.
+
+### 15.9 Evaluation and acceptance
+
+Add a small, synthetic golden set before indexing a complete private repository. Include exact operation lookup, schema resolution, implementation mapping, consumer discovery, test discovery, contract drift, multi-version APIs, $ref handling, stale-index behavior, prompt injection and cross-project isolation.
+
+Acceptance requires:
+- OpenAPI/Swagger parsing fixtures for each supported format/version.
+- Correct resolution and validation of local $ref values.
+- Safe rejection or explicit handling of unsupported/remote references.
+- Exact method/path/operationId lookup with source citations.
+- Verified API-to-code links tied to the correct commit/spec digest.
+- Tests and consumers discoverable without treating semantic candidates as verified facts.
+- Contract-drift fixtures covering breaking, non-breaking and uncertain changes.
+- Correct invalidation after spec/source modification and deletion.
+- Project-scope authorization tests before retrieval and graph expansion.
+- No secrets or real customer data in fixtures, indexes, logs or public repository artifacts.
+- A comparison against direct repository search and existing code-intelligence tools on identical golden questions.
+
+Measure operation/schema retrieval precision, mapping precision, false-link rate, citation validity, drift-detection recall/precision, index freshness, latency, context tokens and total cost. Do not claim better coding results until repeated task evaluations show an improvement in accepted-task quality or reduced rework.
+
+### 15.10 Implementation-agent instructions
+
+1. Audit the current Graphify/code-graph integration, Brain B3 ingestion, context compiler, project metadata and existing API tooling before changing code.
+2. Identify the target repository's actual API contract source and authority model; do not assume Swagger exists or is authoritative.
+3. Inventory existing codebase documentation and OpenAPI/Swagger files; report gaps and duplicates before generating docs.
+4. Select one non-sensitive service/module and one versioned OpenAPI document for a pilot.
+5. Implement or adapt a parser/normalizer and structured operation/schema index behind existing owners.
+6. Build a small API-to-code mapping using AST/framework metadata and contract tests; label uncertain links as candidates.
+7. Add read-only retrieval and drift-reporting integration to the existing context compiler.
+8. Add synthetic fixtures, scope/security tests, freshness tests and golden-query evaluation.
+9. Compare with direct source search and existing Graphify/lexical retrieval.
+10. Submit a focused PR with exact commands/results, known limitations, rollback and remaining work. Do not enable automatic contract changes, code generation, external API calls or deployment.
+
+**Status:** proposed extension to the context-engineering specification. No codebase has been ingested, no Swagger contract has been verified, no API mapping or drift checker has been implemented, and no retrieval improvement is claimed.
