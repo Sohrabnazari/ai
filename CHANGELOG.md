@@ -51,3 +51,12 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+## Unreleased — Claude-first routing and AI runtime efficiency
+
+- Added an 11-phase plan for Claude subscription-first usage optimization, capability-aware routing, bounded orchestration, worktree isolation, cross-provider handoff, benchmarks, and observability.
+- Added a model-routing policy with Haiku/Sonnet/Opus task classes, Fable disabled pending runtime verification, two-worker/two-retry limits, and explicit external-provider approval.
+- Added schemas for AI usage events, routing decisions, and provider handoff packages.
+- Separated measured usage, billable API cost, API-equivalent estimates, and subscription allowance observations.
+- Runtime collectors, adapters, orchestration, benchmark execution, and dashboard remain planned.
