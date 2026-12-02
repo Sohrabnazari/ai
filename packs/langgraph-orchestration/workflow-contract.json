@@ -1,0 +1,39 @@
+{
+  "contract_version": "1.0.0",
+  "workflow_engine": "langgraph-js-candidate",
+  "task_state_owner": "engineering-os",
+  "run_state_owner": "ai-coding-hub",
+  "provider_router_owner": "custom-orchestrator",
+  "workspace_owner": "worker-manager",
+  "approval_owner": "engineering-os",
+  "default_executor": "claude-code-cli",
+  "api_model_calls_default": false,
+  "checkpoint_state_is_task_source_of_truth": false,
+  "merge_enabled_in_initial_pilot": false,
+  "publication_requires_approval": true,
+  "required_approval_actions": ["plan", "publish-branch", "create-pull-request"],
+  "graph_nodes": [
+    "validate-snapshot",
+    "retrieve-scoped-context",
+    "prepare-plan",
+    "await-plan-approval",
+    "verify-workspace-grant",
+    "execute-bounded-task",
+    "collect-evidence",
+    "verify-acceptance",
+    "independent-review",
+    "await-publication-approval",
+    "publish-branch-or-pull-request",
+    "report-run"
+  ],
+  "required_invariants": [
+    "task-state-remains-in-engineering-os",
+    "provider-routing-remains-in-custom-orchestrator",
+    "credentials-never-enter-graph-state",
+    "workspace-write-requires-valid-path-claim",
+    "approval-is-bound-to-action-payload-hash",
+    "retry-creates-new-run-attempt",
+    "side-effects-are-idempotent",
+    "merge-and-deploy-remain-disabled"
+  ]
+}

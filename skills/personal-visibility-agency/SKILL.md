@@ -13,7 +13,7 @@ Read the pack README, publishing policy, task board, and relevant workflow befor
 4. If account data is unavailable, report the gap. Never invent a baseline.
 5. Use only user-approved professional context. Ask before using confidential employer or client information.
 
-Use the profile-audit workflow for account reviews, weekly-content-cycle for production, and community-engagement for networking. Instantiate only the specialist roles needed.
+Use the profile-audit workflow for account reviews, weekly-content-cycle for production, and community-engagement for networking. Instantiate only the specialist roles needed. If OpenCompany is selected as an optional executor, read the pack runtime adapter contract and docs/personal-visibility-opencompany-runtime.md first; BrainSystem and Engineering OS remain authoritative.
 
 Every factual claim needs a source or user-confirmed evidence. First-person statements must reflect real experience. Separate facts, opinions, and hypotheses.
 
