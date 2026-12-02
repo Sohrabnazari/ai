@@ -1,3 +1,10 @@
+## Unreleased — GraphRAG discussion-to-implementation traceability
+
+- Added a canonical GraphRAG entry to the AI-native discussion map, connecting the merged GraphRAG guides (#176/#177) to Brain taxonomy, immutable ingestion, Second Brain Core, Agent Intelligence and Graphify ownership.
+- Clarified GraphRAG vs Graphify code graphs, authorization-before-retrieval, evidence-span provenance, temporal/conflict handling, incremental invalidation and PostgreSQL-first projection.
+- Added a future-agent G0–G7 implementation sequence with synthetic tests and golden-query evaluation gates; no runtime or measured retrieval improvement is claimed.
+- Added the canonical GraphRAG architecture to README navigation.
+
 # Changelog
 
 ## Unreleased — Claude parallel max: sub-agent fan-out and agent teams
