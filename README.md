@@ -275,3 +275,19 @@ python3 tests/machine/test_claude_mcp_compatibility.py
 ~~~
 
 No live server protocol negotiation is claimed. Keep server versions pinned before team-wide rollout, keep secrets out of shared configuration, and do not enable global legacy negotiation.
+
+## AI Native Engineering Control Plane
+
+The integrated implementation guide connects the existing Global Brain, Project Brains, Engineering OS, AI Coding Hub, workers, provider adapters and Claude Code capabilities without creating duplicate state owners. It also maps the five Second Brain maturity levels and the Idea-to-MVP delivery lifecycle.
+
+- [AI Native Engineering Control Plane](docs/ai-native-engineering-control-plane.md)
+- [Read-only modernization and upgrade plan](docs/ai-native-engineering-modernization-plan.md)
+- [Machine-readable ownership and phase map](registry/ai-native-control-plane-integration.json)
+- [Integration schema](schemas/ai-native-control-plane-integration.schema.json)
+
+Validate the integration contracts:
+
+~~~bash
+python3 tools/validate_ai_native_control_plane.py
+python3 tests/platform/test_ai_native_control_plane.py
+~~~
