@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/ai-native-control-plane-integration.schema.json",
+  "title": "AI Native Engineering Control Plane integration map",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "workstream", "captured_at", "repository_boundary", "authorities", "components", "brain_maturity", "idea_to_mvp", "delivery_phases", "safety_invariants", "sources"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "workstream": { "const": "ai_native_control_plane_integration" },
+    "captured_at": { "type": "string", "format": "date-time" },
+    "repository_boundary": { "const": "reusable_contracts_and_setup_only" },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "owner", "responsibility", "canonical_state"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "owner": { "enum": ["global_brain", "project_brain", "engineering_os", "ai_coding_hub", "worker_runtime", "distribution_repo"] },
+          "responsibility": { "type": "string", "minLength": 1 },
+          "canonical_state": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "brain_maturity": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["level", "name", "capability", "state", "implementation_rule"],
+        "properties": {
+          "level": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "name": { "type": "string" },
+          "capability": { "type": "string" },
+          "state": { "enum": ["available", "architecture_defined", "planned", "runtime_unverified"] },
+          "implementation_rule": { "type": "string" }
+        }
+      }
+    },
+    "idea_to_mvp": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "name", "owner", "exit_evidence"],
+        "properties": {
+          "step": { "type": "integer", "minimum": 1 },
+          "name": { "type": "string" },
+          "owner": { "enum": ["engineering_os", "ai_coding_hub", "worker_runtime", "human", "global_brain"] },
+          "exit_evidence": { "type": "string" }
+        }
+      }
+    },
+    "delivery_phases": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "state", "exit_evidence"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^I[1-6]$" },
+          "name": { "type": "string" },
+          "state": { "enum": ["complete", "artifact_staged", "ci_pending", "planned"] },
+          "exit_evidence": { "type": "string" }
+        }
+      }
+    },
+    "safety_invariants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["single_brain_authority", "single_task_authority", "hub_owns_run_state", "human_merge_and_deploy", "no_api_billing_requirement", "no_automatic_account_rotation", "no_unreviewed_memory_promotion", "no_graph_db_before_evaluation", "no_qdrant_before_evaluation", "mcp_tools_are_untrusted", "hooks_are_not_security_boundary"],
+      "properties": {
+        "single_brain_authority": { "const": true },
+        "single_task_authority": { "const": true },
+        "hub_owns_run_state": { "const": true },
+        "human_merge_and_deploy": { "const": true },
+        "no_api_billing_requirement": { "const": true },
+        "no_automatic_account_rotation": { "const": true },
+        "no_unreviewed_memory_promotion": { "const": true },
+        "no_graph_db_before_evaluation": { "const": true },
+        "no_qdrant_before_evaluation": { "const": true },
+        "mcp_tools_are_untrusted": { "const": true },
+        "hooks_are_not_security_boundary": { "const": true }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "url"],
+        "properties": {
+          "title": { "type": "string" },
+          "url": { "type": "string", "format": "uri", "pattern": "^https://" }
+        }
+      }
+    }
+  }
+}

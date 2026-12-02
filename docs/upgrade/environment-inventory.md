@@ -35,8 +35,9 @@ This is a dated snapshot, not proof of runtime behavior. Authentication, permiss
 | Cursor Agent | 2026.11.05-86047df | Reached as `cursor-agent` and as `agent` |
 | Grok Build | 1.0.97 | Also installs an `agent` executable |
 | Gemini CLI | not installed | |
-| T3 Code CLI | v0.1.9 | `t3`, installed under the T3 directory and reached by a symlink from the user bin directory |
-| T3 Code desktop app | version not read | Installed under `/opt` as "T3 Code (Beta)" with a `t3code` launcher in `/usr/bin` and an autostart entry. `dpkg` does not own the launcher. It was not launched, to avoid starting the app |
+| Herdr | app 0.1.18, `hc` CLI 0.1.23 | Installed on 2026-12-02 with the project's installer into the user bin directory. `herdr-app` opens the app and `hc --skill` prints the agent-facing skill |
+| T3 Code CLI | v0.1.9 | `t3` is a launcher script written by the desktop app. It runs the CLI bundled inside the app under `/opt`, so its version is the desktop app's version. The user bin entry is a symlink to that launcher |
+| T3 Code desktop app | v0.1.9 (the bundled CLI reports it) | Installed under `/opt` as "T3 Code (Beta)" with a `t3code` launcher in `/usr/bin` and an autostart entry. `dpkg` does not own the files. A separate runtime directory under the T3 data directory holds downloaded versions 0.1.7 (recorded as active) and 0.1.13 (about 490 MB, unused) |
 
 ## `PATH` ambiguity
 

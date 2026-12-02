@@ -1,0 +1,32 @@
+name: Claude MCP v2 compatibility
+
+on:
+  pull_request:
+    paths:
+      - "schemas/claude-mcp-compatibility.schema.json"
+      - "registry/claude-mcp-compatibility.json"
+      - "tools/validate_claude_mcp_compatibility.py"
+      - "tests/machine/test_claude_mcp_compatibility.py"
+      - "skills/frontend-workflow/template/mcp.json"
+      - "providers/claude/README.md"
+      - "docs/claude-code-mcp-v2-readiness.md"
+      - ".github/workflows/claude-mcp-v2-compatibility.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mcp-compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile validator and tests
+        run: python3 -m py_compile tools/validate_claude_mcp_compatibility.py tests/machine/test_claude_mcp_compatibility.py
+      - name: Validate registry against current MCP template
+        run: python3 tools/validate_claude_mcp_compatibility.py
+      - name: Run MCP compatibility regression tests
+        run: python3 tests/machine/test_claude_mcp_compatibility.py
