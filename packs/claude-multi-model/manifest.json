@@ -4,20 +4,101 @@
   "version": "0.1.0",
   "description": "Claude Code orchestrates subscription-authenticated coding agents with provider capability gates, isolated worktrees, and a local usage ledger.",
   "dependencies": {
-    "core": "0.3.0",
-    "packs": []
+    "core": "0.3.0"
   },
   "providers": [
     "claude",
-    "grok-build",
+    "grok",
     "cursor",
     "gemini",
-    "zai",
-    "codex",
-    "zai-manual"
+    "codex"
   ],
-  "install": "copy-into.sh /path claude-multi-model",
-  "runtime": "local-cli-and-manual-handoff",
-  "defaultMode": "supervised",
-  "apiBillingFallback": false
+  "install": "python3 installer/manage.py install /path claude-multi-model --apply",
+  "files": [
+    {
+      "source": "CLAUDE.block.md",
+      "destination": ".ai/vendor/packs/claude-multi-model/CLAUDE.block.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "README.md",
+      "destination": ".ai/vendor/packs/claude-multi-model/README.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/independent-reviewer.md",
+      "destination": ".ai/vendor/packs/claude-multi-model/agents/independent-reviewer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/subscription-auditor.md",
+      "destination": ".ai/vendor/packs/claude-multi-model/agents/subscription-auditor.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "check.sh",
+      "destination": ".ai/vendor/packs/claude-multi-model/check.sh",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "commands/multi-model.md",
+      "destination": ".ai/vendor/packs/claude-multi-model/commands/multi-model.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "config/multi-model.example.json",
+      "destination": ".ai/vendor/packs/claude-multi-model/config/multi-model.example.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tests/test_installer.sh",
+      "destination": ".ai/vendor/packs/claude-multi-model/tests/test_installer.sh",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tests/test_multi_model.py",
+      "destination": ".ai/vendor/packs/claude-multi-model/tests/test_multi_model.py",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tools/multi_model.py",
+      "destination": ".ai/vendor/packs/claude-multi-model/tools/multi_model.py",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workers/codex.md",
+      "destination": ".ai/vendor/packs/claude-multi-model/workers/codex.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workers/cursor.md",
+      "destination": ".ai/vendor/packs/claude-multi-model/workers/cursor.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workers/gemini.md",
+      "destination": ".ai/vendor/packs/claude-multi-model/workers/gemini.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workers/glm-zai-plan.md",
+      "destination": ".ai/vendor/packs/claude-multi-model/workers/glm-zai-plan.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workers/glm-zcode.md",
+      "destination": ".ai/vendor/packs/claude-multi-model/workers/glm-zcode.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workers/grok-build.md",
+      "destination": ".ai/vendor/packs/claude-multi-model/workers/grok-build.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "pack-metadata.json",
+      "destination": ".ai/vendor/packs/claude-multi-model/pack-metadata.json",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
 }
