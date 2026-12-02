@@ -456,7 +456,7 @@ class MultiModelCliTests(unittest.TestCase):
         ledger = self.state / "ai-multi-model" / repo_key / "usage.jsonl"
         event = json.loads(ledger.read_text().splitlines()[0])
         event["timestamp"] = "2000-01-01T00:00:00+00:00"
-        ledger.write_text(json.dumps(event) + "\\n")
+        ledger.write_text(json.dumps(event) + "\n")
         report = json.loads(self.cli("account", "report", "--provider", "codex").stdout)
         self.assertFalse(report["fresh"])
         self.assertIsNone(report["entitlements"])
