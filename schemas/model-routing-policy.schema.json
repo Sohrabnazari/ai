@@ -1,12 +1,19 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Sohrabnazari/ai/schemas/model-routing-policy.schema.json",
-  "title": "Claude Subscription Model Routing Policy",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/model-routing-policy.schema.json",
+  "title": "Model Routing Policy",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
     "policy_id",
+    "updated_at",
+    "objective",
+    "advisor",
+    "defaults",
+    "monthly_budget_usd",
+    "routes",
+    "eligibility_requirements",
     "provider",
     "execution_mode",
     "authentication",
@@ -22,7 +29,8 @@
     },
     "policy_id": {
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]+$"
+      "pattern": "^[a-z0-9][a-z0-9-]+$",
+      "minLength": 1
     },
     "provider": {
       "const": "claude-code"
@@ -236,6 +244,192 @@
           "const": true
         }
       }
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "advisor": {
+      "type": "object",
+      "required": [
+        "provider",
+        "model",
+        "invocation_points",
+        "read_only"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "invocation_points": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "read_only": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "defaults": {
+      "type": "object",
+      "required": [
+        "max_parallel_workers",
+        "max_worker_correction_attempts",
+        "max_escalation_steps",
+        "require_disjoint_owner_files",
+        "require_independent_review",
+        "require_verifier_evidence",
+        "allow_silent_model_escalation"
+      ],
+      "properties": {
+        "max_parallel_workers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "max_worker_correction_attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "max_escalation_steps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "require_disjoint_owner_files": {
+          "type": "boolean"
+        },
+        "require_independent_review": {
+          "type": "boolean"
+        },
+        "require_verifier_evidence": {
+          "type": "boolean"
+        },
+        "allow_silent_model_escalation": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "monthly_budget_usd": {
+      "type": "object",
+      "required": [
+        "total",
+        "routine_workers",
+        "advisor",
+        "escalation",
+        "buffer"
+      ],
+      "properties": {
+        "total": {
+          "type": "number",
+          "minimum": 0
+        },
+        "routine_workers": {
+          "type": "number",
+          "minimum": 0
+        },
+        "advisor": {
+          "type": "number",
+          "minimum": 0
+        },
+        "escalation": {
+          "type": "number",
+          "minimum": 0
+        },
+        "buffer": {
+          "type": "number",
+          "minimum": 0
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "routes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "default",
+          "fallback",
+          "escalation"
+        ],
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "default": {
+            "$ref": "#/$defs/model"
+          },
+          "fallback": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/model"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "escalation": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/model"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "eligibility_requirements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "model": {
+      "type": "object",
+      "required": [
+        "provider",
+        "model"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

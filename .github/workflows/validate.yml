@@ -31,7 +31,5 @@ jobs:
         run: python3 tests/platform/validate_roadmap.py
       - name: Validate Agent Intelligence contracts and research registry
         run: python3 tests/platform/validate_agent_intelligence.py
-      - name: Validate agent orchestration integration registry
-        run: python3 tests/platform/validate_orchestration_integrations.py
-      - name: Test safe orchestration spike tools
-        run: python3 tests/platform/test_orchestration_spikes.py
+      - name: Validate model routing and usage contracts
+        run: python3 tests/platform/validate_cost_routing.py

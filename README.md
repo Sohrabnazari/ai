@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The integrated roadmap tracks 39 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, and 24 planned across the template, Brain, Engineering OS, Hub, and Agent Intelligence tracks. These are milestone counts, not effort-weighted completion percentages.ndation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
+The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -183,14 +183,14 @@ Phase 10 adds a provider-independent agent registry, instruction/pattern governa
 Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source catalog, governance policy, schemas, and CI validator. A2–A8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
 
 
-## Phase 11 — Agent orchestration integrations
+## Cost-aware model routing and usage accounting
 
-Evaluates four replaceable orchestration candidates: Loop Engineering (continuous operations), Open SWE / Robin (coding execution), Agent Squad (intent routing), and Ruflo (agent harness). This is a separate workstream with a reusable capability pack, integration matrix, platform contract, machine-readable registry, and CI validation.
+The cost-aware routing workstream extends the Remote AI Hub contracts without changing the seven top-level template phases. It defines role-based model selection, bounded escalation, a Claude Opus advisor/reviewer profile, monthly budget controls, normalized usage events, and an evaluation plan.
 
-- [Integration architecture, ownership, and phase progress](docs/agent-orchestration-integration.md)
-- [Candidate research assessment](packs/multi-agent-orchestration/research-assessment.md)
-- [Integration matrix](packs/multi-agent-orchestration/integration-matrix.md)
-- [Five-phase roadmap](packs/multi-agent-orchestration/roadmap.md)
-- [Machine-readable candidate registry](registry/agent-orchestration-integrations.json)
+- [Routing policy and model price snapshot](docs/cost-aware-model-routing.md)
+- [Historical usage and cost baseline](docs/usage-cost-baseline-2026-11.md)
+- [Five-phase delivery and evaluation plan](docs/model-routing-evaluation-plan.md)
+- [Model routing policy registry](registry/model-routing-policy.json)
+- [Usage event schema](schemas/usage-event.schema.json)
 
-Progress: **2/5 phases complete (40%)**, Phase 3 in progress, and Phases 4–5 planned. Four local spike tools are prepared; **0/4 upstream runtimes have been validated**. See [Phase 3 spike workbench](packs/multi-agent-orchestration/phase-3-adapter-spikes.md).
+The five-phase workstream is tracked separately from H0–H6. The initial branch stages its baseline, schemas, and policy; it does not implement the live Hub router, database ledger, provider adapters, or dashboard.

@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is Agent Intelligence; Phase 11 is Claude subscription orchestration and usage efficiency. Contract delivery and runtime evidence are reported separately.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is an additional Agent Intelligence track; runtime implementation is tracked separately from contract delivery. Cost-aware model routing and usage accounting is tracked as a separate five-milestone workstream; runtime delivery remains in the separate AI Coding Hub.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -248,6 +248,75 @@
       "id": "agent-intelligence",
       "name": "Agent Intelligence & Compatibility (Phase 10)",
       "items": [
+        {
+          "id": "A9",
+          "title": "Research source catalog and governance",
+          "state": "in_progress",
+          "evidence": "feat/agent-intelligence-compatibility-phase-10-2026-11-29"
+        },
+        {
+          "id": "A10",
+          "title": "Versioned provider-independent agent profiles",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "A11",
+          "title": "Instruction and prompt-pattern registry",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "A12",
+          "title": "Scope-safe context compiler contract",
+          "state": "planned",
+          "depends_on": [
+            "B2",
+            "B4"
+          ]
+        },
+        {
+          "id": "A13",
+          "title": "Provider-neutral workflow catalog",
+          "state": "planned",
+          "depends_on": [
+            "F2",
+            "F3"
+          ]
+        },
+        {
+          "id": "A14",
+          "title": "Provider compatibility and version registry",
+          "state": "planned",
+          "depends_on": [
+            "F3"
+          ]
+        },
+        {
+          "id": "A15",
+          "title": "Agent evaluation and regression harness",
+          "state": "planned",
+          "depends_on": [
+            "A10",
+            "A11",
+            "A12",
+            "A14"
+          ]
+        },
+        {
+          "id": "A16",
+          "title": "Research ingestion and reviewed promotion pipeline",
+          "state": "planned",
+          "depends_on": [
+            "A9",
+            "B3",
+            "B6"
+          ]
+        },
         {
           "id": "Y1",
           "title": "Research source catalog and governance",
@@ -501,6 +570,56 @@
             "G1",
             "B3",
             "B6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cost-aware-routing",
+      "name": "Cost-aware model routing and usage accounting",
+      "items": [
+        {
+          "id": "C6",
+          "title": "Historical usage baseline and routing requirements",
+          "state": "in_progress",
+          "evidence": "feat/cost-aware-model-routing-usage-ledger-2026-11-29"
+        },
+        {
+          "id": "C7",
+          "title": "Normalized append-only usage-event and pricing contracts",
+          "state": "in_progress",
+          "evidence": "feat/cost-aware-model-routing-usage-ledger-2026-11-29",
+          "depends_on": [
+            "C6"
+          ]
+        },
+        {
+          "id": "C8",
+          "title": "Role-based model routing, escalation, and budget policy",
+          "state": "in_progress",
+          "evidence": "feat/cost-aware-model-routing-usage-ledger-2026-11-29",
+          "depends_on": [
+            "C6",
+            "C7"
+          ]
+        },
+        {
+          "id": "C9",
+          "title": "Runtime router, pricing snapshots, budget enforcement, and usage ledger",
+          "state": "planned",
+          "depends_on": [
+            "H3",
+            "C7",
+            "C8"
+          ]
+        },
+        {
+          "id": "C10",
+          "title": "Evaluation harness, cost dashboard, and controlled rollout",
+          "state": "planned",
+          "depends_on": [
+            "C9",
+            "H5"
           ]
         }
       ]
@@ -1574,8 +1693,8 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 15,
-    "in_progress": 77,
-    "planned": 81,
+    "in_progress": 81,
+    "planned": 90,
     "complete": 2
   }
 }

@@ -4,7 +4,7 @@ Status: consolidated roadmap. Phase states distinguish merged work, open draft P
 
 ## Current repository delivery status
 
-The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. Phase 9 adds B3/E3/H0 contract and experiment protocols; this Phase 10 branch adds Agent Intelligence research governance and registry foundations.
+The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. This branch begins implementation of the first four Global Brain / Engineering OS contract milestones.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
@@ -50,7 +50,7 @@ Global Brain and Engineering OS contracts can progress in parallel with H0. Prod
 |---|---|---|---|
 | B1 | Brain domain taxonomy and source-of-truth policy | Knowledge, skills, agents, policies, templates, evaluations, sources, and project scope are distinct | In progress |
 | B2 | Canonical metadata and provenance schema | Every item has stable ID, type, scope, source, timestamps, confidence, and review state | In progress |
-| B3 | Immutable source ingestion and deduplication | Imports are immutable, source-linked, hash-addressed and idempotent | In progress |
+| B3 | Immutable source ingestion and deduplication | Imports are immutable, source-linked, hash-addressed and idempotent | Planned |
 | B4 | Replaceable retrieval and indexing abstraction | Keyword-first retrieval works; semantic/vector index is optional and replaceable | Planned |
 | B5 | Project Brain contract and isolation | Project context is isolated and owned by its project repository | Planned |
 | B6 | Reviewed knowledge harvesting and promotion | Project learnings require review and sanitization before global promotion | Planned |
@@ -65,7 +65,7 @@ B1 is specified in [brain-taxonomy.md](brain-taxonomy.md) and [knowledge-taxonom
 |---|---|---|---|
 | E1 | Project/initiative registry | Links Git repo, default branch, Project Brain, template pin, and policy profile | In progress |
 | E2 | Task/dependency state machine | Uses canonical task/evidence contracts; transitions are validated and auditable | In progress |
-| E3 | Ownership and concurrency scheduler | Rejects overlapping write scopes or serializes them explicitly | In progress |
+| E3 | Ownership and concurrency scheduler | Rejects overlapping write scopes or serializes them explicitly | Planned |
 | E4 | Planning and advisor review | Acceptance criteria and owner files are approved before implementation | Planned |
 | E5 | Evidence and verification pipeline | Exact commands, exit codes, artifacts, and criterion evidence are captured | Planned |
 | E6 | Approval inbox | Decisions bind to immutable action payloads with actor and timestamp | Planned |
@@ -248,24 +248,28 @@ This chart reports milestone state, not implementation effort. A1 is not complet
 Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
 
 
-## Phase 11 — Agent orchestration integrations
+## Cost-aware routing and usage ledger workstream
 
-A separate five-phase workstream evaluates Loop Engineering, Open SWE/Robin, Agent Squad, and Ruflo. It is intentionally tracked outside the 39 core platform milestones until runtime work is approved and evidence-backed.
+This workstream extends H3 (model gateway) and H5 (operator observability); it does not create a new top-level phase or duplicate the Engineering OS task ledger.
 
-| Phase | State | Evidence |
+| Milestone | Deliverable | State in this review branch |
 |---|---|---|
-| 1. Research baseline | Complete | Four upstream assessments and capability matrix |
-| 2. Integration contract | Complete | Ownership mapping, normalized adapter contract, registry validator |
-| 3. Adapter spikes | In progress | Four local tools and smoke tests prepared; 0/4 upstream runtimes validated |
-| 4. Controlled pilot | Planned | At least five valid runs per selected configuration |
-| 5. Adoption decision | Planned | Go/no-go based on reliability, security, licensing, cost, and operator burden |
+| C6 | Historical usage baseline and routing requirements | In progress |
+| C7 | Normalized append-only usage-event contract | In progress |
+| C8 | Role-based model routing and budget policy | In progress |
+| C9 | Runtime router, pricing snapshots, budget enforcement, and usage ledger | Planned; separate Hub runtime |
+| C10 | Reproducible evaluation, cost dashboard, and controlled rollout | Planned; separate Hub runtime |
+
+The workstream has **5 milestones**: 3 are staged in this draft PR and 2 remain planned. These are milestone states, not effort-weighted completion. See [the detailed five-phase plan](model-routing-evaluation-plan.md).
 
 ```mermaid
 xychart-beta
-  title "Phase 11 agent orchestration workstream"
-  x-axis ["Complete", "In progress", "Planned"]
-  y-axis "Phases" 0 --> 5
-  bar [2, 1, 2]
+  title "Cost-aware routing milestones"
+  x-axis ["In PR", "Planned"]
+  y-axis "Milestones" 0 --> 3
+  bar [3, 2]
 ```
 
-This is 2/5 phases complete (40%), with Phase 3 in progress and Phases 4–5 planned. Four local spike artifacts are prepared, but 0/4 upstream runtimes have been validated. This is not effort-weighted completion. See [agent orchestration integration](agent-orchestration-integration.md) and the [Phase 3 spike workbench](../packs/multi-agent-orchestration/phase-3-adapter-spikes.md).
+The machine-readable source is `registry/platform-roadmap.json`. Its current snapshot after this addition is 44 milestones: 1 merged, 6 draft-PR, 11 in progress, and 26 planned. The counts include all existing tracks and the five C6–C10 items. They do not imply 44 equal units of engineering effort.
+
+The runtime work remains blocked on the existing H0/H3 prerequisites and belongs in the separate AI Coding Hub repository. This public template repository contains only reusable contracts, policy, fixtures, and validation.
