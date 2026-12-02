@@ -158,6 +158,56 @@ The existing Agent Intelligence pack is registered with the safe installer by me
 - Keeps the generic kit safe to install into unrelated repositories.
 - Gives reviewers an exact, reviewable record of what changed and why.
 
+### 3.5 Human-readable change summaries and commit guard
+
+AI-generated code is often reviewed by people who did not write it and may not be developers. The workflow should therefore produce a concise explanation of **what changed, why it changed, what could be affected, and what evidence exists**—without treating an AI summary as proof that the code is correct.
+
+#### Source of truth
+
+- The Git diff, staged file list, task contract, and recorded command/test results are authoritative.
+- A generated summary is a derived review aid. It must never replace the diff, tests, code review, or acceptance decision.
+- Generate summaries from the exact staged diff before commit and from the exact outgoing commit range before push. Record the base/head or tree identity so stale summaries can be detected.
+- Never summarize the entire working tree when the operation is specifically about staged changes. Clearly distinguish staged, unstaged, and untracked files.
+
+#### Required summary format
+
+1. **Plain-language overview:** one or two sentences describing the user-visible or operational change.
+2. **Why:** link the change to the approved task, issue, or acceptance criterion; say "not specified" when no reason is recorded.
+3. **Impact:** affected features, users, APIs, data, configuration, build/deploy behavior, and compatibility—only where supported by the diff and task context.
+4. **Risk and rollback:** concrete risks, migration/configuration implications, and the documented rollback path; do not invent a rollback.
+5. **Verification:** exact checks and outcomes, separated into passed, failed, skipped, blocked, and not run. Never convert an absent result into a pass.
+6. **Review attention:** the files or decisions a human should inspect first, with paths and a short reason.
+
+The output should be understandable to a non-developer while retaining file paths and technical details needed by an engineer. It must label uncertainty and avoid claims that cannot be traced to source evidence.
+
+#### Hook and command behavior
+
+| Stage | Behavior | Safety boundary |
+|---|---|---|
+| Pre-commit | Build a deterministic staged-diff manifest; optionally generate a short local summary | Do not stage files, rewrite the diff, amend the commit, or call a paid/cloud model implicitly |
+| Commit message / review artifact | Let the developer inspect and explicitly accept or edit the summary | The summary is not a substitute for the actual commit message or PR description |
+| Pre-push | Recompute the outgoing range and verify the summary/evidence still match the pushed commits | Warn or block only according to an explicit repository policy; never push automatically |
+| Pull request | Attach the approved summary and exact verification evidence to the PR template/body | Preserve the full diff and reviewer control |
+
+- Keep the default hook path deterministic, fast, offline-capable and usable when no model is configured.
+- An optional model may improve readability, but it must receive only the minimum redacted diff/context required, use an explicitly approved runtime and budget, and have no write, Git, network or credential authority.
+- Secret scanning and path/policy checks must run independently of the summarizer. Do not send secrets, environment files, private keys, tokens, personal account data or unrestricted logs to a model.
+- If generation fails, retain the normal Git workflow unless the repository has explicitly made a specific deterministic check mandatory. Never fabricate a summary or mark checks as passed.
+- A changed staged diff or outgoing commit range invalidates the prior summary. Recompute it; do not silently reuse stale output.
+- The hook must not modify source files, index state, commit history, branch refs or remote state.
+
+#### Implementation sequence for a future agent
+
+1. Inspect the existing hook/provider configuration, installer ownership rules, PR templates and CI contracts. Extend the existing hook system; do not create a second hook manager.
+2. Implement a deterministic diff manifest and summary template first, with fixtures for staged, unstaged, renamed, deleted, binary, generated and untracked files.
+3. Add optional model summarization behind an explicit local policy switch; test offline behavior, redaction, prompt-injection resistance and provider/budget enforcement.
+4. Bind summaries to Git tree/range identities and test stale-summary invalidation.
+5. Add pre-commit and pre-push integration as opt-in, non-mutating checks. Prove they do not stage, amend, reset, commit, push or discard user work.
+6. Add PR output only after human acceptance, with verification states sourced from actual command results.
+7. Measure latency, summary correction rate, reviewer comprehension and missed/unsupported claims before enabling by default.
+
+**Acceptance:** a reviewer can trace every factual statement in the summary to the task contract, diff or verification record; a stale or unsupported summary is rejected or clearly marked; hooks preserve all user changes; and the workflow remains usable without an AI provider.
+ 
 ## 4. Identity-safe testing and corporate security
 
 Preserve corporate identity, provider terms and production boundaries. Agents must not access personal SSO credentials, browser cookies, OAuth tokens, production sessions or secret stores, and must not bypass authentication.
