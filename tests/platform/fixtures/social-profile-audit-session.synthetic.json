@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "v8b_demo-linkedin",
+  "account_ref": "acct_demo-linkedin",
+  "platform": "linkedin",
+  "created_at": "2026-11-29T12:05:00Z",
+  "manual_read_only_attestation": {
+    "confirmed": true,
+    "confirmed_at": "2026-11-29T12:05:00Z",
+    "scopes": ["profile_read", "analytics_read"],
+    "external_writes_allowed": false
+  },
+  "audit": {
+    "audit_id": "aud_demo-linkedin",
+    "platform": "linkedin",
+    "captured_at": "2026-11-29T12:00:00Z",
+    "source": "manual_review",
+    "reporting_window": {
+      "start": "2026-11-01T00:00:00Z",
+      "end": "2026-11-28T23:59:59Z",
+      "timezone": "UTC"
+    },
+    "baseline_state": "captured",
+    "objectives": ["professional_visibility"],
+    "findings": [
+      {"area": "profile_positioning", "observation": "Synthetic profile positioning could be clearer.", "priority": "medium", "confidence": 0.9}
+    ],
+    "metrics": [
+      {"name": "profile_views", "value": 1200, "unit": "views", "source": "platform_analytics_ui", "period_start": "2026-11-01T00:00:00Z", "period_end": "2026-11-28T23:59:59Z"}
+    ],
+    "limitations": ["Synthetic test data only; no social account was accessed."]
+  },
+  "source_note": "Synthetic test data only; no real profile, account, or analytics data."
+}

@@ -61,3 +61,30 @@ python3 installer/bootstrap.py upgrade
 - No authentication, OAuth/session files, API keys, shell environment, MCP secrets, project settings, or private data are read or transferred.
 
 Linux package actions are planned for root sessions only. When not root, the tool prints a manual administrator command; it never invokes `sudo` or elevates privileges. Real-machine smoke tests are still required for each supported platform.
+
+
+## Safe project attachment (Phase 12 P5)
+
+Inspect before applying:
+
+```bash
+python3 installer/attach.py plan /path/to/project --packs frontend review-loop
+```
+
+Install selected packs through the existing pack installer (it owns `.ai/vendor/` and its own lock/rollback):
+
+```bash
+python3 installer/manage.py install /path/to/project frontend review-loop --apply
+```
+
+Then attach pack-declared skills and project-local instruction/profile files:
+
+```bash
+python3 installer/attach.py apply /path/to/project --packs frontend review-loop
+python3 installer/attach.py status /path/to/project
+python3 installer/attach.py rollback /path/to/project
+```
+
+The attachment tool copies full skill directories into `.claude/skills/`, writes a hash-owned `.ai/project-profile.json` without authentication state, and creates root `AGENTS.md` and `CLAUDE.md` bridge files only when they do not exist. Existing project-owned files are never overwritten. Existing `.claude/settings.json`, `.claude/settings.local.json`, and `.mcp.json` are preserved and never merged implicitly.
+
+Rollback is all-or-nothing: it verifies the attachment lock, current managed file hashes, and backup hashes before restoring. A developer edit after attachment blocks rollback rather than destroying that edit. Pack rollback remains the responsibility of `installer/manage.py rollback`.
