@@ -1,3 +1,11 @@
+## Unreleased — Herdr multi-agent terminal workspace guide
+
+- Added an operator guide positioning Herdr as an optional, human-facing terminal workspace for the existing Engineering OS / AI Coding Hub architecture.
+- Mapped Herdr workspaces, panes, agent status and SSH sessions to existing project/task/worktree ownership without creating another orchestrator, scheduler, task store or agent registry.
+- Documented the project constraints: one writer per file, mandatory worktree guard, no permission bypass, company-managed machines only for company repositories, and no agent commits or pushes.
+- Verified product naming, supported-agent behavior, CLI/agent automation, persistence/SSH and plugin trust boundaries against official Herdr documentation.
+- Kept the Herdr skill personal/global and excluded it from the public repository; no Herdr plugin, runtime integration, installation or pilot is claimed.
+
 # Changelog
 
 ## Unreleased — Phase 12 P9 tier-aware entitlement dispatch evaluator
