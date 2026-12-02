@@ -18,7 +18,8 @@ SENSITIVE_KEYS = {"email", "username", "account_id", "user_id", "oauth_token", "
 EVIDENCE_LEVELS = {"authoritative", "operator_verified", "observed", "unknown"}
 EVIDENCE_SOURCES = {"official_account_portal", "official_provider_api", "provider_cli", "manual_entry", "unknown"}
 ALLOWED_ROOT = {"$schema", "schema_version", "inventory_id", "generated_at", "accounts", "policy"}
-ALLOWED_ACCOUNT = {"account_ref", "provider_id", "client_id", "label", "auth_state", "auth_evidence", "plan", "capabilities", "usage", "notes"}
+ALLOWED_ACCOUNT = {"account_ref", "provider_id", "client_id", "label", "auth_state", "auth_method", "auth_evidence", "plan", "capabilities", "usage", "notes"}
+AUTH_METHODS = {"claude_subscription", "oauth_token", "chatgpt_subscription", "api_key", "third_party", "workload_identity", "none", "unknown"}
 ALLOWED_EVIDENCE = {"level", "source", "verified_at"}
 ALLOWED_PLAN = {"billing_mode", "tier_id", "tier_label", "evidence"}
 ALLOWED_CAPABILITY = {"capability_id", "state", "models", "evidence"}
@@ -107,12 +108,11 @@ def validate_inventory(data: Any) -> None:
                 fail(f"{where}.{field}: expected non-empty string")
         if account["auth_state"] not in {"connected", "disconnected", "expired", "unknown"}:
             fail(f"{where}.auth_state: invalid state")
+        if "auth_method" in account and account["auth_method"] not in AUTH_METHODS:
+            fail(f"{where}.auth_method: invalid or unsupported method")
         validate_evidence(account["auth_evidence"], f"{where}.auth_evidence")
-        auth_evidence = account["auth_evidence"]
-        auth_is_verified = auth_evidence["level"] in {"authoritative", "operator_verified"}
-        auth_is_cli_observed = auth_evidence["level"] == "observed" and auth_evidence["source"] == "provider_cli"
-        if account["auth_state"] == "connected" and not (auth_is_verified or auth_is_cli_observed):
-            fail(f"{where}: connected auth requires verified evidence or a provider CLI observation")
+        if account["auth_state"] == "connected" and account["auth_evidence"]["level"] not in {"authoritative", "operator_verified", "observed"}:
+            fail(f"{where}: connected auth requires observed or stronger evidence")
         plan = account["plan"]
         if not isinstance(plan, dict):
             fail(f"{where}.plan: expected object")
@@ -195,26 +195,53 @@ def account_report(data: dict[str, Any]) -> dict[str, Any]:
     result = []
     for account in data["accounts"]:
         plan, usage = account["plan"], account["usage"]
+        auth_level = account["auth_evidence"]["level"]
+        plan_level = plan["evidence"]["level"]
+        usage_is_authoritative = (
+            usage["state"] == "available"
+            and usage["confidence"] == "authoritative"
+            and usage["source"] in {"official_account_portal", "official_provider_api"}
+        )
+        auth_method = account.get("auth_method", "unknown")
+        billing_auth_compatible = (
+            (auth_method in {"claude_subscription", "oauth_token", "chatgpt_subscription"}
+             and plan["billing_mode"] in {"subscription", "free", "enterprise_contract"})
+            or (auth_method == "api_key" and plan["billing_mode"] == "api_metered"
+                and data["policy"]["allow_api_billing"])
+        )
         result.append({
-            "account_ref": account["account_ref"], "provider_id": account["provider_id"],
-            "client_id": account["client_id"], "auth_state": account["auth_state"],
-            "billing_mode": plan["billing_mode"], "tier_id": plan["tier_id"],
-            "plan_evidence": plan["evidence"]["level"],
-            "capabilities": [{"id": c["capability_id"], "state": c["state"], "evidence": c["evidence"]["level"]} for c in account["capabilities"]],
-            "usage_state": usage["state"], "usage_confidence": usage["confidence"],
+            "account_ref": account["account_ref"],
+            "provider_id": account["provider_id"],
+            "client_id": account["client_id"],
+            "account_available": account["auth_state"] == "connected" and auth_level in {"authoritative", "operator_verified", "observed"},
+            "auth_state": account["auth_state"],
+            "auth_method": auth_method,
+            "billing_auth_compatible": billing_auth_compatible,
+            "auth_evidence": auth_level,
+            "billing_mode": plan["billing_mode"],
+            "tier_id": plan["tier_id"],
+            "tier_label": plan["tier_label"],
+            "plan_evidence": plan_level,
+            "capabilities": [
+                {"id": cap["capability_id"], "state": cap["state"], "evidence": cap["evidence"]["level"]}
+                for cap in account["capabilities"]
+            ],
+            "usage_state": usage["state"],
+            "usage_confidence": usage["confidence"],
+            "usage_source": usage["source"],
             "routing_ready": (
                 account["auth_state"] == "connected"
-                and (
-                    account["auth_evidence"]["level"] in {"authoritative", "operator_verified"}
-                    or (
-                        account["auth_evidence"]["level"] == "observed"
-                        and account["auth_evidence"]["source"] == "provider_cli"
-                    )
-                )
+                and auth_level in {"authoritative", "operator_verified"}
+                and plan["tier_id"] != "unknown"
+                and plan_level in {"authoritative", "operator_verified"}
+                and billing_auth_compatible
                 and (plan["billing_mode"] != "api_metered" or data["policy"]["allow_api_billing"])
-                and any(c["state"] == "available" and c["evidence"]["level"] in {"authoritative", "operator_verified"} for c in account["capabilities"])
-                and usage["state"] == "available"
-                and usage["confidence"] in {"authoritative", "operator_verified"}
+                and any(
+                    cap["state"] == "available"
+                    and cap["evidence"]["level"] in {"authoritative", "operator_verified"}
+                    for cap in account["capabilities"]
+                )
+                and usage_is_authoritative
             )
         })
     return {"inventory_id": data["inventory_id"], "account_count": len(result), "accounts": result}

@@ -39,21 +39,49 @@ A provider CLI response is not automatically authoritative for subscription tier
 
 ## Current supported operation
 
-The first slice is deliberately offline and safe:
+Create the inventory outside the repository. The template is created with owner-only permissions (0600) and refuses to overwrite an existing file:
 
     python3 tools/provider_account_inventory.py template \
       --output ~/.config/ai-native/provider-accounts.json
 
-    # Edit the local file after checking each provider's official account page.
+Run a read-only authentication probe for a symbolic account slot:
+
+    python3 tools/provider_account_probes.py probe-auth \
+      --inventory ~/.config/ai-native/provider-accounts.json \
+      --account-ref acct_claude-primary --client claude-code
+
+    python3 tools/provider_account_probes.py probe-auth \
+      --inventory ~/.config/ai-native/provider-accounts.json \
+      --account-ref acct_codex-primary --client codex-cli
+
+The supported commands are Claude Code's documented claude auth status and Codex's documented codex login status. Only the auth state and an allowlisted method label are retained. Raw stdout/stderr, email, config paths, tokens, and other response fields are discarded. An observed CLI login makes an account available for inspection, but does not by itself verify which person/account the symbolic alias represents.
+
+After checking the signed-in identity in the provider's official account UI, confirm the symbolic mapping:
+
+    python3 tools/provider_account_probes.py confirm-account \
+      --inventory ~/.config/ai-native/provider-accounts.json \
+      --account-ref acct_codex-primary --confirm
+
+Plan tier is not exposed by either CLI status command. Check the plan in the official provider account portal, then record its exact provider-defined tier label:
+
+    python3 tools/provider_account_probes.py attest-plan \
+      --inventory ~/.config/ai-native/provider-accounts.json \
+      --account-ref acct_codex-primary \
+      --billing-mode subscription --tier-id pro --tier-label "ChatGPT Pro"
+
+For Claude, preserve distinctions such as Max 5x versus Max 20x and Team Standard versus Team Premium in the exact tier ID/label. Do not normalize them into one generic Max or Team tier. Other providers remain manual/unknown until their documented read-only interfaces are reviewed.
+
+Validate and inspect the redacted report:
+
     python3 tools/provider_account_inventory.py validate \
       ~/.config/ai-native/provider-accounts.json
 
     python3 tools/provider_account_inventory.py report \
       ~/.config/ai-native/provider-accounts.json
 
-The template is created with owner-only permissions (0600) and refuses to overwrite an existing file. The report prints symbolic account references, provider/client, tier, auth state, capability evidence and usage state. It does not print identity or credential fields.
+The report distinguishes account_available from routing_ready. A CLI-observed login can make an account available for review, but routing still requires operator-verified identity, a verified plan, independently verified capability, and fresh authoritative usage. A plan label alone never enables dispatch.
 
-The base inventory utility performs no provider login, web scraping, undocumented database parsing, network call, API invocation, or CLI command execution. The optional Codex preflight below is a separate provider-specific step: it invokes only the documented Codex CLI version and login-status commands, does not call provider APIs directly, and does not read credential stores. Provider-specific probes must use documented interfaces with fixture-backed tests.
+The probe tool uses fixed argument arrays, no shell, no network, no web scraping, no undocumented database parsing, and no provider API invocation. It refuses to write real inventories inside the repository or through symlinks.
 
 ## Routing eligibility
 
@@ -74,41 +102,27 @@ Do not rotate accounts, pool allowances, or switch identities to evade limits. D
 |---|---|---|
 | A1 | Private inventory schema and redacted account/tier contract | In progress |
 | A2 | Offline template, validation and summary CLI | In progress |
-| A3 | Documented provider-specific auth and plan probes | In progress — Codex CLI auth observation added; plan tier remains manual/unknown |
+| A3 | Documented provider-specific auth and plan probes | In progress — Claude Code and Codex CLI auth-status probes; user-verified plan attestation |
 | A4 | Verified model/feature capability discovery adapters | Planned |
 | A5 | Usage/allowance reconciliation with authoritative-source gates | Planned |
 | A6 | AI Hub routing integration, operator review and rollout | Planned |
 
-**Progress:** 0/6 subphases accepted complete; 2/6 have initial artifacts in this PR; 4/6 planned. CI is the first acceptance gate. This is artifact tracking, not runtime completion. Live account probes: 0. Verified account tiers: 0. Runtime routing integration: 0.
+**Progress:** 0/6 subphases accepted complete; 3/6 have initial artifacts in this PR (A1–A3); 3/6 planned. CI is the first acceptance gate. This is artifact tracking, not runtime completion. Live account probes executed in this repository: 0. Verified real account tiers: 0. Synthetic auth fixtures: 3. Runtime routing integration: 0.
 
 ## Next implementation gates
 
-- Verify official read-only account/plan/capability interfaces for each provider before implementing an adapter.
+- Claude Code and Codex CLI authentication status are supported as observed-only local probes; their plan tiers still require operator verification in the official account portal.
+- Verify official read-only account/plan/capability interfaces for every additional provider before implementing an adapter.
 - Add versioned sanitized fixtures for each supported provider CLI/API.
+- Do not treat a successful CLI login as proof of the plan tier, model entitlement, or remaining allowance.
 - Keep unsupported plan and quota values explicitly unknown.
 - Integrate the resulting inventory into the existing Hub R3/R8 eligibility policy rather than adding a parallel router.
 - Run probes locally only after the operator explicitly chooses which provider accounts to inspect.
 
+## Official command references
 
-## A3.1 — Codex CLI authentication observation
+- Claude Code CLI reference, including the read-only auth status command: https://code.claude.com/docs/en/cli-reference
+- OpenAI Codex workload identity troubleshooting, which documents checking the selected login method with codex login status: https://developers.openai.com/api/docs/guides/workload-identity-federation
+- ChatGPT plans and current plan details: https://chatgpt.com/pricing
 
-The first provider-specific probe is Codex because the OpenAI Codex CLI documents the read-only command sequence codex --version and codex login status. See the [OpenAI workload identity federation troubleshooting guide](https://developers.openai.com/api/docs/guides/workload-identity-federation), which explicitly references codex login status.
-
-Run locally:
-
-~~~bash
-python3 tools/codex_account_preflight.py
-python3 tools/codex_account_preflight.py --output ~/.config/ai-native/codex-auth-observation.json
-~~~
-
-The probe:
-- Runs only codex --version and codex login status with a bounded timeout.
-- Keeps raw CLI output in memory only; email/account identifiers and all raw text are discarded.
-- Classifies authentication as connected/disconnected only when output matches a known status phrase; unknown output or timeout remains unknown.
-- Emits a symbolic account alias and provider_cli/observed auth evidence.
-- Leaves billing mode, ChatGPT plan tier, model capabilities, and remaining usage unknown.
-- Writes optional output with mode 0600 and refuses to overwrite.
-
-A successful login observation is not proof of ChatGPT Plus/Pro/Business/Enterprise, a particular Codex model entitlement, or available quota. The operator must separately confirm the exact plan label in the official ChatGPT account settings and record that as operator-verified plan evidence. API-key or workload-identity auth remains distinct from ChatGPT subscription authentication. The account report must remain not routing-ready until plan, capability, and authoritative usage gates are independently satisfied.
-
-The test suite uses synthetic CLI outputs only. No Codex login was run by CI or this PR.
+These command references establish authentication status/method only. They do not expose a verified subscription tier or remaining quota; the operator must check the provider's account portal for plan evidence.
