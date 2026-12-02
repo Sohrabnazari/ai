@@ -19,7 +19,7 @@ Inputs: [environment inventory](environment-inventory.md), [compatibility matrix
 | --- | --- | --- |
 | `advisorModel` policy | Decided 2026-12-02: user-level setting, not written by packs or the installer | Resolved, see audit finding 6 |
 | Default model | Decided 2026-12-02: keep `haiku` as the user default, and let installed projects use the pack's `opus` lead | Resolved, see audit finding 7 |
-| Node.js line | Stay on v26 or move the default to another line | Check each project's `engines` field first |
+| Node.js line | Decided 2026-12-02: stay on v26 and take the 26.14.0 patch | Resolved, see audit finding 5 |
 | Is T3 Code used? | Yes or no, and its version | The OpenCode minimum version for T3 Code is unconfirmed |
 
 ## Step 1: remove duplicates
@@ -59,7 +59,7 @@ After each upgrade run the matching checks in the validation checklist.
 | Tool | Command | Condition |
 | --- | --- | --- |
 | pnpm | `pnpm self-update 12.25.1` | The workspace's `packageManager` field still accepts it |
-| Node.js | `nvm install 26.14.0` | Only if Node v26 stays the default, and each project's `engines` allows it |
+| Node.js | `nvm install 26.14.0` | Decided. Run validation step 22 on one project with 26.14.0 before changing `nvm alias default`. Keep v24.22.2 installed until `sepandar-front` passes its tests on v26 |
 
 Keep v24.22.2 installed until every project is confirmed on the chosen line.
 
