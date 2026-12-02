@@ -1,0 +1,187 @@
+{
+  "records": [
+    {
+      "id": "area_health",
+      "record_type": "para_record",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "title": "Health",
+      "para_class": "area",
+      "status": "active",
+      "sensitivity": "sensitive"
+    },
+    {
+      "id": "project_trip",
+      "record_type": "para_record",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "title": "Plan trip",
+      "para_class": "project",
+      "status": "active",
+      "parent_area_id": "area_health"
+    },
+    {
+      "id": "resource_ai",
+      "record_type": "para_record",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "title": "AI notes",
+      "para_class": "resource",
+      "status": "active"
+    },
+    {
+      "id": "archive_old",
+      "record_type": "para_record",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "title": "Old course",
+      "para_class": "archive",
+      "status": "archived"
+    },
+    {
+      "id": "task_book",
+      "record_type": "life_task",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "title": "Book accommodation",
+      "task_state": "queued",
+      "priority": "medium",
+      "para_record_id": "project_trip",
+      "estimated_minutes": 20
+    },
+    {
+      "id": "goal_learn",
+      "record_type": "goal",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "title": "Complete learning path",
+      "status": "active",
+      "horizon": "mid_term"
+    },
+    {
+      "id": "habit_read",
+      "record_type": "habit",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "title": "Read",
+      "cadence": "daily",
+      "active": true,
+      "target_per_period": 1,
+      "unit": "session"
+    },
+    {
+      "id": "habitlog_read",
+      "record_type": "habit_log",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "habit_id": "habit_read",
+      "occurred_on": "2026-11-29",
+      "outcome": "completed",
+      "quantity": 1
+    },
+    {
+      "id": "journal_today",
+      "record_type": "journal_entry",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "entry_date": "2026-11-29",
+      "body": "Synthetic fixture only",
+      "sensitivity": "restricted"
+    },
+    {
+      "id": "account_cash",
+      "record_type": "financial_account",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "title": "Cash account",
+      "currency": "EUR",
+      "opening_balance_minor": 10000,
+      "sensitivity": "restricted"
+    },
+    {
+      "id": "budget_month",
+      "record_type": "budget",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "title": "Monthly food",
+      "period": "monthly",
+      "limit_minor": 25000,
+      "currency": "EUR",
+      "category": "food",
+      "sensitivity": "restricted"
+    },
+    {
+      "id": "trip_2027",
+      "record_type": "trip",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "title": "Weekend trip",
+      "destination": "Sample City",
+      "start_date": "2027-05-01",
+      "end_date": "2027-05-03",
+      "time_zone": "Europe/Berlin",
+      "budget_minor": 30000,
+      "currency": "EUR"
+    },
+    {
+      "id": "transaction_food",
+      "record_type": "financial_transaction",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "account_id": "account_cash",
+      "occurred_on": "2026-11-29",
+      "amount_minor": 1250,
+      "currency": "EUR",
+      "direction": "expense",
+      "category": "food",
+      "budget_id": "budget_month",
+      "sensitivity": "restricted"
+    },
+    {
+      "id": "contact_hotel",
+      "record_type": "contact",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "display_name": "Example Hotel",
+      "organization": "Example Travel"
+    },
+    {
+      "id": "doc_ticket",
+      "record_type": "document",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "title": "Booking confirmation",
+      "document_type": "file",
+      "object_ref": "private://synthetic/document-1",
+      "para_record_ids": [
+        "project_trip"
+      ]
+    },
+    {
+      "id": "inbox_link",
+      "record_type": "inbox_capture",
+      "scope": "private",
+      "created_at": "2026-11-29T08:00:00Z",
+      "updated_at": "2026-11-29T08:00:00Z",
+      "title": "Read later",
+      "capture_kind": "link",
+      "triage_state": "unprocessed",
+      "captured_at": "2026-11-29T08:00:00Z"
+    }
+  ]
+}

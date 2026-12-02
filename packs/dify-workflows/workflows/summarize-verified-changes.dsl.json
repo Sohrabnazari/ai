@@ -1,0 +1,225 @@
+{
+  "app": {
+    "description": "Produces a deterministic summary from diff metadata and verifier exit codes; never infers test or deployment success.",
+    "icon": "🧩",
+    "icon_background": "#E4E7FF",
+    "mode": "workflow",
+    "name": "Evidence-Bound Change Summary",
+    "use_icon_as_answer_icon": false
+  },
+  "dependencies": [],
+  "kind": "app",
+  "version": "0.7.0",
+  "workflow": {
+    "conversation_variables": [],
+    "environment_variables": [],
+    "features": {},
+    "graph": {
+      "edges": [
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "start",
+            "targetType": "code"
+          },
+          "id": "start-source-process-target",
+          "source": "start",
+          "sourceHandle": "source",
+          "target": "process",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "code",
+            "targetType": "end"
+          },
+          "id": "process-source-end-target",
+          "source": "process",
+          "sourceHandle": "source",
+          "target": "end",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        }
+      ],
+      "nodes": [
+        {
+          "data": {
+            "desc": "Caller-supplied, policy-scoped input.",
+            "selected": false,
+            "title": "Start",
+            "type": "start",
+            "variables": [
+              {
+                "label": "diff summary",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "paragraph",
+                "variable": "diff_summary"
+              },
+              {
+                "label": "changed paths json",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "paragraph",
+                "variable": "changed_paths_json"
+              },
+              {
+                "label": "verification evidence json",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "paragraph",
+                "variable": "verification_evidence_json"
+              },
+              {
+                "label": "known risks json",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "paragraph",
+                "variable": "known_risks_json"
+              },
+              {
+                "label": "open questions json",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "paragraph",
+                "variable": "open_questions_json"
+              }
+            ]
+          },
+          "height": 162,
+          "id": "start",
+          "position": {
+            "x": 30,
+            "y": 240
+          },
+          "positionAbsolute": {
+            "x": 30,
+            "y": 240
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "code": "import json\n\ndef main(diff_summary: str, changed_paths_json: str, verification_evidence_json: str, known_risks_json: str, open_questions_json: str) -> dict:\n    try:\n        paths = json.loads(changed_paths_json or \"[]\")\n        evidence = json.loads(verification_evidence_json or \"[]\")\n        risks = json.loads(known_risks_json or \"[]\")\n        questions = json.loads(open_questions_json or \"[]\")\n    except Exception:\n        return {\"result_json\": json.dumps({\"status\": \"invalid_input\", \"reason\": \"all *_json inputs must be valid JSON arrays\"}, sort_keys=True)}\n    if not all(isinstance(x, list) for x in (paths, evidence, risks, questions)):\n        return {\"result_json\": json.dumps({\"status\": \"invalid_input\", \"reason\": \"all *_json inputs must be arrays\"}, sort_keys=True)}\n    if not all(isinstance(x, str) and x.strip() for x in paths + risks + questions):\n        return {\"result_json\": json.dumps({\"status\": \"invalid_input\", \"reason\": \"paths, risks, and questions must contain non-empty strings\"}, sort_keys=True)}\n    normalized = []\n    invalid = []\n    for index, item in enumerate(evidence):\n        if not isinstance(item, dict) or not isinstance(item.get(\"command\"), str) or not item[\"command\"].strip():\n            invalid.append(index)\n            continue\n        code = item.get(\"exit_code\")\n        if code is not None and (not isinstance(code, int) or isinstance(code, bool)):\n            invalid.append(index)\n            continue\n        normalized.append({\"command\": item[\"command\"], \"exit_code\": code, \"status\": \"not_run\" if code is None else (\"passed\" if code == 0 else \"failed\")})\n    if invalid:\n        return {\"result_json\": json.dumps({\"status\": \"invalid_evidence\", \"invalid_evidence_indexes\": invalid}, sort_keys=True)}\n    if not normalized:\n        verification_status = \"not_run\"\n    elif any(x[\"status\"] == \"failed\" for x in normalized):\n        verification_status = \"failed\"\n    elif any(x[\"status\"] == \"not_run\" for x in normalized):\n        verification_status = \"incomplete\"\n    else:\n        verification_status = \"passed\"\n    lines = []\n    if diff_summary.strip():\n        lines.append(diff_summary.strip())\n    if paths:\n        lines.append(\"Changed paths: \" + \", \".join(paths))\n    lines.append(\"Verification: \" + verification_status)\n    if verification_status == \"passed\":\n        lines.append(\"All supplied verification commands exited with code 0.\")\n    elif verification_status == \"not_run\":\n        lines.append(\"No verification evidence was supplied; checks are not run.\")\n    elif verification_status == \"incomplete\":\n        lines.append(\"At least one supplied verification command has no exit code.\")\n    else:\n        lines.append(\"At least one supplied verification command failed.\")\n    return {\"result_json\": json.dumps({\n        \"status\": \"ok\",\n        \"summary\": \" \".join(lines),\n        \"changed_paths\": paths,\n        \"verification\": normalized,\n        \"verification_status\": verification_status,\n        \"known_risks\": risks,\n        \"open_questions\": questions,\n        \"deployment_status\": \"not_provided\",\n        \"claims_limited_to_supplied_evidence\": True\n    }, sort_keys=True)}",
+            "code_language": "python3",
+            "desc": "Produces a deterministic summary from diff metadata and verifier exit codes; never infers test or deployment success.",
+            "outputs": {
+              "result_json": {
+                "children": null,
+                "type": "string"
+              }
+            },
+            "selected": false,
+            "title": "Validate and process",
+            "type": "code",
+            "variables": [
+              {
+                "value_selector": [
+                  "start",
+                  "diff_summary"
+                ],
+                "variable": "diff_summary"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "changed_paths_json"
+                ],
+                "variable": "changed_paths_json"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "verification_evidence_json"
+                ],
+                "variable": "verification_evidence_json"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "known_risks_json"
+                ],
+                "variable": "known_risks_json"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "open_questions_json"
+                ],
+                "variable": "open_questions_json"
+              }
+            ]
+          },
+          "height": 90,
+          "id": "process",
+          "position": {
+            "x": 360,
+            "y": 240
+          },
+          "positionAbsolute": {
+            "x": 360,
+            "y": 240
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "desc": "JSON string matching the workflow output contract.",
+            "outputs": [
+              {
+                "value_selector": [
+                  "process",
+                  "result_json"
+                ],
+                "value_type": "string",
+                "variable": "result_json"
+              }
+            ],
+            "selected": false,
+            "title": "End",
+            "type": "end"
+          },
+          "height": 90,
+          "id": "end",
+          "position": {
+            "x": 690,
+            "y": 240
+          },
+          "positionAbsolute": {
+            "x": 690,
+            "y": 240
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        }
+      ],
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 0.8
+      }
+    }
+  }
+}

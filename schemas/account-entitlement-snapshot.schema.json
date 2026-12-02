@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/account-entitlement-snapshot.schema.json",
+  "title": "Provider account entitlement snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "snapshot_id", "account_ref", "provider", "captured_at", "account_state", "authentication", "billing_mode", "plan", "capabilities", "source"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "snapshot_id": { "type": "string", "minLength": 1 },
+    "account_ref": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$", "description": "Local opaque alias; never an email, account ID, username, or credential." },
+    "provider": { "enum": ["claude_code", "openai", "openai_codex", "xai", "google", "cursor", "other"] },
+    "captured_at": { "type": "string", "format": "date-time" },
+    "account_state": { "enum": ["available", "unavailable", "unknown"] },
+    "authentication": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "method", "confidence"],
+      "properties": {
+        "state": { "enum": ["authenticated", "not_authenticated", "expired", "unknown"] },
+        "method": { "enum": ["native_subscription", "provider_api", "managed_workspace", "local_runtime", "unknown"] },
+        "confidence": { "enum": ["authoritative", "observed", "operator_asserted", "unknown"] },
+        "verified_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "billing_mode": { "enum": ["subscription", "api", "managed_workspace", "local", "unknown"] },
+    "plan": {
+      "type": "object", "additionalProperties": false,
+      "required": ["tier", "status", "evidence_source", "confidence"],
+      "properties": {
+        "tier": { "enum": ["free", "paid", "plus", "pro", "max", "team", "business", "enterprise", "premium", "premium_plus", "ultra", "other", "unknown"] },
+        "label": { "type": "string", "maxLength": 80 },
+        "status": { "enum": ["active", "trial", "expired", "cancelled", "unknown"] },
+        "evidence_source": { "enum": ["provider_account_api", "provider_cli", "operator_assertion", "manual_import", "unknown"] },
+        "confidence": { "enum": ["authoritative", "observed", "operator_asserted", "unknown"] },
+        "verified_at": { "type": "string", "format": "date-time" },
+        "expires_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["key", "state", "source", "confidence"],
+        "properties": {
+          "key": { "enum": ["model_access", "tool_access", "context_window", "parallel_sessions", "usage_window", "priority_access", "api_access", "structured_output", "computer_use"] },
+          "value": { "type": ["string", "number", "boolean"] },
+          "state": { "enum": ["available", "unavailable", "unknown"] },
+          "source": { "enum": ["provider_account_api", "provider_cli", "runtime_probe", "operator_assertion", "manual_import", "unknown"] },
+          "confidence": { "enum": ["authoritative", "observed", "operator_asserted", "unknown"] },
+          "verified_at": { "type": "string", "format": "date-time" },
+          "reset_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "usage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "source", "confidence"],
+      "properties": {
+        "state": { "enum": ["available", "near_limit", "limit_reached", "unknown", "unavailable"] },
+        "source": { "enum": ["provider_account_api", "provider_cli", "runtime_signal", "operator_assertion", "unknown"] },
+        "confidence": { "enum": ["authoritative", "observed", "operator_asserted", "unknown"] },
+        "remaining_units": { "type": "number", "minimum": 0 },
+        "reset_at": { "type": "string", "format": "date-time" },
+        "verified_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "source": { "type": "string", "minLength": 1, "maxLength": 160 }
+  }
+}
