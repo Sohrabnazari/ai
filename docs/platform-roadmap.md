@@ -4,7 +4,7 @@ Status: consolidated roadmap. Phase states distinguish merged work, open draft P
 
 ## Current repository delivery status
 
-The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. This branch begins implementation of the first four Global Brain / Engineering OS contract milestones.
+The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. Phase 9 adds B3/E3/H0 contract and experiment protocols; this Phase 10 branch adds Agent Intelligence research governance and registry foundations.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
@@ -50,7 +50,7 @@ Global Brain and Engineering OS contracts can progress in parallel with H0. Prod
 |---|---|---|---|
 | B1 | Brain domain taxonomy and source-of-truth policy | Knowledge, skills, agents, policies, templates, evaluations, sources, and project scope are distinct | In progress |
 | B2 | Canonical metadata and provenance schema | Every item has stable ID, type, scope, source, timestamps, confidence, and review state | In progress |
-| B3 | Immutable source ingestion and deduplication | Imports are immutable, source-linked, hash-addressed and idempotent | Planned |
+| B3 | Immutable source ingestion and deduplication | Imports are immutable, source-linked, hash-addressed and idempotent | In progress |
 | B4 | Replaceable retrieval and indexing abstraction | Keyword-first retrieval works; semantic/vector index is optional and replaceable | Planned |
 | B5 | Project Brain contract and isolation | Project context is isolated and owned by its project repository | Planned |
 | B6 | Reviewed knowledge harvesting and promotion | Project learnings require review and sanitization before global promotion | Planned |
@@ -65,7 +65,7 @@ B1 is specified in [brain-taxonomy.md](brain-taxonomy.md) and [knowledge-taxonom
 |---|---|---|---|
 | E1 | Project/initiative registry | Links Git repo, default branch, Project Brain, template pin, and policy profile | In progress |
 | E2 | Task/dependency state machine | Uses canonical task/evidence contracts; transitions are validated and auditable | In progress |
-| E3 | Ownership and concurrency scheduler | Rejects overlapping write scopes or serializes them explicitly | Planned |
+| E3 | Ownership and concurrency scheduler | Rejects overlapping write scopes or serializes them explicitly | In progress |
 | E4 | Planning and advisor review | Acceptance criteria and owner files are approved before implementation | Planned |
 | E5 | Evidence and verification pipeline | Exact commands, exit codes, artifacts, and criterion evidence are captured | Planned |
 | E6 | Approval inbox | Decisions bind to immutable action payloads with actor and timestamp | Planned |
@@ -248,28 +248,43 @@ This chart reports milestone state, not implementation effort. A1 is not complet
 Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
 
 
-## Cost-aware routing and usage ledger workstream
+## Phase 11 — Model and Skill Routing Observability
 
-This workstream extends H3 (model gateway) and H5 (operator observability); it does not create a new top-level phase or duplicate the Engineering OS task ledger.
+Phase 11 defines provider-neutral contracts for task classification, difficulty/risk-aware model selection, scope-aware skill retrieval, immutable routing decisions, usage attribution, evaluation and operator observability. The actual router, CLI adapters, telemetry ingestion, dashboard and persistent Hub services remain in the separate AI Coding Hub runtime.
 
-| Milestone | Deliverable | State in this review branch |
-|---|---|---|
-| C6 | Historical usage baseline and routing requirements | In progress |
-| C7 | Normalized append-only usage-event contract | In progress |
-| C8 | Role-based model routing and budget policy | In progress |
-| C9 | Runtime router, pricing snapshots, budget enforcement, and usage ledger | Planned; separate Hub runtime |
-| C10 | Reproducible evaluation, cost dashboard, and controlled rollout | Planned; separate Hub runtime |
+| ID | Deliverable | State | Evidence / next gate |
+|---|---|---|---|
+| R11 | Routing architecture and policy contract | In progress | Architecture, policy schema/example and validation fixture |
+| R12 | Model capability and route registry | In progress | Model/runtime/auth/billing capability fields; no credentials or fixed provider model IDs |
+| R13 | Scope-aware skill discovery and selection | In progress | Candidate/selected/loaded distinction, scope and content-version evidence |
+| R14 | Routing decision and usage telemetry | In progress | Immutable decision and model-usage event schemas/fixtures |
+| R15 | Golden evaluation and benchmark protocol | Planned | Sanitized task dataset and repeatable stratified comparisons |
+| R16 | Operator observability specification | Planned | Trace hierarchy, dashboards, metrics, alerts and retention |
+| R17 | Shadow, canary and adaptive policy governance | Planned | Offline/shadow evaluation, approval-gated promotion and rollback |
 
-The workstream has **5 milestones**: 3 are staged in this draft PR and 2 remain planned. These are milestone states, not effort-weighted completion. See [the detailed five-phase plan](model-routing-evaluation-plan.md).
+### Phase 11 progress
 
-```mermaid
+- Milestones: **4 of 7 in progress; 3 planned; 0 complete**.
+- Contract foundation: architecture, four schemas, example policy, fixtures and validator are included in the review branch.
+- Runtime implementation: **0 of 7**; no live router, provider dispatch, telemetry backend or dashboard is claimed by this repository change.
+- CI validation: pending the branch workflow run and review.
+
+~~~mermaid
 xychart-beta
-  title "Cost-aware routing milestones"
-  x-axis ["In PR", "Planned"]
-  y-axis "Milestones" 0 --> 3
-  bar [3, 2]
-```
+  title "Phase 11 milestone state"
+  x-axis ["In progress", "Planned", "Complete"]
+  y-axis "Milestones" 0 --> 7
+  bar [4, 3, 0]
+~~~
 
-The machine-readable source is `registry/platform-roadmap.json`. Its current snapshot after this addition is 44 milestones: 1 merged, 6 draft-PR, 11 in progress, and 26 planned. The counts include all existing tracks and the five C6–C10 items. They do not imply 44 equal units of engineering effort.
+### Integrated roadmap after Phase 11 planning
 
-The runtime work remains blocked on the existing H0/H3 prerequisites and belongs in the separate AI Coding Hub repository. This public template repository contains only reusable contracts, policy, fixtures, and validation.
+| State | Count | Share |
+|---|---:|---:|
+| Merged | 1 | 2.2% |
+| Open stacked draft PR | 6 | 13.0% |
+| In progress | 12 | 26.1% |
+| Planned | 27 | 58.7% |
+| **Total** | **46** | **100%** |
+
+These are milestone counts, not effort-weighted completion. Phase 11's 4 in-progress items are contract foundations, not completed runtime capabilities. The machine-readable source remains [registry/platform-roadmap.json](../registry/platform-roadmap.json).

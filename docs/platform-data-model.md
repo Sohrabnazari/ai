@@ -128,16 +128,35 @@ SQLite may be used for local prototypes and contract tests, but PostgreSQL is th
 Deduplication is scope-aware and authorization must happen before lookup. Ownership conflicts are computed from normalized path ancestry and access mode; a stale worker cannot write with an expired or superseded fencing token. ProviderExperiment records are evidence, not capability declarations.
 
 
-## Cost-aware routing and usage ledger extension
+## Phase 10 logical entities: Agent Intelligence
 
-The AI Coding Hub owns these additional records:
+These are logical contracts only; they do not require immediate AgentMemory or Hub database migrations.
 
-| Entity | Owner | Required fields / integrity |
+| Entity | Owner | Required fields / invariants |
 |---|---|---|
-| PricingSnapshot | AI Coding Hub | Provider, exact model ID, context band, processing tier, input/output/cache rates, currency, source URL, effective/captured timestamps, content hash |
-| UsageEvent | AI Coding Hub | Project/task/run/agent IDs, role, provider/model/version, transport, request/session ID, token categories, cost basis, pricing snapshot, duration, status |
-| RoutingDecision | AI Coding Hub | Policy version, task class, eligible candidates, selected route, reason code, budget reservation, fallback/escalation decision |
+| AgentProfile | Agent Intelligence registry | Stable role, semver, capabilities, default access, provider adapter compatibility; provider/model route is separate from role |
+| InstructionPattern | Global Brain / shared core | Provider-neutral content, source/provenance, license status, trust/review state, version, owner |
+| WorkflowDefinition | Shared core | Workflow ID/version, inputs, outputs, role requirements, approval gates, provider-neutral steps |
+| ContextPackage | Brain context compiler | Project/task scope, authorized source refs/revisions, trust, compiler/profile version, token budget, omissions, conflicts |
+| ProviderCompatibilityRecord | Agent Intelligence registry | Provider/CLI version, adapter version, tested capabilities, unsupported features, evidence reference and test date |
+| AgentEvaluationRun | Evaluation subsystem | Agent/provider/model versions, fixture set, metric results, safety findings, run evidence and timestamp |
+| ResearchArtifact | Research intake | Source ID/revision, path/digest, license status, capture time, quarantine/review state; raw source remains untrusted |
 
-Usage events are append-only. A retry creates a new run and usage events; it does not overwrite earlier attempts. Unknown token or cost values remain null/unknown and must never be silently coerced to zero. Provider-reported cost, pricing estimates, and subscription-allocated cost are distinct bases.
+Context packages are reproducible manifests, not a new canonical memory store. Their source references resolve through existing Brain authorization. Evaluation and compatibility records are evidence, not promises of universal provider parity.
 
-A usage event may be linked to a parent run and parent agent for subagent attribution. The task outcome is derived from Engineering OS acceptance and verification evidence, not from the model's self-report.
+
+## Phase 11 logical entities: routing and observability
+
+These entities are owned by the AI Coding Hub runtime. The schemas in this repository are contracts and fixtures, not a mandate for immediate migrations.
+
+| Entity | Owner | Required integrity rules |
+|---|---|---|
+| RoutingPolicy | Hub policy registry | Immutable version, approval/status, candidate constraints, safety overrides and bounded retries |
+| RoutingDecision | Hub | Task/project reference, policy/classifier versions, classification vector, candidate eligibility, selected route, reason and confidence |
+| SkillRoutingDecision | Hub consuming Brain registry | Authorized scopes before retrieval; candidate, selected and loaded skills are distinct; skill version/hash retained |
+| RunAttempt | Hub | Immutable attempt; retries create new attempts with parent reference and budget attribution |
+| ModelUsageEvent | Hub | Requested and actual provider/model, runtime/account alias, usage source, billing mode, duration and outcome |
+| TraceEvent | Hub observability | Correlation IDs, redaction, retention and project-level access control |
+| RoutingEvaluation | Evaluation subsystem | Fixture set, policy/model/runtime versions, stratified quality, latency and cost evidence |
+
+The task-to-model trace is task → routing decision → run attempt → agent invocation → model/tool calls and skill loads → verification → evaluation. Observability backends are analysis surfaces, not task or usage sources of truth. Subscription quota, provider API charges and estimated API-equivalent costs must remain separate measures.

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/routing-decision.schema.json",
+  "title": "Immutable model routing decision",
+  "type": "object",
+  "required": ["schema_version", "decision_id", "task_id", "project_id", "policy_id", "policy_version", "classifier_version", "classification", "candidates", "selected_route", "decision_mode", "created_at"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "decision_id": {"type": "string", "minLength": 1},
+    "task_id": {"type": "string", "minLength": 1},
+    "project_id": {"type": "string", "minLength": 1},
+    "policy_id": {"type": "string", "minLength": 1},
+    "policy_version": {"type": "string", "minLength": 1},
+    "classifier_version": {"type": "string", "minLength": 1},
+    "classification": {
+      "type": "object", "required": ["domain", "task_type", "difficulty", "risk", "confidence"],
+      "properties": {
+        "domain": {"type": "string", "minLength": 1},
+        "task_type": {"type": "string", "minLength": 1},
+        "technologies": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "difficulty": {
+          "type": "object", "required": ["reasoning", "scope", "uncertainty", "risk", "verification", "weighted_score"],
+          "properties": {
+            "reasoning": {"type": "integer", "minimum": 1, "maximum": 5},
+            "scope": {"type": "integer", "minimum": 1, "maximum": 5},
+            "uncertainty": {"type": "integer", "minimum": 1, "maximum": 5},
+            "risk": {"type": "integer", "minimum": 1, "maximum": 5},
+            "verification": {"type": "integer", "minimum": 1, "maximum": 5},
+            "weighted_score": {"type": "number", "minimum": 1, "maximum": 5}
+          },
+          "additionalProperties": false
+        },
+        "risk": {"enum": ["low", "medium", "high", "critical"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+      },
+      "additionalProperties": false
+    },
+    "candidates": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["route_alias", "eligible", "reasons"],
+        "properties": {
+          "route_alias": {"type": "string"},
+          "eligible": {"type": "boolean"},
+          "capability_fit": {"type": "number", "minimum": 0, "maximum": 1},
+          "quality_estimate": {"type": "number", "minimum": 0, "maximum": 1},
+          "latency_estimate_ms": {"type": "number", "minimum": 0},
+          "exclusion_code": {"type": "string"},
+          "reasons": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "selected_route": {
+      "type": "object", "required": ["route_alias", "provider", "runtime", "model_alias"],
+      "properties": {
+        "route_alias": {"type": "string"},
+        "provider": {"type": "string"},
+        "runtime": {"type": "string"},
+        "model_alias": {"type": "string"},
+        "account_alias": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "selected_agent_profile": {"type": "string"},
+    "skill_decision_id": {"type": "string"},
+    "reason_codes": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "manual_override": {"type": "boolean"},
+    "override_reason": {"type": "string"},
+    "decision_mode": {"enum": ["production", "shadow", "offline_replay"]},
+    "created_at": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false
+}
