@@ -177,7 +177,7 @@ A reusable, human-governed capability for professional profile audits, evidence-
 - [Account-aware social growth and verified plan entitlements](docs/personal-visibility-account-aware-growth.md)
 - [V8b read-only profile audit and 30-day experiment planner](docs/personal-visibility-v8b.md)
 
-V10.5 adds a local-private account capture and plan-aware report CLI. It records only operator-confirmed plan/entitlement/access facts; it does not connect accounts or perform external actions:
+R10.5 adds a local-private account capture and plan-aware report CLI. It records only operator-confirmed plan/entitlement/access facts; it does not connect accounts or perform external actions:
 
 ```bash
 python3 tools/personal_visibility_accounts.py capture --output "$HOME/.local/state/ai-dev-kit/social-accounts.json"

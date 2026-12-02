@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "replace-with-local-id",
+  "display_name": "",
+  "public_positioning": "",
+  "visibility_preferences": {
+    "career_weight": 50,
+    "personal_weight": 50,
+    "channels": [
+      "linkedin",
+      "github",
+      "personal_website"
+    ],
+    "location_mode": "manual",
+    "home_base": "",
+    "travel_radius_km": 25
+  },
+  "professional": {
+    "headline": "",
+    "target_roles": [],
+    "skills": [],
+    "industries": [],
+    "work_modes": [
+      "remote"
+    ],
+    "target_regions": [],
+    "compensation_preferences": {}
+  },
+  "personal_interests": [],
+  "privacy": {
+    "default_visibility": "private",
+    "public_profile_approved": false,
+    "journal_private_by_default": true,
+    "allow_contact_enrichment": false,
+    "allow_location_personalization": false
+  }
+}
