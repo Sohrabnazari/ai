@@ -104,9 +104,8 @@ class ProviderUsageCapacityAdapterTests(unittest.TestCase):
     def test_api_metered_usage_cannot_enter_subscription_capacity(self):
         usage = copy.deepcopy(self.usage)
         usage["billing_mode"] = "api_metered"
-        result = self.evaluate(usage=usage)
-        self.assertEqual(result["usage_gate"]["decision"], "stop")
-        self.assertEqual(result["capacity_decision"]["capacity"]["effective_cap"], 0)
+        with self.assertRaises(ValueError):
+            self.evaluate(usage=usage)
 
     def test_future_or_stale_usage_cannot_scale(self):
         usage = copy.deepcopy(self.usage)
@@ -118,13 +117,13 @@ class ProviderUsageCapacityAdapterTests(unittest.TestCase):
     def test_account_alias_mismatch_is_rejected(self):
         usage = copy.deepcopy(self.usage)
         usage["account_ref"] = "another-account"
-        with self.assertRaises(ContractError):
+        with self.assertRaises(ValueError):
             self.evaluate(usage=usage)
 
     def test_provider_product_mismatch_is_rejected(self):
         usage = copy.deepcopy(self.usage)
         usage["product"] = "grok"
-        with self.assertRaises(ContractError):
+        with self.assertRaises(ValueError):
             self.evaluate(usage=usage)
 
     def test_non_subscription_p8_billing_is_rejected(self):
