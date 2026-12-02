@@ -1,11 +1,9 @@
 # Changelog
 
-## Unreleased — Phase 12 P8 native Claude account preflight
+## Unreleased — Phase 12 P8 private snapshot writer hardening
 
-- Added a read-only `claude auth status` JSON probe with allowlisted auth fields only.
-- Added guided plan/usage/model confirmation and private local snapshot capture with mode 0600, create-only, symlink and repository-path protections.
-- Manual usage transcription is recorded as observed, never authoritative; P7 remains the dispatch gate.
-- No credentials, raw CLI output, account identifiers, private billing data, or live account quota are stored in Git.
+- Hardened the local unknown-only template writer with repository/symlink rejection, private parent-directory checks, owner-only file mode, no-follow and create-only flags, flush/fsync, and no-overwrite behavior.
+- Kept the writer local-only; it does not inspect provider credentials or store real account details in Git.
 
 ## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
 

@@ -2,7 +2,13 @@ name: Validate AI templates
 
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review]
+    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches:
+      - main
+      - "feat/phase-*"
+      - "feat/ai-native-*"
+      - "fix/phase-12-p8-*"
   workflow_dispatch:
 
 permissions:
@@ -16,6 +22,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Test portable machine profile and export/import
+        run: python3 tests/machine/test_machine.py
+      - name: Test cross-platform machine bootstrap planning and safety
+        run: python3 tests/machine/test_bootstrap.py
+      - name: Test Claude CLI runtime compatibility evidence ledger
+        run: python3 tests/machine/test_claude_cli_compatibility.py
+      - name: Test local account entitlement discovery and plan capture
+        run: python3 tests/machine/test_account_entitlement_discovery.py
+      - name: Test account entitlement inventory and fail-closed routing
+        run: python3 tests/machine/test_account_entitlements.py
+      - name: Validate unverified Claude CLI compatibility fixture
+        run: python3 tools/claude_cli_compatibility.py validate registry/claude-cli-compatibility.example.json
       - name: Validate provider manifests
         run: python3 tests/providers/validate.py
       - name: Validate capability pack manifests
@@ -26,21 +44,7 @@ jobs:
         run: python3 tests/platform/validate_contracts.py
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
-      - name: Validate Phase 13 workstream reconciliation
-        run: python3 tests/platform/validate_phase13_workstreams.py
       - name: Validate Agent Intelligence contracts and research registry
         run: python3 tests/platform/validate_agent_intelligence.py
-      - name: Validate provider routing contracts
-        run: python3 tests/platform/validate_provider_routing.py
-
-      - name: Validate Phase 11 workstream reconciliation
-        run: python3 tests/platform/validate_phase11_workstreams.py
-
-      - name: Validate provider account entitlement inventory
-        run: python3 tests/platform/validate_provider_account_inventory.py
-      - name: Test provider account inventory safety
-        run: python3 tests/platform/test_provider_account_inventory.py
-      - name: Compile provider account probes and tests
-        run: python3 -m py_compile tools/provider_account_probes.py tests/platform/test_provider_account_probes.py
-      - name: Test read-only provider account probes and plan attestation
-        run: python3 tests/platform/test_provider_account_probes.py
+      - name: Validate Claude subscription orchestration contracts
+        run: python3 tests/platform/validate_claude_orchestration.py

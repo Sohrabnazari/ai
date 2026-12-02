@@ -151,12 +151,6 @@ The catalog deliberately does not translate plan tiers into fixed token quotas o
 Official sources and their capture date are recorded in `registry/claude-plan-entitlements.json`. See also [Claude pricing](https://claude.com/pricing), [Claude Code plan access](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [Claude Code usage and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code), and [usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work).
 
 
-## Native Claude auth probe (stacked follow-up)
+## Private snapshot writer hardening (P8 follow-up)
 
-The companion native-discovery PR uses the documented read-only `claude auth status` command. The official CLI reference states that it returns JSON containing login state and `authMethod`; it does not report plan tier or remaining usage. The probe parses only those allowlisted fields, ignores raw output and identifiers, and checks only the presence (never the value) of `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`. It classifies only `authMethod=claude.ai` as subscription authentication; `oauth_token` remains ambiguous because `claude auth login --console` also supports API-usage billing.
-
-After the probe, the operator confirms the plan in Settings > Billing, current usage in `/usage` or Settings > Usage, and model aliases in `/model`. These UI-entered observations are labelled **observed**. They cannot satisfy P7's authoritative usage gate or authorize unattended dispatch. Unknown, stale, near-limit or limit-reached usage remains fail-closed.
-
-The local snapshot is written with mode 0600, create-only behavior, symlink rejection, and a guard against paths inside this public repository. It stores no email, provider account ID, config directory, OAuth token, API key value, raw command output or billing details.
-
-Reference: [Claude Code CLI reference — `claude auth status`](https://code.claude.com/docs/en/cli-reference#cli-commands).
+The `template --output` command writes only an unknown-only synthetic template. It refuses symlink destinations and paths inside this repository, creates private parent directories (mode 0700), creates files exclusively with mode 0600 and `O_NOFOLLOW` where available, flushes and fsyncs the file, and never overwrites an existing snapshot. The CLI does not read account credentials or contact provider endpoints.
