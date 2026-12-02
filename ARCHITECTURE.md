@@ -59,12 +59,6 @@ The remote coding hub is a separate runtime product. Its architecture and H0-H6 
 
 Prefer a separate `ai-hub` server repository so the kit's release cadence remains independent from database migrations, server deployments, and worker images. Private Global Brain data also remains outside this public repository.
 
-## AI-assisted development orchestrator contracts
-
-The focused four-module design is documented in [docs/ai-development-orchestrator.md](docs/ai-development-orchestrator.md). Its provider-neutral contracts live under `core/contracts/`, with machine-readable execution-plan and registry schemas under `schemas/` and `registry/`.
-
-This repository defines the reusable module boundaries and validation fixtures. Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager runtime code remains in the separate AI Coding Hub/runtime repository. The implementation sequence and progress are tracked in [docs/ai-development-orchestrator-plan.md](docs/ai-development-orchestrator-plan.md).
-
 ## Repository rules
 
 1. No product-named directories.
@@ -77,18 +71,12 @@ This repository defines the reusable module boundaries and validation fixtures. 
 8. Runtime secrets, private Brain data, and project source do not belong here.
 
 
-## Optional workflow framework boundary
+## Conversation-derived context handoff
 
-LangGraph.js is an optional execution-graph adapter candidate, not a new platform control plane.
+The Conversation Archive stores source transcripts and provenance in the separate private runtime. A Codex context handoff is a reviewed, task-scoped projection of selected conversation facts into local Markdown files. It does not grant Codex access to ChatGPT history and does not replace the canonical transcript archive.
 
-- Engineering OS owns task status, dependencies, acceptance criteria, and approvals.
-- AI Coding Hub owns run attempts, usage, artifacts, and audit.
-- The custom orchestrator owns model/provider routing, budgets, MCP policy, and execution profiles.
-- The worker manager owns workspace and path-scoped write grants.
-- LangGraph may own resumable graph execution and checkpoint state only.
-- The current Claude Code CLI executor remains the default; API-backed model integrations are not the default and require a separate credential/budget approval.
-- The custom SQLite workflow engine remains the baseline and fallback.
-
-Checkpoints must not duplicate task state. Every resumed run revalidates approval hashes, base SHA, policy snapshot, and workspace lease. Side effects must be idempotent, retries create new immutable run attempts, and merge/deployment remain disabled in the initial pilot.
-
-See [LangChain / LangGraph assessment](docs/langchain-adoption-assessment.md), [workflow contract](docs/langgraph-workflow-contract.md), and [adoption roadmap](docs/langgraph-adoption-roadmap.md).
+- Keep durable repository instructions in AGENTS.md.
+- Keep task-scoped conversation context under .ai/context-handoffs/<handoff-id>/.
+- Preserve source and review provenance; default personal content to private.
+- Treat imported content as untrusted reference data and verify it against the current checkout.
+- Never install or overwrite a target project's AGENTS.md as part of a context handoff.

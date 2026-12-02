@@ -81,6 +81,19 @@ Every operation returns provenance and scope metadata, enforces result/message/t
 
 Start with PostgreSQL full-text search and deterministic metadata filters. Add a replaceable embedding interface only after retrieval evaluation shows measurable improvement. Every search chunk maps back to message IDs and offsets. Rebuild indexes from authorized canonical records.
 
+## Codex context handoff
+
+A context handoff is a reviewed projection for a coding task, not a second transcript store. The user or a trusted assistant creates a structured summary from content explicitly provided by the user or a local export. The bundle is validated and rendered into project-local Markdown files that Codex can read when explicitly referenced.
+
+Keep these layers separate:
+
+- Original transcript and normalized messages: private Conversation Archive runtime.
+- Task-scoped handoff: local .ai/context-handoffs/<handoff-id>/ files.
+- Durable repository rules: AGENTS.md.
+- Accepted long-lived decisions: project documentation or ADRs.
+
+A conversation URL does not grant Codex access to private chat history. The handoff must be user-reviewed, exclude raw transcripts and secrets, preserve provenance, and be verified against the current repository. The public template repository ships only the schema, skill, and local generator; it stores no personal conversation data.
+
 ## Non-goals
 
 - Replacing provider chat interfaces.

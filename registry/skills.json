@@ -12,5 +12,7 @@
   "supervised-feature-development": "skills/supervised-feature-development",
   "supervised-bug-investigation": "skills/supervised-bug-investigation",
   "supervised-code-review": "skills/supervised-code-review",
-  "supervised-release-readiness": "skills/supervised-release-readiness"
+  "supervised-release-readiness": "skills/supervised-release-readiness",
+  "conversation-archive": "skills/conversation-archive",
+  "codex-context-handoff": "skills/codex-context-handoff"
 }

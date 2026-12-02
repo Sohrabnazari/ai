@@ -7,7 +7,6 @@ on:
       - main
       - "feat/phase-*"
       - "feat/ai-native-*"
-      - "feat/ai-dev-*"
 
 permissions:
   contents: read
@@ -28,9 +27,11 @@ jobs:
         run: python3 tests/installer/test_manage.py
       - name: Validate Brain and Engineering OS contracts
         run: python3 tests/platform/validate_contracts.py
+      - name: Validate Phase 9 ingestion, ownership, and H0 contracts
+        run: python3 tests/platform/validate_next_phase.py
+      - name: Validate conversation archive contracts and roadmap
+        run: python3 tests/platform/validate_conversation_archive.py
+      - name: Test Codex context handoff
+        run: python3 -m unittest discover -s tests/platform -p 'test_codex_context_handoff.py' -v
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
-      - name: Validate Brain agent workforce and workflows
-        run: python3 tests/platform/validate_brain_workforce.py
-      - name: Validate AI-assisted development orchestrator
-        run: python3 tests/platform/validate_ai_development_orchestrator.py
