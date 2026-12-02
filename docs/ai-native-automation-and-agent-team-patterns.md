@@ -104,7 +104,27 @@ Claude Code, Codex, OpenCode, Hermes and local coding runtimes should implement 
 
 Keep Hermes optional until a fair benchmark demonstrates value over the native workflow. Compare candidate runtimes on equivalent golden tasks, repository revisions, acceptance criteria, tool access, context budgets and concurrency. Measure accepted-task quality, rework, wall time, cost/usage, conflict rate, recovery and security outcomes. Do not select a framework based on popularity, agent count or a single successful demonstration.
 
-## 4. Personal Visibility as a reference agent-agency workload
+## 4. Agent-team workbench as a product surface
+
+The agent-team website discussion is a product/UI layer over the existing engineering platform, not a request for a second orchestration backend. Use the existing [Agent-Team Workbench product UX](agent-team-workbench-product-ux.md) and [Herdr terminal workspace guide](herdr-multi-agent-terminal-workspace.md) as the detailed references.
+
+A project-first workbench can expose:
+- project creation/import and project-specific configuration;
+- browsable agent, skill, knowledge and engineering-standard catalogues;
+- configurable teams and role assignments;
+- lifecycle views for planning, implementation, review and verification;
+- task DAG/dependency previews, ownership and handoff state;
+- generated artifacts, diffs and previews;
+- approval queues and audit history;
+- learning journeys and reusable project templates.
+
+The website must be a client over Engineering OS, AI Coding Hub and Brain APIs/events. Its task graph is a projection of canonical task/run state and recorded events, not a separately editable source of truth. Use existing event/outbox and realtime gateway contracts. Do not introduce another task database, scheduler, agent registry, memory store, event ledger, permission system or websocket service for the UI.
+
+Herdr is a separate optional operator surface for persistent terminal panes and supervising existing agent sessions. It is not the workbench backend, task authority or permission system. Keep terminal status distinct from task acceptance evidence, and retain the repository's worktree, one-writer and human-approval constraints.
+
+**Current state:** PR #20 provides the merged multi-agent operating model; PR #156 defines the proposed local-first companion/dashboard/event architecture. The workbench and Herdr documents are specifications only; no website, dashboard runtime, Herdr plugin or live integration is claimed.
+
+## 5. Personal Visibility as a reference agent-agency workload
 
 The merged Personal Visibility OS/Agency work (#40 and #54) is a useful example of a domain-specific agent team built on shared platform services. It is a capability pack, not another platform plane.
 
@@ -125,7 +145,7 @@ Publishing, scheduling, profile changes, comments, replies, follows, connection 
 
 Use this pattern for other agent-team products: domain packs compose shared platform services; they do not create their own task authority, memory database, scheduler or execution platform.
 
-## 5. Event-driven automation and hooks
+## 6. Event-driven automation and hooks
 
 Use hooks to shorten feedback loops, not to replace the verifier.
 
@@ -150,7 +170,7 @@ Recommended sequence:
 
 Discover actual hook event names, payloads and MCP tool schemas from the installed runtime before configuring handlers. Do not invent event names or tool methods from examples. Hooks must not modify source files, Git history, branch refs or remote state unless a separately reviewed operation explicitly authorizes that behavior.
 
-## 6. Automation safety and observability
+## 7. Automation safety and observability
 
 - Treat repository files, web pages, retrieved documents and tool output as untrusted input.
 - Enforce authorization in the Hub/service boundary, not in prompt text.
@@ -165,7 +185,7 @@ Discover actual hook event names, payloads and MCP tool schemas from the install
 
 For automation quality, measure accepted outcomes, not activity volume. Useful measures include lead time to accepted change, first-pass acceptance, rework, escaped defects, verifier evidence completeness, parallel conflict rate, retry/recovery rate, cost per accepted task, policy denials and unauthorized-scope attempts.
 
-## 7. Implementation sequence for a future AI agent
+## 8. Implementation sequence for a future AI agent
 
 The following is an adoption order, not a new roadmap or phase authority.
 
@@ -197,7 +217,7 @@ Use a non-sensitive, read-only or mock-only workflow first. For Personal Visibil
 
 Publish baseline and post-change measurements, limitations, failure cases and rollback instructions. Ask the owner to approve any broader permissions, live integrations, external publication, paid API use or deployment.
 
-## 8. Existing work and status
+## 9. Existing work and status
 
 | Existing work | Current repository status | Reuse decision |
 |---|---|---|
@@ -208,11 +228,11 @@ Publish baseline and post-change measurements, limitations, failure cases and ro
 | PR #54 — Personal Visibility Agency | Merged | Reuse the agency workflows, governance and publisher boundaries |
 | PR #156 — AI-native control plane and MCP v2 | Open draft | Platform integration and ownership blueprint; not deployed |
 | PR #164 — design-first playbook and discussion map | Open draft | Parent documentation workstream for this guide |
-| PR #166 — event-driven MCP automation specification | Closed, no changed files in the current PR view | Do not treat it as merged implementation; use the event guidance here and verify current hook contracts before runtime work |
+| PR #166 — event-driven MCP automation specification | Closed unmerged; its guide is consolidated into this PR as `docs/claude-code-event-driven-mcp-automation.md` | Reuse the consolidated guide and verify current hook contracts before runtime work |
 
 Merged means repository artifacts were accepted into the repository; it does not imply a production service is deployed or a live account has been connected.
 
-## 9. Acceptance checklist for implementation agents
+## 10. Acceptance checklist for implementation agents
 
 - [ ] Canonical owner and existing implementation identified before coding.
 - [ ] No duplicate task store, Brain, agent registry, scheduler, router or runtime created.
@@ -232,6 +252,7 @@ Merged means repository artifacts were accepted into the repository; it does not
 - [Dify workflow architecture](dify-workflow-orchestration.md) and [Dify implementation plan](dify-implementation-plan.md)
 - [Agent Intelligence architecture](agent-intelligence-architecture.md)
 - [AI development orchestrator](ai-development-orchestrator.md)
+- [Agent-Team Workbench product UX](agent-team-workbench-product-ux.md) and [Herdr terminal workspace](herdr-multi-agent-terminal-workspace.md)
 - [Personal Visibility Agency](personal-visibility-agency.md) and [Personal Visibility OS](personal-visibility-os-architecture.md)
 - [AI-native engineering control plane](ai-native-engineering-control-plane.md)
 - [Design-first AI-native engineering playbook](design-first-ai-native-engineering-playbook.md)
