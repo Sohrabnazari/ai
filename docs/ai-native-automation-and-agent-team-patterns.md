@@ -102,7 +102,20 @@ Use sequential work when tasks mutate the same contracts, require unresolved des
 
 Claude Code, Codex, OpenCode, Hermes and local coding runtimes should implement the same provider-neutral task, context, tool and evidence contracts.
 
-Keep Hermes optional until a fair benchmark demonstrates value over the native workflow. Compare candidate runtimes on equivalent golden tasks, repository revisions, acceptance criteria, tool access, context budgets and concurrency. Measure accepted-task quality, rework, wall time, cost/usage, conflict rate, recovery and security outcomes. Do not select a framework based on popularity, agent count or a single successful demonstration.
+The Software Agency research also reviewed these upstream patterns:
+
+| Reference | Pattern worth evaluating | Reuse boundary / caution |
+|---|---|---|
+| YouTube-Agency | Agency/department organization and specialist role design | Borrow role separation; do not copy a large fixed bot roster |
+| Cowork Forge | Lifecycle orchestration, durable artifacts and human-facing workbench | Verify state persistence; Engineering OS remains task authority |
+| MetaGPT | SOP-based role collaboration and structured handoffs | SOPs do not enforce permissions, leases or independent verification |
+| cto-agent-team | Dispatch, ownership leases and verification-oriented task execution | Reuse Hub/Engineering OS contracts rather than adding another scheduler |
+| TAKT | Declarative agent topology and workflow configuration | Keep configuration provider-neutral and validate it against canonical role schemas |
+| Agency Swarm | Configurable agent/tool composition and inter-agent communication | Bound message fan-out, tool grants and shared-memory behavior |
+
+These are pattern references, not an adoption decision or an assertion about current upstream quality. Before an implementation agent integrates any candidate, it must re-check the exact repository, license, maintenance activity, API/version, security model, persistence, failure behavior and operating cost.
+
+Keep Hermes optional until a fair benchmark demonstrates value over the native workflow. Compare candidates on equivalent golden tasks, repository revisions, acceptance criteria, tool access, context budgets and concurrency. Measure accepted-task quality, rework, wall time, cost/usage, conflict rate, recovery and security outcomes. Do not select a framework based on popularity, agent count or a single successful demonstration.
 
 ## 4. Agent-team workbench as a product surface
 
@@ -252,7 +265,7 @@ Merged means repository artifacts were accepted into the repository; it does not
 - [Dify workflow architecture](dify-workflow-orchestration.md) and [Dify implementation plan](dify-implementation-plan.md)
 - [Agent Intelligence architecture](agent-intelligence-architecture.md)
 - [AI development orchestrator](ai-development-orchestrator.md)
-- [Software Agency OS and Multi-Agent SDLC](software-agency-os-and-multi-agent-sdlc.md), [Software Agency Department Blueprint](software-agency-department-blueprint.md) and [Herdr terminal workspace](herdr-multi-agent-terminal-workspace.md)
+- [Software Agency Department Blueprint](software-agency-department-blueprint.md), [AI-native discussion-to-implementation map](ai-native-discussion-to-implementation-map.md) and [Herdr terminal workspace](herdr-multi-agent-terminal-workspace.md)
 - [Personal Visibility Agency](personal-visibility-agency.md) and [Personal Visibility OS](personal-visibility-os-architecture.md)
 - [AI-native engineering control plane](ai-native-engineering-control-plane.md)
 - [Design-first AI-native engineering playbook](design-first-ai-native-engineering-playbook.md)
