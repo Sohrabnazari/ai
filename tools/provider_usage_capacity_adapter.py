@@ -126,10 +126,10 @@ def map_auth_source(method: str, confidence: str) -> str:
     }.get(method, "unknown")
 
 
-def map_usage_signal(gate: dict) -> dict:
+def map_usage_signal(gate: dict, source_verified: bool) -> dict:
     signal = gate["usage_signal"]
     decision = gate["decision"]
-    if decision in {"needs_human", "stop"}:
+    if not source_verified or decision in {"needs_human", "stop"}:
         return {
             "state": "unavailable" if signal["state"] == "unavailable" else "unknown",
             "source": "unknown",
@@ -155,7 +155,35 @@ def map_usage_signal(gate: dict) -> dict:
     }
 
 
-def build_ephemeral_snapshot(p8: dict, evidence: dict, gate: dict) -> tuple[dict, bool]:
+def usage_source_is_verified(gate: dict, source_matrix: dict) -> bool:
+    """Require a source-registry approval before trusting automated usage."""
+    source_ids = {
+        "openai": "openai_chatgpt" if gate["product"] == "chatgpt" else "openai_codex",
+        "anthropic": "anthropic_claude",
+        "xai": "xai_grok",
+        "cursor": "cursor",
+        "google": "google_gemini",
+    }
+    source_id = source_ids.get(gate["provider"])
+    provider_record = next(
+        (item for item in source_matrix.get("providers", []) if item.get("id") == source_id),
+        None,
+    )
+    if not provider_record:
+        return False
+    expected_source = {
+        "official_api_verified": "official_account_api",
+        "provider_cli_verified": "provider_cli",
+    }.get(provider_record.get("adapter_status"))
+    return bool(
+        expected_source
+        and gate["usage_signal"]["source"] == expected_source
+        and gate["usage_signal"]["confidence"] == "authoritative"
+    )
+
+
+def build_ephemeral_snapshot(p8: dict, evidence: dict, gate: dict,
+                             source_matrix: dict | None = None) -> tuple[dict, bool, bool]:
     validate_p8_snapshot(p8)
     validate_capacity_evidence(evidence)
 
@@ -170,6 +198,8 @@ def build_ephemeral_snapshot(p8: dict, evidence: dict, gate: dict) -> tuple[dict
 
     plan = p8["plan"]
     auth = p8["authentication"]
+    source_matrix = source_matrix or load(ROOT / "registry/account-entitlement-source-matrix.json")
+    usage_source_verified = usage_source_is_verified(gate, source_matrix)
     plan_source = map_plan_source(plan["evidence_source"])
     plan_verified = (
         plan["confidence"] in {"authoritative", "observed"}
@@ -228,6 +258,7 @@ def build_ephemeral_snapshot(p8: dict, evidence: dict, gate: dict) -> tuple[dict
             evidence["operator_enabled"]
             and p8["account_state"] == "available"
             and parallel_verified
+            and usage_source_verified
         ),
         "authentication": {
             "state": auth_state,
@@ -247,7 +278,7 @@ def build_ephemeral_snapshot(p8: dict, evidence: dict, gate: dict) -> tuple[dict
             "catalog_version": "p8-1.0.0",
             "observed_at": plan_time,
         },
-        "usage": map_usage_signal(gate),
+        "usage": map_usage_signal(gate, usage_source_verified),
         "runtime": evidence["runtime"],
         "limits": {
             "provider_tier_max_sessions": account_parallel_cap,
@@ -268,17 +299,17 @@ def build_ephemeral_snapshot(p8: dict, evidence: dict, gate: dict) -> tuple[dict
             "raw_usage_exports_saved": False,
         },
     }
-    return snapshot, parallel_verified
+    return snapshot, parallel_verified, usage_source_verified
 
 
 def evaluate_provider_capacity(p8: dict, evidence: dict, usage_evidence: dict, policy: dict,
-                               *, now=None, previous_cap=1,
+                               *, now=None, source_matrix=None, previous_cap=1,
                                consecutive_authoritative_observations=0,
                                canary_successes=0, operator_approved=False) -> dict:
     validate_policy(policy)
     now = timestamp(now) if isinstance(now, str) else (now or datetime.now(timezone.utc))
     gate = evaluate_usage_gate(usage_evidence, now=now)
-    snapshot, parallel_verified = build_ephemeral_snapshot(p8, evidence, gate)
+    snapshot, parallel_verified, usage_source_verified = build_ephemeral_snapshot(p8, evidence, gate, source_matrix)
     result = evaluate_account(
         snapshot, p8["account_ref"], policy, now=now, previous_cap=previous_cap,
         consecutive_authoritative_observations=consecutive_authoritative_observations,
@@ -286,7 +317,10 @@ def evaluate_provider_capacity(p8: dict, evidence: dict, usage_evidence: dict, p
     )
     if not parallel_verified:
         result["reason_codes"] = sorted(set(result["reason_codes"]) | {"parallel_sessions_entitlement_unverified"})
+    if not usage_source_verified:
+        result["reason_codes"] = sorted(set(result["reason_codes"]) | {"provider_usage_adapter_not_verified"})
     result.update({
+        "provider_usage_source_verified": usage_source_verified,
         "decision_id": f"capacity-{p8['snapshot_id']}-{evidence['capacity_evidence_id']}-{gate['decision_id']}",
         "p8_snapshot_id": p8["snapshot_id"],
         "p13_capacity_evidence_id": evidence["capacity_evidence_id"],
