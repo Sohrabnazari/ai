@@ -31,6 +31,7 @@ The goal is not maximum autonomy or agent count. It is more accepted engineering
 |---|---|---|---|---|
 | Design-first engineering and video-derived principles | Design interview, explicit assumptions, domain glossary, contracts, acceptance examples | [Design-first playbook](design-first-ai-native-engineering-playbook.md), [control plane](ai-native-engineering-control-plane.md), PR #156 and PR #164 | Reduces ambiguity, rework and agent interpretation drift | Implement the D2 templates in the existing skill/pack system; do not create a new workflow engine |
 | Second Brain upgrade | Source-preserving knowledge, project/global scope, retrieval, provenance, governed promotion | [Second Brain Core](second-brain-core-architecture.md), [Brain taxonomy](brain-taxonomy.md), [Second Brain API and adapter contract](second-brain-core-api-contract.md), PR #156 | Better context reuse, fewer repeated investigations, traceable decisions and less context waste | Extend the existing Brain contracts and local-first capture path; preserve canonical source ownership |
+| Workstation HDD/SSD and source preservation | HDD originals, SSD application/index/cache, guarded stable links, non-destructive migration, incremental processing | [Workstation storage runbook](second-brain-core-workstation-storage.md), [Second Brain Core architecture](second-brain-core-architecture.md), merged PR #56 | Keeps source files durable while making agent retrieval fast; prevents accidental writes to missing disks or destructive migration | Implement only the documented read-only discovery, mount guard, verified copy/symlink, provenance and incremental ingestion steps; obtain private host evidence before changing a workstation |
 | Jev + AvalAI | Typed decision signals and provider-neutral model access | PR #163; Jev/AvalAI decision contract and schemas on `feat/jev-avalai-decision-routing-2026-12-02` | Separates classification/risk/decision support from execution; enables provider choice without binding the platform to one model vendor | Complete the bounded adapter and shadow evaluation only after contract review; never let Jev override deterministic policy |
 | Agent-framework comparison | A replaceable runtime adapter behind stable task, context and tool contracts | [Agent Intelligence](agent-intelligence-architecture.md), [orchestrator](ai-development-orchestrator.md), [Agent Intelligence architecture](agent-intelligence-architecture.md) and [AI development orchestrator](ai-development-orchestrator.md) | Avoids framework lock-in and makes quality/cost/reliability comparisons possible | Benchmark candidate runtimes on the same golden tasks before adopting one |
 | Hermes Agent assessment | Optional execution runtime for parallel work, independent review, persistent sessions/skills and scheduled maintenance | Existing Hermes adapter/benchmark work and Agent Intelligence contracts | May improve parallel throughput and persistent work, if quality and coordination gains exceed overhead | Keep Hermes optional; use isolated worktrees and compare against native Claude Code/Codex/OpenCode workflows |
@@ -74,6 +75,23 @@ AgentMemory can capture local sessions and hook events, but it must submit throu
 - Retrieval can be measured against golden queries instead of judged by anecdotes.
 - Memory promotion becomes reviewable and reversible.
 - The system can begin with files and indexes, then add retrieval and graph capabilities only when evidence supports them.
+
+### Workstation storage: preserve originals, optimize the working set
+
+The November 28 storage discussion is already implemented as a reusable Phase 1 contract/runbook in merged PR #56. Treat that work as canonical rather than creating another storage design.
+
+- **HDD:** authoritative local archive for imported originals and large source data. Original files are read-only to agents by default.
+- **SSD:** application workspace, PostgreSQL data, extracted text and document structure, indexes, embeddings, durable outbox and disposable cache.
+- **Stable access:** expose HDD originals through a configured SSD-visible symbolic link. Validate canonical paths and reject traversal or symlink escapes; a link is not a security boundary.
+- **Mount safety:** every writer checks the exact mount point, filesystem and configured UUID before writing. If the disk is absent or the wrong disk is mounted, fail closed; never write into the empty mount-point directory.
+- **Migration:** inventory and copy first, verify file counts and SHA-256 hashes, switch the link only after verification, retain the source through the acceptance window, and require separate approval plus an independent backup before cleanup. Do not default to `mv` or `rsync --delete`.
+- **Ingestion:** preserve source hashes and locators, separate extraction from canonical metadata, and incrementally invalidate/rebuild derived content when a source changes. Do not infer deletion from a temporarily unavailable mount.
+- **Agent interfaces:** REST, MCP and CLI are adapters over the same domain services; they must not duplicate search, authorization or ingestion rules.
+- **Cloud processing:** local discovery/extraction comes first. Cloud upload is denied by default for private/restricted data until the exact operation, payload and provider are authorized. A consumer subscription is not evidence of API entitlement.
+
+The runbook's paths are placeholders. A future implementation agent must first use read-only discovery and operator-provided host configuration; it must not guess disk UUIDs, edit `/etc/fstab`, format devices, move files, or change ownership recursively. The public repository contains contracts and testable helpers, not personal source files, filesystem identifiers or credentials.
+
+This storage boundary is an AI-native engineering concern, not just disk housekeeping: agents need fast derived context without owning or mutating the source of truth. Keeping originals immutable and derived indexes rebuildable makes ingestion, retrieval, re-indexing, provenance and rollback safer.
 
 ## 4. Jev and AvalAI: decision support is not execution authority
 
