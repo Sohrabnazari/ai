@@ -511,7 +511,7 @@ Use [AI-Native Automation and Agent-Team Patterns](ai-native-automation-and-agen
 Before creating a branch, inspect the canonical pack, registry, schema, roadmap and current PR state. Implement only a missing vertical slice. Start with a read-only or synthetic workflow, retain existing state owners, and require owner approval for broader permissions, live accounts, paid API use, publication or deployment. The companion guide is prescriptive about boundaries; the linked architecture and runtime contracts remain authoritative if details conflict.
 
 
-## 12. Software Agency department workflow
+## 17. Software Agency department workflow
 
 The Software Agency OS discussion is now specified as a reusable department profile in [Software Agency Department Blueprint](software-agency-department-blueprint.md). It composes existing Brain, Engineering OS, Agent Intelligence, Hub, worker and companion contracts into a gated lifecycle: lead intake → qualification → discovery → solution/estimate → human-approved proposal → kickoff → requirements/architecture → delivery → independent QA/security → human-approved release → handover/support → reviewed learning.
 
