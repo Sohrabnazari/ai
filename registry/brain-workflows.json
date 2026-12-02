@@ -1,0 +1,197 @@
+{
+  "schema_version": "1.0.0",
+  "workflows": [
+    {
+      "id": "research-to-knowledge",
+      "name": "Research to Knowledge",
+      "purpose": "Convert authorized source material into provenance-backed draft knowledge.",
+      "trigger": "source_ingested",
+      "steps": [
+        {
+          "id": "discover",
+          "agent_id": "researcher",
+          "depends_on": [],
+          "input_contract": "source-intake",
+          "output_contract": "source-candidates",
+          "approval_required": false
+        },
+        {
+          "id": "extract",
+          "agent_id": "knowledge-extractor",
+          "depends_on": [
+            "discover"
+          ],
+          "input_contract": "source-candidates",
+          "output_contract": "knowledge-draft",
+          "approval_required": false
+        },
+        {
+          "id": "validate",
+          "agent_id": "knowledge-validator",
+          "depends_on": [
+            "extract"
+          ],
+          "input_contract": "knowledge-draft",
+          "output_contract": "validation-report",
+          "approval_required": false
+        },
+        {
+          "id": "curate",
+          "agent_id": "knowledge-curator",
+          "depends_on": [
+            "validate"
+          ],
+          "input_contract": "validated-knowledge-draft",
+          "output_contract": "canonical-write-proposal",
+          "approval_required": true,
+          "approval_reason": "Canonical knowledge mutation or cross-scope promotion requires human review."
+        }
+      ],
+      "terminal_outputs": [
+        "source-record",
+        "knowledge-draft",
+        "validation-report",
+        "canonical-write-proposal"
+      ],
+      "human_gates": [
+        "canonical-write",
+        "global-promotion"
+      ]
+    },
+    {
+      "id": "goal-to-learning-journey",
+      "name": "Goal to Learning Journey",
+      "purpose": "Create an evidence-backed curriculum and adapt it from assessed work.",
+      "trigger": "goal_created",
+      "steps": [
+        {
+          "id": "analyze-gap",
+          "agent_id": "skill-gap-analyst",
+          "depends_on": [],
+          "input_contract": "learning-goal",
+          "output_contract": "skill-gap",
+          "approval_required": false
+        },
+        {
+          "id": "design",
+          "agent_id": "learning-architect",
+          "depends_on": [
+            "analyze-gap"
+          ],
+          "input_contract": "learning-goal-and-gap",
+          "output_contract": "learning-journey-draft",
+          "approval_required": true,
+          "approval_reason": "Learner confirms objectives, scope, and estimated effort."
+        },
+        {
+          "id": "teach",
+          "agent_id": "tutor",
+          "depends_on": [
+            "design"
+          ],
+          "input_contract": "active-learning-module",
+          "output_contract": "guided-practice",
+          "approval_required": false
+        },
+        {
+          "id": "assess",
+          "agent_id": "assessor",
+          "depends_on": [
+            "teach"
+          ],
+          "input_contract": "submitted-exercise",
+          "output_contract": "assessment-evidence",
+          "approval_required": false
+        },
+        {
+          "id": "review-progress",
+          "agent_id": "progress-analyst",
+          "depends_on": [
+            "assess"
+          ],
+          "input_contract": "verified-progress-events",
+          "output_contract": "roadmap-adjustment-proposal",
+          "approval_required": true,
+          "approval_reason": "Learner approves material changes to goals or journey scope."
+        }
+      ],
+      "terminal_outputs": [
+        "learning-journey",
+        "assessment-evidence",
+        "progress-recommendation"
+      ],
+      "human_gates": [
+        "journey-activation",
+        "goal-change"
+      ]
+    },
+    {
+      "id": "knowledge-to-content",
+      "name": "Knowledge to Content",
+      "purpose": "Transform approved knowledge into reviewed multi-channel drafts and optionally publish an exact approved revision.",
+      "trigger": "knowledge_approved",
+      "steps": [
+        {
+          "id": "select-angle",
+          "agent_id": "content-strategist",
+          "depends_on": [],
+          "input_contract": "approved-knowledge-set",
+          "output_contract": "content-brief",
+          "approval_required": false
+        },
+        {
+          "id": "write",
+          "agent_id": "content-writer",
+          "depends_on": [
+            "select-angle"
+          ],
+          "input_contract": "approved-content-brief",
+          "output_contract": "channel-drafts",
+          "approval_required": false
+        },
+        {
+          "id": "editorial-review",
+          "agent_id": "editorial-reviewer",
+          "depends_on": [
+            "write"
+          ],
+          "input_contract": "channel-drafts",
+          "output_contract": "editorial-review-report",
+          "approval_required": false
+        },
+        {
+          "id": "visual-brief",
+          "agent_id": "visual-brief-designer",
+          "depends_on": [
+            "editorial-review"
+          ],
+          "input_contract": "approved-draft-outline",
+          "output_contract": "visual-production-brief",
+          "approval_required": false
+        },
+        {
+          "id": "publish",
+          "agent_id": "publisher",
+          "depends_on": [
+            "editorial-review",
+            "visual-brief"
+          ],
+          "input_contract": "approved-immutable-revision",
+          "output_contract": "publication-receipt",
+          "approval_required": true,
+          "approval_reason": "External publication requires explicit approval bound to the exact content revision hash."
+        }
+      ],
+      "terminal_outputs": [
+        "content-brief",
+        "channel-drafts",
+        "visual-production-brief",
+        "publication-receipt"
+      ],
+      "human_gates": [
+        "content-approval",
+        "publication-approval"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "usage_id": "usage-fixture-001",
+  "task_id": "task-fixture-001",
+  "run_id": "run-fixture-001",
+  "provider_id": "claude-code",
+  "model_id": null,
+  "adapter_version": "0.1.0",
+  "cli_version": null,
+  "auth_mode": "native_subscription",
+  "billing_mode": "subscription",
+  "input_tokens": null,
+  "output_tokens": null,
+  "reported_cost_usd": null,
+  "cost_confidence": "unavailable",
+  "usage_source": "unavailable",
+  "recorded_at": "2026-11-29T12:00:00Z"
+}

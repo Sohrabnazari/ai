@@ -89,3 +89,21 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+- Added safe project attachment for selected skills and Claude instruction/profile projection.
+- Reused the existing dependency-aware pack installer instead of duplicating pack ownership or rollback logic.
+- Preserved existing project-owned instruction files, Claude settings, and MCP configuration; no implicit settings merge or permission grant.
+- Added hash-owned attachment lock, backups, drift detection, rollback, and regression tests.
+
+
+- Added a versioned Claude Code runtime compatibility snapshot and sanitized evidence importer.
+- Reused the existing Haiku preflight harness rather than creating a duplicate runtime smoke runner.
+- Added explicit per-capability evidence status; untested subagent/worktree/cancellation/resume behavior remains not_run.
+- Added schema, synthetic fixture, validator, CI step, and Phase 12 P6 documentation.
+
+
+- Added a versioned Claude Code runtime compatibility snapshot and sanitized evidence importer.
+- Reused the existing Haiku preflight harness rather than creating a duplicate runtime smoke runner.
+- Added explicit per-capability evidence status; untested subagent/worktree/cancellation/resume behavior remains not_run.
+- Added schema, synthetic fixture, validator, CI step, and Phase 12 P6 documentation.

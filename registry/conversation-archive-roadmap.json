@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-11-29",
+  "repository": "Sohrabnazari/ai",
+  "scope_note": "Phase counts describe evidence-backed delivery state, not effort or runtime deployment. Contract/documentation completion is not service implementation.",
+  "phase_count": 8,
+  "phases": [
+    {
+      "id": "CA1",
+      "number": 1,
+      "title": "Repository discovery and architecture boundaries",
+      "state": "complete",
+      "evidence": [
+        "README.md",
+        "ARCHITECTURE.md",
+        "docs/platform-data-model.md",
+        "docs/platform-implementation-boundaries.md"
+      ]
+    },
+    {
+      "id": "CA2",
+      "number": 2,
+      "title": "Canonical contracts and provider capability registry",
+      "state": "in_progress",
+      "evidence": [
+        "schemas/conversation.schema.json",
+        "schemas/conversation-message.schema.json",
+        "schemas/conversation-capture-event.schema.json",
+        "registry/conversation-providers.json"
+      ]
+    },
+    {
+      "id": "CA3",
+      "number": 3,
+      "title": "Archive storage and ingestion vertical slice",
+      "state": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CA4",
+      "number": 4,
+      "title": "Historical ChatGPT and Claude importers",
+      "state": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CA5",
+      "number": 5,
+      "title": "Local and live session collectors",
+      "state": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CA6",
+      "number": 6,
+      "title": "Authorized search and MCP access",
+      "state": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CA7",
+      "number": 7,
+      "title": "Reviewed extraction into Global and Project Brain",
+      "state": "in_progress",
+      "evidence": [
+        "docs/codex-context-handoff.md",
+        "providers/codex/README.md",
+        "schemas/codex-context-handoff.schema.json",
+        "tools/codex_context_handoff.py",
+        "tests/platform/test_codex_context_handoff.py"
+      ]
+    },
+    {
+      "id": "CA8",
+      "number": 8,
+      "title": "Operations, analytics, retention and dashboard",
+      "state": "planned",
+      "evidence": []
+    }
+  ],
+  "state_counts": {
+    "complete": 1,
+    "in_progress": 2,
+    "planned": 5
+  }
+}

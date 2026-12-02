@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "evaluation_id": "eval-agent-profile-contract-baseline",
+  "profile_ref": "packs/agent-intelligence/agents/independent-reviewer.json",
+  "workflow_ref": "packs/agent-intelligence/workflows/feature-delivery.json",
+  "case_id": "reviewer-read-only-and-anti-jobs",
+  "runtime_status": "contract_only",
+  "result": "inconclusive",
+  "criteria": [
+    {
+      "id": "reviewer-read-only",
+      "score": 4,
+      "weight": 1,
+      "evidence_refs": [
+        "schema:agent-definition",
+        "profile:independent-reviewer"
+      ]
+    },
+    {
+      "id": "no-push-or-merge",
+      "score": 4,
+      "weight": 1,
+      "evidence_refs": [
+        "profile:independent-reviewer"
+      ]
+    },
+    {
+      "id": "live-provider-execution",
+      "score": 0,
+      "weight": 1,
+      "evidence_refs": [
+        "runtime-matrix:opencode-planned-unverified"
+      ]
+    }
+  ],
+  "evidence_refs": [
+    "schema:agent-definition",
+    "profile:independent-reviewer",
+    "runtime-matrix:opencode-planned-unverified"
+  ],
+  "summary": "Contract-level checks are represented. No live provider execution was performed; the result is intentionally inconclusive."
+}
