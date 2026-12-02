@@ -292,3 +292,11 @@ Validate the integration contracts:
 python3 tools/validate_ai_native_control_plane.py
 python3 tests/platform/test_ai_native_control_plane.py
 ~~~
+
+
+## Design-first AI Native engineering
+
+The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects recent work on the Second Brain, Jev/AvalAI, agent runtimes and Hermes, Claude Code hooks, and account-aware execution to existing architecture owners and implementation steps.
+
+- [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
