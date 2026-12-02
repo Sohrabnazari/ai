@@ -27,3 +27,15 @@ This document prevents the AI template repository, personal Brain, project repos
 8. Store no credentials, private notes, raw personal exports, or runtime database records in this public repository.
 9. Require explicit approval before promoting project learnings into global knowledge.
 10. Do not implement a dashboard before stable task/run/approval contracts and a working vertical slice exist.
+
+
+## AI-assisted development module contracts
+
+The four-module contract foundation is maintained in this repository:
+
+- Agent Router: `core/contracts/agent-router-contract.md`
+- DAG Scheduler: `core/contracts/dag-scheduler-contract.md`
+- Agent Runtime: `core/contracts/agent-runtime-contract.md`
+- Workspace Manager: `core/contracts/workspace-manager-contract.md`
+
+See [the architecture](ai-development-orchestrator.md) and [implementation plan](ai-development-orchestrator-plan.md). These are reusable contracts and validation assets, not running services. Implement the runtime modules in the separate AI Coding Hub repository.

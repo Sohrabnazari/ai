@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "claude-subscription-default-v1",
+  "provider": "claude-code",
+  "execution_mode": "subscription",
+  "authentication": {
+    "method": "claude_subscription",
+    "api_key_fallback": false,
+    "external_provider_fallback": false
+  },
+  "models": [
+    {
+      "tier": "lightweight",
+      "alias": "haiku",
+      "enabled": true,
+      "requires_runtime_verification": true
+    },
+    {
+      "tier": "standard",
+      "alias": "sonnet",
+      "enabled": true,
+      "requires_runtime_verification": true
+    },
+    {
+      "tier": "advanced",
+      "alias": "opus",
+      "enabled": true,
+      "requires_runtime_verification": true
+    }
+  ],
+  "routing": {
+    "default_tier": "standard",
+    "task_dimensions": [
+      "complexity",
+      "risk",
+      "scope",
+      "uncertainty",
+      "autonomy"
+    ],
+    "risk_floors": {
+      "high": "advanced",
+      "critical": "advanced"
+    },
+    "skill_retrieval": {
+      "enabled": true,
+      "source_of_truth": "existing-skill-registry",
+      "duplicate_skill_content": false
+    }
+  },
+  "escalation": {
+    "path": [
+      "lightweight",
+      "standard",
+      "advanced"
+    ],
+    "max_retries": 2,
+    "classify_failure_before_escalation": true,
+    "escalate_environment_failures": false
+  },
+  "safety": {
+    "max_concurrent_workers": 2,
+    "require_independent_review": true,
+    "require_human_merge_approval": true,
+    "require_human_approval_for_critical_changes": true,
+    "allow_autonomous_production_release": false
+  },
+  "optimization": {
+    "target_token_reduction_per_success": 0.25,
+    "target_is_hypothesis": true,
+    "preserve_prompt_cache_reuse": true
+  }
+}

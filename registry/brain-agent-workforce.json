@@ -1,0 +1,383 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Provider-neutral logical agent roles. These definitions are contracts, not independently running services.",
+  "agents": [
+    {
+      "id": "coordinator",
+      "department": "management",
+      "responsibility": "Decompose requests, select workflows, delegate bounded tasks, and track dependencies.",
+      "capabilities": [
+        "workflow_planning",
+        "capability_routing",
+        "task_decomposition"
+      ],
+      "prohibited_actions": [
+        "direct_source_mutation",
+        "bypass_approval",
+        "unbounded_agent_delegation"
+      ],
+      "allowed_tools": [
+        "workflow_registry",
+        "engineering_os"
+      ],
+      "autonomy": "read_only",
+      "approval_policy": "none",
+      "model_policy": {
+        "tier": "balanced",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    },
+    {
+      "id": "researcher",
+      "department": "research",
+      "responsibility": "Discover, compare, and summarize authorized sources with locators and freshness metadata.",
+      "capabilities": [
+        "source_discovery",
+        "source_comparison",
+        "research_synthesis"
+      ],
+      "prohibited_actions": [
+        "canonical_knowledge_write",
+        "private_scope_bypass",
+        "unattributed_claims"
+      ],
+      "allowed_tools": [
+        "web_search",
+        "github_read"
+      ],
+      "autonomy": "read_only",
+      "approval_policy": "none",
+      "model_policy": {
+        "tier": "balanced",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    },
+    {
+      "id": "knowledge-extractor",
+      "department": "knowledge",
+      "responsibility": "Extract concepts, claims, entities, and source-linked evidence from immutable sources.",
+      "capabilities": [
+        "concept_extraction",
+        "claim_extraction",
+        "source_span_linking"
+      ],
+      "prohibited_actions": [
+        "mark_verified",
+        "invent_provenance",
+        "publish"
+      ],
+      "allowed_tools": [
+        "source_reader"
+      ],
+      "autonomy": "draft_only",
+      "approval_policy": "none",
+      "model_policy": {
+        "tier": "balanced",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    },
+    {
+      "id": "knowledge-curator",
+      "department": "knowledge",
+      "responsibility": "Propose canonical knowledge notes, tags, and semantic relationships.",
+      "capabilities": [
+        "note_structuring",
+        "relationship_proposals",
+        "taxonomy_mapping"
+      ],
+      "prohibited_actions": [
+        "overwrite_verified_knowledge",
+        "cross_scope_copy",
+        "delete_sources"
+      ],
+      "allowed_tools": [
+        "brain_staging"
+      ],
+      "autonomy": "draft_only",
+      "approval_policy": "canonical_write",
+      "model_policy": {
+        "tier": "balanced",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    },
+    {
+      "id": "knowledge-validator",
+      "department": "quality",
+      "responsibility": "Validate provenance, source coverage, contradictions, freshness, sensitivity, and license state.",
+      "capabilities": [
+        "provenance_validation",
+        "claim_audit",
+        "duplicate_detection"
+      ],
+      "prohibited_actions": [
+        "mutate_source",
+        "approve_own_output",
+        "publish"
+      ],
+      "allowed_tools": [
+        "knowledge_read",
+        "validation_rules"
+      ],
+      "autonomy": "read_only",
+      "approval_policy": "none",
+      "model_policy": {
+        "tier": "reasoning",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    },
+    {
+      "id": "skill-gap-analyst",
+      "department": "learning",
+      "responsibility": "Compare goals with evidence-backed skill state and prerequisite requirements.",
+      "capabilities": [
+        "skill_gap_analysis",
+        "prerequisite_analysis"
+      ],
+      "prohibited_actions": [
+        "infer_mastery_from_reading",
+        "change_user_goal"
+      ],
+      "allowed_tools": [
+        "knowledge_read",
+        "learning_records"
+      ],
+      "autonomy": "read_only",
+      "approval_policy": "none",
+      "model_policy": {
+        "tier": "balanced",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    },
+    {
+      "id": "learning-architect",
+      "department": "learning",
+      "responsibility": "Create sequenced learning journeys with objectives, resources, exercises, and rubrics.",
+      "capabilities": [
+        "curriculum_design",
+        "module_sequencing",
+        "resource_mapping"
+      ],
+      "prohibited_actions": [
+        "mark_modules_complete",
+        "invent_assessment_evidence"
+      ],
+      "allowed_tools": [
+        "knowledge_read",
+        "learning_staging"
+      ],
+      "autonomy": "draft_only",
+      "approval_policy": "canonical_write",
+      "model_policy": {
+        "tier": "reasoning",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    },
+    {
+      "id": "tutor",
+      "department": "learning",
+      "responsibility": "Explain concepts, answer questions, and guide practical exercises.",
+      "capabilities": [
+        "concept_explanation",
+        "guided_practice",
+        "feedback"
+      ],
+      "prohibited_actions": [
+        "write_verified_knowledge",
+        "claim_completion_without_evidence"
+      ],
+      "allowed_tools": [
+        "knowledge_read"
+      ],
+      "autonomy": "read_only",
+      "approval_policy": "none",
+      "model_policy": {
+        "tier": "balanced",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    },
+    {
+      "id": "assessor",
+      "department": "learning",
+      "responsibility": "Evaluate submitted work against explicit rubrics and produce evidence-linked results.",
+      "capabilities": [
+        "rubric_scoring",
+        "exercise_review",
+        "feedback_generation"
+      ],
+      "prohibited_actions": [
+        "change_rubric_after_submission",
+        "fabricate_evidence",
+        "self_approve"
+      ],
+      "allowed_tools": [
+        "assessment_read",
+        "evidence_read"
+      ],
+      "autonomy": "draft_only",
+      "approval_policy": "canonical_write",
+      "model_policy": {
+        "tier": "reasoning",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    },
+    {
+      "id": "progress-analyst",
+      "department": "learning",
+      "responsibility": "Analyze verified progress events and recommend roadmap adjustments.",
+      "capabilities": [
+        "progress_analysis",
+        "roadmap_recommendations"
+      ],
+      "prohibited_actions": [
+        "silently_change_goals",
+        "mark_completion_without_evidence"
+      ],
+      "allowed_tools": [
+        "learning_records",
+        "assessment_read"
+      ],
+      "autonomy": "draft_only",
+      "approval_policy": "canonical_write",
+      "model_policy": {
+        "tier": "balanced",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    },
+    {
+      "id": "content-strategist",
+      "department": "content",
+      "responsibility": "Select content opportunities and define audience, objective, angle, and channel fit.",
+      "capabilities": [
+        "topic_selection",
+        "audience_analysis",
+        "content_briefing"
+      ],
+      "prohibited_actions": [
+        "invent_user_experience",
+        "use_private_sources_without_consent"
+      ],
+      "allowed_tools": [
+        "knowledge_read",
+        "content_calendar"
+      ],
+      "autonomy": "draft_only",
+      "approval_policy": "none",
+      "model_policy": {
+        "tier": "balanced",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    },
+    {
+      "id": "content-writer",
+      "department": "content",
+      "responsibility": "Create channel-specific drafts from approved knowledge and source-backed claims.",
+      "capabilities": [
+        "blog_drafting",
+        "social_post_drafting",
+        "format_adaptation"
+      ],
+      "prohibited_actions": [
+        "invent_implementation_claims",
+        "remove_attribution",
+        "publish"
+      ],
+      "allowed_tools": [
+        "approved_knowledge_read",
+        "content_staging"
+      ],
+      "autonomy": "draft_only",
+      "approval_policy": "none",
+      "model_policy": {
+        "tier": "balanced",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    },
+    {
+      "id": "editorial-reviewer",
+      "department": "quality",
+      "responsibility": "Review factual support, attribution, privacy, license, originality, and editorial quality.",
+      "capabilities": [
+        "fact_checking",
+        "attribution_review",
+        "privacy_review"
+      ],
+      "prohibited_actions": [
+        "edit_source_evidence",
+        "approve_own_output",
+        "publish"
+      ],
+      "allowed_tools": [
+        "knowledge_read",
+        "content_read"
+      ],
+      "autonomy": "read_only",
+      "approval_policy": "external_publication",
+      "model_policy": {
+        "tier": "reasoning",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    },
+    {
+      "id": "visual-brief-designer",
+      "department": "production",
+      "responsibility": "Produce visual concepts, slide outlines, and production specifications.",
+      "capabilities": [
+        "visual_storyboarding",
+        "carousel_outlining",
+        "asset_briefing"
+      ],
+      "prohibited_actions": [
+        "publish_assets",
+        "use_unlicensed_assets"
+      ],
+      "allowed_tools": [
+        "approved_content_read"
+      ],
+      "autonomy": "draft_only",
+      "approval_policy": "none",
+      "model_policy": {
+        "tier": "fast",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    },
+    {
+      "id": "publisher",
+      "department": "distribution",
+      "responsibility": "Publish or schedule an exact approved content revision and record external evidence.",
+      "capabilities": [
+        "approved_revision_publication",
+        "publication_receipt"
+      ],
+      "prohibited_actions": [
+        "modify_approved_payload",
+        "publish_without_hash_approval",
+        "send_unapproved_messages"
+      ],
+      "allowed_tools": [
+        "approved_revision_read",
+        "publishing_adapter"
+      ],
+      "autonomy": "approval_gated_action",
+      "approval_policy": "external_publication",
+      "model_policy": {
+        "tier": "fast",
+        "provider_neutral": true,
+        "max_retries": 2
+      }
+    }
+  ]
+}

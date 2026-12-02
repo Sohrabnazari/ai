@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "production_id": "ahriman-60s-pilot",
+  "title": "The Path of Ahriman — 60-second cinematic proof of concept",
+  "purpose": "game-cinematic",
+  "target_duration_seconds": 60,
+  "output_profile": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "container": "mp4",
+    "aspect_ratio": "16:9"
+  },
+  "languages": [
+    "en"
+  ],
+  "creative_brief": "An original game-cinematic proof of concept. Establish a fictional regime's broadcast, reveal contradictory evidence, and end on the moral question of justice becoming vengeance. Use original or explicitly licensed assets only.",
+  "scenes": [
+    {
+      "id": "broadcast",
+      "duration_seconds": 12,
+      "visual_direction": "Fictional state broadcast with original insignia and archival-style framing.",
+      "narration": "A fictional state broadcast introduces the official account.",
+      "on_screen_text": [
+        "OFFICIAL BROADCAST"
+      ],
+      "audio_direction": "Original synthetic announcer voice and restrained radio texture.",
+      "required_assets": [
+        "original-fictional-seal"
+      ]
+    },
+    {
+      "id": "street",
+      "duration_seconds": 24,
+      "visual_direction": "Night street confrontation, silhouettes and controlled camera movement.",
+      "narration": "The protagonist discovers evidence contradicting the broadcast.",
+      "audio_direction": "Original ambience and sound effects; no recognizable commercial music.",
+      "required_assets": [
+        "original-street-background"
+      ]
+    },
+    {
+      "id": "question",
+      "duration_seconds": 24,
+      "visual_direction": "Quiet close-up, deliberate pause, final title.",
+      "narration": "What is worse, my son? To die a good man, or to live long enough to become a monster?",
+      "on_screen_text": [
+        "THE PATH OF AHRIMAN"
+      ],
+      "audio_direction": "Original voice performance and restrained score.",
+      "required_assets": [
+        "original-character-art"
+      ]
+    }
+  ],
+  "toolchain": {
+    "orchestrator": "openmontage",
+    "renderer": "hyperframes",
+    "voice": "voicestudio",
+    "versions": {}
+  },
+  "assets": [
+    {
+      "asset_id": "original-fictional-seal",
+      "source": "created for this pilot",
+      "license_status": "user_owned",
+      "consent_status": "not_applicable"
+    },
+    {
+      "asset_id": "original-street-background",
+      "source": "to be created or explicitly licensed",
+      "license_status": "unknown",
+      "consent_status": "not_applicable"
+    },
+    {
+      "asset_id": "original-character-art",
+      "source": "to be created or explicitly licensed",
+      "license_status": "unknown",
+      "consent_status": "not_applicable"
+    }
+  ],
+  "approval": {
+    "human_approval_required": true,
+    "max_estimated_cost_usd": 5,
+    "voice_clone_consent_required": true,
+    "approval_checkpoints": [
+      "concept",
+      "script",
+      "generated-assets",
+      "final-render",
+      "publish"
+    ]
+  }
+}
