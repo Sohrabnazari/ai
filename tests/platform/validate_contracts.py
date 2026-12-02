@@ -46,6 +46,8 @@ def validate(instance: Any, schema: dict[str, Any], path: str) -> None:
     if expected_type and not type_checks[expected_type](instance):
         raise ValueError(f"{path}: expected {expected_type}")
 
+    if "not" in schema and matches(instance, schema["not"]):
+        raise ValueError(f"{path}: matched a forbidden schema")
     if "const" in schema and instance != schema["const"]:
         raise ValueError(f"{path}: expected constant {schema['const']!r}")
     if "enum" in schema and instance not in schema["enum"]:
@@ -141,6 +143,21 @@ def main() -> None:
     initiative = validate_fixture("initiative.json", "initiative.schema.json")
     task = validate_fixture("engineering-task.json", "engineering-task.schema.json")
     transition = validate_fixture("task-transition.json", "task-transition.schema.json")
+    ingest_event = validate_fixture("source-ingest-event.json", "source-ingest-event.schema.json")
+    ownership_claim = validate_fixture("ownership-claim.json", "ownership-claim.schema.json")
+    h0_provider = validate_fixture("h0-spike-evidence.example.json", "h0-spike-evidence.schema.json")
+    h0_worker = validate_fixture("h0-worker-spike.example.json", "h0-spike-evidence.schema.json")
+    for evidence in (h0_provider, h0_worker):
+        if evidence["status"] == "passed" and (
+            evidence.get("exit_code") != 0 or not evidence.get("evidence_refs")
+        ):
+            fail("passed H0 evidence requires exit_code 0 and evidence_refs")
+        if evidence["status"] == "failed" and not (
+            evidence.get("evidence_refs") or evidence.get("notes")
+        ):
+            fail("failed H0 evidence requires evidence_refs or diagnostic notes")
+    if h0_provider["provider"] == "docker-worker" or h0_worker["provider"] != "docker-worker":
+        fail("H0 provider and worker fixtures must use matching provider identities")
 
     if knowledge["scope"] == "project" and "owner_project_id" not in knowledge:
         fail("project-scoped knowledge requires owner_project_id")
@@ -166,6 +183,12 @@ def main() -> None:
         fail("dependency-cycle regression fixture was not rejected")
     if initiative["project_id"] != project["id"] or task["project_id"] != project["id"]:
         fail("initiative and task fixtures must belong to the fixture project")
+    if ingest_event["source_id"] != source["id"] or ingest_event["raw_content_sha256"] != source["content_sha256"]:
+        fail("ingestion event must bind to its immutable source record and raw content hash")
+    if ownership_claim["project_id"] != task["project_id"] or ownership_claim["task_id"] != task["id"]:
+        fail("ownership claim must belong to the task and project fixture")
+    if ownership_claim["access_mode"] == "exclusive_write" and not ownership_claim["paths"]:
+        fail("exclusive write claims require paths")
     if source["id"] not in knowledge["source_ids"]:
         fail("knowledge fixture must reference its source fixture")
 
@@ -190,7 +213,7 @@ def main() -> None:
     if task["status"] not in states:
         fail("task fixture status is not a declared state")
 
-    print("Validated taxonomy, state machine, 6 contract fixtures, and cross-record invariants.")
+    print("Validated taxonomy, state machine, 10 contract fixtures, H0 evidence rules, and cross-record invariants.")
 
 
 if __name__ == "__main__":

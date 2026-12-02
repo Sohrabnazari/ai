@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "inventory_id": "local-account-inventory-example",
+  "captured_at": "2026-11-29T00:00:00Z",
+  "storage_scope": "local_private",
+  "accounts": [],
+  "privacy": {
+    "credentials_saved": false,
+    "account_identifiers_saved": false,
+    "emails_saved": false,
+    "cookies_saved": false,
+    "raw_usage_exports_saved": false
+  }
+}

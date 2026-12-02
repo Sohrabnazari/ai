@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "claude-opus-advisor-haiku-workers-v1",
+  "provider": "claude-code",
+  "execution_mode": "local-cli",
+  "roles": {
+    "advisor": "opus",
+    "implementer": "haiku",
+    "explorer": "haiku",
+    "reviewer": "haiku",
+    "verifier": "haiku",
+    "documentation": "haiku"
+  },
+  "requirements": {
+    "require_operator_preflight_pass": true,
+    "preflight_scenario": "bounded_workspace_edit",
+    "exact_provider_and_alias_match": true
+  },
+  "fallback": {
+    "provider_fallback": false,
+    "model_fallback": false
+  },
+  "authority": {
+    "task_state_source": "engineering-os",
+    "tools_granted_by_router": false,
+    "write_scope_granted_by_router": false
+  }
+}

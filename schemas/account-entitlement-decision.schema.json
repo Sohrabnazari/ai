@@ -21,7 +21,8 @@
     "dispatch_authorized",
     "subscription_only",
     "api_fallback_allowed",
-    "external_provider_fallback_allowed"
+    "external_provider_fallback_allowed",
+    "max_concurrent_sessions"
   ],
   "properties": {
     "schema_version": {
@@ -103,7 +104,8 @@
           "role_policy_invalid",
           "unsupported_agent_role",
           "role_model_mismatch"
-        ]
+        ],
+        "type": "string"
       }
     },
     "decision_scope": {
@@ -126,6 +128,11 @@
     },
     "external_provider_fallback_allowed": {
       "const": false
+    },
+    "max_concurrent_sessions": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
     },
     "requested_role": {
       "type": [

@@ -151,63 +151,53 @@ The catalog deliberately does not translate plan tiers into fixed token quotas o
 Official sources and their capture date are recorded in `registry/claude-plan-entitlements.json`. See also [Claude pricing](https://claude.com/pricing), [Claude Code plan access](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [Claude Code usage and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code), and [usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work).
 
 
-## P9 — Tier-aware dispatch evaluator
+## P9 — Tier-aware entitlement decision evaluator
 
-The evaluator is a separate deterministic layer over the P8 Claude account snapshot, catalog and routing policy. It returns a decision; it does not launch work, switch accounts, or change billing.
+P9 consumes the P8 Claude account evidence and returns a deterministic dispatch eligibility decision. It is deliberately separate from the live AI Coding Hub scheduler.
 
-Run it against a private local snapshot:
+### Decision inputs and gates
 
-```bash
-python3 tools/account_entitlement_decision.py \
-  --snapshot ~/.local/share/ai-dev-kit/private/claude-entitlement.json \
-  --model sonnet
+- Subscription status must be active or trial; expired/suspended subscriptions are blocked and unknown status requires human review.
+- Authentication must be verified and no older than 60 minutes. An API-key environment ambiguity blocks the subscription-only route.
+- Plan evidence must be verified and no older than 7 days.
+- Requested model alias must appear in the exact current Claude Code model observation, no older than 24 hours. Plan tier never grants access to Opus, Fable, or another alias.
+- Usage must be authoritative and no older than 15 minutes. Unknown/estimated usage requires human review; an authoritative limit pauses.
+- API billing and external-provider fallback are disabled. The plan catalog's maximum concurrency remains two; premium tier does not raise it.
+
+### Decision states
+
+| Decision | Meaning |
+|---|---|
+| eligible | Fresh authentication, active subscription, verified plan, requested model, and authoritative available usage |
+| needs_human | Missing, stale, unknown, estimated, near-limit, or ambiguous evidence |
+| paused | Authoritative usage says the limit is reached |
+| blocked | Unsupported provider/auth, API-key ambiguity, expired/suspended plan, non-subscription billing, or requested model absent from runtime evidence |
+
+### P9 artifacts and validation
+
+- Decision contract: schemas/account-entitlement-decision.schema.json
+- Local evaluator: tools/account_entitlement_decision.py
+- Regression suite: tests/machine/test_account_entitlement_decision.py (26 tests)
+- CI: the existing Phase 12 entitlement workflow now compiles and runs P9 in addition to P7/P8 checks.
+
+Run the local evaluator with a private snapshot outside Git:
+
+~~~bash
+python3 tools/account_entitlement_decision.py --snapshot ~/.config/ai-dev-kit/accounts/claude-primary.json --model sonnet
 python3 tests/machine/test_account_entitlement_decision.py
-```
-
-### Eligibility gates
-
-A Claude subscription dispatch is eligible only when all of the following are true:
-
-1. `auth_method=claude_subscription`, authentication state is `verified`, and authentication evidence is at most 60 minutes old.
-2. Subscription status is `active` or `trial`; expired/suspended subscriptions are blocked.
-3. Plan evidence is verified, sourced from Claude Settings > Billing or a Team admin, and at most 7 days old. Manual/unknown sources require human review.
-4. The installed Claude Code `/model` output contains the exact requested alias and is at most 24 hours old.
-5. Usage evidence is authoritative, comes from a supported usage surface, and is at most 15 minutes old.
-6. Usage near limit requires human review; limit reached pauses dispatch.
-7. Fable is not authorized by the main Claude Code usage state; a separate Fable usage signal is required.
-
-The evaluator distinguishes `eligible`, `needs_human`, `paused`, and `blocked`. It never treats token counts or API-equivalent cost as subscription allowance.
-
-### Premium-tier workload growth
-
-| Account tier | Workload band | Dispatch behavior |
-|---|---|---|
-| Pro | Bounded | Standard workload; requested model still requires runtime evidence |
-| Max | Balanced | Broader workload band; exact model still requires runtime evidence |
-| Ultra, verified | Sustained | Weekly-only usage window when verified; exact model and current usage still required |
-| Ultra, unverified | Sustained with conservative guard | Retain five-hour and weekly usage window |
-| Free / expired / separately billed | Not eligible for subscription dispatch | Block or require a separately approved billing workflow |
-
-P9 does not set a concurrency value and never authorizes dispatch. Its output requires a separate Phase 13 capacity decision. PR #105 owns account/global capacity calculation; scale-up requires tested runtime capacity, two fresh authoritative usage observations, successful canaries and explicit operator approval.
-
-### P9 delivery status
-
-| Measure | Status |
-|---|---:|
-| Contract sub-phases with artifacts | 5/6 (83.3%) |
-| Accepted sub-phases | 0/6 |
-| Live account verification | 0 |
-| Hub dispatch integration | 0/1 |
-| Dispatch authorized by P9 | No — always false |
-| Capacity check required | Yes |
-| Capacity authority | Phase 13 subscription-account capacity engine |
-
-~~~mermaid
-xychart-beta
-  title "P9 delivery evidence"
-  x-axis ["Contract/tool", "Tests + CI", "Hub runtime"]
-  y-axis "Steps" 0 --> 2
-  bar [1, 1, 0]
 ~~~
 
-The synthetic decision fixture is test data only. It does not represent the user's account or remaining usage.
+The synthetic Max/Ultra/unknown fixtures are test data only. They do not represent the operator's real plan, remaining quota, authentication, or model access.
+
+### P9 delivery progress
+
+| Sub-phase | Deliverable | Artifact state | Live runtime |
+|---|---|---|---|
+| P9.1 | Reuse P8 account snapshot and dated plan catalog | Present | Not implemented |
+| P9.2 | Fresh auth, active-plan and billing-mode gates | Present | Not implemented |
+| P9.3 | Exact runtime model capability gate | Present | Not implemented |
+| P9.4 | Authoritative usage and pause/needs-human states | Present | Not implemented |
+| P9.5 | Decision schema, evaluator, 26 tests, CI and docs | Present; CI pending | Not implemented |
+| P9.6 | Hub dispatch integration and live account adapter | Planned | Not implemented |
+
+**P9 artifact coverage: 5/6 (83.3%). Live runtime integration: 0/1.** CI and owner review remain gates. No account was inspected and no provider task was dispatched.

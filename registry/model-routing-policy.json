@@ -1,0 +1,217 @@
+{
+  "schemaVersion": "1.0.0",
+  "policyId": "claude-ultra-default-routing",
+  "description": "Claude subscription-first routing policy with explicit opt-in external providers.",
+  "defaultExecution": {
+    "provider": "claude-code",
+    "billingMode": "subscription",
+    "allowExternalProviders": false,
+    "requireApprovalForBillableApi": true,
+    "allowUnapprovedFallback": false
+  },
+  "models": [
+    {
+      "id": "haiku",
+      "tier": "fast",
+      "taskClasses": [
+        "exploration",
+        "classification",
+        "documentation",
+        "bounded-low-risk"
+      ],
+      "enabled": true,
+      "requiresRuntimeAvailabilityCheck": true
+    },
+    {
+      "id": "sonnet",
+      "tier": "balanced",
+      "taskClasses": [
+        "standard-implementation",
+        "tests",
+        "refactoring",
+        "api-integration"
+      ],
+      "enabled": true,
+      "requiresRuntimeAvailabilityCheck": true
+    },
+    {
+      "id": "opus",
+      "tier": "high-reasoning",
+      "taskClasses": [
+        "architecture",
+        "security",
+        "high-uncertainty",
+        "complex-debugging",
+        "independent-review"
+      ],
+      "enabled": true,
+      "requiresRuntimeAvailabilityCheck": true
+    },
+    {
+      "id": "fable",
+      "tier": "exceptional",
+      "taskClasses": [
+        "exceptional"
+      ],
+      "enabled": false,
+      "disabledReason": "Enable only after the installed runtime confirms model availability and an explicit policy change is reviewed.",
+      "requiresRuntimeAvailabilityCheck": true
+    }
+  ],
+  "routingFeatures": [
+    "subject",
+    "complexity",
+    "risk",
+    "scope",
+    "uncertainty",
+    "verificationStrength",
+    "runtimeAvailability",
+    "budgetApproval"
+  ],
+  "executionLimits": {
+    "initialMaxConcurrentWorkers": 2,
+    "hardMaxConcurrentWorkers": 2,
+    "maxRetriesPerTask": 2,
+    "requireDisjointWriteScopes": true,
+    "requireHumanApprovalForMerge": true
+  },
+  "escalation": {
+    "onLowConfidence": "stop-and-request-review",
+    "onCapabilityMismatch": "stop-and-request-review",
+    "onValidationFailure": "retry-within-budget-then-escalate",
+    "onBudgetExceeded": "stop-and-request-approval",
+    "onProviderUnavailable": "stop-no-fallback"
+  },
+  "externalProviderPolicy": {
+    "mode": "explicit-opt-in-per-task",
+    "requireDeclaredBudget": true,
+    "requireApprovalForPaidApi": true,
+    "handoffPackageSchema": "../schemas/provider-handoff-package.schema.json"
+  },
+  "targets": {
+    "tokensPerSuccessfulTaskReduction": 0.25,
+    "throughputIncrease": 0.33,
+    "firstPassValidationRate": 0.85,
+    "duplicateExplorationReduction": 0.5,
+    "unnecessaryEscalationReduction": 0.3
+  },
+  "measurement": {
+    "separateMeasuredUsageFromApiEquivalentEstimate": true,
+    "separateSubscriptionAllowanceFromBillableCost": true,
+    "requiredPercentiles": [
+      "p50",
+      "p95"
+    ]
+  },
+  "$schema": "../schemas/model-routing-policy.schema.json",
+  "schema_version": "1.0.0",
+  "policy_id": "cost-aware-engineering-defaults",
+  "updated_at": "2026-11-29",
+  "objective": "Minimize cost per successfully verified engineering task subject to quality, security, and human approval gates.",
+  "advisor": {
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "invocation_points": [
+      "initial_plan",
+      "milestone_review",
+      "final_pr_review"
+    ],
+    "read_only": true
+  },
+  "defaults": {
+    "max_parallel_workers": 3,
+    "max_worker_correction_attempts": 2,
+    "max_escalation_steps": 1,
+    "require_disjoint_owner_files": true,
+    "require_independent_review": true,
+    "require_verifier_evidence": true,
+    "allow_silent_model_escalation": false
+  },
+  "monthly_budget_usd": {
+    "total": 200,
+    "routine_workers": 70,
+    "advisor": 75,
+    "escalation": 25,
+    "buffer": 30,
+    "note": "Proposed hard cap only. Historical usage snapshot exceeds this envelope; tune only after per-model attribution."
+  },
+  "routes": [
+    {
+      "role": "explorer",
+      "default": {
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5"
+      },
+      "fallback": {
+        "provider": "openai",
+        "model": "gpt-6-luna"
+      },
+      "escalation": {
+        "provider": "openai",
+        "model": "gpt-6-1-terra"
+      }
+    },
+    {
+      "role": "implementer",
+      "default": {
+        "provider": "openai",
+        "model": "gpt-6-luna"
+      },
+      "fallback": {
+        "provider": "anthropic",
+        "model": "claude-sonnet-5-5"
+      },
+      "escalation": {
+        "provider": "openai",
+        "model": "gpt-6-1-terra"
+      }
+    },
+    {
+      "role": "reviewer",
+      "default": {
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5"
+      },
+      "fallback": {
+        "provider": "openai",
+        "model": "gpt-6-luna"
+      },
+      "escalation": {
+        "provider": "anthropic",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "role": "verifier",
+      "default": {
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5"
+      },
+      "fallback": {
+        "provider": "openai",
+        "model": "gpt-6-luna"
+      },
+      "escalation": null
+    },
+    {
+      "role": "independent_second_opinion",
+      "default": {
+        "provider": "xai",
+        "model": "grok-4-3"
+      },
+      "fallback": {
+        "provider": "xai",
+        "model": "grok-4-7"
+      },
+      "escalation": null
+    }
+  ],
+  "eligibility_requirements": [
+    "provider_and_model_available",
+    "transport_and_auth_mode_allowed",
+    "project_data_policy_satisfied",
+    "region_and_billing_route_verified",
+    "task_budget_reserved",
+    "pricing_snapshot_current_or_cost_marked_unknown"
+  ]
+}

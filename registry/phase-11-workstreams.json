@@ -1,0 +1,293 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_date": "2026-11-29",
+  "repository": "Sohrabnazari/ai",
+  "based_on_branch": "feat/phase-11-adaptive-provider-routing-2026-11-29",
+  "purpose": "Reconcile overlapping Phase 11 routing, Claude efficiency, usage, skill-routing, and orchestration PRs without duplicating runtime ownership or counting draft PR work as merged.",
+  "repository_boundary": {
+    "this_repository": "Reusable distribution artifacts: architecture, contracts, schemas, fixtures, provider manifests, skills, packs, validators, and CI.",
+    "runtime_owner": "Separate AI Coding Hub runtime repository",
+    "runtime_implemented_here": false
+  },
+  "phase_numbering_policy": "Phase numbers in extension PRs are workstream-local labels. Do not sum their phase counts as distinct global platform phases or create duplicate roadmap milestones for overlapping contracts.",
+  "workstreams": [
+    {
+      "id": "provider-routing-handoff",
+      "title": "Provider-neutral routing and cross-provider handoff",
+      "pr": 50,
+      "head": "feat/phase-11-adaptive-provider-routing-2026-11-29",
+      "base": "feat/agent-intelligence-compatibility-phase-10-2026-11-29",
+      "snapshot_state": "open_draft",
+      "milestones": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8"
+      ],
+      "overlap_group": "routing-foundation",
+      "role": "Canonical provider adapter, hard eligibility, subscription/API boundary, usage provenance, and handoff contract.",
+      "depends_on": [],
+      "next_gate": "Review R1 contracts and complete H0 provider/worker evidence before runtime H1-H4."
+    },
+    {
+      "id": "claude-subscription-orchestration",
+      "title": "Claude subscription-only orchestration and usage efficiency",
+      "pr": 37,
+      "head": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29",
+      "base": "feat/agent-intelligence-compatibility-phase-10-2026-11-29",
+      "snapshot_state": "open_draft",
+      "milestones": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "overlap_group": "claude-efficiency-routing",
+      "role": "Canonical Claude-only subscription policy, model capability discovery, task scoring, escalation, and bounded orchestration contract.",
+      "depends_on": [
+        "provider-routing-handoff"
+      ],
+      "next_gate": "Review policy and usage semantics; do not claim runtime allowance integration."
+    },
+    {
+      "id": "claude-ultra-efficiency",
+      "title": "Claude Ultra token and workflow efficiency",
+      "pr": 51,
+      "head": "feat/claude-ultra-efficiency-2026-11-29",
+      "base": "feat/agent-intelligence-compatibility-phase-10-2026-11-29",
+      "snapshot_state": "open_draft",
+      "milestones": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "overlap_group": "claude-efficiency-routing",
+      "role": "Complementary efficiency pack, skill, normalized cache/usage baseline, and benchmark protocol; overlaps the C1-C7 labels and parts of PR37.",
+      "depends_on": [
+        "claude-subscription-orchestration"
+      ],
+      "next_gate": "Reconcile duplicate policy/schema/roadmap artifacts with PR37; retain distinct benchmark and installable-skill value."
+    },
+    {
+      "id": "model-skill-routing-observability",
+      "title": "Model and skill routing observability contracts",
+      "pr": 43,
+      "head": "feat/model-skill-routing-observability-phase-11-2026-11-29",
+      "base": "feat/agent-intelligence-compatibility-phase-10-2026-11-29",
+      "snapshot_state": "open_draft",
+      "milestones": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7"
+      ],
+      "overlap_group": "routing-foundation",
+      "role": "Cross-cutting task classification, scope-aware skill routing, immutable routing decisions, telemetry, evaluation, and operator observability.",
+      "depends_on": [
+        "provider-routing-handoff",
+        "claude-subscription-orchestration"
+      ],
+      "next_gate": "Use shared R1 adapter/usage contracts and align duplicate routing-policy and usage schemas."
+    },
+    {
+      "id": "cost-aware-usage-ledger",
+      "title": "Cost-aware routing and usage accounting",
+      "pr": 26,
+      "head": "feat/cost-aware-model-routing-usage-ledger-2026-11-29",
+      "base": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29",
+      "snapshot_state": "open_draft",
+      "milestones": [
+        "U1",
+        "U2",
+        "U3",
+        "U4",
+        "U5"
+      ],
+      "overlap_group": "routing-foundation",
+      "role": "Usage ledger, cost reconciliation, budget reservation, and evaluation; stacked on PR37 and not a second router.",
+      "depends_on": [
+        "claude-subscription-orchestration",
+        "model-skill-routing-observability"
+      ],
+      "next_gate": "Reconcile usage-event schemas and ensure subscription usage is never inferred from API-equivalent cost."
+    },
+    {
+      "id": "claude-first-routing-legacy",
+      "title": "Earlier Claude-first routing and efficiency contracts",
+      "pr": 31,
+      "head": "feat/claude-ultra-routing-efficiency-2026-11-29",
+      "base": "feat/project-template-engine-2026-11",
+      "snapshot_state": "open_draft",
+      "milestones": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11"
+      ],
+      "overlap_group": "claude-efficiency-routing",
+      "role": "Earlier broad synthesis with routing, telemetry, handoff, and efficiency artifacts; overlaps PR37, PR43, and PR50.",
+      "depends_on": [
+        "claude-subscription-orchestration",
+        "model-skill-routing-observability",
+        "provider-routing-handoff"
+      ],
+      "next_gate": "Compare unique artifacts and either extract missing value or close as superseded after owner review."
+    },
+    {
+      "id": "agent-orchestrator-contracts",
+      "title": "Four-module AI development orchestrator foundation",
+      "pr": 53,
+      "head": "feat/ai-dev-orchestrator-core-2026-11-29",
+      "base": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+      "snapshot_state": "open_draft",
+      "milestones": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5",
+        "O6"
+      ],
+      "overlap_group": "runtime-orchestration",
+      "role": "Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager contracts; does not implement live services.",
+      "depends_on": [
+        "provider-routing-handoff",
+        "model-skill-routing-observability"
+      ],
+      "next_gate": "Consume the shared routing contracts and existing Engineering OS task/evidence state; keep runtime in AI Coding Hub."
+    },
+    {
+      "id": "personal-toolchain-profile",
+      "title": "Personal AI toolchain profile, skills, and MCP integration",
+      "pr": 29,
+      "head": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+      "base": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+      "snapshot_state": "open_draft",
+      "milestones": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6"
+      ],
+      "overlap_group": "provider-profile-variants",
+      "role": "Local toolchain inventory and profile projection; its Claude/Grok example is a distinct optional profile, not the one-Claude-only default.",
+      "depends_on": [
+        "provider-routing-handoff"
+      ],
+      "next_gate": "Keep user-specific slots and Grok disabled unless explicitly opted into; no credentials in the template repository."
+    },
+    {
+      "id": "claude-grok-profile-variant",
+      "title": "Claude Pro and Grok subscription profile",
+      "pr": 27,
+      "head": "feat/claude-grok-subscription-orchestration-2026-11-29",
+      "base": "main",
+      "snapshot_state": "open_draft",
+      "milestones": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "overlap_group": "provider-profile-variants",
+      "role": "Separate opt-in Claude+Grok profile; conflicts with the current single Claude Ultra initial policy if treated as default.",
+      "depends_on": [
+        "provider-routing-handoff"
+      ],
+      "next_gate": "Keep separate from the Claude Ultra default; verify plan assumptions and provider CLI compatibility before enabling."
+    }
+  ],
+  "overlap_groups": [
+    {
+      "id": "claude-efficiency-routing",
+      "workstreams": [
+        "claude-subscription-orchestration",
+        "claude-ultra-efficiency",
+        "claude-first-routing-legacy"
+      ],
+      "risk": "Duplicate model-routing policy, C1-C7 labels, usage schemas, and roadmap updates."
+    },
+    {
+      "id": "routing-foundation",
+      "workstreams": [
+        "provider-routing-handoff",
+        "model-skill-routing-observability",
+        "cost-aware-usage-ledger"
+      ],
+      "risk": "Overlapping adapter, routing-decision, skill-routing, usage, budget, and evaluation contracts."
+    },
+    {
+      "id": "runtime-orchestration",
+      "workstreams": [
+        "agent-orchestrator-contracts"
+      ],
+      "risk": "Runtime code must remain separate from this reusable distribution repository."
+    },
+    {
+      "id": "provider-profile-variants",
+      "workstreams": [
+        "personal-toolchain-profile",
+        "claude-grok-profile-variant"
+      ],
+      "risk": "These are optional local profiles and must not silently widen the Claude-only default."
+    }
+  ],
+  "next_actions": [
+    {
+      "id": "N1",
+      "owner": "PR review",
+      "action": "Review the overlapping Phase 11 draft PRs and select canonical shared policy and schema sources.",
+      "status": "ready"
+    },
+    {
+      "id": "N2",
+      "owner": "H0 operator environment",
+      "action": "Execute the ten provider/worker discovery scenarios and record real evidence; existing runbooks are protocol, not execution.",
+      "status": "blocked_on_operator_runtime"
+    },
+    {
+      "id": "N3",
+      "owner": "AI Coding Hub runtime",
+      "action": "After H0 approval, implement H1 control plane, H2 isolated workers, H3 Claude native-subscription adapter, then H4 orchestration and handoff.",
+      "status": "blocked_on_h0"
+    },
+    {
+      "id": "N4",
+      "owner": "This repository",
+      "action": "Keep reusable contracts, compatibility fixtures, packs, skills, and CI validators aligned with the selected runtime contract versions.",
+      "status": "ongoing"
+    }
+  ],
+  "progress_semantics": {
+    "open_draft_prs_are_merged": false,
+    "contract_artifacts_are_runtime_completion": false,
+    "phase_counts_are_effort_weighted": false,
+    "runtime_execution_claimed": false
+  }
+}
