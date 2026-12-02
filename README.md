@@ -310,3 +310,10 @@ The design-first playbook turns the engineering principles into a repeatable wor
 
 
 The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md) guide connects Dify workflows, AIDA-derived specialist roles, Personal Visibility agency packs, runtime evaluation and event-driven hooks into one implementation sequence. It reuses existing platform authorities and does not introduce another orchestrator or task store.
+
+
+## Context engineering for AI-native development
+
+The [AI-Native Context Engineering Operating Model](docs/ai-native-context-engineering-operating-model.md) explains how repository instructions, progressive skills, task packets, governed memory, hybrid retrieval, GraphRAG and code intelligence should work together. It defines ownership, context selection, evidence/provenance, security boundaries, evaluation and an implementation sequence for future agents.
+
+This is an integration specification, not a new memory product or runtime. It reuses the existing Brain, Engineering OS, AI Coding Hub and skill/pack owners.
