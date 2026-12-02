@@ -318,3 +318,56 @@ python3 tools/claude_release_account.py \
 The evaluator checks per-capability official source status, exact plan tier, billing mode, fresh authentication, exact feature/model evidence, credit opt-in where required, authoritative usage no older than 15 minutes, and the installed CLI minimum. It returns `conditional` for capabilities whose only source is the supplied newsletter (including the desktop setup wizard, `/storage`, and `/usage` repair UI) even if the account has a paid tier. This is intentional: account premium level never overrides missing product evidence.
 
 When multiple accounts qualify, the report returns `operator_must_choose`; it does not automatically switch identities, rotate accounts, pool quotas, or fall back to API billing. A single eligible account is surfaced as a candidate only; this tool never dispatches a task. Real snapshots must remain outside Git.
+
+## Account-aware runtime readiness
+
+The release adoption plan is paired with an offline evaluator that consumes two independent private inputs:
+
+- The existing P8 account snapshot establishes opaque account identity, subscription billing mode, verified plan tier/label, account availability, and authentication freshness.
+- The runtime-evidence record captures installed Claude Code version, supported surfaces/commands, exact feature/model observations, current usage, and billing/reset evidence.
+
+A plan label is not proof of a feature. Dispatch also rejects operator-asserted-only authentication, plan, or runtime-version provenance; those observations may be recorded for review but cannot authorize readiness. Cloud environment setup is gated to active, verified Pro, Max, or Ultra subscription accounts, a current runtime feature observation, and fresh authoritative usage. Fable 5.2 requires the exact claude-fable-5-2 model alias and a separate billing gate. Pro/Team Standard's promotional allowance is expired. Max/Ultra/Team Premium have included Fable usage with a separate weekly limit; legacy reset eligibility is an optional bonus and is confirmed separately in current Settings > Usage evidence. Explicitly enabled usage credits are a separate opt-in billing path. Team Premium requires the exact verified label; generic Team and Team Standard do not inherit Premium reset eligibility.
+
+Run the evaluator locally with private evidence files:
+
+```bash
+python3 tools/claude_code_release_readiness.py validate-runtime-evidence /path/to/runtime-evidence.json
+python3 tools/claude_code_release_readiness.py report \
+  --account-snapshot /path/to/claude-primary.json --runtime-evidence /path/to/claude-primary-runtime.json \
+  --account-snapshot /path/to/claude-secondary.json --runtime-evidence /path/to/claude-secondary-runtime.json
+```
+
+The report is advisory and fail-closed. It does not read credentials, call provider APIs, launch Claude, enable credits, start cloud sessions, change settings, or delete worktrees. Unknown/stale evidence remains blocked or conditional. The report evaluates each explicitly connected account separately and returns eligible account aliases per dispatchable feature. If more than one account is eligible for the same feature, it marks that feature as requiring operator choice and provides no recommended account. It never selects, rotates, or pools accounts automatically.
+
+### Runtime readiness implementation subphases
+
+| Subphase | Deliverable | State |
+|---|---|---|
+| R2.1 | Reuse P8 account snapshot and plan evidence | Staged |
+| R2.2 | Runtime evidence schema and freshness validation | Staged |
+| R2.3 | Per-feature readiness for cloud setup, Fable, and desktop/CLI features | Staged |
+| R2.4 | Synthetic regression coverage and CI | Staged |
+| R2.5 | Real account/runtime verification and operator sign-off | Planned |
+
+**Readiness artifacts: 4/5 (80%). Accepted: 0/5. Live account/runtime evidence: 0.**
+
+**Inventory integration boundary:** this evaluator currently accepts the provider-neutral P8 account snapshot defined by PR #93 plus one runtime-evidence file per account. It does not accept the Phase 11 PR #98 inventory or the Claude-specific installer/account.py snapshot directly. PR #109 is still reconciling the canonical private inventory and P8 contract ownership. Do not copy or convert a populated private inventory into another schema until that decision is reviewed; the adapter is a follow-up to that canonicalization, not a second inventory.
+
+### Private runtime-evidence template (R5.1)
+
+Create an unknown-only runtime-evidence file on the machine running Claude Code:
+
+~~~bash
+python3 tools/claude_code_release_readiness.py template-runtime-evidence \
+  --output "$HOME/.config/ai-dev-kit/accounts/claude-runtime-evidence.json"
+python3 tools/claude_code_release_readiness.py validate-runtime-evidence \
+  "$HOME/.config/ai-dev-kit/accounts/claude-runtime-evidence.json"
+~~~
+
+The command creates parent directories with restrictive permissions, writes the file with mode 0600, refuses overwrite, and refuses paths inside this repository. It does not run Claude, inspect browser sessions, or read account credentials.
+
+Fill the template only with facts you manually verify: CLI version, supported surfaces and commands, feature observations and timestamps, the exact claude-fable-5-2 alias, current usage, usage-credit opt-in, and Settings > Usage reset eligibility. Leave anything you cannot verify as unknown. Do not paste raw terminal transcripts, account emails, IDs, API keys, OAuth tokens, cookies, or billing screenshots.
+
+A valid template is not an eligible account: the evaluator remains fail-closed until real account and runtime observations replace the unknown values.
+
+R5 is split into three operator-facing steps: **R5.1 private template and schema validation** (staged), **R5.2 sanitized account evidence**, and **R5.3 live runtime feature probes plus owner sign-off**. R5.2 and R5.3 remain pending.

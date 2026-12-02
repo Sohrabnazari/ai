@@ -131,3 +131,20 @@
 
 - Added a private P8-backed release account evaluator, explicit Fable credit/reset evidence gates, and expanded the Claude account entitlement helper's validation/tests.
 - Verified Fable launch-offer dates and Team/Max/Ultra plan treatment against Anthropic's official help-center terms; per-capability release evidence now distinguishes documented from unverified desktop claims.
+
+## Unreleased — Claude 2.1.321 account-aware runtime readiness
+
+- Added an offline evaluator joining existing P8 account snapshots to separately captured Claude runtime evidence.
+- Added versioned runtime evidence for CLI version, desktop/terminal/cloud surfaces, commands, effort levels, exact model aliases, feature availability, authoritative usage, and billing/reset status.
+- Added fail-closed per-feature readiness checks for cloud environment setup, Fable 5.2, storage, usage, idle compaction, queued-message restoration, ultrathink, auto-mode trust, and other release capabilities.
+- Required exact Team Premium plan labeling for the Fable reset path; a generic Team or similar label cannot inherit Premium entitlement.
+- Added synthetic regression tests and wired schema validation plus account-aware tests into release CI. No live account was queried and no credentials or private snapshots were committed.
+
+- Tightened dispatch provenance: operator-asserted-only authentication, plan, or runtime-version evidence cannot authorize cloud or Fable dispatch; provider/CLI/manual-import evidence must be observed and fresh.
+
+- Added multi-account reporting by capability: each account is evaluated against its own paired runtime evidence, and multiple eligible accounts require operator choice without automatic selection or rotation.
+- Tightened account/runtime provenance so operator-asserted-only authentication, plan, and runtime-version observations cannot authorize dispatch.
+
+- Corrected runtime Fable gating: Pro/Team Standard require opted-in usage credits after the promotion, while Max/Ultra/Team Premium retain included Fable allowance; legacy resets are evaluated separately and expire by the official deadline.
+
+- Added a secure local-only runtime evidence template command; generated values start unknown and remain ineligible until verified.
