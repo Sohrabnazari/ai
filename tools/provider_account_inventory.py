@@ -108,8 +108,11 @@ def validate_inventory(data: Any) -> None:
         if account["auth_state"] not in {"connected", "disconnected", "expired", "unknown"}:
             fail(f"{where}.auth_state: invalid state")
         validate_evidence(account["auth_evidence"], f"{where}.auth_evidence")
-        if account["auth_state"] == "connected" and account["auth_evidence"]["level"] not in {"authoritative", "operator_verified"}:
-            fail(f"{where}: connected auth requires authoritative or operator-verified evidence")
+        auth_evidence = account["auth_evidence"]
+        auth_is_verified = auth_evidence["level"] in {"authoritative", "operator_verified"}
+        auth_is_cli_observed = auth_evidence["level"] == "observed" and auth_evidence["source"] == "provider_cli"
+        if account["auth_state"] == "connected" and not (auth_is_verified or auth_is_cli_observed):
+            fail(f"{where}: connected auth requires verified evidence or a provider CLI observation")
         plan = account["plan"]
         if not isinstance(plan, dict):
             fail(f"{where}.plan: expected object")
@@ -201,10 +204,17 @@ def account_report(data: dict[str, Any]) -> dict[str, Any]:
             "usage_state": usage["state"], "usage_confidence": usage["confidence"],
             "routing_ready": (
                 account["auth_state"] == "connected"
-                and account["auth_evidence"]["level"] in {"authoritative", "operator_verified"}
+                and (
+                    account["auth_evidence"]["level"] in {"authoritative", "operator_verified"}
+                    or (
+                        account["auth_evidence"]["level"] == "observed"
+                        and account["auth_evidence"]["source"] == "provider_cli"
+                    )
+                )
                 and (plan["billing_mode"] != "api_metered" or data["policy"]["allow_api_billing"])
                 and any(c["state"] == "available" and c["evidence"]["level"] in {"authoritative", "operator_verified"} for c in account["capabilities"])
-                and usage["state"] == "available"\n                and usage["confidence"] in {"authoritative", "operator_verified"}
+                and usage["state"] == "available"
+                and usage["confidence"] in {"authoritative", "operator_verified"}
             )
         })
     return {"inventory_id": data["inventory_id"], "account_count": len(result), "accounts": result}

@@ -1,70 +1,14 @@
-## Unreleased — Phase 13 Free-tier eligibility correction
+## Unreleased — Phase 11 R3 Codex account authentication preflight
 
-- Treats a verified Free plan with `subscription_status=not_applicable` and `billing_mode=included` as account-eligible when authentication and model access evidence are present.
-- Keeps dispatch blocked unless the account has a fresh, authoritative available-quota signal; Free plans are not treated as unlimited.
-- Adds a guided-capture regression test for the Free account state and documents the eligibility rule.
-- Does not inspect or commit any real provider account data.
-
-## Unreleased — Phase 13 local provider CLI and plan-tier discovery
-
-- Added an executable-presence-only doctor for OpenAI Codex, Claude Code, Grok, Cursor Agent, and Gemini CLI candidates; no provider command is executed.
-- Added a guided capture flow for plan tier, exact plan label, subscription state, billing mode, self-reported authentication, and explicitly observed model access.
-- Stores the inventory only under the local XDG config directory by default, with owner-only file permissions; repository paths, symlink destinations, and duplicate aliases are rejected unless explicitly replaced.
-- Reports plan/account eligibility separately from dispatch eligibility; quota remains unknown and cannot be inferred from a paid tier or installed CLI.
-- Added offline regression coverage and CI wiring. No real account, plan, credential, or quota was inspected.
-
-## Unreleased — Phase 13 provider account entitlement discovery
-
-- Added a provider-neutral, strict account entitlement inventory schema and empty local-private template.
-- Separated observed plan tier, authentication status, explicit model/feature access, billing mode, and quota evidence.
-- Added fail-closed account eligibility and dispatch eligibility checks; unknown, estimated, stale, or unavailable quota cannot authorize dispatch.
-- Added an offline standard-library CLI for init, validate, and report; initialization refuses overwrite and writes owner-only files.
-- Added synthetic fixtures, regression tests, and an isolated GitHub Actions workflow.
-- Added six Phase 13 subphases to the machine-readable roadmap; five contract/tooling work packages have artifacts, while official provider account/quota adapters remain planned.
-- No real user account, premium tier, credential, quota, or provider account API was inspected; no populated account inventory is committed.
+- Added a bounded Codex CLI preflight using codex --version and codex login status.
+- Added sanitized account-record output with symbolic aliases, observed auth evidence, and explicit unknown plan/capability/usage fields.
+- Added conservative status parsing, timeout/missing-CLI handling, private mode-0600 output, and no-overwrite behavior.
+- Updated the provider inventory validator to accept provider_cli/observed authentication without treating it as verified plan, capability, or quota evidence.
+- Added synthetic regression coverage and CI commands.
+- Fixed an escaped-newline syntax defect in the inherited provider account report discovered during the branch test review.
+- No real Codex login, ChatGPT plan, account identity, or usage quota was inspected.
 
 # Changelog
-
-## Unreleased — Phase 12 P8 offline-first mode
-
-- Added an offline/online operation policy that distinguishes local repository work from remote inference, Git, search, MCP, and sync operations.
-- Added read-only local runtime discovery for Ollama, llama.cpp, and LM Studio without network calls, server startup, model downloads, or credential inspection.
-- Added an offline capability profile schema that separates operator-declared plan labels from authoritative entitlement evidence.
-- Added fail-closed classification and local fallback gating; a local runtime and model artifact are insufficient without a successful smoke-test record.
-- Kept Claude subscription inference network-dependent and API/external-provider billing fallback disabled.
-- Added isolated CI validation and regression coverage. Real-host offline acceptance and local inference smoke evidence remain pending.
-
-## Unreleased — Phase 12 P7 usage-aware recovery
-
-- Added versioned checkpoint, authoritative subscription-usage gate, and append-only recovery-event schemas.
-- Added a policy registry that bounds concurrency to two sessions and retries to two, prohibits API/external-provider fallback, and requires human approval for resume.
-- Added synthetic checkpoint/usage/event fixtures, a standard-library consistency validator, and regression tests for unknown usage, estimated quota, invalid transitions, approval gates, and privacy exclusions.
-- Reused the Phase 11 usage-event contract and Phase 12 P6 runtime capability ledger; no duplicate usage ledger or live scheduler is introduced.
-- P7 contract work is in progress; runtime checkpoint storage and live pause/resume evidence remain pending.
-
-## Unreleased — Phase 12 P6 Claude Code runtime compatibility evidence
-
-- Added a versioned capability evidence schema and an explicitly unverified example for sessions, subagents, worktrees, cancellation, and structured output.
-- Added a private local evidence ledger that captures only CLI version/host metadata and SHA-256 evidence digests; raw prompts, output, credentials, and private paths are never stored.
-- Added a runbook with bounded operator-run test scenarios and exact CLI references.
-- Reused PR #61's existing Haiku JSON preflight rather than duplicating its bounded edit test.
-- Added standard-library regression tests and CI validation. Live authenticated runtime checks remain pending; P6 is in progress, not complete.
-
-## Unreleased — Phase 12 Portable Claude Max machine kit
-
-- Added a cross-platform prerequisite bootstrap planner for Linux package managers, Homebrew, and WinGet.
-- Added read-only, install-method-specific Claude Code upgrade guidance; updates are never run automatically.
-- Added read-only detection and dry-run planning plus an explicit apply command restricted to fixed package-manager argument vectors (no shell execution).
-- Kept Linux native Claude Code installation as an operator-run step; no remote install script is executed by the bootstrap.
-- Added cross-platform plan and execution-safety regression tests.
-- Updated Phase 12 P4 state to in progress; real-machine smoke tests remain pending.
-
-- Added a strict, versioned machine-profile schema and a Claude Code / Max profile that inherits model selection from local Claude Code settings.
-- Added machine detection and doctor commands for Git and Claude Code prerequisites without inspecting authentication state.
-- Added credential-safe profile export/import with SHA-256 verification, strict archive-member checks, overwrite protection and timestamped backups.
-- Added regression tests for profile validation, secret rejection, archive integrity, unsafe archive entries and overwrite behavior.
-- Kept project pack installation, provider-native settings and the remote AI Hub runtime within their existing ownership boundaries.
-- No subscription credential transfer, API entitlement, quota pooling, cross-platform dependency bootstrap or live orchestration runtime is claimed.
 
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
 
@@ -122,11 +66,3 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
-
-
-## Unreleased — Phase 12 P8 account entitlement preflight
-
-- Added a local-only Claude Ultra entitlement snapshot tool based on operator-observed account plan and Claude Settings > Usage data.
-- Added fail-closed checks for non-Ultra/unknown plans, unverified Ultra status, stale usage observations, API-key/provider overrides, and Usage credits pay-as-you-go fallback.
-- Kept snapshots under the user's private XDG config directory; the tool never reads OAuth/session credentials or uploads account data.
-- Added synthetic fixtures, regression tests, and isolated CI validation.
