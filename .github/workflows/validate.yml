@@ -7,6 +7,8 @@ on:
       - main
       - "feat/phase-*"
       - "feat/ai-native-*"
+      - "feat/project-template-*"
+      - "feat/claude-ultra-*"
 
 permissions:
   contents: read
@@ -25,5 +27,11 @@ jobs:
         run: python3 tests/packs/validate.py
       - name: Test safe installer
         run: python3 tests/installer/test_manage.py
+      - name: Test multi-agent benchmark harness
+        run: python3 -m unittest discover -s tests/benchmark -p 'test_*.py' -v
+      - name: Validate benchmark example JSON
+        run: python3 -m json.tool examples/multi-agent-benchmark/plan.example.json > /dev/null && python3 -m json.tool schemas/multi-agent-benchmark-plan.schema.json > /dev/null
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
+      - name: Validate execution profiles and autonomy presets
+        run: python3 tests/platform/validate_execution_profiles.py

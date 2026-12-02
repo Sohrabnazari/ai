@@ -1,5 +1,7 @@
 {
   "frontend": "packs/frontend",
   "review-loop": "packs/review-loop",
+  "multi-agent-orchestration": "packs/multi-agent-orchestration",
+  "agent-toolchain-integrations": "packs/agent-toolchain-integrations",
   "dify-workflows": "packs/dify-workflows"
 }
