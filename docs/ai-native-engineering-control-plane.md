@@ -32,6 +32,8 @@ The repository is the distribution plane, not a sixth runtime plane.
 
 Use the existing [platform integration blueprint](platform-integration-blueprint.md), [platform data model](platform-data-model.md), [task state machine](task-state-machine.md), [Second Brain architecture](second-brain-core-architecture.md), and [Remote AI Hub architecture](remote-ai-hub-architecture.md) as the detailed authority documents.
 
+The [local-first developer companion and workflow observability specification](ai-native-local-first-companion-and-observability.md) defines how native local agents, the existing durable outbox, optional personal capabilities, the shared Hub, and an event-derived real-time workflow UI fit these authorities. It does not introduce a second task/run owner or runtime.
+
 ## 2. How Claude Code capabilities compose
 
 Claude Code's capabilities solve different problems. Do not use one as a substitute for another.
