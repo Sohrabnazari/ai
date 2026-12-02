@@ -57,6 +57,17 @@ def is_fresh(value, now, max_age_seconds):
     return 0 <= age <= max_age_seconds
 
 
+def workload_band_for(provider, tier_id, tier_verified):
+    if provider != "claude-code" or not tier_verified:
+        return "unknown"
+    catalog_path = ROOT / "registry" / "claude-plan-entitlements.json"
+    if not catalog_path.exists():
+        return "unknown"
+    catalog = load(catalog_path)
+    tier = catalog.get("tiers", {}).get(tier_id)
+    return tier.get("workload_band", "unknown") if tier else "unknown"
+
+
 def validate_snapshot(snapshot):
     require(snapshot.get("schema_version") == "1.0.0", "unsupported snapshot schema")
     require(snapshot.get("discovery_status") in {"complete", "partial", "unavailable", "not_run"}, "invalid discovery status")
@@ -84,7 +95,14 @@ def validate_snapshot(snapshot):
             require(0 <= usage["remaining_ratio"] <= 1, "remaining_ratio must be between 0 and 1")
         require(runtime.get("probe_state") in {"passed", "failed", "not_run"}, "invalid runtime probe state")
         require(0 <= runtime.get("tested_max_concurrent_sessions", -1) <= 8, "invalid tested concurrency")
-        require(1 <= limits.get("provider_tier_max_sessions", 0) <= 8, "invalid provider tier cap")
+        cap_verified = limits.get("provider_tier_cap_verified", False)
+        cap_source = limits.get("provider_tier_cap_source", "unknown")
+        require(isinstance(cap_verified, bool), "provider concurrency cap verification is required")
+        if cap_verified:
+            require(1 <= limits.get("provider_tier_max_sessions", 0) <= 8, "invalid verified provider concurrency cap")
+            require(cap_source in {"official_provider_documentation", "official_entitlement_source"}, "verified concurrency cap requires official evidence")
+        else:
+            require(cap_source in {"not_published", "unknown"}, "unverified provider concurrency source must remain unknown")
         require(1 <= limits.get("operator_max_sessions", 0) <= 8, "invalid operator cap")
         for item in [auth, subscription, plan, usage, runtime]:
             timestamp(item.get("observed_at"))
@@ -185,7 +203,13 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
             or not subscription_fresh or subscription["state"] != "active"
             or not is_fresh(snapshot["observed_at"], now, stale_seconds)):
         account_state_cap = 0
-    tier_cap = account["limits"]["provider_tier_max_sessions"] if tier_verified else 0
+    if not tier_verified:
+        provider_concurrency_cap = 0
+    elif account["limits"].get("provider_tier_cap_verified", False):
+        provider_concurrency_cap = account["limits"]["provider_tier_max_sessions"]
+    else:
+        provider_concurrency_cap = policy["capacity"]["max_per_account_sessions_until_live_validation"]
+        reasons.append("provider_concurrency_limit_not_published_policy_cap_used")
     runtime_cap = runtime["tested_max_concurrent_sessions"] if runtime["probe_state"] == "passed" and runtime_fresh else 0
     operator_cap = account["limits"]["operator_max_sessions"]
     policy_cap = min(policy["capacity"]["max_per_account_sessions_until_live_validation"],
@@ -195,7 +219,7 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
         usage_cap = min(usage_cap, 1)
     if not authoritative_usage:
         usage_cap = 0
-    effective = min(account_state_cap, tier_cap, runtime_cap, operator_cap, policy_cap, usage_cap)
+    effective = min(account_state_cap, provider_concurrency_cap, runtime_cap, operator_cap, policy_cap, usage_cap)
     if not tier_verified:
         reasons.append("tier_limit_unknown")
     if operator_cap < policy_cap:
@@ -234,6 +258,8 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
         "account_ref": account_ref,
         "evaluated_at": now.isoformat().replace("+00:00", "Z"),
         "eligible": eligible,
+        "dispatch_authorized": False,
+        "dispatch_gate_owner": "phase12-p9-entitlement-dispatch",
         "account_summary": {
             "provider": account["provider"],
             "plan": {
@@ -247,11 +273,17 @@ def evaluate_account(snapshot, account_ref, policy, *, now=None, previous_cap=1,
             "usage_state": usage_state,
             "usage_confidence": usage["confidence"],
             "runtime_probe_state": runtime["probe_state"],
+            "workload_band": workload_band_for(account["provider"], plan["tier_id"], tier_verified),
+            "tier_may_raise_concurrency": False,
+            "provider_concurrency_cap_source": (
+                account["limits"].get("provider_tier_cap_source", "unknown") if account["limits"].get("provider_tier_cap_verified", False)
+                else ("policy_ceiling" if tier_verified else "unknown")
+            ),
         },
         "reason_codes": sorted(set(reasons)) or ["eligible"],
         "capacity": {
             "account_state_cap": account_state_cap,
-            "provider_tier_cap": tier_cap,
+            "provider_concurrency_cap": provider_concurrency_cap,
             "runtime_tested_cap": runtime_cap,
             "operator_cap": operator_cap,
             "policy_cap": policy_cap,
@@ -337,12 +369,14 @@ def validate_report(report, policy):
 def validate_decision(decision):
     capacity = decision["capacity"]
     expected = min(capacity[k] for k in (
-        "account_state_cap", "provider_tier_cap", "runtime_tested_cap",
+        "account_state_cap", "provider_concurrency_cap", "runtime_tested_cap",
         "operator_cap", "policy_cap", "usage_cap"
     ))
     require(capacity["effective_cap"] == expected, "effective cap must equal the minimum eligible constraint")
     scaling = decision["scaling"]
     require(scaling["next_cap"] <= capacity["effective_cap"], "next cap exceeds evidence-backed capacity")
+    require(decision.get("dispatch_authorized") is False, "capacity evaluation cannot authorize dispatch")
+    require(decision.get("dispatch_gate_owner") == "phase12-p9-entitlement-dispatch", "P9 remains the dispatch gate")
     if scaling["action"] == "scale_up":
         require(scaling["next_cap"] > scaling["previous_cap"] and scaling["requires_operator_approval"], "scale-up requires an increase and approval")
     else:

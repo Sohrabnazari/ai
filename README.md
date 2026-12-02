@@ -267,8 +267,10 @@ Phase 13 adds account-level discovery on top of Phase 11 routing and Phase 12 us
 - [Sanitized account capacity report schema](schemas/subscription-account-capacity-report.schema.json)
 - [Example policy](registry/subscription-account-capacity-policy.example.json)
 - [Decision engine](tools/subscription_account_capacity.py)
+- [P8/P7 source-aligned capacity adapter](tools/p8_capacity_adapter.py)
+- [Capacity-only evidence schema](schemas/subscription-capacity-evidence.schema.json)
 
-The initial rollout starts at one global session and allows growth only up to two global sessions/two per account. The effective cap is the minimum of account-state eligibility, verified tier limits, fresh runtime-tested concurrency, operator limits, policy limits and authoritative usage headroom. A higher premium tier alone does not increase concurrency; scale-up also needs two fresh authoritative observations, three successful canary tasks and explicit operator approval.
+The initial rollout starts at one global session and allows growth only up to two global sessions/two per account. The effective cap is the minimum of P8 account-state eligibility, an explicitly documented provider concurrency limit (or the policy ceiling when none is published), fresh runtime-tested concurrency, operator limits, policy limits and the P7 usage gate. A verified plan tier selects a workload band; it never increases concurrency. Scale-up also needs two fresh authoritative observations, three successful canary tasks and explicit operator approval.
 
 Inspect all configured subscription accounts and their plan/capacity evidence:
 
@@ -278,10 +280,20 @@ python3 tools/subscription_account_capacity.py --report \
   --policy registry/subscription-account-capacity-policy.example.json
 ```
 
-The report shows the verified plan label, authentication/subscription/usage state, runtime-tested concurrency, per-account effective cap, and aggregate cap. It never treats a premium tier alone as permission to scale. Future-dated or stale observations fail closed. Use `--output <private-path>` to save a new report outside this repository with mode `0600`; existing files are not overwritten.
+The compatibility report shows plan and capacity evidence, but new run-time evaluations should use the P8/P7 adapter so plan/auth come from P8 and usage comes from P7. The adapter uses a fresh P7 decision for each run, maps the verified Claude plan to a workload band, and keeps dispatch authorization false. It never treats a premium tier alone as permission to scale.
+
+Run the source-aligned per-account/per-run Claude Code capacity adapter with a P8 snapshot, P13 capacity-only evidence and a fresh P7 usage-gate decision. Grok, OpenAI, Cursor and Google are not evaluated until a provider-neutral P7 usage-gate contract exists:
+
+```bash
+python3 tools/p8_capacity_adapter.py \
+  --p8-snapshot <private-p8-snapshot.json> \
+  --capacity-evidence <private-capacity-evidence.json> \
+  --p7-usage-gate <fresh-p7-decision.json>
+```
+
 
 
 
 Unknown plan/usage, stale observations or unverified runtime evidence block automatic growth. Account rotation, quota failover, API fallback and mid-task account switching are prohibited. The committed examples are synthetic; no real account was queried or exported.
 
-Phase 13 has **7 subphases (AC1–AC7)**. Contract artifacts are represented **7/7**; live account and concurrency verification is **0/7**. The integrated roadmap now tracks **60 milestones across 13 numbered phases/workstreams** (1 merged, 6 draft PR, 29 in progress, 24 planned).
+Phase 13 has **7 subphases (AC1–AC7)**. Contract artifacts are represented **7/7**; the P8/P7 capacity adapter is implemented with synthetic tests; live account and concurrency verification remains **0/7**. The integrated roadmap now tracks **60 milestones across 13 numbered phases/workstreams** (1 merged, 6 draft PR, 29 in progress, 24 planned).

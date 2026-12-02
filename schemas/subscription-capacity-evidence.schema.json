@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/subscription-capacity-evidence.schema.json",
+  "title": "P8-linked subscription capacity evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "capacity_evidence_id",
+    "account_ref",
+    "provider",
+    "operator_enabled",
+    "observed_at",
+    "runtime",
+    "provider_concurrency",
+    "operator_max_sessions",
+    "privacy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "capacity_evidence_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "account_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider": {
+      "enum": [
+        "claude-code"
+      ]
+    },
+    "operator_enabled": {
+      "type": "boolean"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "probe_state",
+        "tested_max_concurrent_sessions",
+        "observed_at"
+      ],
+      "properties": {
+        "probe_state": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_run"
+          ]
+        },
+        "tested_max_concurrent_sessions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "capability_evidence_ref": {
+          "type": "string"
+        }
+      }
+    },
+    "provider_concurrency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "max_sessions",
+        "source",
+        "observed_at"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "verified",
+            "not_published",
+            "unknown"
+          ]
+        },
+        "max_sessions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "source": {
+          "enum": [
+            "official_provider_documentation",
+            "official_entitlement_source",
+            "not_published",
+            "unknown"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "operator_max_sessions": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "credentials_exported",
+        "account_identifiers_exported",
+        "raw_runtime_output_saved"
+      ],
+      "properties": {
+        "credentials_exported": {
+          "const": false
+        },
+        "account_identifiers_exported": {
+          "const": false
+        },
+        "raw_runtime_output_saved": {
+          "const": false
+        }
+      }
+    }
+  }
+}

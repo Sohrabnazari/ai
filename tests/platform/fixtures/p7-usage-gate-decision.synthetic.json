@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "decision_id": "p7-usage-gate-synthetic-001",
+  "evaluated_at": "2026-11-29T11:59:30Z",
+  "run_id": "synthetic-run-001",
+  "task_id": "synthetic-task-001",
+  "attempt": 1,
+  "usage_signal": {
+    "state": "available",
+    "source": "account_usage_source",
+    "confidence": "authoritative",
+    "availability": "available",
+    "observed_remaining_units": 80,
+    "observed_at": "2026-11-29T11:59:00Z"
+  },
+  "decision": "continue",
+  "reason": "authoritative_allowance_available",
+  "policy_snapshot": {
+    "max_concurrent_sessions": 2,
+    "max_retries_per_run": 1,
+    "api_fallback_allowed": false,
+    "external_provider_fallback_allowed": false,
+    "automatic_resume_after_limit": false,
+    "human_approval_after_limit": true
+  }
+}
