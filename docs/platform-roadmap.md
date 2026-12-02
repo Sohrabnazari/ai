@@ -157,3 +157,17 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 | **Total** | **31** | **100%** |
 
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
+
+
+## Second Brain Core implementation sub-plan
+
+The private, engineering-first Second Brain Core is a delivery sub-plan within the existing Global Brain B1–B8 track, not a new top-level platform phase and not an expansion of the 31 F/B/E/H milestone count.
+
+- [Architecture and ownership boundaries](second-brain-core-architecture.md)
+- [REST, MCP, AgentMemory, and connector contracts](second-brain-core-api-contract.md)
+- [Seven-phase implementation plan and progress charts](second-brain-core-implementation-plan.md)
+- [Machine-readable phase registry](../registry/second-brain-core-roadmap.json)
+
+The sub-plan has **7 phases (SBC-0 through SBC-6)**: 1 design/boundary phase delivered by the documentation branch and 6 runtime phases planned for a separate private runtime repository. Runtime completion is **0/6 (0%)**; documentation delivery is not runtime delivery.
+
+The plan reuses B1/B2/B3 taxonomy, metadata, and ingestion contracts; maps retrieval to B4, Project Brain isolation to B5, reviewed knowledge harvesting to B6, registry integration to B7, and backup/export/lifecycle to B8. The runtime does not duplicate Engineering OS task state or AI Coding Hub execution state.
