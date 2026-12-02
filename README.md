@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 8 milestones: P1–P8 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 is draft PR #81; P8 is the account-entitlement implementation in this branch. Consolidate competing P5/P6 drafts before merging the stack.
+Phase 12 tracks 8 milestones (P1–P8): all are in progress and none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 is PR #81; P8 is the offline-first work in PR #96. Consolidate the competing P5/P6 drafts before merge.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -230,7 +230,7 @@ python3 installer/bootstrap.py upgrade
 
 The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#seven-milestones).
 
-P4 is in progress; package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement. Phase 12 now tracks 8 milestones (P1–P8).
+P4 is **in progress** in PR #60. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
 
 
 ### Phase 12 P6 — Claude Code runtime compatibility
@@ -254,15 +254,18 @@ python3 tools/claude_recovery_contracts.py
 python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
-P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified. Phase 12 now tracks 8 milestones including P8.
+Phase 12 now has 8/8 milestones in progress and 0/8 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
 
 
-### Phase 12 P8 — verified account entitlements and adaptive capability routing
+### Phase 12 P8 — Offline-first operation and entitlement-aware capabilities
 
-P8 records the verified Claude account plan tier and feature eligibility as redacted evidence. It reuses P6 runtime capability evidence, Phase 11 routing, and P7's authoritative usage gate; plan tier alone never proves model access or remaining quota.
+The offline-first contract keeps local repository work available without network access and pauses cloud inference, remote Git, web search, and remote MCP operations when offline. It detects local Ollama, llama.cpp, and LM Studio installations without starting services or contacting networks.
 
-- Guide: [P8 account entitlement evidence and routing](docs/phase-12-account-entitlements.md)
-- Schema: [account entitlement evidence](schemas/claude-account-entitlement-evidence.schema.json)
-- Example: [unverified local snapshot](registry/claude-account-entitlements.example.json)
+\`\`\`bash
+python3 tools/offline_readiness.py status
+python3 tools/offline_readiness.py classify git_status --mode offline_only
+python3 tools/offline_readiness.py classify claude_subscription_inference --mode offline_only
+python3 tests/machine/test_offline_readiness.py
+\`\`\`
 
-Run python3 tools/claude_entitlements.py report registry/claude-account-entitlements.example.json to inspect the example, or the decide command with --capability cloud_sessions to see the fail-closed result. The example is intentionally unknown. No credentials, account IDs, raw CLI output, or usage amounts are stored. Phase 12 now has 8/8 milestones in progress and 0/8 accepted complete; P8 contract work is 4/6 sub-phases implemented (66.7%), with CI and live account verification pending.
+The example profile labels Claude Max as operator-declared, not account-verified. A plan label never implies model access, quota, concurrency, or premium features. Local inference fallback requires a detected runtime, local model store, and a recorded successful smoke test. See [offline-first mode](docs/offline-first-mode.md). P8 has 5/6 sub-phases implemented (83.3%); real-host offline acceptance and local-model smoke evidence remain pending.

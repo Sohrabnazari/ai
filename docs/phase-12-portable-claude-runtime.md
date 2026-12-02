@@ -18,7 +18,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 6. Existing skills, MCP definitions, AGENTS.md, CLAUDE.md, provider settings, project templates and worktree conventions retain their current ownership layers.
 7. Machine profiles are portable preferences, not a backup of a developer home directory or runtime state.
 
-## Eight milestones
+## Seven milestones
 
 | ID | Milestone | State | Deliverable / exit gate |
 |---|---|---|---|
@@ -28,8 +28,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P4 | Cross-platform bootstrap | In progress | OS/package-manager detection, dry-run plan, allowlisted argv-only package installs, and explicit manual native-installer steps |
 | P5 | Project attachment and config projection | In progress — PRs #76/#78/#79 | Competing attachment/config-projection drafts; select one canonical implementation before merge |
 | P6 | Claude runtime adapter evidence | In progress — PRs #77/#80 | Competing compatibility-evidence drafts; this P7 branch stacks on #77; live runs pending |
-| P7 | Usage-aware orchestration and recovery | In progress — PR #81 | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
-| P8 | Verified account entitlements and adaptive capability routing | In progress — this branch | Redacted plan/feature evidence, freshness checks, fail-closed decisions; live source integration pending |
+| P7 | Usage-aware orchestration and recovery | In progress — this branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
 
 ## Implemented in this branch
 
@@ -93,7 +92,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 8 milestones: all 8 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in PR #81; P8 adds verified account entitlement evidence in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
+Phase 12 has 8 milestones: all 8 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 is PR #81; P8 is the offline-first capability work in PR #96. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
@@ -120,8 +119,31 @@ See [P7 pause/resume and recovery contracts](phase-12-recovery-and-pause-resume.
 P7 contract artifacts: phases 1–4 complete (4/6, 66.7%); phase 5 validation pending CI; phase 6 runtime planned. Runtime verification: 0/5 scenarios. The runtime scheduler, encrypted checkpoint store, and live pause/resume tests remain future work.
 
 
-## P8 — verified account entitlements
+## P8 — Offline-first operation and entitlement-aware capabilities
 
-See [P8 account entitlement discovery and adaptive routing](phase-12-account-entitlements.md). The evidence contract records the plan tier and feature eligibility only after operator/administrator verification. It does not infer feature availability from the tier label or collect remaining quota. Unknown or stale evidence requires human review; API-key and third-party-provider modes are denied for this subscription profile. P8 reuses Phase 11 routing, P6 runtime evidence, and P7 usage gating.
+See [offline-first mode](offline-first-mode.md), the [offline profile schema](../schemas/offline-capability-profile.schema.json), and the [offline policy](../registry/offline-first-policy.json).
 
-P8 contract phases: 4/6 implemented (66.7%); CI pending; live account verification 0/5. No supported public entitlement API is assumed.
+P8 separates local engineering operations from network-dependent provider operations. Offline-preferred is the default; offline-only blocks remote operations. Claude subscription inference still requires network access. Local fallback is available only after runtime discovery, local model presence, and a recorded successful inference smoke test.
+
+The profile records plan tier separately from evidence quality. The current example's Max label is operator-declared and is not an authenticated account lookup. Plan names do not imply model access, usage allowance, or feature availability. Unknown entitlements fail closed. API billing and external-provider fallback remain disabled.
+
+Commands:
+
+\`\`\`bash
+python3 tools/offline_readiness.py status
+python3 tools/offline_readiness.py validate
+python3 tools/offline_readiness.py classify git_status --mode offline_only
+python3 tools/offline_readiness.py classify claude_subscription_inference --mode offline_only
+python3 tests/machine/test_offline_readiness.py
+\`\`\`
+
+| Sub-phase | Deliverable | State |
+|---|---|---|
+| P8.1 | Offline/online operation taxonomy and policy | Implemented |
+| P8.2 | Read-only local runtime/model-store discovery | Implemented |
+| P8.3 | Plan evidence and entitlement profile schema | Implemented |
+| P8.4 | Fail-closed operation classification and local fallback gate | Implemented |
+| P8.5 | Validator, regression tests, docs and isolated CI | Implemented; CI pending |
+| P8.6 | Real-host offline acceptance and local-model smoke test | Planned |
+
+**P8 contract/tooling: 5/6 sub-phases implemented (83.3%).** Live offline acceptance and local inference evidence: 0/2. Phase 12 now has eight milestones (P1–P8); P8 is in progress, not accepted complete.
