@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/learning-journey.schema.json",
+  "title": "Evidence-backed learning journey",
+  "type": "object",
+  "required": [
+    "id",
+    "topic",
+    "goal",
+    "target_proficiency",
+    "modules",
+    "status",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^lj_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_proficiency": {
+      "enum": [
+        "awareness",
+        "working",
+        "independent",
+        "advanced"
+      ]
+    },
+    "learner_context_ref": {
+      "type": "string"
+    },
+    "estimated_hours": {
+      "type": "number",
+      "minimum": 0
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "active",
+        "paused",
+        "completed",
+        "archived"
+      ]
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "objectives",
+          "prerequisites",
+          "resources",
+          "exercises",
+          "assessment"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^mod_[a-z0-9][a-z0-9-]{2,63}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "objectives": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "prerequisites": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_id",
+                "purpose"
+              ],
+              "properties": {
+                "source_id": {
+                  "type": "string",
+                  "pattern": "^src_[a-z0-9][a-z0-9-]{2,63}$"
+                },
+                "purpose": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "description",
+                "evidence_required"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidence_required": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "assessment": {
+            "type": "object",
+            "required": [
+              "rubric",
+              "pass_threshold"
+            ],
+            "properties": {
+              "rubric": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "pass_threshold": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "progress_events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "module_id",
+          "event",
+          "occurred_at"
+        ],
+        "properties": {
+          "module_id": {
+            "type": "string"
+          },
+          "event": {
+            "enum": [
+              "started",
+              "exercise_submitted",
+              "assessment_passed",
+              "assessment_failed",
+              "reviewed_complete"
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence_ref": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}

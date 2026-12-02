@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/conversation-message.schema.json",
+  "title": "Archived conversation message",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "conversation_id", "sequence", "role", "parts"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^msg_[a-z0-9][a-z0-9-]{2,63}$"},
+    "conversation_id": {"type": "string", "pattern": "^cnv_[a-z0-9][a-z0-9-]{2,63}$"},
+    "sequence": {"type": "integer", "minimum": 0},
+    "role": {"enum": ["system", "developer", "user", "assistant", "tool", "unknown"]},
+    "provider_role": {"type": "string", "maxLength": 128},
+    "created_at": {"type": "string", "format": "date-time"},
+    "model_id": {"type": "string", "maxLength": 128},
+    "parts": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["kind"],
+        "properties": {
+          "kind": {"enum": ["text", "image", "audio", "video", "file", "tool_call", "tool_result", "refusal", "other"]},
+          "text": {"type": "string", "maxLength": 200000},
+          "content_ref": {"type": "string", "maxLength": 2048},
+          "media_type": {"type": "string", "maxLength": 255},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "tool_name": {"type": "string", "maxLength": 256},
+          "tool_call_id": {"type": "string", "maxLength": 256},
+          "metadata": {"type": "object"}
+        }
+      }
+    },
+    "provider_metadata": {"type": "object"},
+    "source_message_id": {"type": "string", "maxLength": 512},
+    "content_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}
