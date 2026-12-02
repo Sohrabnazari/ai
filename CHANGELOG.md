@@ -1,3 +1,9 @@
+## Unreleased — GraphRAG knowledge-graph retrieval guidance
+
+- Added an implementation-ready GraphRAG architecture guide for the existing Global Brain and Project Brains, covering hybrid retrieval, ontology-constrained extraction, provenance-bearing assertions, entity resolution, community summaries, query routing, scope isolation and evidence-grounded answers.
+- Updated the discussion-to-implementation map and README navigation; reused the existing Brain taxonomy and B3 ingestion contract rather than introducing a second memory system or graph database authority.
+- Defined an evidence-led adoption plan and evaluation gates; this is documentation only and does not claim a running GraphRAG service or measured quality improvement.
+
 ## Unreleased — Spec-driven coding-agent workflow detail
 
 - Extended the existing design-first engineering playbook with decision-frontier interviews, repository fact-finding versus human-owned decisions, glossary disambiguation, disposable prototypes, explicit specification test seams, context-bounded vertical tickets, dependency-aware parallel implementation, independent two-axis reviews, reviewer-first PR evidence and merge-danger analysis, and governed retrospectives.
@@ -27,6 +33,14 @@
 - Kept the Herdr skill personal/global and excluded it from the public repository; no Herdr plugin, runtime integration, installation or pilot is claimed.
 
 # Changelog
+
+## Unreleased — Phase 13 provider-neutral capacity integration
+
+- Added a P8 + Q5 + P13 adapter that joins account entitlement, run-scoped provider usage, and runtime capacity evidence without creating duplicate ledgers.
+- Requires an explicitly verified P8 parallel-session capability and source-matrix-approved authoritative usage evidence; manual UI attestation remains human-review-only.
+- Extended capacity contracts to provider-specific slots for ChatGPT, Codex, Claude Code, Grok, Cursor and Gemini Apps.
+- Preserves provider-native usage windows, separates API billing, blocks Free/unknown/unverified plan scaling, and keeps dispatch authorization with P9.
+- Added synthetic fixtures, regression tests, CI integration and operator documentation. No live account adapter or real account data is claimed.
 
 ## Unreleased — Phase 12 P9 tier-aware entitlement dispatch evaluator
 

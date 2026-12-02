@@ -71,6 +71,19 @@ class BootstrapTests(unittest.TestCase):
         self.assertFalse(result["applied"])
         self.assertEqual(len(result["results"]), 1)
 
+    def test_apply_requires_explicit_confirmation(self):
+        with patch("bootstrap.detect", return_value=facts("darwin", git=None, package_managers={"brew": "/brew"})), \
+                patch("bootstrap.subprocess.run") as runner:
+            self.assertEqual(bootstrap.main(["apply"]), 2)
+            runner.assert_not_called()
+
+    def test_apply_fails_when_git_does_not_appear_after_install(self):
+        missing = facts("darwin", git=None, package_managers={"brew": "/brew"})
+        with patch("bootstrap.detect", return_value=missing), \
+                patch("bootstrap.apply_plan", return_value={"applied": True, "results": []}), \
+                patch("bootstrap.shutil.which", return_value=None):
+            self.assertEqual(bootstrap.main(["apply", "--yes"]), 1)
+
     def test_upgrade_guide_is_read_only_and_offers_install_method_commands(self):
         mac = facts("darwin", claude="/Users/test/.local/bin/claude")
         mac["package_managers"]["brew"] = "/opt/homebrew/bin/brew"

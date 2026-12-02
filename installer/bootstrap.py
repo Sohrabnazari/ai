@@ -166,7 +166,8 @@ def build_plan(facts):
     }
 
 
-def apply_plan(plan, runner=subprocess.run):
+def apply_plan(plan, runner=None):
+    runner = runner or subprocess.run
     results = []
     for action in plan["actions"]:
         argv = action["argv"]
@@ -201,7 +202,8 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("detect", help="Show supported machine and package-manager facts.")
     sub.add_parser("plan", help="Print a dry-run installation plan; makes no changes.")
-    sub.add_parser("apply", help="Apply only allowlisted package-manager actions from the generated plan.")
+    apply_parser = sub.add_parser("apply", help="Apply only allowlisted package-manager actions from the generated plan.")
+    apply_parser.add_argument("--yes", action="store_true", help="Confirm that the printed plan may be executed.")
     sub.add_parser("upgrade", help="Print safe update commands for the detected installation method; does not execute them.")
     args = parser.parse_args(argv)
     facts = detect()
@@ -218,8 +220,14 @@ def main(argv=None):
     if not plan["actions"]:
         print(json.dumps({"applied": False, "reason": "No automatic package-manager actions are available.", "plan": plan}, indent=2))
         return 2
+    if not args.yes:
+        print(json.dumps({"applied": False, "reason": "Nothing was run. Review the plan, then rerun with --yes to execute it.", "plan": plan}, indent=2))
+        return 2
     print("Applying only the listed package-manager commands. No remote shell installer or authentication flow will run.")
     result = apply_plan(plan)
+    if result["applied"] and any(a["id"] == "git" for a in plan["actions"]) and not shutil.which("git"):
+        result["applied"] = False
+        result["reason"] = "The commands succeeded but git is still not on PATH. Open a new shell or install git manually."
     result["machine_after"] = detect()
     result["manual_steps"] = plan["manual_steps"]
     print(json.dumps(result, indent=2))
