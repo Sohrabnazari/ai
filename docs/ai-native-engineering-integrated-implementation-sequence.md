@@ -349,3 +349,18 @@ This section exists to prevent a future agent from mistaking several parallel dr
 - [Supervised local agent execution worker](supervised-local-agent-execution-worker.md)
 - [Remote AI Hub architecture](remote-ai-hub-architecture.md) and [implementation plan](remote-ai-hub-implementation-plan.md)
 - [Herdr multi-agent terminal workspace](herdr-multi-agent-terminal-workspace.md)
+- [Anthropic agentic engineering practices crosswalk](anthropic-agentic-engineering-practices.md)
+
+
+## 14. Anthropic guide synthesis
+
+The four Anthropic guides on organizational adoption, skills, agent architecture and code modernization are mapped to the existing platform in [Anthropic Agentic Engineering Practices](anthropic-agentic-engineering-practices.md).
+
+The implementation decision is to strengthen existing owners rather than add infrastructure:
+- skill design and evaluation extend Agent Intelligence and model/skill routing;
+- execution-pattern selection extends existing agent profiles, workflow catalog and Engineering OS task contracts;
+- adoption reuses shared instructions, packs, installer and repository onboarding;
+- application modernization extends the existing migration, compatibility, test-impact and rollback standards;
+- always-on work reuses Hub run/checkpoint/recovery and event automation contracts.
+
+The first pilot should be one repository, a small set of recurring workflows and comparable golden tasks. Start with a single agent plus skills; add parallel or supervisory execution only when independent work, domain specialization or measured quality gains justify the coordination cost. This is documentation guidance only; no new runtime, scheduler, skill registry or agent registry is implemented here.
