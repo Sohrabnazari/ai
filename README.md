@@ -257,16 +257,10 @@ python3 tests/machine/test_claude_recovery_contracts.py
 Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
 
 
-## Phase 13 — Account entitlement-aware routing
+## Phase 12 P8 — account entitlement workstream reconciliation
 
-The provider-neutral account inventory records verified plan tier, authentication, model/feature access, billing mode, and quota evidence without storing account IDs or credentials. Unknown or stale entitlement data fails closed. The tool is local/offline; it does not inspect provider credential stores or call account APIs.
+- [P8 competing branch/PR audit and canonical ownership proposal](docs/phase-12-p8-workstream-reconciliation.md)
+- [Machine-readable workstream registry](registry/phase-12-p8-workstreams.json)
+- [Registry schema](schemas/phase-12-p8-workstreams.schema.json)
 
-See [account entitlement discovery](docs/account-entitlement-discovery.md). Create a local inventory with:
-
-```bash
-python3 tools/account_entitlements.py init --output ~/.config/ai-dev-kit/account-entitlements.json
-python3 tools/account_entitlements.py validate ~/.config/ai-dev-kit/account-entitlements.json
-python3 tools/account_entitlements.py report ~/.config/ai-dev-kit/account-entitlements.json
-```
-
-Never commit a populated account inventory. Phase 13 has six subphases: five contract/tooling work packages are represented (83.3%); official account/quota adapters and live verification remain pending.
+The repository contains multiple overlapping P8 account-entitlement drafts. Reconciliation keeps one private inventory source, one provider-neutral entitlement evaluator, provider-specific evidence adapters, P7 as the sole usage authority, and the existing routing policy as the sole router. This is a coordination contract; no live account was queried.

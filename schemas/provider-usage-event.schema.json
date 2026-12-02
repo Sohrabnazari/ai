@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/provider-usage-event.schema.json",
+  "title": "Provider usage event",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "usage_id",
+    "task_id",
+    "run_id",
+    "provider_id",
+    "auth_mode",
+    "billing_mode",
+    "usage_source",
+    "cost_confidence",
+    "recorded_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "usage_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "adapter_version": {
+      "type": "string"
+    },
+    "cli_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "auth_mode": {
+      "enum": [
+        "native_subscription",
+        "oauth",
+        "api_key",
+        "cloud_iam",
+        "gateway"
+      ]
+    },
+    "billing_mode": {
+      "enum": [
+        "subscription",
+        "api_metered",
+        "unknown"
+      ]
+    },
+    "input_tokens": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "output_tokens": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "reported_cost_usd": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "cost_confidence": {
+      "enum": [
+        "reported",
+        "estimated",
+        "unavailable",
+        "not_applicable"
+      ]
+    },
+    "usage_source": {
+      "enum": [
+        "provider_report",
+        "cli_report",
+        "gateway_meter",
+        "unavailable"
+      ]
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}

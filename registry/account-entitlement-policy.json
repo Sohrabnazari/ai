@@ -1,6 +1,64 @@
 {
   "schema_version": "1.0.0",
   "policy_id": "provider-account-entitlement-routing-v1",
+  "snapshot_max_age_hours": 24,
+  "allowed_evidence_sources": [
+    "provider_documented_cli",
+    "provider_documented_api",
+    "runtime_probe"
+  ],
+  "plan_verification_sources": [
+    "provider_documented_cli",
+    "provider_documented_api"
+  ],
+  "provider_execution_constraints": {
+    "claude-code": {
+      "auth_mode": "native_subscription",
+      "billing_mode": "subscription"
+    }
+  },
+  "account_selection": {
+    "explicit_selection_required": true,
+    "pin_account_ref_per_run": true,
+    "automatic_account_switching_allowed": false
+  },
+  "eligibility": {
+    "provider_must_be_enabled_in_phase_12_claude_routing_policy": true,
+    "account_must_be_connected": true,
+    "account_must_be_selected": true,
+    "runtime_compatibility_must_be_passed": true,
+    "capability_must_be_explicitly_available": true,
+    "capability_evidence_must_be_verified": true,
+    "plan_tier_alone_grants_capabilities": false,
+    "operator_confirmation_can_verify_plan": false,
+    "unknown_or_stale_evidence_is_eligible": false
+  },
+  "discovery": {
+    "allowed_mechanisms": [
+      "provider_documented_cli",
+      "provider_documented_api",
+      "interactive_operator_confirmation"
+    ],
+    "prohibited_mechanisms": [
+      "browser_cookie_extraction",
+      "oauth_token_extraction",
+      "session_file_parsing",
+      "undocumented_private_endpoints",
+      "automated_account_switching",
+      "credential_reuse_across_providers"
+    ],
+    "unknown_plan_action": "preserve_unknown_and_require_review",
+    "unknown_capability_action": "deny_capability"
+  },
+  "privacy": {
+    "store_raw_email_or_username": false,
+    "store_provider_account_id": false,
+    "store_credentials_or_tokens": false,
+    "store_browser_state": false,
+    "store_private_usage_exports": false,
+    "use_local_opaque_account_reference": true,
+    "synthetic_fixtures_only_in_public_repository": true
+  },
   "default_decision": "deny",
   "require_verified_authentication": true,
   "require_verified_plan_tier": true,
@@ -20,6 +78,7 @@
   ],
   "allowed_billing_modes": [
     "subscription",
-    "included"
+    "included",
+    "local"
   ]
 }

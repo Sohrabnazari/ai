@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/social-profile-audit-session.schema.json",
+  "title": "Private V8b social profile audit session",
+  "type": "object",
+  "required": ["schema_version", "session_id", "account_ref", "platform", "created_at", "manual_read_only_attestation", "audit", "source_note"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "session_id": { "type": "string", "pattern": "^v8b_[a-z0-9][a-z0-9-]{2,63}$" },
+    "account_ref": { "type": "string", "pattern": "^acct_[a-z0-9][a-z0-9-]{2,63}$" },
+    "platform": { "enum": ["linkedin", "x", "github", "personal_blog", "dev_to", "instagram", "youtube", "other"] },
+    "created_at": { "type": "string", "format": "date-time" },
+    "manual_read_only_attestation": {
+      "type": "object",
+      "required": ["confirmed", "confirmed_at", "scopes", "external_writes_allowed"],
+      "properties": {
+        "confirmed": { "type": "boolean" },
+        "confirmed_at": { "type": ["string", "null"], "format": "date-time" },
+        "scopes": { "type": "array", "items": { "enum": ["profile_read", "analytics_read"] }, "uniqueItems": true },
+        "external_writes_allowed": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "audit": { "$ref": "social-account-audit.schema.json" },
+    "source_note": { "type": "string", "minLength": 1 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "manual_read_only_attestation": { "properties": { "confirmed": { "const": true } }, "required": ["confirmed"] } }, "required": ["manual_read_only_attestation"] },
+      "then": {
+        "properties": {
+          "manual_read_only_attestation": {
+            "properties": {
+              "confirmed_at": { "type": "string", "format": "date-time" },
+              "scopes": { "minItems": 2 }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

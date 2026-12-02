@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "offline-first-claude-subscription-v1",
+  "provider": "claude-code",
+  "default_mode": "offline_preferred",
+  "network_loss": {
+    "remote_inference": "pause",
+    "remote_git": "deny",
+    "remote_search": "deny",
+    "remote_mcp": "deny",
+    "local_operations": "continue"
+  },
+  "offline_allowed_operations": [
+    "inspect_repository", "search_local_files", "git_status", "git_diff", "git_log",
+    "run_local_tests", "validate_local_manifests", "plan_from_local_registry",
+    "install_from_local_checkout", "read_local_brain"
+  ],
+  "network_required_operations": [
+    "claude_subscription_inference", "provider_login", "git_fetch", "git_push",
+    "create_pull_request", "remote_web_search", "remote_mcp_call", "sync_remote_brain"
+  ],
+  "local_inference": {
+    "supported_runtimes": ["ollama", "llama.cpp", "lm-studio"],
+    "requires_runtime_executable": true,
+    "requires_local_model_artifact": true,
+    "requires_successful_smoke_test": true,
+    "account_plan_grants_local_inference": false
+  },
+  "entitlement_rules": {
+    "plan_tier_is_descriptive_only": true,
+    "plan_name_implies_model_access": false,
+    "plan_name_implies_quota": false,
+    "authoritative_evidence_required_for_entitlement_claims": true,
+    "unknown_entitlement_action": "disable_claim_and_require_operator_review"
+  },
+  "billing_boundary": {
+    "api_billing_fallback_allowed": false,
+    "external_provider_fallback_allowed": false,
+    "subscription_identity_switching_allowed": false
+  },
+  "privacy": {
+    "inspect_credentials": false,
+    "export_authentication": false,
+    "store_raw_session_ids": false,
+    "store_raw_prompts_or_outputs": false,
+    "emit_full_local_model_paths": false
+  }
+}

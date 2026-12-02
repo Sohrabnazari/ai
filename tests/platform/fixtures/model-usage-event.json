@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "event_id": "usage-demo-001",
+  "task_id": "task-demo-001",
+  "run_id": "run-demo-001",
+  "attempt": 1,
+  "provider": "grok",
+  "runtime": "grok-cli",
+  "account_alias": "grok-primary",
+  "requested_model": "grok-configured-default",
+  "actual_model": "grok-actual-version-id",
+  "model_version": "runtime-reported-version",
+  "provider_request_id": "request-demo-001",
+  "billing_mode": "subscription",
+  "usage_status": "partial",
+  "input_tokens": 12000,
+  "output_tokens": 1800,
+  "usage_source": "runtime-reported-usage",
+  "cost": {"basis": "subscription_allocation", "currency": "USD"},
+  "duration_ms": 84000,
+  "outcome": "success",
+  "occurred_at": "2026-11-29T14:02:00Z"
+}

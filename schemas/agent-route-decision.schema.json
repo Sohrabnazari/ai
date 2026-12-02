@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/agent-route-decision.schema.json",
+  "title": "Deterministic Agent Router decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "decision_id", "decided_at", "policy_id", "policy_version", "role", "provider", "requested_model_alias", "selected_model_alias", "status", "reason_code", "reason", "runtime_evidence", "provider_fallback_used", "model_fallback_used", "tool_permissions_granted", "write_scope_granted"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "decision_id": {"type": "string", "format": "uuid"},
+    "decided_at": {"type": "string", "format": "date-time"},
+    "policy_id": {"type": "string", "minLength": 1},
+    "policy_version": {"type": "string", "minLength": 1},
+    "role": {"type": "string", "minLength": 1},
+    "provider": {"const": "claude-code"},
+    "requested_model_alias": {"type": ["string", "null"], "enum": ["haiku", "sonnet", "opus", null]},
+    "selected_model_alias": {"type": ["string", "null"], "enum": ["haiku", "sonnet", "opus", null]},
+    "status": {"enum": ["allowed", "blocked"]},
+    "reason_code": {"type": "string", "minLength": 1},
+    "reason": {"type": "string", "minLength": 1},
+    "runtime_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidence_sha256", "provider", "model_alias", "scenario", "status", "cli_version"],
+        "properties": {
+          "evidence_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "provider": {"type": "string"},
+          "model_alias": {"type": "string"},
+          "scenario": {"type": "string"},
+          "status": {"type": "string"},
+          "cli_version": {"type": "string"}
+        }
+      }
+    },
+    "provider_fallback_used": {"const": false},
+    "model_fallback_used": {"const": false},
+    "tool_permissions_granted": {"const": false},
+    "write_scope_granted": {"const": false}
+  }
+}

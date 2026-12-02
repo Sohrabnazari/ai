@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "starter-not-executed",
+  "suite_id": "engineering-routing-starter",
+  "suite_version": "1.0.0",
+  "task_id": "FE-001",
+  "configuration_id": "baseline-not-configured",
+  "policy_version": "not-selected",
+  "mode": "fixed_baseline",
+  "status": "not_run",
+  "repetition": 1
+}

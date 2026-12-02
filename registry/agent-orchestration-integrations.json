@@ -1,0 +1,126 @@
+{
+  "$schema": "../schemas/agent-orchestration-integrations.schema.json",
+  "schema_version": "1.1.0",
+  "updated_at": "2026-11-29",
+  "integrations": [
+    {
+      "id": "loop-engineering",
+      "name": "Loop Engineering",
+      "category": "continuous-operations",
+      "decision": "adopt-patterns",
+      "status": "spike-prepared",
+      "source_url": "https://github.com/cobusgreyling/loop-engineering",
+      "license_status": "Upstream declares MIT; verify pinned revision and dependencies",
+      "platform_boundary": "Recurring repository operations; Engineering OS remains task authority and Hub owns budgets/audit",
+      "capabilities": [
+        "scheduled triage",
+        "CI and PR babysitting",
+        "dependency sweeps",
+        "bounded maintenance loops",
+        "cost and audit reporting"
+      ],
+      "risks": [
+        "unattended verifier errors",
+        "token cost amplification",
+        "provider CLI drift"
+      ],
+      "spike_artifacts": [
+        "packs/multi-agent-orchestration/tools/loop_report.py",
+        "packs/multi-agent-orchestration/phase-3-adapter-spikes.md"
+      ],
+      "runtime_evidence": "not-run"
+    },
+    {
+      "id": "open-swe",
+      "name": "Open SWE / Robin",
+      "category": "coding-execution",
+      "decision": "prototype",
+      "status": "spike-prepared",
+      "source_url": "https://github.com/langchain-ai/open-swe",
+      "license_status": "Upstream declares MIT for Robin code; vendor directory has separate licensing",
+      "platform_boundary": "Sandboxed coding runtime behind an adapter; Engineering OS and Hub retain task and policy ownership",
+      "capabilities": [
+        "asynchronous issue-to-PR workflow",
+        "repository investigation",
+        "sandboxed implementation",
+        "subagents",
+        "PR review and CI follow-up"
+      ],
+      "risks": [
+        "active development and compatibility changes",
+        "managed deployment dependency in documented path",
+        "broad GitHub/shell/network permissions if not restricted"
+      ],
+      "spike_artifacts": [
+        "packs/multi-agent-orchestration/tools/open_swe_preflight.py",
+        "packs/multi-agent-orchestration/phase-3-adapter-spikes.md"
+      ],
+      "runtime_evidence": "not-run"
+    },
+    {
+      "id": "agent-squad",
+      "name": "Agent Squad",
+      "category": "intent-routing",
+      "decision": "evaluate-selectively",
+      "status": "spike-prepared",
+      "source_url": "https://github.com/2FastLabs/agent-squad",
+      "license_status": "Verify exact upstream license and transitive dependencies before adoption",
+      "platform_boundary": "Optional intent classifier and specialist dispatcher; no code execution or canonical task storage",
+      "capabilities": [
+        "intent classification",
+        "specialist routing",
+        "conversation context",
+        "supervisor and subagent coordination",
+        "pluggable storage and retrieval"
+      ],
+      "risks": [
+        "misrouting",
+        "duplicated conversation context",
+        "unnecessary parallelism and token overhead"
+      ],
+      "spike_artifacts": [
+        "packs/multi-agent-orchestration/tools/agent_squad_baseline.py",
+        "packs/multi-agent-orchestration/phase-3-adapter-spikes.md"
+      ],
+      "runtime_evidence": "not-run"
+    },
+    {
+      "id": "ruflo",
+      "name": "Ruflo",
+      "category": "agent-harness",
+      "decision": "sandbox-only",
+      "status": "spike-prepared",
+      "source_url": "https://github.com/ruvnet/ruflo",
+      "license_status": "Upstream declares MIT; audit dependencies and generated/vendor components",
+      "platform_boundary": "Optional host-agent harness and MCP/hooks integration; must not own Brain, Engineering OS, or Hub records",
+      "capabilities": [
+        "CLI and MCP integration",
+        "agent and hook lifecycle",
+        "workflow coordination",
+        "run and usage monitoring",
+        "memory-related features"
+      ],
+      "risks": [
+        "large feature surface and overlap",
+        "host permission exposure through hooks/tools",
+        "duplicate or conflicting memory stores"
+      ],
+      "spike_artifacts": [
+        "packs/multi-agent-orchestration/tools/ruflo_preflight.py",
+        "packs/multi-agent-orchestration/phase-3-adapter-spikes.md"
+      ],
+      "runtime_evidence": "not-run"
+    }
+  ],
+  "phase_progress": {
+    "total": 5,
+    "complete": 2,
+    "in_progress": 1,
+    "planned": 2
+  },
+  "spike_progress": {
+    "candidates": 4,
+    "artifacts_prepared": 4,
+    "upstream_validated": 0
+  }
+}
