@@ -1,30 +1,14 @@
 # Changelog
 
-## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
+## Unreleased — Phase 12 P5 safe project attachment
 
-- Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
-- Added fail-closed eligibility checks for account state, authentication freshness, plan evidence, exact model capability, and authoritative usage freshness.
-- Added account selection rules: one eligible subscription may be recommended; multiple eligible subscriptions require operator choice; API candidates are approval-gated and never selected automatically.
-- Explicitly prohibited plan-tier-as-capability inference, quota pooling, identity switching, automatic rotation, automatic upgrades, and silent API fallback.
-- Added an Anthropic/Claude plan catalog and operator-guided local evidence helper for /status, /usage, /model, and Settings > Billing. No provider login, private API call, or credential read is performed.
-- Added synthetic Max/Ultra/unknown fixtures, privacy/freshness/selection regression tests, and a dedicated CI workflow that also re-runs inherited P7 recovery tests.
-- P8 remains a draft contract slice: local-private inventory storage, provider-specific discovery adapters, and live Hub routing remain future runtime work.
+- Extended the existing safe installer with an explicit Claude project attach command; the default pack install behavior remains unchanged.
+- Added manifest-declared Claude agent projections using create-if-missing and a hooks-only JSON settings projection that preserves unowned settings and rejects drift in managed settings.
+- Included native projection files in the existing ownership lock, transaction backups, and all-or-nothing rollback.
+- Added manual skill CLI command reporting without executing npx or changing project skills automatically.
+- Added schema/manifest validation and installer integration coverage for dry-run, preservation, drift, symlink and rollback behavior.
+- No model selection, permissions, sandbox, MCP, global settings, or root project instruction files are automatically modified.
 
-## Unreleased — Phase 12 P7 usage-aware recovery
-
-- Added versioned checkpoint, authoritative subscription-usage gate, and append-only recovery-event schemas.
-- Added a policy registry that bounds concurrency to two sessions and retries to two, prohibits API/external-provider fallback, and requires human approval for resume.
-- Added synthetic checkpoint/usage/event fixtures, a standard-library consistency validator, and regression tests for unknown usage, estimated quota, invalid transitions, approval gates, and privacy exclusions.
-- Reused the Phase 11 usage-event contract and Phase 12 P6 runtime capability ledger; no duplicate usage ledger or live scheduler is introduced.
-- P7 contract work is in progress; runtime checkpoint storage and live pause/resume evidence remain pending.
-
-## Unreleased — Phase 12 P6 Claude Code runtime compatibility evidence
-
-- Added a versioned capability evidence schema and an explicitly unverified example for sessions, subagents, worktrees, cancellation, and structured output.
-- Added a private local evidence ledger that captures only CLI version/host metadata and SHA-256 evidence digests; raw prompts, output, credentials, and private paths are never stored.
-- Added a runbook with bounded operator-run test scenarios and exact CLI references.
-- Reused PR #61's existing Haiku JSON preflight rather than duplicating its bounded edit test.
-- Added standard-library regression tests and CI validation. Live authenticated runtime checks remain pending; P6 is in progress, not complete.
 
 ## Unreleased — Phase 12 Portable Claude Max machine kit
 
@@ -99,52 +83,3 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
-
-
-## Unreleased — Phase 12 P8 account entitlement discovery
-
-- Added a provider-neutral, privacy-safe account entitlement snapshot schema and a synthetic fixture.
-- Added a tier-aware eligibility policy that prefers already connected eligible accounts but requires fresh authentication and runtime model/tool capability evidence.
-- Explicitly disabled quota pooling, account identity switching, automatic account rotation, automatic plan upgrades, and unapproved API fallback.
-- Added a standard-library contract validator, safety regression tests, and a dedicated GitHub Actions workflow.
-- Real account inventory and provider entitlement adapters remain local-runtime work; no live account was queried and no real account details are committed.
-
-- Added the first provider-specific Claude account profile, published-plan entitlement catalog, local doctor/template/validate/recommend commands, and synthetic Free/Max/Ultra/unknown fixtures. Verified Ultra behavior is gated by explicit verification; plan tier never raises the two-session concurrency cap.
-- Added explicit active/trial/expired/suspended subscription status and fresh authentication evidence; stale authentication, expired/suspended plans, unknown status, stale usage, and unverified model access fail closed.
-- Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
-- Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
-- Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
-
-
-## Unreleased — Claude Code 2.1.321 release adoption
-
-- Added a versioned capability catalog and schema for cloud environment setup, storage cleanup, usage diagnostics, one-turn ultrathink, auto-mode trust setup, filesystem write boundaries, idle compaction, incremental prompt updates, queued-message restoration, and Fable 5.2.
-- Added a release adoption plan with eight work packages, explicit CLI/Desktop/Cloud/Hub ownership, safety gates, runtime acceptance evidence, and progress reporting.
-- Marked supplied release notes as unverified pending official-source cross-check and local runtime probes; no provider account was queried.
-- Marked the Pro/Team Standard Fable promotion as expired after November 16, 2026; Fable access and reset eligibility still require account-specific evidence.
-- Added standard-library catalog validation and regression tests; no live provider integration or account data is included.
-
-- Expanded the 2.1.321 adoption contract with the exact `/storage` inactive-task and dirty-worktree behavior, `/usage` repair prompt/diff flow, configurable idle compaction, summarize-before-model-switch, Fable performance caveat, and 2.1.318 IDE extension behavior.
-- Added an explicit account-by-account entitlement checklist: plan tier, billing mode, cloud setup access, exact model alias, current usage/reset evidence, and operational connectivity are independent checks.
-
-- Cross-checked the Fable model and selected 2.1.314/2.1.318/2.1.321 changes against the official changelog; recorded unmatched desktop-newsletter claims as unverified and added Team/Enterprise organization-entitlement gates.
-
-- Added a private P8-backed release account evaluator, explicit Fable credit/reset evidence gates, and expanded the Claude account entitlement helper's validation/tests.
-- Verified Fable launch-offer dates and Team/Max/Ultra plan treatment against Anthropic's official help-center terms; per-capability release evidence now distinguishes documented from unverified desktop claims.
-
-## Unreleased — Claude 2.1.321 account-aware runtime readiness
-
-- Added an offline evaluator joining existing P8 account snapshots to separately captured Claude runtime evidence.
-- Added versioned runtime evidence for CLI version, desktop/terminal/cloud surfaces, commands, effort levels, exact model aliases, feature availability, authoritative usage, and billing/reset status.
-- Added fail-closed per-feature readiness checks for cloud environment setup, Fable 5.2, storage, usage, idle compaction, queued-message restoration, ultrathink, auto-mode trust, and other release capabilities.
-- Required exact Team Premium plan labeling for the Fable reset path; a generic Team or similar label cannot inherit Premium entitlement.
-- Added synthetic regression tests and wired schema validation plus account-aware tests into release CI. No live account was queried and no credentials or private snapshots were committed.
-
-- Tightened dispatch provenance: operator-asserted-only authentication, plan, or runtime-version evidence cannot authorize cloud or Fable dispatch; provider/CLI/manual-import evidence must be observed and fresh.
-
-- Added multi-account reporting by capability: each account is evaluated against its own paired runtime evidence, and multiple eligible accounts require operator choice without automatic selection or rotation.
-- Tightened account/runtime provenance so operator-asserted-only authentication, plan, and runtime-version observations cannot authorize dispatch.
-
-- Corrected runtime Fable gating: Pro/Team Standard require opted-in usage credits after the promotion, while Max/Ultra/Team Premium retain included Fable allowance; legacy resets are evaluated separately and expire by the official deadline.
-
-- Added a secure local-only runtime evidence template command; generated values start unknown and remain ineligible until verified.

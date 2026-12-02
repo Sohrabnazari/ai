@@ -49,7 +49,7 @@ The safe manager is `installer/manage.py`. It is intentionally separate from the
 
 Pack files are staged under `.ai/vendor/packs/<pack-id>/`. The project lockfile is `.ai/lock.json`; backups are stored under `.ai/backups/<UTC timestamp>/`.
 
-The manager supports plan, dry-run install, explicit install --apply, status, and rollback. It rejects path traversal, duplicate destinations, unknown packs, dependency cycles, unowned existing files, and locally modified or symlinked managed paths. A conflict aborts before any write. Apply uses temporary files, backups, and atomic replacement.
+The manager supports plan, dry-run install, explicit install --apply, opt-in attach, status, and rollback. Pack files remain under .ai/vendor. The attach command may project declared Claude agent files under .claude/agents and a hooks-only fragment into .claude/settings.json. It rejects path traversal, duplicate destinations, unknown packs, dependency cycles, and symlinked managed paths. Unowned agent files are preserved; existing unowned Claude settings are never merged or overwritten. A drifted managed settings file aborts the whole operation before writes. Apply uses temporary files, backups, and atomic replacement.
 
 Rollback checks the transaction lockfile, installed file hashes, and backup hashes before restoring anything. A post-install local edit blocks the entire rollback instead of being overwritten or partially restored.
 
@@ -95,7 +95,7 @@ This phase does not remove other provider adapters or provider-neutral agent con
 
 ## Machine portability boundary (Phase 12)
 
-The machine profile and export/import utility are distribution tooling, not a remote runtime. They carry only an allowlisted profile and integrity manifest. Authentication, local settings, secrets, private Brain data, project checkouts, task state and worker artifacts remain local or in their owning runtime. Use installer/machine.py for machine profiles and installer/manage.py for project packs; do not merge these responsibilities.
+The machine profile and export/import utility are distribution tooling, not a remote runtime. They carry only an allowlisted profile and integrity manifest. Authentication, local settings, secrets, private Brain data, project checkouts, task state and worker artifacts remain local or in their owning runtime. Use installer/machine.py for machine profiles and installer/manage.py for project packs and explicitly requested provider projections; do not merge these responsibilities.
 
 
 ### Cross-platform bootstrap (Phase 12 P4)
@@ -103,34 +103,6 @@ The machine profile and export/import utility are distribution tooling, not a re
 `installer/bootstrap.py` is a separate, explicit machine prerequisite bootstrap. `plan` is read-only; `apply` executes only fixed argument vectors for detected OS package managers. It does not invoke a shell, run remote installer scripts, inspect authentication, transfer credentials, change project files, or edit native Claude settings. Linux native Claude Code installation remains a manual command for the operator to review and run. The machine bootstrap does not replace `installer/manage.py` or `installer/machine.py`.
 
 
-### Usage-aware run recovery (Phase 12 P7)
+### Safe project attachment (Phase 12 P5)
 
-The recovery contracts define checkpoints, authoritative subscription-usage decisions, and append-only run events. The AI Coding Hub runtime owns checkpoint persistence and execution. Raw prompts, model outputs, credentials, session IDs, and private paths are excluded. Unknown usage pauses for human review; token/API-equivalent estimates are never treated as subscription allowance. Same-session resume requires P6 runtime evidence, and all resume operations require explicit human approval.
-
-
-### Account entitlement and premium-tier discovery (Phase 12 P8)
-
-The account inventory is a local-private runtime input, not portable machine-profile data and not a public registry. It may record a provider, opaque local alias, billing mode, plan-tier evidence, authentication freshness, model/tool capability evidence, and authoritative usage state. It must never store/export account identifiers, emails, OAuth tokens, cookies, API keys, payment details, raw session IDs, or provider browser state.
-
-A provider plan label (Free/Plus/Pro/Max/Team/Business/Enterprise/Premium/Ultra or another provider-defined label) is not proof that a particular model, tool, context window, or quota is available. Dispatch requires current authentication plus runtime-discovered model/tool capability. When a provider does not expose plan or quota data, preserve the value as unknown; do not infer it from token counts, API-equivalent cost, or marketing tier names.
-
-Prefer the user's already connected, eligible subscription account before separately billed API routes. Subscription and API budgets remain separate. Quota pooling, identity switching, automatic account rotation to bypass limits, and automatic plan upgrades are prohibited. Any API fallback or paid upgrade requires explicit human approval. See [P8 account entitlement plan](docs/phase-12-account-entitlements.md).
-
-
-The first provider-specific P8 profile is Claude Code. `installer/account.py` consumes an operator-curated local snapshot and the dated Claude plan-entitlement catalog; it does not log in or read OAuth/session files. The catalog describes published plan baselines, while `/usage` and `/model` evidence must be refreshed locally before every dispatch. Other provider profiles must use separate adapters and retain the same privacy and billing boundaries.
-
-
-## Account entitlement and provider identity boundary
-
-Phase 12 P8 defines provider-neutral account entitlement evidence and subscription-first eligibility. The public repository stores schemas, policy, synthetic fixtures and validators only. A real account inventory belongs in local-private runtime storage or the AI Coding Hub, using opaque aliases.
-
-A plan label is not proof of model, tool, context-window, parallelism, or remaining-usage access. Dispatch requires fresh authentication, exact runtime capability evidence, and authoritative usage where the provider exposes it. Unknown or stale evidence requires human review. Subscription, API pay-as-you-go, managed-workspace and local execution remain separate billing modes.
-
-The policy prefers an already connected eligible subscription. It prohibits quota pooling, identity switching to evade limits, automatic account rotation, automatic upgrades, and silent API fallback. Multiple eligible subscription accounts require operator selection; API candidates are only surfaced for explicit human approval. Credentials, account IDs, emails, billing data and real account snapshots never belong in this repository.
-
-See [P8 account entitlement plan](docs/phase-12-account-entitlements.md), [snapshot schema](schemas/account-entitlement-snapshot.schema.json), and [routing policy](registry/account-entitlement-routing-policy.json).
-
-
-## Phase 12 P9 — entitlement decision evaluation
-
-P9 evaluates the local Claude subscription snapshot against the P8 plan catalog, exact runtime model observation, authentication freshness, and authoritative usage evidence. It returns eligible, needs_human, paused, or blocked; it never dispatches work. API and external-provider fallback remain disabled, and the conservative two-session concurrency cap is unchanged. Live account collection and dispatch remain in the separate AI Coding Hub runtime.
+Project attachment extends the existing `installer/manage.py`; it does not create a second installer. The default install path still stages pack payloads under `.ai/vendor/`. The explicit `attach --provider claude` path additionally projects only manifest-declared Claude agent files and a hooks-only settings fragment. Agent destinations use create-if-missing. The settings fragment is merged only when the destination is absent or already owned and hash-unchanged; existing unowned settings are preserved and reported for manual review. Skills remain a separate CLI install workflow. Every written file is recorded in the existing lock and transaction backup so rollback covers both vendor payloads and native projections.

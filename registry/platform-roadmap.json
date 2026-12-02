@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude workstation and account-entitlement work; Phase 13 adds provider-neutral account entitlement discovery. Contract/code delivery and live runtime evidence are reported separately. Provider account inventories remain local-private.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -455,12 +455,12 @@
             "P1",
             "P4"
           ],
-          "evidence": "parallel draft variants: PR #76, #78, #79"
+          "evidence": "feat/phase-12-safe-project-attachment-2026-11-29"
         },
         {
           "id": "P6",
           "title": "Claude Code runtime compatibility and session evidence",
-          "state": "in_progress",
+          "state": "planned",
           "depends_on": [
             "P2",
             "P3"
@@ -470,7 +470,7 @@
         {
           "id": "P7",
           "title": "Usage-aware orchestration, pause/resume and recovery",
-          "state": "in_progress",
+          "state": "planned",
           "depends_on": [
             "P5",
             "P6"
@@ -1567,8 +1567,8 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 15,
-    "in_progress": 75,
-    "planned": 76,
+    "in_progress": 73,
+    "planned": 78,
     "complete": 3
   }
 }

@@ -300,28 +300,30 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 | P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
 | P2 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
 | P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
-| P4 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
-| P5 | Safe project attachment and native configuration projection | In progress | PRs #76/#78/#79: competing project attachment approaches; select one canonical implementation before merge |
-| P6 | Claude Code runtime compatibility and session evidence | In progress | PRs #77/#80: competing compatibility-evidence approaches; this P7 stack uses #77 |
+| P4 | Cross-platform dependency bootstrap and upgrade | In progress | Dry-run, allowlisted package-manager actions and explicit apply gates; real-host verification pending |
+| P5 | Safe project attachment and native configuration projection | In progress | Existing installer attach command, Claude agent projection, hooks-only merge, ownership and rollback tests |
+| P6 | Claude Code runtime compatibility and session evidence | Planned | Pinned CLI matrix and live smoke tests for sessions, subagents, worktrees and cancellation |
 | P7 | Usage-aware orchestration, pause/resume and recovery | Planned | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
 
 ### Phase 12 progress
 
-- Milestones: 7 of 7 in progress; 0 planned; 0 accepted complete.
+- Milestones: 5 of 7 in progress; 2 planned.
 - Profile schema and preset: added in this branch; CI result pending.
 - Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
 - Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
-- P4 cross-platform bootstrap is in PR #60; P5 has competing drafts in PRs #76/#78/#79; P6 has competing drafts in PRs #77/#80; P7 recovery contracts are in this branch. Real-host installation, live CLI scenarios, and the runtime scheduler remain unverified.
+- Cross-platform bootstrap: implemented; real-host installation verification remains pending.
+- Safe project attachment and Claude native projection: implemented as an opt-in extension of the existing installer; target-project smoke tests remain pending.
+- Live Claude Code runtime tests and quota-aware scheduler: not implemented.
 
 ```mermaid
 xychart-beta
   title "Phase 12 milestone state"
   x-axis ["In progress", "Planned"]
   y-axis "Milestones" 0 --> 7
-  bar [7, 0]
+  bar [5, 2]
 ```
 
-This chart reports milestone state, not effort-weighted completion. All seven milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. The five in-progress milestones remain open pending review and real-machine evidence. GitHub Actions run #598 passed; target-project attachment smoke tests remain pending. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 
@@ -329,55 +331,8 @@ This chart reports milestone state, not effort-weighted completion. All seven mi
 |---|---:|---:|
 | Merged | 1 | 1.9% |
 | Open stacked draft PR | 6 | 11.3% |
-| In progress | 22 | 41.5% |
-| Planned | 24 | 45.3% |
+| In progress | 20 | 37.7% |
+| Planned | 26 | 49.1% |
 | **Total** | **53** | **100%** |
 
 Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
-
-
-~~~mermaid
-xychart-beta
-  title "Integrated roadmap milestones after P7"
-  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 24
-  bar [1, 6, 22, 24]
-~~~
-
-
-## Phase 13 — Provider account entitlement discovery and routing
-
-Phase 13 adds a privacy-safe, provider-neutral inventory of the operator's actual account plans, authentication status, explicit model/feature access, billing mode, and independently sourced quota state. It reuses Phase 11 routing and Phase 12 P7 recovery; it does not create a second usage ledger.
-
-| Milestone | Scope | State |
-|---|---|---|
-| Q1 | Account inventory schema and local-private template | In progress |
-| Q2 | Plan tier and subscription evidence | In progress |
-| Q3 | Explicit model/feature entitlement evidence | In progress |
-| Q4 | Official provider account/quota source availability | In progress — PR #110 |
-| Q5 | Fail-closed eligibility evaluator | In progress |
-| Q6 | Local inventory CLI and reporting | In progress |
-
-Phase 13 has 6 canonical work packages. Artifacts are represented for 6/6 (100%); 0/6 are accepted complete. Q4 source research covers five provider products, but supported automatic adapters remain 0/5. Real account records imported: 0. Live account adapters verified: 0. See [Phase 13 workstream reconciliation](phase-13-workstream-reconciliation.md).
-
-See [account entitlement discovery](account-entitlement-discovery.md), [inventory schema](../schemas/account-entitlement-inventory.schema.json), and [example template](../registry/account-entitlements.example.json).
-
-### Integrated roadmap counts after Phase 13 registration
-
-| State | Milestones | Share |
-|---|---:|---:|
-| Merged | 1 | 1.7% |
-| Open stacked draft PR | 6 | 10.2% |
-| In progress | 28 | 47.5% |
-| Planned | 24 | 40.7% |
-| **Total** | **59** | **100%** |
-
-```mermaid
-xychart-beta
-  title "Platform milestones by delivery state"
-  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 27
-  bar [1, 6, 28, 24]
-```
-
-These are milestone counts, not effort-weighted progress. Account-tier artifacts do not prove real subscription access or available quota.
