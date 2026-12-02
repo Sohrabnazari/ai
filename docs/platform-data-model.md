@@ -114,3 +114,15 @@ Start with the simplest storage that satisfies correctness:
 - Search: start with PostgreSQL full-text or a replaceable search interface; add embeddings/vector storage only after retrieval evaluations show a measurable need.
 
 SQLite may be used for local prototypes and contract tests, but PostgreSQL is the target for concurrent hub/OS runtime state. Do not create a second database to mirror the same task lifecycle.
+
+
+## Phase 9 entities: ingestion and ownership
+
+| Entity | Canonical owner | Required integrity rules |
+|---|---|---|
+| IngestionEvent | Brain scope that received the source | Immutable event, scoped digest, idempotency key, payload reference, capture/receive timestamps |
+| IngestionReceipt | Ingestion boundary | Append-only accepted/duplicate/rejected decision; duplicate points to canonical event |
+| OwnershipClaim | Engineering OS | Project/task/worker/workspace/base revision, normalized paths, lease interval, monotonically increasing fencing token |
+| ProviderExperiment | H0 evidence registry | Exact provider/version/auth mode, scenario outcomes, evidence refs, measured cost/latency/memory, decision status |
+
+Deduplication is scope-aware and authorization must happen before lookup. Ownership conflicts are computed from normalized path ancestry and access mode; a stale worker cannot write with an expired or superseded fencing token. ProviderExperiment records are evidence, not capability declarations.

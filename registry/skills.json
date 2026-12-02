@@ -1,5 +1,12 @@
 {
   "frontend-workflow": "skills/frontend-workflow",
   "review-loop": "skills/review-loop",
+  "multi-agent-evaluation": "skills/multi-agent-evaluation",
+  "agent-toolchain-integration": "skills/agent-toolchain-integration",
+  "architecture-learning-lab": "skills/architecture-learning-lab",
+  "subscription-orchestration": "skills/subscription-orchestration",
+  "langgraph-orchestration": "skills/langgraph-orchestration",
+  "react-frontend-engineering": "skills/react-frontend-engineering",
+  "dify-workflow-design": "skills/dify-workflow-design",
   "personal-visibility-os": "skills/personal-visibility-os"
 }
