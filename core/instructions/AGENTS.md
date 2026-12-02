@@ -2,6 +2,18 @@
 
 Shared rules for every coding agent. Claude, Codex, Cursor, Gemini, and Grok read this file. Tool mechanics stay in `CLAUDE.md`, `.cursor/rules/`, `GEMINI.md`, and `GROK.md`.
 
+## Shared engineering standards
+
+The provider-neutral reference standards are maintained in this kit:
+
+- `core/instructions/engineering-principles.md`
+- `core/instructions/coding-standards.md`
+- `core/instructions/security.md`
+- `core/instructions/testing.md`
+- `core/instructions/git-workflow.md`
+
+The reusable workflow definitions are maintained in `core/workflows/`; role, task, and evidence contracts are in `core/contracts/`. These are source documents in the template repository. Do not assume they exist in a target checkout unless the selected pack or installer has explicitly installed them. The rules below remain the minimum portable instructions for a target project.
+
 ## Commands
 
 Read `package.json` `scripts` and `packageManager` in this checkout before running a command.

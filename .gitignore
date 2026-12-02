@@ -1,0 +1,2 @@
+# Benchmark outputs are local evidence and must not be committed.
+artifacts/multi-agent-benchmark/

@@ -2,17 +2,119 @@
   "id": "review-loop",
   "name": "Review loop",
   "version": "0.3.0",
-  "description": "Review, verify, and evidence on top of the frontend agents.",
+  "description": "Review, verification, and evidence workflow extending the frontend pack.",
   "dependencies": {
     "core": "0.3.0",
-    "packs": ["frontend"],
-    "skills": ["review-loop"]
+    "packs": [
+      "frontend"
+    ],
+    "skills": [
+      "review-loop"
+    ]
   },
-  "providers": ["claude", "codex", "cursor", "gemini", "grok"],
-  "install": "copy-into.sh /path review-loop",
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install /path review-loop --apply",
   "readsFromFrontend": [
     "agents/*.md",
     "tickets/PROJECT.md",
     "CLAUDE.workflow.md"
+  ],
+  "files": [
+    {
+      "source": "agents/cursor/code-reviewer.md",
+      "destination": ".ai/vendor/packs/review-loop/agents/cursor/code-reviewer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/cursor/module-worker.md",
+      "destination": ".ai/vendor/packs/review-loop/agents/cursor/module-worker.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/cursor/read-only-explorer.md",
+      "destination": ".ai/vendor/packs/review-loop/agents/cursor/read-only-explorer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/cursor/verifier.md",
+      "destination": ".ai/vendor/packs/review-loop/agents/cursor/verifier.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "prompts/orchestrator.md",
+      "destination": ".ai/vendor/packs/review-loop/prompts/orchestrator.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "prompts/ticket-worker.md",
+      "destination": ".ai/vendor/packs/review-loop/prompts/ticket-worker.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "providers/chatgpt.md",
+      "destination": ".ai/vendor/packs/review-loop/providers/chatgpt.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "providers/claude.md",
+      "destination": ".ai/vendor/packs/review-loop/providers/claude.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "providers/grok.md",
+      "destination": ".ai/vendor/packs/review-loop/providers/grok.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "rules/agents-review-loop.md",
+      "destination": ".ai/vendor/packs/review-loop/rules/agents-review-loop.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "rules/claude-review-loop.md",
+      "destination": ".ai/vendor/packs/review-loop/rules/claude-review-loop.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "rules/review-loop.mdc",
+      "destination": ".ai/vendor/packs/review-loop/rules/review-loop.mdc",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "se-plan.md",
+      "destination": ".ai/vendor/packs/review-loop/se-plan.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "settings.claude.json",
+      "destination": ".ai/vendor/packs/review-loop/settings.claude.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tickets/BOARD.md",
+      "destination": ".ai/vendor/packs/review-loop/tickets/BOARD.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tickets/TICKET.template.md",
+      "destination": ".ai/vendor/packs/review-loop/tickets/TICKET.template.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tickets/evidence.template.json",
+      "destination": ".ai/vendor/packs/review-loop/tickets/evidence.template.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tickets/evidence.template.md",
+      "destination": ".ai/vendor/packs/review-loop/tickets/evidence.template.md",
+      "strategy": "replace-if-unmodified"
+    }
   ]
 }
