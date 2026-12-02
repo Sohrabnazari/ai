@@ -6,23 +6,23 @@ Phase 10 adds a reusable personal-brand/content/community capability to the AI e
 
 | Subphase | Scope | Exit evidence | Branch status |
 |---|---|---|---|
-| V1 | Research AI employee/team references and license boundaries | Source-linked comparison and adoption decisions | Existing artifacts; expanded in this branch |
-| V2 | Define agency scope, positioning workflow, and privacy boundary | Architecture and data ownership document | Existing artifacts |
-| V3 | Define specialist roles and human approval policy | Six role definitions and publishing policy | Existing artifacts |
-| V4 | Define profile, content, community, and weekly workflows | Reusable workflow specifications | Existing artifacts |
-| V5 | Define task board and ticket templates | Dependency-aware board with explicit blockers | Existing artifacts |
-| V6 | Define content/profile schemas and synthetic fixtures | Valid schemas, fixtures, and integrity checks | Existing artifacts |
-| V7 | Register/install pack, skill, and CI validation | Manifest validation, installer test, CI pass | Existing artifacts; CI must pass on this stack |
-| V8 | Audit real profiles and run a 30-day improvement cycle | Authorized baseline, approved strategy, published experiments, measured outcomes | Planned; requires separate account authorization |
-| V9 | Evaluate employee runtimes and publishing adapters | Source-linked capability/license matrix, provider-neutral adapter and exact-action approval contracts, fixtures and validator | Draft PR #82; CI pending |
-| **V10** | **Account inventory, verified social plan entitlements, and account-aware growth planning** | **Private account schema, separate tier/entitlement/API-access evidence, deterministic planner, synthetic tests** | **Artifacts added in this review branch; CI pending** |
+| Q1 | Research AI employee/team references and license boundaries | Source-linked comparison and adoption decisions | Existing artifacts; expanded in this branch |
+| Q2 | Define agency scope, positioning workflow, and privacy boundary | Architecture and data ownership document | Existing artifacts |
+| Q3 | Define specialist roles and human approval policy | Six role definitions and publishing policy | Existing artifacts |
+| Q4 | Define profile, content, community, and weekly workflows | Reusable workflow specifications | Existing artifacts |
+| Q5 | Define task board and ticket templates | Dependency-aware board with explicit blockers | Existing artifacts |
+| Q6 | Define content/profile schemas and synthetic fixtures | Valid schemas, fixtures, and integrity checks | Existing artifacts |
+| Q7 | Register/install pack, skill, and CI validation | Manifest validation, installer test, CI pass | Existing artifacts; CI must pass on this stack |
+| Q8 | Audit real profiles and run a 30-day improvement cycle | Authorized baseline, approved strategy, published experiments, measured outcomes | Planned; requires separate account authorization |
+| Q9 | Evaluate employee runtimes and publishing adapters | Source-linked capability/license matrix, provider-neutral adapter and exact-action approval contracts, fixtures and validator | Draft PR #82; CI pending |
+| **Q10** | **Account inventory, verified social plan entitlements, and account-aware growth planning** | **Private account schema, separate tier/entitlement/API-access evidence, deterministic planner, synthetic tests** | **Artifacts added in this review branch; CI pending** |
 
-V1–V7 artifacts exist on the parent review branch; V9 adds employee/publisher integration contracts and V10 adds social-account-aware growth planning. V8 remains live-account work and is not complete. PR #83 contains the separate V8A synthetic rehearsal; it is a sibling draft based on PR #54, not live account evidence and not part of this V9 stack. AI coding-provider subscription discovery is a separate Phase 11/12 workstream (PRs #91, #93, #97, #98, #100, #101); PR #92 was closed as a duplicate. This V10 does not duplicate those provider-account contracts.
+Q1–Q7 artifacts exist on the parent review branch; Q9 adds employee/publisher integration contracts and Q10 adds social-account-aware growth planning. Q8 remains live-account work and is not complete. PR #83 contains the separate V8A synthetic rehearsal; it is a sibling draft based on PR #54, not live account evidence and not part of this Q9 stack. AI coding-provider subscription discovery is a separate Phase 11/12 workstream (PRs #91, #93, #97, #98, #100, #101); PR #92 was closed as a duplicate. This Q10 does not duplicate those provider-account contracts.
 
 ## Progress snapshot
 
-- Phase 10 repository-artifact coverage: **9 / 10 subphases = 90%** (V1–V7, V9, and V10 have artifacts).
-- V10 contract/planner delivery: **4 / 5 steps = 80%**; live social-account inventory remains blocked.
+- Phase 10 repository-artifact coverage: **9 / 10 subphases = 90%** (Q1–Q7, Q9, and Q10 have artifacts).
+- Q10 contract/planner delivery: **4 / 5 steps = 80%**; live social-account inventory remains blocked.
 - Actual social accounts inspected: **0**; real plan tiers/entitlements verified: **0**.
 - Real social-media improvement: 0 / 1 profile-audit cycle verified.
 - Adapter runtime tests: 0 / 1; no provider connected.
@@ -31,9 +31,9 @@ V1–V7 artifacts exist on the parent review branch; V9 adds employee/publisher 
 
 The 90% figure counts subphases with repository artifacts; it is not effort-weighted, production readiness, or evidence of account growth. Live social account audit and measured growth remain 0/1.
 
-## OpenCompany employee-runtime subtrack within V9
+## OpenCompany employee-runtime subtrack within Q9
 
-This is a focused subtrack of V9, not a new top-level platform phase or a second orchestrator. OpenCompany is an optional executor; BrainSystem and Engineering OS remain authoritative.
+This is a focused subtrack of Q9, not a new top-level platform phase or a second orchestrator. OpenCompany is an optional executor; BrainSystem and Engineering OS remain authoritative.
 
 | Stage | Deliverable | State |
 |---|---|---|

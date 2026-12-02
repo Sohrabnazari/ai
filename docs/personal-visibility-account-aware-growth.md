@@ -4,7 +4,7 @@
 
 Choose the best growth experiments from social-platform accounts the user already has, using verified connection state, platform plan tier, actual entitlements, API/tool permissions, and audience/content fit.
 
-This V10 workstream is specifically about social channels (LinkedIn, X, GitHub, blog, and other publishing/community platforms). It is not the AI coding-provider subscription inventory. That separate Phase 11/12 workstream is represented by provider-account entitlement PRs #91, #93, #97, #98, #100, and #101; PR #92 was closed as a duplicate. Keep social account data and AI-provider subscription data in separate registries and ownership boundaries. The planner is read-only and offline. It does not connect accounts, publish, schedule, message, follow, buy subscriptions, or change profiles.
+This Q10 workstream is specifically about social channels (LinkedIn, X, GitHub, blog, and other publishing/community platforms). It is not the AI coding-provider subscription inventory. That separate Phase 11/12 workstream is represented by provider-account entitlement PRs #91, #93, #97, #98, #100, and #101; PR #92 was closed as a duplicate. Keep social account data and AI-provider subscription data in separate registries and ownership boundaries. The planner is read-only and offline. It does not connect accounts, publish, schedule, message, follow, buy subscriptions, or change profiles.
 
 ## Important distinction: plan vs entitlement vs access
 
@@ -57,4 +57,4 @@ python3 -m unittest tests/platform/test_personal_visibility_growth.py
 python3 tools/personal_visibility_growth.py tests/platform/fixtures/social-account-inventory.synthetic.json --require-capability profile_read --require-capability analytics_read --require-entitlement advanced_audience_insights
 ```
 
-The fixture is explicitly synthetic and is not a representation of the user's accounts or subscriptions. Real-account V8 remains blocked until account scope and read-only data access are separately authorized.
+The fixture is explicitly synthetic and is not a representation of the user's accounts or subscriptions. Real-account Q8 remains blocked until account scope and read-only data access are separately authorized.

@@ -1,7 +1,7 @@
 {
   "id": "personal-visibility",
   "name": "Personal Visibility Agency",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "description": "Human-governed workflows for professional profile audits, evidence-based content, community discovery, and measured social-media improvement.",
   "dependencies": {
     "core": "0.3.0",
@@ -96,6 +96,36 @@
     {
       "source": "tasks/TICKET.template.md",
       "destination": ".ai/vendor/packs/personal-visibility/tasks/TICKET.template.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "SCHEDULE.md",
+      "destination": ".ai/vendor/packs/personal-visibility/SCHEDULE.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "policies/learning-and-corrections.md",
+      "destination": ".ai/vendor/packs/personal-visibility/policies/learning-and-corrections.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/performance-review.md",
+      "destination": ".ai/vendor/packs/personal-visibility/workflows/performance-review.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/weekly-report.md",
+      "destination": ".ai/vendor/packs/personal-visibility/templates/weekly-report.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/correction-record.md",
+      "destination": ".ai/vendor/packs/personal-visibility/templates/correction-record.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/voice-profile.md",
+      "destination": ".ai/vendor/packs/personal-visibility/templates/voice-profile.md",
       "strategy": "replace-if-unmodified"
     },
     {

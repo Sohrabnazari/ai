@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Provider-neutral agent profiles. Role identity is independent from provider and model selection.",
+  "profiles": [
+    {
+      "id": "engineering-coordinator",
+      "name": "Engineering Coordinator",
+      "role": "coordinator",
+      "version": "1.0.0",
+      "path": "packs/agent-intelligence/agents/engineering-coordinator.json"
+    },
+    {
+      "id": "architecture-advisor",
+      "name": "Architecture Advisor",
+      "role": "architect",
+      "version": "1.0.0",
+      "path": "packs/agent-intelligence/agents/architecture-advisor.json"
+    },
+    {
+      "id": "repository-analyst",
+      "name": "Repository Analyst",
+      "role": "analyst",
+      "version": "1.0.0",
+      "path": "packs/agent-intelligence/agents/repository-analyst.json"
+    },
+    {
+      "id": "implementation-worker",
+      "name": "Implementation Worker",
+      "role": "implementer",
+      "version": "1.0.0",
+      "path": "packs/agent-intelligence/agents/implementation-worker.json"
+    },
+    {
+      "id": "test-verifier",
+      "name": "Test Verifier",
+      "role": "test_engineer",
+      "version": "1.0.0",
+      "path": "packs/agent-intelligence/agents/test-verifier.json"
+    },
+    {
+      "id": "independent-reviewer",
+      "name": "Independent Reviewer",
+      "role": "reviewer",
+      "version": "1.0.0",
+      "path": "packs/agent-intelligence/agents/independent-reviewer.json"
+    },
+    {
+      "id": "operations-monitor",
+      "name": "Operations Monitor",
+      "role": "operations_monitor",
+      "version": "1.0.0",
+      "path": "packs/agent-intelligence/agents/operations-monitor.json"
+    }
+  ]
+}
