@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages.",
+  "scope_note": "Milestone counts describe delivery states, not effort or runtime-completion percentages. Contract artifacts and live runtime evidence are reported separately.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -369,6 +369,68 @@
       ]
     },
     {
+      "id": "personal-toolchain",
+      "name": "Personal AI toolchain integration (Phase 11)",
+      "items": [
+        {
+          "id": "T11",
+          "title": "Sanitized local toolchain profile and schema",
+          "state": "in_progress",
+          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29"
+        },
+        {
+          "id": "T12",
+          "title": "Deterministic instruction and configuration precedence",
+          "state": "in_progress",
+          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "depends_on": [
+            "T11"
+          ]
+        },
+        {
+          "id": "T13",
+          "title": "Task-relevant skill discovery and versioned registry contract",
+          "state": "in_progress",
+          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "depends_on": [
+            "T11"
+          ]
+        },
+        {
+          "id": "T14",
+          "title": "MCP inventory normalization and least-privilege grants",
+          "state": "in_progress",
+          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "depends_on": [
+            "T11",
+            "T12"
+          ]
+        },
+        {
+          "id": "T15",
+          "title": "Claude/Grok account-slot routing and capability probe contract",
+          "state": "in_progress",
+          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "depends_on": [
+            "T11",
+            "T12"
+          ]
+        },
+        {
+          "id": "T16",
+          "title": "Autonomy, approvals, worktree and observability policy",
+          "state": "in_progress",
+          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "depends_on": [
+            "T12",
+            "T13",
+            "T14",
+            "T15"
+          ]
+        }
+      ]
+    },
+    {
       "id": "universal-ai-platform",
       "name": "Universal AI Development Platform",
       "items": [
@@ -460,7 +522,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 19,
+    "in_progress": 25,
     "planned": 25
   }
 }
