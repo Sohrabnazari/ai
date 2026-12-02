@@ -1,21 +1,46 @@
+## Unreleased — Second Brain Core P1.7 offline-first outbox
+
+- Defined offline-first vault ownership: local Markdown/JSON remains canonical; private, shared, and published roots stay distinct.
+- Added an age-v1 ciphertext-only SQLite outbox reference with idempotent enqueue, transactional leases, crash recovery, receipt-gated acknowledgement, bounded retry, and dead-letter handling.
+- Added an outbox record schema, synthetic fixture, and offline regression tests; no provider/API/network dependency is required for capture or queueing.
+- Preserved the existing Claude Pro + Grok subscription-only online expansion path via PR #27; no API billing, local inference, or GPU dependency is introduced.
+- Production sync, vault integration, and real provider-account verification remain pending in the private runtime; SBC runtime completion remains 0/6.
+
+## Unreleased — Second Brain Core P1.1 storage discovery
+
+- Added a read-only Ubuntu storage discovery helper for block devices, filesystem/mount identity, exact mount-point detection, and capacity.
+- UUID output is opt-in; default output omits filesystem UUIDs, and the helper never mounts, unmounts, edits configuration, or mutates files.
+- Added mocked-command regression tests and CI coverage. Actual workstation evidence remains pending; runtime completion is unchanged at 0/6.
+
+## Unreleased — Second Brain Core workstation storage foundation
+
+- Added the Ubuntu ext4 HDD / SSD workspace placement contract and non-destructive mount/migration runbook.
+- Added a reusable storage configuration schema, generic example, and read-only HDD mount/UUID preflight script.
+- Expanded existing SBC Phase 1 with storage discovery, stable mount, safe symlink, fail-closed writes, and encrypted outbox work packages.
+- Expanded ingestion planning to cover documents, media, databases, archives, source code, and datasets with source-specific locators.
+- Defined multi-provider cloud AI routing with deny-by-default uploads, secret scanning, and explicit private/restricted-data policy.
+- Runtime completion remains 0/6; this change adds public contracts and runbooks, not a live storage service or host configuration.
+
 # Changelog
 
-## Unreleased — Orchestrator Phase 4 Agent Router
+## Unreleased — Second Brain Core architecture and delivery plan
 
-- Added a strict Claude Code role profile and route-decision contract for Opus advisor and Haiku delegated roles.
-- Added a deterministic route resolver that blocks missing, synthetic, failed, or mismatched runtime preflight evidence and never falls back to another provider/model.
-- Extended Claude preflight to test Haiku, Sonnet, or Opus explicitly; session identifiers are hashed, evidence files are owner-only and non-overwriting.
-- Added route-policy, evidence-schema, and decision-fixture validation plus regression tests and CI wiring.
-- Runtime dispatch, tool permissions, write-scope authorization, and end-to-end execution remain owned by the separate AI Coding Hub.
+- Added the private hybrid Second Brain Core architecture, explicitly aligned with the existing Global Brain and Project Brain ownership contracts.
+- Defined AgentMemory as a replaceable local session-capture adapter, not the canonical knowledge store.
+- Added REST/MCP, connector, retrieval, context assembly, hybrid deployment, security, migration, and operational contracts.
+- Added a seven-phase machine-readable delivery plan and progress validator.
+- Progress is reported separately: 1/1 design phase delivered; 0/6 private runtime phases complete. No runtime service or deployment is claimed.
 
-## Unreleased — AI-assisted development orchestrator foundation
 
-- Defined four separate runtime module contracts: Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager.
-- Added the Opus advisor / Haiku delegated-worker routing profile and bounded concurrency defaults.
-- Added a machine-readable execution-plan schema, representative DAG fixture, and cycle/ownership-scope validator.
-- Added a six-phase implementation plan with separate contract and runtime progress reporting.
-- Kept runtime code, Jira integration, and dashboard work outside this reusable template repository.
 
+## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
+
+- Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.
+- Added Engineering OS ownership-lease schema with normalized path claims, expiry, and fencing tokens.
+- Added a ten-scenario provider/worker H0 experiment evidence schema and protocol; fixtures explicitly state that no live experiments have run.
+- Added contract fixtures and a standard-library validator for digest linkage, scope ownership, path safety, write conflicts, and H0 evidence gates.
+- Updated the roadmap to 7 active contract milestones, 17 planned milestones, and 1 merged + 6 stacked draft-PR milestones.
+- No live ingestion service, distributed scheduler, provider adapter runtime, or worker deployment is claimed.
 
 ## Unreleased — Brain and Engineering OS contracts
 
@@ -62,12 +87,3 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
-
-## Unreleased — Phase 10 Brain Agent Workforce
-
-- Added provider-neutral specialist agent definitions and a machine-readable workforce registry.
-- Added durable workflow contracts for research-to-knowledge, goal-to-learning, and knowledge-to-content.
-- Added learning journey and source-grounded content brief schemas with representative fixtures.
-- Added deterministic validation for agent permissions, workflow dependencies, approval gates, and fixtures; wired it into CI.
-- Documented Phase 10 architecture, implementation subphases, repository boundaries, safety controls, and runtime work still outstanding.
-- No live agent runtime, personal Brain data, publishing credentials, or external publishing integrations are included.

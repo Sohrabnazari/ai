@@ -7,7 +7,7 @@ on:
       - main
       - "feat/phase-*"
       - "feat/ai-native-*"
-      - "feat/ai-dev-*"
+      - "feat/second-brain-*"
 
 permissions:
   contents: read
@@ -28,15 +28,17 @@ jobs:
         run: python3 tests/installer/test_manage.py
       - name: Validate Brain and Engineering OS contracts
         run: python3 tests/platform/validate_contracts.py
+      - name: Validate Phase 9 ingestion, ownership, and H0 contracts
+        run: python3 tests/platform/validate_next_phase.py
+      - name: Validate Second Brain Core phase plan
+        run: python3 tests/platform/validate_second_brain_core.py
+      - name: Validate Second Brain workstation storage contract
+        run: python3 tests/platform/validate_second_brain_storage.py
+      - name: Test P1.1 storage discovery helper
+        run: python3 tests/platform/test_second_brain_storage_discovery.py
+      - name: Test P1.7 offline outbox reference
+        run: python3 tests/platform/test_second_brain_offline_outbox.py
+      - name: Check workstation storage script syntax
+        run: bash -n examples/second-brain-storage-check.sh && bash -n examples/second-brain-storage-discover.sh
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
-      - name: Validate Brain agent workforce and workflows
-        run: python3 tests/platform/validate_brain_workforce.py
-      - name: Validate AI-assisted development orchestrator
-        run: python3 tests/platform/validate_ai_development_orchestrator.py
-      - name: Test Claude Code runtime preflight harness
-        run: python3 tests/platform/test_claude_code_preflight.py
-      - name: Validate deterministic Agent Router profile and schemas
-        run: python3 tests/platform/validate_agent_router.py
-      - name: Test Agent Router evidence gates and privacy
-        run: python3 tests/platform/test_agent_router.py
