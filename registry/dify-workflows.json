@@ -1,0 +1,71 @@
+{
+  "$schema": "../schemas/dify-workflows.schema.json",
+  "schema_version": "1.0.0",
+  "dsl_version": "0.7.0",
+  "format_note": "Each .dsl.json file is JSON serialization of the YAML-compatible Dify App DSL. Dify's YAML parser accepts JSON syntax; import with yaml-content mode.",
+  "execution_profile": {
+    "mode": "deterministic-code-only",
+    "model_calls": false,
+    "network_calls": false,
+    "external_tool_calls": false,
+    "credentials_required": false
+  },
+  "workflows": [
+    {
+      "id": "route-engineering-task",
+      "path": "packs/dify-workflows/workflows/route-engineering-task.dsl.json",
+      "input_fields": [
+        "task_id",
+        "domain",
+        "risk",
+        "context_size",
+        "requires_repo_tools",
+        "max_budget_usd",
+        "allowed_aliases_json"
+      ],
+      "output_field": "result_json",
+      "purpose": "Deterministic routing alias recommendation under a caller-provided allowlist."
+    },
+    {
+      "id": "review-pull-request",
+      "path": "packs/dify-workflows/workflows/review-pull-request.dsl.json",
+      "input_fields": [
+        "project_id",
+        "pr_number",
+        "diff_artifact_ref",
+        "changed_files_json",
+        "review_findings_json",
+        "review_completed",
+        "review_evidence_ref"
+      ],
+      "output_field": "result_json",
+      "purpose": "Validate and aggregate independently produced PR review findings; never claims to run a review."
+    },
+    {
+      "id": "search-engineering-brain",
+      "path": "packs/dify-workflows/workflows/search-engineering-brain.dsl.json",
+      "input_fields": [
+        "project_id",
+        "query",
+        "authorized_scopes_json",
+        "retrieved_records_json",
+        "top_k"
+      ],
+      "output_field": "result_json",
+      "purpose": "Defense-in-depth filter for Hub-authorized retrieval records with provenance."
+    },
+    {
+      "id": "summarize-verified-changes",
+      "path": "packs/dify-workflows/workflows/summarize-verified-changes.dsl.json",
+      "input_fields": [
+        "diff_summary",
+        "changed_paths_json",
+        "verification_evidence_json",
+        "known_risks_json",
+        "open_questions_json"
+      ],
+      "output_field": "result_json",
+      "purpose": "Deterministic change summary derived from supplied verifier exit codes."
+    }
+  ]
+}

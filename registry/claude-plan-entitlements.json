@@ -9,7 +9,11 @@
     "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
     "https://support.claude.com/en/articles/9266767-what-is-the-team-plan",
     "https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan",
-    "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-and-team-plans"
+    "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-and-team-plans",
+    "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
+    "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan",
+    "https://support.claude.com/en/articles/17506494-claude-fable-5-2-launch-offers",
+    "https://www.anthropic.com/claude-fable-and-mythos-5-2"
   ],
   "important": [
     "Plan facts describe published baseline entitlements, not guaranteed remaining quota or concurrency.",
@@ -21,7 +25,12 @@
     "Team API credits are $20 per Standard seat and $100 per Premium seat, pooled up to $500 per month; these are separate from Claude Code usage.",
     "Enterprise seat-based usage is billed at API rates and is not an included subscription allowance.",
     "Plan limits can change; live account usage remains authoritative.",
-    "The published Team plan sources do not specify a Fable entitlement for Standard or Premium seats; keep it unknown rather than infer from individual Max/Ultra plans."
+    "The published Team plan sources do not specify a Fable entitlement for Standard or Premium seats; keep it unknown rather than infer from individual Max/Ultra plans.",
+    "Legacy Max 20x is now named Ultra; preserve the operator-observed plan label but normalize the entitlement tier to ultra using the official rename notice.",
+    "Official Fable launch-offer terms: Pro and Team Standard received a one-week inclusion through 2026-11-16 23:59 PT, up to 50% of weekly usage, plus one reset for accounts meeting the 2026-11-09 10:00 PT paid-billing cutoff; after the week, Fable requires usage credits enabled.",
+    "Official Fable launch-offer terms: Max, Ultra, Team Premium, and premium seats on legacy seat-based Enterprise receive one to three resets based on subscription duration; resets expire 2027-03-08 23:59 PT. Standard legacy Enterprise seats, self-serve Enterprise, usage-based Enterprise, and HIPAA-ready Enterprise are excluded.",
+    "Fable launch offer: Pro plans and Team Standard seats received one week of included Fable usage through 2026-11-16 23:59 PT, capped at 50% of weekly usage, plus one reset for eligible paid accounts; after the week, usage credits are required and must be enabled.",
+    "Fable launch offer: Max, Ultra, Team Premium, and premium seats on legacy seat-based Enterprise receive one to three resets based on subscription length; resets expire 2027-03-08 23:59 PT. Standard legacy Enterprise seats, self-serve Enterprise, usage-based Enterprise, and HIPAA-ready Enterprise are excluded."
   ],
   "tiers": {
     "free": {
@@ -117,5 +126,15 @@
     "unknown_usage_action": "needs_human",
     "api_billing_fallback_allowed": false,
     "external_provider_fallback_allowed": false
+  },
+  "legacy_tier_aliases": {
+    "max_20x": {
+      "canonical_tier": "ultra",
+      "status": "renamed",
+      "legacy_label": "Max 20x",
+      "current_label": "Ultra",
+      "source_url": "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan",
+      "notes": "Anthropic states Max 20x is now called Ultra and existing Max 20x subscribers move to Ultra automatically with no price change."
+    }
   }
 }

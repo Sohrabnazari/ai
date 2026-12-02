@@ -1,0 +1,27 @@
+name: Phase 12 entitlement preflight validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - "feat/phase-12-p8-*"
+
+permissions:
+  contents: read
+
+jobs:
+  entitlement-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile entitlement CLI and tests
+        run: python3 -m py_compile tools/claude_entitlements.py tests/machine/test_claude_entitlements.py
+      - name: Parse schema, policy and synthetic fixture JSON
+        run: python3 -m json.tool schemas/claude-account-entitlement.schema.json >/dev/null && python3 -m json.tool registry/claude-entitlement-policy.json >/dev/null && python3 -m json.tool tests/platform/fixtures/claude-account-entitlement.synthetic.json >/dev/null
+      - name: Validate synthetic entitlement fixture
+        run: python3 tools/claude_entitlements.py validate tests/platform/fixtures/claude-account-entitlement.synthetic.json
+      - name: Test plan, verification, billing and usage guardrails
+        run: python3 tests/machine/test_claude_entitlements.py

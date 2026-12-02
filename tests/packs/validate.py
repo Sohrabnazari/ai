@@ -12,10 +12,12 @@ def read(p):
  try:return json.loads(p.read_text())
  except Exception as e:fail(f"{p}: {e}")
 def safe(p):
- q=Path(p);return bool(p) and not q.is_absolute() and all(x not in ("",".","..") for x in q.parts)
+ q=Path(p);return bool(p) and "\\" not in p and ":" not in p and not q.is_absolute() and all(x not in ("",".","..") for x in p.split("/"))
 def main():
  schema=read(ROOT/"schemas/pack.schema.json")
  if schema.get("$schema")!="https://json-schema.org/draft/2020-12/schema":fail("wrong schema draft")
+ projection_schema=schema.get("properties",{}).get("projections",{}).get("items",{}).get("properties",{})
+ if projection_schema.get("destination",{}).get("pattern")!=r"^\.claude/":fail("invalid provider projection destination schema")
  reg=read(ROOT/"registry/packs.json"); providers=set(read(ROOT/"registry/providers.json")); skills=read(ROOT/"registry/skills.json")
  if providers!=PROVIDERS:fail("provider registry mismatch")
  manifests={}
@@ -25,7 +27,7 @@ def main():
   if folder.parent!=ROOT/"packs" or not folder.is_dir():fail(pid+": invalid registry path")
   d=read(folder/"manifest.json")
   required={"id","name","version","description","dependencies","providers","install","files"}
-  if set(d)-required-{"readsFromFrontend"} or not required<=set(d):fail(pid+": missing or unexpected manifest fields")
+  if set(d)-required-{"readsFromFrontend","projections"} or not required<=set(d):fail(pid+": missing or unexpected manifest fields")
   if d["id"]!=pid or not SEMVER.fullmatch(d["version"]):fail(pid+": invalid id/version")
   dep=d["dependencies"]
   if not isinstance(dep,dict) or set(dep)-{"core","packs","skills"} or not SEMVER.fullmatch(dep.get("core","")):fail(pid+": invalid dependencies")
@@ -46,6 +48,29 @@ def main():
    if "frontend" not in dep.get("packs",[]):fail(pid+": missing frontend dependency")
    for pat in d["readsFromFrontend"]:
     if not list((ROOT/reg["frontend"]).glob(pat)):fail(pid+": missing frontend file contract "+pat)
+  projection_destinations=set()
+  for projection in d.get("projections",[]):
+   if set(projection)-{"provider","kind","source","destination","strategy","includeKeys"} or not {"provider","kind","source","destination","strategy"}<=set(projection):fail(pid+": invalid projection fields")
+   if projection["provider"]!="claude":fail(pid+": unsupported projection provider")
+   src=projection["source"];dst=projection["destination"];kind=projection["kind"];strategy=projection["strategy"]
+   if not safe(src) or not (folder/src).is_file():fail(pid+": invalid projection source "+src)
+   if not safe(dst) or not dst.startswith(".claude/"):fail(pid+": projection destination must stay under .claude/")
+   if kind=="agent":
+    if not dst.startswith(".claude/agents/") or strategy!="create-if-missing" or "includeKeys" in projection:fail(pid+": invalid Claude agent projection")
+   elif kind=="settings":
+    if dst!=".claude/settings.json" or strategy!="json-merge-if-unmodified" or projection.get("includeKeys")!=["hooks"]:fail(pid+": settings projection must be hooks-only and target .claude/settings.json")
+    fragment=read(folder/src)
+    if not isinstance(fragment,dict) or not isinstance(fragment.get("hooks"),dict):fail(pid+": settings projection source must contain an object-valued hooks key")
+    for event,groups in fragment["hooks"].items():
+     if event!="Stop" or not isinstance(groups,list):fail(pid+": only the Stop reminder hook may be projected")
+     for group in groups:
+      if not isinstance(group,dict) or set(group)!={"hooks"} or not isinstance(group["hooks"],list):fail(pid+": invalid Stop hook group")
+      for hook in group["hooks"]:
+       command=hook.get("command") if isinstance(hook,dict) else None
+       if not isinstance(hook,dict) or set(hook)!={"type","command"} or hook.get("type")!="command" or not isinstance(command,str) or not re.fullmatch(r"echo '[A-Za-z0-9 .,/:_-]+'",command):fail(pid+": only a static echo reminder hook may be projected")
+   else:fail(pid+": unsupported projection kind")
+   if dst in projection_destinations:fail(pid+": duplicate projection destination")
+   projection_destinations.add(dst)
   manifests[pid]=d
  visiting=set();visited=set()
  def visit(pid):
@@ -55,6 +80,27 @@ def main():
   for x in manifests[pid]["dependencies"].get("packs",[]):visit(x)
   visiting.remove(pid);visited.add(pid)
  for pid in manifests:visit(pid)
- if "production-engineering" in reg:fail("production-engineering is not ready to register")
+ if "production-engineering" in manifests:
+  if manifests["production-engineering"]["dependencies"].get("packs"):fail("production-engineering must not depend on another pack")
+  roles=list((ROOT/"packs/production-engineering/agents").glob("*.md"))
+  if len(roles)!=20:fail(f"production-engineering expected 20 specialist roles, found {len(roles)}")
+  expected={"project-initialization","feature-delivery","bug-fix","security-assessment","release","incident-response","maintenance","software-engineering-lifecycle"}
+  actual={p.stem for p in (ROOT/"packs/production-engineering/workflows").glob("*.md")}
+  if not expected<=actual:fail("production-engineering missing workflows: "+", ".join(sorted(expected-actual)))
+ # Validate the Claude execution policy and the lifecycle that the packs distribute.
+ claude_settings=read(ROOT/"packs/frontend/settings.json")
+ if claude_settings.get("model")!="opus":fail("Claude main session must default to Opus")
+ env=claude_settings.get("env",{})
+ if env.get("CLAUDE_CODE_SUBAGENT_MODEL")!="haiku" or env.get("CLAUDE_CODE_SUBAGENT_MODEL_FORCE")!="1":fail("Claude subagents must be forced to Haiku")
+ if "advisorModel" in claude_settings:fail("remove the non-native advisorModel setting")
+ worker=(ROOT/"packs/frontend/agents/ticket-worker.md").read_text()
+ if "model: haiku" not in worker or "isolation: worktree" not in worker:fail("ticket-worker must be a Haiku worktree-isolated subagent")
+ if not any(f.get("source")=="agents/ticket-worker.md" for f in manifests["frontend"]["files"]):fail("ticket-worker missing from frontend installer manifest")
+ review_settings=read(ROOT/"packs/review-loop/settings.claude.json")
+ if review_settings.get("model")!="opus" or review_settings.get("env",{}).get("CLAUDE_CODE_SUBAGENT_MODEL_FORCE")!="1":fail("review-loop Claude model policy mismatch")
+ lifecycle=(ROOT/"packs/production-engineering/workflows/software-engineering-lifecycle.md").read_text()
+ if sum(1 for n in range(1,16) if f"Phase {n} —" in lifecycle)!=15:fail("software engineering lifecycle must define all 15 phases")
+ if not any(f.get("source")=="workflows/software-engineering-lifecycle.md" for f in manifests["production-engineering"]["files"]):fail("lifecycle workflow missing from production-engineering installer manifest")
+ if "advisorModel" in (ROOT/"installer/copy-into.sh").read_text():fail("legacy installer still writes advisorModel")
  print("Validated packs: "+", ".join(sorted(manifests)))
 if __name__=="__main__":main()

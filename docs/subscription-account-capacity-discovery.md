@@ -15,7 +15,7 @@ Phase 13 adds this missing account-entitlement layer. It does not replace the Ph
 
 ## Repository audit and reuse
 
-- **PR #37 / Phase 11 C1–C7:** Claude subscription-only routing, model capability discovery, usage events and efficiency policy. Reuse its usage event and role routing.
+- **PR #37 / Phase 11 W1–W7:** Claude subscription-only routing, model capability discovery, usage events and efficiency policy. Reuse its usage event and role routing.
 - **PR #51:** Claude Ultra efficiency, cache-aware optimization and benchmark goals. Keep those metrics separate from subscription quota.
 - **PR #57 / Phase 12 P1–P3:** portable machine profile and credential-safe import/export. Reuse machine profile ownership; do not export authentication.
 - **PR #60 / P4:** cross-platform bootstrap. No changes required.
@@ -122,13 +122,13 @@ Dashboard cards should show account aliases, provider, plan label/verification, 
 
 | ID | Subphase | Deliverable | State |
 |---|---|---|---|
-| A1 | Account inventory | Opaque account aliases, provider slots and privacy-safe snapshot | Contract added |
-| A2 | Entitlement tier discovery | Provider-defined tier and provenance contract; unknown stays unknown | Contract added |
-| A3 | Usage-window reconciliation | Fresh authoritative usage, reset window and near-limit behavior | Contract added |
-| A4 | Runtime capacity evidence | Per-account tested concurrency linked to P6 evidence | Contract added |
-| A5 | Capacity calculator | Min-cap formula and account/global effective limits | Local decision engine added |
-| A6 | Controlled scaling | Canary, two-observation and operator-approval gates | Policy and tests added |
-| A7 | Dashboard/CI conformance | Synthetic data, privacy tests, docs and CI workflow | Added; CI pending |
+| I1 | Account inventory | Opaque account aliases, provider slots and privacy-safe snapshot | Contract added |
+| I2 | Entitlement tier discovery | Provider-defined tier and provenance contract; unknown stays unknown | Contract added |
+| I3 | Usage-window reconciliation | Fresh authoritative usage, reset window and near-limit behavior | Contract added |
+| I4 | Runtime capacity evidence | Per-account tested concurrency linked to P6 evidence | Contract added |
+| I5 | Capacity calculator | Min-cap formula and account/global effective limits | Local decision engine added |
+| I6 | Controlled scaling | Canary, two-observation and operator-approval gates | Policy and tests added |
+| I7 | Dashboard/CI conformance | Synthetic data, privacy tests, docs and CI workflow | Added; CI pending |
 
 **Phase 13 contract artifacts: 7/7 represented. Runtime account discovery: 0 accounts probed. Runtime scaling evidence: 0/7 verified.** These are distinct measures; a contract fixture is not a live account test.
 

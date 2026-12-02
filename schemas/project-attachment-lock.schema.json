@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/project-attachment-lock.schema.json",
+  "title": "Project-local provider attachment lock",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "provider", "packs", "files", "settings"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "provider": {"const": "claude-code"},
+    "updatedAt": {"type": "string"},
+    "lastBackup": {"type": "string"},
+    "packs": {
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["owner", "kind", "installedHash"],
+        "properties": {
+          "owner": {"type": "string"},
+          "kind": {"enum": ["skill", "agent", "rule"]},
+          "installedHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+        }
+      }
+    },
+    "settings": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["installedHash", "path"],
+          "properties": {
+            "installedHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "path": {"const": ".claude/settings.json"}
+          }
+        }
+      ]
+    }
+  }
+}

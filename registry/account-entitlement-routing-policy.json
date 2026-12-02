@@ -58,5 +58,10 @@
     "plan_max_age_hours": 168,
     "usage_max_age_minutes": 15,
     "stale_signal_action": "needs_human"
-  }
+  },
+  "agent_role_model_requirements": {
+    "advisor": "opus",
+    "worker": "haiku"
+  },
+  "allow_role_model_downgrade": false
 }
