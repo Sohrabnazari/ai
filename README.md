@@ -151,16 +151,14 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Machine-readable roadmap](registry/platform-roadmap.json)
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
-- [Brain ingestion contract](docs/brain-ingestion-contract.md)
-- [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
-- [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
-- [Brain ingestion contract](docs/brain-ingestion-contract.md)
-- [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
-- [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
-- [Brain ingestion contract](docs/brain-ingestion-contract.md)
-- [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
-- [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
 
-The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PR milestones (F2–F7), 6 in-progress contract milestones (B1, B2, B3, E1, E2, E3) on PR #13, and 18 planned milestones. B3 ingestion and E3 scheduler runtimes remain unimplemented. H0 remains planned until real provider/worker evidence exists. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
+The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
+
+
+## Phase 9 — Brain ingestion, concurrency, and Hub preflight
+
+The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
+
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.

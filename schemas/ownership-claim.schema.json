@@ -1,20 +1,25 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/ownership-claim.schema.json",
-  "title": "Engineering OS file ownership claim",
+  "title": "Engineering OS task ownership lease",
   "type": "object",
   "required": [
     "claim_id",
     "project_id",
     "task_id",
-    "owner",
-    "paths",
-    "access_mode",
+    "worker_id",
+    "workspace_id",
     "base_revision",
+    "access",
+    "paths",
+    "acquired_at",
+    "expires_at",
     "fencing_token",
+    "status",
+    "owner",
+    "access_mode",
     "lease_started_at",
-    "lease_expires_at",
-    "status"
+    "lease_expires_at"
   ],
   "properties": {
     "claim_id": {
@@ -92,6 +97,35 @@
         "expired",
         "revoked"
       ]
+    },
+    "worker_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workspace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "access": {
+      "enum": [
+        "read",
+        "write"
+      ]
+    },
+    "acquired_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "released_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "release_reason": {
+      "type": "string"
     }
   },
   "additionalProperties": false

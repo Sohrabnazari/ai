@@ -97,7 +97,7 @@
           "id": "B3",
           "title": "Immutable source ingestion and deduplication",
           "state": "in_progress",
-          "evidence": "PR #13; contract only, runtime pending"
+          "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
         },
         {
           "id": "B4",
@@ -146,7 +146,7 @@
           "id": "E3",
           "title": "Ownership claims and concurrency scheduler",
           "state": "in_progress",
-          "evidence": "PR #13; contract only, runtime pending"
+          "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
         },
         {
           "id": "E4",
@@ -187,7 +187,8 @@
         {
           "id": "H0",
           "title": "Provider execution and worker isolation spikes",
-          "state": "planned"
+          "state": "in_progress",
+          "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
         },
         {
           "id": "H1",
@@ -334,7 +335,7 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 6,
-    "in_progress": 6,
-    "planned": 26
+    "in_progress": 7,
+    "planned": 25
   }
 }
