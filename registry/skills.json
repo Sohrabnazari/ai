@@ -8,5 +8,9 @@
   "langgraph-orchestration": "skills/langgraph-orchestration",
   "react-frontend-engineering": "skills/react-frontend-engineering",
   "dify-workflow-design": "skills/dify-workflow-design",
-  "personal-visibility-os": "skills/personal-visibility-os"
+  "personal-visibility-os": "skills/personal-visibility-os",
+  "supervised-feature-development": "skills/supervised-feature-development",
+  "supervised-bug-investigation": "skills/supervised-bug-investigation",
+  "supervised-code-review": "skills/supervised-code-review",
+  "supervised-release-readiness": "skills/supervised-release-readiness"
 }
