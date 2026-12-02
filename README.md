@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The integrated roadmap tracks 46 milestones: 1 merged, 6 represented by open stacked draft PRs, 13 in progress, and 26 planned across the template, Brain, Engineering OS, Hub, Agent Intelligence, and routing tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, `python3 tests/platform/validate_agent_intelligence.py`, and `python3 tests/platform/validate_routing.py`.
+The integrated roadmap tracks 47 milestones across the template, Brain, Engineering OS, Remote Hub, Agent Intelligence, and provider-routing tracks: 1 merged, 6 in open draft PRs, 9 in progress, and 31 planned. Counts describe milestone state, not effort-weighted completion.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -161,14 +161,14 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+The platform roadmap tracks 47 milestones: 1 merged, 6 represented by open stacked draft PRs, 9 in progress, and 31 planned. Phase 11 adds the provider-routing workstream; counts are milestone states, not effort-weighted progress.
 
 
 ## Phase 9 — Brain ingestion, concurrency, and Hub preflight
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+The platform roadmap tracks 47 milestones: 1 merged, 6 represented by open stacked draft PRs, 9 in progress, and 31 planned. Phase 11 adds the provider-routing workstream; counts are milestone states, not effort-weighted progress.
 
 
 ## Phase 10 — Agent Intelligence & Compatibility
@@ -183,13 +183,22 @@ Phase 10 adds a provider-independent agent registry, instruction/pattern governa
 Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source catalog, governance policy, schemas, and CI validator. A2–A8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
 
 
-## Phase 11 — Model and Skill Routing Observability
+## Phase 11 — Adaptive Provider Routing & Cross-Provider Handoff
 
-Phase 11 adds provider-neutral routing policy, model capability, skill-selection, routing-decision and usage-event contracts for the separate AI Coding Hub. It builds on Phase 10 Agent Intelligence and the Hub's H3–H5 boundaries; it does not add a second task store, Brain database, provider gateway or dashboard runtime to this template repository.
+Phase 11 adds provider-independent task routing, subscription-aware budgets, provider adapter contracts, and checkpointed cross-provider handoff. Claude Code native subscription authentication is the only enabled provider in the initial policy; Codex, Gemini, Grok, and Cursor remain registered but disabled until compatibility evidence, authentication, and explicit budget approval exist.
 
-- [Routing architecture](docs/model-skill-routing-architecture.md)
-- [Routing observability requirements](docs/model-skill-routing-observability.md)
-- [Phase 11 implementation plan](docs/model-skill-routing-implementation-plan.md)
-- [Example routing policy](registry/routing-policy.example.json)
+- [Provider routing architecture](docs/provider-routing-architecture.md)
+- [Eight-stage implementation plan and progress](docs/provider-routing-implementation-plan.md)
+- [Provider adapter schema](schemas/provider-adapter.schema.json)
+- [Routing policy registry](registry/provider-routing.json)
 
-Phase 11 has 7 milestones: R26–R30 are in progress as contract foundations; R31–R32 are planned. R30 adds a synthetic, versioned benchmark corpus and evaluation-run contracts; no live benchmark has been executed. Runtime routing and dashboard delivery are tracked separately. See [routing evaluation protocol](docs/model-skill-routing-evaluation.md).
+Phase 11 has 8 stages: 0 complete, 1 in progress (R1 contract foundation), and 7 planned. Runtime provider routing and handoff execution remain unimplemented; this repository change supplies contracts and CI validation only.
+
+
+## Phase 11 workstream reconciliation
+
+Several open draft PRs cover overlapping Claude subscription routing, model/skill routing, usage accounting, provider handoff, and orchestration contracts. Review their dependencies and shared schema ownership before starting another implementation:
+- [Phase 11 workstream reconciliation](docs/phase-11-workstream-reconciliation.md)
+- [Machine-readable workstream registry](registry/phase-11-workstreams.json)
+
+The coordination registry is a snapshot, not a merge-status source. Draft PR artifacts are not counted as merged, and runtime implementation remains in the separate AI Coding Hub repository.
