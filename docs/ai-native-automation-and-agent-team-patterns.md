@@ -294,28 +294,15 @@ Merged means repository artifacts were accepted into the repository; it does not
 
 The Software Agency is a **domain workflow over the existing platform**, not a separate agent framework, CRM, scheduler or task system. It composes the roles and mechanisms above into a client-to-delivery operating model.
 
-### 11.1 Stage-gated lifecycle
+### 11.1 Commercial pipeline and kickoff gate
 
-The engineering SDLC in §4 starts at discovery/intake. A real agency must qualify the opportunity and obtain explicit commercial acceptance before creating delivery commitments.
+Section §3 defines the nine-stage engineering delivery lifecycle. The agency adds a commercial pipeline before engineering work begins:
 
-| Stage | Required output | Exit authority / gate |
-|---|---|---|
-| Lead intake | Opportunity reference, requester/source, problem, desired outcome and missing information | Human business owner decides whether to qualify |
-| Qualification | Fit, capability, capacity, risk, compliance and conflict assessment | Human accepts, declines or requests information |
-| Discovery | Stakeholders, current workflow, evidence, glossary, assumptions, goals/non-goals and risks | Human approves the problem and discovery baseline |
-| Solution and estimate | Options, architecture outline, dependencies, estimate range, confidence and exclusions | Human approves the proposed solution and estimate basis |
-| Proposal | Immutable proposal version, deliverables, exclusions, terms, responsibilities and expiry | Human approves sending; acceptance must reference exact version |
-| Kickoff | Accepted proposal reference, project charter, repository/access scope, milestones and communication policy | Human/project owner authorizes project creation and access |
-| Requirements and architecture | Versioned requirements, acceptance examples, ADRs, interface contracts and migration/failure plan | Human approves material scope and architecture decisions |
-| Planning and delivery | Engineering OS task DAG, dependencies, owner files, isolated worktrees, budgets and verification plan | Hub/Engineering OS enforce task and run policy |
-| QA and security | Acceptance-to-evidence map, independent findings, test results and residual risks | Independent verifier/reviewer; exceptions require owner decision |
-| Release | Release notes, migration/rollback plan, operational readiness and verified artifacts | Human explicitly approves merge, release and deployment |
-| Handover and support | Delivered scope/version, operating docs, known limitations, support owner and follow-up tasks | Human/client owner accepts handover |
-| Retrospective and learning | Outcome metrics, evidence links and draft reusable lessons | Owner reviews knowledge promotion |
+`new → qualifying → qualified / declined → discovery → solution_review → proposal_draft → proposal_approved → proposal_sent → accepted / rejected / expired → kickoff_ready`.
 
 A proposal becoming `accepted` is the explicit gate for kickoff. Acceptance must bind to the exact proposal version and evidence. A changed scope, amount, delivery date or responsibility requires a new proposal/change request and approval. Never infer acceptance from an agent summary or ambiguous message.
 
-If no CRM or contract system has been selected, keep those concerns behind an adapter boundary and use versioned synthetic files for the first prototype. Do not create a generic CRM database in this repository. Once work becomes engineering execution, Engineering OS remains the only task-state authority.
+If no CRM or contract system has been selected, keep those concerns behind an adapter boundary and use versioned synthetic files for the first prototype. Do not create a generic CRM database in this repository. Once a project is approved, Engineering OS remains the only task-state authority.
 
 ### 11.2 Canonical agency artifacts
 
