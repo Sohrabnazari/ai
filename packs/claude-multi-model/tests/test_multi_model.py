@@ -360,6 +360,11 @@ class MultiModelCliTests(unittest.TestCase):
         )
         fake_codex.chmod(0o755)
         self.env["FAKE_CODEX_LOG"] = str(self.home / "codex-args.log")
+        self.cli("account", "attest", "--provider", "codex", "--plan-tier", "free", "--source", "chatgpt-settings-plan")
+        attestation = json.loads(self.cli("account", "report", "--provider", "codex").stdout)
+        self.assertEqual(attestation["plan_tier"], "free")
+        self.assertTrue(attestation["entitlements"]["codex_cli"])
+        self.assertFalse(attestation["entitlements"]["codex_cloud"])
         self.cli("quota", "record", "--provider", "codex", "--model", "auto",
                  "--task", "codex-test", "--status", "available",
                  "--remaining", "test quota", "--source", "test fixture")
@@ -395,6 +400,7 @@ class MultiModelCliTests(unittest.TestCase):
         fake_codex.write_text("#!/usr/bin/env python3\nraise SystemExit(0)\n")
         fake_codex.chmod(0o755)
         self.env["OPENAI_API_KEY"] = "must-not-be-used"
+        self.cli("account", "attest", "--provider", "codex", "--plan-tier", "free", "--source", "chatgpt-settings-plan")
         self.cli("quota", "record", "--provider", "codex", "--model", "auto",
                  "--task", "codex-api-block", "--status", "available",
                  "--remaining", "test quota", "--source", "test fixture")
@@ -404,6 +410,46 @@ class MultiModelCliTests(unittest.TestCase):
         self.assertEqual(route["status"], "blocked")
         self.assertEqual(route["fallback_order_checked"][0]["reason"], "non-subscription-auth-source")
 
+    def test_codex_free_attestation_does_not_imply_login_or_quota(self):
+        config_path = self.root / ".ai/multi-model.json"
+        config = json.loads(config_path.read_text())
+        config["routing"]["fallbackOrder"] = ["codex"]
+        config["providers"]["codex"] = {
+            "enabled": True, "adapter": "codex-cli", "command": "codex",
+            "subscriptionVerified": False, "billingMode": "chatgpt-plan",
+            "allowedBillingModes": ["chatgpt-plan"], "capabilities": ["review"]
+        }
+        config_path.write_text(json.dumps(config))
+        self.cli("account", "attest", "--provider", "codex", "--plan-tier", "free", "--source", "chatgpt-settings-plan")
+        doctor = json.loads(self.cli("doctor").stdout)
+        codex = next(item for item in doctor["providers"] if item["provider"] == "codex")
+        self.assertEqual(codex["account"]["plan_tier"], "free")
+        self.assertTrue(codex["account"]["entitlements"]["codex_cli"])
+        self.assertFalse(codex["account"]["entitlements"]["codex_cloud"])
+        self.assertEqual(codex["subscription_entitlement"], "unverified")
+        route = self.cli("route", "--task-type", "review", check=False)
+        self.assertEqual(route.returncode, 2)
+        self.assertEqual(json.loads(route.stdout)["fallback_order_checked"][0]["reason"], "unverified-subscription")
+
+    def test_codex_route_requires_plan_attestation_before_dispatch(self):
+        config_path = self.root / ".ai/multi-model.json"
+        config = json.loads(config_path.read_text())
+        config["routing"]["fallbackOrder"] = ["codex"]
+        config["providers"]["codex"] = {
+            "enabled": True, "adapter": "codex-cli", "command": "codex",
+            "subscriptionVerified": True, "billingMode": "chatgpt-plan",
+            "allowedBillingModes": ["chatgpt-plan"], "capabilities": ["review"]
+        }
+        config_path.write_text(json.dumps(config))
+        self.cli("quota", "record", "--provider", "codex", "--model", "auto",
+                 "--task", "unknown-plan", "--status", "available",
+                 "--remaining", "test fixture", "--source", "test fixture")
+        fake_codex = self.fake_bin / "codex"
+        fake_codex.write_text("#!/usr/bin/env python3\\nraise SystemExit(0)\\n")
+        fake_codex.chmod(0o755)
+        route = self.cli("route", "--task-type", "review", check=False)
+        self.assertEqual(route.returncode, 2)
+        self.assertEqual(json.loads(route.stdout)["fallback_order_checked"][0]["reason"], "plan-tier-unknown-or-stale")
     def test_cursor_browser_subscription_worker_uses_read_only_ask_mode(self):
         config_path = self.root / ".ai/multi-model.json"
         config = json.loads(config_path.read_text())
