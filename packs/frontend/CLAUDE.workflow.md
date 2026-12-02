@@ -7,7 +7,7 @@ Status moves in order: `backlog` → `explore` → `plan` → `implement` → `t
 
 1. **Explore.** Delegate to the `ticket-explorer` sub-agent. Record the files, call sites, and constraints on the ticket. Leave code unchanged.
 2. **Plan.** Write the approach and the acceptance criteria on the ticket. Consult the Opus advisor before moving the status to `implement`. Lock the `owner_files` list in the same step.
-3. **Implement.** Work only on this ticket's branch and only inside `owner_files`. Write a failing test first when the repo already has a test runner, then make it pass.
+3. **Implement.** After the Opus advisor accepts the plan, launch one `ticket-worker` per unblocked ticket in the same turn. Each worker is Haiku and uses its own worktree. It edits only that ticket's `owner_files`. Tickets whose file lists overlap wait. Write a failing test first when the repo already has a test runner, then make it pass.
 4. **Test.** Delegate to the `ticket-test-runner` sub-agent. It runs in this checkout. Fix failures here. Consult the Opus advisor when the same failure remains after two fixes.
 5. **Review.** Delegate to the `ticket-reviewer` sub-agent. Fix the issues it reports above the confidence bar in its instructions.
 6. **Document.** Update the docs or comments that this behavior change makes wrong. Skip this step when behavior is unchanged, and say so on the ticket.

@@ -20,7 +20,7 @@ What is true when this ticket is done, in one or two sentences.
 
 - [ ] Explore (`ticket-explorer`)
 - [ ] Plan, then Opus advisor, then lock `owner_files`
-- [ ] Implement
+- [ ] Implement (`ticket-worker`, Haiku, own worktree, only `owner_files`)
 - [ ] Test (`ticket-test-runner`)
 - [ ] Review (`ticket-reviewer`)
 - [ ] Document, or record that behavior did not change
