@@ -1,6 +1,6 @@
 # Second Brain Core architecture
 
-Status: architecture baseline for the private, engineering-first Global Brain runtime. This document defines contracts and boundaries for implementation; it does not claim that a live Brain service exists in this repository.
+Status: architecture baseline for the private, multi-source Global Brain runtime. This document defines contracts and boundaries for implementation; it does not claim that a live Brain service exists in this repository.
 
 ## Decision summary
 
@@ -10,6 +10,8 @@ Build Second Brain Core (SBC) as a private, hybrid knowledge platform:
 - One private central service owns canonical source metadata, knowledge records, project scope, retrieval policy, and context assembly.
 - AgentMemory is the initial coding-agent capture/session adapter, not the canonical database or platform boundary.
 - PostgreSQL is the canonical metadata store. Original payloads live in encrypted object storage. PostgreSQL full-text search and pgvector are the initial search implementation.
+- On a personal Ubuntu workstation, original local files live on an ext4 HDD archive; PostgreSQL, extracted content, indexes, embeddings, and cache live on SSD. A checked symbolic link provides a stable path without changing original-file ownership.
+- Cloud AI is multi-provider and capability-routed. Local file discovery and basic extraction precede cloud operations; cloud upload defaults to deny until scope, sensitivity, secret scanning, and provider policy authorize the specific operation.
 - MCP, REST, and CLI are interfaces over the same domain services.
 - Global, project, private, and session scopes remain distinct. Authorization is applied before search, ranking, deduplication, or summarization.
 
@@ -113,6 +115,23 @@ Do not create a second canonical task database. Engineering OS owns tasks; SBC s
 
 Do not create a separate vector database before retrieval evaluations show PostgreSQL is insufficient. Qdrant remains a replaceable future search adapter, not a source of truth.
 
+## Workstation storage topology
+
+The local workstation storage contract is specified in [second-brain-core-workstation-storage.md](second-brain-core-workstation-storage.md), with a versioned [configuration schema](../schemas/second-brain-storage-config.schema.json), a generic [example configuration](../examples/second-brain-storage-config.example.json), and a read-only [mount preflight](../examples/second-brain-storage-check.sh).
+
+The SSD/HDD split is a placement policy, not a second source-of-truth database:
+
+- HDD: immutable local originals, large media, datasets, database exports/snapshots, archives, staging, and quarantine.
+- SSD: application workspace, PostgreSQL data, extracted text/structure, transcripts, thumbnails, embeddings, indexes, encrypted outbox, and disposable cache.
+- Central private storage: encrypted object copies or references for acknowledged ingestion events, subject to retention and sensitivity policy.
+- Derived indexes are rebuildable; canonical source records and immutable ingestion receipts remain governed by the existing B1/B2/B3 contracts.
+
+The public repository contains only generic paths and placeholder UUIDs. Real mount UUIDs, host-specific paths, local configuration, raw documents, database files, and credentials belong in the private runtime environment. Writers must verify the exact mount point and expected filesystem UUID before any HDD write; an absent mount must never fall through to the underlying mount-point directory.
+
+## Multi-provider processing policy
+
+Use provider adapters for LLM extraction, embeddings, vision, OCR, transcription, and optional reranking. Select a provider by capability, model compatibility, privacy policy, cost, latency, and availability. Keep provider credentials in a secret manager or untracked host environment, never in this repository. Public content may be eligible for configured cloud processing; private content defaults to no upload; restricted content remains local-only unless an owner explicitly approves a provider and operation. Consumer AI subscriptions do not imply API access or API billing entitlement.
+
 ## AgentMemory integration policy
 
 AgentMemory is the initial coding-agent integration for Claude Code, Codex, Cursor, and OpenCode, subject to a compatibility spike against the exact installed release.
@@ -129,7 +148,7 @@ No provider integration is considered supported until a real session capture, ex
 
 ## Ingestion and connector priorities
 
-Engineering-first ingestion order:
+Local file ingestion covers the supported document, media, database, archive, source-code, and dataset families in the workstation storage contract. External SaaS connector rollout remains engineering-prioritized and explicitly authorized:
 
 | Priority | Connector | Initial method | Project resolution |
 |---|---|---|---|
@@ -267,12 +286,10 @@ Batch embedding and extraction work. Keep expensive LLM processing off the read 
 - Kafka or Kubernetes.
 - Independent vector DB per source.
 - Autonomous promotion of generated memories.
-- General personal-data ingestion into the engineering Brain. Personal domains are handled only by the separately scoped, private-by-default Life OS extension.
+- Unreviewed or unrestricted third-party SaaS ingestion; each external connector requires an explicit scope and privacy policy.
 - Agent/model routing; the AI Coding Hub owns that concern.
 
 ## Acceptance
-
-The optional personal workspace extension is specified in [Second Brain Life OS](second-brain-life-os-extension.md). It shares identity, authorization, provenance, and infrastructure primitives but keeps finance, journal, contacts, travel, and personal documents out of default engineering retrieval.\n\nThe optional personal workspace extension is specified in [Second Brain Life OS](second-brain-life-os-extension.md). It shares identity, authorization, provenance, and infrastructure primitives but keeps finance, journal, contacts, travel, and personal documents out of default engineering retrieval.
 
 The architecture is ready for implementation when:
 

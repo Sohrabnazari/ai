@@ -9,6 +9,7 @@
     "repository",
     "total_phases",
     "runtime_phases",
+    "scope_note",
     "progress",
     "phases"
   ],

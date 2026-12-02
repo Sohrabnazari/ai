@@ -7,7 +7,7 @@ Status: planned delivery. This is a seven-phase implementation plan for the priv
 The selected design is:
 
 - Deployment: hybrid (local capture/outbox, private central service).
-- Data: the canonical SBC core remains engineering-first. Personal-life records are defined in a separate, private-by-default Life OS extension; they do not enter engineering retrieval or project context implicitly.
+- Data: private single-user workspace with support for local documents, media, databases, source code, datasets, and archives. External SaaS connectors remain staged and explicitly authorized.
 - Access: private single-user workspace.
 - Scale: personal workload, with clean boundaries for later growth.
 - Memory integration: AgentMemory as the initial coding-agent capture/session adapter.
@@ -36,9 +36,9 @@ There are **7 delivery phases (Phase 0–6)**. Phase 0 is the architecture/contr
 | Phase | Name | Scope | State |
 |---|---|---|---|
 | 0 | Architecture and boundary baseline | Align with B1–B3, define runtime boundary, data flow, API/MCP and acceptance gates | Design delivered in this PR; validation pending |
-| 1 | AgentMemory compatibility and local capture | Pin release, verify hooks/API/export, local durable outbox, repository identity mapping | Planned |
+| 1 | Workstation storage, AgentMemory compatibility and local capture | Stable ext4 HDD mount, SSD/HDD layout, safe originals link, mount guard, pinned capture adapter, encrypted durable outbox | Planned |
 | 2 | Canonical core and API/MCP vertical slice | PostgreSQL mapping, source/knowledge CRUD, audit, REST, MCP, private auth | Planned |
-| 3 | Engineering-first ingestion | Agent sessions, Git, ChatGPT/Claude exports, GitHub, Jira, local docs; resumable jobs | Planned |
+| 3 | Multi-format local ingestion and external connectors | PDFs, Office, text, images, audio/video, databases, archives, code, datasets; then AgentMemory, Git, exports, GitHub and Jira | Planned |
 | 4 | Retrieval and context assembly | Full-text + pgvector, RRF, reranking, source citations, context capsules, token budgets | Planned |
 | 5 | Project Brain and knowledge lifecycle | Project isolation, revision/conflict handling, review queue, promotion, registry integration | Planned |
 | 6 | Operations, security and lifecycle | VPN, encrypted archive/backups, restore, deletion, monitoring, performance and recovery tests | Planned |
@@ -47,7 +47,7 @@ There are **7 delivery phases (Phase 0–6)**. Phase 0 is the architecture/contr
 
 ```mermaid
 flowchart TD
-  P0["Phase 0 — Architecture / contracts"] --> P1["Phase 1 — AgentMemory spike + local outbox"]
+  P0["Phase 0 — Architecture / contracts"] --> P1["Phase 1 — SSD/HDD foundation + capture + encrypted outbox"]
   P1 --> P2["Phase 2 — Canonical core + REST/MCP"]
   P2 --> P3["Phase 3 — Ingestion connectors"]
   P2 --> P4["Phase 4 — Retrieval + context"]
@@ -87,6 +87,7 @@ Deliverables in this repository:
 - AgentMemory adapter and compatibility policy.
 - REST/MCP surface and connector interface.
 - Seven-phase plan, dependency graph, machine-readable progress registry, and validator.
+- Ubuntu workstation storage topology, ext4 mount runbook, storage configuration schema/example, and fail-closed mount preflight.
 - Explicit reuse of B1/B2/B3 schemas and the existing Global Brain roadmap.
 
 Acceptance:
@@ -94,17 +95,28 @@ Acceptance:
 - Runtime/data/secret boundary is explicit.
 - Progress reports distinguish design artifacts from runtime delivery.
 
-### Phase 1 — AgentMemory compatibility and local capture
+### Phase 1 — Workstation storage, AgentMemory compatibility and local capture
 
-Estimated effort: 2–3 focused days, after the exact AgentMemory release and local setup are available.
+Estimated effort: 3–5 focused days, after the HDD identity and exact AgentMemory release are verified. The public repository supplies the runbook and configuration contract; actual host setup and runtime code execute in the private deployment.
 
-Tasks:
+Storage work packages:
+- Verify the HDD partition, ext4 filesystem, filesystem UUID, capacity, and actual current mount target with `lsblk`, `blkid`, and indmnt`.
+- Configure a stable UUID-based mount in `/etc/fstab`; never format, repartition, or blindly unmount a path that may only be a directory inside a larger mount.
+- Keep originals and large files on HDD; keep PostgreSQL, extracted content, indexes, embeddings, cache, and encrypted outbox on SSD.
+- Create an SSD-visible symlink only after verifying the destination is absent and the HDD target is mounted.
+- Add a mount/UUID/filesystem preflight that fails closed before any HDD write; never fall back to writing into the unmounted directory on SSD.
+- Keep host paths, UUIDs, secrets, and private data in untracked local configuration.
+- Migrate existing files by copy → hash verify → link switch → read-only validation; do not use `mv` or `rsync --delete` as the default.
+
+Capture and outbox tasks:
 - Pin AgentMemory release/commit and record adapter compatibility.
 - Verify capture for Claude Code, Codex, Cursor, and OpenCode individually.
 - Verify supported REST/MCP/export paths; do not read internal SQLite tables.
 - Capture stable session IDs, timestamps, repository/worktree identity, and source locators.
 - Implement local encrypted durable outbox and bounded exponential retry.
 - Test offline operation, process restart, duplicate replay, and durable acknowledgment.
+- Ensure originals are read-only by default and generated derivatives are written to SSD.
+- Confirm a missing or wrong HDD mount stops ingestion writers without writing into the mount-point directory.
 
 Exit gate:
 - One real session from each intended agent is captured or an explicit provider gap is documented.
@@ -129,22 +141,31 @@ Exit gate:
 - Project A cannot retrieve Project B or private records.
 - Every canonical memory resolves to one or more authorized source records.
 
-### Phase 3 — Engineering-first ingestion
+### Phase 3 — Multi-format local ingestion and external connectors
 
-Estimated effort: 1–2 focused weeks.
+Estimated effort: 2–3 focused weeks, depending on media volume and cloud provider limits.
 
-Connector order:
+Local file families:
+1. PDF and Office documents (layout-aware extraction, tables, page/slide locators, OCR fallback).
+2. Plain text, Markdown, HTML, CSV, and spreadsheets (section/sheet/cell provenance).
+3. Images (OCR and policy-approved vision descriptions).
+4. Audio and video (FFmpeg extraction, timestamped cloud transcription, bounded keyframes).
+5. Databases and SQL dumps (read-only schema inspection and consistent native exports; never scrape live database files).
+6. Archives (quarantine, path traversal/decompression-bomb limits, bounded recursive extraction).
+7. Source code and datasets (symbol/line or schema/partition-aware parsing).
+
+External connector order:
 1. AgentMemory session capture and export.
 2. Local Git/repository metadata.
 3. ChatGPT and Claude conversation exports.
 4. GitHub issues, pull requests, reviews, and commits.
 5. Jira tickets/comments.
-6. Configured local engineering documentation.
+6. Additional explicitly configured local documentation roots.
 
 Tasks:
 - Build normalized connector adapters with stable external IDs.
 - Add source registry, resumable cursors, rate-limit handling and dead-letter review.
-- Preserve raw payloads in private object storage.
+- Preserve raw payloads in private encrypted object storage or the configured HDD archive, with a durable source reference and retention policy.
 - Implement scope-aware idempotency and deduplication.
 - Put uncertain project mappings into an unassigned queue.
 
@@ -217,8 +238,10 @@ Exit gate:
 | API | Fastify + Zod contracts | Keep domain layer transport-neutral |
 | Database | PostgreSQL | Not expected to change for personal scale |
 | Query layer | Drizzle or Kysely | Choose after a small migration/query spike |
-| Raw archive | S3-compatible encrypted object storage | Provider-neutral object adapter |
+| Local originals | ext4 HDD archive behind a verified mount and SSD-visible symlink | Host-specific mount path is configuration, not a repository constant |
+| Central raw archive | S3-compatible encrypted object storage | Provider-neutral object adapter |
 | Search | PostgreSQL full-text + pgvector | Qdrant only after retrieval/load evaluation |
+| Cloud AI | Multi-provider capability adapters for LLM, embeddings, vision, OCR, transcription | Provider selection by privacy, capability, cost, and measured quality |
 | Queue | Durable PostgreSQL outbox first; BullMQ/Redis when needed | Queue throughput/backpressure evidence |
 | MCP | Official TypeScript MCP SDK | Keep tool schemas versioned |
 | Dashboard | Defer until API/context workflow is proven | Stable operator needs |
@@ -264,6 +287,8 @@ Keep LLM extraction, embedding generation, and document parsing off the retrieva
 
 ## Migration and rollout
 
+For the workstation filesystem, follow [the dedicated SSD/HDD storage runbook](second-brain-core-workstation-storage.md). It is deliberately non-destructive and requires exact UUID verification, a copy/hash-verify/link-switch sequence, and a rollback window before any old copy is removed.
+
 1. Back up the current AgentMemory data directory.
 2. Pin the exact AgentMemory release and run the Phase 1 compatibility spike.
 3. Import through documented export/API mechanisms; never copy internal SQLite tables as a migration contract.
@@ -295,15 +320,5 @@ Keep LLM extraction, embedding generation, and document parsing off the retrieva
 3. Confirm the private runtime repository boundary.
 4. Confirm engineering-first connector order and deferred general personal-data ingestion.
 5. Confirm the seven-phase plan and the distinction between design progress and runtime progress.
-
-## Personal Life OS extension\n\nThe Notion/Craft-inspired personal workspace is tracked separately so it does not silently broaden the engineering-first ingestion scope or duplicate Engineering OS state. It adds PARA, Inbox, planning/timeboxing, goals, learning, habits, journal, finance, travel, documents, contacts, and approval-gated automation as private runtime domains.\n\n- [Life OS domain contract and architecture](second-brain-life-os-extension.md)\n- [Life OS machine-readable roadmap](../registry/second-brain-life-os-roadmap.json)\n- [Life OS record schema](../schemas/second-brain-life-os-record.schema.json)\n\nThe Life OS extension has 5 phases (LIFE-0 through LIFE-4): 1 contract/design phase delivered and 4 runtime phases planned. Runtime completion is 0%. These are an extension track, not a rewrite of the 7-phase SBC core plan.\n\n## Personal Life OS extension
-
-The Notion/Craft-inspired personal workspace is tracked separately so it does not silently broaden the engineering-first ingestion scope or duplicate Engineering OS state. It adds PARA, Inbox, planning/timeboxing, goals, learning, habits, journal, finance, travel, documents, contacts, and approval-gated automation as private runtime domains.
-
-- [Life OS domain contract and architecture](second-brain-life-os-extension.md)
-- [Life OS machine-readable roadmap](../registry/second-brain-life-os-roadmap.json)
-- [Life OS record schema](../schemas/second-brain-life-os-record.schema.json)
-
-The Life OS extension has 5 phases (LIFE-0 through LIFE-4): 1 contract/design phase delivered and 4 runtime phases planned. Runtime completion is 0%. These are an extension track, not a rewrite of the 7-phase SBC core plan.
 
 No runtime completion, provider compatibility, load-test result, or deployment success is claimed by this plan.

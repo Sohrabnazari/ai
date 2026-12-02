@@ -150,9 +150,14 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Implementation boundaries](docs/platform-implementation-boundaries.md)
 - [Machine-readable roadmap](registry/platform-roadmap.json)
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
+- [Second Brain Core architecture](docs/second-brain-core-architecture.md)
+- [Second Brain Core API and adapter contracts](docs/second-brain-core-api-contract.md)
+- [Second Brain Core workstation storage and Phase 1 setup](docs/second-brain-core-workstation-storage.md)
+- [Second Brain Core implementation plan and progress](docs/second-brain-core-implementation-plan.md)
+- [Second Brain Core machine-readable roadmap](registry/second-brain-core-roadmap.json)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
+The platform roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 7 active contract milestones (B1, B2, B3, E1, E2, E3, H0), and 17 planned milestones. The Second Brain Core sub-plan has 7 delivery phases (SBC-0 through SBC-6): its design baseline now includes the Ubuntu SSD/HDD workstation storage contract, while all 6 private-runtime phases remain planned (0% runtime completion). The storage example is generic; host UUIDs, personal paths, source files, and credentials stay outside this public repository. CI validates the platform, Second Brain roadmap, and workstation storage contracts.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -162,26 +167,3 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
 The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
-
-
-## Unified conversation archive
-
-The Conversation Archive track defines provider-neutral contracts for preserving complete AI conversations separately from reviewed Global Brain knowledge. It remains a reusable specification and template in this repository; personal transcripts and archive runtime services belong in the separately deployed Brain/runtime environment.
-
-- [Conversation archive architecture](docs/conversation-archive-architecture.md)
-- [Eight-phase implementation plan and progress](docs/conversation-archive-implementation-plan.md)
-- [Provider/client capability registry](registry/conversation-providers.json)
-- [Machine-readable delivery roadmap](registry/conversation-archive-roadmap.json)
-- [Conversation Archive skill](skills/conversation-archive/SKILL.md)
-- [ChatGPT-to-Codex context handoff](docs/codex-context-handoff.md)
-- [Codex context handoff skill](skills/codex-context-handoff/SKILL.md)
-- [Codex handoff schema](schemas/codex-context-handoff.schema.json)
-
-Create a reviewed handoff from a conversation, then validate and render it locally:
-
-~~~bash
-python3 tools/codex_context_handoff.py validate /path/to/handoff.json
-python3 tools/codex_context_handoff.py build /path/to/handoff.json --output /path/to/project/.ai/context-handoffs/<handoff-id>
-~~~
-
-Run python3 tests/platform/validate_conversation_archive.py and python3 -m unittest discover -s tests/platform -p 'test_codex_context_handoff.py' -v to validate the archive contracts and handoff tooling. The handoff is a local reviewed summary, not direct ChatGPT synchronization. Provider adapters remain planned until source formats, permissions, tests and versioned evidence are verified.

@@ -28,6 +28,10 @@ The complete platform has five planes:
 
 Read [the integrated platform blueprint](docs/platform-integration-blueprint.md), [the delivery roadmap](docs/platform-roadmap.md), [the data model](docs/platform-data-model.md), and [implementation boundaries](docs/platform-implementation-boundaries.md).
 
+## Second Brain Core workstation boundary
+
+The reusable workstation storage and Phase 1 setup contract is documented in [Second Brain Core workstation storage](docs/second-brain-core-workstation-storage.md). It defines generic ext4 mount, SSD/HDD placement, safe symbolic-link, cloud-processing, and agent-access requirements. Host-specific mount UUIDs, personal filesystem paths, private source data, credentials, and running services remain outside this repository.
+
 ## Pack catalog and dependencies
 
 The registry is `registry/packs.json`. Every registered pack has a manifest validated by `schemas/pack.schema.json` and `tests/packs/validate.py`.

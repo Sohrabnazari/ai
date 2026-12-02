@@ -4,7 +4,7 @@
   "repository": "Sohrabnazari/ai",
   "total_phases": 7,
   "runtime_phases": 6,
-  "scope_note": "SBC is a nested Global Brain delivery plan, not a new top-level platform phase or a change to the 31 F/B/E/H milestones. This public repository stores reusable contracts and plans; the private runtime is implemented elsewhere.",
+  "scope_note": "SBC is a nested Global Brain delivery plan, not a new top-level platform phase or a change to the platform milestone count. This public repository stores reusable contracts, schemas, validators, examples, and plans; private runtime code, host-specific paths, personal data, credentials, and deployment remain outside this repository.",
   "progress": {
     "design_phases_delivered": 1,
     "design_phases_total": 1,
@@ -29,18 +29,20 @@
         "Architecture and ownership boundaries",
         "AgentMemory adapter policy",
         "REST/MCP and connector contracts",
-        "Seven-phase plan and progress registry"
+        "Seven-phase plan and progress registry",
+        "Ubuntu SSD/HDD workstation storage architecture, ext4 mount runbook, configuration schema/example, and fail-closed preflight"
       ],
       "acceptance": [
         "Existing B1/B2/B3 contracts are reused without competing schemas",
         "Runtime, private-data, and public-template boundaries are explicit",
-        "Design progress is reported separately from runtime progress"
+        "Design progress is reported separately from runtime progress",
+        "Host-specific filesystem UUIDs, personal paths, source files, and credentials are excluded from public artifacts"
       ]
     },
     {
       "id": "SBC-1",
       "number": 1,
-      "name": "AgentMemory compatibility and local capture",
+      "name": "Workstation storage, AgentMemory compatibility and local capture",
       "state": "planned",
       "runtime_completion_percent": 0,
       "maps_to": [
@@ -50,12 +52,18 @@
         "SBC-0"
       ],
       "deliverables": [
+        "Verified ext4 HDD mount and SSD/HDD placement contract",
+        "Safe SSD-visible originals symlink and fail-closed mount/UUID preflight",
+        "Non-destructive copy/verify/link-switch migration procedure",
         "Pinned AgentMemory compatibility matrix",
         "Supported API/export adapter",
         "Local encrypted durable outbox",
         "Offline/replay/restart tests"
       ],
       "acceptance": [
+        "HDD identity is verified by filesystem UUID and exact mount point",
+        "Missing or wrong HDD mount blocks writes without SSD mount-point fallback",
+        "Originals remain read-only by default and existing data is retained until separately approved",
         "Real sessions are captured or provider gaps are documented",
         "Duplicate replay is idempotent",
         "Local coding continues while central service is unavailable"
@@ -90,7 +98,7 @@
     {
       "id": "SBC-3",
       "number": 3,
-      "name": "Engineering-first ingestion",
+      "name": "Multi-format local ingestion and external connectors",
       "state": "planned",
       "runtime_completion_percent": 0,
       "maps_to": [
@@ -100,12 +108,18 @@
         "SBC-2"
       ],
       "deliverables": [
+        "PDF/Office/text/spreadsheet/image/audio/video/database/archive/source-code/dataset processors",
+        "Format-specific provenance locators including pages, timestamps, sheet ranges, and code lines",
+        "Multi-provider cloud processing adapters with per-operation privacy and cost policy",
         "AgentMemory and Git connectors",
         "ChatGPT/Claude export importers",
         "GitHub and Jira connectors",
         "Resumable jobs and scoped deduplication"
       ],
       "acceptance": [
+        "Database sources use read-only connectors or consistent native exports",
+        "Archives are processed in quarantine with traversal and decompression limits",
+        "Cloud uploads are denied by default and require classification, secret scanning, and provider authorization",
         "Imports are idempotent and resumable",
         "Every source has explicit scope and provenance",
         "Ambiguous project mappings remain unassigned"
