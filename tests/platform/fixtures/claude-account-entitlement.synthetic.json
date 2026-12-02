@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "claude_subscription_entitlement_snapshot",
+  "provider": "anthropic",
+  "product": "claude_code",
+  "plan_tier": "ultra",
+  "subscription_auth_confirmed": true,
+  "usage_credits_enabled": false,
+  "ultra_verification": "verified",
+  "current_session_bar_visible": false,
+  "weekly_usage_percent": 42.5,
+  "fable_weekly_usage_percent": 12.0,
+  "weekly_reset_at": "2026-12-01T00:00:00Z",
+  "source": {"kind": "manual_claude_settings_usage", "url": "https://claude.ai/settings/usage", "observed_at": "2026-11-29T12:00:00Z"},
+  "local_preflight": {"claude_cli_found": true, "claude_cli_version": "2.1.0-synthetic", "api_key_environment_present": false, "provider_override_environment_present": false},
+  "decision": "eligible",
+  "reasons": []
+}

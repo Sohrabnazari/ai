@@ -1,0 +1,357 @@
+{
+  "$schema": "../schemas/phase-12-p8-workstreams.schema.json",
+  "schema_version": "1.0.0",
+  "audit_snapshot": {
+    "date": "2026-11-29",
+    "branch_count_at_latest_audit": 158,
+    "pull_request_count": 100,
+    "p8_open_draft_prs": [
+      90,
+      91,
+      93,
+      96,
+      97,
+      101,
+      104,
+      112
+    ],
+    "closed_duplicate_prs": [
+      88,
+      92,
+      100,
+      111
+    ],
+    "closed_related_prs": [
+      89,
+      103,
+      106
+    ],
+    "latest_pr_number_seen": 128
+  },
+  "ownership": {
+    "inventory_source": "phase11-r3-provider-account-inventory",
+    "entitlement_contract": "phase12-p8-provider-neutral-entitlement",
+    "provider_mapping": "phase12-p8-claude-feature-evidence",
+    "usage_authority": "phase12-p7-usage-recovery",
+    "routing_authority": "phase11-provider-routing",
+    "dispatch_evaluator": "phase12-p9-entitlement-dispatch"
+  },
+  "workstreams": [
+    {
+      "id": "phase11-r3-provider-account-inventory",
+      "pr": 98,
+      "branch": "feat/phase-11-provider-account-entitlement-inventory-2026-11-29",
+      "state": "open_draft",
+      "scope": "Private provider account inventory, symbolic aliases, plan/auth evidence, offline template and validator",
+      "role": "inventory_source",
+      "disposition": "retain_candidate",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-provider-neutral-entitlement",
+      "pr": 93,
+      "branch": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29",
+      "state": "open_draft",
+      "scope": "Provider-neutral account entitlement snapshot, policy, validator and entitlement eligibility evaluator",
+      "role": "entitlement_contract",
+      "disposition": "preferred_baseline_candidate",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-claude-feature-evidence",
+      "pr": 97,
+      "branch": "feat/phase-12-p8-verified-account-entitlements-2026-11-29",
+      "state": "open_draft",
+      "scope": "Claude-specific plan and per-feature evidence, freshness and fail-closed eligibility",
+      "role": "provider_mapping",
+      "disposition": "integrate_unique_capability_mapping",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-operator-plan-capture",
+      "pr": 91,
+      "branch": "feat/phase-12-p8-account-entitlement-discovery-implementation-2026-11-29",
+      "state": "open_draft",
+      "scope": "Operator-attested local plan capture and offline validation",
+      "role": "operator_capture",
+      "disposition": "port_unique_capture_behavior",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-offline-capability",
+      "pr": 96,
+      "branch": "feat/phase-12-p8-offline-first-entitlements-2026-11-29",
+      "state": "open_draft",
+      "scope": "Local model/runtime detection and offline-first operation classification",
+      "role": "offline_policy",
+      "disposition": "keep_separate_from_entitlements",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-offline-entitlement-variant",
+      "pr": 90,
+      "branch": "feat/phase-12-p8-offline-entitlement-discovery-2026-11-29",
+      "state": "open_draft",
+      "scope": "Offline account entitlement snapshot and policy variant",
+      "role": "duplicate_entitlement_variant",
+      "disposition": "compare_then_consolidate",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-routing-variant",
+      "pr": 100,
+      "branch": "feat/phase-12-p8-entitlement-aware-routing-2026-11-29",
+      "state": "closed",
+      "scope": "Offline-first entitlement snapshot, policy and capability routing",
+      "role": "duplicate_entitlement_variant",
+      "disposition": "closed_as_superseded",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-claude-ultra-profile",
+      "pr": 101,
+      "branch": "feat/phase-12-p8-claude-ultra-entitlement-preflight-2026-11-29",
+      "state": "open_draft",
+      "scope": "Claude Ultra-specific plan and usage observation with local thresholds",
+      "role": "provider_profile",
+      "disposition": "optional_profile_not_generic_default",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase11-r3-account-preflight-duplicate",
+      "pr": 92,
+      "branch": "feat/account-entitlement-preflight-phase-11-2026-11-29",
+      "state": "closed",
+      "scope": "Generic local account preflight with Claude auth-method probe",
+      "role": "duplicate_preflight",
+      "disposition": "closed_without_merge",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-provider-neutral-entitlement-v2",
+      "pr": 104,
+      "branch": "feat/phase-12-p8-account-entitlement-discovery-v2-2026-11-29",
+      "state": "open_draft",
+      "scope": "Provider-neutral account snapshot, explicit capability evidence, freshness and fail-closed evaluator",
+      "role": "duplicate_entitlement_variant",
+      "disposition": "compare_then_consolidate_against_pr_93",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-offline-tier-routing-variant",
+      "pr": 111,
+      "branch": "feat/phase-12-p8-account-entitlements-2026-11-29",
+      "state": "closed",
+      "scope": "Offline-first account entitlement and premium-aware routing variant with task-class selection",
+      "role": "duplicate_entitlement_variant",
+      "disposition": "closed_as_duplicate",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-native-claude-auth-probe",
+      "pr": 112,
+      "branch": "feat/phase-12-p8-claude-native-account-discovery-2026-11-29",
+      "state": "open_draft",
+      "scope": "Read-only claude auth status probe, API-key environment presence check, guided local plan/usage/model capture",
+      "role": "provider_auth_probe",
+      "disposition": "port_unique_probe_as_stacked_follow_up_to_pr_93",
+      "runtime_verified": false
+    },
+    {
+      "id": "phase12-p8-private-snapshot-writer-hardening",
+      "pr": 115,
+      "branch": "feat/phase-12-p8-private-snapshot-writer-hardening-2026-11-29",
+      "state": "open_draft",
+      "scope": "Narrow private snapshot writer hardening stacked on P8 PR #93",
+      "role": "p8_hardening_followup",
+      "disposition": "keep_stacked_on_pr_93",
+      "runtime_verified": false
+    }
+  ],
+  "existing_follow_on_branches": [
+    {
+      "id": "phase12-p9-entitlement-dispatch",
+      "branch": "feat/phase-12-p9-dispatch-evaluator-canonical-2026-11-29",
+      "scope": "Canonical P9 evaluator PR #128; deterministic decision preflight on P8, with older alternatives #122 and #125",
+      "state": "open_pr",
+      "runtime_verified": false,
+      "related_pr": 128,
+      "history_state": "25 commits ahead and 8 behind P8 at latest scan; GitHub mergeable=false; latest P8 files synchronized but branch rebase/conflict resolution remains a merge gate"
+    },
+    {
+      "id": "phase13-local-account-discovery",
+      "branch": "feat/phase-13-local-account-entitlement-discovery-2026-11-29",
+      "scope": "Local CLI presence discovery and guided operator plan-tier capture",
+      "state": "open_pr",
+      "related_pr": 107,
+      "runtime_verified": false,
+      "base_branch": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
+      "base_roadmap_state": "P12 has P1-P7 and integrated total 59; stale relative to P8+P9"
+    },
+    {
+      "id": "phase13-account-entitlement-report-ci",
+      "branch": "feat/phase-13-account-entitlement-report-ci-2026-11-29",
+      "scope": "Initial account entitlement report/CI; superseded by report-v2 follow-up",
+      "state": "closed_pr",
+      "related_pr": 103,
+      "runtime_verified": false
+    },
+    {
+      "id": "phase13-subscription-account-capacity",
+      "branch": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+      "scope": "Subscription account capacity, concurrency constraints and canary-gated scale-up",
+      "state": "open_pr",
+      "related_pr": 105,
+      "runtime_verified": false,
+      "risk": "Separate subscription usage multipliers from concurrent-session entitlements. provider_tier_max_sessions must have explicit concurrency evidence; a 5x/10x usage allowance does not imply 5x/10x parallel sessions. Reuse PR #98 inventory and PR #93 entitlement evidence instead of a second account snapshot schema.",
+      "base_branch": "feat/phase-12-p7-usage-aware-recovery-2026-11-29",
+      "base_roadmap_state": "P12 has P1-P7; must stack on P8+P9 before merge"
+    },
+    {
+      "id": "phase13-provider-account-source-matrix",
+      "branch": "feat/phase-13-account-entitlement-provider-sources-2026-11-29",
+      "scope": "Official provider account/usage source matrix for Claude, OpenAI/Codex, xAI, Google and Cursor; no public consumer account APIs confirmed",
+      "state": "open_pr",
+      "related_pr": 110,
+      "runtime_verified": false,
+      "base_branch": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
+      "base_roadmap_state": "P12 has P1-P7 and integrated total 59; stale relative to P8+P9"
+    },
+    {
+      "id": "phase13-free-tier-eligibility",
+      "branch": "feat/phase-13-free-tier-account-eligibility-2026-11-29",
+      "scope": "Explicit Free-tier eligibility and non-subscription billing semantics",
+      "state": "open_pr",
+      "related_pr": 114,
+      "runtime_verified": false
+    },
+    {
+      "id": "phase13-capacity-report-freshness",
+      "branch": "feat/phase-13-capacity-report-freshness-2026-11-29",
+      "scope": "Capacity/freshness reporting stacked on the subscription capacity engine",
+      "state": "open_pr",
+      "related_pr": 118,
+      "runtime_verified": false
+    }
+  ],
+  "phase_plan": [
+    {
+      "id": 1,
+      "name": "Branch and PR audit",
+      "state": "complete"
+    },
+    {
+      "id": 2,
+      "name": "Ownership and canonical-stack proposal",
+      "state": "complete"
+    },
+    {
+      "id": 3,
+      "name": "Consolidate inventory, entitlement and provider mapping",
+      "state": "planned"
+    },
+    {
+      "id": 4,
+      "name": "Validate consolidated CI and regression suite",
+      "state": "planned"
+    },
+    {
+      "id": 5,
+      "name": "Private account verification and supervised runtime tests",
+      "state": "planned"
+    }
+  ],
+  "safety": {
+    "usage_authority": "phase12-p7-only",
+    "api_billing_enabled_by_default": false,
+    "account_rotation_allowed": false,
+    "quota_pooling_allowed": false,
+    "automatic_plan_upgrade_allowed": false,
+    "real_account_data_in_public_repository": false
+  },
+  "roadmap_reconciliation": {
+    "canonical_p8_branch": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29",
+    "canonical_p8_milestones": 54,
+    "p9_milestones": 1,
+    "phase12_milestones": 9,
+    "canonical_p8_p9_total": 55,
+    "phase13_branch_reported_milestones": 59,
+    "phase13_branch_phase12_count": 7,
+    "expected_combined_milestones_after_p8_p9_stack": 61,
+    "merge_gate": "rebase Phase 13 branches on reviewed P8+P9 and reconcile registry/README before merge"
+  },
+  "p9_evaluator_candidates": {
+    "canonical_pr": 128,
+    "canonical_branch": "feat/phase-12-p9-dispatch-evaluator-canonical-2026-11-29",
+    "alternatives": [
+      {
+        "pr": 122,
+        "role": "eligibility evaluator variant",
+        "disposition": "compare_unique_deltas_only"
+      },
+      {
+        "pr": 125,
+        "role": "advisor-worker model mapping variant",
+        "disposition": "keep role mapping optional and evidence-backed"
+      }
+    ],
+    "canonical_reason": "PR #128 is the current port onto P8; it has 26 tests but remains 8 commits behind and GitHub reports mergeable=false.",
+    "runtime_verified": false
+  },
+  "p11_provider_probe_candidates": {
+    "inventory_pr": 98,
+    "candidates": [
+      {
+        "pr": 117,
+        "scope": "Codex authentication preflight",
+        "disposition": "codex_only_variant"
+      },
+      {
+        "pr": 120,
+        "scope": "Claude and Codex privacy-safe provider probes with operator plan capture",
+        "disposition": "preferred_broader_probe_candidate"
+      }
+    ],
+    "runtime_verified": false,
+    "preferred_pr": 120
+  },
+  "p8_hardening_followups": [
+    {
+      "pr": 115,
+      "base_pr": 93,
+      "scope": "Private snapshot writer hardening",
+      "state": "open_draft"
+    }
+  ],
+  "follow_up_scan": {
+    "date": "2026-11-29",
+    "branch_count": 158,
+    "latest_pr_number_seen": 128,
+    "p8_open_baseline_prs": [
+      90,
+      91,
+      93,
+      96,
+      97,
+      101,
+      104,
+      112
+    ],
+    "p9_evaluator_prs": [
+      122,
+      125,
+      128
+    ],
+    "p11_provider_probe_prs": [
+      117,
+      120
+    ],
+    "p13_followup_prs": [
+      105,
+      107,
+      110,
+      114,
+      118
+    ]
+  }
+}

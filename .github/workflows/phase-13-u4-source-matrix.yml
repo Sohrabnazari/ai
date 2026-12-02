@@ -1,0 +1,33 @@
+name: Phase 13 U4 provider source matrix
+
+on:
+  pull_request:
+    paths:
+      - "registry/account-entitlement-source-matrix.json"
+      - "docs/account-entitlement-source-matrix.md"
+      - "tests/platform/validate_account_entitlement_source_matrix.py"
+      - ".github/workflows/phase-13-u4-source-matrix.yml"
+  push:
+    branches:
+      - "feat/phase-13-u4-*"
+    paths:
+      - "registry/account-entitlement-source-matrix.json"
+      - "docs/account-entitlement-source-matrix.md"
+      - "tests/platform/validate_account_entitlement_source_matrix.py"
+      - ".github/workflows/phase-13-u4-source-matrix.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-source-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source matrix validator
+        run: python3 -m py_compile tests/platform/validate_account_entitlement_source_matrix.py
+      - name: Validate official source register
+        run: python3 tests/platform/validate_account_entitlement_source_matrix.py

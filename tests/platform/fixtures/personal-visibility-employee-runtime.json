@@ -1,0 +1,78 @@
+{
+  "runtime_id": "opencompany",
+  "name": "OpenCompany",
+  "version": "0.3.2",
+  "source_url": "https://github.com/zeenie-ai/OpenCompany",
+  "license": "MIT",
+  "maturity": "pre_1_0",
+  "deployment": {
+    "modes": [
+      "desktop",
+      "cli",
+      "docker"
+    ],
+    "python_minimum": "3.12",
+    "bun_minimum": "1.4",
+    "workflow_engine": "temporal",
+    "local_database": "sqlite",
+    "distributed_database": "postgresql",
+    "authentication_enabled_by_default": false,
+    "default_bind": "127.0.0.1"
+  },
+  "orchestration": {
+    "delegated_employees": true,
+    "task_review_revisions": true,
+    "durable_workflows": true,
+    "task_dependencies": true,
+    "concurrent_execution": true
+  },
+  "memory": {
+    "persistent": true,
+    "scope": "owner_workflow_node",
+    "explicit_write": true,
+    "shared_across_employees_by_default": false,
+    "canonical_system_of_record": "brainsystem"
+  },
+  "scheduling": {
+    "engine": "temporal",
+    "durable": true,
+    "requires_application_uptime": true,
+    "schedule_owner": "engineering_os"
+  },
+  "browser": {
+    "isolated_profile": true,
+    "automation_detectable": true,
+    "approved_for_social_publishing": false
+  },
+  "social_connectors": {
+    "x_search": true,
+    "x_publish": true,
+    "linkedin_publish": false,
+    "instagram_publish": false,
+    "tikhub_public_research": true,
+    "twitter_receive": false,
+    "registered_social_send_adapters": [
+      "whatsapp",
+      "whatsapp_business",
+      "discord"
+    ]
+  },
+  "approval_boundary": {
+    "action_classes": [
+      "read",
+      "write",
+      "send",
+      "money"
+    ],
+    "human_approval_required_for_external_writes": true,
+    "exact_payload_binding_required": true,
+    "fail_closed": true,
+    "direct_publishing_tool_enabled": false
+  },
+  "operational_state": {
+    "installed": false,
+    "account_connected": false,
+    "published": false,
+    "evidence_kind": "source_review"
+  }
+}

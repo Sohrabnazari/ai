@@ -84,3 +84,8 @@ Its responsibilities are:
 - quarantined research intake with human-reviewed promotion.
 
 The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.
+
+
+### Codex account authentication observation (Phase 11 R3)
+
+The Codex adapter may execute only the documented version and login-status commands. It stores no raw output, account identity, credentials, or browser state. A provider CLI observation can establish only a local authentication state; it cannot establish ChatGPT subscription tier, model entitlement, or remaining usage. The provider inventory must keep those fields unknown until separately evidenced. See the [Codex account preflight](docs/provider-account-entitlement-inventory.md).

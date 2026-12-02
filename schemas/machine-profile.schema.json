@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/machine-profile.schema.json",
+  "title": "Portable AI machine profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "provider",
+    "authentication",
+    "execution",
+    "roles",
+    "integrations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtime",
+        "planFamily"
+      ],
+      "properties": {
+        "runtime": {
+          "const": "claude-code"
+        },
+        "planFamily": {
+          "const": "max"
+        }
+      }
+    },
+    "authentication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "transfer"
+      ],
+      "properties": {
+        "mode": {
+          "const": "local-interactive"
+        },
+        "transfer": {
+          "const": "never"
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultAutonomy",
+        "maxConcurrentSessions",
+        "subagents",
+        "agentTeams",
+        "worktrees",
+        "humanApprovalFor"
+      ],
+      "properties": {
+        "defaultAutonomy": {
+          "enum": [
+            "supervised",
+            "semi-autonomous",
+            "highly-autonomous"
+          ]
+        },
+        "maxConcurrentSessions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "subagents": {
+          "type": "boolean"
+        },
+        "agentTeams": {
+          "type": "boolean"
+        },
+        "worktrees": {
+          "type": "boolean"
+        },
+        "humanApprovalFor": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "orchestrator",
+        "planner",
+        "explorer",
+        "developer",
+        "tester",
+        "reviewer"
+      ],
+      "properties": {
+        "orchestrator": {
+          "const": "inherit"
+        },
+        "planner": {
+          "const": "inherit"
+        },
+        "explorer": {
+          "const": "inherit"
+        },
+        "developer": {
+          "const": "inherit"
+        },
+        "tester": {
+          "const": "inherit"
+        },
+        "reviewer": {
+          "const": "inherit"
+        }
+      }
+    },
+    "integrations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skills",
+        "mcp",
+        "instructions"
+      ],
+      "properties": {
+        "skills": {
+          "const": "discover-from-kit-and-project"
+        },
+        "mcp": {
+          "const": "project-scoped-allowlist"
+        },
+        "instructions": {
+          "const": "shared-core-with-claude-bridge"
+        }
+      }
+    }
+  }
+}
