@@ -2,16 +2,24 @@
   "claim_id": "clm_fixture-001",
   "project_id": "prj_fixture-001",
   "task_id": "tsk_fixture-001",
-  "worker_id": "worker-fixture",
-  "workspace_id": "workspace-fixture",
-  "base_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "access": "write",
+  "owner": {
+    "type": "agent",
+    "id": "worker-fixture-01"
+  },
   "paths": [
     "src/components/Button.tsx",
     "src/components/Button.test.tsx"
   ],
-  "acquired_at": "2026-11-29T10:00:00Z",
-  "expires_at": "2026-11-29T10:30:00Z",
+  "access_mode": "exclusive_write",
+  "base_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "fencing_token": 1,
-  "status": "active"
+  "lease_started_at": "2026-11-29T10:00:00Z",
+  "lease_expires_at": "2026-11-29T10:15:00Z",
+  "heartbeat_at": "2026-11-29T10:05:00Z",
+  "status": "active",
+  "worker_id": "worker-fixture",
+  "workspace_id": "workspace-fixture",
+  "access": "write",
+  "acquired_at": "2026-11-29T10:00:00Z",
+  "expires_at": "2026-11-29T10:30:00Z"
 }

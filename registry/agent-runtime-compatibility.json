@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "principle": "Agent profiles are provider-neutral. This matrix describes documented instruction compatibility, not proof of runtime orchestration or sub-agent execution.",
+  "runtimes": [
+    {
+      "id": "claude",
+      "status": "documented",
+      "instruction_projection": "CLAUDE.md plus shared AGENTS.md",
+      "native_delegation": "provider-specific; verify per installed version",
+      "execution_adapter": "hub-owned; not implemented here"
+    },
+    {
+      "id": "codex",
+      "status": "documented",
+      "instruction_projection": "AGENTS.md",
+      "native_delegation": "runtime/version dependent",
+      "execution_adapter": "hub-owned; not implemented here"
+    },
+    {
+      "id": "cursor",
+      "status": "documented",
+      "instruction_projection": "Cursor rules and agent definitions",
+      "native_delegation": "provider-specific; verify per installed version",
+      "execution_adapter": "hub-owned; not implemented here"
+    },
+    {
+      "id": "gemini",
+      "status": "documented",
+      "instruction_projection": "GEMINI.md plus shared instructions",
+      "native_delegation": "runtime/version dependent",
+      "execution_adapter": "hub-owned; not implemented here"
+    },
+    {
+      "id": "grok",
+      "status": "documented",
+      "instruction_projection": "GROK.md pointer and shared instructions",
+      "native_delegation": "separate fresh-context pass; no cross-provider delegation claim",
+      "execution_adapter": "hub-owned; not implemented here"
+    },
+    {
+      "id": "opencode",
+      "status": "planned_unverified",
+      "instruction_projection": "AGENTS.md compatibility to be tested",
+      "native_delegation": "not verified",
+      "execution_adapter": "not implemented"
+    }
+  ]
+}

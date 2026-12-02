@@ -143,3 +143,18 @@ These are logical contracts only; they do not require immediate AgentMemory or H
 | ResearchArtifact | Research intake | Source ID/revision, path/digest, license status, capture time, quarantine/review state; raw source remains untrusted |
 
 Context packages are reproducible manifests, not a new canonical memory store. Their source references resolve through existing Brain authorization. Evaluation and compatibility records are evidence, not promises of universal provider parity.
+
+
+## Claude Ultra efficiency telemetry extension
+
+The existing UsageEvent remains owned by AI Coding Hub. This workstream adds a normalized event contract at schemas/usage-event.schema.json and a benchmark contract at schemas/efficiency-benchmark.schema.json.
+
+Required distinctions:
+- provider/product identity: Anthropic / Claude Code;
+- billing mode: subscription, API, or unknown;
+- requested model alias versus resolved model ID;
+- input, output, cache creation, and cache-read token counts;
+- task/session/agent references and verified outcome;
+- optional allowance observation with supported source, timestamp, and remaining percentage.
+
+A missing allowance observation is valid. Token counts must never be used to infer subscription quota consumption. API-equivalent pricing estimates, actual subscription charges, and subscription allowance observations are separate accounting dimensions. Usage events must not contain prompts, responses, transcripts, source code, credentials, or private Brain content.

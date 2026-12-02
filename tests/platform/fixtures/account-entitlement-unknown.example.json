@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_kind": "synthetic",
+  "snapshot_id": "snapshot-example-unknown-001",
+  "provider_id": "claude-code",
+  "account_ref": "acct_0f1e2d3c4b5a",
+  "account_state": "connected",
+  "selected_for_execution": false,
+  "auth_mode": "native_subscription",
+  "billing_mode": "subscription",
+  "plan": {
+    "status": "unknown",
+    "provider_plan_id": null,
+    "display_name": null,
+    "tier_class": "unknown",
+    "evidence_source": "unknown",
+    "evidence_ref": null,
+    "observed_at": "2026-11-29T12:00:00Z"
+  },
+  "entitlements": [
+    {
+      "capability_id": "model:opus",
+      "status": "unknown",
+      "evidence_state": "unavailable",
+      "evidence_source": "unknown",
+      "evidence_ref": null,
+      "observed_at": "2026-11-29T12:00:00Z"
+    }
+  ],
+  "runtime_compatibility": {
+    "evidence_state": "not_tested",
+    "adapter_version": null,
+    "cli_version": null,
+    "tested_at": null,
+    "evidence_ref": null
+  },
+  "observed_at": "2026-11-29T12:00:00Z",
+  "expires_at": "2026-11-30T12:00:00Z",
+  "privacy": {
+    "raw_account_identifiers_saved": false,
+    "credentials_saved": false,
+    "browser_state_saved": false,
+    "private_usage_exports_saved": false
+  }
+}

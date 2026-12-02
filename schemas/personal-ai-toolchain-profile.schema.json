@@ -1,0 +1,417 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/personal-ai-toolchain-profile.schema.json",
+  "title": "Personal AI toolchain integration profile",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "profile_id",
+    "providers",
+    "roles",
+    "instruction_sources",
+    "skills",
+    "mcp",
+    "configuration_precedence",
+    "autonomy",
+    "worktrees",
+    "security"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "provider",
+          "enabled",
+          "account_slots",
+          "auth_mode",
+          "credential_policy",
+          "runtime_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "claude-code",
+              "grok"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "account_slots": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "label",
+                "entitlement",
+                "credential_ref",
+                "concurrency_policy"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "entitlement": {
+                  "enum": [
+                    "consumer_subscription",
+                    "api_billing",
+                    "unknown"
+                  ]
+                },
+                "credential_ref": {
+                  "type": "string",
+                  "pattern": "^(local-session|secret-manager):[a-zA-Z0-9._/-]+$"
+                },
+                "concurrency_policy": {
+                  "enum": [
+                    "single_session",
+                    "provider_limited",
+                    "probe_required"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "auth_mode": {
+            "enum": [
+              "existing_cli_session",
+              "secret_manager",
+              "api_key",
+              "unconfigured"
+            ]
+          },
+          "credential_policy": {
+            "enum": [
+              "never_export",
+              "runtime_injection_only"
+            ]
+          },
+          "runtime_status": {
+            "enum": [
+              "not_probed",
+              "probe_passed",
+              "probe_failed",
+              "disabled"
+            ]
+          },
+          "cli_command": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "provider_slots",
+          "permission_profile",
+          "approval_authority"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "provider_slots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "permission_profile": {
+            "enum": [
+              "read_only",
+              "plan_only",
+              "bounded_write",
+              "test_runner",
+              "orchestrator_only"
+            ]
+          },
+          "approval_authority": {
+            "type": "boolean"
+          },
+          "fallback_policy": {
+            "enum": [
+              "none",
+              "explicit_only",
+              "same_provider_slot_only"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "instruction_sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "path",
+          "scope",
+          "authority"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "global",
+              "repository",
+              "worktree",
+              "workflow",
+              "task"
+            ]
+          },
+          "authority": {
+            "enum": [
+              "canonical",
+              "provider_projection",
+              "legacy",
+              "ide_only"
+            ]
+          },
+          "read_only": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "skills": {
+      "type": "object",
+      "required": [
+        "source_path",
+        "lockfile",
+        "expected_discovery_count",
+        "selection_policy"
+      ],
+      "properties": {
+        "source_path": {
+          "type": "string"
+        },
+        "lockfile": {
+          "type": "string"
+        },
+        "expected_discovery_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "selection_policy": {
+          "enum": [
+            "task_relevance",
+            "explicit_only",
+            "all"
+          ]
+        },
+        "hash_selected_skills": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "mcp": {
+      "type": "object",
+      "required": [
+        "sources",
+        "servers",
+        "unknown_server_policy",
+        "secret_policy"
+      ],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "servers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "risk",
+              "default_enabled",
+              "roles"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "risk": {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "unknown"
+                ]
+              },
+              "default_enabled": {
+                "type": "boolean"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "capabilities": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "unknown_server_policy": {
+          "enum": [
+            "deny",
+            "manual_review"
+          ]
+        },
+        "secret_policy": {
+          "enum": [
+            "env_or_secret_manager_only",
+            "never_export"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "configuration_precedence": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "enum": [
+          "global",
+          "repository",
+          "worktree",
+          "workflow",
+          "task"
+        ]
+      }
+    },
+    "autonomy": {
+      "type": "object",
+      "required": [
+        "default_mode",
+        "allowed_modes",
+        "protected_actions_require_approval"
+      ],
+      "properties": {
+        "default_mode": {
+          "enum": [
+            "supervised",
+            "semi_autonomous",
+            "highly_autonomous"
+          ]
+        },
+        "allowed_modes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "supervised",
+              "semi_autonomous",
+              "highly_autonomous"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "protected_actions_require_approval": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "worktrees": {
+      "type": "object",
+      "required": [
+        "one_writer_per_worktree",
+        "reject_overlapping_write_claims",
+        "record_base_commit"
+      ],
+      "properties": {
+        "one_writer_per_worktree": {
+          "type": "boolean"
+        },
+        "reject_overlapping_write_claims": {
+          "type": "boolean"
+        },
+        "record_base_commit": {
+          "type": "boolean"
+        },
+        "branch_prefix": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "security": {
+      "type": "object",
+      "required": [
+        "secrets_committed",
+        "provider_allowlist_is_closed",
+        "restrictive_policy_wins"
+      ],
+      "properties": {
+        "secrets_committed": {
+          "const": false
+        },
+        "provider_allowlist_is_closed": {
+          "const": true
+        },
+        "restrictive_policy_wins": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

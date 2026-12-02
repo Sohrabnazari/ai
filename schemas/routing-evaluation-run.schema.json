@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/routing-evaluation-run.schema.json",
+  "title": "Model and skill routing evaluation run",
+  "type": "object",
+  "required": ["schema_version", "run_id", "suite_id", "suite_version", "task_id", "configuration_id", "policy_version", "mode", "status"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "minLength": 1},
+    "suite_id": {"type": "string", "minLength": 1},
+    "suite_version": {"type": "string", "minLength": 1},
+    "task_id": {"type": "string", "minLength": 1},
+    "configuration_id": {"type": "string", "minLength": 1},
+    "policy_version": {"type": "string", "minLength": 1},
+    "capability_snapshot_id": {"type": "string"},
+    "skill_registry_version": {"type": "string"},
+    "evaluator_version": {"type": "string"},
+    "mode": {"enum": ["fixed_baseline", "model_routed", "skill_routed", "combined_routed", "ablation", "shadow"]},
+    "status": {"enum": ["not_run", "running", "completed", "failed", "cancelled"]},
+    "repetition": {"type": "integer", "minimum": 1},
+    "started_at": {"type": "string", "format": "date-time"},
+    "completed_at": {"type": "string", "format": "date-time"},
+    "outcome": {
+      "type": "object",
+      "required": ["accepted", "acceptance_criteria_passed", "acceptance_criteria_total", "verification_status", "reviewer_score", "latency_ms", "retry_count", "escalation_count"],
+      "properties": {
+        "accepted": {"type": "boolean"},
+        "acceptance_criteria_passed": {"type": "integer", "minimum": 0},
+        "acceptance_criteria_total": {"type": "integer", "minimum": 1},
+        "verification_status": {"enum": ["passed", "failed", "not_applicable"]},
+        "reviewer_score": {"type": "number", "minimum": 0, "maximum": 4},
+        "latency_ms": {"type": "number", "minimum": 0},
+        "retry_count": {"type": "integer", "minimum": 0},
+        "escalation_count": {"type": "integer", "minimum": 0},
+        "human_rework_minutes": {"type": "number", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "usage": {
+      "type": "object",
+      "required": ["status", "source"],
+      "properties": {
+        "status": {"enum": ["available", "partial", "unavailable"]},
+        "source": {"enum": ["provider_reported", "subscription_account", "estimated", "mixed", "unknown"]},
+        "input_tokens": {"type": "integer", "minimum": 0},
+        "output_tokens": {"type": "integer", "minimum": 0},
+        "cached_tokens": {"type": "integer", "minimum": 0},
+        "cost_amount": {"type": "number", "minimum": 0},
+        "cost_currency": {"type": "string", "minLength": 3, "maxLength": 3},
+        "cost_basis": {"enum": ["provider_reported_charge", "estimated_api_equivalent", "internal_allocation", "unknown"]}
+      },
+      "additionalProperties": false
+    },
+    "evidence_refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "failure_code": {"type": "string"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "completed"}}, "required": ["status"]},
+      "then": {"required": ["started_at", "completed_at", "outcome"]}
+    },
+    {
+      "if": {"properties": {"status": {"enum": ["not_run", "running", "failed", "cancelled"]}}, "required": ["status"]},
+      "then": {"not": {"required": ["outcome"]}}
+    }
+  ],
+  "additionalProperties": false
+}
