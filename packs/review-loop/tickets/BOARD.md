@@ -1,19 +1,31 @@
 # Board
 
-One row per ticket. The builder does not set `done`.
+One row per independently executable work item. Initiatives, projects, epics, and stories group tasks; they are not implementation workers themselves.
+
+## Status weights
 
 | Status | Kanban | Weight |
-| --- | --- | --- |
+| --- | --- | ---: |
 | backlog, todo | To do | 0 |
-| explore, plan | In progress | 0.25 |
-| implement, test, blocked | In progress | 0.5 |
+| explore, plan | In progress | 0.2 |
+| implement, test, blocked, changes_requested | In progress | 0.5 |
 | review, document, pr | In review | 0.9 |
 | done | Done | 1 |
 
-`blocked` keeps the weight it had. Progress is `sum(size × weight) / sum(size)`. Category progress uses the same formula on the rows of that category. An agent saying it is part way done does not change the weight.
+A blocked task retains its last valid weight. Progress is `sum(size × weight) / sum(size)`. Category and phase progress use the same formula over the corresponding tasks. Agent-reported percentages do not change status weights.
 
-A ticket reaches `done` only when `tickets/<id>.evidence.json` exists, the required commands exited 0, and the advisor has seen the file.
+A task reaches `done` only when the exact reviewed commit has passing required checks, evidence exists, Opus has reviewed the evidence, and the configured human approval/merge condition is satisfied.
 
-| ID | Title | Status | Category | Size | Priority | Branch | Owner files | Blocked by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | | |
+## Scheduling rules
+
+- Only dependency-ready tasks can start.
+- Each task gets one Haiku worker, one isolated worktree, one branch, and normally one PR.
+- Default concurrency is three; reduce it for shared resources or machine limits.
+- Check file overlap, parent/child paths, migrations, generated files, package locks, public contracts, shared test resources, ports, and external side effects.
+- Unknown conflicts fail closed. The worker cannot expand `owner_files` or mark a task done.
+
+## Task board
+
+| ID | Parent | Phase | Title | Type | Status | Category | Size | Priority | Branch | Owner files | Blocked by | PR |
+| --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- | --- |
+| | | | | | | | | | | | | |

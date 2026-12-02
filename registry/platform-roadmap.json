@@ -84,20 +84,20 @@
         {
           "id": "B1",
           "title": "Domain taxonomy and source-of-truth policy",
-          "state": "in_progress",
+          "state": "planned",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "B2",
           "title": "Knowledge metadata and provenance schema",
-          "state": "in_progress",
+          "state": "planned",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "B3",
           "title": "Immutable source ingestion and deduplication",
-          "state": "in_progress",
-          "evidence": "PR #13; contract only, runtime pending"
+          "state": "planned",
+          "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
         },
         {
           "id": "B4",
@@ -133,20 +133,20 @@
         {
           "id": "E1",
           "title": "Project and initiative registry",
-          "state": "in_progress",
+          "state": "planned",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "E2",
           "title": "Task and dependency state machine",
-          "state": "in_progress",
+          "state": "planned",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "E3",
           "title": "Ownership claims and concurrency scheduler",
-          "state": "in_progress",
-          "evidence": "PR #13; contract only, runtime pending"
+          "state": "planned",
+          "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
         },
         {
           "id": "E4",
@@ -187,7 +187,8 @@
         {
           "id": "H0",
           "title": "Provider execution and worker isolation spikes",
-          "state": "planned"
+          "state": "planned",
+          "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
         },
         {
           "id": "H1",
@@ -241,12 +242,512 @@
           ]
         }
       ]
+    },
+    {
+      "id": "dify-workflow-orchestration",
+      "name": "Dify workflow orchestration integration",
+      "items": [
+        {
+          "id": "D1",
+          "title": "Dify fit assessment and integration contracts",
+          "state": "draft_pr",
+          "evidence": "PR #39"
+        },
+        {
+          "id": "D2",
+          "title": "Version-pinned Dify workflow prototypes",
+          "state": "draft_pr",
+          "depends_on": [
+            "D1"
+          ],
+          "evidence": "PR #67"
+        },
+        {
+          "id": "D3",
+          "title": "AI Coding Hub adapter, MCP grants, and run correlation",
+          "state": "planned",
+          "depends_on": [
+            "D2",
+            "H1",
+            "H4"
+          ]
+        },
+        {
+          "id": "D4",
+          "title": "Workflow evaluation, tracing, and cost governance",
+          "state": "planned",
+          "depends_on": [
+            "D2",
+            "D3"
+          ]
+        },
+        {
+          "id": "D5",
+          "title": "Private pilot, security/license review, and adoption decision",
+          "state": "planned",
+          "depends_on": [
+            "D4",
+            "H6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "universal-ai-platform",
+      "name": "Universal AI Development Platform",
+      "items": [
+        {
+          "id": "U1",
+          "title": "Phase 0 \u2014 Product contracts, operating modes, autonomy and policy boundaries",
+          "state": "planned",
+          "depends_on": [
+            "F7"
+          ]
+        },
+        {
+          "id": "U2",
+          "title": "Phase 1 \u2014 Project/task dashboard and derived analytics",
+          "state": "planned",
+          "depends_on": [
+            "U1",
+            "E1",
+            "E2",
+            "E7"
+          ]
+        },
+        {
+          "id": "U3",
+          "title": "Phase 2 \u2014 Integration gateway, local companion and external sessions",
+          "state": "planned",
+          "depends_on": [
+            "U1",
+            "F3",
+            "H0"
+          ]
+        },
+        {
+          "id": "U4",
+          "title": "Phase 3 \u2014 Hierarchical autonomy policy engine and approvals",
+          "state": "planned",
+          "depends_on": [
+            "U1",
+            "E6",
+            "H1"
+          ]
+        },
+        {
+          "id": "U5",
+          "title": "Phase 4 \u2014 Managed agent adapters and isolated execution",
+          "state": "planned",
+          "depends_on": [
+            "U3",
+            "U4",
+            "H2",
+            "H3"
+          ]
+        },
+        {
+          "id": "U6",
+          "title": "Phase 5 \u2014 Workflow templates, scheduling, verification and review",
+          "state": "planned",
+          "depends_on": [
+            "U5",
+            "E2",
+            "E5",
+            "H4"
+          ]
+        },
+        {
+          "id": "U7",
+          "title": "Phase 6 \u2014 Security hardening, analytics, observability and recovery",
+          "state": "planned",
+          "depends_on": [
+            "U2",
+            "U3",
+            "U4",
+            "U6",
+            "H6"
+          ]
+        },
+        {
+          "id": "U8",
+          "title": "Phase 7 \u2014 Highly autonomous policy-controlled development lifecycle",
+          "state": "planned",
+          "depends_on": [
+            "U6",
+            "U7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personal-visibility-os",
+      "name": "Personal Visibility OS (Phase 10)",
+      "items": [
+        {
+          "id": "V1",
+          "title": "Personal Visibility OS product boundary and six-module architecture",
+          "state": "draft_pr",
+          "phase": "10.1",
+          "evidence": "feat/phase-10-personal-visibility-os-2026-11-29"
+        },
+        {
+          "id": "V2",
+          "title": "Private identity profile and preference schema",
+          "state": "draft_pr",
+          "phase": "10.1",
+          "evidence": "feat/phase-10-personal-visibility-os-2026-11-29",
+          "depends_on": [
+            "V1"
+          ]
+        },
+        {
+          "id": "V3",
+          "title": "Privacy, consent, provenance, retention, and approval contract",
+          "state": "draft_pr",
+          "phase": "10.1",
+          "evidence": "feat/phase-10-personal-visibility-os-2026-11-29",
+          "depends_on": [
+            "V1",
+            "V2"
+          ]
+        },
+        {
+          "id": "V4",
+          "title": "Brand positioning and content-pillar model",
+          "state": "planned",
+          "phase": "10.2",
+          "depends_on": [
+            "V2"
+          ]
+        },
+        {
+          "id": "V5",
+          "title": "Evidence-backed content proposal schema and editorial agents",
+          "state": "planned",
+          "phase": "10.2",
+          "depends_on": [
+            "V3",
+            "V4"
+          ]
+        },
+        {
+          "id": "V6",
+          "title": "Content lifecycle and channel-specific publishing workflow",
+          "state": "planned",
+          "phase": "10.2",
+          "depends_on": [
+            "V5"
+          ]
+        },
+        {
+          "id": "V7",
+          "title": "Career profile and international job opportunity schema",
+          "state": "planned",
+          "phase": "10.3",
+          "depends_on": [
+            "V2",
+            "V3"
+          ]
+        },
+        {
+          "id": "V8",
+          "title": "Job discovery, deduplication, fit scoring, and company research",
+          "state": "planned",
+          "phase": "10.3",
+          "depends_on": [
+            "V7"
+          ]
+        },
+        {
+          "id": "V9",
+          "title": "Application pipeline, CV tailoring, and interview preparation",
+          "state": "planned",
+          "phase": "10.3",
+          "depends_on": [
+            "V8"
+          ]
+        },
+        {
+          "id": "V10",
+          "title": "Contact, relationship, and interaction schema",
+          "state": "planned",
+          "phase": "10.4",
+          "depends_on": [
+            "V2",
+            "V3"
+          ]
+        },
+        {
+          "id": "V11",
+          "title": "Networking discovery and relationship context agents",
+          "state": "planned",
+          "phase": "10.4",
+          "depends_on": [
+            "V10"
+          ]
+        },
+        {
+          "id": "V12",
+          "title": "Consent-aware follow-up and relationship maintenance",
+          "state": "planned",
+          "phase": "10.4",
+          "depends_on": [
+            "V11"
+          ]
+        },
+        {
+          "id": "V13",
+          "title": "Interest, community, event, and activity schema",
+          "state": "planned",
+          "phase": "10.5",
+          "depends_on": [
+            "V2",
+            "V3"
+          ]
+        },
+        {
+          "id": "V14",
+          "title": "Community and event discovery with source freshness",
+          "state": "planned",
+          "phase": "10.5",
+          "depends_on": [
+            "V13"
+          ]
+        },
+        {
+          "id": "V15",
+          "title": "Weekly social activity planning and experience journal",
+          "state": "planned",
+          "phase": "10.5",
+          "depends_on": [
+            "V14"
+          ]
+        },
+        {
+          "id": "V16",
+          "title": "Visibility, relationship, career, and participation metrics",
+          "state": "planned",
+          "phase": "10.6",
+          "depends_on": [
+            "V5",
+            "V9",
+            "V12",
+            "V15"
+          ]
+        },
+        {
+          "id": "V17",
+          "title": "Unified opportunity inbox and weekly intelligence report",
+          "state": "planned",
+          "phase": "10.6",
+          "depends_on": [
+            "V16"
+          ]
+        },
+        {
+          "id": "V18",
+          "title": "Provider integration, installation, evaluation, and release readiness",
+          "state": "planned",
+          "phase": "10.6",
+          "depends_on": [
+            "V17"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brain-agent-workforce",
+      "name": "Brain agent workforce and orchestration contracts",
+      "items": [
+        {
+          "id": "A1",
+          "title": "Provider-neutral agent registry and role contracts",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29"
+        },
+        {
+          "id": "A2",
+          "title": "Durable workflow definitions and dependency validation",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "A1"
+          ]
+        },
+        {
+          "id": "A3",
+          "title": "Least-privilege tools, human gates, and action-bound approvals",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "A1",
+            "A2"
+          ]
+        },
+        {
+          "id": "A4",
+          "title": "Agent/workflow fixtures and governance regression validation",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "A2",
+            "A3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "learning-journeys",
+      "name": "Knowledge-to-learning journey contracts",
+      "items": [
+        {
+          "id": "L1",
+          "title": "Learning journey and module schema",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29"
+        },
+        {
+          "id": "L2",
+          "title": "Goal-to-curriculum workflow and prerequisite sequencing",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "A2",
+            "L1"
+          ]
+        },
+        {
+          "id": "L3",
+          "title": "Exercises, assessment rubrics, and evidence-backed progress",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "L1",
+            "L2"
+          ]
+        },
+        {
+          "id": "L4",
+          "title": "Learning workflow fixtures and validation",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "L3",
+            "A4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knowledge-content",
+      "name": "Knowledge-to-content and publication contracts",
+      "items": [
+        {
+          "id": "C1",
+          "title": "Source-grounded content brief and claim schema",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29"
+        },
+        {
+          "id": "C2",
+          "title": "Multi-channel content generation workflow",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "A2",
+            "C1"
+          ]
+        },
+        {
+          "id": "C3",
+          "title": "Editorial, attribution, privacy, and license review gates",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "C2",
+            "A3"
+          ]
+        },
+        {
+          "id": "C4",
+          "title": "Revision-hash-bound publication approval and receipt",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "depends_on": [
+            "C3",
+            "A4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personal-toolchain",
+      "name": "Personal AI toolchain integration (Phase 11)",
+      "items": [
+        {
+          "id": "T11",
+          "title": "Sanitized local toolchain profile and schema",
+          "state": "in_progress",
+          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29"
+        },
+        {
+          "id": "T12",
+          "title": "Deterministic instruction and configuration precedence",
+          "state": "in_progress",
+          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "depends_on": [
+            "T11"
+          ]
+        },
+        {
+          "id": "T13",
+          "title": "Task-relevant skill discovery and versioned registry contract",
+          "state": "in_progress",
+          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "depends_on": [
+            "T11"
+          ]
+        },
+        {
+          "id": "T14",
+          "title": "MCP inventory normalization and least-privilege grants",
+          "state": "in_progress",
+          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "depends_on": [
+            "T11",
+            "T12"
+          ]
+        },
+        {
+          "id": "T15",
+          "title": "Claude/Grok account-slot routing and capability probe contract",
+          "state": "in_progress",
+          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "depends_on": [
+            "T11",
+            "T12"
+          ]
+        },
+        {
+          "id": "T16",
+          "title": "Autonomy, approvals, worktree and observability policy",
+          "state": "in_progress",
+          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "depends_on": [
+            "T12",
+            "T13",
+            "T14",
+            "T15"
+          ]
+        }
+      ]
     }
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 6,
-    "in_progress": 6,
-    "planned": 18
+    "draft_pr": 11,
+    "planned": 50,
+    "in_progress": 18
   }
 }

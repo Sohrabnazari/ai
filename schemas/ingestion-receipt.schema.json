@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/ingestion-receipt.schema.json",
+  "title": "Append-only Brain ingestion receipt",
+  "type": "object",
+  "required": [
+    "id",
+    "event_id",
+    "outcome",
+    "content_sha256",
+    "deduplication_key",
+    "decided_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^rcp_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^ing_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "outcome": {
+      "enum": [
+        "accepted",
+        "duplicate",
+        "rejected"
+      ]
+    },
+    "source_record_id": {
+      "type": "string",
+      "pattern": "^src_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "duplicate_of_event_id": {
+      "type": "string",
+      "pattern": "^ing_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "content_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "deduplication_key": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 240
+    },
+    "decided_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reason_code": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "accepted"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "source_record_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "duplicate"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "duplicate_of_event_id",
+          "source_record_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "rejected"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason_code"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": false
+}
