@@ -1,0 +1,205 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-11-29",
+  "repository": "Sohrabnazari/ai",
+  "total_phases": 7,
+  "runtime_phases": 6,
+  "scope_note": "SBC is a nested Global Brain delivery plan, not a new top-level platform phase or a change to the platform milestone count. This public repository stores reusable contracts, schemas, validators, examples, and plans; private runtime code, host-specific paths, personal data, credentials, and deployment remain outside this repository.",
+  "progress": {
+    "design_phases_delivered": 1,
+    "design_phases_total": 1,
+    "runtime_phases_complete": 0,
+    "runtime_phases_total": 6,
+    "runtime_completion_percent": 0
+  },
+  "phases": [
+    {
+      "id": "SBC-0",
+      "number": 0,
+      "name": "Architecture and boundary baseline",
+      "state": "design_complete",
+      "runtime_completion_percent": 0,
+      "maps_to": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "dependencies": [],
+      "deliverables": [
+        "Architecture and ownership boundaries",
+        "AgentMemory adapter policy",
+        "REST/MCP and connector contracts",
+        "Seven-phase plan and progress registry",
+        "Ubuntu SSD/HDD workstation storage architecture, ext4 mount runbook, configuration schema/example, and fail-closed preflight"
+      ],
+      "acceptance": [
+        "Existing B1/B2/B3 contracts are reused without competing schemas",
+        "Runtime, private-data, and public-template boundaries are explicit",
+        "Design progress is reported separately from runtime progress",
+        "Host-specific filesystem UUIDs, personal paths, source files, and credentials are excluded from public artifacts"
+      ]
+    },
+    {
+      "id": "SBC-1",
+      "number": 1,
+      "name": "Workstation storage, AgentMemory compatibility and local capture",
+      "state": "planned",
+      "runtime_completion_percent": 0,
+      "maps_to": [
+        "B3"
+      ],
+      "dependencies": [
+        "SBC-0"
+      ],
+      "deliverables": [
+        "Verified ext4 HDD mount and SSD/HDD placement contract",
+        "Safe SSD-visible originals symlink and fail-closed mount/UUID preflight",
+        "Non-destructive copy/verify/link-switch migration procedure",
+        "Pinned AgentMemory compatibility matrix",
+        "Supported API/export adapter",
+        "Local encrypted durable outbox",
+        "Offline/replay/restart tests"
+      ],
+      "acceptance": [
+        "HDD identity is verified by filesystem UUID and exact mount point",
+        "Missing or wrong HDD mount blocks writes without SSD mount-point fallback",
+        "Originals remain read-only by default and existing data is retained until separately approved",
+        "Real sessions are captured or provider gaps are documented",
+        "Duplicate replay is idempotent",
+        "Local coding continues while central service is unavailable"
+      ]
+    },
+    {
+      "id": "SBC-2",
+      "number": 2,
+      "name": "Canonical core and API/MCP vertical slice",
+      "state": "planned",
+      "runtime_completion_percent": 0,
+      "maps_to": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "dependencies": [
+        "SBC-1"
+      ],
+      "deliverables": [
+        "PostgreSQL canonical metadata implementation",
+        "Encrypted raw object archive",
+        "REST v1 and MCP gateway",
+        "Scope authorization and audit"
+      ],
+      "acceptance": [
+        "Global and project memories can be saved and recalled",
+        "Unauthorized project/private records are excluded",
+        "Every canonical memory has source provenance"
+      ]
+    },
+    {
+      "id": "SBC-3",
+      "number": 3,
+      "name": "Multi-format local ingestion and external connectors",
+      "state": "planned",
+      "runtime_completion_percent": 0,
+      "maps_to": [
+        "B3"
+      ],
+      "dependencies": [
+        "SBC-2"
+      ],
+      "deliverables": [
+        "PDF/Office/text/spreadsheet/image/audio/video/database/archive/source-code/dataset processors",
+        "Format-specific provenance locators including pages, timestamps, sheet ranges, and code lines",
+        "Multi-provider cloud processing adapters with per-operation privacy and cost policy",
+        "AgentMemory and Git connectors",
+        "ChatGPT/Claude export importers",
+        "GitHub and Jira connectors",
+        "Resumable jobs and scoped deduplication"
+      ],
+      "acceptance": [
+        "Database sources use read-only connectors or consistent native exports",
+        "Archives are processed in quarantine with traversal and decompression limits",
+        "Cloud uploads are denied by default and require classification, secret scanning, and provider authorization",
+        "Imports are idempotent and resumable",
+        "Every source has explicit scope and provenance",
+        "Ambiguous project mappings remain unassigned"
+      ]
+    },
+    {
+      "id": "SBC-4",
+      "number": 4,
+      "name": "Retrieval and context assembly",
+      "state": "planned",
+      "runtime_completion_percent": 0,
+      "maps_to": [
+        "B4"
+      ],
+      "dependencies": [
+        "SBC-2",
+        "SBC-3"
+      ],
+      "deliverables": [
+        "PostgreSQL full-text and pgvector search",
+        "RRF ranking and bounded reranking",
+        "Context capsules and token budgets",
+        "Golden retrieval evaluation dataset"
+      ],
+      "acceptance": [
+        "Retrieval metrics are measured against curated questions",
+        "Context is reproducible for fixed data/config versions",
+        "Scope filters execute before ranking and semantic search"
+      ]
+    },
+    {
+      "id": "SBC-5",
+      "number": 5,
+      "name": "Project Brain and knowledge lifecycle",
+      "state": "planned",
+      "runtime_completion_percent": 0,
+      "maps_to": [
+        "B5",
+        "B6",
+        "B7"
+      ],
+      "dependencies": [
+        "SBC-3",
+        "SBC-4"
+      ],
+      "deliverables": [
+        "Project repository Brain indexing",
+        "Review queue and immutable revisions",
+        "Conflict/supersession workflow",
+        "Reviewed global promotion and registry references"
+      ],
+      "acceptance": [
+        "Project Brain source remains in owning repository",
+        "Promotion requires explicit review and sanitization",
+        "No duplicate skill/agent/template registry is created"
+      ]
+    },
+    {
+      "id": "SBC-6",
+      "number": 6,
+      "name": "Operations, security, and lifecycle",
+      "state": "planned",
+      "runtime_completion_percent": 0,
+      "maps_to": [
+        "B8"
+      ],
+      "dependencies": [
+        "SBC-5"
+      ],
+      "deliverables": [
+        "Private VPN deployment and per-client credentials",
+        "Encrypted backup/restore and retention",
+        "Secret scanning and deletion propagation",
+        "Monitoring, recovery, and performance tests"
+      ],
+      "acceptance": [
+        "Backup restore and offline queue replay are tested",
+        "Deletion covers canonical and derived data per policy",
+        "Security tests prove authorization-before-lookup and zero scope leakage"
+      ]
+    }
+  ]
+}

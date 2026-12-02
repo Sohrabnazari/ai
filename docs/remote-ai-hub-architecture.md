@@ -157,7 +157,7 @@ These are defaults, not irreversible contracts. Validate provider CLI licensing,
 
 ## Integration with this repository
 
-This repository remains the generic source of templates and contracts. The hub pins a kit version/commit per project, installs selected packs into the target checkout, and snapshots instruction versions, pack versions, provider adapter versions, and project policy for each run. Runtime tickets, tasks, workspaces, and artifacts remain in the target repository or hub data store. The production-engineering pack is a future client-side capability pack, not the hub server implementation.
+This repository remains the generic source of templates and contracts. The hub pins a kit version/commit per project, installs selected packs into the target checkout, and snapshots instruction versions, pack versions, provider adapter versions, and project policy for each run. Runtime tickets, tasks, workspaces, and artifacts remain in the target repository or hub data store. The Phase 8 production-engineering pack provides reusable project-local team roles, workflows, policies, and templates. It is a client-side capability pack, not the hub server implementation; the hub may consume a pinned version.
 
 ## First usable release acceptance criteria
 
@@ -180,3 +180,19 @@ This repository remains the generic source of templates and contracts. The hub p
 - VPN-only vs public internet exposure.
 - OIDC provider and secret manager.
 - Retention for source snapshots, prompts, logs, and artifacts.
+
+
+## Optional Dify workflow integration
+
+Dify can be used as an external workflow runtime for selected AI application flows. The Hub invokes Dify through an authenticated API or explicitly granted MCP tool and records workflow version, provider/model, usage, latency, and terminal status against its own run record.
+
+Dify is not a substitute for the Hub orchestrator or model gateway:
+- Hub task/run/approval state remains authoritative.
+- Dify workflow routing applies only to model calls inside that workflow; it does not transparently reroute native Claude Code, Codex, Cursor, or OpenCode sessions.
+- Use the Hub gateway (LiteLLM is a candidate implementation) when API-backed model calls need centralized policy and usage accounting.
+- Keep provider-native CLI/OAuth credentials separate from API credentials.
+- Dify receives scoped context and artifact references, not unrestricted repository access or Hub database credentials.
+- Dify retrieval indexes are derived from Global/Project Brain sources and must preserve scope and provenance.
+- Git writes, PR publication, merge, and deployment remain Hub/Engineering OS approval-gated actions.
+
+The Dify runtime is optional and separately deployed. Its service, database, secrets, and workflow exports do not belong in this template repository. See [Dify architecture](dify-workflow-orchestration.md) and [adoption plan](dify-implementation-plan.md).
