@@ -174,3 +174,16 @@ This repository remains the reusable distribution/template repository. It should
 Deliver one thin vertical slice before expanding scope: one project, one persistent workspace, one validated provider adapter, one bounded task, one read-only review, one verifier, one evidence bundle, and an approval-gated branch result. Build the broader Brain and OS capabilities around contracts and real workflows, not speculative infrastructure.
 
 See [platform roadmap](platform-roadmap.md), [platform data model](platform-data-model.md), and the machine-readable [roadmap registry](../registry/platform-roadmap.json).
+
+
+## Optional workflow runtime: Dify
+
+Dify may be added as a workflow/application runtime behind the AI Coding Hub for bounded classification, model selection within a workflow, RAG, review aggregation, and MCP-published developer tools. It is not a sixth ownership plane and does not replace the Hub's durable orchestration.
+
+- Engineering OS remains the owner of tasks, approvals, and evidence state.
+- Hub remains the owner of sessions, run attempts, budgets, routing policy, MCP grants, and audit.
+- Brain remains the owner of source records, provenance, and scope.
+- Dify owns workflow definitions and executions only; its indexes are derived and rebuildable.
+- Remote workers remain the only component that performs repository edits and project commands.
+
+See [Dify workflow orchestration integration](dify-workflow-orchestration.md). The five-phase adoption plan starts with contracts; runtime integration remains gated on H0/H1 and a controlled pilot.

@@ -1,27 +1,32 @@
 # Architecture
 
-This repository is the reusable distribution plane for shared AI engineering instructions, contracts, capability packs, provider projections, project templates, and safe project-template installation. It is not a project checkout, personal Brain data dump, or remote runtime deployment.
+This repository is the reusable distribution plane for shared AI engineering instructions, contracts, capability packs, provider projections, and safe project-template installation. It is not a project checkout, personal Brain data dump, or remote runtime deployment.
 
 ## Repository layers
 
 | Layer | Path | Owns |
 |---|---|---|
-| Core | core/ | Shared provider-neutral rules, contracts, workflows |
-| Providers | providers/ | Native provider loading and configuration examples |
-| Packs | packs/ | Reusable capabilities and explicit dependencies |
-| Skills | skills/ | Distributable skill instructions |
-| Installer | installer/ | Safe staging, ownership tracking, compatibility entrypoint |
-| Documentation | docs/ | Architecture decisions, provider contracts, orchestration and roadmap |
-| Target project | User's checkout | Project-specific architecture, commands, Project Brain and local overrides |
-| Separate Hub runtime | Separate repository preferred | Live tasks, users, workers, gateway, database, dashboard and runtime artifacts |
+| Core | `core/` | Shared provider-neutral rules, contracts, workflows |
+| Providers | `providers/` | Native provider loading and configuration examples |
+| Packs | `packs/` | Reusable capabilities and explicit dependencies |
+| Skills | `skills/` | Distributable skill instructions |
+| Schemas / registries | `schemas/`, `registry/` | Validated manifests and machine-readable catalogs |
+| Installer | `installer/` | Safe staging, ownership tracking, compatibility entrypoint |
+| Target project | User's checkout | Project-specific architecture, code, commands, Project Brain, local overrides |
 
-Terra, Sol and Luna are roles, not providers. Shared engineering rules have one canonical source: core/instructions/AGENTS.md.
+Terra, Sol, and Luna are roles, not providers. Shared engineering rules have one canonical source: `core/instructions/AGENTS.md`.
 
-## Configurable platform operation
+## Platform ownership
 
-Monitoring, orchestration, and hybrid are operating modes. Supervised, semi-autonomous, and highly autonomous are independent policy presets. Provider selection is separate. Policies resolve across organization, project, workflow, task, and session scopes.
+The complete platform has five planes:
 
-See docs/universal-ai-development-platform.md and docs/autonomy-policy-and-execution.md.
+1. **Knowledge:** Global Brain owns reusable knowledge, policies, skills, agents, templates, and evaluations. Each project repository owns its Project Brain.
+2. **Engineering workflow:** Engineering OS owns initiatives, tasks, dependencies, ownership claims, approvals, and evidence state.
+3. **Orchestration:** AI Coding Hub owns sessions, run attempts, model/provider routing, MCP policy, budgets, and durable orchestration.
+4. **Compute:** Remote workers own isolated workspaces and task worktrees; workers are not the source of truth for task state.
+5. **Distribution:** This repository owns reusable contracts, provider adapters/examples, packs, skills, schemas, and generators/installers.
+
+Read [the integrated platform blueprint](docs/platform-integration-blueprint.md), [the delivery roadmap](docs/platform-roadmap.md), [the data model](docs/platform-data-model.md), and [implementation boundaries](docs/platform-implementation-boundaries.md).
 
 ## Pack catalog and dependencies
 
@@ -44,40 +49,15 @@ The safe manager is `installer/manage.py`. It is intentionally separate from the
 
 Pack files are staged under `.ai/vendor/packs/<pack-id>/`. The project lockfile is `.ai/lock.json`; backups are stored under `.ai/backups/<UTC timestamp>/`.
 
-The manager supports plan, dry-run install, explicit install --apply, status and rollback. It rejects path traversal, duplicate destinations, unknown packs, dependency cycles, unowned existing files, and locally modified or symlinked managed paths. A conflict aborts before any write. Apply uses temporary files, backups and atomic replacement.
+The manager supports plan, dry-run install, explicit install --apply, status, and rollback. It rejects path traversal, duplicate destinations, unknown packs, dependency cycles, unowned existing files, and locally modified or symlinked managed paths. A conflict aborts before any write. Apply uses temporary files, backups, and atomic replacement.
 
-Rollback is also drift-aware: it checks the transaction's installed lockfile hash, each installed file hash and each backup hash before restoring anything. A post-install local edit blocks the entire rollback instead of being overwritten or partially restored.
-
-## Deliberate installer boundary
-
-The manager does not yet edit root AGENTS.md, CLAUDE.md, provider-native settings, MCP configuration or arbitrary project files. It stages managed vendor content only. Native provider wiring, managed-block updates, structured JSON merges and migration of legacy installation behavior require separate strategies and tests.
-
-The compatibility installer remains available:
-- ./copy-into.sh /path
-- ./copy-into.sh /path review-loop
-
-Do not claim these legacy commands are lockfile-aware. Do not remove a file from a target merely because it disappears from a newer manifest.
-
-## AI-native engineering system boundary
-
-The integrated system architecture is documented in docs/ai-native-engineering-system-architecture.md.
-
-- Global Brain owns reusable knowledge and standards.
-- BrainSystem owns indexing, retrieval and context assembly.
-- Project Brain owns project-specific knowledge in the target project.
-- Engineering OS owns task state, dependencies, approvals and evidence.
-- AI Coding Hub owns runtime orchestration, sessions, provider adapters and workspaces.
-- Remote infrastructure owns deployment and operational security.
-
-The seven existing repository phases remain unchanged. The Global Brain, Engineering OS, dashboard and orchestration are cross-cutting architecture concerns, not an eighth release phase. See docs/ai-native-engineering-roadmap.md for the dated phase snapshot.
-
-At target-project level, .ai/ is the intended canonical project AI configuration boundary. This repository's core/instructions/AGENTS.md remains the canonical shared instruction template. Provider-specific files are adapters/projections and must be validated against each provider's actual loading behavior.
+Rollback checks the transaction lockfile, installed file hashes, and backup hashes before restoring anything. A post-install local edit blocks the entire rollback instead of being overwritten or partially restored.
 
 ## Remote AI hub boundary
 
-The remote coding hub is a separate runtime product. Its architecture and staged delivery plan are documented in docs/remote-ai-hub-architecture.md and docs/remote-ai-hub-implementation-plan.md. The hub consumes pinned versions of this kit; it owns runtime users, projects, tasks, workspaces, workers, secrets, approvals, usage and artifacts. Those records do not belong in this template repository.
+The remote coding hub is a separate runtime product. Its architecture and H0-H6 implementation plan are documented in `docs/remote-ai-hub-architecture.md` and `docs/remote-ai-hub-implementation-plan.md`. The hub consumes pinned versions of this kit; it owns runtime users, projects, tasks, workspaces, workers, secrets, approvals, usage, and artifacts. Those runtime records do not belong in this template repository.
 
-Prefer a separate server repository so the kit's release cadence remains independent from database migrations, server deployments and worker images. If a monorepo is later chosen, isolate runtime code and its CI/release lifecycle from core, providers and packs.
+Prefer a separate `ai-hub` server repository so the kit's release cadence remains independent from database migrations, server deployments, and worker images. Private Global Brain data also remains outside this public repository.
 
 ## Repository rules
 
@@ -85,8 +65,24 @@ Prefer a separate server repository so the kit's release cadence remains indepen
 2. No project-specific commands in shared core instructions.
 3. No duplicated source of truth for shared rules or task lifecycle.
 4. No silent overwrite of project-owned files.
-5. Provider, core and pack changes remain isolated.
+5. Provider, core, and pack changes remain isolated.
 6. Placeholder packs are not registered.
 7. Skills CLI installation remains separate from pack installation.
-8. Do not add private Brain exports, live Hub state, credentials or server deployment secrets.
-9. Do not claim runtime functionality from architecture documents alone.
+8. Runtime secrets, private Brain data, and project source do not belong here.
+
+
+## Optional workflow framework boundary
+
+LangGraph.js is an optional execution-graph adapter candidate, not a new platform control plane.
+
+- Engineering OS owns task status, dependencies, acceptance criteria, and approvals.
+- AI Coding Hub owns run attempts, usage, artifacts, and audit.
+- The custom orchestrator owns model/provider routing, budgets, MCP policy, and execution profiles.
+- The worker manager owns workspace and path-scoped write grants.
+- LangGraph may own resumable graph execution and checkpoint state only.
+- The current Claude Code CLI executor remains the default; API-backed model integrations are not the default and require a separate credential/budget approval.
+- The custom SQLite workflow engine remains the baseline and fallback.
+
+Checkpoints must not duplicate task state. Every resumed run revalidates approval hashes, base SHA, policy snapshot, and workspace lease. Side effects must be idempotent, retries create new immutable run attempts, and merge/deployment remain disabled in the initial pilot.
+
+See [LangChain / LangGraph assessment](docs/langchain-adoption-assessment.md), [workflow contract](docs/langgraph-workflow-contract.md), and [adoption roadmap](docs/langgraph-adoption-roadmap.md).

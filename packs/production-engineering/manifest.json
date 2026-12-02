@@ -1,0 +1,230 @@
+{
+  "id": "production-engineering",
+  "name": "Production Engineering",
+  "version": "0.4.0",
+  "description": "Reusable end-to-end software engineering organization with specialist roles, delivery workflows, quality, security, release, observability, and incident-response contracts.",
+  "dependencies": {
+    "core": "0.3.0",
+    "packs": []
+  },
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install /path production-engineering --apply",
+  "files": [
+    {
+      "source": "agents/product-manager.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/product-manager.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/business-analyst.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/business-analyst.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/ux-designer.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/ux-designer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/solution-architect.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/solution-architect.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/database-architect.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/database-architect.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/api-architect.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/api-architect.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/frontend-lead.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/frontend-lead.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/frontend-developer.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/frontend-developer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/ui-engineer.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/ui-engineer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/backend-lead.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/backend-lead.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/backend-developer.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/backend-developer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/database-engineer.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/database-engineer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/qa-engineer.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/qa-engineer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/automation-engineer.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/automation-engineer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/code-reviewer.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/code-reviewer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/devops-engineer.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/devops-engineer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/infrastructure-engineer.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/infrastructure-engineer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/application-security-engineer.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/application-security-engineer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/sre-engineer.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/sre-engineer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/incident-responder.md",
+      "destination": ".ai/vendor/packs/production-engineering/agents/incident-responder.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "team.md",
+      "destination": ".ai/vendor/packs/production-engineering/team.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "policies/engineering.md",
+      "destination": ".ai/vendor/packs/production-engineering/policies/engineering.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "policies/security.md",
+      "destination": ".ai/vendor/packs/production-engineering/policies/security.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "policies/deployment.md",
+      "destination": ".ai/vendor/packs/production-engineering/policies/deployment.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "policies/observability.md",
+      "destination": ".ai/vendor/packs/production-engineering/policies/observability.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "policies/incident-response.md",
+      "destination": ".ai/vendor/packs/production-engineering/policies/incident-response.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/project-initialization.md",
+      "destination": ".ai/vendor/packs/production-engineering/workflows/project-initialization.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/feature-delivery.md",
+      "destination": ".ai/vendor/packs/production-engineering/workflows/feature-delivery.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/bug-fix.md",
+      "destination": ".ai/vendor/packs/production-engineering/workflows/bug-fix.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/security-assessment.md",
+      "destination": ".ai/vendor/packs/production-engineering/workflows/security-assessment.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/release.md",
+      "destination": ".ai/vendor/packs/production-engineering/workflows/release.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/incident-response.md",
+      "destination": ".ai/vendor/packs/production-engineering/workflows/incident-response.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/maintenance.md",
+      "destination": ".ai/vendor/packs/production-engineering/workflows/maintenance.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "contracts/agent-role-contract.md",
+      "destination": ".ai/vendor/packs/production-engineering/contracts/agent-role-contract.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "contracts/task-contract.md",
+      "destination": ".ai/vendor/packs/production-engineering/contracts/task-contract.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "contracts/release-evidence.md",
+      "destination": ".ai/vendor/packs/production-engineering/contracts/release-evidence.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/project-profile.md",
+      "destination": ".ai/vendor/packs/production-engineering/templates/project-profile.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/engineering-task.md",
+      "destination": ".ai/vendor/packs/production-engineering/templates/engineering-task.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/runbook.md",
+      "destination": ".ai/vendor/packs/production-engineering/templates/runbook.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/incident-report.md",
+      "destination": ".ai/vendor/packs/production-engineering/templates/incident-report.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/release-checklist.md",
+      "destination": ".ai/vendor/packs/production-engineering/templates/release-checklist.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "START-HERE.md",
+      "destination": ".ai/vendor/packs/production-engineering/START-HERE.md",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
+}

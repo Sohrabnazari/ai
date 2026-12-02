@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/project.schema.json",
+  "title": "Engineering OS project registry record",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "repository",
+    "project_brain",
+    "template",
+    "architecture_profile",
+    "allowed_providers",
+    "policy_profile",
+    "verification_commands",
+    "status",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^prj_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "repository": {
+      "type": "object",
+      "required": [
+        "url",
+        "default_branch",
+        "trust_state"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trust_state": {
+          "enum": [
+            "unreviewed",
+            "trusted",
+            "restricted",
+            "archived"
+          ]
+        },
+        "last_indexed_commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{7,64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "project_brain": {
+      "type": "object",
+      "required": [
+        "location",
+        "scope"
+      ],
+      "properties": {
+        "location": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "const": "project"
+        },
+        "knowledge_policy": {
+          "enum": [
+            "local_only",
+            "explicit_global_read",
+            "approved_global_read_write"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "template": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "source_commit"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([+-][a-zA-Z0-9.-]+)?$"
+        },
+        "source_commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{7,64}$"
+        },
+        "packs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "architecture_profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stack": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "allowed_providers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "claude",
+          "codex",
+          "cursor",
+          "gemini",
+          "grok"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "policy_profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verification_commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "command",
+          "required"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "status": {
+      "enum": [
+        "registered",
+        "active",
+        "paused",
+        "archived"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}
