@@ -59,6 +59,8 @@ The ticket hierarchy is initiative/project → epic → story → task → subta
 - Use `worktree.baseRef: head` so task worktrees start from the current approved parent HEAD, not an unrelated default branch.
 - If a task needs a file outside `owner_files`, it must stop and request a scope change. Opus updates the plan and rechecks conflicts before rescheduling.
 
+Read-only fan-out beyond these writers, and opt-in agent teams, are in the [claude-parallel-max pack](../packs/claude-parallel-max/policy.md). It does not raise this writer limit.
+
 ## Completion and evidence
 
 A worker's report is a claim, not proof. Evidence must include:

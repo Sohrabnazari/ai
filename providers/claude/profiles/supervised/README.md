@@ -83,6 +83,7 @@ Disabled by default. Enable only for one process when workstreams are independen
 CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 claude
 ```
 This is experimental and may increase usage. Normal subagents remain the default.
+For team size, the task gate hook, and usage checks, see the [claude-parallel-max pack](../../../../packs/claude-parallel-max/policy.md).
 
 ## Rollback
 If this profile created a previously missing settings file, remove only that exact file after checking it has not been edited. If settings were merged, restore the timestamped backup instead. Remove only the runtime audit directory if no useful data remains. This reference profile does not implement automatic transactional rollback; that belongs to the repository's safe installer.
