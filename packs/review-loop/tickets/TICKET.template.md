@@ -27,7 +27,7 @@ What is true when this ticket is done, in one or two sentences.
 
 - [ ] Explore
 - [ ] Plan, then advisor, then lock `owner_files`
-- [ ] Implement
+- [ ] Implement (`ticket-worker`, Haiku, own worktree, only `owner_files`)
 - [ ] Verify
 - [ ] Review, then fix findings at confidence 75 or above
 - [ ] Evidence file written from verifier exit codes
