@@ -559,3 +559,46 @@ The wiki is a derived knowledge projection, not a new Brain/database or source o
 6. Keep runtime implementation in the private SBC service; this repository receives only reusable contracts, templates, fixtures and validators.
 
 **Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
+
+
+## 19. Autonomous Research for software engineering
+
+The Auto Research walkthrough describes a bounded loop: define a measurable objective and constraints, generate one hypothesis, implement an isolated candidate, evaluate it independently, retain a verified improvement or discard the candidate, record evidence, and repeat within a fixed budget. The implementation specification is [Autonomous Research for AI-Native Software Engineering](auto-research-engineering.md).
+
+### Existing foundation and precise gap
+
+- Reuse the merged [PR #73 multi-agent benchmark harness](../tools/multi-agent-benchmark/README.md): fixed benchmark matrices, immutable base commits, fresh detached worktrees, argv-only adapters, verification, raw artifacts and reports.
+- Reuse the [multi-agent evaluation skill](../skills/multi-agent-evaluation/SKILL.md), Agent Intelligence evaluation contracts, routing golden-task corpus, Hub run/usage/audit records, Workspace Manager and Engineering OS ownership/approval state.
+- The current benchmark harness is a measurement runner. It does not yet generate sequential hypotheses, implement a candidate after each score, compare against the latest accepted checkpoint, or drive an automatic accept/reject/retry campaign.
+- The missing capability is therefore a bounded experiment controller over existing execution and evaluation infrastructure—not another benchmark runner, task store, orchestrator, event ledger or agent registry.
+
+### Engineering benefit
+
+- Automates repetitive hypothesis → implementation → measurement → rollback cycles.
+- Finds reproducible improvements in frontend/backend performance, build/test duration, database queries and agent workflow effectiveness.
+- Retains unsuccessful experiments and failure classifications as reusable evidence.
+- Measures improvements against a stable baseline instead of relying on an agent's self-assessment.
+- Makes resource use, regression risk, and the reason for every accept/reject decision auditable.
+
+### Ownership and safety invariants
+
+- Engineering OS owns campaign/task state, dependencies and approvals.
+- Agent Intelligence supplies existing planner/coordinator, implementer, verifier and reviewer contracts.
+- AI Coding Hub owns model/provider routing, run attempts, budgets, usage and audit.
+- Workspace Manager/worker owns isolated experiment worktrees.
+- Protected evaluation and benchmark tooling owns the score; the implementation agent cannot edit the evaluator, datasets, thresholds, policy or budget.
+- One primary metric is paired with non-negotiable correctness, security, accessibility and compatibility constraints. A proxy metric must not be treated as the real outcome.
+- Candidates run in disposable worktrees from an immutable accepted SHA. Rejected candidates cannot modify the developer's checkout or accepted checkpoint.
+- Pause, cancellation, timeout, crash recovery, usage gates and human approval reuse existing platform controls. No automatic push, merge, release, deployment or production side effect.
+
+### Future-agent action
+
+1. Re-inspect PR #73's harness, tests, schemas and current Hub/Engineering OS/Workspace Manager contracts; do not copy existing worktree, evidence or usage implementations.
+2. Define a versioned human-approved research contract: objective, target write scope, protected evaluator, baseline, environment, budgets, guardrails, repetition/noise threshold and stopping conditions.
+3. Build a deterministic local prototype with a fake adapter and synthetic target before invoking any paid provider.
+4. Add the smallest experiment-controller vertical slice: baseline → one hypothesis → isolated candidate → correctness gate → repeated evaluation → accept/reject/inconclusive → append-only evidence.
+5. Integrate campaign references with existing task/run/usage/audit state; do not add another canonical store.
+6. Pilot one low-risk measurable objective, such as frontend bundle size or build duration, and require independent review before promoting a candidate.
+7. Add other objective packs only after each evaluator's validity, anti-gaming controls and acceptance criteria are reviewed.
+
+**Status:** this specification and navigation are documentation only. The existing fixed-matrix benchmark harness is implemented; the iterative Auto Research controller is not implemented, and no autonomous optimization result is claimed.
