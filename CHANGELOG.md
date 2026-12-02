@@ -1,30 +1,23 @@
 # Changelog
 
-## Unreleased — Brain ingestion, ownership, and H0 spike contracts
+## Unreleased — Second Brain Core architecture and delivery plan
 
-- Added immutable source-ingestion event schema with idempotency, raw/normalized digests, scope boundaries, revision links, and quarantine disposition.
-- Defined content-addressed write-once storage, scope-aware deduplication, source revisioning, and ingestion security requirements.
-- Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
-- Added a pure path normalization/conflict helper and unit tests; it is not a distributed scheduler.
-- Added H0 evidence schema and repeatable provider/worker spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
-- Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
+- Added the private hybrid Second Brain Core architecture, explicitly aligned with the existing Global Brain and Project Brain ownership contracts.
+- Defined AgentMemory as a replaceable local session-capture adapter, not the canonical knowledge store.
+- Added REST/MCP, connector, retrieval, context assembly, hybrid deployment, security, migration, and operational contracts.
+- Added a seven-phase machine-readable delivery plan and progress validator.
+- Progress is reported separately: 1/1 design phase delivered; 0/6 private runtime phases complete. No runtime service or deployment is claimed.
 
-## Unreleased — Brain ingestion, ownership, and H0 spike contracts
 
-- Added immutable source-ingestion event schema with idempotency, raw/normalized digests, scope boundaries, revision links, and quarantine disposition.
-- Defined content-addressed write-once storage, scope-aware deduplication, source revisioning, and ingestion security requirements.
-- Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
-- Added a pure path normalization/conflict helper and unit tests; it is not a distributed scheduler.
-- Added H0 evidence schema and repeatable provider/worker spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
-- Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
 
-## Unreleased — Brain ingestion, ownership, and H0 spike contracts
+## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
 
-- Added immutable source-ingestion event schema with idempotency, raw/normalized digests, scope boundaries, revision links, and quarantine disposition.
-- Defined content-addressed write-once storage, scope-aware deduplication, source revisioning, and ingestion security requirements.
-- Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
-- Added H0 evidence schema and repeatable provider/worker technical-spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
-- Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
+- Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.
+- Added Engineering OS ownership-lease schema with normalized path claims, expiry, and fencing tokens.
+- Added a ten-scenario provider/worker H0 experiment evidence schema and protocol; fixtures explicitly state that no live experiments have run.
+- Added contract fixtures and a standard-library validator for digest linkage, scope ownership, path safety, write conflicts, and H0 evidence gates.
+- Updated the roadmap to 7 active contract milestones, 17 planned milestones, and 1 merged + 6 stacked draft-PR milestones.
+- No live ingestion service, distributed scheduler, provider adapter runtime, or worker deployment is claimed.
 
 ## Unreleased — Brain and Engineering OS contracts
 
