@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/account-entitlement-decision.schema.json",
+  "title": "Account entitlement evaluation decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "decision",
+    "provider",
+    "plan_tier",
+    "requested_model",
+    "workload_band",
+    "effective_usage_window",
+    "reason_codes",
+    "max_concurrent_sessions",
+    "subscription_only",
+    "api_fallback_allowed",
+    "external_provider_fallback_allowed",
+    "requested_role",
+    "snapshot_id",
+    "decision_scope",
+    "capacity_check_required",
+    "capacity_authority",
+    "dispatch_authorized"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision": {
+      "enum": [
+        "eligible",
+        "needs_human",
+        "paused",
+        "blocked"
+      ]
+    },
+    "provider": {
+      "const": "claude-code"
+    },
+    "plan_tier": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requested_model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workload_band": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "effective_usage_window": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "eligible",
+          "snapshot_or_model_missing",
+          "evaluation_time_invalid",
+          "snapshot_invalid_or_incomplete",
+          "provider_not_supported",
+          "plan_tier_unknown",
+          "plan_tier_not_eligible",
+          "plan_entitlement_unknown",
+          "separately_billed_plan_not_allowed",
+          "non_subscription_authentication",
+          "api_key_environment_present",
+          "subscription_inactive",
+          "subscription_status_unknown",
+          "authentication_expired",
+          "authentication_not_verified",
+          "policy_invalid",
+          "authentication_evidence_stale_or_missing",
+          "plan_evidence_unverified",
+          "plan_evidence_stale_or_missing",
+          "team_plan_requires_admin_evidence",
+          "usage_not_authoritative",
+          "usage_source_not_authoritative",
+          "usage_evidence_stale_or_missing",
+          "authoritative_usage_limit_reached",
+          "usage_near_limit",
+          "usage_unknown_or_unavailable",
+          "model_evidence_source_unknown",
+          "model_evidence_stale_or_missing",
+          "requested_model_not_available",
+          "feature_not_included_in_plan",
+          "feature_specific_usage_evidence_missing",
+          "authentication_method_unknown"
+        ],
+        "type": "string"
+      }
+    },
+    "decision_scope": {
+      "const": "account_model_entitlement_only"
+    },
+    "capacity_check_required": {
+      "const": true
+    },
+    "capacity_authority": {
+      "const": "phase13_subscription_account_capacity"
+    },
+    "dispatch_authorized": {
+      "const": false
+    },
+    "subscription_only": {
+      "const": true
+    },
+    "api_fallback_allowed": {
+      "const": false
+    },
+    "external_provider_fallback_allowed": {
+      "const": false
+    },
+    "max_concurrent_sessions": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "requested_role": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "advisor",
+        "worker",
+        null
+      ],
+      "description": "Advisor must use Opus; worker must use Haiku."
+    }
+  }
+}

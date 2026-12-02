@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/ai-development-orchestrator.schema.json",
+  "title": "AI-assisted development orchestrator registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "updated_at", "repository", "scope", "defaults", "modules", "phases", "phase_progress", "runtime_modules_implemented"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "1.0.0"},
+    "updated_at": {"type": "string", "format": "date"},
+    "repository": {"const": "Sohrabnazari/ai"},
+    "scope": {"type": "string", "minLength": 1},
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["advisor", "worker", "max_concurrency", "retry_limit", "workspace_strategy", "task_state_source"],
+      "properties": {
+        "advisor": {"type": "object", "required": ["provider", "model"], "properties": {"provider": {"const": "claude-code"}, "model": {"const": "opus"}}},
+        "worker": {"type": "object", "required": ["provider", "model"], "properties": {"provider": {"const": "claude-code"}, "model": {"const": "haiku"}}},
+        "max_concurrency": {"type": "integer", "minimum": 1, "maximum": 5},
+        "retry_limit": {"type": "integer", "minimum": 0, "maximum": 2},
+        "workspace_strategy": {"const": "git-worktree"},
+        "task_state_source": {"const": "engineering-os"}
+      }
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "contract", "status"],
+        "properties": {
+          "id": {"enum": ["agent-router", "dag-scheduler", "agent-runtime", "workspace-manager"]},
+          "contract": {"type": "string", "minLength": 1},
+          "status": {"enum": ["contract_defined", "planned", "implemented", "verified"]}
+        }
+      }
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "state"],
+        "properties": {
+          "id": {"type": "integer", "minimum": 1, "maximum": 6},
+          "name": {"type": "string", "minLength": 1},
+          "state": {"enum": ["planned", "in_progress", "complete"]}
+        }
+      }
+    },
+    "phase_progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "complete", "in_progress", "planned"],
+      "properties": {
+        "total": {"const": 6},
+        "complete": {"type": "integer", "minimum": 0, "maximum": 6},
+        "in_progress": {"type": "integer", "minimum": 0, "maximum": 6},
+        "planned": {"type": "integer", "minimum": 0, "maximum": 6}
+      }
+    },
+    "runtime_modules_implemented": {"const": 0}
+  }
+}

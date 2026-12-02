@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/claude-usage-gate-decision.schema.json",
+  "title": "Claude subscription usage gate decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "decision_id", "evaluated_at", "run_id", "task_id", "attempt", "usage_signal", "decision", "reason", "policy_snapshot"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "decision_id": { "type": "string", "minLength": 1 },
+    "evaluated_at": { "type": "string", "format": "date-time" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "attempt": { "type": "integer", "minimum": 1, "maximum": 3 },
+    "usage_signal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "source", "confidence", "availability", "observed_at"],
+      "properties": {
+        "state": { "enum": ["available", "near_limit", "limit_reached", "unknown", "unavailable"] },
+        "source": { "enum": ["account_usage_source", "claude_code_session", "claude_code_hook", "manual_import", "unknown"] },
+        "confidence": { "enum": ["authoritative", "observed", "estimated", "unknown"] },
+        "availability": { "enum": ["available", "unavailable", "not_reported"] },
+        "observed_remaining_units": { "type": "number", "minimum": 0 },
+        "source_event_id": { "type": "string" },
+        "observed_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "decision": { "enum": ["continue", "pause", "needs_human", "stop"] },
+    "reason": { "enum": ["authoritative_allowance_available", "near_limit", "authoritative_limit_reached", "usage_signal_unknown", "usage_signal_unavailable", "measurement_not_authoritative", "policy_boundary", "operator_request"] },
+    "policy_snapshot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["max_concurrent_sessions", "max_retries_per_run", "api_fallback_allowed", "external_provider_fallback_allowed", "automatic_resume_after_limit", "human_approval_after_limit"],
+      "properties": {
+        "max_concurrent_sessions": { "const": 2 },
+        "max_retries_per_run": { "const": 2 },
+        "api_fallback_allowed": { "const": false },
+        "external_provider_fallback_allowed": { "const": false },
+        "automatic_resume_after_limit": { "const": false },
+        "human_approval_after_limit": { "const": true }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "decision": { "const": "continue" } }, "required": ["decision"] },
+      "then": {
+        "properties": {
+          "usage_signal": {
+            "properties": {
+              "state": { "const": "available" },
+              "source": { "const": "account_usage_source" },
+              "confidence": { "const": "authoritative" },
+              "availability": { "const": "available" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "usage_signal": { "properties": { "state": { "const": "limit_reached" } } } }, "required": ["usage_signal"] },
+      "then": {
+        "properties": {
+          "usage_signal": {
+            "properties": {
+              "source": { "const": "account_usage_source" },
+              "confidence": { "const": "authoritative" },
+              "availability": { "const": "available" }
+            }
+          },
+          "decision": { "enum": ["pause", "needs_human", "stop"] }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "usage_signal": { "properties": { "state": { "enum": ["unknown", "unavailable"] } } } }, "required": ["usage_signal"] },
+      "then": { "properties": { "decision": { "enum": ["pause", "needs_human", "stop"] } } }
+    }
+  ]
+}

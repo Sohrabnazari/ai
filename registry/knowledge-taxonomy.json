@@ -28,7 +28,11 @@
     "project_context",
     "project_learning",
     "source_record",
-    "raw_import"
+    "raw_import",
+    "career_profile",
+    "career_achievement",
+    "career_resume_variant",
+    "career_interview_story"
   ],
   "trust_states": [
     "raw",

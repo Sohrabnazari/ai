@@ -1,7 +1,7 @@
 {
   "id": "review-loop",
   "name": "Review loop",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Review, verification, and evidence workflow extending the frontend pack.",
   "dependencies": {
     "core": "0.3.0",
