@@ -26,9 +26,9 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P2 | Machine detection and doctor | In progress | OS/architecture/runtime discovery; missing-prerequisite report; no credential inspection |
 | P3 | Portable profile export/import | In progress | Integrity-checked archive; safe import; no secrets; overwrite refused unless explicit |
 | P4 | Cross-platform bootstrap | In progress | OS/package-manager detection, dry-run plan, allowlisted argv-only package installs, and explicit manual native-installer steps |
-| P5 | Project attachment and config projection | In progress — PRs #76/#78/#79 | Competing attachment/config-projection drafts; select one canonical implementation before merge |
-| P6 | Claude runtime adapter evidence | In progress — PRs #77/#80 | Competing compatibility-evidence drafts; this P7 branch stacks on #77; live runs pending |
-| P7 | Usage-aware orchestration and recovery | In progress — this branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
+| P5 | Project attachment and config projection | In progress | Extend the existing safe installer with explicit Claude projections, hooks-only settings merge, skill command review, ownership lock and rollback |
+| P6 | Claude runtime adapter evidence | Planned | Pinned CLI capability matrix for sessions, subagents, worktrees, cancellation and structured output |
+| P7 | Usage-aware orchestration and recovery | Planned | Bounded concurrency, resumable attempts, usage-limit pause behavior and audit evidence |
 
 ## Implemented in this branch
 
@@ -36,9 +36,11 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 - profiles/claude-max.json: portable Claude-only profile with local interactive authentication.
 - installer/machine.py: detect, doctor, export and import commands.
 - tests/machine/test_machine.py: profile, archive integrity, secret rejection, unsafe member and overwrite tests.
-- CI runs the machine-profile regression suite.
+- installer/manage.py: added an attach command that stages selected packs and projects allowlisted Claude agents and hooks through the existing ownership lock and rollback transaction.
+- Pack manifests: declared Claude agent projections and a hooks-only settings projection; skill CLI commands are shown for manual review, not executed.
+- tests/installer/test_manage.py: added dry-run, non-overwrite, settings drift, symlink and rollback coverage for native projections.
+- CI runs machine-profile, pack-manifest and installer regression suites.
 - P4 adds `installer/bootstrap.py` with `detect`, `plan`, explicit `apply`, and read-only `upgrade` guidance plus cross-platform safety tests.
-- P6 adds `schemas/claude-cli-compatibility-evidence.schema.json`, `tools/claude_cli_compatibility.py`, the unverified registry example, a runbook, and regression tests.
 
 The doctor reports whether Git and Claude Code executables are available. It deliberately does not inspect authentication; users authenticate locally with Claude Code. Import stores only the profile under the user's XDG configuration directory and never invokes a login flow.
 
@@ -65,6 +67,10 @@ On another machine, clone/pin this repository, then import:
 python3 installer/machine.py import ./claude-max-portable.tar.gz
 python3 installer/machine.py doctor
 claude
+
+# Attach packs and opt-in Claude project files (dry-run first)
+python3 installer/manage.py attach /absolute/path/to/project frontend review-loop --provider claude
+python3 installer/manage.py attach /absolute/path/to/project frontend review-loop --provider claude --apply
 ```
 
 The import default is ~/.config/ai-dev-kit/profiles (or $XDG_CONFIG_HOME/ai-dev-kit/profiles). It refuses to overwrite an existing profile unless --overwrite is explicitly passed; replacement preserves a timestamped backup. Provider login must be completed separately on each machine.
@@ -89,31 +95,13 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 - The profile uses a strict field allowlist; secret-like keys and known credential token patterns are rejected.
 - Authentication and provider quota are not inspected or represented as portable state.
 - Project configuration remains project-owned; global settings are never modified by this tool.
+- Native Claude projection is opt-in through the attach command. Agent files use create-if-missing; existing unowned files are preserved.
+- The only automatically merged settings key is hooks, and projected commands are restricted to a static single-quoted echo reminder. If .claude/settings.json already exists and is not owned by this installer, it is preserved and a manual-merge note is shown. A previously managed settings file must match its lock hash or the whole attach operation aborts.
+- Skills remain a separate CLI workflow: attach prints npx skills add commands for review and never runs them automatically.
+- Native projections are recorded in .ai/lock.json and backed up with pack files; rollback preflights all managed files before restoring anything.
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: all 7 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
+Phase 12 has 7 milestones: 5 are in progress (P1–P5) and 2 are planned (P6–P7). GitHub Actions run #598 passed the current validator suite, including all 18 installer integration tests. Review and real-machine evidence remain pending; target-project attachment smoke tests have not been run. Live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
-
-
-## P6 runtime compatibility evidence
-
-See [P6 runbook](phase-12-runtime-compatibility.md), [evidence schema](../schemas/claude-cli-compatibility-evidence.schema.json), and [unverified example](../registry/claude-cli-compatibility.example.json).
-
-The matrix captures five capabilities. It does not run paid model tasks in CI. The local \`init\` command reads only \`claude --version\`; the operator runs each test in a disposable repository and records a SHA-256 digest of a sanitized evidence file. The committed example remains 0/5 verified.
-
-
-## P7 — Usage-aware orchestration and recovery
-
-See [P7 pause/resume and recovery contracts](phase-12-recovery-and-pause-resume.md). P7 reuses the existing Phase 11 usage-event schema and P6 capability evidence. It adds checkpoint, usage-gate, and append-only recovery-event schemas, a policy registry, synthetic fixtures, a standard-library validator, and regression tests.
-
-- Maximum concurrent Claude sessions: 2.
-- Maximum retries per run: 2; each retry requires a classified failure and changed corrective action.
-- Continue requires authoritative, available account-usage evidence. Unknown or unavailable usage requires human review.
-- Token counts and API-equivalent estimates never stand in for subscription allowance.
-- No API-key fallback, external-provider fallback, subscription identity switching, or automatic resume after a limit.
-- Same-session resume requires P6 session capability evidence marked passed and a local-private session reference digest; raw session IDs are prohibited.
-- Every resume requires human approval and checkpoint/workspace revalidation.
-
-P7 contract artifacts: phases 1–4 complete (4/6, 66.7%); phase 5 validation pending CI; phase 6 runtime planned. Runtime verification: 0/5 scenarios. The runtime scheduler, encrypted checkpoint store, and live pause/resume tests remain future work.

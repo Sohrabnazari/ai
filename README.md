@@ -271,4 +271,4 @@ The initial rollout starts at one global session and allows growth only up to tw
 
 Unknown plan/usage, stale observations or unverified runtime evidence block automatic growth. Account rotation, quota failover, API fallback and mid-task account switching are prohibited. The committed examples are synthetic; no real account was queried or exported.
 
-Phase 13 has **7 subphases (AC1–AC7)**. Contract artifacts are represented **7/7**; live account and concurrency verification is **0/7**. The integrated roadmap now tracks **60 milestones across 13 numbered phases/workstreams** (1 merged, 6 draft PR, 29 in progress, 24 planned).
+Phase 13 has **7 subphases (G1–G7)**. Contract artifacts are represented **7/7**; live account and concurrency verification is **0/7**. The integrated roadmap now tracks **60 milestones across 13 numbered phases/workstreams** (1 merged, 6 draft PR, 29 in progress, 24 planned).

@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "production_id": "ahriman-60s-pilot",
+  "status": "planned",
+  "tools": [
+    {
+      "name": "OpenMontage",
+      "role": "pipeline orchestrator",
+      "version": "not-tested",
+      "smoke_test": "not_run",
+      "license_review": "not_run",
+      "notes": "No local pipeline has been executed."
+    },
+    {
+      "name": "HyperFrames",
+      "role": "deterministic renderer",
+      "version": "not-tested",
+      "smoke_test": "not_run",
+      "license_review": "not_run",
+      "notes": "No local render has been executed."
+    },
+    {
+      "name": "VoiceStudio",
+      "role": "local voice and dubbing",
+      "version": "not-tested",
+      "smoke_test": "not_run",
+      "license_review": "not_run",
+      "notes": "Model weights require separate license review."
+    }
+  ],
+  "outputs": [],
+  "verification": {
+    "container_probe": "not_run",
+    "visual_review": "not_run",
+    "audio_review": "not_run",
+    "caption_review": "not_run",
+    "rights_review": "not_run",
+    "notes": "Template fixture only; not runtime evidence."
+  },
+  "cost": {
+    "currency": "USD",
+    "estimated": 0,
+    "actual": 0
+  },
+  "human_interventions": [],
+  "limitations": [
+    "No runtime integration or rendered video is claimed."
+  ]
+}

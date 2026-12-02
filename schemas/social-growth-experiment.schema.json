@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/social-growth-experiment.schema.json",
+  "title": "V8b 30-day social growth experiment proposal",
+  "type": "object",
+  "required": ["schema_version", "experiment_id", "account_ref", "platform", "objective", "status", "eligibility", "execution_mode", "plan_tier", "premium_dependency", "fit_score", "required_capabilities", "required_entitlements", "primary_metric", "window", "checkpoints", "stop_conditions", "approval", "safety", "source", "created_at"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "experiment_id": { "type": "string", "pattern": "^exp_[a-z0-9][a-z0-9-]{2,100}$" },
+    "account_ref": { "type": "string", "pattern": "^acct_[a-z0-9][a-z0-9-]{2,63}$" },
+    "platform": { "enum": ["linkedin", "x", "github", "personal_blog", "dev_to", "instagram", "youtube", "other"] },
+    "objective": { "enum": ["professional_visibility", "relevant_connections", "career_opportunities", "community_participation"] },
+    "status": { "const": "proposed" },
+    "eligibility": { "enum": ["eligible", "manual_workflow"] },
+    "execution_mode": { "enum": ["read_only", "manual_only"] },
+    "plan_tier": {
+      "type": "object",
+      "required": ["tier_label", "tier_class", "verification_state"],
+      "properties": {
+        "tier_label": { "type": "string" },
+        "tier_class": { "enum": ["free", "paid", "business", "enterprise", "unknown", "not_applicable"] },
+        "verification_state": { "enum": ["verified", "unverified", "unknown", "not_applicable"] },
+        "verification_source": { "enum": ["account_billing_ui", "platform_account_ui", "user_confirmed", "official_documentation", "unknown"] },
+        "verified_at": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "premium_dependency": { "enum": ["none", "verified_available"] },
+    "fit_score": { "type": "number", "minimum": 0, "maximum": 100 },
+    "required_capabilities": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "required_entitlements": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "primary_metric": {
+      "type": "object",
+      "required": ["name", "unit", "baseline_value", "target_value", "target_growth_percent", "source", "period_start", "period_end"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "unit": { "type": "string", "minLength": 1 },
+        "baseline_value": { "type": "number", "minimum": 0 },
+        "target_value": { "type": "number", "minimum": 0 },
+        "target_growth_percent": { "type": "number", "minimum": 1, "maximum": 50 },
+        "source": { "type": "string", "minLength": 1 },
+        "period_start": { "type": "string", "format": "date-time" },
+        "period_end": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "window": {
+      "type": "object",
+      "required": ["start_date", "end_date", "duration_days", "timezone"],
+      "properties": {
+        "start_date": { "type": "string", "format": "date" },
+        "end_date": { "type": "string", "format": "date" },
+        "duration_days": { "const": 30 },
+        "timezone": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "checkpoints": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["day", "due_date", "status"],
+        "properties": {
+          "day": { "enum": [7, 14, 21, 28, 30] },
+          "due_date": { "type": "string", "format": "date" },
+          "status": { "const": "pending" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "stop_conditions": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "approval": {
+      "type": "object",
+      "required": ["required", "state", "external_writes_allowed"],
+      "properties": {
+        "required": { "const": true },
+        "state": { "const": "pending" },
+        "external_writes_allowed": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "safety": {
+      "type": "object",
+      "required": ["no_external_writes", "no_upgrade_assumption", "unknown_is_not_available", "one_account_one_metric"],
+      "properties": {
+        "no_external_writes": { "const": true },
+        "no_upgrade_assumption": { "const": true },
+        "unknown_is_not_available": { "const": true },
+        "one_account_one_metric": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": ["audit_id", "audit_source", "captured_at"],
+      "properties": {
+        "audit_id": { "type": "string" },
+        "audit_source": { "enum": ["user_provided", "manual_review"] },
+        "captured_at": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

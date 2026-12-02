@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/agent-router-profile.schema.json",
+  "title": "Agent Router role profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile_id", "provider", "execution_mode", "roles", "requirements", "fallback", "authority"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "profile_id": {"type": "string", "minLength": 1},
+    "provider": {"const": "claude-code"},
+    "execution_mode": {"const": "local-cli"},
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["advisor", "implementer", "explorer", "reviewer", "verifier", "documentation"],
+      "properties": {
+        "advisor": {"const": "opus"},
+        "implementer": {"const": "haiku"},
+        "explorer": {"const": "haiku"},
+        "reviewer": {"const": "haiku"},
+        "verifier": {"const": "haiku"},
+        "documentation": {"const": "haiku"}
+      }
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["require_operator_preflight_pass", "preflight_scenario", "exact_provider_and_alias_match"],
+      "properties": {
+        "require_operator_preflight_pass": {"const": true},
+        "preflight_scenario": {"const": "bounded_workspace_edit"},
+        "exact_provider_and_alias_match": {"const": true}
+      }
+    },
+    "fallback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider_fallback", "model_fallback"],
+      "properties": {"provider_fallback": {"const": false}, "model_fallback": {"const": false}}
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_state_source", "tools_granted_by_router", "write_scope_granted_by_router"],
+      "properties": {
+        "task_state_source": {"const": "engineering-os"},
+        "tools_granted_by_router": {"const": false},
+        "write_scope_granted_by_router": {"const": false}
+      }
+    }
+  }
+}

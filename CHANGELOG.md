@@ -1,20 +1,14 @@
 # Changelog
 
-## Unreleased — Phase 12 P7 usage-aware recovery
+## Unreleased — Phase 12 P5 safe project attachment
 
-- Added versioned checkpoint, authoritative subscription-usage gate, and append-only recovery-event schemas.
-- Added a policy registry that bounds concurrency to two sessions and retries to two, prohibits API/external-provider fallback, and requires human approval for resume.
-- Added synthetic checkpoint/usage/event fixtures, a standard-library consistency validator, and regression tests for unknown usage, estimated quota, invalid transitions, approval gates, and privacy exclusions.
-- Reused the Phase 11 usage-event contract and Phase 12 P6 runtime capability ledger; no duplicate usage ledger or live scheduler is introduced.
-- P7 contract work is in progress; runtime checkpoint storage and live pause/resume evidence remain pending.
+- Extended the existing safe installer with an explicit Claude project attach command; the default pack install behavior remains unchanged.
+- Added manifest-declared Claude agent projections using create-if-missing and a hooks-only JSON settings projection that preserves unowned settings and rejects drift in managed settings.
+- Included native projection files in the existing ownership lock, transaction backups, and all-or-nothing rollback.
+- Added manual skill CLI command reporting without executing npx or changing project skills automatically.
+- Added schema/manifest validation and installer integration coverage for dry-run, preservation, drift, symlink and rollback behavior.
+- No model selection, permissions, sandbox, MCP, global settings, or root project instruction files are automatically modified.
 
-## Unreleased — Phase 12 P6 Claude Code runtime compatibility evidence
-
-- Added a versioned capability evidence schema and an explicitly unverified example for sessions, subagents, worktrees, cancellation, and structured output.
-- Added a private local evidence ledger that captures only CLI version/host metadata and SHA-256 evidence digests; raw prompts, output, credentials, and private paths are never stored.
-- Added a runbook with bounded operator-run test scenarios and exact CLI references.
-- Reused PR #61's existing Haiku JSON preflight rather than duplicating its bounded edit test.
-- Added standard-library regression tests and CI validation. Live authenticated runtime checks remain pending; P6 is in progress, not complete.
 
 ## Unreleased — Phase 12 Portable Claude Max machine kit
 

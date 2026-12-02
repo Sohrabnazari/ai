@@ -104,7 +104,7 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A1).
+- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, I1).
 - 24 planned milestones.
 
 ~~~mermaid
@@ -262,13 +262,13 @@ Phase 11 adds a Claude Code subscription-only execution policy. It does not add 
 
 | ID | Deliverable | State on this branch | Runtime evidence |
 |---|---|---|---|
-| C1 | Subscription-only execution and billing boundary | Contract added | Not run |
-| C2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
-| C3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
-| C4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
-| C5 | Bounded orchestration and human approvals | Safety policy added | Not run |
-| C6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
-| C7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
+| W1 | Subscription-only execution and billing boundary | Contract added | Not run |
+| W2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
+| W3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
+| W4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
+| W5 | Bounded orchestration and human approvals | Safety policy added | Not run |
+| W6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
+| W7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
 
 ### Phase 11 progress
 
@@ -351,13 +351,13 @@ Phase 13 closes the gap between subscription usage gates (Phase 11/12) and actua
 
 | ID | Deliverable | Contract state | Runtime evidence |
 |---|---|---|---|
-| AC1 | Privacy-safe account inventory | Added | No live accounts probed |
-| AC2 | Provider-defined plan/tier discovery | Added | No live tier verified |
-| AC3 | Authoritative usage-window and reset observation | Added | No live usage source connected |
-| AC4 | Runtime-tested per-account concurrency | Added | No live concurrency probe |
-| AC5 | Evidence-based account/global capacity calculator | Added | Synthetic fixture only |
-| AC6 | Canary-gated scaling and explicit account assignment | Added | No live scale-up |
-| AC7 | Operator visibility, privacy validation and CI | Added | CI pending |
+| G1 | Privacy-safe account inventory | Added | No live accounts probed |
+| G2 | Provider-defined plan/tier discovery | Added | No live tier verified |
+| G3 | Authoritative usage-window and reset observation | Added | No live usage source connected |
+| G4 | Runtime-tested per-account concurrency | Added | No live concurrency probe |
+| G5 | Evidence-based account/global capacity calculator | Added | Synthetic fixture only |
+| G6 | Canary-gated scaling and explicit account assignment | Added | No live scale-up |
+| G7 | Operator visibility, privacy validation and CI | Added | CI pending |
 
 ### Capacity policy
 
