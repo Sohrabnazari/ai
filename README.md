@@ -303,6 +303,7 @@ python3 tests/platform/test_ai_native_control_plane.py
 The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects the recent AI-native engineering discussions to existing architecture owners and implementation steps, including the Software Agency workspace, stage-gated delivery and agent-team requirements.
 
 - [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Design-first workflow artifact templates](docs/design-first-workflow-artifact-templates.md) — copy-ready artifacts and stage gates for future implementation agents.
 - [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md)
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
 - [Agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
