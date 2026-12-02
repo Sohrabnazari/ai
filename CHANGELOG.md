@@ -1,3 +1,12 @@
+## Unreleased — Anthropic agentic engineering practices crosswalk
+
+- Added a future-agent implementation specification mapping Anthropic's organizational scaling, Skills, agent architecture and code modernization guides to existing repository owners.
+- Defined skill progressive-disclosure and evaluation requirements, including positive/negative activation, functional, security, composability, context-footprint and runtime-compatibility tests.
+- Defined task-based selection among single-agent, sequential, parallel, supervisory and evaluator-optimizer patterns.
+- Added a small-repository adoption pilot, application-code modernization workflow, bounded always-on automation controls, CI test-impact guidance, metrics and acceptance criteria.
+- Reused existing Agent Intelligence, model/skill routing, Engineering OS, AI Coding Hub, Second Brain, event automation and modernization contracts; no duplicate runtime or state owner was added.
+- Documentation only; no runtime implementation, CI pass, live provider capability or productivity improvement is claimed.
+
 - Added a dated inventory of the focused draft PRs observed during the audit so future agents can distinguish pending proposals from merged capabilities and avoid duplicate implementation.
 ## Unreleased — remote execution boundaries in AI-native engineering guide
 
