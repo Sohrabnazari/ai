@@ -1,13 +1,5 @@
 # Changelog
 
-## Unreleased — Phase 12 P9 entitlement decision evaluator
-
-- Ported the existing P9 deterministic Claude subscription evaluator onto the canonical P8 entitlement branch without importing its 54-commit divergent history.
-- Added a strict decision schema and 26 regression tests for plan, authentication, model, usage freshness, subscription status, Ultra verification, and no-fallback behavior.
-- Added explicit active/trial subscription and verified-authentication checks before a subscription dispatch can be considered eligible.
-- Added CI compile, schema, regression, and synthetic CLI smoke-test steps.
-- The evaluator remains local-only and does not dispatch work or inspect live account credentials.
-
 ## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
 
 - Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
@@ -122,3 +114,20 @@
 - Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
 - Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
 - Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
+
+
+## Unreleased — Claude Code 2.1.321 release adoption
+
+- Added a versioned capability catalog and schema for cloud environment setup, storage cleanup, usage diagnostics, one-turn ultrathink, auto-mode trust setup, filesystem write boundaries, idle compaction, incremental prompt updates, queued-message restoration, and Fable 5.2.
+- Added a release adoption plan with eight work packages, explicit CLI/Desktop/Cloud/Hub ownership, safety gates, runtime acceptance evidence, and progress reporting.
+- Marked supplied release notes as unverified pending official-source cross-check and local runtime probes; no provider account was queried.
+- Marked the Pro/Team Standard Fable promotion as expired after November 16, 2026; Fable access and reset eligibility still require account-specific evidence.
+- Added standard-library catalog validation and regression tests; no live provider integration or account data is included.
+
+- Expanded the 2.1.321 adoption contract with the exact `/storage` inactive-task and dirty-worktree behavior, `/usage` repair prompt/diff flow, configurable idle compaction, summarize-before-model-switch, Fable performance caveat, and 2.1.318 IDE extension behavior.
+- Added an explicit account-by-account entitlement checklist: plan tier, billing mode, cloud setup access, exact model alias, current usage/reset evidence, and operational connectivity are independent checks.
+
+- Cross-checked the Fable model and selected 2.1.314/2.1.318/2.1.321 changes against the official changelog; recorded unmatched desktop-newsletter claims as unverified and added Team/Enterprise organization-entitlement gates.
+
+- Added a private P8-backed release account evaluator, explicit Fable credit/reset evidence gates, and expanded the Claude account entitlement helper's validation/tests.
+- Verified Fable launch-offer dates and Team/Max/Ultra plan treatment against Anthropic's official help-center terms; per-capability release evidence now distinguishes documented from unverified desktop claims.

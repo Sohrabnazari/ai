@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "registry" / "claude-plan-entitlements.json"
-TIERS = {"free", "pro", "max", "max_20x", "ultra", "team_standard", "team_premium", "enterprise_seat", "enterprise_usage_based", "api_payg", "unknown"}
+TIERS = {"free", "pro", "max", "ultra", "team_standard", "team_premium", "enterprise_seat", "enterprise_usage_based", "api_payg", "unknown"}
 AUTH = {"claude_subscription", "api_key", "bedrock", "vertex", "foundry", "unknown"}
 SECRET_VALUE = re.compile(r"(sk-ant-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{12,})")
 EMAIL_VALUE = re.compile(r"(?i)\b[^\s@]+@[^\s@]+\.[^\s@]+\b")
@@ -81,10 +81,7 @@ def validate_snapshot(snapshot: dict, catalog: dict) -> None:
             "Unsupported account snapshot schema/provider.")
     require(re.fullmatch(r"[a-z0-9][a-z0-9-]{2,63}", snapshot["snapshot_id"]) is not None,
             "Invalid snapshot_id.")
-    legacy_aliases = catalog.get("legacy_tier_aliases", {})
-    require(snapshot["plan_tier"] in TIERS and
-            (snapshot["plan_tier"] in catalog["tiers"] or snapshot["plan_tier"] in legacy_aliases) and
-            snapshot["auth_method"] in AUTH,
+    require(snapshot["plan_tier"] in TIERS and snapshot["auth_method"] in AUTH,
             "Unknown plan tier or authentication method.")
     require(isinstance(snapshot["api_key_env_present"], bool), "api_key_env_present must be boolean.")
     require(snapshot["subscription_status"] in {"active", "trial", "expired", "suspended", "unknown"}, "Invalid subscription_status.")
@@ -99,7 +96,7 @@ def validate_snapshot(snapshot: dict, catalog: dict) -> None:
     }, "Invalid plan evidence.")
     parse_time(plan["observed_at"])
     usage = snapshot["usage_evidence"]
-    require(set(usage) == {"confidence", "source"}, "Invalid usage_evidence fields.")
+    require(set(usage) == {"confidence", "source", "capture_mode"}, "Invalid usage_evidence fields.")
     require(usage["confidence"] in {"authoritative", "observed", "estimated", "unknown"}, "Invalid usage confidence.")
     require(usage["source"] in {"claude_code_usage", "claude_settings_usage", "team_admin", "unknown"}, "Invalid usage source.")
     require(usage["capture_mode"] in {"manual_observation", "provider_native", "admin_console"}, "Invalid usage capture mode.")
@@ -133,13 +130,11 @@ def validate_snapshot(snapshot: dict, catalog: dict) -> None:
 def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dict:
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     validate_snapshot(snapshot, catalog)
-    observed_tier = snapshot["plan_tier"]
-    tier = catalog.get("legacy_tier_aliases", {}).get(observed_tier, {}).get("canonical_tier", observed_tier)
+    tier = snapshot["plan_tier"]
     entitlement = catalog["tiers"][tier]
     result = {
         "snapshot_id": snapshot["snapshot_id"],
-        "plan_tier": observed_tier,
-        "canonical_plan_tier": tier,
+        "plan_tier": tier,
         "status": "needs_human",
         "reason": "Account evidence has not been verified.",
         "workload_band": entitlement["workload_band"],
@@ -225,10 +220,13 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
         result["advanced_model_available"] = True
     else:
         result["advanced_model_available"] = False
-    if "fable" in aliases and entitlement["fable_entitlement"] == "included_with_separate_weekly_limit":
-        result["fable_available_by_plan_and_runtime"] = True
-    else:
-        result["fable_available_by_plan_and_runtime"] = False
+    fable_model_visible = "claude-fable-5-2" in aliases
+    result["fable_model_visible_in_runtime"] = fable_model_visible
+    result["fable_entitlement"] = entitlement["fable_entitlement"]
+    result["fable_available_by_plan_and_runtime"] = (
+        fable_model_visible
+        and entitlement["fable_entitlement"] == "included_with_separate_weekly_limit"
+    )
     result.update(status="eligible", reason="Verified subscription tier, current authoritative usage, and runtime model availability are present. P7 usage gate must still be re-evaluated before every run.")
     return result
 
@@ -300,9 +298,8 @@ def main(argv=None) -> int:
             print(json.dumps(doctor(), indent=2))
             return 0
         if args.command == "template":
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(json.dumps(make_template(), indent=2) + "\n", encoding="utf-8")
-            print(json.dumps({"template": str(args.output), "account_inspected": False}, indent=2))
+            output = write_template(args.output)
+            print(json.dumps({"template": str(output), "account_inspected": False, "permissions": "0600"}, indent=2))
             return 0
         snapshot = load_json(args.snapshot.expanduser())
         catalog = load_json(CATALOG)

@@ -64,6 +64,44 @@ class AccountEntitlementTests(unittest.TestCase):
             self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o600)
             self.assertFalse(output.is_relative_to(ROOT))
 
+
+    def test_usage_evidence_requires_capture_mode_without_key_error(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        del snapshot["usage_evidence"]["capture_mode"]
+        with self.assertRaisesRegex(account.AccountError, "Invalid usage_evidence fields"):
+            account.validate_snapshot(snapshot, catalog())
+
+    def test_fable_52_uses_exact_release_model_alias(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["available_model_aliases"].append("claude-fable-5-2")
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertTrue(result["fable_model_visible_in_runtime"])
+        self.assertTrue(result["fable_available_by_plan_and_runtime"])
+        self.assertEqual(result["fable_entitlement"], "included_with_separate_weekly_limit")
+
+    def test_legacy_fable_alias_does_not_prove_fable_52_access(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["available_model_aliases"].append("fable")
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertFalse(result["fable_model_visible_in_runtime"])
+        self.assertFalse(result["fable_available_by_plan_and_runtime"])
+
+    def test_pro_fable_visibility_does_not_imply_included_allowance(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["plan_tier"] = "pro"
+        snapshot["available_model_aliases"].append("claude-fable-5-2")
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertTrue(result["fable_model_visible_in_runtime"])
+        self.assertFalse(result["fable_available_by_plan_and_runtime"])
+        self.assertEqual(result["fable_entitlement"], "usage_credits_only")
+
+    def test_cli_template_uses_private_writer_and_refuses_repository_path(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "accounts" / "claude.json"
+            self.assertEqual(account.main(["template", "--output", str(output)]), 0)
+            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o600)
+        self.assertEqual(account.main(["template", "--output", str(ROOT / "unsafe-account.json")]), 2)
+
     def test_template_refuses_to_write_inside_public_repository(self):
         with self.assertRaisesRegex(account.AccountError, "outside the public repository"):
             account.write_template(ROOT / "account-snapshot.json")
@@ -125,16 +163,6 @@ class AccountEntitlementTests(unittest.TestCase):
         result = account.recommend(snapshot, catalog(), self.NOW)
         self.assertEqual(result["status"], "blocked")
 
-    def test_legacy_max_20x_label_normalizes_to_ultra_without_losing_observed_label(self):
-        snapshot = load_fixture("claude-account-entitlement-max.example.json")
-        snapshot["plan_tier"] = "max_20x"
-        snapshot["ultra_verification"] = "verified"
-        result = account.recommend(snapshot, catalog(), self.NOW)
-        self.assertEqual(result["status"], "eligible")
-        self.assertEqual(result["plan_tier"], "max_20x")
-        self.assertEqual(result["canonical_plan_tier"], "ultra")
-        self.assertTrue(result["ultra_no_five_hour_limit_applies"])
-
     def test_manual_usage_observation_never_authorizes_dispatch(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
         snapshot["usage_evidence"]["confidence"] = "observed"
@@ -174,6 +202,24 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertEqual(result["status"], "eligible")
         self.assertEqual(result["recommended_default_model"], "haiku")
         self.assertFalse(result["advanced_model_available"])
+
+    def test_team_premium_fable_is_included_only_after_admin_plan_confirmation(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["plan_tier"] = "team_premium"
+        snapshot["plan_evidence"]["source"] = "team_admin"
+        snapshot["available_model_aliases"].append("claude-fable-5-2")
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertTrue(result["fable_available_by_plan_and_runtime"])
+        self.assertEqual(result["fable_entitlement"], "included_with_separate_weekly_limit_and_eligible_reset")
+
+    def test_team_standard_fable_requires_usage_credits_after_promotion(self):
+        snapshot = load_fixture("claude-account-entitlement-max.example.json")
+        snapshot["plan_tier"] = "team_standard"
+        snapshot["plan_evidence"]["source"] = "team_admin"
+        snapshot["available_model_aliases"].append("claude-fable-5-2")
+        result = account.recommend(snapshot, catalog(), self.NOW)
+        self.assertFalse(result["fable_available_by_plan_and_runtime"])
+        self.assertEqual(result["fable_entitlement"], "usage_credits_only_after_2026_11_16")
 
     def test_team_plan_requires_admin_evidence(self):
         snapshot = load_fixture("claude-account-entitlement-max.example.json")
