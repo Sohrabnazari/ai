@@ -516,3 +516,29 @@ The Software Agency OS discussion is now specified as a reusable department prof
 This is a domain workflow, not a new platform. The blueprint defines stage inputs/outputs and decision owners, specialist role profiles and anti-jobs, canonical artifacts, client-data boundaries, external-communication approvals, operator UI navigation, outcome metrics, a seven-phase implementation sequence and acceptance tests. It requires a thin synthetic vertical slice before building a dashboard or piloting with a client.
 
 The Personal Visibility OS conversation is explicitly kept outside the agency domain. It may reuse generic BrainSystem capabilities, but identity, career, relationships, social accounts and publishing permissions require a separate scope and product boundary. Do not add personal-data schemas or product-specific folders to this generic repository.
+
+
+## 15. Software Agency OS and stage-gated multi-agent SDLC
+
+The detailed design is in [Software Agency OS and Multi-Agent SDLC](software-agency-os-and-multi-agent-sdlc.md). It consolidates the earlier YouTube-Agency, Cowork Forge, MetaGPT, cto-agent-team, TAKT and Agency Swarm research without adopting a second framework.
+
+The document adds the missing implementation-level synthesis:
+- Provider-neutral agency roles, responsibilities and anti-jobs, including product, architecture, project coordination, research, UX/UI, frontend, backend, QA, independent review, release and knowledge curation.
+- The nine-stage lifecycle: discovery/intake, product definition, research/architecture, UX/UI, planning/task DAG, implementation, testing/independent review, delivery and knowledge compounding.
+- Versioned stage/task contracts, exit gates, bounded parallelism, isolated worktrees, retry/cancellation and evidence requirements.
+- Framework comparison criteria focused on state ownership, durable execution, DAGs, worktree isolation, provider neutrality, security, artifacts, observability, evaluation and operating cost.
+- The Software Agency human-facing workspace: project overview, team, workflow graph, tasks, design artifacts, previews, test/review evidence, approvals and scoped knowledge.
+- Optional local/cloud worker profiles, preserving the previously documented Claude-led local Qwen3 32B Q4 / OpenCode / Ollama-or-llama.cpp experiment as a benchmark candidate—not a required dependency. The €3,500 budget and single-model concurrency assumption are recorded as exploration constraints, not procurement approval or performance evidence.
+
+### Ownership and implementation boundaries
+
+- Engineering OS remains authoritative for task state, dependencies, ownership, leases and approvals.
+- AI Coding Hub remains authoritative for runs, routing, policy, budgets, retries, usage and audit.
+- Agent Intelligence remains authoritative for role profiles, context and evaluation.
+- Brain systems remain authoritative for scoped knowledge and provenance.
+- Workspace Manager and worker runtime remain responsible for isolated execution.
+- The website is a read/write client over authorized APIs and a projection of canonical events; it is not a new workflow engine or state store.
+- The existing [Supervised Local Agent Execution Worker](supervised-local-agent-execution-worker.md) remains the local execution contract.
+- Existing D1–D7 adoption and platform milestone registries remain the only progress authorities; this addendum creates no new phase counter.
+
+**Status:** documentation only. The agency dashboard, nine-stage automation and framework adapters are not claimed to be implemented. The future implementation agent must re-audit the default branch and all open/stacked PRs before starting runtime work.
