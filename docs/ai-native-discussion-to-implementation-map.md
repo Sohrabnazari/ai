@@ -559,3 +559,42 @@ The wiki is a derived knowledge projection, not a new Brain/database or source o
 6. Keep runtime implementation in the private SBC service; this repository receives only reusable contracts, templates, fixtures and validators.
 
 **Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
+
+
+## 19. Unified multi-agent conversation and multi-model chat
+
+The December 2 discussion asks for one user-facing chat in which a primary orchestrator can delegate bounded analysis or coding work to Claude, GPT/Codex, Gemini, DeepSeek, GLM, Grok and future providers. The implementation specification is [Unified Conversation for Multi-Model Agent Orchestration](unified-multi-agent-conversation-orchestration.md).
+
+### Existing foundation and precise gap
+
+- Reuse PR #20 and the multi-agent orchestration pack for specialist roles, task boundaries and independent verification.
+- Reuse PR #50 and `docs/provider-routing-architecture.md` for provider-neutral adapters, eligibility, billing separation and checkpointed handoff.
+- Reuse PR #148/#149 and `packs/claude-multi-model/` for the Claude-led subscription-first worker workflow.
+- Reuse PR #163 for optional Jev/AvalAI decision signals; Jev is advisory and does not replace the deterministic router.
+- Reuse PR #165/#170 for authoritative capacity/usage gates and cost-aware provider selection.
+- Reuse PR #182 for bounded parallel agent execution.
+- Reuse `docs/ai-native-local-first-companion-and-observability.md` for the local companion, durable event outbox and event-derived shared UI.
+
+The missing integration contract is specifically the user-facing conversation model: one parent conversation/run, linked child-agent runs, explicit Auto/Ask agents/Direct interaction modes, attributable worker results, and one orchestrator-owned synthesis. Existing cross-provider handoff deliberately transfers a task checkpoint rather than a full transcript; preserve that rule.
+
+### Engineering benefit
+
+- Removes manual copy/paste between separate model chats while preserving provider-specific execution.
+- Gives the user one place to inspect delegation, progress, errors, model identity, billing mode, artifacts and verification.
+- Prevents model gateways from being mistaken for coding-agent runtimes.
+- Makes provider disagreements and evidence visible instead of blending responses without attribution.
+- Reduces unnecessary fan-out by delegating only when a second model or worker adds measurable value.
+- Keeps subscriptions, API billing, local inference and usage accounting separate.
+
+### Future-agent action
+
+1. Audit current Hub conversation/session/run/event contracts and the local-first companion UI; map existing entities before proposing schema changes.
+2. Implement a synthetic UI prototype for one conversation with parent/child run events and the Auto, Ask agents and Direct modes.
+3. Connect one verified orchestrator/provider first; add additional API adapters only after protocol, privacy, billing and capability evidence.
+4. Keep model API calls distinct from coding-agent runtimes that can access repositories and execute tools.
+5. Reuse Engineering OS task state, Agent Intelligence context compilation, provider routing, usage gates, Workspace Manager and the durable outbox.
+6. Pass bounded task packets—not entire transcripts or hidden reasoning—to workers. Return summaries, decisions, citations, artifacts and unresolved questions.
+7. Add parallel workers only with non-overlapping ownership and independent verification; retain human approval for consequential actions.
+8. Compare single-agent and multi-agent results on identical golden tasks before enabling automatic delegation.
+
+**Status:** documentation only. No unified multi-agent chat runtime, live AvalAI gateway, provider account integration or production UI is implemented by this specification.
