@@ -529,3 +529,17 @@ A specification is complete only when all of the following are true:
 - Retrospective proposals are recorded separately from accepted repository changes.
 
 The spec is a temporary projection of approved decisions. After delivery, preserve durable decisions in code, tests, glossary, ADRs, and canonical project documentation; close or archive the spec according to the issue system's retention policy. Do not create a second permanent requirements database.
+
+### 14.12 Govern reusable skills as lightweight, replaceable procedures
+
+Skills are reusable engineering procedures, not a second policy system, permission grant, task store, or orchestrator. Reuse the existing `skills/` distribution layer, `registry/skills.json`, Agent Intelligence contracts, and provider adapters.
+
+- **Progressive disclosure:** keep always-loaded project instructions short and stable. Load detailed skill instructions only when the task or an explicit workflow transition needs them, where the provider supports on-demand loading. Record provider-specific loading behavior instead of assuming all agents implement lazy loading identically.
+- **Small entrypoints:** a skill entrypoint should identify when to invoke the procedure and delegate to its canonical instructions. Avoid copying a full workflow into every provider's always-on context or duplicating the same procedure across skills.
+- **Context budget:** account for skill metadata, loaded instructions, examples, and tool output in the task's effective context budget. Prefer a concise description and focused references over large catalogs or repeated prose. The walkthrough's reported 16-of-27 on-demand skills and approximately 660-token installed-set footprint are examples from that plugin, not universal targets or guarantees.
+- **Clear responsibility:** each skill declares its purpose, trigger, inputs, expected outputs, side effects, and boundaries. A skill may recommend a tool or next phase, but it cannot grant permissions, alter approval policy, change task ownership, or authorize external actions.
+- **Composition:** invoke only the skills relevant to the current task. Prefer one canonical procedure with small reusable helpers over overlapping skills that compete to own the same lifecycle stage.
+- **Compatibility and retirement:** review skills against current provider/runtime capabilities and golden tasks. When a harness or model reliably provides the behavior natively, remove redundant skill instructions through owner-reviewed change; retain a compatibility note or changelog entry where it helps explain the removal. Do not preserve a skill merely because it already exists.
+- **Governance:** skill additions, edits, provider projections, and retirement are reviewed changes. A retrospective may propose them but must not silently rewrite or self-promote its own instructions. Skills remain subordinate to repository instructions, deterministic policy, and human approval.
+
+Do not copy a skill implementation from a video as a substitute for understanding its behavior. Adopt the reusable workflow contract, verify it against this repository's existing owners, and implement only the missing procedure.
