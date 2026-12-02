@@ -150,6 +150,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Implementation boundaries](docs/platform-implementation-boundaries.md)
 - [Machine-readable roadmap](registry/platform-roadmap.json)
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
+- [GraphRAG for the Global Brain and Project Brains](docs/graphrag-brain-retrieval.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
 The integrated roadmap tracks 39 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, and 24 planned across the template, Brain, Engineering OS, Hub, and Agent Intelligence tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
