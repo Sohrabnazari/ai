@@ -152,6 +152,8 @@ A proposed Hermes proof of concept used one Opus coordinator and three isolated 
 
 Hooks automate deterministic, local feedback. They are not a substitute for the orchestrator, a security sandbox, or the final acceptance gate.
 
+For the broader Claude Code operating model—including scheduled tasks, headless execution, output styles, notifications, Agent SDK usage, security review and verified hook behavior—use the [Claude Code automation and hooks playbook](claude-code-automation-and-hooks-playbook.md). This is the course-derived operator reference; the event-driven MCP guide below remains the implementation specification for selectively invoking configured MCP capabilities.
+
 | Event / mechanism | Appropriate responsibility | Important limitation |
 |---|---|---|
 | PreToolUse | Reject prohibited commands/paths and enforce scoped action policy | Command hooks run with the user's permissions; not a sandbox |
