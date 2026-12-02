@@ -140,15 +140,28 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
 
+## AI Native Software Engineering platform
 
-## React frontend engineering standards
+The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
-The `react-frontend-engineering` skill provides practical React and TypeScript guidance for component boundaries, feature-oriented architecture, state ownership, server-state fetching, performance, testing, accessibility, and documentation. It is separate from the ticket-based `frontend-workflow`.
+- [Integrated platform blueprint](docs/platform-integration-blueprint.md)
+- [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
+- [Platform data model and ownership](docs/platform-data-model.md)
+- [Implementation boundaries](docs/platform-implementation-boundaries.md)
+- [Machine-readable roadmap](registry/platform-roadmap.json)
 
-Install it with:
+The roadmap records the foundation as merged, Phases 2–7 as open draft PR milestones, and Global Brain / Engineering OS / hub runtime milestones as planned. CI validates it with `python3 tests/platform/validate_roadmap.py`.
 
-```bash
-npx skills add Sohrabnazari/ai --skill react-frontend-engineering -y -a claude-code
-```
+The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
-The full reference guide lives in [docs/frontend-engineering/](docs/frontend-engineering/README.md), with architecture examples, quality gates, and a phased adoption plan.
+
+## Dify workflow orchestration
+
+Dify is an optional workflow runtime for bounded AI workflows, RAG retrieval, and MCP-published tools. It does not replace the AI Coding Hub, LiteLLM/model gateway, native coding-agent workers, Engineering OS, or the Brain source of truth.
+
+- [Dify integration architecture and boundaries](docs/dify-workflow-orchestration.md)
+- [Five-phase implementation plan and progress](docs/dify-implementation-plan.md)
+- [Installable Dify workflow pack](packs/dify-workflows/README.md)
+- [Dify workflow design skill](skills/dify-workflow-design/SKILL.md)
+
+**Dify workstream:** 1/5 phases complete (20%). Phase 1 is architecture/contracts/pack only; no Dify service is deployed and no workflow is production-tested. The overall roadmap registry tracks 36 milestones: 1 merged, 7 represented by open draft PRs, and 28 planned.

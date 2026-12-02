@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or runtime-completion percentages. Contract artifacts and live runtime evidence are reported separately.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -84,19 +84,19 @@
         {
           "id": "B1",
           "title": "Domain taxonomy and source-of-truth policy",
-          "state": "in_progress",
+          "state": "planned",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "B2",
           "title": "Knowledge metadata and provenance schema",
-          "state": "in_progress",
+          "state": "planned",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "B3",
           "title": "Immutable source ingestion and deduplication",
-          "state": "in_progress",
+          "state": "planned",
           "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
         },
         {
@@ -133,19 +133,19 @@
         {
           "id": "E1",
           "title": "Project and initiative registry",
-          "state": "in_progress",
+          "state": "planned",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "E2",
           "title": "Task and dependency state machine",
-          "state": "in_progress",
+          "state": "planned",
           "evidence": "feat/ai-native-engineering-roadmap-2026-11"
         },
         {
           "id": "E3",
           "title": "Ownership claims and concurrency scheduler",
-          "state": "in_progress",
+          "state": "planned",
           "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
         },
         {
@@ -187,7 +187,7 @@
         {
           "id": "H0",
           "title": "Provider execution and worker isolation spikes",
-          "state": "in_progress",
+          "state": "planned",
           "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
         },
         {
@@ -239,6 +239,142 @@
           "state": "planned",
           "depends_on": [
             "H5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dify-workflow-orchestration",
+      "name": "Dify workflow orchestration integration",
+      "items": [
+        {
+          "id": "D1",
+          "title": "Dify fit assessment and integration contracts",
+          "state": "draft_pr",
+          "evidence": "PR #39"
+        },
+        {
+          "id": "D2",
+          "title": "Version-pinned Dify workflow prototypes",
+          "state": "planned",
+          "depends_on": [
+            "D1"
+          ]
+        },
+        {
+          "id": "D3",
+          "title": "AI Coding Hub adapter, MCP grants, and run correlation",
+          "state": "planned",
+          "depends_on": [
+            "D2",
+            "H1",
+            "H4"
+          ]
+        },
+        {
+          "id": "D4",
+          "title": "Workflow evaluation, tracing, and cost governance",
+          "state": "planned",
+          "depends_on": [
+            "D2",
+            "D3"
+          ]
+        },
+        {
+          "id": "D5",
+          "title": "Private pilot, security/license review, and adoption decision",
+          "state": "planned",
+          "depends_on": [
+            "D4",
+            "H6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "universal-ai-platform",
+      "name": "Universal AI Development Platform",
+      "items": [
+        {
+          "id": "U1",
+          "title": "Phase 0 \u2014 Product contracts, operating modes, autonomy and policy boundaries",
+          "state": "planned",
+          "depends_on": [
+            "F7"
+          ]
+        },
+        {
+          "id": "U2",
+          "title": "Phase 1 \u2014 Project/task dashboard and derived analytics",
+          "state": "planned",
+          "depends_on": [
+            "U1",
+            "E1",
+            "E2",
+            "E7"
+          ]
+        },
+        {
+          "id": "U3",
+          "title": "Phase 2 \u2014 Integration gateway, local companion and external sessions",
+          "state": "planned",
+          "depends_on": [
+            "U1",
+            "F3",
+            "H0"
+          ]
+        },
+        {
+          "id": "U4",
+          "title": "Phase 3 \u2014 Hierarchical autonomy policy engine and approvals",
+          "state": "planned",
+          "depends_on": [
+            "U1",
+            "E6",
+            "H1"
+          ]
+        },
+        {
+          "id": "U5",
+          "title": "Phase 4 \u2014 Managed agent adapters and isolated execution",
+          "state": "planned",
+          "depends_on": [
+            "U3",
+            "U4",
+            "H2",
+            "H3"
+          ]
+        },
+        {
+          "id": "U6",
+          "title": "Phase 5 \u2014 Workflow templates, scheduling, verification and review",
+          "state": "planned",
+          "depends_on": [
+            "U5",
+            "E2",
+            "E5",
+            "H4"
+          ]
+        },
+        {
+          "id": "U7",
+          "title": "Phase 6 \u2014 Security hardening, analytics, observability and recovery",
+          "state": "planned",
+          "depends_on": [
+            "U2",
+            "U3",
+            "U4",
+            "U6",
+            "H6"
+          ]
+        },
+        {
+          "id": "U8",
+          "title": "Phase 7 \u2014 Highly autonomous policy-controlled development lifecycle",
+          "state": "planned",
+          "depends_on": [
+            "U6",
+            "U7"
           ]
         }
       ]
@@ -429,100 +565,12 @@
           ]
         }
       ]
-    },
-    {
-      "id": "universal-ai-platform",
-      "name": "Universal AI Development Platform",
-      "items": [
-        {
-          "id": "U1",
-          "title": "Phase 0 \u2014 Product contracts, operating modes, autonomy and policy boundaries",
-          "state": "planned",
-          "depends_on": [
-            "F7"
-          ]
-        },
-        {
-          "id": "U2",
-          "title": "Phase 1 \u2014 Project/task dashboard and derived analytics",
-          "state": "planned",
-          "depends_on": [
-            "U1",
-            "E1",
-            "E2",
-            "E7"
-          ]
-        },
-        {
-          "id": "U3",
-          "title": "Phase 2 \u2014 Integration gateway, local companion and external sessions",
-          "state": "planned",
-          "depends_on": [
-            "U1",
-            "F3",
-            "H0"
-          ]
-        },
-        {
-          "id": "U4",
-          "title": "Phase 3 \u2014 Hierarchical autonomy policy engine and approvals",
-          "state": "planned",
-          "depends_on": [
-            "U1",
-            "E6",
-            "H1"
-          ]
-        },
-        {
-          "id": "U5",
-          "title": "Phase 4 \u2014 Managed agent adapters and isolated execution",
-          "state": "planned",
-          "depends_on": [
-            "U3",
-            "U4",
-            "H2",
-            "H3"
-          ]
-        },
-        {
-          "id": "U6",
-          "title": "Phase 5 \u2014 Workflow templates, scheduling, verification and review",
-          "state": "planned",
-          "depends_on": [
-            "U5",
-            "E2",
-            "E5",
-            "H4"
-          ]
-        },
-        {
-          "id": "U7",
-          "title": "Phase 6 \u2014 Security hardening, analytics, observability and recovery",
-          "state": "planned",
-          "depends_on": [
-            "U2",
-            "U3",
-            "U4",
-            "U6",
-            "H6"
-          ]
-        },
-        {
-          "id": "U8",
-          "title": "Phase 7 \u2014 Highly autonomous policy-controlled development lifecycle",
-          "state": "planned",
-          "depends_on": [
-            "U6",
-            "U7"
-          ]
-        }
-      ]
     }
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 6,
-    "in_progress": 25,
-    "planned": 25
+    "draft_pr": 7,
+    "planned": 36,
+    "in_progress": 18
   }
 }

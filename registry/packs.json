@@ -6,5 +6,6 @@
   "architecture-learning-lab": "packs/architecture-learning-lab",
   "production-engineering": "packs/production-engineering",
   "subscription-orchestration": "packs/subscription-orchestration",
-  "langgraph-orchestration": "packs/langgraph-orchestration"
+  "langgraph-orchestration": "packs/langgraph-orchestration",
+  "dify-workflows": "packs/dify-workflows"
 }
