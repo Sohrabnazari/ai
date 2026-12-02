@@ -1,0 +1,233 @@
+# AI-Native Engineering Discussion-to-Implementation Map
+
+**Status:** implementation-agent guidance; architecture synthesis, not a runtime specification  
+**Snapshot:** 2026-12-02  
+**Audience:** engineering owner, architecture advisor, coordinator, implementation agents and reviewers
+
+## Purpose
+
+This document connects the recent AI Native Software Engineering discussions to the repository's existing architecture and implementation work. It explains why each capability matters, where it belongs, what already exists, and what a future implementation agent should do next.
+
+It is a traceability map, not a second roadmap or source of truth. The canonical architecture, task state, Brain, provider routing, usage, entitlement and runtime contracts linked below take precedence. Do not create a parallel orchestrator, memory database, provider router, agent registry, scheduler or task store to implement these ideas.
+
+## 1. The target operating model
+
+The target is a design-led, feedback-controlled engineering system:
+
+1. A human owns product intent, architecture trade-offs, risk acceptance and irreversible approvals.
+2. An advisor challenges assumptions, asks focused design questions and proposes alternatives.
+3. A coordinator turns the approved design into a dependency-aware task graph with explicit file ownership.
+4. Specialist agents execute bounded tasks in isolated worktrees using the best verified runtime available.
+5. Deterministic tools and policy enforce permissions, budgets, task state, tests and acceptance.
+6. An independent verifier and reviewer record evidence.
+7. A human approves merge, release and deployment.
+8. Reusable learning is proposed to the Brain with provenance and review state.
+
+The goal is not maximum autonomy or agent count. It is more accepted engineering outcomes with less rework, lower coordination cost, measurable quality and no loss of security or delivery control.
+
+## 2. Discussion-to-platform traceability
+
+| Discussion area | Capability needed | Canonical owner / existing work | Engineering benefit | Future-agent action |
+|---|---|---|---|---|
+| Design-first engineering and video-derived principles | Design interview, explicit assumptions, domain glossary, contracts, acceptance examples | [Design-first playbook](design-first-ai-native-engineering-playbook.md), [control plane](ai-native-engineering-control-plane.md), PR #156 and PR #164 | Reduces ambiguity, rework and agent interpretation drift | Implement the D2 templates in the existing skill/pack system; do not create a new workflow engine |
+| Second Brain upgrade | Source-preserving knowledge, project/global scope, retrieval, provenance, governed promotion | [Second Brain Core](second-brain-core-architecture.md), [Brain taxonomy](brain-taxonomy.md), [retrieval/context contracts](brain-retrieval-context-contract.md), PR #156 | Better context reuse, fewer repeated investigations, traceable decisions and less context waste | Extend the existing Brain contracts and local-first capture path; preserve canonical source ownership |
+| Jev + AvalAI | Typed decision signals and provider-neutral model access | PR #163; Jev/AvalAI decision contract and schemas on `feat/jev-avalai-decision-routing-2026-12-02` | Separates classification/risk/decision support from execution; enables provider choice without binding the platform to one model vendor | Complete the bounded adapter and shadow evaluation only after contract review; never let Jev override deterministic policy |
+| Agent-framework comparison | A replaceable runtime adapter behind stable task, context and tool contracts | [Agent Intelligence](agent-intelligence-architecture.md), [orchestrator](ai-development-orchestrator.md), [runtime adapter contracts](agent-runtime-adapter-contract.md) | Avoids framework lock-in and makes quality/cost/reliability comparisons possible | Benchmark candidate runtimes on the same golden tasks before adopting one |
+| Hermes Agent assessment | Optional execution runtime for parallel work, independent review, persistent sessions/skills and scheduled maintenance | Existing Hermes adapter/benchmark work and Agent Intelligence contracts | May improve parallel throughput and persistent work, if quality and coordination gains exceed overhead | Keep Hermes optional; use isolated worktrees and compare against native Claude Code/Codex/OpenCode workflows |
+| Claude Code hooks and automatic after-action checks | Lifecycle-triggered formatting, targeted tests, file-change observation and final verification | [Control plane hook guidance](ai-native-engineering-control-plane.md), Claude provider configuration and PR #156 | Fast feedback after edits while keeping expensive acceptance checks at task boundaries | Use PostToolUse for Write/Edit checks; FileChanged or Hub watcher for external changes; preserve a separate blocking acceptance gate |
+| Account-aware provider use | Separate authentication, billing mode, plan evidence, runtime capability, entitlement, usage and policy eligibility | Phase 11–13 contracts; P7/P8/P9 and PRs #153–#154, #163 | Prevents false assumptions about premium tiers, hidden API billing and unsafe dispatch | Consume the canonical inventory/evidence/usage owners; unknown or stale evidence must fail closed |
+
+Links in this table are navigation hints. If a named path is absent on the selected base, find its canonical equivalent through the authority documents rather than creating a duplicate.
+
+## 3. Second Brain: useful memory without another source of truth
+
+The Second Brain should be a governed knowledge capability, not a free-form dump of prompts or an autonomous memory writer.
+
+### Recommended boundaries
+
+- Original documents, source files, ADRs and project notes remain the authoritative content.
+- Global Brain owns reviewed reusable knowledge; each project owns its Project Brain and private project context.
+- Engineering OS owns task state, dependencies, ownership claims and approval state.
+- AI Coding Hub owns sessions, orchestration runs, provider routing, budgets and durable execution state.
+- The Brain service owns canonical memory metadata, ingestion, retrieval and context assembly.
+- Local capture tools and AgentMemory are adapters; they do not become competing canonical stores.
+- Public repository changes contain reusable schemas, contracts, synthetic fixtures, templates and validators—not personal Brain content, account data or runtime secrets.
+
+### Maturity and implementation sequence
+
+| Level | Capability | State recorded by the existing architecture |
+|---|---|---|
+| 1 | Routed Markdown and original source files | Available as repository/project conventions |
+| 2 | Stable IDs, indexes, backlinks and topic maps | Available as documentation conventions |
+| 3 | Hybrid lexical/semantic retrieval and token-budgeted context | Architecture defined; runtime evidence required |
+| 4 | Typed entities and bounded relationships | Relational-first design defined; runtime evidence required |
+| 5 | Always-on capture, durable outbox and reviewed memory proposals | Runtime unverified |
+
+PostgreSQL is the initial canonical metadata and relational store; pgvector is the planned initial vector extension when retrieval evaluation justifies it. Keep raw source archives in the designated object-storage layer. Do not add Qdrant, Neo4j or a second local SQLite knowledge database before a measured benchmark demonstrates a gap. The earlier Markdown-first discussion is compatible with this: preserve Markdown/source files as the human-readable source layer and add structured retrieval incrementally, not as an early replacement.
+
+AgentMemory can capture local sessions and hook events, but it must submit through the supported Brain ingestion boundary. Do not read or write its private SQLite database directly, duplicate summarization, or expose a second competing full MCP surface.
+
+### Benefits
+
+- Context is reusable across sessions without copying private data into every prompt.
+- Source provenance and project boundaries remain visible.
+- Retrieval can be measured against golden queries instead of judged by anecdotes.
+- Memory promotion becomes reviewable and reversible.
+- The system can begin with files and indexes, then add retrieval and graph capabilities only when evidence supports them.
+
+## 4. Jev and AvalAI: decision support is not execution authority
+
+PR #163 already defines the first Jev + AvalAI contract slice. It uses AvalAI native System One as the initial Jev transport and keeps the OpenAI-compatible Decisions API as a separate surface.
+
+The integration boundary should remain:
+
+- **Jev:** typed classification, scoring, risk and advisory decision signals.
+- **AvalAI:** provider access/transport for Jev; it is not the platform's canonical task orchestrator.
+- **Deterministic policy and existing router:** authoritative for model registration, permissions, account eligibility, budgets, tool access, concurrency and dispatch.
+- **Coding agents:** perform the approved work.
+- **Independent verifier:** checks the actual result.
+
+Jev must not grant shell/Git/PR/deployment permissions, invent model IDs, bypass approval, or make spend decisions. Unknown or malformed responses fail closed. Keep independent questions in one System One request only when they evaluate the same state; dependent decisions require a separate call.
+
+The PR #163 plan has six phases: provider facts/contracts; schemas/fixtures/offline tests; bounded runtime adapter; router integration; labeled benchmark/shadow mode; supervised opt-in rollout. The first two are documented as artifacts; the remaining phases require implementation and evidence. Do not describe this as a live AvalAI integration or production routing.
+
+### Benefits
+
+- The policy engine remains explainable and deterministic.
+- Decision models can be replaced or compared without rewriting execution.
+- A model's confidence becomes evidence for a policy decision, not an authorization token.
+- Shadow evaluation can expose bad recommendations before they affect real dispatch or cost.
+
+## 5. Agent frameworks and Hermes: choose by evidence, not popularity
+
+The repository should own provider-neutral agent roles, task contracts, context, ownership, permissions, run state and acceptance evidence. Claude Code, Codex, OpenCode and Hermes are execution runtimes/adapters—not separate platform control planes.
+
+Hermes was considered for parallel coding, independent review, persistent sessions/skills, scheduled maintenance and Brain access. The risks identified were overlap with existing skills/orchestration, coordination conflicts, additional token/compute cost, and security/isolation requirements. Therefore Hermes should remain an optional adapter until a fair benchmark proves value.
+
+### Evaluation protocol
+
+Use the existing benchmark harness and golden-task design rather than inventing a second evaluation system. Compare:
+
+1. Single native agent execution.
+2. Coordinated native agent team.
+3. Hermes-backed execution.
+4. Other candidate runtimes only where they can satisfy the same task and evidence contract.
+
+For every run, record the task class, base revision, runtime/model/version, tools, concurrency, context budget, wall time, retries, token/usage/cost evidence, test outcomes, reviewer findings, escaped defects and human acceptance. Run equivalent tasks with comparable constraints. Report medians and failure distributions, not just the best run.
+
+A proposed Hermes proof of concept used one Opus coordinator and three isolated workers. Treat that as an experiment configuration, not a permanent role assignment or approved production topology. Start with a small concurrency limit and stop if conflict rate, rework, cost or security risk outweighs quality/lead-time improvement.
+
+### Benefits
+
+- Avoids framework lock-in.
+- Preserves the existing Engineering OS and Hub as the control plane.
+- Makes framework adoption reversible.
+- Prevents parallel-agent count from becoming a misleading productivity metric.
+
+## 6. Hooks and event-driven verification
+
+Hooks automate deterministic, local feedback. They are not a substitute for the orchestrator, a security sandbox, or the final acceptance gate.
+
+| Event / mechanism | Appropriate responsibility | Important limitation |
+|---|---|---|
+| PreToolUse | Reject prohibited commands/paths and enforce scoped action policy | Command hooks run with the user's permissions; not a sandbox |
+| PostToolUse on Write/Edit | Format changed files and run cheap, targeted checks | Does not observe every file changed by Bash or external processes |
+| FileChanged / Hub watcher | Observe selected or general filesystem changes from scripts and external tools | Watch scope and event volume must be bounded |
+| Async hook | Advisory checks whose results can be consumed later | Cannot block the action that already completed |
+| SubagentStop | Validate structured worker output and required evidence references | Does not replace independent verification |
+| TaskCompleted / Stop verifier | Run the required synchronous acceptance checks before task completion | Must use project-specific test-impact metadata |
+| SessionEnd / WorktreeRemove | Emit safe lifecycle telemetry and bounded cleanup | Never discard uncommitted work automatically |
+
+Recommended sequence:
+
+1. After a Write/Edit, run formatting and inexpensive changed-file checks.
+2. For changes made by Bash or external processes, use FileChanged for an explicit watch list or a Hub watcher.
+3. At the task boundary, derive required tests from project metadata and dependency impact.
+4. Run a synchronous verifier; capture exact command, working directory, tool version, exit code and report reference.
+5. Keep asynchronous checks advisory and visibly pending until their result arrives.
+6. A worker cannot mark the canonical task complete merely because its own command succeeded.
+
+### Benefits
+
+- Developers get immediate feedback without running the full suite after every edit.
+- External file changes are not silently missed.
+- Slow checks run at the correct boundary.
+- Completion is based on observed evidence, not model self-report.
+
+## 7. Provider/account eligibility and cost controls
+
+A provider must be evaluated across separate dimensions:
+
+1. Installed runtime.
+2. Authenticated identity/session.
+3. Billing mode (subscription, API, managed workspace or local).
+4. Operator-attested plan evidence.
+5. Runtime-discovered model/tool capability.
+6. Feature-specific entitlement and freshness.
+7. Authoritative remaining usage and reset evidence, where available.
+8. Project/task policy permission and human approval.
+
+A plan name alone does not prove model access, tool access, context size, concurrency, remaining quota or reset time. Keep subscription usage separate from API-equivalent estimates and API billing. Prefer a verified, already configured eligible subscription. Paid API use remains opt-in, budgeted and explicitly approved. No silent API fallback, quota pooling, identity switching, account rotation to evade limits or automatic upgrade.
+
+The existing P7 usage/recovery authority remains responsible for remaining allowance and pause/resume. P8 supplies entitlement evidence. P9 evaluates eligibility. Existing routing/budget owners make the final deterministic dispatch decision. Do not create another usage ledger or router.
+
+### Benefits
+
+- Avoids unexpected spend and incorrect premium-tier assumptions.
+- Prevents a provider label from being treated as runtime capability.
+- Makes unknown/stale account evidence visible and safe.
+- Allows multi-provider execution without leaking credentials or private account data.
+
+## 8. Implementation-agent execution contract
+
+A future agent using this document must:
+
+1. Read `ARCHITECTURE.md`, the control-plane guide, the playbook and the linked canonical owner documents before editing.
+2. Audit current `main`, all relevant branches and open/stacked PRs. Record the audit date and exact PR/branch references.
+3. Classify each requirement as already implemented, contract-only, planned, runtime-unverified, or genuinely missing.
+4. Reuse the existing canonical owner and implementation branch whenever possible. Do not create a second source of truth to make a task appear complete.
+5. Separate architecture decisions from experiments and user-approved decisions. Record unresolved choices as open questions.
+6. Create one bounded branch/PR per distinct change, with explicit base, dependencies, file ownership, tests, rollback and review focus.
+7. Use synthetic fixtures in the public repository. Keep credentials, private Brain data, local account inventory and real usage exports outside Git.
+8. Run offline validators and focused tests locally. Report exact outputs. A workflow that starts no jobs is not a passing test.
+9. Keep runtime and provider integration disabled until the operator supplies credentials locally and approves the exact paid/externally visible action.
+10. Keep PRs draft and do not merge, release or deploy without the owner's explicit approval.
+
+### Adoption order
+
+This map intentionally reuses the D1–D7 adoption roadmap in the design-first playbook. It does not add a second phase counter.
+
+- **First:** complete the audit and confirm canonical ownership.
+- **Next:** implement design brief, glossary, decision log and contract templates in existing skills/packs.
+- **Then:** add bounded hook enforcement and independent verification using existing task/worktree contracts.
+- **In parallel only where dependencies allow:** finish the Jev adapter contract-to-runtime path and evaluate candidate agent runtimes using the existing benchmark harness.
+- **After that:** implement the Brain vertical slice with local-first capture, scope checks, provenance and reviewed promotion.
+- **Finally:** run a supervised pilot, measure accepted outcomes, cost, reliability and safety, and ask the owner to approve rollout.
+
+Do not run parallel implementation tasks against shared contracts until the contract owner has approved the interface and file ownership.
+
+## 9. Success measures
+
+Measure the system against a pre-change baseline using equivalent task classes:
+
+- Intake-to-accepted-PR lead time.
+- First-pass acceptance and rework ratio.
+- Escaped defects and reviewer finding severity.
+- Required-check pass rate and evidence completeness.
+- Parallel conflict rate, retries and recovery success.
+- Retrieval precision/recall and context tokens per accepted task.
+- Cost/usage per accepted outcome, separated by subscription and API billing.
+- Policy denials, unauthorized-scope attempts and approval bypass attempts.
+
+The system is successful when it improves accepted outcomes and engineering quality without increasing unsafe actions, hidden spend or unreviewable complexity. Agent count, lines of code and raw token volume are not success metrics.
+
+## 10. Existing work to reuse
+
+- [PR #156 — integrated control plane, Second Brain and MCP v2](https://github.com/Sohrabnazari/ai/pull/156)
+- [PR #163 — AvalAI + Jev decision-engine contracts](https://github.com/Sohrabnazari/ai/pull/163)
+- [PR #164 — design-first engineering playbook](https://github.com/Sohrabnazari/ai/pull/164)
+- [PR #154 — provider-neutral subscription usage gate](https://github.com/Sohrabnazari/ai/pull/154)
+- Existing Hermes adapter and multi-agent benchmark work on their current branches/PRs.
+- Existing Brain, Engineering OS, Agent Intelligence, task ownership, provider routing, usage and worktree contracts.
+
+These are pointers to existing work, not a claim that every PR is merged or every runtime is operational. Check current GitHub state before implementation.
