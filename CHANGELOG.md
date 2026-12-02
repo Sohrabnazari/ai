@@ -1,14 +1,22 @@
-## Unreleased — Phase 13 provider account entitlement discovery
-
-- Added a provider-neutral, strict account entitlement inventory schema and empty local-private template.
-- Separated observed plan tier, authentication status, explicit model/feature access, billing mode, and quota evidence.
-- Added fail-closed account eligibility and dispatch eligibility checks; unknown, estimated, stale, or unavailable quota cannot authorize dispatch.
-- Added an offline standard-library CLI for init, validate, and report; initialization refuses overwrite and writes owner-only files.
-- Added synthetic fixtures, regression tests, and an isolated GitHub Actions workflow.
-- Added six Phase 13 subphases to the machine-readable roadmap; five contract/tooling work packages have artifacts, while official provider account/quota adapters remain planned.
-- No real user account, premium tier, credential, quota, or provider account API was inspected; no populated account inventory is committed.
-
 # Changelog
+
+## Unreleased — Phase 12 P9 entitlement decision evaluator
+
+- Ported the existing P9 deterministic Claude subscription evaluator onto the canonical P8 entitlement branch without importing its 54-commit divergent history.
+- Added a strict decision schema and 26 regression tests for plan, authentication, model, usage freshness, subscription status, Ultra verification, and no-fallback behavior.
+- Added explicit active/trial subscription and verified-authentication checks before a subscription dispatch can be considered eligible.
+- Added CI compile, schema, regression, and synthetic CLI smoke-test steps.
+- The evaluator remains local-only and does not dispatch work or inspect live account credentials.
+
+## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
+
+- Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
+- Added fail-closed eligibility checks for account state, authentication freshness, plan evidence, exact model capability, and authoritative usage freshness.
+- Added account selection rules: one eligible subscription may be recommended; multiple eligible subscriptions require operator choice; API candidates are approval-gated and never selected automatically.
+- Explicitly prohibited plan-tier-as-capability inference, quota pooling, identity switching, automatic rotation, automatic upgrades, and silent API fallback.
+- Added an Anthropic/Claude plan catalog and operator-guided local evidence helper for /status, /usage, /model, and Settings > Billing. No provider login, private API call, or credential read is performed.
+- Added synthetic Max/Ultra/unknown fixtures, privacy/freshness/selection regression tests, and a dedicated CI workflow that also re-runs inherited P7 recovery tests.
+- P8 remains a draft contract slice: local-private inventory storage, provider-specific discovery adapters, and live Hub routing remain future runtime work.
 
 ## Unreleased — Phase 12 P7 usage-aware recovery
 
@@ -99,3 +107,18 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+## Unreleased — Phase 12 P8 account entitlement discovery
+
+- Added a provider-neutral, privacy-safe account entitlement snapshot schema and a synthetic fixture.
+- Added a tier-aware eligibility policy that prefers already connected eligible accounts but requires fresh authentication and runtime model/tool capability evidence.
+- Explicitly disabled quota pooling, account identity switching, automatic account rotation, automatic plan upgrades, and unapproved API fallback.
+- Added a standard-library contract validator, safety regression tests, and a dedicated GitHub Actions workflow.
+- Real account inventory and provider entitlement adapters remain local-runtime work; no live account was queried and no real account details are committed.
+
+- Added the first provider-specific Claude account profile, published-plan entitlement catalog, local doctor/template/validate/recommend commands, and synthetic Free/Max/Ultra/unknown fixtures. Verified Ultra behavior is gated by explicit verification; plan tier never raises the two-session concurrency cap.
+- Added explicit active/trial/expired/suspended subscription status and fresh authentication evidence; stale authentication, expired/suspended plans, unknown status, stale usage, and unverified model access fail closed.
+- Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
+- Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
+- Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.

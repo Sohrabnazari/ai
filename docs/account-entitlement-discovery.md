@@ -69,14 +69,14 @@ The report separates account eligibility from dispatch eligibility and lists rea
 
 | ID | Deliverable | State | Exit evidence |
 |---|---|---|---|
-| U1 | Canonical privacy-safe account inventory schema | Contract added | Versioned strict schema and empty template |
-| U2 | Plan-tier and subscription-state evidence | Contract added | Provenance and confidence rules; unknown remains unknown |
-| U3 | Explicit model/feature entitlement evidence | Contract added | Capability evidence is independent of plan labels |
-| U4 | Official provider account/quota source availability | In progress — PR #110 | Five provider products reviewed; supported automatic adapters remain 0/5 |
-| U5 | Fail-closed account and dispatch eligibility | Implemented in this branch | Validator and tests enforce tier/auth/model/quota separation |
-| U6 | Local inventory init/validate/report utility | Implemented in this branch | Offline CLI, no-overwrite, owner-only file mode, synthetic tests |
+| Q1 | Canonical privacy-safe account inventory schema | Contract added | Versioned strict schema and empty template |
+| Q2 | Plan-tier and subscription-state evidence | Contract added | Provenance and confidence rules; unknown remains unknown |
+| Q3 | Explicit model/feature entitlement evidence | Contract added | Capability evidence is independent of plan labels |
+| Q4 | Official provider account/quota source availability | In progress — PR #110 | Five provider products reviewed; supported automatic adapters remain 0/5 |
+| Q5 | Fail-closed account and dispatch eligibility | Implemented in this branch | Validator and tests enforce tier/auth/model/quota separation |
+| Q6 | Local inventory init/validate/report utility | Implemented in this branch | Offline CLI, no-overwrite, owner-only file mode, synthetic tests |
 
-Phase 13 artifact coverage: 6/6 work packages (100%); accepted complete: 0/6. U4 source research is documented for five provider products in PR #110, but supported automatic account/quota adapters remain 0/5. Live account verifications: 0. No actual provider account or premium tier has been inspected by this repository change.
+Phase 13 artifact coverage: 6/6 work packages (100%); accepted complete: 0/6. Q4 source research is documented for five provider products in PR #110, but supported automatic account/quota adapters remain 0/5. Live account verifications: 0. No actual provider account or premium tier has been inspected by this repository change.
 
 ## Data and chart
 
@@ -93,7 +93,7 @@ The test fixture contains one synthetic paid-tier account, verified synthetic mo
 ~~~mermaid
 xychart-beta
   title "Phase 13 work-package delivery"
-  x-axis ["U1", "U2", "U3", "U4", "U5", "U6"]
+  x-axis ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"]
   y-axis "Artifact completion (%)" 0 --> 100
   bar [100, 100, 100, 100, 100, 100]
 ~~~
@@ -112,4 +112,4 @@ The chart measures repository artifacts and local validation only, not account v
 
 ## Next implementation gate
 
-U4 source research is documented for five provider products in PR #110; supported automatic adapters remain 0/5 because the reviewed documentation does not establish a supported public consumer account API. Keep manual UI/operator-run CLI capture and quota=unknown as the safe default. Implement a machine adapter only after the provider documents and permits a supported interface, with exact scope, freshness, provenance, and tests. Live adapters and dispatch integration belong in the separate AI Coding Hub runtime repository. See docs/phase-13-workstream-reconciliation.md.
+Q4 source research is documented for five provider products in PR #110; supported automatic adapters remain 0/5 because the reviewed documentation does not establish a supported public consumer account API. Keep manual UI/operator-run CLI capture and quota=unknown as the safe default. Implement a machine adapter only after the provider documents and permits a supported interface, with exact scope, freshness, provenance, and tests. Live adapters and dispatch integration belong in the separate AI Coding Hub runtime repository. See docs/phase-13-workstream-reconciliation.md.

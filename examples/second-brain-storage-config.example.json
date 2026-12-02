@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "workspace": {
+    "root": "/srv/second-brain"
+  },
+  "storage": {
+    "mount": {
+      "point": "/mnt/brain-data",
+      "filesystem": "ext4",
+      "uuid": "replace-with-verified-filesystem-uuid",
+      "require_exact_mount": true,
+      "verify_source_uuid": true
+    },
+    "hdd": {
+      "root": "/mnt/brain-data/second-brain",
+      "originals": "/mnt/brain-data/second-brain/originals",
+      "staging": "/mnt/brain-data/second-brain/staging",
+      "quarantine": "/mnt/brain-data/second-brain/quarantine"
+    },
+    "ssd": {
+      "root": "/srv/second-brain/data",
+      "metadata": "/srv/second-brain/data/metadata",
+      "extracted": "/srv/second-brain/data/extracted",
+      "indexes": "/srv/second-brain/data/indexes",
+      "embeddings": "/srv/second-brain/data/embeddings",
+      "outbox": "/srv/second-brain/data/outbox",
+      "cache": "/srv/second-brain/data/cache",
+      "postgres": "/srv/second-brain/data/postgres"
+    }
+  },
+  "policies": {
+    "originals_read_only_by_default": true,
+    "refuse_unmounted_writes": true,
+    "allow_delete": false,
+    "cloud_upload_default": "deny",
+    "secret_scan_required": true,
+    "encrypt_outbox": true,
+    "restricted_data_mode": "local_only"
+  },
+  "cloud_ai": {
+    "strategy": "multi_provider",
+    "providers": [
+      {
+        "id": "openai",
+        "capabilities": [
+          "llm",
+          "embeddings",
+          "vision",
+          "transcription"
+        ],
+        "enabled": false
+      },
+      {
+        "id": "anthropic",
+        "capabilities": [
+          "llm",
+          "vision"
+        ],
+        "enabled": false
+      },
+      {
+        "id": "google",
+        "capabilities": [
+          "llm",
+          "embeddings",
+          "vision",
+          "transcription"
+        ],
+        "enabled": false
+      }
+    ]
+  }
+}

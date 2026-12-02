@@ -27,7 +27,7 @@ def main():
 
     workstreams = data["workstreams"]
     ids = [item["id"] for item in workstreams]
-    require(ids == ["U1", "U2", "U3", "U4", "U5", "U6"], "canonical U1-U6 list is incomplete or reordered")
+    require(ids == ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"], "canonical Q1-Q6 list is incomplete or reordered")
     require(all(item["state"] == "in_progress" and item["artifact_present"] for item in workstreams),
             "all six packages should have artifacts and remain in progress")
     require(data["phase"]["accepted_complete"] == 0, "draft work must not be marked accepted complete")
@@ -37,9 +37,9 @@ def main():
     require(len(pr_numbers) == len(set(pr_numbers)), "duplicate PR numbers")
     require(all(item["state"] in {"open", "closed"} for item in prs), "invalid PR state")
     require(any(item["number"] == 110 and item["state"] == "open" for item in prs),
-            "U4 source-matrix PR #110 missing")
+            "Q4 source-matrix PR #110 missing")
     require(any(item["number"] == 107 and item["state"] == "open" for item in prs),
-            "U6 local discovery PR #107 missing")
+            "Q6 local discovery PR #107 missing")
     require(any(item["number"] == 114 and item["state"] == "open" for item in prs),
             "Free-tier correction PR #114 missing")
     require(any(item["number"] == 105 and item["state"] == "open" for item in prs),
@@ -57,14 +57,14 @@ def main():
 
     source = data["provider_source_status"]
     require(len(source["providers"]) == 5 and source["official_source_reviews"] == 5,
-            "U4 must report five reviewed provider products")
+            "Q4 must report five reviewed provider products")
     require(source["supported_machine_adapters"] == 0, "do not claim unverified provider adapters")
     require(source["live_account_verifications"] == 0, "do not claim live account verification")
     require(source["unknown_quota_blocks_dispatch"] is True, "unknown quota must fail closed")
 
     capacity = data["capacity_subtrack"]
-    require(capacity["parent_workstream"] == "U5" and capacity["work_item_count"] == 7,
-            "AC1-AC7 must remain nested under U5")
+    require(capacity["parent_workstream"] == "Q5" and capacity["work_item_count"] == 7,
+            "AC1-AC7 must remain nested under Q5")
     require(len(capacity["work_items"]) == 7 and capacity["artifact_coverage"] == 7,
             "capacity artifact coverage must be seven items")
     require(capacity["accepted_complete"] == 0 and capacity["live_account_probes"] == 0
@@ -87,7 +87,7 @@ def main():
     require(len(roadmap_tracks) == 9, "top-level roadmap track count changed")
     require(milestone_count == 59, "canonical global milestone count changed")
     expected_states = {"merged": 1, "draft_pr": 6, "in_progress": 28, "planned": 24}
-    require(roadmap["state_counts"] == expected_states, "roadmap state counts do not match reconciled U4 status")
+    require(roadmap["state_counts"] == expected_states, "roadmap state counts do not match reconciled Q4 status")
     require(data["roadmap_snapshot"]["top_level_tracks"] == 9
             and data["roadmap_snapshot"]["total_milestones"] == 59,
             "reconciliation snapshot must match the canonical roadmap track/milestone count")
@@ -95,8 +95,8 @@ def main():
             "reconciliation registry and platform roadmap state counts differ")
     p13 = next((track for track in roadmap_tracks if track["id"] == "provider-account-entitlements"), None)
     require(p13 is not None, "Phase 13 roadmap track missing")
-    u4 = next((item for item in p13["items"] if item["id"] == "U4"), None)
-    require(u4 is not None and u4["state"] == "in_progress", "U4 must be in progress after source-matrix PR #110")
+    u4 = next((item for item in p13["items"] if item["id"] == "Q4"), None)
+    require(u4 is not None and u4["state"] == "in_progress", "Q4 must be in progress after source-matrix PR #110")
 
     safety = data["safety_boundary"]
     require(safety["real_account_records_committed"] == 0 and safety["credentials_committed"] == 0,
@@ -110,7 +110,7 @@ def main():
 
     print("Phase 13 workstream reconciliation: PASS")
     print("Work packages: 6/6 artifact-present; 0/6 accepted complete")
-    print("U4 source review: 5/5 providers; automatic adapters: 0/5")
+    print("Q4 source review: 5/5 providers; automatic adapters: 0/5")
     print("Capacity AC1-AC7: 7/7 artifacts; 0 live probes")
     print("Roadmap: 9 tracks, 59 milestones; state counts 1/6/28/24")
 

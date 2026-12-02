@@ -104,7 +104,7 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A1).
+- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, G1).
 - 24 planned milestones.
 
 ~~~mermaid
@@ -262,13 +262,13 @@ Phase 11 adds a Claude Code subscription-only execution policy. It does not add 
 
 | ID | Deliverable | State on this branch | Runtime evidence |
 |---|---|---|---|
-| C1 | Subscription-only execution and billing boundary | Contract added | Not run |
-| C2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
-| C3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
-| C4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
-| C5 | Bounded orchestration and human approvals | Safety policy added | Not run |
-| C6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
-| C7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
+| I1 | Subscription-only execution and billing boundary | Contract added | Not run |
+| I2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
+| I3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
+| I4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
+| I5 | Bounded orchestration and human approvals | Safety policy added | Not run |
+| I6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
+| I7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
 
 ### Phase 11 progress
 
@@ -351,14 +351,14 @@ Phase 13 adds a privacy-safe, provider-neutral inventory of the operator's actua
 
 | Milestone | Scope | State |
 |---|---|---|
-| U1 | Account inventory schema and local-private template | In progress |
-| U2 | Plan tier and subscription evidence | In progress |
-| U3 | Explicit model/feature entitlement evidence | In progress |
-| U4 | Official provider account/quota source availability | In progress — PR #110 |
-| U5 | Fail-closed eligibility evaluator | In progress |
-| U6 | Local inventory CLI and reporting | In progress |
+| Q1 | Account inventory schema and local-private template | In progress |
+| Q2 | Plan tier and subscription evidence | In progress |
+| Q3 | Explicit model/feature entitlement evidence | In progress |
+| Q4 | Official provider account/quota source availability | In progress — PR #110 |
+| Q5 | Fail-closed eligibility evaluator | In progress |
+| Q6 | Local inventory CLI and reporting | In progress |
 
-Phase 13 has 6 canonical work packages. Artifacts are represented for 6/6 (100%); 0/6 are accepted complete. U4 source research covers five provider products, but supported automatic adapters remain 0/5. Real account records imported: 0. Live account adapters verified: 0. See [Phase 13 workstream reconciliation](phase-13-workstream-reconciliation.md).
+Phase 13 has 6 canonical work packages. Artifacts are represented for 6/6 (100%); 0/6 are accepted complete. Q4 source research covers five provider products, but supported automatic adapters remain 0/5. Real account records imported: 0. Live account adapters verified: 0. See [Phase 13 workstream reconciliation](phase-13-workstream-reconciliation.md).
 
 See [account entitlement discovery](account-entitlement-discovery.md), [inventory schema](../schemas/account-entitlement-inventory.schema.json), and [example template](../registry/account-entitlements.example.json).
 

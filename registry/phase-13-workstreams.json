@@ -5,12 +5,12 @@
     "name": "Provider account entitlement discovery and capacity",
     "canonical_work_package_count": 6,
     "work_package_ids": [
-      "U1",
-      "U2",
-      "U3",
-      "U4",
-      "U5",
-      "U6"
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5",
+      "Q6"
     ],
     "accepted_complete": 0
   },
@@ -32,11 +32,11 @@
       "in_progress": 28,
       "planned": 24
     },
-    "note": "The seven AC capacity work items are nested under U5 and are not additional top-level roadmap milestones."
+    "note": "The seven AC capacity work items are nested under Q5 and are not additional top-level roadmap milestones."
   },
   "workstreams": [
     {
-      "id": "U1",
+      "id": "Q1",
       "title": "Privacy-safe provider account inventory",
       "state": "in_progress",
       "artifact_present": true,
@@ -49,7 +49,7 @@
       "acceptance": "Strict schema, local-private storage, opaque aliases, synthetic fixtures."
     },
     {
-      "id": "U2",
+      "id": "Q2",
       "title": "Plan-tier and subscription-state evidence",
       "state": "in_progress",
       "artifact_present": true,
@@ -61,7 +61,7 @@
       "acceptance": "Provider-displayed plan label, subscription state, source, confidence, and timestamp; no inference from CLI presence."
     },
     {
-      "id": "U3",
+      "id": "Q3",
       "title": "Explicit model and feature entitlement evidence",
       "state": "in_progress",
       "artifact_present": true,
@@ -75,7 +75,7 @@
       "acceptance": "Exact model/feature and provenance; no plan-name inference."
     },
     {
-      "id": "U4",
+      "id": "Q4",
       "title": "Official provider account and quota source availability",
       "state": "in_progress",
       "artifact_present": true,
@@ -88,7 +88,7 @@
       "acceptance": "Source research for OpenAI, Anthropic, xAI, Cursor, and Google; adapter status remains manual-capture-only."
     },
     {
-      "id": "U5",
+      "id": "Q5",
       "title": "Fail-closed account, dispatch, and capacity eligibility",
       "state": "in_progress",
       "artifact_present": true,
@@ -101,7 +101,7 @@
       "acceptance": "Unknown/stale usage blocks dispatch; capacity is the minimum independent cap; no quota pooling or identity rotation."
     },
     {
-      "id": "U6",
+      "id": "Q6",
       "title": "Local inventory, CLI discovery, and guided plan capture",
       "state": "in_progress",
       "artifact_present": true,
@@ -149,7 +149,7 @@
     },
     {
       "number": 107,
-      "title": "Phase 13 U6 local provider CLI and plan-tier discovery",
+      "title": "Phase 13 Q6 local provider CLI and plan-tier discovery",
       "state": "open",
       "head": "feat/phase-13-local-account-entitlement-discovery-2026-11-29",
       "base": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
@@ -165,7 +165,7 @@
     },
     {
       "number": 110,
-      "title": "Phase 13 U4 official provider account and usage sources",
+      "title": "Phase 13 Q4 official provider account and usage sources",
       "state": "open",
       "head": "feat/phase-13-u4-provider-source-availability-2026-11-29",
       "base": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
@@ -207,13 +207,13 @@
   "unsubmitted_branches": [
     {
       "branch": "feat/phase-13-account-capacity-scaling-p8-stack-2026-11-29",
-      "workstream": "U5",
+      "workstream": "Q5",
       "unique_delta": "Synthetic capacity decision fixture bound to the canonical P8 entitlement snapshot.",
       "recommendation": "Port the P8-compatible fixture/test into PR #105; do not maintain a parallel snapshot."
     },
     {
       "branch": "feat/provider-account-evidence-source-catalog-2026-11-29",
-      "workstream": "U4",
+      "workstream": "Q4",
       "unique_delta": "Alternative five-provider source catalog and provider-adapter schema.",
       "recommendation": "Compare for unique source references, then fold into PR #110; avoid a second source registry."
     }
@@ -222,10 +222,10 @@
     {
       "id": "inventory-schema-ownership",
       "workstreams": [
-        "U1",
-        "U2",
-        "U3",
-        "U5"
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q5"
       ],
       "references": [
         "PR #93",
@@ -236,7 +236,7 @@
     {
       "id": "capacity-and-scaling",
       "workstreams": [
-        "U5"
+        "Q5"
       ],
       "references": [
         "PR #105",
@@ -248,20 +248,20 @@
     {
       "id": "provider-source-research",
       "workstreams": [
-        "U4"
+        "Q4"
       ],
       "references": [
         "PR #110",
         "feat/provider-account-evidence-source-catalog-2026-11-29"
       ],
-      "decision": "PR #110 is the reviewable U4 source matrix; merge only unique source facts from the unsubmitted catalog."
+      "decision": "PR #110 is the reviewable Q4 source matrix; merge only unique source facts from the unsubmitted catalog."
     },
     {
       "id": "local-discovery-and-capture",
       "workstreams": [
-        "U2",
-        "U3",
-        "U6"
+        "Q2",
+        "Q3",
+        "Q6"
       ],
       "references": [
         "PR #107",
@@ -273,8 +273,8 @@
     {
       "id": "superseded-report-variants",
       "workstreams": [
-        "U5",
-        "U6"
+        "Q5",
+        "Q6"
       ],
       "references": [
         "PR #103",
@@ -286,7 +286,7 @@
   ],
   "capacity_subtrack": {
     "id": "AC1-AC7",
-    "parent_workstream": "U5",
+    "parent_workstream": "Q5",
     "work_item_count": 7,
     "artifact_coverage": 7,
     "accepted_complete": 0,
@@ -334,8 +334,8 @@
     {
       "id": "N3",
       "priority": 3,
-      "action": "Keep PR #110 as the U4 source matrix; do not implement automatic provider adapters while supported consumer APIs/terms remain undocumented.",
-      "owner": "U4"
+      "action": "Keep PR #110 as the Q4 source matrix; do not implement automatic provider adapters while supported consumer APIs/terms remain undocumented.",
+      "owner": "Q4"
     },
     {
       "id": "N4",

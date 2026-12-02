@@ -48,12 +48,12 @@
           "uniqueItems": true,
           "items": {
             "enum": [
-              "U1",
-              "U2",
-              "U3",
-              "U4",
-              "U5",
-              "U6"
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4",
+              "Q5",
+              "Q6"
             ]
           }
         },
@@ -133,12 +133,12 @@
         "properties": {
           "id": {
             "enum": [
-              "U1",
-              "U2",
-              "U3",
-              "U4",
-              "U5",
-              "U6"
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4",
+              "Q5",
+              "Q6"
             ]
           },
           "title": {
@@ -228,12 +228,12 @@
           },
           "workstream": {
             "enum": [
-              "U1",
-              "U2",
-              "U3",
-              "U4",
-              "U5",
-              "U6"
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4",
+              "Q5",
+              "Q6"
             ]
           },
           "unique_delta": {
@@ -295,7 +295,7 @@
           "type": "string"
         },
         "parent_workstream": {
-          "const": "U5"
+          "const": "Q5"
         },
         "work_item_count": {
           "const": 7

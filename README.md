@@ -192,7 +192,7 @@ The Claude-only execution profile routes tasks across runtime-verified Haiku, So
 - [Routing policy](registry/claude-routing-policy.json)
 - [Runtime capability example](registry/claude-runtime-capabilities.example.json)
 
-Phase 11 contains 7 milestones (C1–C7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
+Phase 11 contains 7 milestones (I1–I7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
 
 The integrated roadmap tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Contract delivery and runtime evidence are reported separately.
 
@@ -269,4 +269,4 @@ python3 tools/account_entitlements.py validate ~/.config/ai-dev-kit/account-enti
 python3 tools/account_entitlements.py report ~/.config/ai-dev-kit/account-entitlements.json
 ```
 
-Never commit a populated account inventory. Phase 13 has six canonical work packages (U1–U6): artifacts are represented for 6/6, with 0/6 accepted complete. U4 source research covers five provider products; supported automatic account/quota adapters remain 0/5 and live account verification remains 0.
+Never commit a populated account inventory. Phase 13 has six canonical work packages (Q1–Q6): artifacts are represented for 6/6, with 0/6 accepted complete. Q4 source research covers five provider products; supported automatic account/quota adapters remain 0/5 and live account verification remains 0.
