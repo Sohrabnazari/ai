@@ -117,6 +117,8 @@ The levels describe increasing retrieval and relationship capability. They are n
 9. Keep raw archives separate from normalized knowledge and derived indexes.
 10. Do not add Neo4j or Qdrant before evaluation demonstrates that PostgreSQL's relational graph and pgvector retrieval are insufficient.
 
+**Availability note:** Levels 1–2 are available as repository/project documentation and local-file conventions, not as a claim that a centralized Second Brain service is running. Levels 3–5 remain architecture-defined or runtime-unverified as shown above.
+
 ### Level 5 is not autonomous write permission
 
 Always-on means capture, indexing, scheduled checks and context proposals can continue between sessions. It does not mean an agent may silently change canonical memory, cross project boundaries, rotate provider accounts, send messages, merge PRs or deploy.
