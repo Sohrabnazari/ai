@@ -150,7 +150,7 @@ Hooks automate deterministic, local feedback. They are not a substitute for the 
 | Event / mechanism | Appropriate responsibility | Important limitation |
 |---|---|---|
 | PreToolUse | Reject prohibited commands/paths and enforce scoped action policy | Command hooks run with the user's permissions; not a sandbox |
-| PostToolUse on Write/Edit | Format changed files and run cheap, targeted checks | Does not observe every file changed by Bash or external processes |
+| PostToolUse / PostToolBatch | Run cheap per-file checks and coalesce one change-set action after parallel tool batches | PostToolUse can fire concurrently; PostToolBatch has no matcher and should inspect its tool_calls array |
 | FileChanged / Hub watcher | Observe selected or general filesystem changes from scripts and external tools | Watch scope and event volume must be bounded |
 | Async hook | Advisory checks whose results can be consumed later | Cannot block the action that already completed |
 | SubagentStop | Validate structured worker output and required evidence references | Does not replace independent verification |
@@ -165,6 +165,12 @@ Recommended sequence:
 4. Run a synchronous verifier; capture exact command, working directory, tool version, exit code and report reference.
 5. Keep asynchronous checks advisory and visibly pending until their result arrives.
 6. A worker cannot mark the canonical task complete merely because its own command succeeded.
+
+### MCP after-action automation
+
+The detailed implementation specification is [Claude Code Event-Driven MCP Automation](claude-code-event-driven-mcp-automation.md). It maps the existing MCP inventory to event triggers, distinguishes MCP server availability from automatic tool execution, and defines safe Graphify refresh, Nx impact analysis, documentation/contract checks, browser-test selection, idempotency, worktree locks, failure evidence and staged rollout.
+
+The implementation must reuse PR #150's hook installer and PR #156's MCP compatibility/control-plane contracts. It must discover actual MCP tool names and schemas before registering `mcp_tool` handlers; guessed tool names are prohibited. Graphify refresh should be coalesced per relevant change set, and its derived artifact must be checked for freshness. Expensive browser and reasoning workflows remain agent/skill-driven rather than running after every edit.
 
 ### Benefits
 
