@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — Agent orchestration integrations
+
+- Added a reusable multi-agent orchestration pack covering Loop Engineering, Open SWE/Robin, Agent Squad, and Ruflo.
+- Added candidate capability/ownership matrix, adapter contract, five-phase adoption plan, and benchmark protocol.
+- Added machine-readable integration registry and standard-library CI validation.
+- Registered the pack with the safe installer; no upstream runtime is vendored or deployed.
+- Marked research and contract phases complete; adapter spike tooling is now in progress.
+- Added read-only Loop Engineering report, deterministic Agent Squad routing baseline, and Open SWE/Ruflo preflight tools.
+- Added temporary-repository smoke tests and CI coverage; no upstream runtime validation is claimed.
+
+# Changelog
+
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
 
 - Added provider-independent Agent Intelligence architecture, keeping AgentMemory canonical and separating roles from provider/model routing.

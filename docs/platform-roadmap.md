@@ -18,8 +18,8 @@ The reusable template foundation is on main. Six follow-on phases exist as open 
 | Global Brain | 8 | 3 in progress, 5 planned | B1–B3 active; B4–B8 planned |
 | Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 active; E4–E9 planned |
 | Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 planned |
-| Agent Intelligence | 8 | 1 in progress, 7 planned | A1 source governance active; A2–A8 planned |
-| Provider routing and handoff | 8 | 1 in progress, 7 planned | R1 contracts active; R2–R8 planned |
+| Agent Intelligence | 8 | 1 in progress, 7 planned | A25 source governance active; A26–A32 planned |
+| Provider routing and handoff | 8 | 1 in progress, 7 planned | R18 contracts active; R19–R25 planned |
 
 ## Delivery dependency graph
 
@@ -106,7 +106,7 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 9 active milestones across Phase 9, Phase 10, and Phase 11 (B1–B3, E1–E3, H0, A1, R1).
+- 9 active milestones across Phase 9, Phase 10, and Phase 11 (B1–B3, E1–E3, H0, A25, R18).
 - 31 planned milestones.
 
 ~~~mermaid
@@ -252,22 +252,22 @@ Counts are roadmap milestones, not effort-weighted progress. The detailed source
 
 ## Phase 11 — Adaptive Provider Routing & Cross-Provider Handoff
 
-Phase 11 extends Agent Intelligence and the Remote AI Hub without creating a second task state machine or moving runtime services into this repository. It defines eight stages (R1–R8) for provider registration, intelligent routing, subscription-aware usage/budgets, skill/context routing, execution orchestration, checkpointed handoff, evaluation, and dynamic onboarding.
+Phase 11 extends Agent Intelligence and the Remote AI Hub without creating a second task state machine or moving runtime services into this repository. It defines eight stages (R18–R25) for provider registration, intelligent routing, subscription-aware usage/budgets, skill/context routing, execution orchestration, checkpointed handoff, evaluation, and dynamic onboarding.
 
 | ID | Deliverable | State | Exit evidence |
 |---|---|---|---|
-| R1 | Provider adapter, routing policy, usage, and handoff contracts | In progress | Four JSON Schemas, Claude-only initial policy, fixtures, validator; CI/review pending |
-| R2 | Task classification and intelligent provider/model routing | Planned | Golden routing cases and explainable eligible-candidate decisions |
-| R3 | Subscription-aware authentication, usage, and budget controls | Planned | No silent billing switch; budget exhaustion safely stops |
-| R4 | Skill retrieval and scope-safe context routing | Planned | Reproducible scoped context and token-budget evidence |
-| R5 | Provider-neutral execution orchestration and escalation | Planned | Verified task lifecycle with immutable run attempts |
-| R6 | Checkpointed cross-provider handoff | Planned | Verified checkpoint and exclusive worktree ownership transfer |
-| R7 | Evaluation, telemetry, and adaptive optimization | Planned | Repeatable benchmark baseline and measured quality/cost/latency |
-| R8 | Dynamic provider onboarding and operator controls | Planned | Second provider added without orchestrator changes |
+| R18 | Provider adapter, routing policy, usage, and handoff contracts | In progress | Four JSON Schemas, Claude-only initial policy, fixtures, validator; CI/review pending |
+| R19 | Task classification and intelligent provider/model routing | Planned | Golden routing cases and explainable eligible-candidate decisions |
+| R20 | Subscription-aware authentication, usage, and budget controls | Planned | No silent billing switch; budget exhaustion safely stops |
+| R21 | Skill retrieval and scope-safe context routing | Planned | Reproducible scoped context and token-budget evidence |
+| R22 | Provider-neutral execution orchestration and escalation | Planned | Verified task lifecycle with immutable run attempts |
+| R23 | Checkpointed cross-provider handoff | Planned | Verified checkpoint and exclusive worktree ownership transfer |
+| R24 | Evaluation, telemetry, and adaptive optimization | Planned | Repeatable benchmark baseline and measured quality/cost/latency |
+| R25 | Dynamic provider onboarding and operator controls | Planned | Second provider added without orchestrator changes |
 
 ### Phase 11 progress
 
-- Stages: 0 of 8 complete; R1 in progress; R2–R8 planned.
+- Stages: 0 of 8 complete; R18 in progress; R19–R25 planned.
 - Contract artifacts in this PR: adapter, routing-policy, usage-event, and handoff schemas; provider registry; fixtures; validator.
 - Enabled provider: Claude Code native subscription only.
 - Optional providers: Codex, Gemini, Grok, and Cursor registered but disabled.
@@ -283,6 +283,6 @@ xychart-beta
   bar [0, 1, 7]
 ~~~
 
-The stage chart is not effort-weighted. R1 is not complete until CI and review pass. Runtime progress is zero until provider/worker behavior is exercised in the separate AI Coding Hub.
+The stage chart is not effort-weighted. R18 is not complete until CI and review pass. Runtime progress is zero until provider/worker behavior is exercised in the separate AI Coding Hub.
 
 See [provider routing architecture](provider-routing-architecture.md) and [Phase 11 implementation plan](provider-routing-implementation-plan.md). The machine-readable state is in [platform-roadmap.json](../registry/platform-roadmap.json).

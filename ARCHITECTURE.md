@@ -84,3 +84,10 @@ Its responsibilities are:
 - quarantined research intake with human-reviewed promotion.
 
 The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.
+
+
+## Model and skill routing boundary
+
+Model selection, skill selection, and agent-role assignment are separate decisions. The AI Coding Hub owns runtime routing decisions, run attempts, provider dispatch, budgets, usage attribution and trace ingestion. Engineering OS remains the task-state owner; Global Brain/Agent Intelligence owns versioned skills and agent profiles; Project Brain remains project-scoped. This repository supplies reusable routing schemas, policy examples, fixtures, validation and provider-neutral requirements only.
+
+See [model and skill routing architecture](docs/model-skill-routing-architecture.md), [observability requirements](docs/model-skill-routing-observability.md), and [Phase 11 plan](docs/model-skill-routing-implementation-plan.md). Never commit account credentials, private project traces, prompts, Brain exports, Hub server code or runtime databases here.

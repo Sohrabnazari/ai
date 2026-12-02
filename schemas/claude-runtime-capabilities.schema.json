@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/claude-runtime-capabilities.schema.json",
+  "title": "Claude Code Runtime Capability Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "snapshot_id",
+    "captured_at",
+    "cli_version",
+    "authentication",
+    "models",
+    "source"
+  ],
+  "properties": {
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cli_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authentication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "status",
+        "api_key_detected"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "claude_subscription",
+            "api_key",
+            "unknown"
+          ]
+        },
+        "status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "failed"
+          ]
+        },
+        "api_key_detected": {
+          "type": "boolean"
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "alias",
+          "availability"
+        ],
+        "properties": {
+          "alias": {
+            "enum": [
+              "haiku",
+              "sonnet",
+              "opus"
+            ]
+          },
+          "availability": {
+            "enum": [
+              "available",
+              "unavailable",
+              "unverified"
+            ]
+          },
+          "resolved_model": {
+            "type": "string"
+          },
+          "verified_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

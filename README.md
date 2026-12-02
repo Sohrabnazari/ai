@@ -192,4 +192,4 @@ Phase 11 adds provider-independent task routing, subscription-aware budgets, pro
 - [Provider adapter schema](schemas/provider-adapter.schema.json)
 - [Routing policy registry](registry/provider-routing.json)
 
-Phase 11 has 8 stages: 0 complete, 1 in progress (R1 contract foundation), and 7 planned. Runtime provider routing and handoff execution remain unimplemented; this repository change supplies contracts and CI validation only.
+Phase 11 has 8 stages: 0 complete, 1 in progress (R18 contract foundation), and 7 planned. Runtime provider routing and handoff execution remain unimplemented; this repository change supplies contracts and CI validation only.
