@@ -147,6 +147,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
 - [Claude Code event-driven MCP automation](docs/claude-code-event-driven-mcp-automation.md)
 - [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
+- [Herdr multi-agent terminal workspace](docs/herdr-multi-agent-terminal-workspace.md)
 - [Integrated platform blueprint](docs/platform-integration-blueprint.md)
 - [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
 - [Platform data model and ownership](docs/platform-data-model.md)
@@ -298,7 +299,7 @@ python3 tests/platform/test_ai_native_control_plane.py
 
 ## Design-first AI Native engineering
 
-The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects recent work on the Second Brain, Jev/AvalAI, agent runtimes and Hermes, Claude Code hooks, and account-aware execution to existing architecture owners and implementation steps.
+The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects work on the Second Brain, Jev/AvalAI, agent runtimes, hooks, account-aware execution, agent-team workspaces and Herdr to existing architecture owners and implementation steps.
 
 - [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
