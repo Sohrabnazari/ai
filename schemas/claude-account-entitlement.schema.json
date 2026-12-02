@@ -1,14 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/claude-account-entitlement.schema.json",
-  "title": "Claude Code account entitlement snapshot",
+  "title": "Local Claude subscription entitlement snapshot",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
-    "snapshot_id",
+    "record_type",
     "provider",
+    "product",
     "plan_tier",
+    "subscription_auth_confirmed",
+    "usage_credits_enabled",
+    "ultra_verification",
+    "weekly_usage_percent",
+    "source",
+    "local_preflight",
+    "snapshot_id",
     "auth_method",
     "api_key_env_present",
     "subscription_status",
@@ -20,8 +28,14 @@
     "usage_observed_at",
     "available_model_aliases",
     "models_observed_at",
-    "ultra_verification",
-    "models_source"
+    "models_source",
+    "observed_at",
+    "plan_source",
+    "cli",
+    "assessment",
+    "execution",
+    "usage",
+    "privacy"
   ],
   "properties": {
     "schema_version": {
@@ -29,24 +43,146 @@
     },
     "snapshot_id": {
       "type": "string",
+      "minLength": 1,
       "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
     },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
     "provider": {
-      "const": "claude-code"
+      "const": "anthropic"
     },
     "plan_tier": {
       "enum": [
-        "free",
         "pro",
         "max",
         "ultra",
+        "team",
+        "enterprise",
+        "unknown",
+        "free",
         "team_standard",
         "team_premium",
         "enterprise_seat",
         "enterprise_usage_based",
         "api_payg",
+        "max_20x"
+      ]
+    },
+    "plan_source": {
+      "enum": [
+        "unknown",
+        "operator_attested",
+        "admin_confirmed"
+      ]
+    },
+    "subscription_status": {
+      "enum": [
+        "active",
+        "trial",
+        "expired",
+        "suspended",
+        "unknown",
+        "inactive"
+      ]
+    },
+    "cli": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "version"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "assessment": {
+      "enum": [
+        "eligible",
+        "blocked",
         "unknown"
       ]
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "max_concurrent_sessions",
+        "model_capabilities_verified",
+        "api_fallback_allowed",
+        "external_provider_fallback_allowed"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "supervised",
+            "needs_human"
+          ]
+        },
+        "max_concurrent_sessions": {
+          "const": 1
+        },
+        "model_capabilities_verified": {
+          "const": false
+        },
+        "api_fallback_allowed": {
+          "const": false
+        },
+        "external_provider_fallback_allowed": {
+          "const": false
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "source",
+        "confidence"
+      ],
+      "properties": {
+        "state": {
+          "const": "unknown"
+        },
+        "source": {
+          "const": "unknown"
+        },
+        "confidence": {
+          "const": "unknown"
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_identifiers_saved",
+        "credentials_saved",
+        "raw_usage_saved"
+      ],
+      "properties": {
+        "account_identifiers_saved": {
+          "const": false
+        },
+        "credentials_saved": {
+          "const": false
+        },
+        "raw_usage_saved": {
+          "const": false
+        }
+      }
     },
     "auth_method": {
       "enum": [
@@ -95,7 +231,8 @@
       "additionalProperties": false,
       "required": [
         "confidence",
-        "source"
+        "source",
+        "capture_mode"
       ],
       "properties": {
         "confidence": {
@@ -112,6 +249,13 @@
             "claude_settings_usage",
             "team_admin",
             "unknown"
+          ]
+        },
+        "capture_mode": {
+          "enum": [
+            "manual_observation",
+            "provider_native",
+            "admin_console"
           ]
         }
       }
@@ -150,8 +294,10 @@
     "ultra_verification": {
       "enum": [
         "verified",
-        "unverified",
-        "not_applicable"
+        "temporary_limit",
+        "not_applicable",
+        "unknown",
+        "unverified"
       ]
     },
     "notes": {
@@ -161,15 +307,6 @@
     "models_source": {
       "enum": [
         "claude_code_model",
-        "unknown"
-      ]
-    },
-    "subscription_status": {
-      "enum": [
-        "active",
-        "trial",
-        "expired",
-        "suspended",
         "unknown"
       ]
     },
@@ -187,6 +324,224 @@
         "null"
       ],
       "format": "date-time"
+    },
+    "record_type": {
+      "const": "claude_subscription_entitlement_snapshot"
+    },
+    "product": {
+      "const": "claude_code"
+    },
+    "subscription_auth_confirmed": {
+      "type": "boolean"
+    },
+    "usage_credits_enabled": {
+      "enum": [
+        true,
+        false,
+        "unknown"
+      ]
+    },
+    "current_session_bar_visible": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "weekly_usage_percent": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "fable_weekly_usage_percent": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "weekly_reset_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "url",
+        "observed_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "manual_claude_settings_usage"
+        },
+        "url": {
+          "const": "https://claude.ai/settings/usage"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "local_preflight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claude_cli_found",
+        "claude_cli_version",
+        "api_key_environment_present",
+        "provider_override_environment_present"
+      ],
+      "properties": {
+        "claude_cli_found": {
+          "type": "boolean"
+        },
+        "claude_cli_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 100
+        },
+        "api_key_environment_present": {
+          "type": "boolean"
+        },
+        "provider_override_environment_present": {
+          "type": "boolean"
+        }
+      }
+    },
+    "decision": {
+      "enum": [
+        "eligible",
+        "needs_review",
+        "pause",
+        "blocked"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 240
+      },
+      "maxItems": 20
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "assessment": {
+            "const": "eligible"
+          }
+        },
+        "required": [
+          "assessment"
+        ]
+      },
+      "then": {
+        "properties": {
+          "plan_tier": {
+            "enum": [
+              "pro",
+              "max",
+              "team",
+              "enterprise"
+            ]
+          },
+          "plan_source": {
+            "enum": [
+              "operator_attested",
+              "admin_confirmed"
+            ]
+          },
+          "subscription_status": {
+            "const": "active"
+          },
+          "cli": {
+            "properties": {
+              "available": {
+                "const": true
+              },
+              "version": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "plan_tier": {
+                "const": "free"
+              }
+            },
+            "required": [
+              "plan_tier"
+            ]
+          },
+          {
+            "properties": {
+              "subscription_status": {
+                "const": "inactive"
+              }
+            },
+            "required": [
+              "subscription_status"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "assessment": {
+            "const": "blocked"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "cli": {
+            "properties": {
+              "available": {
+                "const": false
+              }
+            },
+            "required": [
+              "available"
+            ]
+          }
+        },
+        "required": [
+          "cli"
+        ]
+      },
+      "then": {
+        "properties": {
+          "cli": {
+            "properties": {
+              "version": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

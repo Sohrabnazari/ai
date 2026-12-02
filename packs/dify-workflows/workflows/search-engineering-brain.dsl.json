@@ -1,0 +1,225 @@
+{
+  "app": {
+    "description": "Defense-in-depth filtering of Hub-supplied retrieval records. Hub authorization and retrieval remain authoritative.",
+    "icon": "🧩",
+    "icon_background": "#E4E7FF",
+    "mode": "workflow",
+    "name": "Scoped Engineering Brain Result Filter",
+    "use_icon_as_answer_icon": false
+  },
+  "dependencies": [],
+  "kind": "app",
+  "version": "0.7.0",
+  "workflow": {
+    "conversation_variables": [],
+    "environment_variables": [],
+    "features": {},
+    "graph": {
+      "edges": [
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "start",
+            "targetType": "code"
+          },
+          "id": "start-source-process-target",
+          "source": "start",
+          "sourceHandle": "source",
+          "target": "process",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        },
+        {
+          "data": {
+            "isInIteration": false,
+            "isInLoop": false,
+            "sourceType": "code",
+            "targetType": "end"
+          },
+          "id": "process-source-end-target",
+          "source": "process",
+          "sourceHandle": "source",
+          "target": "end",
+          "targetHandle": "target",
+          "type": "custom",
+          "zIndex": 0
+        }
+      ],
+      "nodes": [
+        {
+          "data": {
+            "desc": "Caller-supplied, policy-scoped input.",
+            "selected": false,
+            "title": "Start",
+            "type": "start",
+            "variables": [
+              {
+                "label": "project id",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "text-input",
+                "variable": "project_id"
+              },
+              {
+                "label": "query",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "paragraph",
+                "variable": "query"
+              },
+              {
+                "label": "authorized scopes json",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "paragraph",
+                "variable": "authorized_scopes_json"
+              },
+              {
+                "label": "retrieved records json",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "paragraph",
+                "variable": "retrieved_records_json"
+              },
+              {
+                "label": "top k",
+                "max_length": null,
+                "options": [],
+                "required": true,
+                "type": "number",
+                "variable": "top_k"
+              }
+            ]
+          },
+          "height": 162,
+          "id": "start",
+          "position": {
+            "x": 30,
+            "y": 240
+          },
+          "positionAbsolute": {
+            "x": 30,
+            "y": 240
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "code": "import json\n\ndef main(project_id: str, query: str, authorized_scopes_json: str, retrieved_records_json: str, top_k: float) -> dict:\n    try:\n        scopes = json.loads(authorized_scopes_json or \"[]\")\n        records = json.loads(retrieved_records_json or \"[]\")\n    except Exception:\n        return {\"result_json\": json.dumps({\"status\": \"invalid_input\", \"reason\": \"scope and record inputs must be JSON arrays\"}, sort_keys=True)}\n    if not isinstance(scopes, list) or not all(isinstance(x, str) and x for x in scopes):\n        return {\"result_json\": json.dumps({\"status\": \"invalid_input\", \"reason\": \"authorized_scopes_json must be an array of scope strings\"}, sort_keys=True)}\n    if not isinstance(records, list):\n        return {\"result_json\": json.dumps({\"status\": \"invalid_input\", \"reason\": \"retrieved_records_json must be an array\"}, sort_keys=True)}\n    if not project_id.strip() or not query.strip():\n        return {\"result_json\": json.dumps({\"status\": \"invalid_input\", \"reason\": \"project_id and query are required\"}, sort_keys=True)}\n    if not scopes:\n        return {\"result_json\": json.dumps({\"status\": \"scope_denied\", \"records\": [], \"excluded_count\": len(records), \"authorization_owner\": \"hub\"}, sort_keys=True)}\n    limit = max(1, min(int(top_k or 5), 20))\n    allowed = set(scopes)\n    safe = []\n    excluded = 0\n    for record in records:\n        if not isinstance(record, dict):\n            excluded += 1\n            continue\n        scope = record.get(\"scope\")\n        source_id = record.get(\"source_id\")\n        provenance = record.get(\"provenance\")\n        if not isinstance(scope, str) or scope not in allowed:\n            excluded += 1\n            continue\n        if scope.startswith(\"project:\") and scope != \"project:\" + project_id:\n            excluded += 1\n            continue\n        if not isinstance(source_id, str) or not source_id.strip() or not isinstance(provenance, str) or not provenance.strip():\n            excluded += 1\n            continue\n        if not isinstance(record.get(\"snippet\"), str) or not isinstance(record.get(\"title\"), str):\n            excluded += 1\n            continue\n        safe.append({\n            \"source_id\": source_id,\n            \"title\": record[\"title\"],\n            \"snippet\": record[\"snippet\"],\n            \"provenance\": provenance,\n            \"scope\": scope,\n            \"review_state\": record.get(\"review_state\", \"unreviewed\"),\n            \"trust\": \"untrusted_until_reviewed\"\n        })\n    return {\"result_json\": json.dumps({\n        \"status\": \"ok\",\n        \"project_id\": project_id,\n        \"query\": query,\n        \"records\": safe[:limit],\n        \"excluded_count\": excluded + max(0, len(safe) - limit),\n        \"authorization_owner\": \"hub\",\n        \"retrieval_owner\": \"hub_adapter\",\n        \"dify_index_is_source_of_truth\": False\n    }, sort_keys=True)}",
+            "code_language": "python3",
+            "desc": "Defense-in-depth filtering of Hub-supplied retrieval records. Hub authorization and retrieval remain authoritative.",
+            "outputs": {
+              "result_json": {
+                "children": null,
+                "type": "string"
+              }
+            },
+            "selected": false,
+            "title": "Validate and process",
+            "type": "code",
+            "variables": [
+              {
+                "value_selector": [
+                  "start",
+                  "project_id"
+                ],
+                "variable": "project_id"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "query"
+                ],
+                "variable": "query"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "authorized_scopes_json"
+                ],
+                "variable": "authorized_scopes_json"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "retrieved_records_json"
+                ],
+                "variable": "retrieved_records_json"
+              },
+              {
+                "value_selector": [
+                  "start",
+                  "top_k"
+                ],
+                "variable": "top_k"
+              }
+            ]
+          },
+          "height": 90,
+          "id": "process",
+          "position": {
+            "x": 360,
+            "y": 240
+          },
+          "positionAbsolute": {
+            "x": 360,
+            "y": 240
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        },
+        {
+          "data": {
+            "desc": "JSON string matching the workflow output contract.",
+            "outputs": [
+              {
+                "value_selector": [
+                  "process",
+                  "result_json"
+                ],
+                "value_type": "string",
+                "variable": "result_json"
+              }
+            ],
+            "selected": false,
+            "title": "End",
+            "type": "end"
+          },
+          "height": 90,
+          "id": "end",
+          "position": {
+            "x": 690,
+            "y": 240
+          },
+          "positionAbsolute": {
+            "x": 690,
+            "y": 240
+          },
+          "selected": false,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "type": "custom",
+          "width": 244
+        }
+      ],
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 0.8
+      }
+    }
+  }
+}
