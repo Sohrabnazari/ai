@@ -117,9 +117,26 @@ These are pattern references, not an adoption decision or an assertion about cur
 
 Keep Hermes optional until a fair benchmark demonstrates value over the native workflow. Compare candidates on equivalent golden tasks, repository revisions, acceptance criteria, tool access, context budgets and concurrency. Measure accepted-task quality, rework, wall time, cost/usage, conflict rate, recovery and security outcomes. Do not select a framework based on popularity, agent count or a single successful demonstration.
 
+
+### Software Agency engineering lifecycle
+
+The Software Agency discussion distinguishes its business/opportunity pipeline from the engineering delivery lifecycle. The agency may qualify a lead, prepare a proposal and obtain client acceptance before engineering execution begins. Once a project is approved, use this adaptable nine-stage delivery sequence:
+
+1. **Discovery and intake:** clarify the request, existing system, users, constraints, desired outcome and unknowns.
+2. **Product definition:** create the PRD or lightweight brief, stories, non-goals, acceptance examples and success measures; obtain owner approval.
+3. **Research and architecture:** inspect the repository and canonical docs, compare options, define module boundaries/interfaces, record ADRs and failure/migration strategy.
+4. **UX/UI design:** define user journeys, information architecture, responsive states, accessibility and design-system constraints when the change has a user interface.
+5. **Planning and task DAG:** create dependency-aware tasks with explicit owners, file scopes, base revisions, isolated worktrees, test-impact plans, budgets and exit criteria.
+6. **Implementation:** build a thin vertical slice, use TDD and short feedback loops, and parallelize only independent tasks after shared contracts are agreed.
+7. **Testing and independent review:** run project-metadata-selected checks, capture commands and exit codes, perform relevant security/accessibility/browser checks, and keep reviewer independent from builder.
+8. **Delivery:** prepare PR, evidence, release notes and rollback plan; merge, release and deployment remain human-approved.
+9. **Knowledge compounding:** update project docs/ADRs and propose reusable skills or Brain notes only from verified evidence with scope, provenance and owner-reviewed promotion.
+
+Each stage needs explicit inputs, outputs, owner, acceptance gate, failure/return path and evidence. This is a workflow template, not a mandatory nine-agent chain; omit a stage only when the change genuinely does not need it and record why. Parallelism is allowed within a stage only for dependency-ready tasks with disjoint write scopes and isolated worktrees. Engineering OS owns task state, AI Hub owns run/policy/budget/audit state, Agent Intelligence owns role contracts, and Brain systems own scoped knowledge. Do not add a second stage engine or state store.
+
 ## 4. Agent-team workbench as a product surface
 
-The agent-team website discussion is a product/UI layer over the existing engineering platform, not a request for a second orchestration backend. Use [Software Agency OS and Multi-Agent SDLC](software-agency-os-and-multi-agent-sdlc.md) for the product/workbench design, [Software Agency Department Blueprint](software-agency-department-blueprint.md) for the department workflow and client-facing operations, and [Herdr terminal workspace](herdr-multi-agent-terminal-workspace.md) for the optional operator terminal surface.
+The agent-team website discussion is a product/UI layer over the existing engineering platform, not a request for a second orchestration backend. Use section 12 of the [AI-native discussion-to-implementation map](ai-native-discussion-to-implementation-map.md) for the agency website/workbench requirements and [Herdr terminal workspace](herdr-multi-agent-terminal-workspace.md) for the optional operator terminal surface. Keep the agency domain as a capability pack over the existing platform.
 
 A project-first workbench can expose:
 - project creation/import and project-specific configuration;
@@ -265,7 +282,7 @@ Merged means repository artifacts were accepted into the repository; it does not
 - [Dify workflow architecture](dify-workflow-orchestration.md) and [Dify implementation plan](dify-implementation-plan.md)
 - [Agent Intelligence architecture](agent-intelligence-architecture.md)
 - [AI development orchestrator](ai-development-orchestrator.md)
-- [Software Agency Department Blueprint](software-agency-department-blueprint.md), [AI-native discussion-to-implementation map](ai-native-discussion-to-implementation-map.md) and [Herdr terminal workspace](herdr-multi-agent-terminal-workspace.md)
+- [AI-native discussion-to-implementation map](ai-native-discussion-to-implementation-map.md) and [Herdr terminal workspace](herdr-multi-agent-terminal-workspace.md)
 - [Personal Visibility Agency](personal-visibility-agency.md) and [Personal Visibility OS](personal-visibility-os-architecture.md)
 - [AI-native engineering control plane](ai-native-engineering-control-plane.md)
 - [Design-first AI-native engineering playbook](design-first-ai-native-engineering-playbook.md)
