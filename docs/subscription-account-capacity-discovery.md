@@ -168,3 +168,11 @@ All snapshot, authentication, subscription, plan, usage, and runtime timestamps 
 - No API billing, API-key fallback, quota pooling, subscription-token extraction or automatic rate-limit failover.
 - No production AI Coding Hub scheduler or dashboard implementation; those remain runtime responsibilities.
 - No assumption that a provider's premium tier guarantees a specific number of parallel sessions.
+
+## Q5 follow-up — provider-neutral usage gate
+
+The P8/P7 capacity adapter is currently Claude Code-only because the P7 usage decision schema is Claude-scoped. The follow-up contract for additional provider products is documented in [provider-neutral usage gate](provider-neutral-usage-gate.md). It normalizes source, confidence, freshness and native usage windows without inventing consumer APIs or comparing provider quota units.
+
+The contract keeps plan tier separate from usage availability: a premium tier can select a workload band, but it cannot make an unknown quota available or raise concurrency. Manual UI observations remain non-authoritative; unknown/stale evidence requires human review. The Grok/Cursor shared X Subscription pool is represented by one opaque reference and is never aggregated or transferred.
+
+Phase 13 remains six canonical work packages (Q1–Q6), with 0/6 accepted complete. This Q5 follow-up adds one offline artifact set; live account verification, supported provider usage adapters and live capacity verification remain 0.
