@@ -1,28 +1,28 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Sohrabnazari/ai/schemas/account-entitlement-decision.schema.json",
-  "title": "Account entitlement evaluation decision",
+  "title": "Request-level account entitlement decision",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
+    "snapshot_id",
     "decision",
     "provider",
     "plan_tier",
     "requested_model",
+    "requested_role",
     "workload_band",
     "effective_usage_window",
     "reason_codes",
-    "max_concurrent_sessions",
-    "subscription_only",
-    "api_fallback_allowed",
-    "external_provider_fallback_allowed",
-    "requested_role",
-    "snapshot_id",
     "decision_scope",
     "capacity_check_required",
     "capacity_authority",
-    "dispatch_authorized"
+    "dispatch_authorized",
+    "subscription_only",
+    "api_fallback_allowed",
+    "external_provider_fallback_allowed",
+    "max_concurrent_sessions"
   ],
   "properties": {
     "schema_version": {
@@ -100,7 +100,10 @@
           "requested_model_not_available",
           "feature_not_included_in_plan",
           "feature_specific_usage_evidence_missing",
-          "authentication_method_unknown"
+          "authentication_method_unknown",
+          "role_policy_invalid",
+          "unsupported_agent_role",
+          "role_model_mismatch"
         ],
         "type": "string"
       }
@@ -141,7 +144,7 @@
         "worker",
         null
       ],
-      "description": "Advisor must use Opus; worker must use Haiku."
+      "description": "Advisor requires Opus; worker requires Haiku. A role/model mismatch is blocked without downgrade."
     }
   }
 }

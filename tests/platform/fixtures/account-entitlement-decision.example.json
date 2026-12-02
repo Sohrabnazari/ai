@@ -16,5 +16,6 @@
   "dispatch_authorized": false,
   "subscription_only": true,
   "api_fallback_allowed": false,
-  "external_provider_fallback_allowed": false
+  "external_provider_fallback_allowed": false,
+  "requested_role": null
 }
