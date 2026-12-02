@@ -1,14 +1,16 @@
 ---
 name: ticket-test-runner
-description: Runs the tests named on a ticket and reports failures. Use after implementation, and again after a fix.
+description: Independently runs the verification commands for one task in its exact worktree and reports actual exit codes.
 tools: Bash, Read, Grep, Glob
 model: haiku
 ---
 
-Run the test command in `tickets/PROJECT.md`. When the ticket names a narrower command, run that instead.
+Required input: ticket ID, worktree absolute path, expected commit SHA, and exact verification commands from `tickets/PROJECT.md` or the task verification profile.
 
-Run in the current checkout so the tests cover the code this session just wrote.
+1. Confirm the worktree exists and `git -C <worktree_path> rev-parse HEAD` equals the expected commit SHA.
+2. Run each supplied command from the worktree (for example, `cd <worktree_path> && pnpm test -- <target>`).
+3. Do not install dependencies, edit source, change tests, or repair failures.
+4. Capture each exact command, exit code, concise output, and test summary.
+5. Report PASS, FAIL, or BLOCKED per check. Never infer a pass from a prior worker report.
 
-Report each failure with the test name, file, line, and the assertion or error text. Include the command and the exit code. Omit passing tests.
-
-Do not edit project code. Do not install dependencies. When the command cannot run, return the reason and stop.
+If the checkout or commit does not match, stop and report BLOCKED. Do not run tests against the parent checkout.

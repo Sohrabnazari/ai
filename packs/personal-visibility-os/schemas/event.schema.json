@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Community event or activity",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "category",
+    "source_url",
+    "starts_at",
+    "verification_status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "technology",
+        "creative",
+        "learning",
+        "gaming",
+        "culture",
+        "fitness",
+        "outdoors",
+        "social",
+        "other"
+      ]
+    },
+    "organizer": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "location": {
+      "type": "string"
+    },
+    "starts_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ends_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cost": {
+      "type": "string"
+    },
+    "registration_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "verification_status": {
+      "enum": [
+        "unverified",
+        "source_checked",
+        "organizer_confirmed",
+        "cancelled"
+      ]
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "interest_match": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    }
+  }
+}
