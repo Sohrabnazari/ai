@@ -5,23 +5,16 @@
 - Added publishing/engagement approval policy, task board, ticket template, content brief, and profile audit templates.
 - Added social content and account-audit schemas with synthetic fixtures and validation gates.
 - Added AI Employees, OpenCompany, GitHub Squad, YouTube Agency, and GitHub topic research evaluation.
-- Added an optional OpenCompany employee-runtime assessment and adapter contract covering delegation, scoped memory, Temporal schedules, browser/tool boundaries, social connector gaps, exact-payload approvals, self-hosting, and maturity.
-- Added a versioned OpenCompany capability fixture and extended Personal Visibility validation with runtime-specific system-of-record, approval, browser and connector safety assertions.
-- Added optional runtime adapter instructions to the Personal Visibility installer manifest; OpenCompany remains optional and is not installed by the pack.
 - Added Phase 10 roadmap, data model, and platform integration documentation. No live account access or publication is claimed.
 
 # Changelog
 
-## Unreleased — Phase 10 Agent Intelligence & Compatibility
+## Unreleased — Personal Visibility offline rehearsal
 
-- Added provider-independent Agent Intelligence architecture, keeping AgentMemory canonical and separating roles from provider/model routing.
-- Catalogued the seven supplied prompt/agent research repositories as untrusted, metadata-only research inputs; no prompt corpus is vendored.
-- Added research provenance, license-review, quarantine, and human-promotion governance.
-- Added JSON Schema contracts for research sources, agent profiles, and compiled context packages.
-- Added a standard-library validator and synthetic research-source fixtures.
-- Added an eight-milestone Phase 10 roadmap track and progress charts; G1 is in progress and G2–G8 remain planned.
-- Reconciled Phase 9 roadmap registry states for B3, E3, and H0 with the Phase 9 documentation.
-- No live context compiler, AgentMemory schema migration, provider adapter runtime, prompt ingestion service, or evaluation engine is claimed.
+- Added an explicitly synthetic 30-day reporting fixture for LinkedIn, X, GitHub, and blog metrics.
+- Added deterministic validation for date windows, platform-native metrics, privacy/credential exclusion, and zero external writes.
+- Added CI coverage, reproducible Markdown reporting, and a charted dry-run report. Live profile auditing and publishing remain blocked pending explicit authorization.
+
 
 ## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
 
@@ -77,11 +70,3 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
-
-
-## Unreleased — Phase 10 Agent Intelligence
-
-- Add provider-neutral agent definition, context manifest, and workflow DAG schemas.
-- Add seven bounded agent profiles, anti-job and approval policies, context compilation guidance, and reusable profile/workflow templates.
-- Register the `agent-intelligence` capability pack and add validation for profile permissions, workflow dependencies, context isolation, and runtime compatibility declarations.
-- Document Phase 10 milestones, data, charts, and the explicit boundary between reusable contracts and unimplemented Hub/Engineering OS runtime services.
