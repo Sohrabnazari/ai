@@ -1,0 +1,137 @@
+{
+  "id": "personal-visibility",
+  "name": "Personal Visibility Agency",
+  "version": "0.1.0",
+  "description": "Human-governed workflows for professional profile audits, evidence-based content, community discovery, and measured social-media improvement.",
+  "dependencies": {
+    "core": "0.3.0",
+    "skills": [
+      "personal-visibility-agency"
+    ]
+  },
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install /path personal-visibility --apply",
+  "files": [
+    {
+      "source": "README.md",
+      "destination": ".ai/vendor/packs/personal-visibility/README.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/brand-strategist.md",
+      "destination": ".ai/vendor/packs/personal-visibility/agents/brand-strategist.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/content-researcher.md",
+      "destination": ".ai/vendor/packs/personal-visibility/agents/content-researcher.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/content-creator.md",
+      "destination": ".ai/vendor/packs/personal-visibility/agents/content-creator.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/editor-fact-checker.md",
+      "destination": ".ai/vendor/packs/personal-visibility/agents/editor-fact-checker.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/community-researcher.md",
+      "destination": ".ai/vendor/packs/personal-visibility/agents/community-researcher.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/distribution-analytics.md",
+      "destination": ".ai/vendor/packs/personal-visibility/agents/distribution-analytics.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/profile-audit.md",
+      "destination": ".ai/vendor/packs/personal-visibility/workflows/profile-audit.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/weekly-content-cycle.md",
+      "destination": ".ai/vendor/packs/personal-visibility/workflows/weekly-content-cycle.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/community-engagement.md",
+      "destination": ".ai/vendor/packs/personal-visibility/workflows/community-engagement.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "policies/publishing-and-engagement.md",
+      "destination": ".ai/vendor/packs/personal-visibility/policies/publishing-and-engagement.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/content-brief.md",
+      "destination": ".ai/vendor/packs/personal-visibility/templates/content-brief.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/profile-audit.md",
+      "destination": ".ai/vendor/packs/personal-visibility/templates/profile-audit.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/content-calendar.csv",
+      "destination": ".ai/vendor/packs/personal-visibility/templates/content-calendar.csv",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tasks/BOARD.md",
+      "destination": ".ai/vendor/packs/personal-visibility/tasks/BOARD.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tasks/TICKET.template.md",
+      "destination": ".ai/vendor/packs/personal-visibility/tasks/TICKET.template.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "SCHEDULE.md",
+      "destination": ".ai/vendor/packs/personal-visibility/SCHEDULE.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "policies/learning-and-corrections.md",
+      "destination": ".ai/vendor/packs/personal-visibility/policies/learning-and-corrections.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflows/performance-review.md",
+      "destination": ".ai/vendor/packs/personal-visibility/workflows/performance-review.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/weekly-report.md",
+      "destination": ".ai/vendor/packs/personal-visibility/templates/weekly-report.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/correction-record.md",
+      "destination": ".ai/vendor/packs/personal-visibility/templates/correction-record.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/voice-profile.md",
+      "destination": ".ai/vendor/packs/personal-visibility/templates/voice-profile.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "runtime/opencompany-adapter.md",
+      "destination": ".ai/vendor/packs/personal-visibility/runtime/opencompany-adapter.md",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
+}

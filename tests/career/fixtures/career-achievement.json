@@ -1,0 +1,29 @@
+{
+  "achievement_id": "ach_example-feature-delivery",
+  "title": "Reduced recurring delivery time",
+  "context": "A generic example for schema validation.",
+  "scope": "A small cross-functional product team",
+  "actions": ["Standardized a repeated workflow", "Added automated checks"],
+  "result": {
+    "description": "Reduced the measured cycle time.",
+    "metric_value": 25,
+    "metric_unit": "percent",
+    "baseline": "Example baseline",
+    "measurement_window": "Example quarter",
+    "attribution": "shared"
+  },
+  "technologies": ["TypeScript"],
+  "domain": "software engineering",
+  "confidence": "verified",
+  "source_refs": ["src_example-report"],
+  "resume_bullet": "Standardized a recurring workflow and reduced measured cycle time by 25%.",
+  "interview_story": {
+    "situation": "A repeated delivery bottleneck existed.",
+    "task": "Improve the process.",
+    "action": "Standardized the workflow and added checks.",
+    "result": "Cycle time improved.",
+    "learning": "Measure the baseline before claiming impact."
+  },
+  "confidentiality": "sanitized_shareable",
+  "updated_at": "2026-11-29"
+}

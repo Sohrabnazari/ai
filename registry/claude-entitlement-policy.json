@@ -1,5 +1,22 @@
 {
   "schema_version": "1.0.0",
+  "provider": "anthropic",
+  "billing_mode": "subscription_only",
+  "default_decision": "needs_human",
+  "max_evidence_age_hours": 168,
+  "unknown_plan_action": "needs_human",
+  "unknown_capability_action": "needs_human",
+  "ineligible_capability_action": "deny",
+  "require_verified_plan": true,
+  "require_verified_capability": true,
+  "require_claude_subscription_auth": true,
+  "api_key_fallback_allowed": false,
+  "third_party_provider_fallback_allowed": false,
+  "subscription_identity_switching_allowed": false,
+  "usage_quota_inference_allowed": false,
+  "token_estimate_as_allowance_allowed": false,
+  "usage_gate_reference": "registry/claude-recovery-policy.json",
+  "runtime_model_capability_reference": "registry/claude-runtime-capabilities.example.json",
   "policy_id": "claude-ultra-local-entitlement",
   "purpose": "Fail-closed local preflight for one Claude Ultra subscription used through the unmodified Claude Code CLI.",
   "target_plan": "ultra",
@@ -8,8 +25,16 @@
     "url": "https://claude.ai/settings/usage",
     "network_access": false,
     "credential_access": false,
-    "authoritative_for": ["user-confirmed plan tier", "user-observed weekly usage and reset", "user-observed Ultra verification indicator"],
-    "not_authoritative_for": ["future allowance", "model availability", "runtime authentication state"]
+    "authoritative_for": [
+      "user-confirmed plan tier",
+      "user-observed weekly usage and reset",
+      "user-observed Ultra verification indicator"
+    ],
+    "not_authoritative_for": [
+      "future allowance",
+      "model availability",
+      "runtime authentication state"
+    ]
   },
   "guardrails": {
     "snapshot_max_age_hours": 24,

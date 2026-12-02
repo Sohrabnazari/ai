@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/skill-routing-decision.schema.json",
+  "title": "Scope-aware skill routing decision",
+  "type": "object",
+  "required": ["schema_version", "decision_id", "task_id", "project_id", "registry_version", "authorized_scopes", "candidates", "selected_skill_ids", "loaded_skills", "created_at"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "decision_id": {"type": "string", "minLength": 1},
+    "task_id": {"type": "string", "minLength": 1},
+    "project_id": {"type": "string", "minLength": 1},
+    "registry_version": {"type": "string", "minLength": 1},
+    "authorized_scopes": {"type": "array", "minItems": 1, "items": {"enum": ["global", "project", "private"]}, "uniqueItems": true},
+    "retrieval_method": {"enum": ["metadata", "keyword", "semantic", "hybrid"]},
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["skill_id", "version", "scope", "relevance", "eligible", "reason"],
+        "properties": {
+          "skill_id": {"type": "string"},
+          "version": {"type": "string"},
+          "scope": {"enum": ["global", "project", "private"]},
+          "relevance": {"type": "number", "minimum": 0, "maximum": 1},
+          "eligible": {"type": "boolean"},
+          "reason": {"type": "string"},
+          "content_hash": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "selected_skill_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "loaded_skills": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["skill_id", "version", "load_status"],
+        "properties": {
+          "skill_id": {"type": "string"},
+          "version": {"type": "string"},
+          "content_hash": {"type": "string"},
+          "load_status": {"enum": ["loaded", "failed", "omitted_budget", "conflict"]},
+          "estimated_tokens": {"type": "integer", "minimum": 0}
+        },
+        "additionalProperties": false
+      }
+    },
+    "omissions": {"type": "array", "items": {"type": "object", "required": ["skill_id", "reason"], "properties": {"skill_id": {"type": "string"}, "reason": {"type": "string"}}, "additionalProperties": false}},
+    "created_at": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false
+}
