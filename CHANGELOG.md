@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — GraphRAG for AI-native engineering context
+
+- Extended the canonical GraphRAG guide with an engineering ontology and source mapping for requirements, ADRs, repository structure, tasks, pull requests, tests, releases and incidents.
+- Added agent-lifecycle use cases for discovery, design, planning, implementation, verification, review and incident analysis, plus a provenance-bearing context-compiler contract.
+- Clarified the distinct ownership of Graphify code graphs, Brain GraphRAG and the LLM Wiki; added a bounded, golden-query-gated implementation order.
+- Updated the discussion-to-implementation map and README navigation; removed the redundant duplicate GraphRAG architecture document. Documentation only; no runtime or measured engineering benefit is claimed.
+
 ## Unreleased — Claude parallel max: sub-agent fan-out and agent teams
 
 - Added the `claude-parallel-max` pack and skill: a three-lane policy (read-only Haiku fan-out up to the sub-agent limit, writer workers at the existing cap, opt-in agent teams of 3 to 5).
