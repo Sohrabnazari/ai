@@ -20,6 +20,7 @@ providers/gemini/                 Gemini settings and GEMINI.md
 providers/grok/                   Grok workflow and the rules pointer
 packs/frontend/                   frontend pack
 packs/review-loop/                review-loop pack; declares a dependency on frontend
+packs/agent-intelligence/          agent profiles, policies, context, and workflows
 skills/                           skills for npx skills add; not copied into every pack
 installer/                        copy-into.sh and the ownership notes
 registry/                         pack, provider, and skill index
@@ -152,7 +153,9 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The platform roadmap tracks 37 milestones: 1 merged, 7 open draft PRs, 7 in progress, and 22 planned. Career Intelligence is a separate six-phase workstream (I1–I6); I1 is staged in this draft PR. CI validates its schemas and pack with `python3 tests/career/validate.py`.
+The machine-readable roadmap tracks 41 milestones: 1 merged foundation, 8 open draft-PR milestones (Phases 2–8), 15 active contract milestones across Phases 9–10, and 17 planned milestones. CI validates the platform, Phase 9, Agent Intelligence, and roadmap contracts.
+
+The [Phase 10 Agent Intelligence plan](docs/agent-intelligence-plan.md) defines provider-neutral agent profiles, anti-jobs, context compilation, delegated workflow DAGs, approval boundaries, runtime compatibility, and evaluation templates. It is a contract/pack layer, not a live orchestration service.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -161,15 +164,4 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap currently tracks 37 milestones: 1 merged, 7 represented by open draft PRs, 7 active on implementation branches, and 22 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
-
-
-## Career Intelligence capability
-
-A private, evidence-backed career workflow is available as a reusable pack and skill. It covers a canonical career profile, achievement evidence bank, job evaluation, AIHawk discovery integration, LinkedIn profile/content workflows, tailored applications, and application outcome tracking. Real career records remain in a private Brain; this repository contains only generic schemas and blank templates.
-
-- [Career Intelligence architecture](docs/career-intelligence-architecture.md)
-- [Six-phase delivery plan and progress chart](docs/career-intelligence-roadmap.md)
-- [Career Intelligence skill](skills/career-intelligence/SKILL.md)
-
-Install the skill with `npx skills add Sohrabnazari/ai --skill career-intelligence -y` or install the capability pack with `python3 installer/manage.py install /path career-intelligence --apply`.
+The platform roadmap currently tracks 41 milestones: 1 merged, 8 represented by open draft PRs (Phases 2–8), 15 active on implementation branches (Phase 9 and Phase 10), and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.

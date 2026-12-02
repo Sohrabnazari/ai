@@ -4,7 +4,7 @@ Status: consolidated roadmap. Phase states distinguish merged work, open draft P
 
 ## Current repository delivery status
 
-The reusable template foundation is on main. Six template-engineering milestones remain in the stacked draft-PR sequence. Global Brain, Engineering OS, and Hub contracts are progressing on implementation branches; this branch adds the Career Intelligence I1 foundation as a separate private-domain capability.
+The reusable template foundation is on main. Phases 2–7 are represented by six open stacked draft PRs. Phase 8 has two parallel capability-pack draft PRs (#11 and #12). Phase 9 adds Brain ingestion, ownership concurrency, and Hub preflight contracts; Phase 10 adds Agent Intelligence contracts.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
@@ -17,7 +17,9 @@ The reusable template foundation is on main. Six template-engineering milestones
 | Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
 | Global Brain | 8 | 2 in progress, 6 planned | B1–B2 in this branch; B3–B8 planned |
 | Engineering OS | 9 | 2 in progress, 7 planned | E1–E2 in this branch; E3–E9 planned |
-| Remote hub runtime | 7 | Planned | H0–H6 in remote-hub implementation plan |
+| Remote hub runtime | 7 | H0 in progress; H1–H6 planned | H0 evidence protocol; runtime experiments pending |
+| Phase 8 capability expansion | 2 | Draft PR | #11 Architecture Learning Lab; #12 Production Engineering |
+| Phase 10 Agent Intelligence | 8 | In progress | K1–K8 contract artifacts on the Phase 10 branch |
 
 ## Delivery dependency graph
 
@@ -100,19 +102,19 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **37 milestones**, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **41 milestones**, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
-- 7 open draft-PR milestones (F2–F7 and I1).
-- 7 active milestones across the contract implementation branches (B1, B2, B3, E1, E2, E3, H0).
-- 22 planned milestones.
+- 8 open draft-PR milestones (F2–F7 and J1–J2).
+- 15 active milestones across the contract implementation branches (B1–B3, E1–E3, H0, K1–K8).
+- 17 planned milestones.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 22
-  bar [1, 7, 7, 22]
+  y-axis "Milestones" 0 --> 20
+  bar [1, 8, 15, 17]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
@@ -150,36 +152,51 @@ The chart measures contract-artifact delivery only. It is not a runtime completi
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged foundation | 1 | 3.2% |
-| Open stacked draft PR milestones | 7 | 18.9% |
-| Active implementation milestones | 7 | 18.9% |
-| Planned milestones | 22 | 59.5% |
-| **Total** | **37** | **100%** |
+| Merged foundation | 1 | 2.4% |
+| Open draft PR milestones | 8 | 19.5% |
+| Active implementation milestones | 15 | 36.6% |
+| Planned milestones | 17 | 41.5% |
+| **Total** | **41** | **100%** |
 
 Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
 
 
-## Career Intelligence track — six phases
+## Phase 10 — Agent Intelligence and delegated workflows
 
-Career Intelligence is a private Global Brain capability. This repository contains reusable contracts, blank templates, and workflows only. Real CVs, work history, recruiter contacts, applications, and interview notes stay in the user's private Brain.
+Phase 10 adds provider-neutral agent profiles, explicit anti-jobs, bounded context manifests, delegated workflow DAGs, runtime compatibility declarations, approval boundaries, operational metrics, and reusable templates. See [the Phase 10 plan](agent-intelligence-plan.md).
 
-| Phase | Scope | State |
-|---|---|---|
-| I1 | Domain foundation, privacy policy, schemas, pack, skill, and blank templates | Draft PR |
-| I2 | Private career Brain, source ingestion, achievement bank, resume variants | Planned |
-| I3 | Job discovery, deduplication, AIHawk adapter | Planned |
-| I4 | LinkedIn profile, interview story bank, and content workflows | Planned |
-| I5 | Job-fit evaluation, gap analysis, tailored CV and cover letters | Planned |
-| I6 | Application CRM, contacts, follow-ups, interview feedback, analytics | Planned |
+| Milestone | Deliverable | State | Exit evidence |
+|---|---|---|---|
+| K1 | Agent definition schema and registry | In progress | Schema, seven example profiles, registry, validator |
+| K2 | Specialist profiles, anti-jobs, and permissions | In progress | Seven role profiles and policy documents; host enforcement remains future work |
+| K3 | Context manifest and compiler policy | In progress | Context schema, fixture, and compiler contract; retrieval service not implemented |
+| K4 | Delegation DAG and workflow contract | In progress | Workflow schema and feature-delivery DAG; scheduler not implemented |
+| K5 | Runtime compatibility matrix | In progress | Five documented projections; OpenCode explicitly unverified |
+| K6 | Action-bound approval integration | In progress | Approval policy contract; API not implemented |
+| K7 | Usage, audit, and operations metrics | In progress | Required evidence/metrics defined; telemetry pipeline not implemented |
+| K8 | Templates and evaluation contract | In progress | Profile/workflow templates and contract validator; runtime evaluator not implemented |
+
+### Phase 10 progress
+
+- Contract artifacts: 8/8 (100%) on this branch, pending CI and owner review.
+- Runtime implementation/verification: 0/8 (0%).
+- Owner review and merge: pending.
+- No overall completion percentage is claimed; contract coverage is not runtime completion.
 
 ~~~mermaid
 xychart-beta
-  title "Career Intelligence phases by delivery state"
-  x-axis ["Draft PR", "Planned"]
-  y-axis "Phases" 0 --> 6
-  bar [1, 5]
+  title "Phase 10 contract artifact coverage"
+  x-axis ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"]
+  y-axis "Contract coverage (%)" 0 --> 100
+  bar [100, 100, 100, 100, 100, 100, 100, 100]
 ~~~
 
-**Career progress: 1/6 phases (16.7%) has implementation in the review branch.** I1 awaits review and merge; I2-I6 are planned. This is a phase-count indicator, not effort-weighted progress or production readiness.
+~~~mermaid
+xychart-beta
+  title "Phase 10 runtime verification"
+  x-axis ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"]
+  y-axis "Runtime verification (%)" 0 --> 100
+  bar [0, 0, 0, 0, 0, 0, 0, 0]
+~~~
 
-Detailed plan: docs/career-intelligence-roadmap.md. Domain and privacy boundaries: docs/career-intelligence-architecture.md.
+The phase does not add an agent runner, context retrieval service, distributed scheduler, provider execution adapter, worker fleet, approval API, or runtime database to this repository.

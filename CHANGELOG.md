@@ -65,3 +65,11 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+## Unreleased — Phase 10 Agent Intelligence
+
+- Add provider-neutral agent definition, context manifest, and workflow DAG schemas.
+- Add seven bounded agent profiles, anti-job and approval policies, context compilation guidance, and reusable profile/workflow templates.
+- Register the `agent-intelligence` capability pack and add validation for profile permissions, workflow dependencies, context isolation, and runtime compatibility declarations.
+- Document Phase 10 milestones, data, charts, and the explicit boundary between reusable contracts and unimplemented Hub/Engineering OS runtime services.

@@ -34,7 +34,8 @@ The registry is `registry/packs.json`. Every registered pack has a manifest vali
 
 - frontend: reusable frontend workflows and templates.
 - review-loop: review and evidence workflows; declares frontend as a dependency.
-- production-engineering: placeholder only; not registered or installable.
+- agent-intelligence: provider-neutral role profiles, anti-jobs, context/workflow contracts, and templates.
+- production-engineering: placeholder only on this branch; not registered or installable. The separate Phase 8 draft PR #12 contains the expanded team pack.
 
 The dependency graph is acyclic. The safe installer resolves dependencies recursively and installs dependencies before dependents.
 
@@ -52,6 +53,10 @@ Pack files are staged under `.ai/vendor/packs/<pack-id>/`. The project lockfile 
 The manager supports plan, dry-run install, explicit install --apply, status, and rollback. It rejects path traversal, duplicate destinations, unknown packs, dependency cycles, unowned existing files, and locally modified or symlinked managed paths. A conflict aborts before any write. Apply uses temporary files, backups, and atomic replacement.
 
 Rollback checks the transaction lockfile, installed file hashes, and backup hashes before restoring anything. A post-install local edit blocks the entire rollback instead of being overwritten or partially restored.
+
+## Agent intelligence boundary
+
+The registered `agent-intelligence` pack owns reusable role profiles, anti-jobs, context/workflow contracts, and templates. The Engineering OS remains the sole task lifecycle owner; the AI Coding Hub owns runtime sessions, orchestration, provider routing, usage, and run attempts. Agent profiles cannot widen host permissions. Context compilation, workflow scheduling, provider execution, and approval APIs are specified but not implemented in this distribution repository.
 
 ## Remote AI hub boundary
 

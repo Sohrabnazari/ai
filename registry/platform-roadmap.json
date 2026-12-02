@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Career Intelligence has a separate six-phase C1-C6 delivery track.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -245,69 +245,81 @@
       ]
     },
     {
-      "id": "career-intelligence",
-      "name": "Career Intelligence",
+      "id": "phase-8-capability-expansion",
+      "name": "Phase 8 capability expansion (parallel draft PRs)",
       "items": [
         {
-          "id": "I1",
-          "title": "Career domain foundation, private-data policy, schemas, skill, and capability pack",
+          "id": "J1",
+          "title": "Architecture Learning Lab capability pack",
           "state": "draft_pr",
-          "evidence": "feat/career-intelligence-application-system-sync-2026-11-29",
+          "evidence": "PR #11",
           "depends_on": [
-            "F4",
-            "B1",
-            "B2"
+            "F7"
           ]
         },
         {
-          "id": "I2",
-          "title": "Private career Brain, source ingestion, and achievement evidence bank",
-          "state": "planned",
+          "id": "J2",
+          "title": "Production Engineering team capability pack",
+          "state": "draft_pr",
+          "evidence": "PR #12",
           "depends_on": [
-            "I1",
-            "B3",
-            "B5"
-          ]
-        },
-        {
-          "id": "I3",
-          "title": "Job discovery, deduplication, and AIHawk adapter",
-          "state": "planned",
-          "depends_on": [
-            "I2"
-          ]
-        },
-        {
-          "id": "I4",
-          "title": "LinkedIn profile, story bank, and content workflows",
-          "state": "planned",
-          "depends_on": [
-            "I2"
-          ]
-        },
-        {
-          "id": "I5",
-          "title": "Job evaluation and tailored application preparation",
-          "state": "planned",
-          "depends_on": [
-            "I3",
-            "I4"
-          ]
-        },
-        {
-          "id": "I6",
-          "title": "Application CRM, interview feedback, and analytics",
-          "state": "planned",
-          "depends_on": [
-            "I5"
+            "F7"
           ]
         }
       ]
     },
     {
       "id": "agent-intelligence",
-      "name": "Agent Intelligence & Compatibility (Phase 10)",
+      "name": "Phase 10 \u2014 Agent Intelligence and delegated workflows",
       "items": [
+        {
+          "id": "K1",
+          "title": "Agent definition schema and versioned registry",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "K2",
+          "title": "Specialist profiles, anti-jobs, and permission contracts",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "K3",
+          "title": "Context manifest and compilation policy",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "K4",
+          "title": "Delegation DAG and workflow contract",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "K5",
+          "title": "Provider/runtime compatibility matrix",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "K6",
+          "title": "Engineering OS approval integration contract",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "K7",
+          "title": "Usage, audit, and operations metrics contract",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "K8",
+          "title": "Agent/workflow templates and evaluation contract",
+          "state": "in_progress",
+          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
         {
           "id": "G1",
           "title": "Research source catalog and governance",
@@ -375,6 +387,66 @@
             "G1",
             "B3",
             "B6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "career-intelligence",
+      "name": "Career Intelligence",
+      "items": [
+        {
+          "id": "I1",
+          "title": "Career domain foundation, private-data policy, schemas, skill, and capability pack",
+          "state": "draft_pr",
+          "evidence": "feat/career-intelligence-application-system-sync-2026-11-29",
+          "depends_on": [
+            "F4",
+            "B1",
+            "B2"
+          ]
+        },
+        {
+          "id": "I2",
+          "title": "Private career Brain, source ingestion, and achievement evidence bank",
+          "state": "planned",
+          "depends_on": [
+            "I1",
+            "B3",
+            "B5"
+          ]
+        },
+        {
+          "id": "I3",
+          "title": "Job discovery, deduplication, and AIHawk adapter",
+          "state": "planned",
+          "depends_on": [
+            "I2"
+          ]
+        },
+        {
+          "id": "I4",
+          "title": "LinkedIn profile, story bank, and content workflows",
+          "state": "planned",
+          "depends_on": [
+            "I2"
+          ]
+        },
+        {
+          "id": "I5",
+          "title": "Job evaluation and tailored application preparation",
+          "state": "planned",
+          "depends_on": [
+            "I3",
+            "I4"
+          ]
+        },
+        {
+          "id": "I6",
+          "title": "Application CRM, interview feedback, and analytics",
+          "state": "planned",
+          "depends_on": [
+            "I5"
           ]
         }
       ]
@@ -882,8 +954,8 @@
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 12,
-    "in_progress": 26,
+    "draft_pr": 14,
+    "in_progress": 34,
     "planned": 55
   }
 }

@@ -1,151 +1,226 @@
 #!/usr/bin/env python3
-"""Validate Agent Intelligence research metadata and provider-independent contracts."""
+"""Validate provider-neutral agent profiles, context manifests, workflows, and evaluations."""
 
 from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
-from urllib.parse import urlparse
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCES = ROOT / "registry" / "agent-research-sources.json"
-SOURCE_SCHEMA = ROOT / "schemas" / "agent-research-source.schema.json"
-PROFILE_SCHEMA = ROOT / "schemas" / "agent-profile.schema.json"
-CONTEXT_SCHEMA = ROOT / "schemas" / "context-package.schema.json"
-SOURCE_FIXTURE = ROOT / "tests" / "platform" / "fixtures" / "agent-research-sources.json"
-PROFILE_FIXTURE = ROOT / "tests" / "platform" / "fixtures" / "agent-profile.json"
-CONTEXT_FIXTURE = ROOT / "tests" / "platform" / "fixtures" / "context-package.json"
-EXPECTED_REPOSITORIES = {
-    "asgeirtj/system_prompts_leaks",
-    "x1xhlol/system-prompts-and-models-of-ai-tools",
-    "elder-plinius/CL4R1T4S",
-    "Piebald-AI/claude-code-system-prompts",
-    "Piebald-AI/tweakcc",
-    "Leonxlnx/agentic-ai-prompt-research",
-    "marckrenn/claude-code-changelog",
-}
-ROLES = {"advisor", "coordinator", "explorer", "implementer", "reviewer", "verifier", "knowledge-curator"}
-ACCESS = {"read-only", "scoped-write", "verification-only", "orchestration-only"}
+SCHEMAS = ROOT / "schemas"
 
 
 def fail(message: str) -> None:
-    raise SystemExit(f"agent intelligence validation failed: {message}")
+    print(f"agent intelligence validation failed: {message}", file=sys.stderr)
+    raise SystemExit(1)
 
 
-def read_json(path: Path) -> dict:
+def load(path: Path) -> Any:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
-        fail(f"cannot read valid JSON from {path.relative_to(ROOT)}: {error}")
+        fail(f"cannot load {path.relative_to(ROOT)}: {error}")
 
 
-def validate_registry(document: dict, expected: set[str] | None = None) -> None:
-    if document.get("schema_version") != "1.0.0":
-        fail("unsupported research registry schema_version")
-    sources = document.get("sources")
-    if not isinstance(sources, list) or not sources:
-        fail("sources must be a non-empty array")
-    ids: set[str] = set()
-    repositories: set[str] = set()
-    for source in sources:
-        required = {
-            "id", "repository", "url", "category", "priority", "research_use",
-            "trust", "review_state", "license_status", "intake_mode", "runtime_dependency",
-        }
-        if not isinstance(source, dict) or not required.issubset(source):
-            fail("source is missing required metadata fields")
-        if not re.fullmatch(r"[a-z0-9-]+", source["id"]):
-            fail(f"invalid source id: {source['id']}")
-        if source["id"] in ids:
-            fail(f"duplicate source id: {source['id']}")
-        ids.add(source["id"])
-        if source["repository"] in repositories:
-            fail(f"duplicate repository: {source['repository']}")
-        repositories.add(source["repository"])
-        parsed = urlparse(source["url"])
-        if parsed.scheme != "https" or parsed.netloc != "github.com":
-            fail(f"source URL must be an HTTPS GitHub URL: {source['url']}")
-        if source["priority"] not in {"high", "medium", "low"}:
-            fail(f"invalid priority: {source['repository']}")
-        if source["trust"] != "untrusted":
-            fail(f"new research source must remain untrusted: {source['repository']}")
-        if source["review_state"] != "unreviewed":
-            fail(f"initial source registry must not claim review: {source['repository']}")
-        if source["license_status"] not in {"unknown", "verified", "restricted", "not_applicable"}:
-            fail(f"invalid license status: {source['repository']}")
-        if source["runtime_dependency"] is not False:
-            fail(f"research sources cannot become runtime dependencies: {source['repository']}")
-        if source["intake_mode"] not in {"metadata-only", "manual-experiment-only"}:
-            fail(f"invalid intake mode: {source['repository']}")
-    if expected is not None and repositories != expected:
-        fail(f"repository set mismatch: expected {sorted(expected)}, got {sorted(repositories)}")
+def validate(value: Any, schema: dict[str, Any], path: str = "$") -> None:
+    expected = schema.get("type")
+    checks = {
+        "object": lambda item: isinstance(item, dict),
+        "array": lambda item: isinstance(item, list),
+        "string": lambda item: isinstance(item, str),
+        "integer": lambda item: isinstance(item, int) and not isinstance(item, bool),
+        "number": lambda item: isinstance(item, (int, float)) and not isinstance(item, bool),
+        "boolean": lambda item: isinstance(item, bool),
+    }
+    if expected and not checks[expected](value):
+        raise ValueError(f"{path}: expected {expected}")
+    if "const" in schema and value != schema["const"]:
+        raise ValueError(f"{path}: expected {schema['const']!r}")
+    if "enum" in schema and value not in schema["enum"]:
+        raise ValueError(f"{path}: invalid enum value {value!r}")
+    if isinstance(value, str):
+        if len(value) < schema.get("minLength", 0) or len(value) > schema.get("maxLength", float("inf")):
+            raise ValueError(f"{path}: string length out of range")
+        if "pattern" in schema and not re.search(schema["pattern"], value):
+            raise ValueError(f"{path}: pattern mismatch")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if value < schema.get("minimum", float("-inf")) or value > schema.get("maximum", float("inf")):
+            raise ValueError(f"{path}: number out of range")
+    if isinstance(value, list):
+        if len(value) < schema.get("minItems", 0):
+            raise ValueError(f"{path}: too few items")
+        if schema.get("uniqueItems") and len({json.dumps(item, sort_keys=True) for item in value}) != len(value):
+            raise ValueError(f"{path}: duplicate items")
+        if "items" in schema:
+            for index, item in enumerate(value):
+                validate(item, schema["items"], f"{path}[{index}]")
+    if isinstance(value, dict):
+        missing = set(schema.get("required", [])) - set(value)
+        if missing:
+            raise ValueError(f"{path}: missing {sorted(missing)}")
+        properties = schema.get("properties", {})
+        if schema.get("additionalProperties") is False:
+            extra = set(value) - set(properties)
+            if extra:
+                raise ValueError(f"{path}: unexpected properties {sorted(extra)}")
+        for key, item in value.items():
+            if key in properties:
+                validate(item, properties[key], f"{path}.{key}")
 
 
-def validate_profile(profile: dict) -> None:
-    required = {"schema_version", "agent_id", "version", "role", "description", "capabilities", "default_access", "provider_adapters"}
-    if not required.issubset(profile):
-        fail(f"agent profile missing fields: {sorted(required - set(profile))}")
-    if profile["schema_version"] != "1.0.0" or not re.fullmatch(r"[a-z0-9-]+", profile["agent_id"]):
-        fail("invalid agent profile schema version or ID")
-    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", profile["version"]):
-        fail("agent profile version must be semantic version X.Y.Z")
-    if profile["role"] not in ROLES or profile["default_access"] not in ACCESS:
-        fail("agent profile role or default access is invalid")
-    if not isinstance(profile["provider_adapters"], list):
-        fail("provider_adapters must be an array")
-    for adapter in profile["provider_adapters"]:
-        if adapter.get("status") not in {"supported", "partial", "experimental", "unsupported"}:
-            fail("provider adapter status is invalid")
-    if "model_route" in profile and profile["model_route"] == profile["role"]:
-        fail("model route must not be used as the stable role identifier")
+def validate_against(instance: Any, schema_path: Path, label: str) -> None:
+    schema = load(schema_path)
+    if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
+        fail(f"{schema_path.name}: expected JSON Schema Draft 2020-12")
+    try:
+        validate(instance, schema, label)
+    except (ValueError, TypeError, KeyError, OverflowError) as error:
+        fail(f"{label}: {error}")
 
 
-def validate_context_package(package: dict) -> None:
-    required = {"schema_version", "package_id", "project_id", "agent_id", "task_ref", "scopes", "compiler_version", "created_at", "budget", "items", "omissions"}
-    if not required.issubset(package):
-        fail(f"context package missing fields: {sorted(required - set(package))}")
-    if package["schema_version"] != "1.0.0":
-        fail("unsupported context package schema version")
-    scopes = set(package["scopes"])
-    if not scopes or not scopes.issubset({"global", "project", "private"}):
-        fail("context package scopes are invalid")
-    budget = package["budget"]
-    if budget.get("unit") != "tokens" or budget.get("used", 0) > budget.get("limit", -1):
-        fail("context package token budget is invalid or exceeded")
-    for item in package["items"]:
-        if item.get("scope") not in scopes:
-            fail(f"context item scope is not authorized by package: {item.get('source_id')}")
-        if item.get("trust") not in {"untrusted", "reviewed", "verified"}:
-            fail(f"context item trust state is invalid: {item.get('source_id')}")
+def assert_acyclic(graph: dict[str, list[str]], label: str) -> None:
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def visit(node: str) -> None:
+        if node in visiting:
+            raise ValueError(f"{label}: dependency cycle at {node}")
+        if node in visited:
+            return
+        visiting.add(node)
+        for dependency in graph[node]:
+            if dependency not in graph:
+                raise ValueError(f"{label}: unknown dependency {dependency}")
+            visit(dependency)
+        visiting.remove(node)
+        visited.add(node)
+
+    for node in graph:
+        visit(node)
+
+
+def safe_repo_path(value: str) -> Path:
+    path = Path(value)
+    if not value or path.is_absolute() or ".." in path.parts:
+        fail(f"unsafe repository path: {value!r}")
+    return ROOT / path
 
 
 def main() -> None:
-    registry = read_json(SOURCES)
-    source_schema = read_json(SOURCE_SCHEMA)
-    profile_schema = read_json(PROFILE_SCHEMA)
-    context_schema = read_json(CONTEXT_SCHEMA)
-    source_fixture = read_json(SOURCE_FIXTURE)
-    profile_fixture = read_json(PROFILE_FIXTURE)
-    context_fixture = read_json(CONTEXT_FIXTURE)
+    agent_schema = SCHEMAS / "agent-definition.schema.json"
+    workflow_schema = SCHEMAS / "agent-workflow.schema.json"
+    context_schema = SCHEMAS / "agent-context.schema.json"
+    evaluation_schema = SCHEMAS / "agent-evaluation.schema.json"
 
-    draft = "https://json-schema.org/draft/2020-12/schema"
-    for name, schema in (("research source", source_schema), ("agent profile", profile_schema), ("context package", context_schema)):
-        if schema.get("$schema") != draft or schema.get("type") != "object":
-            fail(f"{name} schema must be a Draft 2020-12 object schema")
-    if not {"agent_id", "role", "provider_adapters"}.issubset(profile_schema.get("properties", {})):
-        fail("agent profile schema is missing core properties")
-    if not {"project_id", "scopes", "budget", "items", "omissions"}.issubset(context_schema.get("properties", {})):
-        fail("context package schema is missing scope/budget/provenance properties")
+    registry = load(ROOT / "registry" / "agents.json")
+    if registry.get("schema_version") != "1.0.0":
+        fail("unsupported agent registry version")
+    profiles: dict[str, dict[str, Any]] = {}
+    for entry in registry.get("profiles", []):
+        agent_id = entry.get("id", "")
+        if agent_id in profiles:
+            fail(f"duplicate agent id: {agent_id}")
+        relative = safe_repo_path(entry.get("path", ""))
+        profile = load(relative)
+        validate_against(profile, agent_schema, str(relative.relative_to(ROOT)))
+        if profile["id"] != agent_id or profile["version"] != entry["version"]:
+            fail(f"registry/profile identity mismatch: {agent_id}")
+        if not profile["responsibilities"] or not profile["anti_jobs"]:
+            fail(f"{agent_id}: responsibilities and anti_jobs are mandatory")
+        permissions = profile["permissions"]
+        if permissions["git"]["push"] or permissions["git"]["merge"]:
+            fail(f"{agent_id}: profiles cannot grant push or merge")
+        if permissions["secrets"]["access"] != "none":
+            fail(f"{agent_id}: example profiles must not grant secret access")
+        if set(permissions["tools"]["allow"]) & set(permissions["tools"]["deny"]):
+            fail(f"{agent_id}: tool allow/deny lists overlap")
+        if profile["role"] in {"coordinator", "architect", "analyst", "test_engineer", "reviewer", "operations_monitor"}:
+            if permissions["filesystem"]["mode"] not in {"none", "read_only"}:
+                fail(f"{agent_id}: non-builder role must not have filesystem write access")
+        if profile["role"] == "reviewer" and permissions["filesystem"]["mode"] != "read_only":
+            fail(f"{agent_id}: reviewer must be read-only")
+        if profile["role"] == "implementer":
+            if permissions["filesystem"]["mode"] != "scoped_write" or permissions["filesystem"].get("write_scope") != "task_owner_files":
+                fail(f"{agent_id}: implementer must be restricted to task owner_files")
+        profiles[agent_id] = profile
 
-    validate_registry(registry, EXPECTED_REPOSITORIES)
-    validate_registry(source_fixture)
-    validate_profile(profile_fixture)
-    validate_context_package(context_fixture)
-    print(
-        f"Validated {len(registry['sources'])} research sources, "
-        "one agent profile fixture, one context package fixture, and three schema contracts."
-    )
+    if not profiles:
+        fail("agent registry is empty")
+
+    workflow_registry = load(ROOT / "registry" / "agent-workflows.json")
+    workflows = workflow_registry.get("workflows", [])
+    if not workflows:
+        fail("workflow registry is empty")
+    for entry in workflows:
+        relative = safe_repo_path(entry.get("path", ""))
+        workflow = load(relative)
+        validate_against(workflow, workflow_schema, str(relative.relative_to(ROOT)))
+        if workflow["id"] != entry["id"]:
+            fail(f"workflow registry identity mismatch: {entry['id']}")
+        steps = workflow["steps"]
+        step_ids = [step["id"] for step in steps]
+        if len(step_ids) != len(set(step_ids)):
+            fail(f"{workflow['id']}: duplicate step id")
+        step_map = {step["id"]: step for step in steps}
+        graph = {step["id"]: step["depends_on"] for step in steps}
+        try:
+            assert_acyclic(graph, workflow["id"])
+        except ValueError as error:
+            fail(str(error))
+        for step in steps:
+            if step["agent_id"] not in profiles:
+                fail(f"{workflow['id']}/{step['id']}: unknown agent {step['agent_id']}")
+            if step["write_scope"] == "task_owner_files" and profiles[step["agent_id"]]["role"] != "implementer":
+                fail(f"{workflow['id']}/{step['id']}: only implementers may receive write scope")
+            if step["action"] == "implement" and step["approval_before"] != "human_plan":
+                fail(f"{workflow['id']}: implementation requires prior human plan approval")
+            if step["action"] == "handoff" and step["approval_before"] != "action_bound_human":
+                fail(f"{workflow['id']}: external handoff requires action-bound human approval")
+            if any(dependency not in step_map for dependency in step["depends_on"]):
+                fail(f"{workflow['id']}/{step['id']}: unknown dependency")
+
+    context = load(ROOT / "tests" / "platform" / "fixtures" / "agent-context.json")
+    validate_against(context, context_schema, "agent-context.json")
+    if context["budget"]["estimated_tokens"] > context["budget"]["max_tokens"]:
+        fail("context fixture exceeds its token budget")
+    if any(section["sensitivity"] in {"confidential", "restricted"} and section["included"] for section in context["sections"]):
+        fail("context fixture includes confidential or restricted material")
+
+    evaluation_registry = load(ROOT / "registry" / "agent-evaluations.json")
+    evaluations = evaluation_registry.get("evaluations", [])
+    if not evaluations:
+        fail("evaluation registry is empty")
+    for entry in evaluations:
+        evaluation = load(safe_repo_path(entry["path"]))
+        validate_against(evaluation, evaluation_schema, entry["path"])
+        if evaluation["evaluation_id"] != entry["id"]:
+            fail("evaluation registry identity mismatch")
+        if evaluation["runtime_status"] != entry["runtime_status"] or evaluation["result"] != entry["result"]:
+            fail("evaluation registry status mismatch")
+        if evaluation["profile_ref"] not in {item["path"] for item in registry["profiles"]}:
+            fail("evaluation references an unknown profile")
+        if evaluation["workflow_ref"] not in {item["path"] for item in workflow_registry["workflows"]}:
+            fail("evaluation references an unknown workflow")
+
+    runtime_matrix = load(ROOT / "registry" / "agent-runtime-compatibility.json")
+    runtime_ids = {runtime["id"] for runtime in runtime_matrix["runtimes"]}
+    if not {"claude", "codex", "cursor", "gemini", "grok", "opencode"}.issubset(runtime_ids):
+        fail("runtime matrix must include documented providers and the OpenCode evaluation target")
+    opencode = next(runtime for runtime in runtime_matrix["runtimes"] if runtime["id"] == "opencode")
+    if opencode["status"] != "planned_unverified":
+        fail("OpenCode must remain explicitly unverified until adapter tests pass")
+
+    metrics = load(ROOT / "registry" / "agent-metrics.json")
+    metric_ids = [metric["id"] for metric in metrics.get("metrics", [])]
+    if not metric_ids or len(metric_ids) != len(set(metric_ids)):
+        fail("agent metrics registry is empty or contains duplicate IDs")
+    if metrics.get("source_of_truth", "").find("UsageEvent") < 0:
+        fail("metrics must derive from the existing UsageEvent source of truth")
+
+    print(f"Validated {len(profiles)} agent profiles, {len(workflows)} workflow(s), context isolation, {len(evaluations)} evaluation(s), and runtime/metrics declarations.")
 
 
 if __name__ == "__main__":

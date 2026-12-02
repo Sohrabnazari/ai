@@ -57,59 +57,29 @@ class InstallerTests(unittest.TestCase):
   source.write_text("base v2");self.runcli("install",self.target,"base","--apply")
   dest=self.target/".ai/vendor/packs/base/payload.txt";self.assertEqual(dest.read_text(),"base v2")
   self.runcli("rollback",self.target);self.assertEqual(dest.read_text(),"base content")
-
- def test_registered_multi_agent_pack_install_and_rollback(self):
-  # Exercise the real registered pack against a temporary target, not a mocked catalog.
-  env=dict(os.environ,AI_TEMPLATE_ROOT=str(SCRIPT.parents[1]))
-  def run_real(*args):
-   r=subprocess.run(["python3",str(SCRIPT),*map(str,args)],env=env,text=True,capture_output=True)
-   if r.returncode:self.fail(r.stdout+r.stderr)
-   return r
-  self.assertIn("multi-agent-orchestration",run_real("plan",self.target,"multi-agent-orchestration").stdout)
-  run_real("install",self.target,"multi-agent-orchestration","--apply")
-  pack_root=self.target/".ai/vendor/packs/multi-agent-orchestration"
-  expected={"README.md","team-operating-model.md","benchmark-protocol.md","research-assessment.md","roadmap.md","hermes-runtime-integration.md"}
-  self.assertEqual({p.name for p in pack_root.iterdir()},expected)
-  lock=json.loads((self.target/".ai/lock.json").read_text())
-  self.assertIn("multi-agent-orchestration",lock["packs"])
-  run_real("rollback",self.target)
-  self.assertFalse(any((pack_root/name).exists() for name in expected))
-  self.assertFalse((self.target/".ai/lock.json").exists())
  def test_symlinked_vendor_directory_is_rejected(self):
   outside=self.root/"outside";outside.mkdir()
   vendor=self.target/".ai/vendor";vendor.parent.mkdir();vendor.symlink_to(outside,target_is_directory=True)
   r=self.runcli("plan",self.target,"base",ok=False);self.assertIn("Refusing symlink",r.stderr)
-class ProductionEngineeringPackTests(unittest.TestCase):
- def test_real_pack_plan_install_status_and_rollback(self):
-  repo_root=SCRIPT.parents[1]
-  manifest=json.loads((repo_root/"packs/production-engineering/manifest.json").read_text())
-  with tempfile.TemporaryDirectory() as td:
-   target=Path(td)
-   env=dict(os.environ,AI_TEMPLATE_ROOT=str(repo_root))
-   def run(*args):
-    result=subprocess.run(["python3",str(SCRIPT),*map(str,args)],env=env,text=True,capture_output=True)
-    if result.returncode:
-     self.fail(result.stdout+result.stderr)
-    return result
-   plan=run("plan",target,"production-engineering")
-   self.assertIn("Resolved packs: production-engineering",plan.stdout)
-   self.assertFalse((target/".ai").exists())
-   dry=run("install",target,"production-engineering")
-   self.assertIn("Dry run only",dry.stdout)
-   self.assertFalse((target/".ai").exists())
-   applied=run("install",target,"production-engineering","--apply")
-   self.assertIn(f"Applied {len(manifest['files'])} file changes",applied.stdout)
-   installed=target/".ai/vendor/packs/production-engineering"
-   self.assertTrue((installed/"START-HERE.md").is_file())
-   self.assertTrue((installed/"agents/backend-developer.md").is_file())
-   self.assertTrue((installed/"workflows/incident-response.md").is_file())
-   lock=json.loads((target/".ai/lock.json").read_text())
-   self.assertEqual(lock["packs"]["production-engineering"]["version"],manifest["version"])
-   self.assertEqual(len(lock["files"]),len(manifest["files"]))
-   status=run("status",target)
-   self.assertIn('"production-engineering"',status.stdout)
-   run("rollback",target)
-   self.assertFalse((target/".ai/lock.json").exists())
-   self.assertFalse((installed/"START-HERE.md").exists())
-
+ def test_agent_intelligence_pack_installs_registered_content(self):
+  env=dict(os.environ,AI_TEMPLATE_ROOT=str(SCRIPT.parents[1]))
+  result=subprocess.run(["python3",str(SCRIPT),"install",str(self.target),"agent-intelligence","--apply"],env=env,text=True,capture_output=True)
+  self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+  expected=[
+   ".ai/vendor/packs/agent-intelligence/agents/engineering-coordinator.json",
+   ".ai/vendor/packs/agent-intelligence/agents/implementation-worker.json",
+   ".ai/vendor/packs/agent-intelligence/workflows/feature-delivery.json",
+   ".ai/vendor/packs/agent-intelligence/policies/anti-jobs.md",
+   ".ai/vendor/packs/agent-intelligence/docs/observability.md",
+   ".ai/vendor/packs/agent-intelligence/templates/agent-profile.template.json",
+  ]
+  for path in expected:self.assertTrue((self.target/path).is_file(),path)
+  lock=json.loads((self.target/".ai/lock.json").read_text())
+  self.assertIn("agent-intelligence",lock["packs"])
+ def test_agent_intelligence_pack_dry_run_does_not_write(self):
+  env=dict(os.environ,AI_TEMPLATE_ROOT=str(SCRIPT.parents[1]))
+  result=subprocess.run(["python3",str(SCRIPT),"install",str(self.target),"agent-intelligence"],env=env,text=True,capture_output=True)
+  self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+  self.assertIn("Dry run only",result.stdout)
+  self.assertFalse((self.target/".ai").exists())
 if __name__=="__main__":unittest.main()
