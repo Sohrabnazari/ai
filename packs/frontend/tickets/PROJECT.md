@@ -1,17 +1,22 @@
-# Project commands
+# Project commands and execution policy
 
-Set each empty field from this checkout before planning tickets. Keep the values after that.
+Fill these values from this checkout before planning tickets. Keep them current.
 
 - Default branch:
 - Test command:
 - Lint command:
 - Typecheck command:
+- Build command:
 - Pull-request host:
 - Pull-request command:
 - Applications:
+- Max parallel workers: 3
+- Default verification profile:
 - Notes:
 
-Read `package.json` `scripts` and `packageManager`. Use `pnpm` when `packageManager` starts with `pnpm`. Otherwise use `npm`.
+## Command discovery
+
+Read `package.json` `scripts` and `packageManager`. Use `pnpm` when `packageManager` starts with `pnpm`; otherwise use `npm`.
 
 | Script present | Command |
 | --- | --- |
@@ -20,11 +25,21 @@ Read `package.json` `scripts` and `packageManager`. Use `pnpm` when `packageMana
 | `lint` | `<pm> run lint` |
 | `type-check` or `type:check` | `<pm> run <that script>` |
 | neither typecheck script, and TypeScript is installed | `<pm> exec tsc --noEmit` |
+| `build` | `<pm> run build` |
 
-When `nx.json` exists, run Nx through those package scripts.
+When `nx.json` exists, run Nx through the repository's package scripts. Prefer targeted project/test commands before the full workspace suite.
 
-Read `git remote get-url origin` for the pull request. A `github.com` remote uses host `github` and command `gh pr create`. Any other host uses that URL as the host and an empty command: write the title and body on the ticket.
+## Pull requests
 
-The default branch is the branch `origin/HEAD` points at.
+Read `git remote get-url origin`. A GitHub remote uses host `github` and command `gh pr create`. For another host, record the URL and leave the command blank unless a verified CLI is configured; write the PR title/body on the ticket.
 
-When this checkout is already a linked worktree, open the agent in this directory. Otherwise start each independent ticket with `claude --worktree <branch>`.
+The default branch is the branch `origin/HEAD` points at. A task PR targets the task's approved base branch.
+
+## Worktrees and concurrency
+
+- The Opus lead starts at most three implementation workers concurrently by default.
+- Each Haiku `ticket-worker` uses its own Claude-managed worktree. Do not create a nested worktree inside an existing linked worktree.
+- Claude's `worktree.baseRef` is configured as `head`; workers start from the current approved parent HEAD.
+- File ownership and shared side effects must be checked before scheduling. If uncertain, run sequentially.
+- Workers commit locally but do not push or create PRs. The Opus lead publishes after independent verification and review.
+- Pushing, PR creation, protected merges, production deployment, and destructive actions remain permission-gated.

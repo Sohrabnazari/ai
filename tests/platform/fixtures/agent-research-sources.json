@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-11-29",
+  "policy": "docs/agent-prompt-research-governance.md",
+  "sources": [
+    {
+      "id": "fixture-safe-source",
+      "repository": "example/research-fixture",
+      "url": "https://github.com/example/research-fixture",
+      "category": "synthetic-fixture",
+      "priority": "low",
+      "research_use": "Validate metadata-only ingestion.",
+      "trust": "untrusted",
+      "review_state": "unreviewed",
+      "license_status": "unknown",
+      "intake_mode": "metadata-only",
+      "runtime_dependency": false
+    }
+  ]
+}

@@ -83,6 +83,10 @@
                     "type": "string"
                   },
                   "uniqueItems": true
+                },
+                "phase": {
+                  "type": "string",
+                  "pattern": "^10\\.[1-6]$"
                 }
               },
               "additionalProperties": false

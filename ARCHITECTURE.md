@@ -75,3 +75,18 @@ See docs/career-intelligence-architecture.md and docs/career-intelligence-roadma
 6. Placeholder packs are not registered.
 7. Skills CLI installation remains separate from pack installation.
 8. Runtime secrets, private Brain data, and project source do not belong here.
+
+
+## Agent Intelligence & Compatibility
+
+Agent Intelligence is a cross-cutting subsystem, not a sixth data plane and not a replacement for AgentMemory. It consumes canonical Global/Project Brain knowledge, Engineering OS task scope, and shared workflow contracts, then compiles provider-specific context projections through versioned adapters.
+
+Its responsibilities are:
+- versioned provider-independent agent role/profile metadata;
+- canonical instructions and reviewed prompt patterns;
+- scope-safe context compilation with provenance, budget, conflict, and omission records;
+- provider-neutral workflow definitions and provider capability/version records;
+- reproducible evaluation and compatibility evidence;
+- quarantined research intake with human-reviewed promotion.
+
+The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.
