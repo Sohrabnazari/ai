@@ -35,7 +35,8 @@ This is a dated snapshot, not proof of runtime behavior. Authentication, permiss
 | Cursor Agent | 2026.11.05-86047df | Reached as `cursor-agent` and as `agent` |
 | Grok Build | 1.0.97 | Also installs an `agent` executable |
 | Gemini CLI | not installed | |
-| T3 Code | not checked | No version probe is defined in this repository |
+| T3 Code CLI | v0.1.9 | `t3`, installed under the T3 directory and reached by a symlink from the user bin directory |
+| T3 Code desktop app | version not read | Installed under `/opt` as "T3 Code (Beta)" with a `t3code` launcher in `/usr/bin` and an autostart entry. `dpkg` does not own the launcher. It was not launched, to avoid starting the app |
 
 ## `PATH` ambiguity
 
@@ -64,5 +65,5 @@ Claude user settings: default model `haiku`, `advisorModel` `opus`, one `Stop` h
 - MCP server list and connectivity for Claude Code, OpenCode, Codex and Cursor.
 - `claude doctor` output.
 - Latest versions of Cursor Agent, Grok Build, Docker, Git and npm.
-- T3 Code installation and version.
+- The T3 Code desktop app version, and which OpenCode version the app expects.
 - Application dependencies (Next.js, Nx) for any project.

@@ -14,7 +14,8 @@ Classification terms: Current (keep), Upgrade recommended (a newer release exist
 | Cursor Agent | 2026.11.05-86047df | not verified | Unverified | `agent` also resolves to this build, see the `PATH` finding |
 | Grok Build | 1.0.97 | not verified | Unverified | Installs a second `agent` executable |
 | Gemini CLI | not installed | not applicable | Unnecessary unless a Gemini worker is wanted | Provider files exist in this repository |
-| T3 Code | not checked | not verified | Unverified | A minimum OpenCode version of 2.0.18 was claimed but not confirmed by any source found |
+| T3 Code CLI | v0.1.9 | v0.1.13 stable (26 Nov 2026, [releases](https://github.com/pingdotgg/t3code/releases)). Nightly builds such as 0.1.14 are pre-releases | Upgrade recommended | Update with `t3 update`. The official pages read state no OpenCode version requirement. A minimum of 2.0.18 was claimed elsewhere and is unconfirmed |
+| T3 Code desktop app | version not read | v0.1.13 stable | Unverified | Updates itself or through its sidebar Update button. Providers, including OpenCode, update under Settings, Providers |
 
 ## Runtimes
 
@@ -49,7 +50,7 @@ The baseline Node.js 24.15.0, pnpm 12.6.0 and Corepack 0.34.6 in the plan are st
 
 ## Open questions
 
-1. Is T3 Code installed, and which OpenCode version does it require?
+1. Which OpenCode version does T3 Code expect? The official OpenCode guide page could not be read (HTTP 503), and no other official page states one.
 2. Which MCP servers are configured in each agent, and which protocol revision does each negotiate?
 3. Which of the duplicate Codex and OpenCode installs is intended?
 4. What are the latest versions of Cursor Agent, Grok Build, Git and Docker?

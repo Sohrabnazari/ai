@@ -20,7 +20,7 @@ Inputs: [environment inventory](environment-inventory.md), [compatibility matrix
 | `advisorModel` policy | Decided 2026-12-02: user-level setting, not written by packs or the installer | Resolved, see audit finding 6 |
 | Default model | Decided 2026-12-02: keep `haiku` as the user default, and let installed projects use the pack's `opus` lead | Resolved, see audit finding 7 |
 | Node.js line | Decided 2026-12-02: stay on v26 and take the 26.14.0 patch | Resolved, see audit finding 5 |
-| Is T3 Code used? | Yes or no, and its version | The OpenCode minimum version for T3 Code is unconfirmed |
+| Is T3 Code used? | Decided 2026-12-02: yes. CLI v0.1.9 and the desktop app are installed | Resolved. No official OpenCode minimum was found, so validation step 18 checks it on the machine |
 
 ## Step 1: remove duplicates
 
@@ -37,10 +37,11 @@ Do not remove anything else in this step. The `agent` ambiguity is fixed by nami
 
 ## Step 2: upgrade the agent CLIs
 
-Order: Cursor Agent, Codex, OpenCode, Claude Code. The last one is the tool most of your work depends on, so it goes last, after the procedure is proven.
+Order: T3 Code, Cursor Agent, Codex, OpenCode, Claude Code. T3 Code goes first so that its provider support is current before OpenCode changes. The last one is the tool most of your work depends on, so it goes last, after the procedure is proven.
 
 | CLI | Check first | Upgrade | Target | Then |
 | --- | --- | --- | --- | --- |
+| T3 Code CLI | `t3 --help` | `t3 update` | v0.1.13 | `t3 --version`, and open the app to confirm it still connects to OpenCode |
 | Cursor Agent | `cursor-agent update --help` for the channel list | `cursor-agent update` | newest build on the default channel | `cursor-agent --version` |
 | Codex CLI | `codex update --help` | `codex update` | 0.173.0 | `codex --version`, then `codex doctor` |
 | OpenCode | `opencode upgrade --help` | `opencode upgrade 2.4.3` | 2.4.3 | `opencode --version` |
@@ -48,6 +49,7 @@ Order: Cursor Agent, Codex, OpenCode, Claude Code. The last one is the tool most
 | Grok Build | `~/.grok/bin/agent update --help` | `~/.grok/bin/agent update --check` first, then `update` | newest | `~/.grok/bin/agent --version` |
 
 Notes:
+- T3 Code: update the CLI with `t3 update`. The desktop app updates through its sidebar Update button, and OpenCode as a provider updates under Settings, Providers. Update OpenCode from the command line as below, and do not run two OpenCode versions against the same data.
 - OpenCode stays on the 2.x line. Do not run `opencode-ai`, which is the 1.x package. A 1.x process against the same data would not match the 2.x database.
 - Read the changelog for 2.1.332 through 2.1.334 before upgrading Claude Code, and for Codex releases 0.170 through 0.173 before upgrading Codex.
 - Use the full path for the Grok build, because plain `agent` currently resolves to Cursor.
@@ -81,4 +83,4 @@ Do not enable MCP Tasks, elicitation or other 2026-07-28 features in this step. 
 
 ## Out of scope
 
-Replacing the model default, installing Gemini CLI, T3 Code installation, application dependency upgrades, and any change to MCP server versions.
+Replacing the model default, installing Gemini CLI, application dependency upgrades, and any change to MCP server versions.
