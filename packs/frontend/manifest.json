@@ -1,12 +1,92 @@
 {
   "id": "frontend",
   "name": "Frontend",
-  "version": "0.3.0",
-  "description": "Frontend workflow, Claude agents, and ticket templates.",
+  "version": "0.4.0",
+  "description": "Frontend workflow, agents, prompts, and reusable ticket templates.",
   "dependencies": {
     "core": "0.3.0",
-    "skills": ["frontend-workflow"]
+    "skills": [
+      "frontend-workflow"
+    ]
   },
-  "providers": ["claude", "codex", "cursor", "gemini", "grok"],
-  "install": "copy-into.sh /path"
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install /path frontend --apply",
+  "files": [
+    {
+      "source": "CLAUDE.frontend.md",
+      "destination": ".ai/vendor/packs/frontend/CLAUDE.frontend.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "CLAUDE.workflow.md",
+      "destination": ".ai/vendor/packs/frontend/CLAUDE.workflow.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/ticket-explorer.md",
+      "destination": ".ai/vendor/packs/frontend/agents/ticket-explorer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/ticket-worker.md",
+      "destination": ".ai/vendor/packs/frontend/agents/ticket-worker.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/ticket-reviewer.md",
+      "destination": ".ai/vendor/packs/frontend/agents/ticket-reviewer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/ticket-test-runner.md",
+      "destination": ".ai/vendor/packs/frontend/agents/ticket-test-runner.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "claude.settings.json",
+      "destination": ".ai/vendor/packs/frontend/claude.settings.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "prompts/orchestrator.md",
+      "destination": ".ai/vendor/packs/frontend/prompts/orchestrator.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "prompts/ticket-worker.md",
+      "destination": ".ai/vendor/packs/frontend/prompts/ticket-worker.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "settings.json",
+      "destination": ".ai/vendor/packs/frontend/settings.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tickets/BOARD.md",
+      "destination": ".ai/vendor/packs/frontend/tickets/BOARD.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tickets/PROJECT.md",
+      "destination": ".ai/vendor/packs/frontend/tickets/PROJECT.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tickets/TICKET.template.md",
+      "destination": ".ai/vendor/packs/frontend/tickets/TICKET.template.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "worktrees.md",
+      "destination": ".ai/vendor/packs/frontend/worktrees.md",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
 }

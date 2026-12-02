@@ -1,0 +1,108 @@
+{
+  "$schema": "../schemas/personal-ai-toolchain-profile.schema.json",
+  "schema_version": "1.0.0",
+  "profile_id": "sohrab-local-ai-toolchain",
+  "description": "Sanitized example derived from a user-supplied inventory. Values are declarative and require local discovery/probes before activation.",
+  "providers": [
+    {
+      "id": "claude",
+      "provider": "claude-code",
+      "enabled": true,
+      "account_slots": [
+        {
+          "id": "claude-account-a",
+          "label": "Claude subscription slot A",
+          "entitlement": "consumer_subscription",
+          "credential_ref": "local-session:claude/account-a",
+          "concurrency_policy": "probe_required"
+        },
+        {
+          "id": "claude-account-b",
+          "label": "Claude subscription slot B",
+          "entitlement": "consumer_subscription",
+          "credential_ref": "local-session:claude/account-b",
+          "concurrency_policy": "probe_required"
+        }
+      ],
+      "auth_mode": "existing_cli_session",
+      "credential_policy": "never_export",
+      "runtime_status": "not_probed",
+      "cli_command": "claude"
+    },
+    {
+      "id": "grok",
+      "provider": "grok",
+      "enabled": true,
+      "account_slots": [
+        {
+          "id": "grok-account-a",
+          "label": "Grok subscription slot A",
+          "entitlement": "consumer_subscription",
+          "credential_ref": "local-session:grok/account-a",
+          "concurrency_policy": "probe_required"
+        }
+      ],
+      "auth_mode": "existing_cli_session",
+      "credential_policy": "never_export",
+      "runtime_status": "not_probed",
+      "cli_command": "grok"
+    }
+  ],
+  "roles": [
+    { "id": "planner", "provider_slots": ["claude-account-a"], "permission_profile": "plan_only", "approval_authority": false, "fallback_policy": "explicit_only" },
+    { "id": "independent-reviewer", "provider_slots": ["claude-account-b", "grok-account-a"], "permission_profile": "read_only", "approval_authority": false, "fallback_policy": "explicit_only" },
+    { "id": "implementer", "provider_slots": ["grok-account-a"], "permission_profile": "bounded_write", "approval_authority": false, "fallback_policy": "explicit_only" },
+    { "id": "test-engineer", "provider_slots": ["grok-account-a"], "permission_profile": "test_runner", "approval_authority": false, "fallback_policy": "explicit_only" },
+    { "id": "coordinator", "provider_slots": [], "permission_profile": "orchestrator_only", "approval_authority": false, "fallback_policy": "none" }
+  ],
+  "instruction_sources": [
+    { "id": "shared-instructions", "path": "AGENTS.md", "scope": "repository", "authority": "canonical", "read_only": true },
+    { "id": "claude-instructions", "path": "CLAUDE.md", "scope": "repository", "authority": "provider_projection", "read_only": true },
+    { "id": "ai-config", "path": "ai.config.json", "scope": "repository", "authority": "canonical", "read_only": true },
+    { "id": "ai-config-example", "path": "ai.config.json.example", "scope": "repository", "authority": "provider_projection", "read_only": true },
+    { "id": "cursor-rules", "path": ".cursor/rules", "scope": "repository", "authority": "ide_only", "read_only": true },
+    { "id": "codex-agents-legacy", "path": ".codex/agents", "scope": "repository", "authority": "legacy", "read_only": true },
+    { "id": "codex-config-legacy", "path": ".codex/config.toml", "scope": "repository", "authority": "legacy", "read_only": true },
+    { "id": "codex-hooks-legacy", "path": ".codex/hooks.json", "scope": "repository", "authority": "legacy", "read_only": true }
+  ],
+  "skills": {
+    "source_path": ".agents/skills/",
+    "lockfile": "skills-lock.json",
+    "expected_discovery_count": 26,
+    "selection_policy": "task_relevance",
+    "hash_selected_skills": true
+  },
+  "mcp": {
+    "sources": [".mcp.json", ".cursor/mcp.json"],
+    "servers": [
+      { "id": "docs-manager", "risk": "low", "default_enabled": true, "roles": ["planner", "implementer", "independent-reviewer"], "capabilities": ["documentation_read"] },
+      { "id": "graphify", "risk": "medium", "default_enabled": true, "roles": ["planner", "independent-reviewer"], "capabilities": ["knowledge_graph_read"] },
+      { "id": "nx-mcp", "risk": "medium", "default_enabled": true, "roles": ["implementer", "test-engineer"], "capabilities": ["nx_project_inspection", "workspace_tasks"] },
+      { "id": "playwright", "risk": "medium", "default_enabled": true, "roles": ["test-engineer"], "capabilities": ["browser_automation"] },
+      { "id": "chrome-devtools", "risk": "medium", "default_enabled": true, "roles": ["test-engineer"], "capabilities": ["browser_inspection"] },
+      { "id": "next-devtools", "risk": "medium", "default_enabled": true, "roles": ["implementer", "test-engineer"], "capabilities": ["next_runtime_inspection"] },
+      { "id": "antd", "risk": "low", "default_enabled": true, "roles": ["implementer", "independent-reviewer"], "capabilities": ["component_documentation_read"] },
+      { "id": "context7", "risk": "low", "default_enabled": true, "roles": ["planner", "implementer", "independent-reviewer"], "capabilities": ["library_documentation_read"] },
+      { "id": "breaking-changes", "risk": "low", "default_enabled": true, "roles": ["planner", "independent-reviewer"], "capabilities": ["dependency_compatibility_read"] }
+    ],
+    "unknown_server_policy": "deny",
+    "secret_policy": "env_or_secret_manager_only"
+  },
+  "configuration_precedence": ["global", "repository", "worktree", "workflow", "task"],
+  "autonomy": {
+    "default_mode": "semi_autonomous",
+    "allowed_modes": ["supervised", "semi_autonomous", "highly_autonomous"],
+    "protected_actions_require_approval": ["git_push", "pull_request_publish", "merge", "release", "deploy", "secret_access", "destructive_git", "database_mutation", "ci_policy_change", "security_policy_change", "budget_or_scope_expansion"]
+  },
+  "worktrees": {
+    "one_writer_per_worktree": true,
+    "reject_overlapping_write_claims": true,
+    "record_base_commit": true,
+    "branch_prefix": "ai/task/"
+  },
+  "security": {
+    "secrets_committed": false,
+    "provider_allowlist_is_closed": true,
+    "restrictive_policy_wins": true
+  }
+}

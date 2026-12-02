@@ -1,0 +1,47 @@
+{
+  "id": "codex",
+  "name": "OpenAI Codex",
+  "version": "0.4.0",
+  "instruction": {
+    "nativeFile": "AGENTS.md",
+    "sharedFile": "AGENTS.md",
+    "bridge": "native-discovery",
+    "example": null
+  },
+  "projectConfiguration": {
+    "directory": ".codex/",
+    "files": [
+      ".codex/config.toml",
+      ".codex/agents/*.toml",
+      ".codex/hooks.json"
+    ],
+    "policy": "opt-in-trusted-project"
+  },
+  "capabilities": [
+    "hierarchical-project-instructions",
+    "instruction-overrides",
+    "trusted-project-configuration",
+    "subagents",
+    "hooks",
+    "reviewed-conversation-context-handoff"
+  ],
+  "limitations": [
+    "Codex reads AGENTS.md natively; a Cursor .mdc rule is not a Codex configuration.",
+    "Project-scoped Codex configuration is loaded only for trusted projects.",
+    "This repository does not yet install Codex-specific agent or hook files.",
+    "A ChatGPT conversation URL does not grant Codex access to private conversation history.",
+    "The context handoff is a user-reviewed local bundle, not direct chat synchronization or an account-export parser."
+  ],
+  "verification": [
+    "Run Codex from the target repository and ask it to summarize the active project instructions.",
+    "Check the instruction chain from the project root and a nested directory.",
+    "Confirm project configuration is enabled only for a trusted checkout.",
+    "Build a reviewed context bundle and ask Codex to verify it against the current checkout."
+  ],
+  "documentation": [
+    "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+    "https://learn.chatgpt.com/docs/customization/overview",
+    "https://developers.openai.com/codex/subagents",
+    "https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data"
+  ]
+}

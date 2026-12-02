@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Validate pack manifests, dependency graph, and install mappings."""
+import json,re,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+ID=re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+SEMVER=re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$")
+PROVIDERS={"claude","codex","cursor","gemini","grok"}
+def fail(msg):
+ print("ERROR: "+msg,file=sys.stderr); raise SystemExit(1)
+def read(p):
+ try:return json.loads(p.read_text())
+ except Exception as e:fail(f"{p}: {e}")
+def safe(p):
+ q=Path(p);return bool(p) and not q.is_absolute() and all(x not in ("",".","..") for x in q.parts)
+def main():
+ schema=read(ROOT/"schemas/pack.schema.json")
+ if schema.get("$schema")!="https://json-schema.org/draft/2020-12/schema":fail("wrong schema draft")
+ reg=read(ROOT/"registry/packs.json"); providers=set(read(ROOT/"registry/providers.json")); skills=read(ROOT/"registry/skills.json")
+ if providers!=PROVIDERS:fail("provider registry mismatch")
+ manifests={}
+ for pid,rel in reg.items():
+  if not ID.fullmatch(pid):fail("invalid pack ID "+pid)
+  folder=ROOT/rel
+  if folder.parent!=ROOT/"packs" or not folder.is_dir():fail(pid+": invalid registry path")
+  d=read(folder/"manifest.json")
+  required={"id","name","version","description","dependencies","providers","install","files"}
+  if set(d)-required-{"readsFromFrontend"} or not required<=set(d):fail(pid+": missing or unexpected manifest fields")
+  if d["id"]!=pid or not SEMVER.fullmatch(d["version"]):fail(pid+": invalid id/version")
+  dep=d["dependencies"]
+  if not isinstance(dep,dict) or set(dep)-{"core","packs","skills"} or not SEMVER.fullmatch(dep.get("core","")):fail(pid+": invalid dependencies")
+  if any(x not in reg for x in dep.get("packs",[])):fail(pid+": unknown pack dependency")
+  for s in dep.get("skills",[]):
+   if s not in skills or not (ROOT/skills[s]/"SKILL.md").is_file():fail(pid+": unknown skill "+s)
+  if not isinstance(d["providers"],list) or not d["providers"] or not set(d["providers"])<=providers:fail(pid+": invalid providers")
+  seen=set()
+  for f in d["files"]:
+   if set(f)!={"source","destination","strategy"}:fail(pid+": invalid file mapping")
+   src,dst=f["source"],f["destination"]
+   if not safe(src) or not (folder/src).is_file():fail(pid+": invalid source "+src)
+   if not safe(dst) or not dst.startswith(".ai/vendor/"):fail(pid+": destination outside .ai/vendor")
+   if f["strategy"] not in ("create-if-missing","replace-if-unmodified"):fail(pid+": invalid strategy")
+   if dst in seen:fail(pid+": duplicate destination")
+   seen.add(dst)
+  if "readsFromFrontend" in d:
+   if "frontend" not in dep.get("packs",[]):fail(pid+": missing frontend dependency")
+   for pat in d["readsFromFrontend"]:
+    if not list((ROOT/reg["frontend"]).glob(pat)):fail(pid+": missing frontend file contract "+pat)
+  manifests[pid]=d
+ visiting=set();visited=set()
+ def visit(pid):
+  if pid in visiting:fail("dependency cycle at "+pid)
+  if pid in visited:return
+  visiting.add(pid)
+  for x in manifests[pid]["dependencies"].get("packs",[]):visit(x)
+  visiting.remove(pid);visited.add(pid)
+ for pid in manifests:visit(pid)
+ if "production-engineering" in manifests:
+  if manifests["production-engineering"]["dependencies"].get("packs"):fail("production-engineering must not depend on another pack")
+  roles=list((ROOT/"packs/production-engineering/agents").glob("*.md"))
+  if len(roles)!=20:fail(f"production-engineering expected 20 specialist roles, found {len(roles)}")
+  expected={"project-initialization","feature-delivery","bug-fix","security-assessment","release","incident-response","maintenance","software-engineering-lifecycle"}
+  actual={p.stem for p in (ROOT/"packs/production-engineering/workflows").glob("*.md")}
+  if not expected<=actual:fail("production-engineering missing workflows: "+", ".join(sorted(expected-actual)))
+ # Validate the Claude execution policy and the lifecycle that the packs distribute.
+ claude_settings=read(ROOT/"packs/frontend/settings.json")
+ if claude_settings.get("model")!="opus":fail("Claude main session must default to Opus")
+ env=claude_settings.get("env",{})
+ if env.get("CLAUDE_CODE_SUBAGENT_MODEL")!="haiku" or env.get("CLAUDE_CODE_SUBAGENT_MODEL_FORCE")!="1":fail("Claude subagents must be forced to Haiku")
+ if "advisorModel" in claude_settings:fail("remove the non-native advisorModel setting")
+ worker=(ROOT/"packs/frontend/agents/ticket-worker.md").read_text()
+ if "model: haiku" not in worker or "isolation: worktree" not in worker:fail("ticket-worker must be a Haiku worktree-isolated subagent")
+ if not any(f.get("source")=="agents/ticket-worker.md" for f in manifests["frontend"]["files"]):fail("ticket-worker missing from frontend installer manifest")
+ review_settings=read(ROOT/"packs/review-loop/settings.claude.json")
+ if review_settings.get("model")!="opus" or review_settings.get("env",{}).get("CLAUDE_CODE_SUBAGENT_MODEL_FORCE")!="1":fail("review-loop Claude model policy mismatch")
+ lifecycle=(ROOT/"packs/production-engineering/workflows/software-engineering-lifecycle.md").read_text()
+ if sum(1 for n in range(1,16) if f"Phase {n} —" in lifecycle)!=15:fail("software engineering lifecycle must define all 15 phases")
+ if not any(f.get("source")=="workflows/software-engineering-lifecycle.md" for f in manifests["production-engineering"]["files"]):fail("lifecycle workflow missing from production-engineering installer manifest")
+ if "advisorModel" in (ROOT/"installer/copy-into.sh").read_text():fail("legacy installer still writes advisorModel")
+ print("Validated packs: "+", ".join(sorted(manifests)))
+if __name__=="__main__":main()

@@ -1,0 +1,51 @@
+{
+  "id": "claude",
+  "name": "Claude Code",
+  "version": "0.4.0",
+  "instruction": {
+    "nativeFile": "CLAUDE.md",
+    "sharedFile": "AGENTS.md",
+    "bridge": "import",
+    "example": "instructions/CLAUDE.md"
+  },
+  "projectConfiguration": {
+    "directory": ".claude/",
+    "files": [
+      ".claude/settings.json",
+      ".claude/agents/*.md",
+      ".claude/skills/*/SKILL.md",
+      ".claude/hooks/*"
+    ],
+    "policy": "review-before-install"
+  },
+  "capabilities": [
+    "project-instructions",
+    "instruction-imports",
+    "project-settings",
+    "subagents",
+    "skills",
+    "hooks",
+    "supervised-autonomy-profile"
+  ],
+  "limitations": [
+    "Settings examples can change permissions, sandboxing, environment variables, and model selection; review them before use.",
+    "User-level settings must never be installed by a project pack.",
+    "AGENTS.md native support depends on Claude Code version and enabled instruction plugins; the CLAUDE.md import remains the compatibility path.",
+    "The supervised profile is opt-in reference configuration; static validation does not prove runtime behavior on an installed Claude Code version.",
+    "The profile does not provide a second installer, task database, or worktree manager."
+  ],
+  "verification": [
+    "Start Claude Code in the target project and confirm the shared AGENTS.md content is loaded.",
+    "Use /permissions to inspect effective permissions.",
+    "Inspect configured hooks before enabling them.",
+    "Run python3 tests/providers/validate_claude_supervised.py.",
+    "Perform a live smoke test for settings precedence, agent loading, hook execution, and protected-action prompts."
+  ],
+  "documentation": [
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/settings",
+    "https://code.claude.com/docs/en/settings-reference",
+    "https://code.claude.com/docs/en/sub-agents",
+    "https://code.claude.com/docs/en/hooks"
+  ]
+}
