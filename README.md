@@ -193,4 +193,4 @@ Evaluates four replaceable orchestration candidates: Loop Engineering (continuou
 - [Five-phase roadmap](packs/multi-agent-orchestration/roadmap.md)
 - [Machine-readable candidate registry](registry/agent-orchestration-integrations.json)
 
-Progress: **2/5 phases complete (40% by phase count)**. Research and integration contracts are complete. Runtime adapter spikes, controlled benchmark runs, and adoption/hardening remain planned. No external runtime is claimed as integrated.
+Progress: **2/5 phases complete (40%)**, Phase 3 in progress, and Phases 4–5 planned. Four local spike tools are prepared; **0/4 upstream runtimes have been validated**. See [Phase 3 spike workbench](packs/multi-agent-orchestration/phase-3-adapter-spikes.md).

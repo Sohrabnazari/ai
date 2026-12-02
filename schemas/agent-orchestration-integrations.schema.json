@@ -4,40 +4,170 @@
   "title": "Agent orchestration integration candidates",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "updated_at", "integrations", "phase_progress"],
+  "required": [
+    "schema_version",
+    "updated_at",
+    "integrations",
+    "phase_progress",
+    "spike_progress"
+  ],
   "properties": {
-    "$schema": {"type": "string"},
-    "schema_version": {"const": "1.0.0"},
-    "updated_at": {"type": "string", "format": "date"},
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date"
+    },
     "integrations": {
       "type": "array",
       "minItems": 4,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "category", "decision", "status", "source_url", "license_status", "platform_boundary", "capabilities", "risks"],
+        "required": [
+          "id",
+          "name",
+          "category",
+          "decision",
+          "status",
+          "source_url",
+          "license_status",
+          "platform_boundary",
+          "capabilities",
+          "risks",
+          "spike_artifacts",
+          "runtime_evidence"
+        ],
         "properties": {
-          "id": {"enum": ["loop-engineering", "open-swe", "agent-squad", "ruflo"]},
-          "name": {"type": "string", "minLength": 1},
-          "category": {"enum": ["continuous-operations", "coding-execution", "intent-routing", "agent-harness"]},
-          "decision": {"enum": ["adopt-patterns", "prototype", "evaluate-selectively", "sandbox-only"]},
-          "status": {"enum": ["evaluated", "spike-planned", "pilot", "adopted", "rejected"]},
-          "source_url": {"type": "string", "format": "uri"},
-          "license_status": {"type": "string", "minLength": 1},
-          "platform_boundary": {"type": "string", "minLength": 1},
-          "capabilities": {"type": "array", "minItems": 1, "items": {"type": "string"}},
-          "risks": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+          "id": {
+            "enum": [
+              "loop-engineering",
+              "open-swe",
+              "agent-squad",
+              "ruflo"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "enum": [
+              "continuous-operations",
+              "coding-execution",
+              "intent-routing",
+              "agent-harness"
+            ]
+          },
+          "decision": {
+            "enum": [
+              "adopt-patterns",
+              "prototype",
+              "evaluate-selectively",
+              "sandbox-only"
+            ]
+          },
+          "status": {
+            "enum": [
+              "evaluated",
+              "spike-planned",
+              "spike-prepared",
+              "pilot",
+              "adopted",
+              "rejected"
+            ]
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "license_status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "platform_boundary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capabilities": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "risks": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "spike_artifacts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "runtime_evidence": {
+            "enum": [
+              "not-run",
+              "passed",
+              "failed",
+              "blocked"
+            ]
+          }
         }
       }
     },
     "phase_progress": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["total", "complete", "planned"],
+      "required": [
+        "total",
+        "complete",
+        "planned",
+        "in_progress"
+      ],
       "properties": {
-        "total": {"const": 5},
-        "complete": {"const": 2},
-        "planned": {"const": 3}
+        "total": {
+          "const": 5
+        },
+        "complete": {
+          "const": 2
+        },
+        "planned": {
+          "const": 2
+        },
+        "in_progress": {
+          "const": 1
+        }
+      }
+    },
+    "spike_progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidates",
+        "artifacts_prepared",
+        "upstream_validated"
+      ],
+      "properties": {
+        "candidates": {
+          "const": 4
+        },
+        "artifacts_prepared": {
+          "const": 4
+        },
+        "upstream_validated": {
+          "const": 0
+        }
       }
     }
   }

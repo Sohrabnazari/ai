@@ -10,6 +10,7 @@ This pack evaluates four requested upstream projects—Loop Engineering, Open SW
 - Provider-neutral integration boundaries that preserve Engineering OS and AI Coding Hub ownership.
 - Machine-readable candidate catalog, five-phase roadmap, and controlled benchmark protocol.
 - Safe operating model for bounded teams, worktrees, verification, and human approval.
+- Read-only Loop Engineering report tool, deterministic Agent Squad routing baseline, and Open SWE/Ruflo preflight tools.
 
 ## Install
 
@@ -29,6 +30,7 @@ Review the plan before applying. The installer writes only under .ai/vendor/pack
 - [Team operating model](team-operating-model.md)
 - [Benchmark protocol](benchmark-protocol.md)
 - [Five-phase adoption roadmap](roadmap.md)
+- [Phase 3 adapter spike workbench](phase-3-adapter-spikes.md)
 
 ## Decision summary
 
@@ -51,4 +53,4 @@ Do not deploy all four as competing orchestration layers. They occupy different 
 
 ## Evidence status
 
-Research and integration contracts are documented. No upstream runtime adapter, live benchmark, or production integration is claimed. The pilot must record run-level evidence before adoption decisions are upgraded.
+Research, integration contracts, and four local spike tools are implemented. **Zero of four upstream runtimes have been validated.** The Loop tool is read-only; Open SWE and Ruflo preflights do not start runtimes; the Agent Squad tool is a deterministic baseline, not the upstream package. Phase 3 remains in progress until sandboxed experiments produce run-level evidence.

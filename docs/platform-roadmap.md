@@ -256,16 +256,16 @@ A separate five-phase workstream evaluates Loop Engineering, Open SWE/Robin, Age
 |---|---|---|
 | 1. Research baseline | Complete | Four upstream assessments and capability matrix |
 | 2. Integration contract | Complete | Ownership mapping, normalized adapter contract, registry validator |
-| 3. Adapter spikes | Planned | Report-only loops, isolated coding spike, router comparison, harness sandbox |
+| 3. Adapter spikes | In progress | Four local tools and smoke tests prepared; 0/4 upstream runtimes validated |
 | 4. Controlled pilot | Planned | At least five valid runs per selected configuration |
 | 5. Adoption decision | Planned | Go/no-go based on reliability, security, licensing, cost, and operator burden |
 
 ```mermaid
 xychart-beta
   title "Phase 11 agent orchestration workstream"
-  x-axis ["Complete", "Planned"]
+  x-axis ["Complete", "In progress", "Planned"]
   y-axis "Phases" 0 --> 5
-  bar [2, 3]
+  bar [2, 1, 2]
 ```
 
-This is 2/5 phases (40% by phase count), not effort-weighted completion. See [agent orchestration integration](agent-orchestration-integration.md) for boundaries and detailed exit criteria.
+This is 2/5 phases complete (40%), with Phase 3 in progress and Phases 4–5 planned. Four local spike artifacts are prepared, but 0/4 upstream runtimes have been validated. This is not effort-weighted completion. See [agent orchestration integration](agent-orchestration-integration.md) and the [Phase 3 spike workbench](../packs/multi-agent-orchestration/phase-3-adapter-spikes.md).

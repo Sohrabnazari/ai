@@ -1,6 +1,6 @@
 # Agent orchestration integrations
 
-Status: research and integration contracts only. No upstream runtime has been deployed or connected.
+Status: research and integration contracts plus local Phase 3 spike tools. No upstream runtime has been deployed or connected.
 
 ## Purpose
 
@@ -73,7 +73,7 @@ A completed run returns source/base commit, patch or branch reference, changed p
 |---|---|---|
 | 1 | Research and evidence baseline | Complete |
 | 2 | Integration contracts and ownership | Complete |
-| 3 | Adapter spikes | Planned |
+| 3 | Adapter spikes | In progress |
 | 4 | Controlled engineering pilot | Planned |
 | 5 | Adoption and hardening decision | Planned |
 
@@ -85,7 +85,7 @@ xychart-beta
   bar [2, 3]
 ```
 
-Current progress is **2 of 5 phases (40% by phase count)**. This is not effort-weighted completion. Research and contract artifacts are present; adapter execution, benchmark runs, and production adoption remain unimplemented.
+Current progress is **2 of 5 phases complete (40%)**, with Phase 3 in progress and Phases 4–5 planned. Four local spike tools and smoke tests are implemented; **0 of 4 upstream runtimes have been validated**. This is not effort-weighted completion. See [Phase 3 adapter spike workbench](../packs/multi-agent-orchestration/phase-3-adapter-spikes.md).
 
 ## Relationship to the platform roadmap
 
@@ -95,4 +95,4 @@ The Remote AI Hub H0 provider/worker validation gate remains in force. An Open S
 
 ## Recommendation
 
-Start with Loop Engineering in report-only mode and one Open SWE sandboxed issue-to-patch spike. Evaluate Agent Squad only if a custom router is insufficient. Keep Ruflo in a disposable sandbox until its permission and memory overlap are understood. Do not combine all four in the first pilot.
+Start with the implemented Loop Engineering report-only tool. Next, execute an Open SWE sandboxed issue-to-patch spike only after its isolation and credential gates pass. Evaluate Agent Squad only if a custom router is insufficient. Keep Ruflo in a disposable sandbox until its permission and memory overlap are understood. Do not combine all four in the first pilot.
