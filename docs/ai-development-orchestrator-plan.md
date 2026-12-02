@@ -7,8 +7,8 @@ Status: proposed six-phase delivery plan. Phase progress measures this focused w
 | Phase | Scope | Exit criteria | State |
 |---|---|---|---|
 | 1 | Architecture, module contracts, schema, and DAG fixture | Four module boundaries documented; registry and execution-plan fixture validate | Complete in this PR |
-| 2 | Workspace Manager | Lifecycle contract, record schema and conformance fixture added; Hub runtime remains planned | In progress (contract complete) |
-| 3 | Agent Runtime | Runs one Claude Code task with Opus/Haiku model selection, structured output, timeout, cancellation, and captured exit status | Planned |
+| 2 | Workspace Manager | Creates task branches/worktrees from a recorded base SHA; detects dirty workspaces; preserves failed workspaces | Planned — existing PR #52 covers Claude Code task worktree isolation, but not a standalone runtime manager |
+| 3 | Agent Runtime | Runs one Claude Code task with Opus/Haiku model selection, structured output, timeout, cancellation, and captured exit status | In progress — local Haiku preflight harness and offline tests added; live CLI evidence pending |
 | 4 | Agent Router | Enforces Opus advisor and Haiku delegated-worker defaults; rejects unavailable routes rather than silently substituting | Planned |
 | 5 | DAG Scheduler | Rejects cycles, dispatches ready tasks up to the concurrency limit, serializes overlapping write scopes, and bounds retries | Planned |
 | 6 | End-to-end verification | Runs at least three independent fixture tasks concurrently in separate worktrees, collects test evidence, and prepares reviewable branches | Planned |
@@ -40,25 +40,24 @@ Workspace Manager and Agent Runtime can be developed independently after the con
 
 ## Progress
 
-**1 of 6 phases complete (16.7% by phase count); Phase 2 contract work is in progress.** This follow-up adds the durable workspace record, lifecycle and cleanup rules, security requirements, and conformance fixture. Runtime code remains outside this repository.
+**1 of 6 phases complete (16.7% by phase count); Phase 3 is in progress.** This PR adds the first executable Claude Code Haiku preflight harness and offline regression tests. A real authenticated CLI run is still required.
 
 | Measure | Current | Interpretation |
 |---|---:|---|
-| Phases complete | 1 / 6 | Phase 1 contract foundation |
-| Phases in progress | 1 / 6 | Phase 2 workspace lifecycle contract and conformance fixture |
+| Phases complete | 1 / 6 | Contract foundation |\n| Phases in progress | 1 / 6 | Agent Runtime preflight harness |
 | Runtime modules implemented | 0 / 4 | No runtime code is included in this repository |
 | Runtime modules with contracts | 4 / 4 | Router, Scheduler, Runtime, Workspace |
-| Concurrent runtime tasks verified | 0 | Requires runtime implementation and H0 provider/worker evidence |
+| Claude Code live preflight runs | 0 | Requires the operator's authenticated local Claude Code CLI |\n| Concurrent runtime tasks verified | 0 | Requires runtime implementation and H0 provider/worker evidence |
 
 ```mermaid
 xychart-beta
   title "AI-assisted development orchestrator — phase progress"
   x-axis ["P1 Contracts", "P2 Workspace", "P3 Runtime", "P4 Router", "P5 Scheduler", "P6 Integration"]
   y-axis "Phase completion (%)" 0 --> 100
-  bar [100, 65, 0, 0, 0, 0]
+  bar [100, 0, 20, 0, 0, 0]
 ```
 
-Phase 2's 65% is contract/fixture progress, not runtime completion. Phase-count completion remains 1/6; runtime implementation remains 0/4.
+The phase-count percentage is not an effort-weighted runtime completion percentage. The 20% Phase 3 bar represents the preflight harness deliverable only, not a live provider pass. Runtime implementation remains 0/4; the Opus/Haiku operating workflow and task worktree behavior already exist in PR #52, but they do not replace the standalone Hub modules.
 
 ## Initial operating defaults
 
@@ -83,9 +82,6 @@ These defaults are configuration, not a requirement to add a new database, queue
 - Automatic merge, release, or deployment.
 - Additional provider adapters before Claude Code works end to end.
 
-## Repository boundary and prerequisite
+## Agent Runtime preflight added in the follow-up branch\n\nThe local [Claude Code runtime preflight](claude-code-runtime-preflight.md) checks executable/version discovery and one bounded Haiku edit in a disposable temporary workspace. Its offline fake-CLI tests run in CI. This does not validate real authentication, session resume, cancellation, denied actions, credential isolation, Docker isolation, or concurrency. A live run must be performed on the operator's machine before the Agent Runtime phase can be considered complete.\n\n## Repository boundary and prerequisite
 
 The repository `Sohrabnazari/ai` owns reusable contracts, schemas, fixtures, and provider-neutral templates. Runtime code belongs in the separate AI Coding Hub repository. The existing H0 provider/worker preflight remains a prerequisite for enabling real unattended execution; this contract PR does not claim that H0 experiments have run.
-
-
-See [Workspace Manager Phase 2](workspace-manager-phase-2.md) for lifecycle, security, and acceptance gates.

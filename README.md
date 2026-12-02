@@ -195,6 +195,6 @@ The dedicated Claude workflow uses Opus as the primary advisor and Haiku for eve
 This repository contains reusable contracts, schemas, fixtures, and validation only. Runtime services remain in the separate AI Coding Hub repository. Jira integration and a dashboard are explicitly deferred.
 
 
-## Workspace Manager — Phase 2
+## Claude Code runtime preflight
 
-The orchestrator follow-up specifies safe task worktree provisioning, inspection, preservation, and approval-gated cleanup. It adds a machine-readable workspace record schema and conformance fixture. Runtime Git operations remain in the separate AI Coding Hub/runtime repository. See [Phase 2 implementation contract](docs/workspace-manager-phase-2.md).
+The Opus-led / Haiku-worker project workflow already exists in the capability pack (see PR #52). The next missing runtime evidence is a bounded Haiku task through Claude Code. Run the [local preflight](docs/claude-code-runtime-preflight.md) with `python3 tools/claude_code_preflight.py doctor` and `python3 tools/claude_code_preflight.py smoke`. It uses a disposable temporary workspace and never pushes or creates a PR.
