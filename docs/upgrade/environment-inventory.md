@@ -1,6 +1,6 @@
 # ANSE-UPGRADE-001 environment inventory
 
-Snapshot date: 2026-12-02. One Ubuntu development machine, collected read-only.
+Snapshot date: 2026-12-02, updated the same day after the first upgrade run (see the run log in the [upgrade plan](upgrade-plan.md)). One Ubuntu development machine, collected read-only.
 
 How it was collected: `python3 tools/h0_inventory.py` for the host, system and provider CLI facts, plus `--version` on each executable found on `PATH`, `npm ls -g --depth=0`, `type -a`, and a listing of configuration file names. No credentials, environment dump, hostname or file contents were read. MCP server health (`claude mcp list`, `opencode mcp list`) and `claude doctor` were not run, because they can start servers or write state.
 
@@ -21,18 +21,18 @@ This is a dated snapshot, not proof of runtime behavior. Authentication, permiss
 | Tool | Installed | Notes |
 | --- | --- | --- |
 | Node.js | v26.13.1 active | v24.22.2 is also installed under nvm |
-| npm | 12.2.2 | |
-| pnpm | 12.23.0 | The shell resolves the standalone install first. A second copy, 12.18.0, is installed as a global npm package |
+| npm | 12.2.3 | Upgraded from 12.2.2 |
+| pnpm | 12.25.1 | One install: the standalone one. The duplicate global npm copies were removed |
 | Corepack | 0.36.0 | |
 
 ## Agent CLIs
 
 | CLI | Installed | Where |
 | --- | --- | --- |
-| Claude Code | 2.1.331 | standalone install in the user bin directory |
-| Codex CLI | 0.169.0 first on `PATH` | Standalone install. Older standalone release 0.160.0 is kept on disk. The nvm copies for Node 26 and Node 24 are 0.167.0, and the global npm listing shows 0.167.0 |
-| OpenCode | 2.4.1 | One binary in the OpenCode directory, reached through a symlink from the user bin directory |
-| Cursor Agent | 2026.11.05-86047df | Reached as `cursor-agent` and as `agent` |
+| Claude Code | 2.1.331 | Standalone install in the user bin directory. An update to 2.1.334 failed twice on a network timeout and left an empty 2.1.334 placeholder file |
+| Codex CLI | 0.169.0 | Standalone install only. The npm copies under both nvm Node lines were removed. Older standalone release 0.160.0 is kept on disk. An update to 0.173.0 timed out and was skipped |
+| OpenCode | 2.4.3 | One binary in the OpenCode directory, reached through a symlink from the user bin directory. Upgraded from 2.4.1 |
+| Cursor Agent | 2026.12.02-5c6ebdc | Reached as `cursor-agent` and as `agent`. Upgraded from 2026.11.05-86047df |
 | Grok Build | 1.0.97 | Also installs an `agent` executable |
 | Gemini CLI | not installed | |
 | Herdr | app 0.1.18, `hc` CLI 0.1.23 | Installed on 2026-12-02 with the project's installer into the user bin directory. `herdr-app` opens the app and `hc --skill` prints the agent-facing skill |

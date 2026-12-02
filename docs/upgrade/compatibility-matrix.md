@@ -1,6 +1,6 @@
 # ANSE-UPGRADE-001 compatibility matrix
 
-Snapshot date: 2026-12-02. Latest versions come from the npm registry on that date, not from release notes. "Not verified" means no source was checked.
+Snapshot date: 2026-12-02, updated the same day after the first upgrade run. Latest versions come from the npm registry on that date, not from release notes. "Not verified" means no source was checked.
 
 Classification terms: Current (keep), Upgrade recommended (a newer release exists and is safe to schedule), Duplicate (the same tool is installed more than once), Unverified (latest version not checked).
 
@@ -8,10 +8,10 @@ Classification terms: Current (keep), Upgrade recommended (a newer release exist
 
 | Component | Installed | Latest | Classification | Note |
 | --- | --- | --- | --- | --- |
-| Claude Code | 2.1.331 | 2.1.334 | Upgrade recommended | Read the changelog for the three releases before upgrading |
-| Codex CLI | 0.169.0 (first on `PATH`) | 0.173.0 | Upgrade recommended, Duplicate | Three installs: standalone 0.169.0 and nvm copies at 0.167.0 |
-| OpenCode | 2.4.1 | 2.4.3 | Upgrade recommended | Package is `@opencode/cli`. `opencode-ai` on npm is the 1.x line (1.19.6). One install, reached through a symlink |
-| Cursor Agent | 2026.11.05-86047df | not verified | Unverified | `agent` also resolves to this build, see the `PATH` finding |
+| Claude Code | 2.1.331 | 2.1.334 | Upgrade recommended | Update failed twice on a network timeout. Retry with `claude update` on a faster connection. Read the changelog for the three releases first |
+| Codex CLI | 0.169.0 | 0.173.0 | Upgrade recommended | Standalone install only; the npm duplicates are gone. The update timed out and was skipped |
+| OpenCode | 2.4.3 | 2.4.3 | Current | Package is `@opencode/cli`. `opencode-ai` on npm is the 1.x line (1.19.6). One install, reached through a symlink |
+| Cursor Agent | 2026.12.02-5c6ebdc | 2026.12.02-5c6ebdc (reported by its own updater) | Current | `agent` also resolves to this build, see the `PATH` finding |
 | Grok Build | 1.0.97 | not verified | Unverified | Installs a second `agent` executable |
 | Herdr | app 0.1.18, `hc` 0.1.23 | installed from the project's installer today, so treated as current | Current | No registry version to compare. Re-run its installer to update |
 | Gemini CLI | not installed | not applicable | Unnecessary unless a Gemini worker is wanted | Provider files exist in this repository |
@@ -23,9 +23,9 @@ Classification terms: Current (keep), Upgrade recommended (a newer release exist
 | Component | Installed | Latest | Classification | Note |
 | --- | --- | --- | --- | --- |
 | Node.js | v26.13.1 (also v24.22.2) | 26.14.0 (`latest` tag) | Upgrade recommended | Check which line your applications support before changing the default |
-| pnpm | 12.23.0 (also 12.18.0 global) | 12.25.1 | Upgrade recommended, Duplicate | Remove the global npm copy so one `pnpm` remains |
+| pnpm | 12.25.1 | 12.25.1 | Current | One install; the duplicate global npm copies were removed |
 | Corepack | 0.36.0 | 0.36.0 | Current | |
-| npm | 12.2.2 | not verified | Unverified | |
+| npm | 12.2.3 | 12.2.3 (reported by `ncu`) | Current | |
 | Git | 2.53.0 | not verified | Unverified | Worktree support is present |
 | Docker | CLI 29.10.1 | not verified | Unverified | Daemon health not checked |
 
@@ -57,7 +57,7 @@ The core banking portal is the reference application. Versions below are the pro
 | Playwright | 1.65.1 | 1.65.2 | Patch |
 | Biome, ESLint, oxlint | 2.6.8, 10.15.0, 1.94.0 | 2.6.9, 10.16.0, 1.96.0 | Minor upgrades |
 | Node.js | v26 (see audit finding 5) | 26.14.0 | Decided |
-| pnpm | 12.23.0 | 12.25.1 | Planned in step 3 |
+| pnpm | 12.25.1 | 12.25.1 | Done in the 2026-12-02 run |
 
 Source of the "project now" column: the output of `ncu` in the portal workspace. Its install step failed with an unhandled error, so confirm the actual `package.json` before relying on it. These upgrades are application work, not part of the AI tooling plan, and each needs the project's own tests.
 
@@ -79,12 +79,12 @@ From the official [migration guide](https://storybook.js.org/docs/releases/migra
 
 | Package | Installed (nvm Node 26) | Latest | Note |
 | --- | --- | --- | --- |
-| `@openai/codex` | 0.167.0 | 0.173.0 | Duplicate of the standalone install. Update it with `codex update`, not npm |
-| `pnpm` | 12.18.0 | 12.25.1 | Duplicate of the standalone install. Update it with `pnpm self-update` |
-| `ccusage` | 20.0.48 | 20.1.2 | Minor upgrade |
-| `cf` | 1.0.0-beta.28 | 1.0.0-rc.7 | Prerelease line |
-| `npkill` | 0.12.2 | 1.0.0 | **Major** |
-| `npm` | 12.2.2 | 12.2.3 | Patch |
+| `@openai/codex` | removed | 0.173.0 | The npm copies were duplicates of the standalone install and are gone. Update Codex with `codex update`, not npm |
+| `pnpm` | removed | 12.25.1 | The npm copies were duplicates of the standalone install and are gone. Update pnpm with `pnpm self-update` |
+| `ccusage` | 20.1.2 | 20.1.2 | Current |
+| `cf` | 1.0.0-rc.7 | 1.0.0-rc.7 | Prerelease line, installed by an interrupted bulk update; the plan had held it back |
+| `npkill` | 1.0.0 | 1.0.0 | **Major**, installed by an interrupted bulk update; the plan had held it back. `npkill --version` prints v0.12.2, so check it |
+| `npm` | 12.2.3 | 12.2.3 | Current. Its command links were repaired after the interrupted update |
 
 ## Open questions
 
