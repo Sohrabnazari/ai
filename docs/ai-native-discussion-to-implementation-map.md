@@ -509,3 +509,12 @@ Use [AI-Native Automation and Agent-Team Patterns](ai-native-automation-and-agen
 ### Implementation-agent decision
 
 Before creating a branch, inspect the canonical pack, registry, schema, roadmap and current PR state. Implement only a missing vertical slice. Start with a read-only or synthetic workflow, retain existing state owners, and require owner approval for broader permissions, live accounts, paid API use, publication or deployment. The companion guide is prescriptive about boundaries; the linked architecture and runtime contracts remain authoritative if details conflict.
+
+
+## 12. Software Agency department workflow
+
+The Software Agency OS discussion is now specified as a reusable department profile in [Software Agency Department Blueprint](software-agency-department-blueprint.md). It composes existing Brain, Engineering OS, Agent Intelligence, Hub, worker and companion contracts into a gated lifecycle: lead intake → qualification → discovery → solution/estimate → human-approved proposal → kickoff → requirements/architecture → delivery → independent QA/security → human-approved release → handover/support → reviewed learning.
+
+This is a domain workflow, not a new platform. The blueprint defines stage inputs/outputs and decision owners, specialist role profiles and anti-jobs, canonical artifacts, client-data boundaries, external-communication approvals, operator UI navigation, outcome metrics, a seven-phase implementation sequence and acceptance tests. It requires a thin synthetic vertical slice before building a dashboard or piloting with a client.
+
+The Personal Visibility OS conversation is explicitly kept outside the agency domain. It may reuse generic BrainSystem capabilities, but identity, career, relationships, social accounts and publishing permissions require a separate scope and product boundary. Do not add personal-data schemas or product-specific folders to this generic repository.
