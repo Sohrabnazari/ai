@@ -141,3 +141,9 @@ P9 does not set concurrency and never authorizes dispatch by itself. It returns 
 ## Phase 12 P9 agent-role model constraints
 
 The canonical P9 entitlement evaluator can apply explicit role-to-model requirements: advisor requests require Opus and worker requests require Haiku. A role/model mismatch is blocked; no silent downgrade is allowed. These constraints do not grant dispatch permission or concurrency. The P7 usage gate and Phase 13 capacity decision remain mandatory.
+
+## Integrated AI Native Engineering Control Plane
+
+The integrated control-plane implementation guide is [docs/ai-native-engineering-control-plane.md](docs/ai-native-engineering-control-plane.md). It composes the existing Brain, Engineering OS, Hub, Agent Intelligence, orchestrator, provider and worker contracts. It does not add another runtime plane or source of truth.
+
+The companion [modernization plan](docs/ai-native-engineering-modernization-plan.md) defines read-only inventory, compatibility decisions, scoped upgrades, test-impact evidence and rollback. The machine-readable ownership/phase map is validated by tools/validate_ai_native_control_plane.py.
