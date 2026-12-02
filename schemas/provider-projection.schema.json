@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/provider-projection.schema.json",
+  "title": "Provider projection registry",
+  "type": "object",
+  "required": ["schema_version", "shared_files", "providers"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "shared_files": { "$ref": "#/$defs/files" },
+    "providers": {
+      "type": "object",
+      "required": ["claude", "codex", "cursor", "gemini", "grok"],
+      "properties": {
+        "claude": { "$ref": "#/$defs/provider" },
+        "codex": { "$ref": "#/$defs/provider" },
+        "cursor": { "$ref": "#/$defs/provider" },
+        "gemini": { "$ref": "#/$defs/provider" },
+        "grok": { "$ref": "#/$defs/provider" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "file": {
+      "type": "object",
+      "required": ["source", "destination", "strategy"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "destination": { "type": "string", "minLength": 1 },
+        "strategy": { "enum": ["create-if-missing", "merge-json"] }
+      },
+      "additionalProperties": false
+    },
+    "files": { "type": "array", "items": { "$ref": "#/$defs/file" } },
+    "provider": {
+      "type": "object",
+      "required": ["files"],
+      "properties": { "files": { "$ref": "#/$defs/files" } },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
