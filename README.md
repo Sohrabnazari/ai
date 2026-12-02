@@ -164,29 +164,16 @@ The next implementation slice adds immutable, scope-aware Brain ingestion contra
 The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
 
 
-## Phase 9 — Brain ingestion, concurrency, and Hub preflight
+## LangChain / LangGraph evaluation
 
-The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
+A separate six-phase workstream evaluates LangGraph.js as an optional stateful workflow engine. It does not replace the existing Claude Code CLI executor, custom provider router, Engineering OS task ownership, AI Coding Hub run ledger, or SQLite baseline.
 
-The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+- [LangChain / LangGraph architecture assessment](docs/langchain-adoption-assessment.md)
+- [LangGraph workflow contract](docs/langgraph-workflow-contract.md)
+- [Six-phase adoption roadmap and progress charts](docs/langgraph-adoption-roadmap.md)
+- [Comparative benchmark protocol](docs/langgraph-benchmark-protocol.md)
+- [Machine-readable workstream registry](registry/langgraph-adoption-roadmap.json)
+- [Installable LangGraph orchestration pack](packs/langgraph-orchestration/ORCHESTRATION.md)
+- [Companion skill](skills/langgraph-orchestration/SKILL.md)
 
-
-## Brain agent workforce, learning, and content
-
-- [Brain Agent Workforce architecture](docs/brain-agent-workforce-architecture.md)
-- [Agent role registry](registry/brain-agent-workforce.json)
-- [Durable Brain workflows](registry/brain-workflows.json)
-- [Learning journey schema](schemas/learning-journey.schema.json)
-- [Content brief schema](schemas/content-brief.schema.json)
-
-Phase 10 adds reusable contracts for specialist agent roles, research-to-knowledge ingestion, goal-to-learning journeys, and knowledge-to-content production. These are validated definitions and fixtures, not a deployed Brain runtime or automatic publishing service. See the Phase 10 section in [the platform roadmap](docs/platform-roadmap.md) and the [machine-readable roadmap](registry/platform-roadmap.json).
-
-## Phase 11 — Personal AI Toolchain Integration
-
-- [Integration architecture and rollout](docs/personal-ai-toolchain-integration.md)
-- [Sanitized example profile](registry/personal-ai-toolchain-profile.example.json)
-- [Profile schema](schemas/personal-ai-toolchain-profile.schema.json)
-
-Phase 11 connects existing local provider settings, skills, MCP servers, instructions, agent definitions, and worktrees to the platform through a normalized, auditable profile. The example is limited to Claude Code and Grok, with two isolated Claude account slots and one Grok slot. Cursor remains an IDE; Codex configuration is preserved as inactive legacy input. The profile contains no credentials and marks provider authentication/concurrency as unprobed.
-
-The Phase 11 plan has six contract milestones (T11–T16). The profile/schema, configuration precedence, skill selection, MCP policy, provider-slot routing, and autonomy/worktree policies are represented in this branch. Live CLI probes, adapter execution, remote scheduling, and dashboard/runtime integration remain future work.
+Current workstream progress: **2/6 phases complete (33.3%)**. The assessment and reusable contracts are complete in this branch. Runtime implementation and benchmark execution remain at 0%; no LangChain/LangGraph runtime dependency or additional paid provider is introduced.

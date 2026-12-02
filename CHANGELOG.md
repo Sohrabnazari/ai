@@ -1,14 +1,14 @@
 # Changelog
 
-## Unreleased — Second Brain Core architecture and delivery plan
+## Unreleased — LangChain / LangGraph adoption evaluation
 
-- Added the private hybrid Second Brain Core architecture, explicitly aligned with the existing Global Brain and Project Brain ownership contracts.
-- Defined AgentMemory as a replaceable local session-capture adapter, not the canonical knowledge store.
-- Added REST/MCP, connector, retrieval, context assembly, hybrid deployment, security, migration, and operational contracts.
-- Added a seven-phase machine-readable delivery plan and progress validator.
-- Progress is reported separately: 1/1 design phase delivered; 0/6 private runtime phases complete. No runtime service or deployment is claimed.
-
-
+- Added a selective LangChain.js / LangGraph.js architecture assessment and explicit framework ownership boundaries.
+- Added a typed LangGraph workflow contract for approval pauses, checkpoint recovery, idempotent side effects, and immutable run attempts.
+- Added a six-phase adoption workstream and machine-readable progress registry: 2/6 phases complete; runtime and benchmark remain unimplemented.
+- Added a 30-run comparative benchmark protocol covering API integration, frontend feature work, and complex debugging against the existing SQLite workflow engine.
+- Added a reusable LangGraph orchestration pack and companion skill; no framework dependency, provider API key, or runtime server is installed.
+- Added a roadmap validator and CI coverage.
+- Preserved the Claude Code CLI as the default executor and the existing custom router, Engineering OS task ownership, Hub run state, and SQLite baseline.
 
 ## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
 
