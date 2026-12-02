@@ -1,44 +1,21 @@
-## Unreleased — H0-02 Docker worker-isolation smoke probe
-
-- Added an explicitly invoked, digest-pinned, no-pull Docker smoke probe for a disposable test host. It verifies non-root execution, a read-only root filesystem, dropped capabilities, no-new-privileges, mount boundaries, and configured resource limits.
-- Reused the existing H0 scenario evidence schema; evidence files are exclusive-created with owner-only permissions.
-- Added offline mocked-Docker regression tests and CI coverage. CI does not launch containers or provider tasks.
-- Network egress is deliberately recorded as not supported by this narrow probe; H0 remains incomplete pending full worker and provider evidence.
-
-## Unreleased — H0 redacted host inventory collector
-
-- Added a standard-library, read-only inventory utility for OS/kernel/architecture, CPU/RAM, allowlisted storage mount points, Docker availability/version, and installed provider CLI versions.
-- Added a strict inventory schema, synthetic example, and regression tests for environment-secret exclusion, version redaction, ambiguous Cursor command avoidance, and exclusive owner-only output creation.
-- Documented the H0-03 mapping and explicit limits: no authentication, provider execution, worker isolation test, network request, or service mutation is performed.
-- H0 remains incomplete until real provider and worker evidence and owner decisions are recorded.
-
 # Changelog
 
-## Unreleased — Brain ingestion, ownership, and H0 spike contracts
+## Unreleased — Orchestrator Phase 4 Agent Router
 
-- Added immutable source-ingestion event schema with idempotency, raw/normalized digests, scope boundaries, revision links, and quarantine disposition.
-- Defined content-addressed write-once storage, scope-aware deduplication, source revisioning, and ingestion security requirements.
-- Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
-- Added a pure path normalization/conflict helper and unit tests; it is not a distributed scheduler.
-- Added H0 evidence schema and repeatable provider/worker spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
-- Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
+- Added a strict Claude Code role profile and route-decision contract for Opus advisor and Haiku delegated roles.
+- Added a deterministic route resolver that blocks missing, synthetic, failed, or mismatched runtime preflight evidence and never falls back to another provider/model.
+- Extended Claude preflight to test Haiku, Sonnet, or Opus explicitly; session identifiers are hashed, evidence files are owner-only and non-overwriting.
+- Added route-policy, evidence-schema, and decision-fixture validation plus regression tests and CI wiring.
+- Runtime dispatch, tool permissions, write-scope authorization, and end-to-end execution remain owned by the separate AI Coding Hub.
 
-## Unreleased — Brain ingestion, ownership, and H0 spike contracts
+## Unreleased — AI-assisted development orchestrator foundation
 
-- Added immutable source-ingestion event schema with idempotency, raw/normalized digests, scope boundaries, revision links, and quarantine disposition.
-- Defined content-addressed write-once storage, scope-aware deduplication, source revisioning, and ingestion security requirements.
-- Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
-- Added a pure path normalization/conflict helper and unit tests; it is not a distributed scheduler.
-- Added H0 evidence schema and repeatable provider/worker spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
-- Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
+- Defined four separate runtime module contracts: Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager.
+- Added the Opus advisor / Haiku delegated-worker routing profile and bounded concurrency defaults.
+- Added a machine-readable execution-plan schema, representative DAG fixture, and cycle/ownership-scope validator.
+- Added a six-phase implementation plan with separate contract and runtime progress reporting.
+- Kept runtime code, Jira integration, and dashboard work outside this reusable template repository.
 
-## Unreleased — Brain ingestion, ownership, and H0 spike contracts
-
-- Added immutable source-ingestion event schema with idempotency, raw/normalized digests, scope boundaries, revision links, and quarantine disposition.
-- Defined content-addressed write-once storage, scope-aware deduplication, source revisioning, and ingestion security requirements.
-- Added Engineering OS ownership-claim schema and concurrency policy covering path overlap, atomic multi-path acquisition, leases, and fencing tokens.
-- Added H0 evidence schema and repeatable provider/worker technical-spike protocol. Example evidence is explicitly marked `not_run`; no runtime results are claimed.
-- Expanded contract fixtures and cross-record validation; updated the roadmap to six active contract milestones.
 
 ## Unreleased — Brain and Engineering OS contracts
 
@@ -85,3 +62,12 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+## Unreleased — Phase 10 Brain Agent Workforce
+
+- Added provider-neutral specialist agent definitions and a machine-readable workforce registry.
+- Added durable workflow contracts for research-to-knowledge, goal-to-learning, and knowledge-to-content.
+- Added learning journey and source-grounded content brief schemas with representative fixtures.
+- Added deterministic validation for agent permissions, workflow dependencies, approval gates, and fixtures; wired it into CI.
+- Documented Phase 10 architecture, implementation subphases, repository boundaries, safety controls, and runtime work still outstanding.
+- No live agent runtime, personal Brain data, publishing credentials, or external publishing integrations are included.

@@ -3,8 +3,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import stat
 import sys
 import tempfile
 import unittest
@@ -60,6 +62,47 @@ print(json.dumps({"session_id": "fixture-session", "result": "done"}))
             self.assertEqual(payload["changed_file"], "RESULT.txt")
             self.assertNotIn("stdout", payload)
             self.assertNotIn("stderr", payload)
+            self.assertEqual(payload["session_id_sha256"], hashlib.sha256(b"fixture-session").hexdigest())
+            self.assertNotIn("fixture-session", evidence.read_text(encoding="utf-8"))
+            if os.name != "nt":
+                self.assertEqual(stat.S_IMODE(evidence.stat().st_mode), 0o600)
+
+    def test_smoke_accepts_opus_alias_for_advisor_preflight(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            cli = self.make_cli(root, """
+import json, pathlib, sys
+if sys.argv[1:] == ["--version"]:
+    print("2.1.257")
+    raise SystemExit(0)
+if sys.argv[sys.argv.index("--model") + 1] != "opus":
+    raise SystemExit(4)
+pathlib.Path("RESULT.txt").write_text("CLAUDE_AGENT_PREFLIGHT_OK\\n", encoding="utf-8")
+print(json.dumps({"session_id": "advisor-fixture"}))
+""")
+            evidence = root / "opus-evidence.json"
+            with patch.dict(os.environ, {"PATH": str(root)}):
+                self.assertEqual(main_from(["smoke", "--model", "opus", "--executable", str(cli), "--evidence", str(evidence)]), 0)
+            payload = json.loads(evidence.read_text(encoding="utf-8"))
+            self.assertEqual(payload["model"], "opus")
+            self.assertEqual(payload["evidence_kind"], "operator_preflight")
+
+    def test_evidence_output_refuses_to_overwrite_existing_file(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            cli = self.make_cli(root, """
+import json, pathlib, sys
+if sys.argv[1:] == ["--version"]:
+    print("2.1.257")
+    raise SystemExit(0)
+pathlib.Path("RESULT.txt").write_text("CLAUDE_AGENT_PREFLIGHT_OK\\n", encoding="utf-8")
+print(json.dumps({"session_id": "fixture-session"}))
+""")
+            evidence = root / "evidence.json"
+            evidence.write_text("keep-me", encoding="utf-8")
+            with patch.dict(os.environ, {"PATH": str(root)}):
+                self.assertEqual(main_from(["smoke", "--executable", str(cli), "--evidence", str(evidence)]), 1)
+            self.assertEqual(evidence.read_text(encoding="utf-8"), "keep-me")
 
     def test_malformed_output_fails_without_persisting_raw_output(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

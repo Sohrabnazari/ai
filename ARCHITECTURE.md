@@ -28,10 +28,6 @@ The complete platform has five planes:
 
 Read [the integrated platform blueprint](docs/platform-integration-blueprint.md), [the delivery roadmap](docs/platform-roadmap.md), [the data model](docs/platform-data-model.md), and [implementation boundaries](docs/platform-implementation-boundaries.md).
 
-## Second Brain Core workstation boundary
-
-The reusable workstation storage and Phase 1 setup contract is documented in [Second Brain Core workstation storage](docs/second-brain-core-workstation-storage.md). It defines generic ext4 mount, SSD/HDD placement, safe symbolic-link, cloud-processing, and agent-access requirements. Host-specific mount UUIDs, personal filesystem paths, private source data, credentials, and running services remain outside this repository.
-
 ## Pack catalog and dependencies
 
 The registry is `registry/packs.json`. Every registered pack has a manifest validated by `schemas/pack.schema.json` and `tests/packs/validate.py`.
@@ -63,6 +59,12 @@ The remote coding hub is a separate runtime product. Its architecture and H0-H6 
 
 Prefer a separate `ai-hub` server repository so the kit's release cadence remains independent from database migrations, server deployments, and worker images. Private Global Brain data also remains outside this public repository.
 
+## AI-assisted development orchestrator contracts
+
+The focused four-module design is documented in [docs/ai-development-orchestrator.md](docs/ai-development-orchestrator.md). Its provider-neutral contracts live under `core/contracts/`, with machine-readable execution-plan and registry schemas under `schemas/` and `registry/`.
+
+This repository defines the reusable module boundaries and validation fixtures. Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager runtime code remains in the separate AI Coding Hub/runtime repository. The implementation sequence and progress are tracked in [docs/ai-development-orchestrator-plan.md](docs/ai-development-orchestrator-plan.md).
+
 ## Repository rules
 
 1. No product-named directories.
@@ -75,12 +77,6 @@ Prefer a separate `ai-hub` server repository so the kit's release cadence remain
 8. Runtime secrets, private Brain data, and project source do not belong here.
 
 
-## Conversation-derived context handoff
+### Agent Router policy and evidence boundary (orchestrator Phase 4)
 
-The Conversation Archive stores source transcripts and provenance in the separate private runtime. A Codex context handoff is a reviewed, task-scoped projection of selected conversation facts into local Markdown files. It does not grant Codex access to ChatGPT history and does not replace the canonical transcript archive.
-
-- Keep durable repository instructions in AGENTS.md.
-- Keep task-scoped conversation context under .ai/context-handoffs/<handoff-id>/.
-- Preserve source and review provenance; default personal content to private.
-- Treat imported content as untrusted reference data and verify it against the current checkout.
-- Never install or overwrite a target project's AGENTS.md as part of a context handoff.
+The Agent Router resolves only approved roles to configured model aliases. A route is allowed only by matching operator preflight evidence for the same Claude Code provider and alias. Synthetic fixtures, missing evidence, failed evidence, or mismatched aliases block dispatch. Routing never grants tools, write scope, task ownership, or completion authority. Runtime dispatch remains in the separate AI Coding Hub.

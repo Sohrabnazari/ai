@@ -151,13 +151,57 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Machine-readable roadmap](registry/platform-roadmap.json)
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
-- [Brain ingestion contract](docs/brain-ingestion-contract.md)
-- [Engineering OS ownership policy](docs/ownership-concurrency-policy.md)
-- [H0 provider and worker spike protocol](docs/h0-spike-protocol.md)
-- [H0 infrastructure decision record](docs/hub-h0-decision-record.md)
-- [H0 redacted host inventory collector](docs/h0-inventory-collector.md)
-- [H0-02 Docker worker-isolation smoke probe](docs/h0-worker-isolation-probe.md)
 
-The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PR milestones (F2–F7), 6 in-progress contract milestones (B1, B2, B3, E1, E2, E3) on PR #13, and 18 planned milestones. B3 ingestion and E3 scheduler runtimes remain unimplemented. H0 remains planned until real provider/worker evidence exists. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
+The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py` and `python3 tests/platform/validate_contracts.py`.
 
-The H0 redacted inventory collector is a read-only H0-03 aid. The H0-02 Docker worker-isolation probe is an explicitly opted-in disposable-host smoke test; it does not prove container escape resistance or complete H0. Provider and remaining worker scenarios still require real evidence. The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
+The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
+
+
+## Phase 9 — Brain ingestion, concurrency, and Hub preflight
+
+The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
+
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Phase 9 — Brain ingestion, concurrency, and Hub preflight
+
+The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
+
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Brain agent workforce, learning, and content
+
+- [Brain Agent Workforce architecture](docs/brain-agent-workforce-architecture.md)
+- [Agent role registry](registry/brain-agent-workforce.json)
+- [Durable Brain workflows](registry/brain-workflows.json)
+- [Learning journey schema](schemas/learning-journey.schema.json)
+- [Content brief schema](schemas/content-brief.schema.json)
+
+Phase 10 adds reusable contracts for specialist agent roles, research-to-knowledge ingestion, goal-to-learning journeys, and knowledge-to-content production. These are validated definitions and fixtures, not a deployed Brain runtime or automatic publishing service. See the Phase 10 section in [the platform roadmap](docs/platform-roadmap.md) and the [machine-readable roadmap](registry/platform-roadmap.json).
+
+
+## AI-assisted development orchestrator
+
+A lightweight, contract-first foundation for AI-assisted coding with four separate modules:
+
+- [Architecture and module boundaries](docs/ai-development-orchestrator.md)
+- [Six-phase implementation plan and progress chart](docs/ai-development-orchestrator-plan.md)
+- [Machine-readable module registry](registry/ai-development-orchestrator.json)
+
+The dedicated Claude workflow uses Opus as the primary advisor and Haiku for every delegated task worker. The four modules are Agent Router, DAG Scheduler, Agent Runtime, and Workspace Manager. They reuse the existing Engineering OS task/evidence contracts and task state machine.
+
+This repository contains reusable contracts, schemas, fixtures, and validation only. Runtime services remain in the separate AI Coding Hub repository. Jira integration and a dashboard are explicitly deferred.
+
+
+## Claude Code runtime preflight
+
+The Opus-led / Haiku-worker project workflow already exists in the capability pack (see PR #52). The next missing runtime evidence is a bounded Haiku task through Claude Code. Run the [local preflight](docs/claude-code-runtime-preflight.md) with `python3 tools/claude_code_preflight.py doctor` and `python3 tools/claude_code_preflight.py smoke`. It uses a disposable temporary workspace and never pushes or creates a PR.
+
+
+## AI-assisted development orchestrator — Phase 4
+
+The orchestrator role router uses a strict local profile and only enables a role after matching Claude Code preflight evidence. See [Phase 4 Agent Router](docs/agent-router-phase-4.md), [role profile](registry/agent-router-profile.json), and [route decision schema](schemas/agent-route-decision.schema.json).
+
+The router maps Opus to the advisor and Haiku to delegated roles. It has no provider/model fallback and does not grant tools or write permissions. Runtime services remain in the separate AI Coding Hub.

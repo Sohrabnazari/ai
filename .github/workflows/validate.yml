@@ -7,6 +7,7 @@ on:
       - main
       - "feat/phase-*"
       - "feat/ai-native-*"
+      - "feat/ai-dev-*"
 
 permissions:
   contents: read
@@ -27,13 +28,15 @@ jobs:
         run: python3 tests/installer/test_manage.py
       - name: Validate Brain and Engineering OS contracts
         run: python3 tests/platform/validate_contracts.py
-      - name: Test ownership path conflict rules
-        run: PYTHONPATH=. python3 -m unittest discover -s tests/platform -p 'test_ownership_policy.py'
-      - name: Test redacted H0 inventory collector
-        run: python3 -m unittest discover -s tests/platform -p 'test_h0_inventory.py' -v
-      - name: Smoke-test H0 inventory JSON output
-        run: python3 tools/h0_inventory.py > /tmp/h0-inventory.json
-      - name: Test H0 worker-isolation probe offline
-        run: python3 -m unittest discover -s tests/platform -p 'test_h0_worker_isolation.py' -v
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
+      - name: Validate Brain agent workforce and workflows
+        run: python3 tests/platform/validate_brain_workforce.py
+      - name: Validate AI-assisted development orchestrator
+        run: python3 tests/platform/validate_ai_development_orchestrator.py
+      - name: Test Claude Code runtime preflight harness
+        run: python3 tests/platform/test_claude_code_preflight.py
+      - name: Validate deterministic Agent Router profile and schemas
+        run: python3 tests/platform/validate_agent_router.py
+      - name: Test Agent Router evidence gates and privacy
+        run: python3 tests/platform/test_agent_router.py

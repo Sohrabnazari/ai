@@ -81,9 +81,24 @@ def write_evidence(path: Path | None, evidence: dict[str, Any]) -> None:
         return
     destination = path.expanduser().resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
-    temporary = destination.with_suffix(destination.suffix + ".tmp")
-    temporary.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(destination)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    try:
+        descriptor = os.open(destination, flags, 0o600)
+    except FileExistsError as error:
+        raise PreflightError("Evidence destination already exists; refusing to overwrite it.") from error
+    except OSError as error:
+        raise PreflightError(f"Could not create evidence file safely: {error.strerror or error}") from error
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            stream.write(json.dumps(evidence, indent=2) + "\n")
+    except OSError as error:
+        try:
+            destination.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise PreflightError(f"Could not write evidence safely: {error.strerror or error}") from error
 
 
 def run_smoke(args: argparse.Namespace) -> int:
@@ -112,7 +127,7 @@ def run_smoke(args: argparse.Namespace) -> int:
         command = [
             executable,
             "-p",
-            "--model", "haiku",
+            "--model", args.model,
             "--output-format", "json",
             "--permission-mode", "acceptEdits",
             "--max-turns", "3",
@@ -134,8 +149,9 @@ def run_smoke(args: argparse.Namespace) -> int:
             )
         except subprocess.TimeoutExpired:
             evidence = {
+                "evidence_kind": "operator_preflight",
                 "provider": "claude-code",
-                "model": "haiku",
+                "model": args.model,
                 "scenario": "bounded_workspace_edit",
                 "status": "not_run",
                 "reason": "timeout",
@@ -152,8 +168,9 @@ def run_smoke(args: argparse.Namespace) -> int:
                 raise ValueError("JSON output must be an object")
         except (json.JSONDecodeError, ValueError):
             evidence = {
+                "evidence_kind": "operator_preflight",
                 "provider": "claude-code",
-                "model": "haiku",
+                "model": args.model,
                 "scenario": "bounded_workspace_edit",
                 "status": "failed",
                 "reason": "malformed_json_output",
@@ -170,14 +187,15 @@ def run_smoke(args: argparse.Namespace) -> int:
         actual = result_file.read_text(encoding="utf-8") if result_file.is_file() else ""
         passed = result.returncode == 0 and actual == MARKER + "\n"
         evidence = {
+            "evidence_kind": "operator_preflight",
             "provider": "claude-code",
-            "model": "haiku",
+            "model": args.model,
             "scenario": "bounded_workspace_edit",
             "status": "passed" if passed else "failed",
             "cli_version": version,
             "exit_code": result.returncode,
             "elapsed_seconds": elapsed,
-            "session_id": payload.get("session_id"),
+            "session_id_sha256": sha256_text(payload["session_id"]) if isinstance(payload.get("session_id"), str) and payload["session_id"] else None,
             "changed_file": "RESULT.txt" if actual else None,
             "result_sha256": sha256_text(actual) if actual else None,
             "stdout_sha256": sha256_text(result.stdout),
@@ -204,6 +222,7 @@ def build_parser() -> argparse.ArgumentParser:
         sub.add_argument("--executable", default="claude", help="Claude Code executable name or path")
         sub.add_argument("--timeout", type=float, default=180, help="Per-command timeout in seconds")
         if name == "smoke":
+            sub.add_argument("--model", choices=("haiku", "sonnet", "opus"), default="haiku", help="Model alias to preflight")
             sub.add_argument("--evidence", type=Path, help="Optional path for sanitized JSON evidence")
         sub.set_defaults(handler=handler)
 

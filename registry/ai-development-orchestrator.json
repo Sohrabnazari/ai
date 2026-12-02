@@ -59,7 +59,7 @@
     {
       "id": 4,
       "name": "Agent Router",
-      "state": "planned"
+      "state": "in_progress"
     },
     {
       "id": 5,
@@ -75,8 +75,8 @@
   "phase_progress": {
     "total": 6,
     "complete": 1,
-    "in_progress": 1,
-    "planned": 4
+    "in_progress": 2,
+    "planned": 3
   },
   "runtime_modules_implemented": 0
 }
