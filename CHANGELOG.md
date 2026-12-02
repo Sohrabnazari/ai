@@ -137,3 +137,20 @@
 - Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
 - Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
 - Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
+
+## Unreleased — Claude Code MCP SDK 2.0 / protocol 2026-07-28
+
+- Added a versioned compatibility registry and schema for the Claude Code 2.1.321 MCP SDK 2.0 runtime and MCP 2026-07-28 negotiation.
+- Documented runtime selection thresholds, automatic legacy fallback, Streamable HTTP preference, deprecated SSE, conditional Tasks support, elicitation, channels, and the later 2.1.331 Skills-over-MCP requirement.
+- Audited the existing eight-server stdio template without claiming protocol support before local runtime evidence.
+- Added an offline validator, ten regression tests, and a dedicated GitHub Actions workflow.
+- Preserved the existing MCP server configuration and kept global legacy negotiation disabled; live workstation/server verification remains pending.
+
+## Unreleased — AI Native Engineering Control Plane integration
+
+- Added an integrated implementation guide that composes existing Brain, Engineering OS, AI Coding Hub, Agent Intelligence, multi-agent orchestration and Claude setup contracts without duplicating their state owners.
+- Documented the Second Brain's five maturity levels: routed source files, indexed notes, hybrid retrieval, relational knowledge graph, and always-on capture with governed memory promotion.
+- Added the Idea-to-MVP workflow, Claude Code instructions/skills/hooks/MCP/plugins/LSP/worktree responsibilities, test-impact analysis, observability and human approval gates.
+- Added a read-only modernization and rollback plan for provider, CLI, MCP, skills, plugins, hooks, LSP, project runtimes and agent orchestration.
+- Added a machine-readable integration map, schema, standard-library validator, regression tests and CI workflow.
+- Runtime services, private Brain data, credentials, live provider account inspection and autonomous merge/deployment remain out of scope.

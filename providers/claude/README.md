@@ -26,3 +26,20 @@ Run `python3 tests/providers/validate_claude_supervised.py` from the repository 
 Start Claude Code from the target project and confirm the shared AGENTS.md content is loaded. Inspect `/permissions`, `/agents`, and `/hooks`; review hooks before enabling project settings.
 
 See [the provider compatibility matrix](../../docs/provider-compatibility.md).
+
+## MCP SDK 2.0 runtime
+
+The current setup baseline is Claude Code 2.1.321. Claude Code's v2 MCP client runtime uses MCP TypeScript SDK 2.0 and negotiates protocol revision 2026-07-28 with compatible servers.
+
+- Keep automatic protocol negotiation enabled. Do not set MCP_SDK_GENERATION=v1 or MCP_PROTOCOL_NEGOTIATION=legacy in default settings.
+- Keep local stdio servers unless a server-specific runtime probe proves they need a change. Prefer Streamable HTTP for new remote request/response servers; legacy SSE is deprecated.
+- Keep local/private servers at local or user scope. Project-scoped MCP entries require review before committing.
+- Never commit tokens, API keys, OAuth values, private headers, or populated local account settings.
+- Pin floating npm server versions before team-wide rollout. The current MCP template still contains several @latest entries.
+- Do not claim that a configured server supports protocol 2026-07-28 until its negotiated revision and a harmless read-only tool call have been verified locally.
+- Server-side MCP Tasks are conditional on the server, session surface, and feature flags. They are not the same as Claude Code's client-side automatic backgrounding.
+- Skills over MCP require Claude Code 2.1.331+, so they are outside the 2.1.321 baseline. MCP Apps support in the Claude Code CLI remains unverified.
+
+See [Claude Code MCP v2 readiness](../../docs/claude-code-mcp-v2-readiness.md) for the compatibility matrix and operator runbook.
+
+The broader [AI Native Engineering Control Plane guide](../../docs/ai-native-engineering-control-plane.md) defines how Claude instructions, skills, subagents, hooks, MCP, plugins, LSP and worktrees fit into the shared Brain/Engineering OS/Hub ownership model. The [modernization plan](../../docs/ai-native-engineering-modernization-plan.md) defines the read-only-first upgrade and rollback workflow.

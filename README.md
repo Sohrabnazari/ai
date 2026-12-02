@@ -262,3 +262,33 @@ Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contra
 P8 adds an offline-first, sanitized Claude account entitlement snapshot. It distinguishes first-party subscription authentication from API/third-party access, records plan tier and per-feature evidence, and keeps unknown/conditional features disabled until verified. It never reads credentials or infers quota. See [P8 guide](docs/phase-12-account-entitlement-discovery.md), [schema](schemas/claude-account-entitlement.schema.json), and the deliberately unverified [example](registry/claude-account-entitlement.example.json).
 
 Validate: `python3 tools/claude_entitlements.py registry/claude-account-entitlement.example.json` and `python3 tests/machine/test_claude_entitlements.py`.
+
+## Claude Code MCP v2 runtime readiness
+
+The Claude Code 2.1.321 baseline uses the MCP TypeScript SDK 2.0 client runtime and negotiates the MCP 2026-07-28 protocol revision with compatible servers. The compatibility matrix, existing eight-server template inventory, legacy fallback policy, and five-phase adoption plan are in [Claude Code MCP v2 readiness](docs/claude-code-mcp-v2-readiness.md).
+
+Validate the registry against the current MCP template:
+
+~~~bash
+python3 tools/validate_claude_mcp_compatibility.py
+python3 tests/machine/test_claude_mcp_compatibility.py
+~~~
+
+No live server protocol negotiation is claimed. Keep server versions pinned before team-wide rollout, keep secrets out of shared configuration, and do not enable global legacy negotiation.
+
+## AI Native Engineering Control Plane
+
+The integrated implementation guide connects the existing Global Brain, Project Brains, Engineering OS, AI Coding Hub, workers, provider adapters and Claude Code capabilities without creating duplicate state owners. It also maps the five Second Brain maturity levels and the Idea-to-MVP delivery lifecycle.
+
+- [AI Native Engineering Control Plane](docs/ai-native-engineering-control-plane.md)
+- [Local-first developer companion and workflow observability](docs/ai-native-local-first-companion-and-observability.md)
+- [Read-only modernization and upgrade plan](docs/ai-native-engineering-modernization-plan.md)
+- [Machine-readable ownership and phase map](registry/ai-native-control-plane-integration.json)
+- [Integration schema](schemas/ai-native-control-plane-integration.schema.json)
+
+Validate the integration contracts:
+
+~~~bash
+python3 tools/validate_ai_native_control_plane.py
+python3 tests/platform/test_ai_native_control_plane.py
+~~~
