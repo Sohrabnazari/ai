@@ -555,3 +555,14 @@ The wiki is a derived knowledge projection, not a new Brain/database or source o
 6. Keep runtime implementation in the private SBC service; this repository receives only reusable contracts, templates, fixtures and validators.
 
 **Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
+
+
+## 19. Conversation-to-repository change control
+
+The design-first playbook already defines conversation-to-knowledge capture, research discipline, implementation planning and reviewer-first PRs. This addition makes the repository contribution preflight explicit for chat, meeting and video-derived proposals: classify evidence, audit the current target branch and all relevant PR lineage, decide whether a real gap exists, choose the smallest canonical change (including a justified no-op), verify the exact branch/base and resulting diff, and produce an implementation-ready brief with explicit human gates.
+
+Use [§14.13 of the design-first playbook](design-first-ai-native-engineering-playbook.md#1413-convert-conversations-and-external-material-into-repository-changes-safely). It operationalizes the existing workflow; it does not introduce another knowledge store, roadmap, task system, PR process or orchestrator.
+
+**Engineering benefit:** fewer duplicate documents and competing PRs, clearer provenance between discussion and implementation, safer stacked-PR handling, more accurate validation claims, and implementation tasks that begin from verified repository state rather than conversational assumptions.
+
+**Future-agent action:** run the preflight before every conversation-derived repository change. If the repository inventory is incomplete or no genuine gap is found, report the limitation or no-op rather than opening a speculative PR.
