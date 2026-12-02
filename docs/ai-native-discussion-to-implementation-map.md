@@ -519,3 +519,21 @@ The guide separates the agency's commercial pipeline from engineering execution.
 The Software Agency workbench is a UI over canonical APIs/events. It does not own task, run, memory, approval or permission state. Personal Visibility OS is a separate domain and data scope, even though it may reuse generic BrainSystem and agent-team capabilities.
 
 **Status:** documentation and workflow guidance only. No CRM, agency runtime, client integration or production dashboard is claimed.
+
+
+## 18. Context engineering: instructions, skills, memory, retrieval and code intelligence
+
+The discussions about Matt Pocock's skill design, persistent Claude Code memory systems and GraphRAG describe complementary layers of one context supply chain. Use [AI-Native Context Engineering Operating Model](ai-native-context-engineering-operating-model.md) as the integration specification.
+
+The model separates:
+- Always-on global/project instructions from on-demand procedural skills.
+- Current task packets from approved persistent memory.
+- Memory promotion from source retrieval and exact conversation recall.
+- Lexical/semantic/metadata retrieval from optional multi-hop GraphRAG.
+- Document relationship graphs from Graphify/code intelligence over the current checkout.
+
+The context compiler should select the smallest authorized and evidence-backed context packet for the task, preserve provenance/freshness/conflicts, and record why skills and evidence were selected. Authorization is enforced before retrieval and graph traversal. Retrieved content is data, not policy or executable instruction.
+
+Focused companion specifications remain separate: [PR #175 memory integration](https://github.com/Sohrabnazari/ai/pull/175) and [PR #177 GraphRAG architecture](https://github.com/Sohrabnazari/ai/pull/177). The design-first playbook remains the skill lifecycle owner; this section does not create a new skill registry, memory store, retrieval service or orchestrator.
+
+**Implementation order:** C0 contract/owner reconciliation → C1 task context packet → C2 skill routing → C3 governed memory → C4 hybrid retrieval → C5 graph retrieval only where evaluation justifies it → C6 current-code context → C7 golden-task evaluation and rollout. Begin with synthetic data and stop for owner review before live capture or production access.
