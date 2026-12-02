@@ -330,6 +330,8 @@ The following documents remain canonical; this playbook is a navigation and prac
 
 If an authority document conflicts with this playbook, the authority document wins until an explicit owner-approved ADR changes it.
 
+The [Discussion-to-Implementation Map](ai-native-discussion-to-implementation-map.md) provides a traceability view across the recent Second Brain, Jev/AvalAI, agent-runtime/Hermes, Claude hooks and account-aware routing discussions. It maps each topic to its existing owner, benefit, current evidence and next implementation action; it does not introduce another roadmap or authority.
+
 ## 14. Definition of done
 
 A future implementation based on this guide is not complete because the documentation or code exists. The relevant phase is complete only when:
