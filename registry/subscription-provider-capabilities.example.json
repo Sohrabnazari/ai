@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "claude-pro-plus-grok-subscription",
+  "subscription_budget_usd_monthly": 50,
+  "providers": {
+    "claude": {
+      "plan_label": "Claude Pro",
+      "subscription_price_usd_monthly": 20,
+      "cli_command": "claude",
+      "cli_version": null,
+      "cli_installed": "not_verified",
+      "authentication": "unknown",
+      "plan_entitlement": "operator_confirmation_required",
+      "model_discovery": "not_run",
+      "subagents": "unknown",
+      "parallel_sessions": "unknown",
+      "usage_telemetry": "unknown",
+      "api_billing_enabled": false
+    },
+    "grok": {
+      "plan_label": "Grok subscription",
+      "subscription_price_usd_monthly": 30,
+      "cli_command": "agent",
+      "cli_version": null,
+      "cli_installed": "not_verified",
+      "authentication": "unknown",
+      "plan_entitlement": "operator_confirmation_required",
+      "model_discovery": "not_run",
+      "subagents": "unknown",
+      "parallel_sessions": "unknown",
+      "usage_telemetry": "unknown",
+      "api_billing_enabled": false
+    }
+  },
+  "policy": {
+    "allowed_providers": ["claude", "grok"],
+    "external_api_fallback": false,
+    "max_implementation_concurrency": 1,
+    "autonomy_default": "supervised",
+    "unknown_usage_blocks_automatic_resume": true,
+    "merge_requires_human_approval": true
+  },
+  "evidence_note": "Example only. No live account, login, entitlement, model, quota, or capability checks are represented."
+}

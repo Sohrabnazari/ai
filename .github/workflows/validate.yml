@@ -35,5 +35,5 @@ jobs:
         run: python3 tests/platform/validate_roadmap.py
       - name: Validate Agent Intelligence contracts and research registry
         run: python3 tests/platform/validate_agent_intelligence.py
-      - name: Validate Claude subscription orchestration contracts
-        run: python3 tests/platform/validate_claude_orchestration.py
+      - name: Validate Claude Ultra efficiency contracts
+        run: python3 tests/platform/validate_claude_efficiency.py
