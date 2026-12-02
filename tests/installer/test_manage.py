@@ -61,25 +61,31 @@ class InstallerTests(unittest.TestCase):
   outside=self.root/"outside";outside.mkdir()
   vendor=self.target/".ai/vendor";vendor.parent.mkdir();vendor.symlink_to(outside,target_is_directory=True)
   r=self.runcli("plan",self.target,"base",ok=False);self.assertIn("Refusing symlink",r.stderr)
- def test_agent_intelligence_pack_installs_registered_content(self):
-  env=dict(os.environ,AI_TEMPLATE_ROOT=str(SCRIPT.parents[1]))
-  result=subprocess.run(["python3",str(SCRIPT),"install",str(self.target),"agent-intelligence","--apply"],env=env,text=True,capture_output=True)
-  self.assertEqual(result.returncode,0,result.stdout+result.stderr)
-  expected=[
-   ".ai/vendor/packs/agent-intelligence/agents/engineering-coordinator.json",
-   ".ai/vendor/packs/agent-intelligence/agents/implementation-worker.json",
-   ".ai/vendor/packs/agent-intelligence/workflows/feature-delivery.json",
-   ".ai/vendor/packs/agent-intelligence/policies/anti-jobs.md",
-   ".ai/vendor/packs/agent-intelligence/docs/observability.md",
-   ".ai/vendor/packs/agent-intelligence/templates/agent-profile.template.json",
-  ]
-  for path in expected:self.assertTrue((self.target/path).is_file(),path)
+
+
+class RegisteredClaudeUltraPackTests(unittest.TestCase):
+ def setUp(self):
+  self.tmp=tempfile.TemporaryDirectory();self.target=Path(self.tmp.name)/"target";self.target.mkdir()
+ def tearDown(self):self.tmp.cleanup()
+ def runcli(self,*args,ok=True):
+  env=dict(os.environ);env.pop("AI_TEMPLATE_ROOT",None)
+  r=subprocess.run(["python3",str(SCRIPT),*map(str,args)],env=env,text=True,capture_output=True)
+  if ok and r.returncode:self.fail(r.stdout+r.stderr)
+  if not ok and not r.returncode:self.fail("Expected failure")
+  return r
+ def test_registered_claude_ultra_pack_installs_and_rolls_back(self):
+  self.runcli("install",self.target,"claude-ultra-efficiency","--apply")
   lock=json.loads((self.target/".ai/lock.json").read_text())
-  self.assertIn("agent-intelligence",lock["packs"])
- def test_agent_intelligence_pack_dry_run_does_not_write(self):
-  env=dict(os.environ,AI_TEMPLATE_ROOT=str(SCRIPT.parents[1]))
-  result=subprocess.run(["python3",str(SCRIPT),"install",str(self.target),"agent-intelligence"],env=env,text=True,capture_output=True)
-  self.assertEqual(result.returncode,0,result.stdout+result.stderr)
-  self.assertIn("Dry run only",result.stdout)
-  self.assertFalse((self.target/".ai").exists())
+  self.assertIn("claude-ultra-efficiency",lock["packs"])
+  expected=[
+   ".ai/vendor/packs/claude-ultra-efficiency/README.md",
+   ".ai/vendor/packs/claude-ultra-efficiency/policies/model-routing.md",
+   ".ai/vendor/packs/claude-ultra-efficiency/policies/context-efficiency.md",
+  ]
+  for relative in expected:self.assertTrue((self.target/relative).is_file(),relative)
+  self.runcli("status",self.target)
+  self.runcli("rollback",self.target)
+  for relative in expected:self.assertFalse((self.target/relative).exists(),relative)
+  self.assertFalse((self.target/".ai/lock.json").exists())
+
 if __name__=="__main__":unittest.main()

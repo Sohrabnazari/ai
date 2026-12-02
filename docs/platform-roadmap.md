@@ -18,8 +18,6 @@ The reusable template foundation is on main. Six follow-on phases exist as open 
 | Global Brain | 8 | 3 in progress, 5 planned | B1–B3 active; B4–B8 planned |
 | Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 active; E4–E9 planned |
 | Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 planned |
-| Agent Intelligence | 8 | 1 in progress, 7 planned | A25 source governance active; A26–A32 planned |
-| Provider routing and handoff | 8 | 1 in progress, 7 planned | R18 contracts active; R19–R25 planned |
 
 ## Delivery dependency graph
 
@@ -102,19 +100,20 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **47 milestones** across seven delivery tracks, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **46 milestones** across the platform and Claude Ultra efficiency tracks. Counts are delivery states, not effort or code-completion percentages:
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 9 active milestones across Phase 9, Phase 10, and Phase 11 (B1–B3, E1–E3, H0, A25, R18).
-- 31 planned milestones.
+- 8 in-progress milestones across Brain, Engineering OS, Hub preflight, and Agent Intelligence.
+- 30 planned milestones.
+- 1 complete C11 contract milestone; its runtime remains unimplemented.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
-  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 31
-  bar [1, 6, 9, 31]
+  x-axis ["Merged", "Draft PR", "In progress", "Planned", "Contract complete"]
+  y-axis "Milestones" 0 --> 30
+  bar [1, 6, 8, 30, 1]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
@@ -241,48 +240,43 @@ This chart reports milestone state, not implementation effort. A1 is not complet
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged | 1 | 2.6% |
-| Open stacked draft PR | 6 | 15.4% |
-| In progress | 8 | 20.5% |
-| Planned | 24 | 61.5% |
-| **Total** | **39** | **100%** |
+| Merged | 1 | 2.17% |
+| Open stacked draft PR | 6 | 13.04% |
+| In progress | 8 | 17.39% |
+| Planned | 30 | 65.22% |
+| Contract complete (C11; runtime pending) | 1 | 2.17% |
+| **Total** | **46** | **100%** |
 
 Counts are roadmap milestones, not effort-weighted progress. The detailed source of truth is [registry/platform-roadmap.json](../registry/platform-roadmap.json).
 
 
-## Phase 11 — Adaptive Provider Routing & Cross-Provider Handoff
+## Claude Ultra Engineering Efficiency track
 
-Phase 11 extends Agent Intelligence and the Remote AI Hub without creating a second task state machine or moving runtime services into this repository. It defines eight stages (R18–R25) for provider registration, intelligent routing, subscription-aware usage/budgets, skill/context routing, execution orchestration, checkpointed handoff, evaluation, and dynamic onboarding.
+This is a seven-phase, single-subscription optimization workstream under Agent Intelligence. It is scoped to one Claude Ultra subscription and Claude Code; it does not introduce other providers or API-billed agents.
 
 | ID | Deliverable | State | Exit evidence |
 |---|---|---|---|
-| R18 | Provider adapter, routing policy, usage, and handoff contracts | In progress | Four JSON Schemas, Claude-only initial policy, fixtures, validator; CI/review pending |
-| R19 | Task classification and intelligent provider/model routing | Planned | Golden routing cases and explainable eligible-candidate decisions |
-| R20 | Subscription-aware authentication, usage, and budget controls | Planned | No silent billing switch; budget exhaustion safely stops |
-| R21 | Skill retrieval and scope-safe context routing | Planned | Reproducible scoped context and token-budget evidence |
-| R22 | Provider-neutral execution orchestration and escalation | Planned | Verified task lifecycle with immutable run attempts |
-| R23 | Checkpointed cross-provider handoff | Planned | Verified checkpoint and exclusive worktree ownership transfer |
-| R24 | Evaluation, telemetry, and adaptive optimization | Planned | Repeatable benchmark baseline and measured quality/cost/latency |
-| R25 | Dynamic provider onboarding and operator controls | Planned | Second provider added without orchestrator changes |
+| C11 | Usage event and benchmark contracts, redacted baseline definition, Claude-only policy pack and skill | Complete (contract only) | Schemas, synthetic fixtures, validator, pack, skill, and CI step |
+| C12 | Local session/hook ingestion and subscription-mode reconciliation | Planned | Append-only normalized events; no prompt/response content; billing mode explicit |
+| C13 | Explainable task classifier and Claude model routing | Planned | Version-verified aliases, route reasons, fail-closed behavior |
+| C14 | Context retrieval, session handoff, duplicate-work reduction, cache-aware prompts | Planned | Equivalent golden tasks show reduced redundant context without quality regression |
+| C15 | Bounded Claude subagents, dependency scheduling, isolated worktrees | Planned | Two-worker baseline; third worker only after benchmark evidence |
+| C16 | Controlled benchmark runner, quality metrics, usage analytics and chart data | Planned | Repeatable same-task baseline/optimized comparisons with sample size |
+| C17 | Allowance guardrails, runbooks, dashboard integration and continuous calibration | Planned | Subscription-only execution and human approval gates verified |
 
-### Phase 11 progress
+### C11 progress and implementation boundary
 
-- Stages: 0 of 8 complete; R18 in progress; R19–R25 planned.
-- Contract artifacts in this PR: adapter, routing-policy, usage-event, and handoff schemas; provider registry; fixtures; validator.
-- Enabled provider: Claude Code native subscription only.
-- Optional providers: Codex, Gemini, Grok, and Cursor registered but disabled.
-- External API spend ceiling: USD 0; paid fallback requires explicit approval.
-- Live provider routing runs: 0.
-- Live cross-provider handoffs: 0.
+- Contract/documentation delivery: 1 of 7 phases complete (14.3%).
+- Runtime/evidence delivery: 0 of 7 phases complete (0%).
+- C11 does not claim a live collector, subscription quota API, router, scheduler, or dashboard.
+- Historical workload proportions are normalized and redacted; absolute token counts and spend are not committed.
+- The 25% per-task reduction / 33.3% throughput improvement is a benchmark hypothesis, not a measured result.
 
 ~~~mermaid
 xychart-beta
-  title "Phase 11 stage status"
-  x-axis ["Complete", "In progress", "Planned"]
-  y-axis "Stages" 0 --> 8
-  bar [0, 1, 7]
+  title "Claude Ultra efficiency phase status"
+  x-axis ["Contract complete", "Runtime planned"]
+  y-axis "Phases" 0 --> 7
+  bar [1, 6]
 ~~~
 
-The stage chart is not effort-weighted. R18 is not complete until CI and review pass. Runtime progress is zero until provider/worker behavior is exercised in the separate AI Coding Hub.
-
-See [provider routing architecture](provider-routing-architecture.md) and [Phase 11 implementation plan](provider-routing-implementation-plan.md). The machine-readable state is in [platform-roadmap.json](../registry/platform-roadmap.json).

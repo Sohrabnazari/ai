@@ -86,8 +86,12 @@ Its responsibilities are:
 The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.
 
 
-## Model and skill routing boundary
+## Claude Ultra Engineering Efficiency
 
-Model selection, skill selection, and agent-role assignment are separate decisions. The AI Coding Hub owns runtime routing decisions, run attempts, provider dispatch, budgets, usage attribution and trace ingestion. Engineering OS remains the task-state owner; Global Brain/Agent Intelligence owns versioned skills and agent profiles; Project Brain remains project-scoped. This repository supplies reusable routing schemas, policy examples, fixtures, validation and provider-neutral requirements only.
+Claude Ultra Engineering Efficiency is a provider-specific policy and measurement extension under Agent Intelligence. It does not create a new data plane or runtime inside this repository.
 
-See [model and skill routing architecture](docs/model-skill-routing-architecture.md), [observability requirements](docs/model-skill-routing-observability.md), and [Phase 11 plan](docs/model-skill-routing-implementation-plan.md). Never commit account credentials, private project traces, prompts, Brain exports, Hub server code or runtime databases here.
+- Shared schemas, fixtures, skill, and Claude-only capability pack live here.
+- AI Coding Hub owns actual Claude Code session ingestion, task/run correlation, usage ledger, allowance observations, routing execution, orchestration, and dashboard.
+- Engineering OS owns task state and approvals.
+- Token telemetry is not subscription quota telemetry. Quota observations require supported source, timestamp, and provenance.
+- API billing and Claude Code subscription usage remain separate; no silent fallback is permitted.

@@ -1,16 +1,14 @@
 # Changelog
 
-## Unreleased — Agent orchestration integrations
+## Unreleased — Claude Ultra Engineering Efficiency (Phase C11)
 
-- Added a reusable multi-agent orchestration pack covering Loop Engineering, Open SWE/Robin, Agent Squad, and Ruflo.
-- Added candidate capability/ownership matrix, adapter contract, five-phase adoption plan, and benchmark protocol.
-- Added machine-readable integration registry and standard-library CI validation.
-- Registered the pack with the safe installer; no upstream runtime is vendored or deployed.
-- Marked research and contract phases complete; adapter spike tooling is now in progress.
-- Added read-only Loop Engineering report, deterministic Agent Squad routing baseline, and Open SWE/Ruflo preflight tools.
-- Added temporary-repository smoke tests and CI coverage; no upstream runtime validation is claimed.
-
-# Changelog
+- Added a seven-phase Claude Ultra subscription-only efficiency workstream under Agent Intelligence.
+- Added normalized Claude Code usage-event and efficiency-benchmark JSON Schemas.
+- Added synthetic fixtures and a standard-library validator; fixtures make no real-world productivity or quota claims.
+- Added a Claude-only capability pack and installable skill for model routing, context/cache efficiency, and bounded concurrency.
+- Documented subscription/API billing separation, explicit allowance-observation provenance, and the prohibition on inferring quota from token counts.
+- Kept runtime collectors, orchestration, storage, and dashboards in the separate AI Coding Hub boundary.
+- C11 contract foundation is complete; C12–C17 remain planned. Runtime implementation remains 0/7 phases.
 
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
 

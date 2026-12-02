@@ -14,5 +14,6 @@
   "career-intelligence": "packs/career-intelligence",
   "agent-intelligence": "packs/agent-intelligence",
   "personal-visibility": "packs/personal-visibility",
-  "media-production": "packs/media-production"
+  "media-production": "packs/media-production",
+  "claude-ultra-efficiency": "packs/claude-ultra-efficiency"
 }
