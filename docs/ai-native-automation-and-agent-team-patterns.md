@@ -106,7 +106,7 @@ Keep Hermes optional until a fair benchmark demonstrates value over the native w
 
 ## 4. Agent-team workbench as a product surface
 
-The agent-team website discussion is a product/UI layer over the existing engineering platform, not a request for a second orchestration backend. Use the existing [Agent-Team Workbench product UX](agent-team-workbench-product-ux.md) and [Herdr terminal workspace guide](herdr-multi-agent-terminal-workspace.md) as the detailed references.
+The agent-team website discussion is a product/UI layer over the existing engineering platform, not a request for a second orchestration backend. Use [Software Agency OS and Multi-Agent SDLC](software-agency-os-and-multi-agent-sdlc.md) for the product/workbench design, [Software Agency Department Blueprint](software-agency-department-blueprint.md) for the department workflow and client-facing operations, and [Herdr terminal workspace](herdr-multi-agent-terminal-workspace.md) for the optional operator terminal surface.
 
 A project-first workbench can expose:
 - project creation/import and project-specific configuration;
@@ -252,7 +252,7 @@ Merged means repository artifacts were accepted into the repository; it does not
 - [Dify workflow architecture](dify-workflow-orchestration.md) and [Dify implementation plan](dify-implementation-plan.md)
 - [Agent Intelligence architecture](agent-intelligence-architecture.md)
 - [AI development orchestrator](ai-development-orchestrator.md)
-- [Agent-Team Workbench product UX](agent-team-workbench-product-ux.md) and [Herdr terminal workspace](herdr-multi-agent-terminal-workspace.md)
+- [Software Agency OS and Multi-Agent SDLC](software-agency-os-and-multi-agent-sdlc.md), [Software Agency Department Blueprint](software-agency-department-blueprint.md) and [Herdr terminal workspace](herdr-multi-agent-terminal-workspace.md)
 - [Personal Visibility Agency](personal-visibility-agency.md) and [Personal Visibility OS](personal-visibility-os-architecture.md)
 - [AI-native engineering control plane](ai-native-engineering-control-plane.md)
 - [Design-first AI-native engineering playbook](design-first-ai-native-engineering-playbook.md)
