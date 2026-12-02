@@ -368,7 +368,7 @@ def main(argv=None) -> int:
         if args.output:
             write_private_json(args.output, result)
         print(json.dumps(result, indent=2))
-        return 0 if result["capacity_decision"]["eligible"] else 1
+        return 0
     except (ContractError, KeyError, TypeError, ValueError, OSError) as error:
         print(f"provider capacity adapter error: {error}", file=sys.stderr)
         return 2
