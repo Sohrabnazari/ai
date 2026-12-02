@@ -235,11 +235,69 @@
           ]
         }
       ]
+    },
+    {
+      "id": "project-template-engine",
+      "name": "Composable AI project template engine",
+      "items": [
+        {
+          "id": "P1",
+          "title": "Versioned template schema, catalog, and archetype contracts",
+          "state": "draft_pr",
+          "evidence": "Project template engine PR",
+          "depends_on": [
+            "F5"
+          ]
+        },
+        {
+          "id": "P2",
+          "title": "Project discovery, template inspection, and read-only planning CLI",
+          "state": "draft_pr",
+          "evidence": "Project template engine PR",
+          "depends_on": [
+            "P1"
+          ]
+        },
+        {
+          "id": "P3",
+          "title": "Safe project bootstrap through the existing pack installer",
+          "state": "draft_pr",
+          "evidence": "Project template engine PR",
+          "depends_on": [
+            "P2"
+          ]
+        },
+        {
+          "id": "P4",
+          "title": "Provider-native projections and tested merge strategies",
+          "state": "draft_pr",
+          "depends_on": [
+            "P3"
+          ],
+          "evidence": "PR #10"
+        },
+        {
+          "id": "P5",
+          "title": "Pinned template upgrades, drift reporting, migrations, and rollback",
+          "state": "planned",
+          "depends_on": [
+            "P4"
+          ]
+        },
+        {
+          "id": "P6",
+          "title": "Cross-stack/provider evaluations and release compatibility matrix",
+          "state": "planned",
+          "depends_on": [
+            "P5"
+          ]
+        }
+      ]
     }
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 6,
-    "planned": 24
+    "draft_pr": 10,
+    "planned": 26
   }
 }

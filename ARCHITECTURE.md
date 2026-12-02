@@ -1,6 +1,6 @@
 # Architecture
 
-This repository is the reusable distribution plane for shared AI engineering instructions, contracts, capability packs, provider projections, and safe project-template installation. It is not a project checkout, personal Brain data dump, or remote runtime deployment.
+This repository is the reusable distribution plane for shared AI engineering instructions, contracts, capability packs, provider projections, project templates, and safe project-template installation. It is not a project checkout, personal Brain data dump, or remote runtime deployment.
 
 ## Repository layers
 
@@ -9,9 +9,10 @@ This repository is the reusable distribution plane for shared AI engineering ins
 | Core | `core/` | Shared provider-neutral rules, contracts, workflows |
 | Providers | `providers/` | Native provider loading and configuration examples |
 | Packs | `packs/` | Reusable capabilities and explicit dependencies |
+| Project templates | `templates/`, `registry/project-templates.json` | Versioned archetypes that compose existing packs |
 | Skills | `skills/` | Distributable skill instructions |
 | Schemas / registries | `schemas/`, `registry/` | Validated manifests and machine-readable catalogs |
-| Installer | `installer/` | Safe staging, ownership tracking, compatibility entrypoint |
+| Installer | `installer/` | Safe pack staging, ownership tracking, project bootstrap CLI |
 | Target project | User's checkout | Project-specific architecture, code, commands, Project Brain, local overrides |
 
 Terra, Sol, and Luna are roles, not providers. Shared engineering rules have one canonical source: `core/instructions/AGENTS.md`.
@@ -24,9 +25,22 @@ The complete platform has five planes:
 2. **Engineering workflow:** Engineering OS owns initiatives, tasks, dependencies, ownership claims, approvals, and evidence state.
 3. **Orchestration:** AI Coding Hub owns sessions, run attempts, model/provider routing, MCP policy, budgets, and durable orchestration.
 4. **Compute:** Remote workers own isolated workspaces and task worktrees; workers are not the source of truth for task state.
-5. **Distribution:** This repository owns reusable contracts, provider adapters/examples, packs, skills, schemas, and generators/installers.
+5. **Distribution:** This repository owns reusable contracts, provider adapters/examples, packs, skills, schemas, registries, and project template generation.
 
 Read [the integrated platform blueprint](docs/platform-integration-blueprint.md), [the delivery roadmap](docs/platform-roadmap.md), [the data model](docs/platform-data-model.md), and [implementation boundaries](docs/platform-implementation-boundaries.md).
+
+## Project template architecture
+
+The catalog at `registry/project-templates.json` defines versioned archetypes. Each entry selects capability packs and declares the intended roles, workflows, and supported providers. The catalog is validated by `schemas/project-template.schema.json`.
+
+`installer/project.py` is the project-level entrypoint:
+- `list` and `inspect` expose the catalog.
+- `plan` detects common repository markers and delegates pack planning to `installer/manage.py`.
+- `apply` delegates pack installation to the existing safe manager and creates `.ai/project.json` in the target repository.
+- Existing project metadata is never silently overwritten.
+- Planned templates are visible but rejected by the installer until their packs and tests exist.
+
+The project record is a pin and bootstrap contract, not a claim that every declared role or workflow has a generated provider-native agent. `registry/provider-projections.json` maps shared and provider-specific instruction files to native target paths. The project generator applies `create-if-missing` for instruction bridges and additive `merge-json` for Gemini context settings; it preserves existing provider files and rejects unsafe paths. Native settings, permissions, hooks, MCP servers, and agent definitions remain opt-in until separately reviewed and tested. Do not add a second pack copy engine.
 
 ## Pack catalog and dependencies
 
@@ -49,7 +63,7 @@ The safe manager is `installer/manage.py`. It is intentionally separate from the
 
 Pack files are staged under `.ai/vendor/packs/<pack-id>/`. The project lockfile is `.ai/lock.json`; backups are stored under `.ai/backups/<UTC timestamp>/`.
 
-The manager supports plan, dry-run install, explicit install --apply, status, and rollback. It rejects path traversal, duplicate destinations, unknown packs, dependency cycles, unowned existing files, and locally modified or symlinked managed paths. A conflict aborts before any write. Apply uses temporary files, backups, and atomic replacement.
+The manager supports plan, dry-run, explicit install --apply, status, and rollback. It rejects path traversal, duplicate destinations, unknown packs, dependency cycles, unowned existing files, and locally modified or symlinked managed paths. A conflict aborts before any write. Apply uses temporary files, backups, and atomic replacement.
 
 Rollback checks the transaction lockfile, installed file hashes, and backup hashes before restoring anything. A post-install local edit blocks the entire rollback instead of being overwritten or partially restored.
 

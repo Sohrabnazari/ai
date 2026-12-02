@@ -83,3 +83,17 @@ The target system connects five independently owned planes: Global Brain, per-pr
 The roadmap records the foundation and Phases 2–7 as merged milestones, and Global Brain / Engineering OS / hub runtime milestones as planned. CI validates it with `python3 tests/platform/validate_roadmap.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
+
+
+## Project template generator
+
+The project template catalog composes registered capability packs into reusable project environments. See [templates/README.md](templates/README.md).
+
+```bash
+python3 installer/project.py list
+python3 installer/project.py inspect frontend
+python3 installer/project.py plan /absolute/path/to/project frontend
+python3 installer/project.py apply /absolute/path/to/project frontend
+```
+
+The generator reuses `installer/manage.py` for packs, writes project-owned `.ai/project.json`, and projects shared `AGENTS.md` plus selected Claude, Codex, Cursor, Gemini, and Grok instruction bridges using safe create-if-missing and additive JSON merge strategies. Select providers with repeated `--provider` flags. Generic, frontend, and frontend-review templates are available; backend, fullstack, monorepo, distributed-systems, and AI-native production templates remain planned until their capability packs and tests are ready.
