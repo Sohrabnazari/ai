@@ -41,7 +41,7 @@ python3 tests/installer/test_manage.py
 See docs/phase-12-portable-claude-runtime.md for machine detection and credential-safe profile export/import. Machine profile management is separate from project pack installation.
 
 
-## Cross-platform machine bootstrap (Phase 12 P20)
+## Cross-platform machine bootstrap (Phase 12 P4)
 
 The bootstrap is separate from profile import and project pack installation:
 
@@ -63,17 +63,28 @@ python3 installer/bootstrap.py upgrade
 Linux package actions are planned for root sessions only. When not root, the tool prints a manual administrator command; it never invokes `sudo` or elevates privileges. Real-machine smoke tests are still required for each supported platform.
 
 
-## Project attachment and native Claude configuration (Phase 12 P5)
+## Safe project attachment (Phase 12 P5)
 
-First stage packs with the existing safe installer, then project the Claude-specific assets:
+Inspect before applying:
+
+```bash
+python3 installer/attach.py plan /path/to/project --packs frontend review-loop
+```
+
+Install selected packs through the existing pack installer (it owns `.ai/vendor/` and its own lock/rollback):
 
 ```bash
 python3 installer/manage.py install /path/to/project frontend review-loop --apply
-python3 installer/attach.py plan /path/to/project frontend review-loop
-python3 installer/attach.py apply /path/to/project frontend review-loop --yes
-python3 installer/attach.py status /path/to/project
 ```
 
-`attach.py` writes only project-local `.claude/skills/`, `.claude/agents/`, `.claude/rules/`, and a conflict-checked merge to `.claude/settings.json`. It requires packs to be staged in `.ai/vendor/packs/` by `manage.py`. Existing user settings and unrelated project settings are preserved; conflicting scalar values, unowned files, and drift in previously managed files stop the operation. `--no-settings` skips the settings merge. The ownership ledger and backups are stored under `.ai/`; no user-level Claude configuration, MCP secrets, root instruction files, or private data are touched.
+Then attach pack-declared skills and project-local instruction/profile files:
 
-Validation: `python3 tests/machine/test_project_attach.py`.
+```bash
+python3 installer/attach.py apply /path/to/project --packs frontend review-loop
+python3 installer/attach.py status /path/to/project
+python3 installer/attach.py rollback /path/to/project
+```
+
+The attachment tool copies full skill directories into `.claude/skills/`, writes a hash-owned `.ai/project-profile.json` without authentication state, and creates root `AGENTS.md` and `CLAUDE.md` bridge files only when they do not exist. Existing project-owned files are never overwritten. Existing `.claude/settings.json`, `.claude/settings.local.json`, and `.mcp.json` are preserved and never merged implicitly.
+
+Rollback is all-or-nothing: it verifies the attachment lock, current managed file hashes, and backup hashes before restoring. A developer edit after attachment blocks rollback rather than destroying that edit. Pack rollback remains the responsibility of `installer/manage.py rollback`.

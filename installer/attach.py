@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Safely project installed capability packs into a target project's Claude scope.
+"""Safely attach selected kit skills and a Claude instruction bridge to a project.
 
-Pack staging remains owned by installer/manage.py. This tool projects only
-selected Claude skills, agents, rules and non-conflicting project settings.
+Capability packs remain owned by installer/manage.py. This command plans their
+installation, but applies only skill files and the project-local profile bridge.
 """
 from __future__ import annotations
 
 import argparse
-import copy
 import hashlib
 import json
 import os
@@ -18,261 +17,234 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCK_PATH = Path(".ai/project-attachments.json")
-PACK_LOCK_PATH = Path(".ai/lock.json")
-BACKUP_ROOT = Path(".ai/backups/project-attachments")
+sys.path.insert(0, str(ROOT / "installer"))
+import machine
+import manage
+
+LOCK = Path(".ai/attachment-lock.json")
+BACKUPS = Path(".ai/attachment-backups")
+MAX_FILES = 200
+MAX_FILE_BYTES = 2 * 1024 * 1024
+MAX_TOTAL_BYTES = 10 * 1024 * 1024
 
 
-class AttachError(Exception):
-    """A safe project-attachment failure."""
+class AttachmentError(Exception):
+    pass
 
 
 def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def canonical_json(value) -> bytes:
-    return (json.dumps(value, indent=2, sort_keys=True) + "\n").encode("utf-8")
+def read_json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise AttachmentError(f"Cannot read {path}: {exc}") from exc
 
 
-def safe_relative(value: str) -> Path:
-    path = PurePosixPath(value)
-    if not value or "\\" in value or path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
-        raise AttachError("Unsafe relative path: " + value)
-    return Path(*path.parts)
+def safe_rel(value: str) -> Path:
+    pure = PurePosixPath(value)
+    if not value or pure.is_absolute() or any(part in {"", ".", ".."} for part in pure.parts):
+        raise AttachmentError(f"Unsafe project-relative path: {value}")
+    return Path(*pure.parts)
 
 
 def assert_no_symlink(target: Path, path: Path) -> None:
     try:
         parts = path.relative_to(target).parts
     except ValueError as exc:
-        raise AttachError("Managed path escapes project: " + str(path)) from exc
+        raise AttachmentError(f"Managed path escapes target: {path}") from exc
     current = target
     for part in parts:
         current = current / part
         if current.is_symlink():
-            raise AttachError("Refusing symlink in managed path: " + str(current))
+            raise AttachmentError(f"Refusing symlink in managed path: {current}")
 
 
-def read_json(path: Path, label: str):
+def validate_target(value: Path) -> Path:
+    raw = Path(value).expanduser()
+    if raw.is_symlink():
+        raise AttachmentError("Target directory cannot be a symlink")
+    target = raw.resolve()
+    if not target.is_dir() or target == ROOT:
+        raise AttachmentError("Target must be an existing project directory, not this kit repository")
+    return target
+
+
+def load_profile(path: Path) -> dict:
+    profile = read_json(path)
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise AttachError(f"Cannot read {label} ({path}): {exc}") from exc
+        machine.validate_profile(profile)
+    except machine.MachineError as exc:
+        raise AttachmentError(f"Invalid machine profile: {exc}") from exc
+    return profile
 
 
-def resolve_packs(requested):
-    registry = read_json(ROOT / "registry/packs.json", "pack registry")
-    catalog = {}
-    for pack_id, relative in registry.items():
-        folder = (ROOT / safe_relative(relative)).resolve()
-        if folder.parent != (ROOT / "packs").resolve():
-            raise AttachError("Pack registry path escapes packs/: " + relative)
-        manifest = read_json(folder / "manifest.json", "pack manifest")
-        if manifest.get("id") != pack_id:
-            raise AttachError("Pack manifest ID mismatch: " + pack_id)
-        catalog[pack_id] = (folder, manifest)
-
-    ordered, visiting, done = [], set(), set()
-
-    def visit(pack_id):
-        if pack_id not in catalog:
-            raise AttachError("Unknown pack: " + pack_id)
-        if pack_id in visiting:
-            raise AttachError("Pack dependency cycle: " + pack_id)
-        if pack_id in done:
-            return
-        visiting.add(pack_id)
-        dependencies = catalog[pack_id][1].get("dependencies", {})
-        for dependency in dependencies.get("packs", []):
-            visit(dependency)
-        visiting.remove(pack_id)
-        done.add(pack_id)
-        ordered.append(pack_id)
-
-    for pack_id in requested:
-        visit(pack_id)
-    return ordered, catalog
+def load_skill_registry() -> dict:
+    registry = read_json(ROOT / "registry" / "skills.json")
+    if not isinstance(registry, dict):
+        raise AttachmentError("Skill registry must be a JSON object")
+    return registry
 
 
-def _read_source(folder: Path, relative: str) -> tuple[Path, bytes]:
-    source_rel = safe_relative(relative)
-    source = (folder / source_rel).resolve()
-    if folder.resolve() not in source.parents or not source.is_file():
-        raise AttachError("Invalid pack source: " + relative)
-    return source, source.read_bytes()
+def skill_files(skill_id: str, registry: dict) -> dict[str, bytes]:
+    if skill_id not in registry:
+        raise AttachmentError(f"Unknown skill: {skill_id}")
+    relative = safe_rel(registry[skill_id])
+    source_path = ROOT / relative
+    if source_path.is_symlink():
+        raise AttachmentError(f"Refusing symlinked skill source: {skill_id}")
+    source_dir = source_path.resolve()
+    skills_root = (ROOT / "skills").resolve()
+    if skills_root not in source_dir.parents or not source_dir.is_dir():
+        raise AttachmentError(f"Skill source escapes skills/: {skill_id}")
+    collected = {}
+    total = 0
+    for source in sorted(source_dir.rglob("*")):
+        if source.is_symlink():
+            raise AttachmentError(f"Refusing symlink in skill source: {source}")
+        if not source.is_file():
+            continue
+        rel = source.relative_to(source_dir)
+        if any(part in {"__pycache__", ".git"} for part in rel.parts) or source.name == ".DS_Store":
+            continue
+        size = source.stat().st_size
+        if size > MAX_FILE_BYTES:
+            raise AttachmentError(f"Skill file exceeds {MAX_FILE_BYTES} bytes: {source}")
+        total += size
+        if total > MAX_TOTAL_BYTES:
+            raise AttachmentError(f"Skill exceeds {MAX_TOTAL_BYTES} total bytes: {skill_id}")
+        if len(collected) >= MAX_FILES:
+            raise AttachmentError(f"Skill exceeds {MAX_FILES} files: {skill_id}")
+        destination = (Path(".claude") / "skills" / skill_id / rel).as_posix()
+        safe_rel(destination)
+        collected[destination] = source.read_bytes()
+    if "SKILL.md" not in {Path(p).name for p in collected}:
+        raise AttachmentError(f"Skill has no SKILL.md: {skill_id}")
+    return collected
 
 
-def _collect_projection(pack_id, folder, manifest, skills_registry):
-    files = []
-    for skill_id in manifest.get("dependencies", {}).get("skills", []):
-        if skill_id not in skills_registry:
-            raise AttachError(f"Pack {pack_id} references unregistered skill {skill_id}")
-        skill_folder = (ROOT / safe_relative(skills_registry[skill_id])).resolve()
-        if skill_folder.parent != (ROOT / "skills").resolve():
-            raise AttachError("Skill registry path escapes skills/: " + skills_registry[skill_id])
-        source, content = _read_source(skill_folder, "SKILL.md")
-        files.append((f".claude/skills/{skill_id}/SKILL.md", source, content, pack_id, "skill"))
-
-    agents = sorted((folder / "agents").glob("*.md")) if (folder / "agents").is_dir() else []
-    for candidate in agents:
-        source, content = _read_source(folder, candidate.relative_to(folder).as_posix())
-        files.append((f".claude/agents/{source.name}", source, content, pack_id, "agent"))
-
-    rule_sources = []
-    for relative in ("CLAUDE.frontend.md", "CLAUDE.workflow.md", "providers/claude.md"):
-        candidate = folder / relative
-        if candidate.is_file():
-            safe_source, _ = _read_source(folder, relative)
-            rule_sources.append(safe_source)
-    if rule_sources:
-        chunks = [f"<!-- ai-dev-kit-managed:{pack_id} -->\n"]
-        for source in rule_sources:
-            chunks.append(f"\n<!-- source: {source.relative_to(folder).as_posix()} -->\n")
-            chunks.append(source.read_text(encoding="utf-8").rstrip() + "\n")
-        destination = f".claude/rules/ai-dev-kit-{pack_id}.md"
-        files.append((destination, rule_sources[0], "".join(chunks).encode("utf-8"), pack_id, "rule"))
-
-    settings = {}
-    for relative in ("claude.settings.json", "settings.claude.json"):
-        candidate = folder / relative
-        if candidate.is_file():
-            value = read_json(candidate, f"{pack_id} Claude settings")
-            if not isinstance(value, dict):
-                raise AttachError(f"Claude settings must be a JSON object: {candidate}")
-            settings = merge_objects(settings, value, f"{pack_id}:{relative}")
-    return files, settings
-
-
-def merge_objects(target, incoming, source_label):
-    result = copy.deepcopy(target)
-    for key, value in incoming.items():
-        if key not in result:
-            result[key] = copy.deepcopy(value)
-        elif isinstance(result[key], dict) and isinstance(value, dict):
-            result[key] = merge_objects(result[key], value, source_label)
-        elif isinstance(result[key], list) and isinstance(value, list):
-            merged = copy.deepcopy(result[key])
-            for item in value:
-                if item not in merged:
-                    merged.append(copy.deepcopy(item))
-            result[key] = merged
-        elif result[key] != value:
-            raise AttachError(
-                f"Settings conflict at {source_label}: key '{key}' already has a different value; "
-                "the existing project setting was not overwritten."
-            )
-    return result
-
-
-def load_attachment_lock(target):
-    path = target / LOCK_PATH
+def load_lock(target: Path) -> dict:
+    path = target / LOCK
     assert_no_symlink(target, path)
     if not path.exists():
-        return {"schemaVersion": 1, "provider": "claude-code", "packs": {}, "files": {}, "settings": None}
-    lock = read_json(path, "project attachment lock")
-    if lock.get("schemaVersion") != 1 or lock.get("provider") != "claude-code":
-        raise AttachError("Unsupported project attachment lock schema")
-    if not isinstance(lock.get("packs"), dict) or not isinstance(lock.get("files"), dict):
-        raise AttachError("Malformed project attachment lock")
+        return {"schemaVersion": 1, "profileId": None, "files": {}}
+    lock = read_json(path)
+    if lock.get("schemaVersion") != 1 or not isinstance(lock.get("files"), dict):
+        raise AttachmentError("Unsupported attachment lockfile")
     return lock
 
 
-def build_plan(target: Path, requested, include_settings=True):
-    target = target.resolve()
-    if not target.is_dir() or target == ROOT:
-        raise AttachError("Target must be an existing project directory, not this template repository")
-    packs, catalog = resolve_packs(requested)
-    install_lock_path = target / PACK_LOCK_PATH
-    assert_no_symlink(target, install_lock_path)
-    if not install_lock_path.is_file():
-        raise AttachError("No .ai/lock.json found. Stage packs first with installer/manage.py.")
-    install_lock = read_json(install_lock_path, "safe-installer lock")
-    installed = install_lock.get("packs", {})
-    for pack_id in packs:
-        if pack_id not in installed:
-            raise AttachError(f"Pack '{pack_id}' is not staged. Run installer/manage.py install for the selected packs first.")
-        staged_pack = target / ".ai/vendor/packs" / pack_id
-        assert_no_symlink(target, staged_pack)
-        if not staged_pack.is_dir():
-            raise AttachError(f"Staged pack directory is missing: .ai/vendor/packs/{pack_id}")
+def profile_projection(profile: dict, packs: list[str], skills: list[str]) -> bytes:
+    # Authentication is intentionally excluded from the project projection.
+    projection = {
+        "schemaVersion": 1,
+        "profileId": profile["id"],
+        "provider": profile["provider"],
+        "execution": profile["execution"],
+        "roles": profile["roles"],
+        "integrations": profile["integrations"],
+        "selectedPacks": packs,
+        "selectedSkills": skills,
+        "authentication": "local-interactive-not-projected",
+    }
+    return (json.dumps(projection, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
-    skills_registry = read_json(ROOT / "registry/skills.json", "skill registry")
-    lock = load_attachment_lock(target)
-    operations, conflicts, desired_settings = [], [], {}
-    desired_packs = {}
-    projected_paths = set()
 
-    for pack_id in packs:
-        folder, manifest = catalog[pack_id]
-        desired_packs[pack_id] = manifest["version"]
-        files, settings = _collect_projection(pack_id, folder, manifest, skills_registry)
-        for relative, source, content, owner, kind in files:
-            if relative in projected_paths:
-                raise AttachError("Multiple selected packs project to the same destination: " + relative)
-            projected_paths.add(relative)
-            destination = target / safe_relative(relative)
-            assert_no_symlink(target, destination)
-            source_hash = digest(content)
-            previous = lock["files"].get(relative)
-            current_hash = digest(destination.read_bytes()) if destination.is_file() else None
-            if destination.exists() and not destination.is_file():
-                action = "conflict"
-                conflicts.append(relative)
-            elif current_hash is None:
-                action = "create"
-            elif previous:
-                if current_hash != previous.get("installedHash"):
-                    action = "conflict"
-                    conflicts.append(relative)
-                else:
-                    action = "unchanged" if current_hash == source_hash else "update"
-            elif current_hash == source_hash:
-                action = "skip-identical-unowned"
-            else:
-                action = "conflict"
-                conflicts.append(relative)
-            operations.append({
-                "path": relative, "source": str(source), "owner": owner,
-                "kind": kind, "sourceHash": source_hash, "action": action,
-                "content": content,
-            })
+def build_plan(target: Path, packs: list[str], skills: list[str], profile_path: Path) -> dict:
+    target = validate_target(target)
+    profile = load_profile(profile_path)
+    pack_catalog = manage.catalog()
+    resolved_packs = manage.resolve(list(dict.fromkeys(packs)), pack_catalog) if packs else []
+    required_skills = []
+    for pack_id in resolved_packs:
+        required_skills.extend(pack_catalog[pack_id][1].get("dependencies", {}).get("skills", []))
+    selected_skills = list(dict.fromkeys(required_skills + skills))
+    registry = load_skill_registry()
 
-        if include_settings and settings:
-            desired_settings = merge_objects(desired_settings, settings, pack_id)
+    desired: dict[str, tuple[bytes, str]] = {}
+    agents_path = ROOT / "core" / "instructions" / "AGENTS.md"
+    desired["AGENTS.md"] = (agents_path.read_bytes(), "create-if-missing")
+    desired["CLAUDE.md"] = (b"@AGENTS.md\n", "create-if-missing")
+    desired[".ai/project-profile.json"] = (
+        profile_projection(profile, resolved_packs, selected_skills),
+        "replace-if-unmodified",
+    )
+    for skill_id in selected_skills:
+        desired.update({path: (content, "replace-if-unmodified") for path, content in skill_files(skill_id, registry).items()})
 
-    settings_operation = None
-    if include_settings and desired_settings:
-        settings_path = target / ".claude/settings.json"
-        assert_no_symlink(target, settings_path)
-        previous = lock.get("settings")
-        current = read_json(settings_path, "project Claude settings") if settings_path.exists() else {}
-        if not isinstance(current, dict):
-            raise AttachError("Project .claude/settings.json must contain a JSON object")
-        current_hash = digest(settings_path.read_bytes()) if settings_path.is_file() else None
-        if previous and current_hash != previous.get("installedHash"):
-            conflicts.append(".claude/settings.json")
-        merged = merge_objects(current, desired_settings, "selected packs")
-        output = canonical_json(merged)
-        if merged != current:
-            settings_operation = {
-                "path": ".claude/settings.json",
-                "action": "create" if current_hash is None else "merge",
-                "content": output,
-                "sourceHash": digest(output),
-            }
+    lock = load_lock(target)
+    lock_path = target / LOCK
+    lock_file_hash = digest(lock_path.read_bytes()) if lock_path.is_file() else None
+    operations = []
+    conflicts = []
+    for key, (content, strategy) in sorted(desired.items()):
+        relative = safe_rel(key)
+        destination = target / relative
+        assert_no_symlink(target, destination)
+        if destination.exists() and not destination.is_file():
+            raise AttachmentError(f"Managed destination is not a regular file: {key}")
+        current_hash = digest(destination.read_bytes()) if destination.is_file() else None
+        source_hash = digest(content)
+        previous = lock["files"].get(key)
+        if current_hash is None:
+            action = "create"
+        elif strategy == "create-if-missing":
+            action = "skip-existing"
+        elif previous and previous.get("installedHash") == current_hash:
+            action = "unchanged" if current_hash == source_hash else "update"
+        else:
+            action = "conflict"
+            conflicts.append(key)
+        operations.append({
+            "path": key, "strategy": strategy, "action": action,
+            "sourceHash": source_hash, "currentHash": current_hash, "content": content,
+        })
 
+    pack_summary = {"resolved": resolved_packs, "operations": [], "conflicts": []}
+    pack_command = None
+    if resolved_packs:
+        _, pack_ops, pack_conflicts, _ = manage.plan(target, resolved_packs)
+        pack_summary["operations"] = [{"path": op["path"], "action": op["action"], "pack": op["pack"]} for op in pack_ops]
+        pack_summary["conflicts"] = pack_conflicts
+        pack_command = ["python3", "installer/manage.py", "install", str(target), *resolved_packs, "--apply"]
+
+    preserved = []
+    for key in (".claude/settings.json", ".claude/settings.local.json", ".mcp.json"):
+        if (target / key).exists():
+            preserved.append(key)
+    manual = []
+    if (target / "CLAUDE.md").exists():
+        manual.append("Existing CLAUDE.md was preserved. Add @AGENTS.md manually if you want the shared instruction bridge.")
+    if pack_command:
+        manual.append("Review and run the separate safe pack-installer command after this attachment plan: " + " ".join(pack_command))
     return {
+        "schemaVersion": 1,
         "target": str(target),
-        "packs": desired_packs,
-        "operations": operations,
-        "settings": settings_operation,
-        "conflicts": sorted(set(conflicts)),
-        "lock": lock,
+        "profileId": profile["id"],
+        "packs": pack_summary,
+        "skills": selected_skills,
+        "projectFiles": [{k: v for k, v in op.items() if k != "content"} for op in operations],
+        "conflicts": conflicts + pack_summary["conflicts"],
+        "preservedNativeConfig": preserved,
+        "manualSteps": manual,
+        "safety": {
+            "dryRunByDefault": True,
+            "existingAgentsAndClaudeFilesNeverOverwritten": True,
+            "nativeSettingsAndMcpNeverModified": True,
+            "credentialsProjected": False,
+            "shellExecution": False,
+            "symlinksRejected": True,
+        },
+        "_operations": operations,
+        "_profile": profile,
+        "_lock": lock,
+        "_lock_file_hash": lock_file_hash,
     }
 
 
-def _atomic_write(path: Path, content: bytes):
+def write_atomic(path: Path, content: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix=".ai-attach-", dir=path.parent)
     try:
@@ -286,145 +258,151 @@ def _atomic_write(path: Path, content: bytes):
             os.unlink(temporary)
 
 
-def apply_plan(plan):
+def apply_plan(plan: dict, target: Path) -> dict:
     if plan["conflicts"]:
-        raise AttachError("Attachment aborted; resolve conflicts before applying: " + ", ".join(plan["conflicts"]))
-    target = Path(plan["target"])
-    lock_path = target / LOCK_PATH
-    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    backup_dir = target / BACKUP_ROOT / timestamp
-    assert_no_symlink(target, backup_dir)
-    writes = [op for op in plan["operations"] if op["action"] in {"create", "update"}]
-    settings_op = plan["settings"]
-    if not writes and settings_op is None:
-        return {"status": "unchanged", "files": [], "backup": None}
+        raise AttachmentError("Attachment aborted due to conflicts: " + ", ".join(plan["conflicts"]))
+    operations = [op for op in plan["_operations"] if op["action"] in {"create", "update"}]
+    if not operations:
+        return {"applied": False, "reason": "No project files need changes.", "changed": []}
 
-    backup_records = []
-    destinations = [target / safe_relative(op["path"]) for op in writes]
-    if settings_op:
-        destinations.append(target / safe_relative(settings_op["path"]))
-    for path in destinations:
-        assert_no_symlink(target, path)
-
-    old_lock_bytes = lock_path.read_bytes() if lock_path.is_file() else None
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    backup = target / BACKUPS / stamp
+    assert_no_symlink(target, backup)
+    backup.mkdir(parents=True, exist_ok=False)
+    old_lock = plan["_lock"]
+    lock_path = target / LOCK
+    current_lock_hash = digest(lock_path.read_bytes()) if lock_path.is_file() else None
+    if current_lock_hash != plan["_lock_file_hash"]:
+        raise AttachmentError("Attachment lock changed after planning; rerun plan before applying")
+    old_lock_hash = digest(lock_path.read_bytes()) if lock_path.is_file() else None
+    records = []
+    new_lock = json.loads(json.dumps(old_lock))
+    new_lock["profileId"] = plan["profileId"]
+    staged = []
     try:
-        for path in destinations:
-            if path.is_file():
-                relative = path.relative_to(target).as_posix()
-                backup = backup_dir / safe_relative(relative)
-                backup.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(path, backup)
-                backup_records.append({"path": relative, "existed": True, "backup": str(backup.relative_to(target))})
-            else:
-                backup_records.append({"path": path.relative_to(target).as_posix(), "existed": False})
-
-        for operation in writes:
-            _atomic_write(target / safe_relative(operation["path"]), operation["content"])
-        if settings_op:
-            _atomic_write(target / safe_relative(settings_op["path"]), settings_op["content"])
-
-        lock = copy.deepcopy(plan["lock"])
-        lock["packs"].update(plan["packs"])
-        for operation in writes:
-            if operation["action"] != "skip-identical-unowned":
-                lock["files"][operation["path"]] = {
-                    "owner": operation["owner"], "kind": operation["kind"],
-                    "installedHash": operation["sourceHash"],
-                }
-        if settings_op:
-            lock["settings"] = {"installedHash": settings_op["sourceHash"], "path": settings_op["path"]}
-        lock["updatedAt"] = timestamp
-        lock["lastBackup"] = str(backup_dir.relative_to(target))
-        _atomic_write(lock_path, canonical_json(lock))
-        _atomic_write(backup_dir / "backup.json", canonical_json({
-            "createdAt": timestamp, "files": backup_records,
-            "previousLock": old_lock_bytes.decode("utf-8") if old_lock_bytes else None,
-        }))
+        for op in operations:
+            destination = target / safe_rel(op["path"])
+            assert_no_symlink(target, destination)
+            current_hash = digest(destination.read_bytes()) if destination.is_file() else None
+            if current_hash != op["currentHash"]:
+                raise AttachmentError("Project file changed after planning; rerun plan before applying: " + op["path"])
+            existed = destination.is_file()
+            record = {"path": op["path"], "existed": existed, "installedHash": op["sourceHash"]}
+            if existed:
+                backup_file = backup / safe_rel(op["path"])
+                backup_file.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(destination, backup_file)
+                record["backupHash"] = digest(backup_file.read_bytes())
+            records.append(record)
+            new_lock["files"][op["path"]] = {"installedHash": op["sourceHash"], "strategy": op["strategy"]}
+            fd, temporary = tempfile.mkstemp(prefix=".ai-attach-", dir=destination.parent if destination.parent.exists() else target)
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(op["content"])
+                stream.flush()
+                os.fsync(stream.fileno())
+            staged.append((Path(temporary), destination))
+        lock_bytes = (json.dumps(new_lock, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        for temporary, destination in staged:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(temporary, destination)
+        write_atomic(lock_path, lock_bytes)
+        metadata = {
+            "schemaVersion": 1, "createdAt": stamp, "files": records,
+            "previousLock": old_lock, "previousLockHash": old_lock_hash,
+            "installedLockHash": digest(lock_bytes),
+        }
+        write_atomic(backup / "backup.json", (json.dumps(metadata, indent=2) + "\n").encode("utf-8"))
     except Exception:
-        for record in reversed(backup_records):
-            destination = target / safe_relative(record["path"])
-            backup_relative = record.get("backup")
-            if record["existed"] and backup_relative:
-                backup = target / safe_relative(backup_relative)
-                if backup.is_file():
-                    _atomic_write(destination, backup.read_bytes())
+        for temporary, _ in staged:
+            temporary.unlink(missing_ok=True)
+        for record in reversed(records):
+            destination = target / safe_rel(record["path"])
+            backup_file = backup / safe_rel(record["path"])
+            if record["existed"] and backup_file.is_file():
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(backup_file, destination)
             elif not record["existed"]:
                 destination.unlink(missing_ok=True)
-        if old_lock_bytes is None:
+        if old_lock_hash is None:
             lock_path.unlink(missing_ok=True)
         else:
-            _atomic_write(lock_path, old_lock_bytes)
+            write_atomic(lock_path, (json.dumps(old_lock, indent=2, sort_keys=True) + "\n").encode("utf-8"))
         raise
-
-    return {
-        "status": "applied",
-        "files": [operation["path"] for operation in writes] + ([settings_op["path"]] if settings_op else []),
-        "backup": str(backup_dir.relative_to(target)),
-    }
+    return {"applied": True, "changed": [op["path"] for op in operations], "backup": str(backup)}
 
 
-def status(target: Path):
-    target = target.resolve()
-    lock = load_attachment_lock(target)
-    results = []
-    for relative, record in lock["files"].items():
-        path = target / safe_relative(relative)
-        assert_no_symlink(target, path)
-        actual = digest(path.read_bytes()) if path.is_file() else None
-        results.append({"path": relative, "status": "clean" if actual == record.get("installedHash") else "drift"})
-    settings = lock.get("settings")
-    if settings:
-        path = target / safe_relative(settings["path"])
-        assert_no_symlink(target, path)
-        actual = digest(path.read_bytes()) if path.is_file() else None
-        results.append({"path": settings["path"], "status": "clean" if actual == settings.get("installedHash") else "drift"})
-    return {"provider": "claude-code", "packs": lock["packs"], "files": results,
-            "driftCount": sum(item["status"] == "drift" for item in results)}
-
-
-def _print_plan(plan):
-    print("Target: " + plan["target"])
-    print("Packs: " + ", ".join(f"{key}@{value}" for key, value in plan["packs"].items()))
-    for operation in plan["operations"]:
-        print(f"{operation['action']:24} {operation['path']}")
-    if plan["settings"]:
-        print(f"{plan['settings']['action']:24} {plan['settings']['path']}")
-    if plan["conflicts"]:
-        print("Conflicts (no files will be written):")
-        for conflict in plan["conflicts"]:
-            print("  " + conflict)
+def rollback(target: Path) -> dict:
+    target = validate_target(target)
+    backup_root = target / BACKUPS
+    assert_no_symlink(target, backup_root)
+    backups = sorted(p for p in backup_root.iterdir() if p.is_dir() and (p / "backup.json").is_file()) if backup_root.exists() else []
+    if not backups:
+        raise AttachmentError("No attachment backup is available")
+    folder = backups[-1]
+    assert_no_symlink(target, folder / "backup.json")
+    metadata = read_json(folder / "backup.json")
+    lock_path = target / LOCK
+    assert_no_symlink(target, lock_path)
+    current_lock_hash = digest(lock_path.read_bytes()) if lock_path.is_file() else None
+    if current_lock_hash != metadata.get("installedLockHash"):
+        raise AttachmentError("Rollback conflict: attachment lock changed after installation")
+    for record in metadata["files"]:
+        destination = target / safe_rel(record["path"])
+        backup_file = folder / safe_rel(record["path"])
+        assert_no_symlink(target, destination)
+        assert_no_symlink(target, backup_file)
+        current_hash = digest(destination.read_bytes()) if destination.is_file() else None
+        if current_hash != record["installedHash"]:
+            raise AttachmentError("Rollback conflict: project file changed after attachment: " + record["path"])
+        if record["existed"] and (not backup_file.is_file() or digest(backup_file.read_bytes()) != record.get("backupHash")):
+            raise AttachmentError("Rollback backup is missing or modified: " + record["path"])
+    for record in reversed(metadata["files"]):
+        destination = target / safe_rel(record["path"])
+        backup_file = folder / safe_rel(record["path"])
+        if record["existed"]:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(backup_file, destination)
+        else:
+            destination.unlink(missing_ok=True)
+    previous_lock = metadata.get("previousLock")
+    if metadata.get("previousLockHash") is None:
+        lock_path.unlink(missing_ok=True)
     else:
-        print("No ownership or settings conflicts detected.")
+        write_atomic(lock_path, (json.dumps(previous_lock, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    return {"rolledBack": True, "backup": str(folder), "files": [x["path"] for x in metadata["files"]]}
 
 
-def main(argv=None):
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("plan", "apply"):
-        command = sub.add_parser(name)
-        command.add_argument("target", type=Path)
-        command.add_argument("packs", nargs="+")
-        command.add_argument("--no-settings", action="store_true",
-                             help="Project skills/agents/rules without merging .claude/settings.json.")
-    sub.choices["apply"].add_argument("--yes", action="store_true",
-                                      help="Confirm the project-local attachment writes.")
-    status_parser = sub.add_parser("status")
-    status_parser.add_argument("target", type=Path)
+    for command in ("plan", "apply"):
+        item = sub.add_parser(command)
+        item.add_argument("target", type=Path)
+        item.add_argument("--profile", type=Path, default=ROOT / "profiles" / "claude-max.json")
+        item.add_argument("--packs", nargs="*", default=[])
+        item.add_argument("--skills", nargs="*", default=[])
+    status = sub.add_parser("status")
+    status.add_argument("target", type=Path)
+    undo = sub.add_parser("rollback")
+    undo.add_argument("target", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == "status":
-            print(json.dumps(status(args.target), indent=2))
+            target = validate_target(args.target)
+            print(json.dumps(load_lock(target), indent=2))
             return 0
-        plan = build_plan(args.target, args.packs, include_settings=not args.no_settings)
-        _print_plan(plan)
+        if args.command == "rollback":
+            print(json.dumps(rollback(args.target), indent=2))
+            return 0
+        plan = build_plan(args.target, args.packs, args.skills, args.profile)
+        public = {k: v for k, v in plan.items() if not k.startswith("_")}
+        print(json.dumps(public, indent=2))
         if args.command == "plan":
-            return 2 if plan["conflicts"] else 0
-        if not args.yes:
-            raise AttachError("Apply requires --yes. Review the plan first.")
-        result = apply_plan(plan)
+            return 1 if plan["conflicts"] else 0
+        result = apply_plan(plan, Path(plan["target"]))
         print(json.dumps(result, indent=2))
         return 0
-    except (AttachError, OSError) as exc:
+    except (AttachmentError, manage.Error) as exc:
         print("ERROR: " + str(exc), file=sys.stderr)
         return 2
 

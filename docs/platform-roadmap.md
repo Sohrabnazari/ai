@@ -300,8 +300,8 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 | P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
 | P2 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
 | P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
-| P4 | Cross-platform dependency bootstrap and upgrade | In progress | OS/package-manager plan and explicit argv-only apply path; real-host smoke tests pending |
-| P5 | Safe project attachment and native configuration projection | In progress | Project-local skills/agents/rules, conflict-checked settings merge, hash ownership and backups; real project smoke test pending |
+| P4 | Cross-platform dependency bootstrap and upgrade | In progress | Dry-run, explicit apply, argv-only package-manager actions, read-only update guidance; real-host tests pending |
+| P5 | Safe project attachment and native configuration projection | In progress | Hash-owned skill installation, CLAUDE.md bridge, non-secret profile projection, drift-checked rollback |
 | P6 | Claude Code runtime compatibility and session evidence | Planned | Pinned CLI matrix and live smoke tests for sessions, subagents, worktrees and cancellation |
 | P7 | Usage-aware orchestration, pause/resume and recovery | Planned | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
 
@@ -311,9 +311,7 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 - Profile schema and preset: added in this branch; CI result pending.
 - Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
 - Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
-- P4 bootstrap: implementation is in the stacked P4 PR; real-host install evidence is pending.
-- P5 project attachment: project-local skills/agents/rules and conflict-checked settings projection are implemented on this branch; real-project smoke tests are pending.
-- P6 runtime compatibility tests and P7 quota-aware scheduler: not implemented.
+- P4 bootstrap and P5 project attachment are implemented on stacked branches; real-host smoke tests and review remain pending. Live Claude Code runtime tests and quota-aware scheduler are not implemented.
 
 ```mermaid
 xychart-beta
@@ -323,7 +321,7 @@ xychart-beta
   bar [5, 2]
 ```
 
-This chart reports milestone state, not effort-weighted completion. The five in-progress milestones remain open pending review and live-machine evidence. CI run #434 covers the earlier P1/P3 base; the current P4/P5 stack needs its own CI run. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. The five in-progress milestones remain open pending review and live-machine evidence. CI validates the profile, bootstrap, attachment, and platform contracts; cross-platform real-host tests remain pending. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 

@@ -98,11 +98,13 @@ This phase does not remove other provider adapters or provider-neutral agent con
 The machine profile and export/import utility are distribution tooling, not a remote runtime. They carry only an allowlisted profile and integrity manifest. Authentication, local settings, secrets, private Brain data, project checkouts, task state and worker artifacts remain local or in their owning runtime. Use installer/machine.py for machine profiles and installer/manage.py for project packs; do not merge these responsibilities.
 
 
-### Cross-platform bootstrap (Phase 12 P20)
+### Cross-platform bootstrap (Phase 12 P4)
 
 `installer/bootstrap.py` is a separate, explicit machine prerequisite bootstrap. `plan` is read-only; `apply` executes only fixed argument vectors for detected OS package managers. It does not invoke a shell, run remote installer scripts, inspect authentication, transfer credentials, change project files, or edit native Claude settings. Linux native Claude Code installation remains a manual command for the operator to review and run. The machine bootstrap does not replace `installer/manage.py` or `installer/machine.py`.
 
 
-## Project attachment and native Claude configuration (Phase 12 P5)
+### Safe project attachment (Phase 12 P5)
 
-`installer/attach.py` composes the existing safe pack stager with an explicit project-local Claude projection. It owns only `.claude/skills/`, `.claude/agents/`, `.claude/rules/`, and conflict-checked `.claude/settings.json` keys. The tool records SHA-256 ownership in `.ai/project-attachments.json`, backs up prior files under `.ai/backups/project-attachments/`, and refuses unowned destination conflicts or managed-file drift. User-scope settings, MCP credentials, root `CLAUDE.md`/`AGENTS.md`, project source, and private Brain data remain outside its write scope.
+`installer/attach.py` composes, rather than replaces, the existing pack installer. Pack payloads remain under `.ai/vendor/` and are owned by `installer/manage.py`. The attachment layer installs selected skills under `.claude/skills/`, creates the shared `AGENTS.md`/ `CLAUDE.md` bridge only when absent, and projects a non-secret machine profile into `.ai/project-profile.json`.
+
+The attachment lock and backup journal track hashes. Unowned files, symlinks, conflicts, and post-install drift stop the operation. Existing root instruction files, `.claude/settings*.json`, and `.mcp.json` are preserved; no implicit JSON merge or permission grant occurs. Authentication and session data are never projected.
