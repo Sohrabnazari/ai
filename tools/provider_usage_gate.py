@@ -58,12 +58,19 @@ def reject_private(value, path="$"):
 
 
 def validate_input(record: dict) -> None:
+    allowed_top = {"schema_version", "decision_id", "evaluated_at", "run_id", "task_id", "attempt", "provider", "product", "account_ref", "billing_mode", "usage_signal", "decision", "reason", "policy_snapshot", "privacy"}
+    require(set(record).issubset(allowed_top), "unexpected top-level field; plan tier and identity data are not usage evidence")
     require(record.get("schema_version") == "1.0.0", "unsupported schema_version")
+    require(isinstance(record.get("run_id"), str) and record["run_id"], "run_id required")
+    require(isinstance(record.get("task_id"), str) and record["task_id"], "task_id required")
+    require(isinstance(record.get("attempt"), int) and 1 <= record["attempt"] <= 3, "attempt must be between 1 and 3")
     require(record.get("provider") in PROVIDERS, "unsupported provider")
     require(record.get("product") in PROVIDERS[record["provider"]], "product/provider mismatch")
     require(isinstance(record.get("account_ref"), str) and ALIAS.fullmatch(record["account_ref"]), "opaque account_ref required")
     require(record.get("billing_mode") in BILLING, "invalid billing_mode")
     signal = record.get("usage_signal", {})
+    allowed_signal = {"state", "source", "confidence", "availability", "window", "remaining_ratio", "reset_at", "observed_at", "source_event_ref", "shared_pool_ref"}
+    require(set(signal).issubset(allowed_signal), "unexpected usage_signal field")
     require(signal.get("state") in STATES, "invalid usage state")
     require(signal.get("source") in SOURCES, "invalid usage source")
     require(signal.get("confidence") in CONFIDENCE, "invalid usage confidence")
@@ -76,6 +83,8 @@ def validate_input(record: dict) -> None:
     if ratio is not None:
         require(isinstance(ratio, (int, float)) and not isinstance(ratio, bool) and 0 <= ratio <= 1, "remaining_ratio must be between 0 and 1")
     policy = record.get("policy_snapshot", {})
+    allowed_policy = {"max_observation_age_minutes", "api_fallback_allowed", "external_provider_fallback_allowed", "automatic_resume_after_limit", "human_approval_after_limit", "automatic_identity_rotation_allowed", "quota_pooling_allowed"}
+    require(set(policy) == allowed_policy, "policy_snapshot fields are incomplete or unexpected")
     require(isinstance(policy.get("max_observation_age_minutes"), int) and 1 <= policy["max_observation_age_minutes"] <= 1440, "invalid observation freshness policy")
     for key in ("api_fallback_allowed", "external_provider_fallback_allowed", "automatic_resume_after_limit", "automatic_identity_rotation_allowed", "quota_pooling_allowed"):
         require(policy.get(key) is False, f"{key} must remain false")
