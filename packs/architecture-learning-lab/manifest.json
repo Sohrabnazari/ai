@@ -1,0 +1,23 @@
+{
+  "id": "architecture-learning-lab",
+  "name": "Architecture Learning Lab",
+  "version": "0.1.0",
+  "description": "Reusable AI workflow and project templates for learning and comparing software architectures against one consistent application domain and legacy PHP/Node.js exercises.",
+  "dependencies": {
+    "core": "0.3.0",
+    "packs": ["review-loop"],
+    "skills": ["architecture-learning-lab"]
+  },
+  "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+  "install": "python3 installer/manage.py install /path architecture-learning-lab --apply",
+  "files": [
+    {"source":"README.md","destination":".ai/vendor/packs/architecture-learning-lab/README.md","strategy":"replace-if-unmodified"},
+    {"source":"agents/architecture-advisor.md","destination":".ai/vendor/packs/architecture-learning-lab/agents/architecture-advisor.md","strategy":"replace-if-unmodified"},
+    {"source":"agents/legacy-analyst.md","destination":".ai/vendor/packs/architecture-learning-lab/agents/legacy-analyst.md","strategy":"replace-if-unmodified"},
+    {"source":"templates/PRD.md","destination":".ai/vendor/packs/architecture-learning-lab/templates/PRD.md","strategy":"replace-if-unmodified"},
+    {"source":"templates/DOMAIN-CONTRACT.md","destination":".ai/vendor/packs/architecture-learning-lab/templates/DOMAIN-CONTRACT.md","strategy":"replace-if-unmodified"},
+    {"source":"templates/ROADMAP.md","destination":".ai/vendor/packs/architecture-learning-lab/templates/ROADMAP.md","strategy":"replace-if-unmodified"},
+    {"source":"templates/COMPARISON.md","destination":".ai/vendor/packs/architecture-learning-lab/templates/COMPARISON.md","strategy":"replace-if-unmodified"},
+    {"source":"templates/BENCHMARK-RESULTS.csv","destination":".ai/vendor/packs/architecture-learning-lab/templates/BENCHMARK-RESULTS.csv","strategy":"create-if-missing"}
+  ]
+}

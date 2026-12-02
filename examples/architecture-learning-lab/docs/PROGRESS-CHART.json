@@ -1,0 +1,16 @@
+{
+ "updatedAt":"2026-11-29",
+ "metric":"verified_phase_completion_percent",
+ "values":[
+  {"phase":1,"name":"Foundation and domain contract","completion":0},
+  {"phase":2,"name":"Traditional monolith","completion":0},
+  {"phase":3,"name":"Layered and Hexagonal","completion":0},
+  {"phase":4,"name":"CQRS","completion":0},
+  {"phase":5,"name":"Event-driven","completion":0},
+  {"phase":6,"name":"Modular monolith and combinations","completion":0},
+  {"phase":7,"name":"Microservices","completion":0},
+  {"phase":8,"name":"PHP/Node.js legacy and evaluation","completion":0}
+ ],
+ "ticket_workflow_progress_percent":12.2,
+ "note":"Phase 1 tickets are in PR review (0.9 weight); no phase is verified and no architecture benchmark has been run."
+}
