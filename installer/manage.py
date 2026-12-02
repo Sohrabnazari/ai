@@ -53,10 +53,11 @@ def plan(target,requested):
    key=dst.as_posix()
    if key in entries:raise Error("Duplicate destination: "+key)
    entries[key]=(pid,m,source,dst,f["strategy"])
- if (target/".ai").is_symlink():raise Error("Refusing .ai directory symlink")
+ assert_no_symlink(target,target/LOCK)
  lock=loadlock(target);ops=[];conflicts=[]
  for key,(pid,m,source,dst,strategy) in sorted(entries.items()):
   dest=target/dst
+  assert_no_symlink(target,dest)
   if target.resolve() not in dest.resolve().parents:raise Error("Destination resolves outside target: "+key)
   current=sha(dest.read_bytes()) if dest.is_file() else None
   previous=lock["files"].get(key);source_hash=sha(source.read_bytes())
@@ -78,51 +79,89 @@ def atomic_json(path,data):
  fd,tmp=tempfile.mkstemp(prefix=".ai-tmp-",dir=path.parent)
  with os.fdopen(fd,"w") as f:json.dump(data,f,indent=2);f.write("\n");f.flush();os.fsync(f.fileno())
  os.replace(tmp,path)
+def lock_bytes(data):
+ return (json.dumps(data,indent=2)+"\n").encode("utf-8")
+def assert_no_symlink(target,path):
+ try:parts=path.relative_to(target).parts
+ except ValueError:raise Error("Managed path is outside target: "+str(path))
+ cur=target
+ for part in parts:
+  cur=cur/part
+  if cur.is_symlink():raise Error("Refusing symlink in managed path: "+str(cur))
 def apply(target,packs,ops,conflicts,oldlock):
  if conflicts:raise Error("Install aborted due to conflicts")
  changes=[o for o in ops if o["action"] in ("create","update")]
  if not changes:print("Nothing to apply");return
  stamp=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
- backup=target/BACKUPS/stamp;records=[];new=json.loads(json.dumps(oldlock));new["updatedAt"]=stamp
+ backup=target/BACKUPS/stamp
+ assert_no_symlink(target,backup)
+ records=[];new=json.loads(json.dumps(oldlock));new["updatedAt"]=stamp
  cat=catalog()
  for p in packs:new["packs"][p]={"version":cat[p][1]["version"]}
+ for o in changes:
+  new["files"][o["path"]]={"pack":o["pack"],"version":o["version"],"strategy":o["strategy"],"installedHash":o["sourceHash"]}
+ lock_path=target/LOCK
+ assert_no_symlink(target,lock_path)
+ previous_lock_hash=sha(lock_path.read_bytes()) if lock_path.is_file() else None
+ installed_lock_hash=sha(lock_bytes(new))
  staged=[]
  try:
   for o in changes:
-   dst=target/rel(o["path"]);exists=dst.is_file()
-   records.append({"path":o["path"],"existed":exists})
+   dst=target/rel(o["path"]);assert_no_symlink(target,dst)
+   exists=dst.is_file()
+   record={"path":o["path"],"existed":exists,"installedHash":o["sourceHash"]}
    if exists:
     b=backup/rel(o["path"]);b.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(dst,b)
+    record["backupHash"]=sha(b.read_bytes())
+   records.append(record)
    dst.parent.mkdir(parents=True,exist_ok=True)
    fd,tmp=tempfile.mkstemp(prefix=".ai-install-",dir=dst.parent)
    with os.fdopen(fd,"wb") as f:f.write(o["source"].read_bytes());f.flush();os.fsync(f.fileno())
-   staged.append((Path(tmp),dst,o))
-  (backup/"backup.json").parent.mkdir(parents=True,exist_ok=True)
-  (backup/"backup.json").write_text(json.dumps({"createdAt":stamp,"files":records,"previousLock":oldlock},indent=2)+"\n")
-  for tmp,dst,o in staged:
-   os.replace(tmp,dst)
-   new["files"][o["path"]]={"pack":o["pack"],"version":o["version"],"strategy":o["strategy"],"installedHash":o["sourceHash"]}
-  atomic_json(target/LOCK,new)
+   staged.append((Path(tmp),dst))
+  backup.mkdir(parents=True,exist_ok=True)
+  metadata={"createdAt":stamp,"files":records,"previousLock":oldlock,
+            "previousLockHash":previous_lock_hash,"installedLockHash":installed_lock_hash}
+  (backup/"backup.json").write_text(json.dumps(metadata,indent=2)+"\n")
+  for tmp,dst in staged:os.replace(tmp,dst)
+  atomic_json(lock_path,new)
   print(f"Applied {len(changes)} file changes. Backup: {backup}")
  except Exception:
-  for tmp,_,_ in staged:tmp.unlink(missing_ok=True)
+  for tmp,_ in staged:tmp.unlink(missing_ok=True)
   for rec in reversed(records):
    dst=target/rel(rec["path"]);b=backup/rel(rec["path"])
-   if rec["existed"] and b.is_file():dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(b,dst)
+   if rec["existed"] and b.is_file():
+    dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(b,dst)
    elif not rec["existed"]:dst.unlink(missing_ok=True)
-  atomic_json(target/LOCK,oldlock)
+  if previous_lock_hash is None:lock_path.unlink(missing_ok=True)
+  else:atomic_json(lock_path,oldlock)
   raise
 def rollback(target):
+ assert_no_symlink(target,target/BACKUPS)
  dirs=sorted(p for p in (target/BACKUPS).iterdir() if p.is_dir() and (p/"backup.json").is_file()) if (target/BACKUPS).exists() else []
  if not dirs:raise Error("No backup available")
- folder=dirs[-1];data=read(folder/"backup.json")
+ folder=dirs[-1];assert_no_symlink(target,folder/"backup.json")
+ data=read(folder/"backup.json")
+ lock_path=target/LOCK;assert_no_symlink(target,lock_path)
+ current_lock_hash=sha(lock_path.read_bytes()) if lock_path.is_file() else None
+ if current_lock_hash!=data.get("installedLockHash"):
+  raise Error("Rollback conflict: project lockfile changed after this installation")
+ # Preflight every path before changing anything: rollback is all-or-nothing on drift.
+ for r in data["files"]:
+  dst=target/rel(r["path"]);b=folder/rel(r["path"])
+  assert_no_symlink(target,dst);assert_no_symlink(target,b)
+  current_hash=sha(dst.read_bytes()) if dst.is_file() else None
+  if current_hash!=r["installedHash"]:
+   raise Error("Rollback conflict: managed file changed after installation: "+r["path"])
+  if r["existed"] and (not b.is_file() or sha(b.read_bytes())!=r.get("backupHash")):
+   raise Error("Incomplete or modified backup: "+str(b))
+ # All checks passed; now restore the transaction.
  for r in reversed(data["files"]):
   dst=target/rel(r["path"]);b=folder/rel(r["path"])
   if r["existed"]:
-   if not b.is_file():raise Error("Incomplete backup: "+str(b))
    dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(b,dst)
   else:dst.unlink(missing_ok=True)
- atomic_json(target/LOCK,data["previousLock"])
+ if data.get("previousLockHash") is None:lock_path.unlink(missing_ok=True)
+ else:atomic_json(lock_path,data["previousLock"])
  print("Rolled back "+str(folder))
 def main():
  p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="cmd",required=True)
