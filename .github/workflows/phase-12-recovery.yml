@@ -1,0 +1,25 @@
+name: Phase 12 recovery contract validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - "feat/phase-12-p7-*"
+
+permissions:
+  contents: read
+
+jobs:
+  recovery-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile recovery validator and tests
+        run: python3 -m py_compile tools/claude_recovery_contracts.py tests/machine/test_claude_recovery_contracts.py
+      - name: Validate synthetic checkpoint, usage and recovery fixtures
+        run: python3 tools/claude_recovery_contracts.py
+      - name: Test usage gates, checkpoint privacy and recovery transitions
+        run: python3 tests/machine/test_claude_recovery_contracts.py

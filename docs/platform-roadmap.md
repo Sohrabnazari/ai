@@ -300,28 +300,28 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 | P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
 | P2 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
 | P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
-| P4 | Cross-platform dependency bootstrap and upgrade | In progress | Dry-run, explicit apply, argv-only package-manager actions, read-only update guidance; real-host tests pending |
-| P5 | Safe project attachment and native configuration projection | In progress | Hash-owned skill installation, CLAUDE.md bridge, non-secret profile projection, drift-checked rollback |
-| P6 | Claude Code runtime compatibility and session evidence | In progress | Versioned capability snapshot and sanitized preflight evidence importer; live subagent/worktree/cancel/resume tests pending |
+| P4 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
+| P5 | Safe project attachment and native configuration projection | In progress | PRs #76/#78/#79: competing project attachment approaches; select one canonical implementation before merge |
+| P6 | Claude Code runtime compatibility and session evidence | In progress | PRs #77/#80: competing compatibility-evidence approaches; this P7 stack uses #77 |
 | P7 | Usage-aware orchestration, pause/resume and recovery | Planned | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
 
 ### Phase 12 progress
 
-- Milestones: 6 of 7 in progress; 1 planned.
+- Milestones: 7 of 7 in progress; 0 planned; 0 accepted complete.
 - Profile schema and preset: added in this branch; CI result pending.
 - Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
 - Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
-- P4 bootstrap and P5 project attachment are implemented on stacked branches; real-host smoke tests and review remain pending. P6 now has a versioned compatibility/evidence contract and imports the existing Haiku preflight output; subagent/worktree/cancellation/resume tests remain unverified. P7 quota-aware scheduler is not implemented.
+- P4 cross-platform bootstrap is in PR #60; P5 has competing drafts in PRs #76/#78/#79; P6 has competing drafts in PRs #77/#80; P7 recovery contracts are in this branch. Real-host installation, live CLI scenarios, and the runtime scheduler remain unverified.
 
 ```mermaid
 xychart-beta
   title "Phase 12 milestone state"
   x-axis ["In progress", "Planned"]
   y-axis "Milestones" 0 --> 7
-  bar [6, 1]
+  bar [7, 0]
 ```
 
-This chart reports milestone state, not effort-weighted completion. The five in-progress milestones remain open pending review and live-machine evidence. CI validates the profile, bootstrap, attachment, and platform contracts; cross-platform real-host tests remain pending. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. All seven milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 
@@ -329,8 +329,17 @@ This chart reports milestone state, not effort-weighted completion. The five in-
 |---|---:|---:|
 | Merged | 1 | 1.9% |
 | Open stacked draft PR | 6 | 11.3% |
-| In progress | 21 | 39.6% |
-| Planned | 25 | 47.2% |
+| In progress | 22 | 41.5% |
+| Planned | 24 | 45.3% |
 | **Total** | **53** | **100%** |
 
 Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
+
+
+~~~mermaid
+xychart-beta
+  title "Integrated roadmap milestones after P7"
+  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
+  y-axis "Milestones" 0 --> 24
+  bar [1, 6, 22, 24]
+~~~

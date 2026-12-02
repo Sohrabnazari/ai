@@ -103,18 +103,6 @@ The machine profile and export/import utility are distribution tooling, not a re
 `installer/bootstrap.py` is a separate, explicit machine prerequisite bootstrap. `plan` is read-only; `apply` executes only fixed argument vectors for detected OS package managers. It does not invoke a shell, run remote installer scripts, inspect authentication, transfer credentials, change project files, or edit native Claude settings. Linux native Claude Code installation remains a manual command for the operator to review and run. The machine bootstrap does not replace `installer/manage.py` or `installer/machine.py`.
 
 
-### Safe project attachment (Phase 12 P5)
+### Usage-aware run recovery (Phase 12 P7)
 
-`installer/attach.py` composes, rather than replaces, the existing pack installer. Pack payloads remain under `.ai/vendor/` and are owned by `installer/manage.py`. The attachment layer installs selected skills under `.claude/skills/`, creates the shared `AGENTS.md`/ `CLAUDE.md` bridge only when absent, and projects a non-secret machine profile into `.ai/project-profile.json`.
-
-The attachment lock and backup journal track hashes. Unowned files, symlinks, conflicts, and post-install drift stop the operation. Existing root instruction files, `.claude/settings*.json`, and `.mcp.json` are preserved; no implicit JSON merge or permission grant occurs. Authentication and session data are never projected.
-
-
-### Claude Code runtime compatibility evidence (Phase 12 P6)
-
-The installer/runtime.py tool imports sanitized evidence from the existing local Claude Code preflight harness. It records capability-level results against a CLI version without executing a model call, reading credentials, or storing raw output. A bounded Haiku smoke does not prove subagent, worktree, cancellation, resume, or permission-denial behavior. Runtime snapshots and real operator evidence remain local; synthetic CI fixtures never count as live subscription evidence.
-
-
-### Claude Code runtime compatibility evidence (Phase 12 P6)
-
-The installer/runtime.py tool imports sanitized evidence from the existing local Claude Code preflight harness. It records capability-level results against a CLI version without executing a model call, reading credentials, or storing raw output. A bounded Haiku smoke does not prove subagent, worktree, cancellation, resume, or permission-denial behavior. Runtime snapshots and real operator evidence remain local; synthetic CI fixtures never count as live subscription evidence.
+The recovery contracts define checkpoints, authoritative subscription-usage decisions, and append-only run events. The AI Coding Hub runtime owns checkpoint persistence and execution. Raw prompts, model outputs, credentials, session IDs, and private paths are excluded. Unknown usage pauses for human review; token/API-equivalent estimates are never treated as subscription allowance. Same-session resume requires P6 runtime evidence, and all resume operations require explicit human approval.

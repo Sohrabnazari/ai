@@ -455,7 +455,7 @@
             "P1",
             "P4"
           ],
-          "evidence": "feat/phase-12-p5-safe-project-attachment-2026-11-29"
+          "evidence": "parallel draft variants: PR #76, #78, #79"
         },
         {
           "id": "P6",
@@ -465,16 +465,17 @@
             "P2",
             "P3"
           ],
-          "evidence": "feat/phase-12-p6-claude-runtime-compatibility-evidence-2026-11-29"
+          "evidence": "parallel draft variants: PR #77, #80; P7 stacks on #77"
         },
         {
           "id": "P7",
           "title": "Usage-aware orchestration, pause/resume and recovery",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "P5",
             "P6"
-          ]
+          ],
+          "evidence": "feat/phase-12-p7-usage-aware-recovery-2026-11-29"
         }
       ]
     },
@@ -1496,8 +1497,8 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 14,
-    "in_progress": 66,
-    "planned": 77,
+    "in_progress": 67,
+    "planned": 76,
     "complete": 3
   }
 }

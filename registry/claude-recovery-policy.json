@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "claude-subscription-recovery-default",
+  "provider": "claude-code",
+  "billing_mode": "subscription",
+  "max_concurrent_sessions": 2,
+  "max_retries_per_run": 2,
+  "usage_gate": {
+    "continue_requires_authoritative_available_signal": true,
+    "limit_reached_action": "pause",
+    "unknown_or_unavailable_action": "needs_human",
+    "estimated_usage_can_trigger_subscription_limit": false,
+    "api_equivalent_estimate_is_allowance": false
+  },
+  "recovery": {
+    "automatic_resume_after_limit": false,
+    "human_approval_after_limit": true,
+    "same_session_resume_requires_p6_sessions_capability_pass": true,
+    "session_reference_storage": "local_private",
+    "raw_session_id_export_allowed": false,
+    "fresh_session_requires_checkpoint_summary": true,
+    "retry_requires_classified_failure": true,
+    "retry_requires_changed_corrective_action": true,
+    "retry_attempts_are_bounded": true,
+    "preserve_dirty_or_conflicted_workspaces": true
+  },
+  "billing_boundary": {
+    "api_fallback_allowed": false,
+    "external_provider_fallback_allowed": false,
+    "subscription_identity_switching_allowed": false
+  },
+  "approval": {
+    "resume_after_usage_limit": true,
+    "resume_after_unknown_usage": true,
+    "resume_after_workspace_drift": true,
+    "merge_and_publish": "human_only"
+  },
+  "privacy": {
+    "raw_prompts_saved": false,
+    "raw_outputs_saved": false,
+    "credentials_saved": false,
+    "raw_session_ids_saved": false,
+    "private_paths_saved": false
+  }
+}

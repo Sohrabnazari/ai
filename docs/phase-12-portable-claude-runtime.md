@@ -26,9 +26,9 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 | P2 | Machine detection and doctor | In progress | OS/architecture/runtime discovery; missing-prerequisite report; no credential inspection |
 | P3 | Portable profile export/import | In progress | Integrity-checked archive; safe import; no secrets; overwrite refused unless explicit |
 | P4 | Cross-platform bootstrap | In progress | OS/package-manager detection, dry-run plan, allowlisted argv-only package installs, and explicit manual native-installer steps |
-| P5 | Project attachment and config projection | In progress | Safe skill installation, shared instruction bridge, profile projection, and native-config preservation with hash-owned rollback |
-| P6 | Claude runtime adapter evidence | Planned | Pinned CLI capability matrix for sessions, subagents, worktrees, cancellation and structured output |
-| P7 | Usage-aware orchestration and recovery | Planned | Bounded concurrency, resumable attempts, usage-limit pause behavior and audit evidence |
+| P5 | Project attachment and config projection | In progress — PRs #76/#78/#79 | Competing attachment/config-projection drafts; select one canonical implementation before merge |
+| P6 | Claude runtime adapter evidence | In progress — PRs #77/#80 | Competing compatibility-evidence drafts; this P7 branch stacks on #77; live runs pending |
+| P7 | Usage-aware orchestration and recovery | In progress — this branch | Checkpoint, authoritative usage gate, append-only recovery journal, and human-approved resume contracts; runtime pending |
 
 ## Implemented in this branch
 
@@ -38,6 +38,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 - tests/machine/test_machine.py: profile, archive integrity, secret rejection, unsafe member and overwrite tests.
 - CI runs the machine-profile regression suite.
 - P4 adds `installer/bootstrap.py` with `detect`, `plan`, explicit `apply`, and read-only `upgrade` guidance plus cross-platform safety tests.
+- P6 adds `schemas/claude-cli-compatibility-evidence.schema.json`, `tools/claude_cli_compatibility.py`, the unverified registry example, a runbook, and regression tests.
 
 The doctor reports whether Git and Claude Code executables are available. It deliberately does not inspect authentication; users authenticate locally with Claude Code. Import stores only the profile under the user's XDG configuration directory and never invokes a login flow.
 
@@ -91,57 +92,28 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: 6 are in progress and 1 is planned. The initial implementation slices are present but remain open until CI and review pass. The bootstrap plan and allowlisted package-manager actions are implemented; update commands are printed for operator review and never executed automatically. Real-machine installation verification remains pending. Live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
+Phase 12 has 7 milestones: all 7 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
 
-## Phase 12 P5 — safe project attachment
+## P6 runtime compatibility evidence
 
-Use the attachment planner to inspect the target before changing it:
+See [P6 runbook](phase-12-runtime-compatibility.md), [evidence schema](../schemas/claude-cli-compatibility-evidence.schema.json), and [unverified example](../registry/claude-cli-compatibility.example.json).
 
-```bash
-python3 installer/attach.py plan /absolute/path/to/project --packs frontend review-loop
-python3 installer/manage.py install /absolute/path/to/project frontend review-loop --apply
-python3 installer/attach.py apply /absolute/path/to/project --packs frontend review-loop
-python3 installer/attach.py status /absolute/path/to/project
-python3 installer/attach.py rollback /absolute/path/to/project
-```
-
-Packs remain installed by the existing dependency-aware `installer/manage.py`; `attach.py` reports the pack plan and installs the pack-declared skills plus project instruction/profile projection. It does not duplicate the pack installer.
-
-- Copies selected skills into `.claude/skills/` with hash ownership, backups, atomic writes, and rollback.
-- Creates root `AGENTS.md` and a `CLAUDE.md` `@AGENTS.md` bridge only when absent. Existing files are preserved.
-- Projects the non-secret Claude Max profile into `.ai/project-profile.json`; authentication fields and session state are excluded.
-- Never modifies existing `.claude/settings.json`, `.claude/settings.local.json`, or `.mcp.json`.
-- Conflicts, symlinks, unowned skill paths, and post-install edits block writes or rollback rather than being overwritten.
-
-P5 is in progress until CI and real-project smoke tests pass. This project-attachment utility does not install MCP servers, run a login flow, or grant permissions.
+The matrix captures five capabilities. It does not run paid model tasks in CI. The local \`init\` command reads only \`claude --version\`; the operator runs each test in a disposable repository and records a SHA-256 digest of a sanitized evidence file. The committed example remains 0/5 verified.
 
 
-## Phase 12 P6 — Claude runtime compatibility evidence
+## P7 — Usage-aware orchestration and recovery
 
-Reuse the existing Claude Code Haiku preflight harness from [PR #61](https://github.com/Sohrabnazari/ai/pull/61) rather than adding a duplicate smoke runner. This P6 stack adds a versioned capability snapshot and a sanitized importer for that harness's evidence. The preflight command itself is available on PR #61's branch until that PR is merged.
+See [P7 pause/resume and recovery contracts](phase-12-recovery-and-pause-resume.md). P7 reuses the existing Phase 11 usage-event schema and P6 capability evidence. It adds checkpoint, usage-gate, and append-only recovery-event schemas, a policy registry, synthetic fixtures, a standard-library validator, and regression tests.
 
-- Snapshot schema: **schemas/claude-runtime-compatibility.schema.json**
-- Unverified example: **registry/claude-runtime-compatibility.example.json**
-- Evidence importer: **installer/runtime.py**
-- Offline validator and synthetic fixture: **tests/platform/validate_claude_runtime_compatibility.py**
+- Maximum concurrent Claude sessions: 2.
+- Maximum retries per run: 2; each retry requires a classified failure and changed corrective action.
+- Continue requires authoritative, available account-usage evidence. Unknown or unavailable usage requires human review.
+- Token counts and API-equivalent estimates never stand in for subscription allowance.
+- No API-key fallback, external-provider fallback, subscription identity switching, or automatic resume after a limit.
+- Same-session resume requires P6 session capability evidence marked passed and a local-private session reference digest; raw session IDs are prohibited.
+- Every resume requires human approval and checkpoint/workspace revalidation.
 
-The existing bounded Haiku smoke can verify model selection, headless JSON, a bounded edit, structured output and (if returned) a session identifier. It does not verify subagents, worktree isolation, cancellation, resume, or permission-denial behavior. Those remain not_run until separate live tests are recorded. The importer never copies raw prompts, output, environment variables, session identifiers, or credentials.
-
-P6 remains in progress until the required live scenarios pass on a pinned CLI version. See the [P6 compatibility and evidence plan](phase-12-claude-runtime-compatibility.md).
-
-
-## Phase 12 P6 — Claude runtime compatibility evidence
-
-Reuse the existing Claude Code Haiku preflight harness from PR #61 rather than adding a duplicate smoke runner. This P6 stack adds a versioned capability snapshot and a sanitized importer for that harness's evidence. The preflight command itself is available on PR #61's branch until that PR is merged.
-
-- Snapshot schema: schemas/claude-runtime-compatibility.schema.json
-- Unverified example: registry/claude-runtime-compatibility.example.json
-- Evidence importer: installer/runtime.py
-- Offline validator and synthetic fixture: tests/platform/validate_claude_runtime_compatibility.py
-
-The existing bounded Haiku smoke can verify model selection by requested alias, headless JSON, a bounded edit, structured output and (if returned) a session identifier. It does not verify subagents, worktree isolation, cancellation, resume, or permission-denial behavior. Those remain not_run until separate live tests are recorded. The importer never copies raw prompts, output, environment variables, session identifiers, or credentials.
-
-P6 remains in progress until the required live scenarios pass on a pinned CLI version. See the P6 compatibility and evidence plan at docs/phase-12-claude-runtime-compatibility.md.
+P7 contract artifacts: phases 1–4 complete (4/6, 66.7%); phase 5 validation pending CI; phase 6 runtime planned. Runtime verification: 0/5 scenarios. The runtime scheduler, encrypted checkpoint store, and live pause/resume tests remain future work.
