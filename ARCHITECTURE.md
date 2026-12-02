@@ -86,6 +86,53 @@ Its responsibilities are:
 The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.
 
 
-### Codex account authentication observation (Phase 11 R3)
+## Claude subscription orchestration (Phase 11)
 
-The Codex adapter may execute only the documented version and login-status commands. It stores no raw output, account identity, credentials, or browser state. A provider CLI observation can establish only a local authentication state; it cannot establish ChatGPT subscription tier, model entitlement, or remaining usage. The provider inventory must keep those fields unknown until separately evidenced. See the [Codex account preflight](docs/provider-account-entitlement-inventory.md).
+Phase 11's Claude-only routing and usage contracts live in `docs/claude-subscription-orchestration-architecture.md`, `registry/claude-routing-policy.json`, and `schemas/`. The runtime belongs to the AI Coding Hub, not this distribution repository.
+
+This phase does not remove other provider adapters or provider-neutral agent contracts. It defines a constrained execution profile for the Claude subscription workflow. The profile prohibits API-key fallback, external provider execution, autonomous production release, and unverified model aliases. Token telemetry, API-equivalent estimates, and actual subscription allowance remain separate data classes.
+
+
+## Machine portability boundary (Phase 12)
+
+The machine profile and export/import utility are distribution tooling, not a remote runtime. They carry only an allowlisted profile and integrity manifest. Authentication, local settings, secrets, private Brain data, project checkouts, task state and worker artifacts remain local or in their owning runtime. Use installer/machine.py for machine profiles and installer/manage.py for project packs; do not merge these responsibilities.
+
+
+### Cross-platform bootstrap (Phase 12 P4)
+
+`installer/bootstrap.py` is a separate, explicit machine prerequisite bootstrap. `plan` is read-only; `apply` executes only fixed argument vectors for detected OS package managers. It does not invoke a shell, run remote installer scripts, inspect authentication, transfer credentials, change project files, or edit native Claude settings. Linux native Claude Code installation remains a manual command for the operator to review and run. The machine bootstrap does not replace `installer/manage.py` or `installer/machine.py`.
+
+
+### Usage-aware run recovery (Phase 12 P7)
+
+The recovery contracts define checkpoints, authoritative subscription-usage decisions, and append-only run events. The AI Coding Hub runtime owns checkpoint persistence and execution. Raw prompts, model outputs, credentials, session IDs, and private paths are excluded. Unknown usage pauses for human review; token/API-equivalent estimates are never treated as subscription allowance. Same-session resume requires P6 runtime evidence, and all resume operations require explicit human approval.
+
+
+### Account entitlement and premium-tier discovery (Phase 12 P8)
+
+The account inventory is a local-private runtime input, not portable machine-profile data and not a public registry. It may record a provider, opaque local alias, billing mode, plan-tier evidence, authentication freshness, model/tool capability evidence, and authoritative usage state. It must never store/export account identifiers, emails, OAuth tokens, cookies, API keys, payment details, raw session IDs, or provider browser state.
+
+A provider plan label (Free/Plus/Pro/Max/Team/Business/Enterprise/Premium/Ultra or another provider-defined label) is not proof that a particular model, tool, context window, or quota is available. Dispatch requires current authentication plus runtime-discovered model/tool capability. When a provider does not expose plan or quota data, preserve the value as unknown; do not infer it from token counts, API-equivalent cost, or marketing tier names.
+
+Prefer the user's already connected, eligible subscription account before separately billed API routes. Subscription and API budgets remain separate. Quota pooling, identity switching, automatic account rotation to bypass limits, and automatic plan upgrades are prohibited. Any API fallback or paid upgrade requires explicit human approval. See [P8 account entitlement plan](docs/phase-12-account-entitlements.md).
+
+
+The first provider-specific P8 profile is Claude Code. `installer/account.py` consumes an operator-curated local snapshot and the dated Claude plan-entitlement catalog; it does not log in or read OAuth/session files. The catalog describes published plan baselines, while `/usage` and `/model` evidence must be refreshed locally before every dispatch. Other provider profiles must use separate adapters and retain the same privacy and billing boundaries.
+
+
+## Account entitlement and provider identity boundary
+
+Phase 12 P8 defines provider-neutral account entitlement evidence and subscription-first eligibility. The public repository stores schemas, policy, synthetic fixtures and validators only. A real account inventory belongs in local-private runtime storage or the AI Coding Hub, using opaque aliases.
+
+A plan label is not proof of model, tool, context-window, parallelism, or remaining-usage access. Dispatch requires fresh authentication, exact runtime capability evidence, and authoritative usage where the provider exposes it. Unknown or stale evidence requires human review. Subscription, API pay-as-you-go, managed-workspace and local execution remain separate billing modes.
+
+The policy prefers an already connected eligible subscription. It prohibits quota pooling, identity switching to evade limits, automatic account rotation, automatic upgrades, and silent API fallback. Multiple eligible subscription accounts require operator selection; API candidates are only surfaced for explicit human approval. Credentials, account IDs, emails, billing data and real account snapshots never belong in this repository.
+
+See [P8 account entitlement plan](docs/phase-12-account-entitlements.md), [snapshot schema](schemas/account-entitlement-snapshot.schema.json), and [routing policy](registry/account-entitlement-routing-policy.json).
+
+
+### Tier-aware dispatch evaluator (Phase 12 P9)
+
+`tools/account_entitlement_decision.py` consumes an explicitly supplied local Claude snapshot, P8's plan catalog/routing policy, P6 runtime model evidence and P7's authoritative usage state. It emits a privacy-safe decision only; it does not dispatch, rotate identities, or perform billing. Unknown/stale authentication, subscription, plan, model or usage evidence fails closed. Fable requires its own usage evidence and cannot reuse Claude Code allowance.
+
+P9 does not set concurrency and never authorizes dispatch by itself. It returns `capacity_check_required=true` and identifies Phase 13 as the capacity authority. A higher tier changes only the catalog workload band; Phase 13's minimum-of-caps evaluator controls any scale-up using tested runtime capacity, authoritative usage observations, canaries and explicit approval.

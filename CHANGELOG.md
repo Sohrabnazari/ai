@@ -1,23 +1,55 @@
-## Unreleased — Phase 11 R3 Codex account authentication preflight
+## Unreleased — Phase 12 P9 tier-aware entitlement dispatch evaluator
 
-- Added a bounded Codex CLI preflight using codex --version and codex login status.
-- Added sanitized account-record output with symbolic aliases, observed auth evidence, and explicit unknown plan/capability/usage fields.
-- Added conservative status parsing, timeout/missing-CLI handling, private mode-0600 output, and no-overwrite behavior.
-- Updated the provider inventory validator to accept provider_cli/observed authentication without treating it as verified plan, capability, or quota evidence.
-- Added synthetic regression coverage and CI commands.
-- Fixed an escaped-newline syntax defect in the inherited provider account report discovered during the branch test review.
-- No real Codex login, ChatGPT plan, account identity, or usage quota was inspected.
+- Added a deterministic local evaluator that combines P8 account authentication, active subscription, plan provenance, exact runtime model aliases and P7 authoritative usage evidence.
+- Added `eligible`, `needs_human`, `paused`, and `blocked` decisions with explicit reason codes; stale/unknown evidence fails closed.
+- Kept API and external-provider fallback disabled; Fable requires a separate usage signal and cannot reuse Claude Code quota.
+- Made the P9 output explicitly decision-only: `dispatch_authorized=false`, `capacity_check_required=true`, and Phase 13 is named as the capacity authority. P9 does not set concurrency or scale up.
+- Added a strict decision schema, synthetic decision fixture, regression tests and CI steps. Hub runtime dispatch and live account verification remain pending.
 
 # Changelog
 
-## Unreleased — Phase 11 R3 provider account probes
+## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
 
-- Added read-only Claude Code and Codex CLI authentication-status probes using fixed argument arrays and no shell.
-- Persisted only sanitized auth state/method labels; raw CLI output, email, config paths, tokens and other response fields are discarded.
-- Added explicit operator confirmation for binding a local CLI login to a symbolic account reference.
-- Added official-account-portal plan-tier attestation while preserving provider-specific tier labels such as Max 5x/20x and Team Standard/Premium.
-- Updated inventory reporting to distinguish account availability from routing readiness; dispatch requires verified auth, plan, capability and authoritative usage evidence.
-- Added a synthetic Codex account slot, regression tests, CI checks and R3 A3 documentation. No real accounts were probed.
+- Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
+- Added fail-closed eligibility checks for account state, authentication freshness, plan evidence, exact model capability, and authoritative usage freshness.
+- Added account selection rules: one eligible subscription may be recommended; multiple eligible subscriptions require operator choice; API candidates are approval-gated and never selected automatically.
+- Explicitly prohibited plan-tier-as-capability inference, quota pooling, identity switching, automatic rotation, automatic upgrades, and silent API fallback.
+- Added an Anthropic/Claude plan catalog and operator-guided local evidence helper for /status, /usage, /model, and Settings > Billing. No provider login, private API call, or credential read is performed.
+- Added synthetic Max/Ultra/unknown fixtures, privacy/freshness/selection regression tests, and a dedicated CI workflow that also re-runs inherited P7 recovery tests.
+- P8 remains a draft contract slice: local-private inventory storage, provider-specific discovery adapters, and live Hub routing remain future runtime work.
+
+## Unreleased — Phase 12 P7 usage-aware recovery
+
+- Added versioned checkpoint, authoritative subscription-usage gate, and append-only recovery-event schemas.
+- Added a policy registry that bounds concurrency to two sessions and retries to two, prohibits API/external-provider fallback, and requires human approval for resume.
+- Added synthetic checkpoint/usage/event fixtures, a standard-library consistency validator, and regression tests for unknown usage, estimated quota, invalid transitions, approval gates, and privacy exclusions.
+- Reused the Phase 11 usage-event contract and Phase 12 P6 runtime capability ledger; no duplicate usage ledger or live scheduler is introduced.
+- P7 contract work is in progress; runtime checkpoint storage and live pause/resume evidence remain pending.
+
+## Unreleased — Phase 12 P6 Claude Code runtime compatibility evidence
+
+- Added a versioned capability evidence schema and an explicitly unverified example for sessions, subagents, worktrees, cancellation, and structured output.
+- Added a private local evidence ledger that captures only CLI version/host metadata and SHA-256 evidence digests; raw prompts, output, credentials, and private paths are never stored.
+- Added a runbook with bounded operator-run test scenarios and exact CLI references.
+- Reused PR #61's existing Haiku JSON preflight rather than duplicating its bounded edit test.
+- Added standard-library regression tests and CI validation. Live authenticated runtime checks remain pending; P6 is in progress, not complete.
+
+## Unreleased — Phase 12 Portable Claude Max machine kit
+
+- Added a cross-platform prerequisite bootstrap planner for Linux package managers, Homebrew, and WinGet.
+- Added read-only, install-method-specific Claude Code upgrade guidance; updates are never run automatically.
+- Added read-only detection and dry-run planning plus an explicit apply command restricted to fixed package-manager argument vectors (no shell execution).
+- Kept Linux native Claude Code installation as an operator-run step; no remote install script is executed by the bootstrap.
+- Added cross-platform plan and execution-safety regression tests.
+- Updated Phase 12 P4 state to in progress; real-machine smoke tests remain pending.
+
+- Added a strict, versioned machine-profile schema and a Claude Code / Max profile that inherits model selection from local Claude Code settings.
+- Added machine detection and doctor commands for Git and Claude Code prerequisites without inspecting authentication state.
+- Added credential-safe profile export/import with SHA-256 verification, strict archive-member checks, overwrite protection and timestamped backups.
+- Added regression tests for profile validation, secret rejection, archive integrity, unsafe archive entries and overwrite behavior.
+- Kept project pack installation, provider-native settings and the remote AI Hub runtime within their existing ownership boundaries.
+- No subscription credential transfer, API entitlement, quota pooling, cross-platform dependency bootstrap or live orchestration runtime is claimed.
+
 
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
 
@@ -75,3 +107,18 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+## Unreleased — Phase 12 P8 account entitlement discovery
+
+- Added a provider-neutral, privacy-safe account entitlement snapshot schema and a synthetic fixture.
+- Added a tier-aware eligibility policy that prefers already connected eligible accounts but requires fresh authentication and runtime model/tool capability evidence.
+- Explicitly disabled quota pooling, account identity switching, automatic account rotation, automatic plan upgrades, and unapproved API fallback.
+- Added a standard-library contract validator, safety regression tests, and a dedicated GitHub Actions workflow.
+- Real account inventory and provider entitlement adapters remain local-runtime work; no live account was queried and no real account details are committed.
+
+- Added the first provider-specific Claude account profile, published-plan entitlement catalog, local doctor/template/validate/recommend commands, and synthetic Free/Max/Ultra/unknown fixtures. Verified Ultra behavior is gated by explicit verification; plan tier never raises the two-session concurrency cap.
+- Added explicit active/trial/expired/suspended subscription status and fresh authentication evidence; stale authentication, expired/suspended plans, unknown status, stale usage, and unverified model access fail closed.
+- Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
+- Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
+- Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
