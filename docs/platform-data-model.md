@@ -116,31 +116,13 @@ Start with the simplest storage that satisfies correctness:
 SQLite may be used for local prototypes and contract tests, but PostgreSQL is the target for concurrent hub/OS runtime state. Do not create a second database to mirror the same task lifecycle.
 
 
-## Additional entities for configurable operation
+## Phase 9 entities: ingestion and ownership
 
-The following entities extend the conceptual model; they do not create a second task source of truth.
+| Entity | Canonical owner | Required integrity rules |
+|---|---|---|
+| IngestionEvent | Brain scope that received the source | Immutable event, scoped digest, idempotency key, payload reference, capture/receive timestamps |
+| IngestionReceipt | Ingestion boundary | Append-only accepted/duplicate/rejected decision; duplicate points to canonical event |
+| OwnershipClaim | Engineering OS | Project/task/worker/workspace/base revision, normalized paths, lease interval, monotonically increasing fencing token |
+| ProviderExperiment | H0 evidence registry | Exact provider/version/auth mode, scenario outcomes, evidence refs, measured cost/latency/memory, decision status |
 
-| Entity | Owner | Persistence | Invariant |
-|---|---|---|---|
-| ExecutionProfile | Policy service / Engineering OS | Versioned JSON profile | Operating mode and autonomy are independent |
-| AutonomyPolicy | Policy service | Versioned capability rules | Presets are defaults, not grants |
-| PolicyBinding | Policy service | Scope-to-policy relation | Scope is organization/project/workflow/task/session |
-| PolicySnapshot | AI Coding Hub | Immutable per execution | Captures resolved permissions and source versions |
-| PolicyDecision | Policy service / Hub | Append-only decision record | Records allow/deny/approval and reason |
-| IntegrationConnection | Integration Gateway | Scoped connection metadata | Credentials remain in secret broker |
-| AgentInstallation | Integration Gateway | Provider/version/capability metadata | Capabilities are explicitly negotiated |
-| ExternalSession | Integration Gateway | Namespaced external ID mapping | External IDs are unique per connection |
-| ExecutionEvent | Hub event store | Idempotent normalized event | Duplicate delivery is safe |
-| WorkflowTemplate / WorkflowRun / WorkflowStep | Engineering OS / Hub | Versioned graph and durable run state | Workflow run pins template version |
-
-### Execution policy fields
-
-A policy snapshot records requested and effective operating mode/autonomy, policy IDs and versions from each scope, resolved capability decisions, resource limits, provider/model/adapter identity, repository/base SHA, write scope, budget, and resolution time.
-
-### Integration and execution fields
-
-Execution records include origin (platform, external, or local) and control mode (managed, observed, or attached). A provider external session identifier is namespaced by integration connection. Event ingestion is authenticated and idempotent; terminal execution states cannot move backward due to late events.
-
-### Dashboard projections
-
-Dashboard aggregates are rebuildable projections over Engineering OS task state, evidence, execution events, and usage records. Overall and category progress use declared task sizes and versioned status weights. Agent-reported percentages are not authoritative.
+Deduplication is scope-aware and authorization must happen before lookup. Ownership conflicts are computed from normalized path ancestry and access mode; a stale worker cannot write with an expired or superseded fencing token. ProviderExperiment records are evidence, not capability declarations.

@@ -8,10 +8,13 @@ A pack is a versioned, independently selectable set of engineering capabilities 
 | --- | --- | --- | --- |
 | `frontend` | Frontend workflow, agents, prompts, and ticket templates | Core; `frontend-workflow` skill | Implemented |
 | `review-loop` | Independent review, verification, and evidence workflow | Core; `frontend` pack; `review-loop` skill | Implemented with a declared frontend dependency |
-| `multi-agent-orchestration` | Team operating model, Agent Teams AI assessment, and controlled benchmark protocol | Core; `multi-agent-evaluation` skill | Research/operating-guidance pack; registered-pack install/rollback smoke test added; runtime adapter remains pending |\n| `agent-toolchain-integrations` | Ownership, compatibility and adoption guidance for ECC, RTK, Caveman and Claude-Mem | Core; `agent-toolchain-integration` skill | Guidance pack; third-party runtime integrations remain opt-in and unverified |
-| `production-engineering` | Future full engineering-team workflow | Not declared | Not implemented; intentionally excluded from the registry |
+| `production-engineering` | End-to-end engineering team, delivery and operations workflows, policies, and templates | Core only | Phase 8 implementation candidate; registered |
 
 The machine-readable catalog is [`registry/packs.json`](../registry/packs.json). Each registered pack must have a `manifest.json`.
+
+## Production engineering
+
+See [the production-engineering pack](production-engineering/README.md) and [Phase 8 delivery plan](production-engineering/PHASES.md). It defines 20 specialist roles across eight departments, seven workflows, five policies, evidence contracts, and project/task/release/runbook/incident templates. It is a reusable project capability pack, not the Remote AI Hub runtime.
 
 ## Pack boundaries
 
@@ -42,7 +45,7 @@ Run from the repository root:
 python3 tests/packs/validate.py
 ```
 
-The validator checks registered manifests, schema-compatible fields, provider and skill references, declared pack dependencies, dependency cycles, and the review-loop file contract. It uses only Python's standard library.
+The validator checks registered manifests, schema-compatible fields, provider and skill references, declared pack dependencies, dependency cycles, the review-loop file contract, and the production-engineering role/workflow inventory. It uses only Python's standard library.
 
 ## Adding a pack
 
@@ -53,21 +56,6 @@ The validator checks registered manifests, schema-compatible fields, provider an
 5. Add the pack ID and manifest path to `registry/packs.json`.
 6. Add fixtures or validation for any cross-pack file contract.
 7. Update this catalog and documentation.
-8. Test installation into a temporary project before calling the pack implemented. The multi-agent orchestration pack is currently marked as research/operating guidance until that install integration test and a runtime adapter exist.
+8. Test installation into a temporary project before calling the pack implemented.
 
 A pack is not complete merely because its manifest exists. It needs reusable files, a valid dependency contract, a working installation path, and tests.
-
-
-## External toolchain integration
-
-The new agent-toolchain-integrations pack is staged through the safe installer under .ai/vendor/packs/. It does not install external binaries, modify global settings, create provider hooks or start memory workers.
-
-    python3 installer/manage.py plan /absolute/path/to/project agent-toolchain-integrations
-    python3 installer/manage.py install /absolute/path/to/project agent-toolchain-integrations
-    python3 installer/manage.py install /absolute/path/to/project agent-toolchain-integrations --apply
-
-Install its companion skill separately:
-
-    npx skills add Sohrabnazari/ai --skill agent-toolchain-integration -y -a claude-code
-
-Run both pack and toolchain catalog validation before publishing changes.
