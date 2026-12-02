@@ -13,7 +13,7 @@
   "usage_evidence": {
     "confidence": "unknown",
     "source": "unknown",
-    "capture_mode": "manual_observation"
+    "capture_mode": "unknown"
   },
   "usage_state": "unknown",
   "usage_observed_at": null,

@@ -151,6 +151,74 @@ The catalog deliberately does not translate plan tiers into fixed token quotas o
 Official sources and their capture date are recorded in `registry/claude-plan-entitlements.json`. See also [Claude pricing](https://claude.com/pricing), [Claude Code plan access](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [Claude Code usage and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code), and [usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work).
 
 
-## Private snapshot writer hardening (P8 follow-up)
+## P9 — Tier-aware dispatch evaluator
 
-The `template --output` command writes only an unknown-only synthetic template. It refuses symlink destinations and paths inside this repository, creates private parent directories (mode 0700), creates files exclusively with mode 0600 and `O_NOFOLLOW` where available, flushes and fsyncs the file, and never overwrites an existing snapshot. The CLI does not read account credentials or contact provider endpoints.
+The evaluator is a separate deterministic layer over the P8 Claude account snapshot, catalog and routing policy. It returns a decision; it does not launch work, switch accounts, or change billing.
+
+Run it against a private local snapshot:
+
+```bash
+python3 tools/account_entitlement_decision.py \
+  --snapshot ~/.local/share/ai-dev-kit/private/claude-entitlement.json \
+  --model opus
+python3 tests/machine/test_account_entitlement_decision.py
+```
+
+### Eligibility gates
+
+A Claude subscription dispatch is eligible only when all of the following are true:
+
+1. `auth_method=claude_subscription`, authentication state is `verified`, and authentication evidence is at most 60 minutes old.
+2. Subscription status is `active` or `trial`; expired/suspended subscriptions are blocked.
+3. Plan evidence is verified, sourced from Claude Settings > Billing or a Team admin, and at most 7 days old. Manual/unknown sources require human review.
+4. The installed Claude Code `/model` output contains the exact requested alias and is at most 24 hours old.
+5. Usage evidence is authoritative, comes from a supported usage surface, and is at most 15 minutes old.
+6. Usage near limit requires human review; limit reached pauses dispatch.
+7. Fable 5.2 requires Claude Code v2.1.321 or later, the exact `claude-fable-5-2` alias in `/model`, and a separate, authoritative `feature_usage_evidence.fable` observation no older than 15 minutes. Ordinary Claude `/usage` cannot prove its weekly allowance.
+
+The evaluator distinguishes `eligible`, `needs_human`, `paused`, and `blocked`. It never treats token counts or API-equivalent cost as subscription allowance.
+
+### Fable 5.2 feature-usage gate
+
+| Verified tier | Allowance after the supplied promotion window | Required evidence |
+|---|---|---|
+| Pro | Usage credits only after 2026-11-16 | Separate Fable usage + credits enabled + explicit spend approval |
+| Team Standard | Usage credits only after 2026-11-16 | Team-admin plan evidence + separate Fable usage + credits enabled + explicit spend approval |
+| Max / Ultra | Separate weekly Fable limit | Exact alias + authoritative Fable-specific weekly allowance state |
+| Team Premium | Separate weekly Fable limit | Team-admin plan evidence + exact alias + authoritative Fable-specific weekly allowance state |
+
+The P8 snapshot's `feature_usage_evidence.fable` record contains state, source, confidence, capture mode, billing mode, timestamp, and credit opt-in/approval. Missing, stale, manual-only, near-limit, or exhausted Fable evidence fails closed. A legacy generic `fable` alias is not accepted as proof of Fable 5.2. The one-time reset described in the release notes is not added to baseline entitlement; P9 evaluates only the current allowance shown in the selected account's Usage UI.
+
+### Premium-tier workload growth
+
+| Account tier | Workload band | Dispatch behavior |
+|---|---|---|
+| Pro | Bounded | Standard workload; requested model still requires runtime evidence |
+| Max | Balanced | Broader workload band; exact model still requires runtime evidence |
+| Ultra, verified | Sustained | Weekly-only usage window when verified; exact model and current usage still required |
+| Ultra, unverified | Sustained with conservative guard | Retain five-hour and weekly usage window |
+| Free / expired / separately billed | Not eligible for subscription dispatch | Block or require a separately approved billing workflow |
+
+P9 does not set a concurrency value and never authorizes dispatch. Its output requires a separate Phase 13 capacity decision. PR #105 owns account/global capacity calculation; scale-up requires tested runtime capacity, two fresh authoritative usage observations, successful canaries and explicit operator approval.
+
+### P9 delivery status
+
+| Measure | Status |
+|---|---:|
+| Contract sub-phases with artifacts | 5/6 (83.3%) |
+| Accepted sub-phases | 0/6 |
+| Live account verification | 0 |
+| Hub dispatch integration | 0/1 |
+| Dispatch authorized by P9 | No — always false |
+| Capacity check required | Yes |
+| Capacity authority | Phase 13 subscription-account capacity engine |
+
+~~~mermaid
+xychart-beta
+  title "P9 delivery evidence"
+  x-axis ["Contract/tool", "Tests + CI", "Hub runtime"]
+  y-axis "Steps" 0 --> 2
+  bar [1, 1, 0]
+~~~
+
+The synthetic decision fixture is test data only. It does not represent the user's account or remaining usage.

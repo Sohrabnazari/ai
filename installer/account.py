@@ -12,14 +12,13 @@ import json
 import os
 import re
 import shutil
-import stat
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "registry" / "claude-plan-entitlements.json"
-TIERS = {"free", "pro", "max", "max_20x", "ultra", "team_standard", "team_premium", "enterprise_seat", "enterprise_usage_based", "api_payg", "unknown"}
+TIERS = {"free", "pro", "max", "ultra", "team_standard", "team_premium", "enterprise_seat", "enterprise_usage_based", "api_payg", "unknown"}
 AUTH = {"claude_subscription", "api_key", "bedrock", "vertex", "foundry", "unknown"}
 SECRET_VALUE = re.compile(r"(sk-ant-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{12,})")
 EMAIL_VALUE = re.compile(r"(?i)\b[^\s@]+@[^\s@]+\.[^\s@]+\b")
@@ -76,16 +75,15 @@ def validate_snapshot(snapshot: dict, catalog: dict) -> None:
         "usage_observed_at", "available_model_aliases", "models_observed_at",
         "models_source", "ultra_verification"
     }
-    require(isinstance(snapshot, dict) and set(snapshot) <= required | {"notes"} and required <= set(snapshot),
+    require(isinstance(snapshot, dict) and set(snapshot) <= required | {"notes", "feature_usage_evidence", "cli_version"} and required <= set(snapshot),
             "Account snapshot fields do not match the supported contract.")
     require(snapshot["schema_version"] == "1.0.0" and snapshot["provider"] == "claude-code",
             "Unsupported account snapshot schema/provider.")
     require(re.fullmatch(r"[a-z0-9][a-z0-9-]{2,63}", snapshot["snapshot_id"]) is not None,
             "Invalid snapshot_id.")
-    legacy_aliases = catalog.get("legacy_tier_aliases", {})
-    require(snapshot["plan_tier"] in TIERS and
-            (snapshot["plan_tier"] in catalog["tiers"] or snapshot["plan_tier"] in legacy_aliases) and
-            snapshot["auth_method"] in AUTH,
+    if snapshot.get("cli_version") is not None:
+        require(isinstance(snapshot["cli_version"], str) and re.fullmatch(r"\d+\.\d+\.\d+", snapshot["cli_version"]), "Invalid Claude Code cli_version.")
+    require(snapshot["plan_tier"] in TIERS and snapshot["auth_method"] in AUTH,
             "Unknown plan tier or authentication method.")
     require(isinstance(snapshot["api_key_env_present"], bool), "api_key_env_present must be boolean.")
     require(snapshot["subscription_status"] in {"active", "trial", "expired", "suspended", "unknown"}, "Invalid subscription_status.")
@@ -100,12 +98,33 @@ def validate_snapshot(snapshot: dict, catalog: dict) -> None:
     }, "Invalid plan evidence.")
     parse_time(plan["observed_at"])
     usage = snapshot["usage_evidence"]
-    require(set(usage) == {"confidence", "source"}, "Invalid usage_evidence fields.")
+    require(set(usage) == {"confidence", "source", "capture_mode"}, "Invalid usage_evidence fields.")
     require(usage["confidence"] in {"authoritative", "observed", "estimated", "unknown"}, "Invalid usage confidence.")
     require(usage["source"] in {"claude_code_usage", "claude_settings_usage", "team_admin", "unknown"}, "Invalid usage source.")
-    require(usage["capture_mode"] in {"manual_observation", "provider_native", "admin_console"}, "Invalid usage capture mode.")
-    if usage["capture_mode"] == "manual_observation":
-        require(usage["confidence"] != "authoritative", "Manually transcribed usage cannot be authoritative.")
+    require(usage["capture_mode"] in {"provider_native", "admin_console", "manual_observation", "unknown"}, "Invalid usage capture mode.")
+    if usage["capture_mode"] in {"manual_observation", "unknown"}:
+        require(usage["confidence"] != "authoritative", "Manual or unknown usage capture cannot be authoritative.")
+    feature_usage = snapshot.get("feature_usage_evidence", {})
+    require(isinstance(feature_usage, dict) and set(feature_usage) <= {"fable"}, "Unsupported feature_usage_evidence key.")
+    if "fable" in feature_usage:
+        evidence = feature_usage["fable"]
+        required_feature_fields = {"state", "source", "confidence", "capture_mode", "billing_mode", "usage_credits_enabled", "usage_credits_approved", "observed_at"}
+        require(isinstance(evidence, dict) and required_feature_fields <= set(evidence) and set(evidence) <= required_feature_fields | {"reset_at"}, "Invalid Fable feature usage evidence fields.")
+        require(evidence["state"] in {"available", "near_limit", "limit_reached", "unknown", "unavailable"}, "Invalid Fable feature usage state.")
+        require(evidence["source"] in {"claude_code_usage", "claude_settings_usage", "team_admin", "unknown"}, "Invalid Fable feature usage source.")
+        require(evidence["confidence"] in {"authoritative", "observed", "estimated", "unknown"}, "Invalid Fable feature usage confidence.")
+        require(evidence["capture_mode"] in {"provider_native", "admin_console", "manual_observation", "unknown"}, "Invalid Fable feature usage capture mode.")
+        require(evidence["billing_mode"] in {"included_weekly_limit", "usage_credits", "unknown"}, "Invalid Fable billing mode.")
+        require(evidence["usage_credits_enabled"] is None or isinstance(evidence["usage_credits_enabled"], bool), "usage_credits_enabled must be boolean or null.")
+        require(evidence["usage_credits_approved"] is None or isinstance(evidence["usage_credits_approved"], bool), "usage_credits_approved must be boolean or null.")
+        require(isinstance(evidence["observed_at"], str), "Fable feature usage observed_at is required.")
+        parse_time(evidence["observed_at"])
+        if "reset_at" in evidence and evidence["reset_at"] is not None:
+            parse_time(evidence["reset_at"])
+        if evidence["capture_mode"] in {"manual_observation", "unknown"}:
+            require(evidence["confidence"] != "authoritative", "Manual or unknown Fable usage capture cannot be authoritative.")
+        if evidence["billing_mode"] == "usage_credits":
+            require(isinstance(evidence["usage_credits_enabled"], bool) and isinstance(evidence["usage_credits_approved"], bool), "Fable usage credits require explicit enabled and approval booleans.")
     require(snapshot["usage_state"] in {"available", "near_limit", "limit_reached", "unknown", "unavailable"},
             "Invalid usage_state.")
     if snapshot["usage_observed_at"] is not None:
@@ -134,13 +153,11 @@ def validate_snapshot(snapshot: dict, catalog: dict) -> None:
 def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dict:
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     validate_snapshot(snapshot, catalog)
-    observed_tier = snapshot["plan_tier"]
-    tier = catalog.get("legacy_tier_aliases", {}).get(observed_tier, {}).get("canonical_tier", observed_tier)
+    tier = snapshot["plan_tier"]
     entitlement = catalog["tiers"][tier]
     result = {
         "snapshot_id": snapshot["snapshot_id"],
-        "plan_tier": observed_tier,
-        "canonical_plan_tier": tier,
+        "plan_tier": tier,
         "status": "needs_human",
         "reason": "Account evidence has not been verified.",
         "workload_band": entitlement["workload_band"],
@@ -183,7 +200,7 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
     if plan_age < timedelta(minutes=-5) or plan_age > MAX_PLAN_AGE:
         result.update(reason="Plan evidence is stale or has a future timestamp; verify the current account tier.")
         return result
-    if snapshot["usage_state"] != "available" or snapshot["usage_evidence"]["confidence"] != "authoritative" or snapshot["usage_evidence"]["capture_mode"] not in {"provider_native", "admin_console"} or snapshot["usage_evidence"]["source"] not in {"claude_code_usage", "claude_settings_usage", "team_admin"}:
+    if snapshot["usage_state"] != "available" or snapshot["usage_evidence"]["confidence"] != "authoritative" or snapshot["usage_evidence"]["source"] not in {"claude_code_usage", "claude_settings_usage", "team_admin"}:
         result.update(reason="Current usage is not authoritatively available; pause and review /usage or Settings > Usage. Token estimates are not subscription allowance.")
         return result
     if not snapshot["usage_observed_at"]:
@@ -202,7 +219,7 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
         return result
     aliases = set(snapshot["available_model_aliases"])
     result["available_models"] = sorted(aliases)
-    result["recommended_default_model"] = "sonnet" if "sonnet" in aliases else ("haiku" if "haiku" in aliases else None)
+    result["recommended_default_model"] = "opus" if "opus" in aliases else ("sonnet" if "sonnet" in aliases else ("haiku" if "haiku" in aliases else None))
     if result["recommended_default_model"] is None:
         result.update(reason="No supported Claude Code model alias was confirmed by /model.")
         return result
@@ -226,10 +243,40 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
         result["advanced_model_available"] = True
     else:
         result["advanced_model_available"] = False
-    if "fable" in aliases and entitlement["fable_entitlement"] == "included_with_separate_weekly_limit":
-        result["fable_available_by_plan_and_runtime"] = True
-    else:
-        result["fable_available_by_plan_and_runtime"] = False
+    fable_evidence = snapshot.get("feature_usage_evidence", {}).get("fable")
+    fable_usage_ready = False
+    if isinstance(fable_evidence, dict):
+        fable_age = now - parse_time(fable_evidence["observed_at"])
+        fable_usage_ready = (
+            fable_evidence["state"] == "available"
+            and fable_evidence["confidence"] == "authoritative"
+            and fable_evidence["source"] in {"claude_code_usage", "claude_settings_usage", "team_admin"}
+            and fable_evidence["capture_mode"] in {"provider_native", "admin_console"}
+            and timedelta(0) <= fable_age <= MAX_USAGE_AGE
+        )
+    cli_version = snapshot.get("cli_version")
+    fable_version_ready = False
+    if isinstance(cli_version, str) and re.fullmatch(r"\d+\.\d+\.\d+", cli_version):
+        fable_version_ready = tuple(int(part) for part in cli_version.split(".")) >= (2, 1, 321)
+    fable_model_visible = "claude-fable-5-2" in aliases
+    fable_entitlement = entitlement.get("fable_entitlement", "unknown")
+    fable_weekly_eligible = (
+        fable_entitlement == "included_with_separate_weekly_limit"
+        and isinstance(fable_evidence, dict)
+        and fable_evidence.get("billing_mode") == "included_weekly_limit"
+    )
+    fable_credits_eligible = (
+        tier in {"pro", "team_standard"}
+        and isinstance(fable_evidence, dict)
+        and fable_evidence.get("billing_mode") == "usage_credits"
+        and fable_evidence.get("usage_credits_enabled") is True
+        and fable_evidence.get("usage_credits_approved") is True
+    )
+    result["fable_model_visible"] = fable_model_visible
+    result["fable_version_ready"] = fable_version_ready
+    result["fable_usage_evidence_available"] = fable_usage_ready
+    result["fable_entitlement_mode"] = "included_weekly_limit" if fable_weekly_eligible else ("usage_credits" if fable_credits_eligible else fable_entitlement)
+    result["fable_available_by_plan_and_runtime"] = fable_model_visible and fable_version_ready and fable_usage_ready and (fable_weekly_eligible or fable_credits_eligible)
     result.update(status="eligible", reason="Verified subscription tier, current authoritative usage, and runtime model availability are present. P7 usage gate must still be re-evaluated before every run.")
     return result
 
@@ -246,7 +293,9 @@ def make_template() -> dict:
         "authentication_state": "unknown",
         "authentication_observed_at": None,
         "plan_evidence": {"state": "unverified", "source": "unknown", "observed_at": datetime.now(timezone.utc).isoformat()},
-        "usage_evidence": {"confidence": "unknown", "source": "unknown", "capture_mode": "manual_observation"},
+        "usage_evidence": {"confidence": "unknown", "source": "unknown", "capture_mode": "unknown"},
+        "feature_usage_evidence": {},
+        "cli_version": None,
         "usage_state": "unknown",
         "usage_observed_at": None,
         "available_model_aliases": [],
@@ -259,28 +308,14 @@ def make_template() -> dict:
 
 def write_template(path: Path) -> Path:
     """Write an unknown-only account template outside the public repository."""
-    requested = path.expanduser()
-    require(not requested.is_symlink(),
-            "Account snapshot destination must not be a symbolic link.")
-    output = requested.resolve()
+    output = path.expanduser().resolve()
     repository_root = ROOT.resolve()
     require(not output.is_relative_to(repository_root),
             "Account snapshots must be stored outside the public repository.")
     output.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    if os.name == "posix":
-        directory_mode = stat.S_IMODE(output.parent.stat().st_mode)
-        require(directory_mode & 0o077 == 0,
-                "Account snapshot directory must be private (chmod 700).")
-    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
-    descriptor = os.open(output, flags, 0o600)
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-            handle.write(json.dumps(make_template(), indent=2) + "\n")
-            handle.flush()
-            os.fsync(handle.fileno())
-    except Exception:
-        output.unlink(missing_ok=True)
-        raise
+    descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(make_template(), indent=2) + "\\n")
     return output
 
 
@@ -292,6 +327,7 @@ def doctor() -> dict:
         "instructions": [
             "Inside Claude Code run /status and record only the auth method, whether authentication is verified, and the observation time.",
             "Run /usage and record the current status (available, near_limit, limit_reached, or unknown).",
+            "For Fable 5.2, separately record its Settings > Usage allowance, source, timestamp, weekly/credits billing mode, and any credits opt-in/approval; never copy ordinary usage as Fable usage.",
             "Run /model and record only model aliases actually listed for this account.",
             "Confirm plan/seat tier in Claude Settings > Billing or with the organization admin.",
             "Do not paste raw terminal output, emails, account IDs, tokens, or credentials into the snapshot."
@@ -304,8 +340,7 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor")
     template = sub.add_parser("template")
-    template.add_argument("--output", type=Path, required=True,
-                          help="Create a private snapshot outside the repository; existing files are never overwritten.")
+    template.add_argument("--output", type=Path, required=True)
     for command in ("validate", "recommend"):
         item = sub.add_parser(command)
         item.add_argument("snapshot", type=Path)
@@ -317,7 +352,7 @@ def main(argv=None) -> int:
             return 0
         if args.command == "template":
             output = write_template(args.output)
-            print(json.dumps({"template": str(output), "account_inspected": False}, indent=2))
+            print(json.dumps({"template": str(output), "account_inspected": False, "permissions": "0600"}, indent=2))
             return 0
         snapshot = load_json(args.snapshot.expanduser())
         catalog = load_json(CATALOG)

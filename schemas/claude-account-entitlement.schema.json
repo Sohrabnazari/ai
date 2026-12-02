@@ -253,9 +253,10 @@
         },
         "capture_mode": {
           "enum": [
-            "manual_observation",
             "provider_native",
-            "admin_console"
+            "admin_console",
+            "manual_observation",
+            "unknown"
           ]
         }
       }
@@ -434,6 +435,98 @@
         "maxLength": 240
       },
       "maxItems": 20
+    },
+    "feature_usage_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fable": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "source",
+            "confidence",
+            "capture_mode",
+            "billing_mode",
+            "usage_credits_enabled",
+            "usage_credits_approved",
+            "observed_at"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "available",
+                "near_limit",
+                "limit_reached",
+                "unknown",
+                "unavailable"
+              ]
+            },
+            "source": {
+              "enum": [
+                "claude_code_usage",
+                "claude_settings_usage",
+                "team_admin",
+                "unknown"
+              ]
+            },
+            "confidence": {
+              "enum": [
+                "authoritative",
+                "observed",
+                "estimated",
+                "unknown"
+              ]
+            },
+            "capture_mode": {
+              "enum": [
+                "provider_native",
+                "admin_console",
+                "manual_observation",
+                "unknown"
+              ]
+            },
+            "billing_mode": {
+              "enum": [
+                "included_weekly_limit",
+                "usage_credits",
+                "unknown"
+              ]
+            },
+            "usage_credits_enabled": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "usage_credits_approved": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "reset_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    },
+    "cli_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
     }
   },
   "allOf": [

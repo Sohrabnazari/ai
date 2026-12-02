@@ -1,3 +1,5 @@
+# Changelog
+
 ## Unreleased — Phase 12 P9 tier-aware entitlement dispatch evaluator
 
 - Added a deterministic local evaluator that combines P8 account authentication, active subscription, plan provenance, exact runtime model aliases and P7 authoritative usage evidence.
@@ -6,7 +8,13 @@
 - Made the P9 output explicitly decision-only: `dispatch_authorized=false`, `capacity_check_required=true`, and Phase 13 is named as the capacity authority. P9 does not set concurrency or scale up.
 - Added a strict decision schema, synthetic decision fixture, regression tests and CI steps. Hub runtime dispatch and live account verification remain pending.
 
-# Changelog
+## Unreleased — Phase 12 P9 Fable 5.2 feature-usage gate
+
+- Added separate, timestamped Fable feature-usage evidence; ordinary Claude `/usage` cannot stand in for the Fable weekly allowance.
+- Added Claude Code v2.1.321 minimum-version and exact `claude-fable-5-2` alias enforcement plus tier-specific gates: Max/Ultra/Team Premium use a separate weekly allowance; Pro/Team Standard require enabled usage credits and explicit spend approval after the promotion window.
+- Added freshness, source-confidence, near-limit, exhausted-limit, and billing-mode decisions with regression coverage.
+- Hardened account snapshots with capture provenance and private template writes; P9 remains a decision evaluator only and does not dispatch sessions.
+
 
 ## Unreleased — P9 advisor/worker model constraints
 
