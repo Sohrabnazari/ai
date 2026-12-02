@@ -348,3 +348,184 @@ A future implementation based on this guide is not complete because the document
 - [ ] A human reviews and accepts the pilot PR and its evidence bundle.
 
 **Current status:** this document stages the design and implementation guidance only. It does not claim that D2–D7 runtime capabilities are implemented or that productivity improvements have been measured.
+
+
+## 14. Operational spec-driven workflow for coding agents
+
+This section makes the design-first lifecycle executable as an agent operating procedure. It is inspired by Matt Pocock's Skills v1.3 workflow, but remains provider-neutral and subordinate to the repository's canonical Engineering OS, Agent Intelligence, AI Coding Hub, worker, and approval contracts.
+
+### 14.1 Separate orchestration from reusable engineering disciplines
+
+Treat workflow orchestration and engineering disciplines as different invocation classes:
+
+- **Human-started phase commands** control transitions that create durable artifacts or authorize work: interview, prototype, write specification, decompose tickets, implement a specification, prepare a PR, and retrospective.
+- **Reusable agent disciplines** may be invoked by an orchestrator when appropriate: repository exploration, domain modeling, test design, TDD, architecture analysis, code review, and evidence collection.
+- A reusable discipline must not silently advance the workflow into a new human-owned phase.
+- An agent may recommend the next phase, but the user or existing policy gate authorizes the transition.
+- Provider-specific slash commands are adapters, not the canonical workflow definition.
+
+This keeps the human in control of strategic decisions while allowing agents to execute bounded tactical work.
+
+### 14.2 Interview by decision frontier
+
+For non-trivial work, do not treat a long prompt as a substitute for requirements discovery. Build a decision tree from the requested outcome and ask questions in rounds.
+
+1. Start with the requested outcome and identify its immediate unresolved decisions.
+2. Ask all currently answerable, material questions in one numbered round when doing so is easier to review than serial interruption.
+3. For each question, provide a recommended answer, its rationale, and the consequence of choosing differently. An explicit acceptance of the recommendation must be unambiguous.
+4. Record the human's answers as decisions; expose assumptions and unresolved items separately.
+5. After a round is settled, expand the tree and ask the next frontier. Do not ask dependent questions before their parent decision is settled.
+6. Stop implementation planning while a material product, policy, data, billing, lifecycle, security, or compatibility decision remains unresolved.
+7. If a question is a repository fact, investigate it using read-only exploration and cite the file, symbol, test, or runtime evidence. Do not ask the user to supply facts already discoverable in the repository.
+8. If the answer is a product or risk decision, ask the human. Never invent it to keep the workflow moving.
+
+The interview should be exhaustive about material decisions, not exhaustive about trivia. Question count is not a success metric. Keep low-impact, reversible assumptions visible and bounded rather than blocking progress unnecessarily.
+
+### 14.3 Maintain the project glossary during discovery
+
+Use the existing project glossary/domain-modeling authority. For each important term, record:
+
+- Canonical term and concise definition.
+- Owning domain or bounded context.
+- Synonyms and ambiguous terms to avoid.
+- Explicit contrast with nearby concepts that must not be conflated.
+- Examples and lifecycle implications where useful.
+- Source, approval status, and supersession history for material changes.
+
+For example, a subscription pause might mean no deliveries and no charges until a resume date, while a skipped delivery might mean one delivery is omitted but billing continues. These are distinct domain operations even if users casually call both a pause.
+
+When an agent or user uses an ambiguous term, resolve it against the glossary before writing requirements. A plain-language clarification action should restate jargon using the project's canonical terms; it must not silently change the underlying decision.
+
+Do not create a second glossary or overwrite existing project terminology without owner review.
+
+### 14.4 Prototype decisions that conversation cannot settle
+
+Some questions are best answered by interacting with a concrete artifact: UI layout, workflow transitions, state models, or integration behavior.
+
+- Identify the exact decision the prototype is intended to answer.
+- Build a disposable prototype in a separate temporary worktree or isolated directory/session.
+- For visual choices, present materially different alternatives rather than minor cosmetic variations.
+- For state or integration choices, expose representative transitions, invalid states, failure behavior, and boundary cases.
+- Label mock data, shortcuts, and non-production behavior explicitly.
+- Do not reuse prototype code in production without a separate implementation decision and review.
+- Return the observed alternatives and the human's selection to the active design discussion, then record the decision.
+
+A prototype is evidence for a decision, not authorization to implement or ship the prototype.
+
+### 14.5 Produce a specification with explicit test seams
+
+Once the decision frontier is clear and the human confirms the shared understanding, synthesize the settled discussion into a specification without silently reopening settled decisions.
+
+The spec must include:
+
+1. Problem, users, desired outcome, and measurable success.
+2. Current behavior and relevant repository facts with source references.
+3. Goals, non-goals, constraints, assumptions, and approved decisions.
+4. Domain glossary changes and lifecycle/state definitions.
+5. User stories with observable acceptance criteria, including edge cases and failure behavior.
+6. API, event, data, migration, authorization, and compatibility contracts as applicable.
+7. Dependencies, rollout and rollback considerations.
+8. Open questions with owners; unresolved material decisions block implementation.
+9. Explicit testing decisions and agreed test seams.
+10. Traceability from each user story to implementation tickets and verification evidence.
+
+Before ticket creation, agree with the human on the smallest useful test seam at the real module boundary. Prefer one seam when it provides adequate coverage; use more when distinct boundaries or failure modes require them. State what each seam proves and what it cannot prove. Workers implement against these agreed seams and must not invent a different acceptance boundary without escalation.
+
+Publish the spec through the existing issue/task authority and its lifecycle. Use an explicit ready-for-agent state or label only when the repository's existing workflow supports it. A document or issue is not ready merely because it exists.
+
+### 14.6 Decompose specs into context-bounded vertical tickets
+
+Treat the spec as the destination and tickets as the execution plan.
+
+- Split by independently verifiable user-visible or contract-level vertical slices, not by technical layer alone.
+- Each ticket should traverse the required layers end-to-end where practical, such as persistence/API/domain/UI, and leave a coherent working increment.
+- Include objective, acceptance criteria, agreed test seam, owner files, dependencies, required checks, expected artifacts, and risk.
+- Record explicit blocked-by edges in the canonical task graph; do not rely on ordering in a Markdown list.
+- Validate the graph is acyclic and every dependency points to an existing task.
+- Keep each ticket within a fresh agent session's effective context budget, including repository context, instructions, tool output, implementation, tests, and review.
+- Use measured runtime/model context capabilities and observed task complexity to size work. Any token threshold (including the approximately 150k-token heuristic discussed in the source video) is a planning heuristic, not a universal model limit or a substitute for runtime capability discovery.
+- If a task cannot fit safely, split it further or create a research/decision ticket. Do not let a worker silently truncate requirements.
+- Research-only tickets must produce evidence and a recommendation; they must not be represented as completed implementation.
+
+Before publishing the graph, show the human the proposed slices, dependencies, parallelizable frontier, and expected risks. Reuse the existing Engineering OS task store and issue tracker integration.
+
+### 14.7 Implement one ticket per clean context and isolated worktree
+
+For a single ticket, use a fresh implementation context and its declared worktree. For a multi-ticket specification, the existing coordinator may dispatch one worker per ready ticket, each in an isolated worktree, and integrate results on one controlled integration branch.
+
+The coordinator must:
+
+1. Load the approved spec, ticket, dependency graph, test seam, glossary, and relevant repository instructions.
+2. Confirm the ticket is ready, dependencies are satisfied, and owner-file claims do not conflict.
+3. Pin repository, base SHA, branch, worktree, tool permissions, budget, timeout, and cancellation behavior.
+4. Start only tasks in the currently unblocked frontier; do not start blocked tickets speculatively.
+5. Require each worker to begin with the agreed failing test or equivalent reproducible contract probe.
+6. Require the smallest implementation that makes the test pass, then run focused checks and report evidence.
+7. Integrate completed work explicitly, resolving conflicts through the coordinator rather than concurrent shared writes.
+8. Recompute the ready frontier after each accepted integration.
+9. Run the required integrated verification and independent review before declaring the spec complete.
+
+Each worker starts with only the context it needs. A worker may discover a contradiction or missing requirement, but must pause and raise it rather than changing the spec or acceptance criteria. Do not automatically commit, push, merge, release, or deploy unless the existing task policy explicitly authorizes that exact action.
+
+### 14.8 Review the change from two independent perspectives
+
+The implementation agent must not be the sole reviewer of its own output. Use separate read-only review passes with fresh context:
+
+**Specification-compliance review**
+- Compare the diff against every user story and acceptance criterion.
+- Find missing behavior, unintended scope, incorrect edge cases, incomplete failure handling, and code that appears complete but does not satisfy the spec.
+- Trace claims to tests or other observable evidence.
+- Identify unrequested behavior and undocumented assumptions.
+
+**Engineering-standards review**
+- Inspect the diff against the repository's actual coding standards, architecture rules, security policy, and relevant refactoring/code-smell guidance.
+- Look for duplication, coupling, unclear ownership, unsafe defaults, error-handling gaps, performance regressions, accessibility issues, and maintainability risks.
+- Treat the repository's current standards as authoritative; do not invent a generic checklist that conflicts with them.
+
+Each reviewer returns findings with severity, confidence, file/line, evidence, and a concrete correction or reason to accept the risk. Reviewers are read-only by default. The coordinator decides how to route findings; fixes must be verified again. A clean review is not proof that tests passed, and passing tests are not proof that the spec is satisfied.
+
+### 14.9 Prepare a reviewer-first pull request
+
+Use the existing PR workflow and human approval boundary. The PR body should make the smallest useful explanation of the change easy to inspect:
+
+- **Summary:** concise purpose and user-visible outcome.
+- **Visual or structural overview:** a small diagram, screenshot, or focused file/module map only when it materially improves understanding.
+- **Evidence:** relevant before/after behavior, test output, screenshots, traces, or benchmark results. Distinguish observed evidence from illustrative examples.
+- **Spec traceability:** link tickets and acceptance criteria to the implementation and verification.
+- **Merge danger:** classify the change as a one-way door (hard to reverse) or two-way door (reasonably reversible), explain why, and identify the concrete blast radius.
+- **Migration and rollout:** schema/data/configuration changes, deployment ordering, compatibility, feature flags, rollback and recovery.
+- **Validation:** exact commands and outcomes, separating passed, failed, skipped, blocked, and not run.
+- **Review focus:** the decisions and files that deserve human attention.
+
+Never label a change reversible merely because Git can revert the commit. Data migrations, external side effects, customer communications, irreversible provider actions, and deployment ordering can make a change operationally one-way. The authoring agent must not approve or merge its own PR.
+
+### 14.10 Run a governed retrospective before clearing the session
+
+At the end of a meaningful implementation session, inspect the actual interaction and tool evidence for friction, repeated searches, failed assumptions, policy denials, avoidable retries, missing tests, and verification gaps.
+
+Produce proposed improvements grouped by owner:
+
+- **Automated check:** deterministic mistakes that can be prevented by a test, linter, schema validator, hook, or CI rule.
+- **Agent navigation/instructions:** missing repository pointers, setup facts, command guidance, or context-loading rules.
+- **Coding standards/architecture:** judgment-based guidance that reviewers should apply.
+- **Tool/runtime:** missing capability, broken integration, or insufficient observability.
+- **Research/measurement:** a hypothesis that needs a reproducible experiment before adoption.
+
+Every proposal includes the observed evidence, affected scope, expected benefit, false-positive/maintenance risk, and suggested validation. Prefer an automated guard for objectively detectable failures; retain judgment calls in the relevant standards or design guidance.
+
+The retrospective is advisory. It may create a proposal or draft patch only when explicitly requested, but it must not silently modify its own instructions, disable checks, add permissions, rewrite policy, or promote knowledge. The owner chooses which proposals become changes. A recurring machine-detectable failure should become a regression test or deterministic check rather than another paragraph of prompt text.
+
+### 14.11 Completion contract
+
+A specification is complete only when all of the following are true:
+
+- Every approved ticket is accepted or explicitly deferred by the owner.
+- Dependencies and integration status are reconciled in the canonical task system.
+- Agreed acceptance criteria map to actual verification evidence.
+- Required checks have recorded outcomes; no missing result is reported as a pass.
+- Independent spec and standards reviews are resolved or explicitly accepted by the owner.
+- The PR explains evidence, merge danger, blast radius, and rollback/rollout implications.
+- Human review and publication approvals follow the existing control-plane policy.
+- Retrospective proposals are recorded separately from accepted repository changes.
+
+The spec is a temporary projection of approved decisions. After delivery, preserve durable decisions in code, tests, glossary, ADRs, and canonical project documentation; close or archive the spec according to the issue system's retention policy. Do not create a second permanent requirements database.
