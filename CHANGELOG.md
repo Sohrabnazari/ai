@@ -1,3 +1,9 @@
+## Unreleased — Local inference hardware decision record
+
+- Extended the supervised local-worker guide with the discussed single-model 32B Q4 hardware scope and a dated Mac mini M5 Pro 64 GB versus RTX 3090 workstation comparison.
+- Marked the historical price and throughput figures as planning estimates, not current quotes or verified benchmarks; requires an exact-host, end-to-end golden-task benchmark before procurement.
+- Preserved the replaceable local inference/runtime boundary and avoided a premature multi-GPU or 128 GB+ workstation requirement.
+
 ## Unreleased — Herdr multi-agent terminal workspace guide
 
 - Added an operator guide positioning Herdr as an optional, human-facing terminal workspace for the existing Engineering OS / AI Coding Hub architecture.
