@@ -184,6 +184,10 @@ Use stable error codes:
 - Search index and embedding model versions are recorded separately from canonical memory.
 - A contract change requires fixtures, validator updates, and a migration/compatibility note.
 
+## Personal Life OS API extension
+
+The personal workspace endpoints and record contracts are specified separately in [Second Brain Life OS](second-brain-life-os-extension.md). They use the same authenticated domain services and scope checks; they do not add a second task lifecycle. Sensitive personal domains are excluded from default agent context.
+
 ## Acceptance
 
 The API contract is ready for runtime implementation when request/response schemas are added, scope authorization is tested before data access, duplicate/retry behavior is deterministic, and one real AgentMemory session can be imported and recalled by a second agent.
