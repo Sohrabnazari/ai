@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/source-ingest-event.schema.json",
+  "title": "Immutable Brain source ingestion event",
+  "type": "object",
+  "required": [
+    "event_id",
+    "source_id",
+    "scope",
+    "canonical_uri",
+    "raw_content_sha256",
+    "idempotency_key",
+    "disposition",
+    "captured_at",
+    "ingested_at",
+    "content_ref"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^ing_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^src_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "scope": {
+      "enum": [
+        "global",
+        "project",
+        "private"
+      ]
+    },
+    "owner_project_id": {
+      "type": "string",
+      "pattern": "^prj_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "canonical_uri": {
+      "type": "string",
+      "minLength": 1
+    },
+    "raw_content_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "normalized_content_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 200
+    },
+    "disposition": {
+      "enum": [
+        "created",
+        "duplicate",
+        "new_revision",
+        "quarantined"
+      ]
+    },
+    "previous_source_id": {
+      "type": "string",
+      "pattern": "^src_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ingested_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "content_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license_state": {
+      "enum": [
+        "known_permitted",
+        "restricted",
+        "unknown",
+        "not_applicable"
+      ]
+    },
+    "quarantine_reason": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "project"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "required": [
+          "owner_project_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "enum": [
+              "global",
+              "private"
+            ]
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "owner_project_id"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "disposition": {
+            "const": "new_revision"
+          }
+        },
+        "required": [
+          "disposition"
+        ]
+      },
+      "then": {
+        "required": [
+          "previous_source_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "disposition": {
+            "const": "quarantined"
+          }
+        },
+        "required": [
+          "disposition"
+        ]
+      },
+      "then": {
+        "required": [
+          "quarantine_reason"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": false
+}

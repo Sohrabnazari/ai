@@ -1,0 +1,24 @@
+{
+  "id": "langgraph-orchestration",
+  "name": "LangGraph orchestration",
+  "version": "0.1.0",
+  "description": "Provider-neutral workflow contract and operating guidance for evaluating LangGraph.js around an existing coding-agent runtime.",
+  "dependencies": {
+    "core": "0.3.0",
+    "skills": ["langgraph-orchestration"]
+  },
+  "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+  "install": "python3 installer/manage.py install /path langgraph-orchestration --apply",
+  "files": [
+    {
+      "source": "ORCHESTRATION.md",
+      "destination": ".ai/vendor/packs/langgraph-orchestration/ORCHESTRATION.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "workflow-contract.json",
+      "destination": ".ai/vendor/packs/langgraph-orchestration/workflow-contract.json",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
+}

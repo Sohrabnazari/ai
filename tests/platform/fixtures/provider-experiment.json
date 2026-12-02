@@ -1,0 +1,61 @@
+{
+  "id": "exp_codex-fixture-001",
+  "provider": "codex",
+  "cli_version": "not-recorded",
+  "operating_system": "not-run",
+  "auth_mode": "api_key",
+  "tested_at": "2026-11-29T10:00:00Z",
+  "outcome": "not_run",
+  "scenarios": [
+    {
+      "id": "readonly_exploration",
+      "status": "not_run",
+      "notes": "Runtime experiment has not been executed."
+    },
+    {
+      "id": "bounded_edit",
+      "status": "not_run",
+      "notes": "Runtime experiment has not been executed."
+    },
+    {
+      "id": "denied_action",
+      "status": "not_run",
+      "notes": "Runtime experiment has not been executed."
+    },
+    {
+      "id": "structured_output",
+      "status": "not_run",
+      "notes": "Runtime experiment has not been executed."
+    },
+    {
+      "id": "session_resume",
+      "status": "not_run",
+      "notes": "Runtime experiment has not been executed."
+    },
+    {
+      "id": "cancellation_timeout",
+      "status": "not_run",
+      "notes": "Runtime experiment has not been executed."
+    },
+    {
+      "id": "usage_capture",
+      "status": "not_run",
+      "notes": "Runtime experiment has not been executed."
+    },
+    {
+      "id": "credential_isolation",
+      "status": "not_run",
+      "notes": "Runtime experiment has not been executed."
+    },
+    {
+      "id": "network_egress",
+      "status": "not_run",
+      "notes": "Runtime experiment has not been executed."
+    },
+    {
+      "id": "worker_recovery",
+      "status": "not_run",
+      "notes": "Runtime experiment has not been executed."
+    }
+  ]
+}
