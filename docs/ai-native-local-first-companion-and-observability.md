@@ -444,6 +444,48 @@ When the Hub is unreachable:
 6. Events synchronize idempotently after reconnection.
 7. Policy snapshots expire according to an explicit freshness policy; stale policy cannot authorize new sensitive actions.
 
+### Developer-workstation non-interference
+
+The companion and every coding-agent adapter must preserve the developer's ordinary workstation workflow. Agent integration is additive: it must not take ownership of application authentication, local services, browser sessions, ports, databases, or developer-owned environment configuration.
+
+#### Protected developer workflows
+
+- **Native authentication remains authoritative.** Use the application's documented local-development SSO/OIDC flow and the developer's existing supported agent login. Never extract, copy, replay, forward, or persist browser cookies, OAuth tokens, refresh tokens, session databases, password-manager contents, or private browser profiles for an agent.
+- **No authentication weakening.** Never disable SSO, bypass an identity provider, add a production authentication bypass, weaken authorization middleware, or silently replace real authentication with a mock to make an agent's browser session pass.
+- **Local development remains usable.** Do not rewrite .env files, local certificates, hosts entries, callback URLs, proxy settings, service ports, database contents, or IDE/agent settings outside the task's explicitly approved files. Do not stop, restart, reconfigure, or commandeer developer-owned services without approval.
+- **Isolation is additive.** Prefer a task worktree, scoped process environment, dedicated temporary artifacts, and project-supported test fixtures. Do not assume a worktree isolates shared databases, ports, browser profiles, caches, or external services; detect and coordinate those shared resources.
+- **No central-service dependency for ordinary local work.** A disconnected Hub, companion, optional decision provider, or dashboard must not prevent a developer from starting or testing the native application locally. Only operations that genuinely require fresh central authorization, shared coordination, or remote execution should pause.
+- **Respect the developer's interactive session.** Do not attach to, inspect, or automate an already-authenticated browser/profile or desktop session unless the developer explicitly starts and authorizes that operation. Prefer a separate test profile and documented test identity.
+- **Keep normal commands normal.** The companion must not silently wrap or replace package scripts, test commands, Git hooks, shell startup files, or agent launch commands. Any opt-in integration must be visible, reversible, and documented.
+
+#### Local SSO and browser-test behavior
+
+When a local application is protected by SSO and the coding agent cannot authenticate:
+
+1. Confirm the documented local authentication path and identify whether the limitation is agent-browser access, missing test identity, callback/network configuration, or an actual application defect. Do not inspect private browser state or secrets.
+2. Continue work that does not require authenticated UI access: static analysis, unit tests, component tests, API tests with approved fixtures, build checks, and code review.
+3. For authenticated end-to-end coverage, use a dedicated test identity and isolated browser profile provisioned through the application's approved development process. The developer may complete an interactive login when required; the agent must not harvest the resulting session.
+4. If no approved test identity or automation path exists, mark the authenticated E2E check **blocked / not run**, state the exact limitation, and request developer-assisted verification. Never report it as passed or silently weaken the auth boundary.
+5. Keep authentication configuration changes separate from feature implementation. Require explicit review and approval for any change to SSO/OIDC, callback URLs, identity-provider settings, authorization policy, or test-auth infrastructure.
+
+#### Required companion controls
+
+- Provide a read-only preflight that reports detected local services, occupied ports, configured test commands, and supported auth-test capabilities without printing secret values.
+- Require explicit opt-in before starting/stopping services, modifying local configuration, seeding or resetting a database, or using a developer browser session.
+- Use dedicated test databases and fixtures where available; refuse destructive database operations against an unknown or developer-owned database.
+- Record whether each verification step was passed, failed, blocked, skipped, or not run, with the exact command and exit status where applicable.
+- Make every companion-managed change discoverable and reversible. Preserve pre-existing user modifications and never clean or reset a dirty worktree automatically.
+
+#### Acceptance criteria
+
+- [ ] A developer can run the application's normal local start and test commands with the companion disconnected.
+- [ ] Agent setup does not modify native SSO/OIDC, browser profiles, local certificates, ports, or developer-owned environment files.
+- [ ] The agent can complete non-authenticated checks when local SSO is unavailable to its browser/runtime.
+- [ ] Authenticated E2E tests use an approved dedicated test identity/profile or are honestly reported as blocked/not run.
+- [ ] No credential or authenticated browser session is copied into agent context, event telemetry, logs, fixtures, or the public repository.
+- [ ] Service lifecycle and destructive test-data operations require explicit authorization and preserve existing developer state.
+- [ ] A regression test or disposable-workstation smoke test demonstrates that installing, disconnecting, and removing the companion does not break the baseline local development workflow.
+
 ## 11. Operational metrics and cost accounting
 
 Measure successful engineering outcomes, not just model calls.

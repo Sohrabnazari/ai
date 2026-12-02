@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Developer-workstation non-interference
+
+- Specify that local AI-agent integration must preserve native SSO/OIDC, browser sessions, local services, ports, databases, environment configuration and normal developer commands.
+- Define safe handling when an agent cannot access a local SSO-protected application: continue non-authenticated checks, use approved isolated test identities for authenticated E2E, or report the check as blocked/not run.
+- Require explicit approval for service lifecycle changes, auth configuration changes and destructive test-data operations; keep local execution usable when the Hub or companion is disconnected.
+- Documentation-only contract; no SSO integration, local companion runtime, or workstation smoke test is implemented or claimed.
+
 ## Unreleased — Claude parallel max: sub-agent fan-out and agent teams
 
 - Added the `claude-parallel-max` pack and skill: a three-lane policy (read-only Haiku fan-out up to the sub-agent limit, writer workers at the existing cap, opt-in agent teams of 3 to 5).
