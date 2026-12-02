@@ -1,0 +1,370 @@
+{
+  "schema_version": "1.0.0",
+  "phase": {
+    "id": "13",
+    "name": "Provider account entitlement discovery and capacity",
+    "canonical_work_package_count": 6,
+    "work_package_ids": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5",
+      "Q6"
+    ],
+    "accepted_complete": 0
+  },
+  "audit_snapshot": {
+    "observed_at": "2026-11-29",
+    "branches": 160,
+    "pull_requests": 126,
+    "open_pull_requests": 104,
+    "closed_pull_requests": 22,
+    "merged_pull_requests": 0,
+    "scope": "Latest full branch and pull-request rescan after PR #129 was created; includes this reconciliation branch and PR."
+  },
+  "roadmap_snapshot": {
+    "top_level_tracks": 9,
+    "total_milestones": 59,
+    "state_counts": {
+      "merged": 1,
+      "draft_pr": 6,
+      "in_progress": 28,
+      "planned": 24
+    },
+    "note": "The seven AC capacity work items are nested under Q5 and are not additional top-level roadmap milestones."
+  },
+  "workstreams": [
+    {
+      "id": "Q1",
+      "title": "Privacy-safe provider account inventory",
+      "state": "in_progress",
+      "artifact_present": true,
+      "primary_refs": [
+        "P13 foundation branch",
+        "PR #93",
+        "PR #105"
+      ],
+      "canonical_owner": "P8 provider-neutral account snapshot owns plan/auth identity provenance; P13 inventory references it.",
+      "acceptance": "Strict schema, local-private storage, opaque aliases, synthetic fixtures."
+    },
+    {
+      "id": "Q2",
+      "title": "Plan-tier and subscription-state evidence",
+      "state": "in_progress",
+      "artifact_present": true,
+      "primary_refs": [
+        "PR #107",
+        "PR #112"
+      ],
+      "canonical_owner": "Generic guided capture in PR #107; Claude-native auth and guided capture in PR #112.",
+      "acceptance": "Provider-displayed plan label, subscription state, source, confidence, and timestamp; no inference from CLI presence."
+    },
+    {
+      "id": "Q3",
+      "title": "Explicit model and feature entitlement evidence",
+      "state": "in_progress",
+      "artifact_present": true,
+      "primary_refs": [
+        "PR #93",
+        "PR #97",
+        "PR #107",
+        "PR #112"
+      ],
+      "canonical_owner": "Keep capability evidence separate from plan tier; use provider-native model evidence where supported.",
+      "acceptance": "Exact model/feature and provenance; no plan-name inference."
+    },
+    {
+      "id": "Q4",
+      "title": "Official provider account and quota source availability",
+      "state": "in_progress",
+      "artifact_present": true,
+      "primary_refs": [
+        "PR #110"
+      ],
+      "canonical_owner": "PR #110 owns the five-provider official-source matrix. Automatic machine adapters remain blocked until a supported interface and terms are documented.",
+      "source_reviewed_providers": 5,
+      "supported_machine_adapters": 0,
+      "acceptance": "Source research for OpenAI, Anthropic, xAI, Cursor, and Google; adapter status remains manual-capture-only."
+    },
+    {
+      "id": "Q5",
+      "title": "Fail-closed account, dispatch, and capacity eligibility",
+      "state": "in_progress",
+      "artifact_present": true,
+      "primary_refs": [
+        "PR #93",
+        "PR #105",
+        "PR #114"
+      ],
+      "canonical_owner": "P8 eligibility policy and P7 usage gate remain authoritative; PR #105 capacity calculator extends them after schema alignment.",
+      "acceptance": "Unknown/stale usage blocks dispatch; capacity is the minimum independent cap; no quota pooling or identity rotation."
+    },
+    {
+      "id": "Q6",
+      "title": "Local inventory, CLI discovery, and guided plan capture",
+      "state": "in_progress",
+      "artifact_present": true,
+      "primary_refs": [
+        "PR #107",
+        "PR #112",
+        "PR #114"
+      ],
+      "canonical_owner": "PR #107 owns generic local discovery/capture; PR #112 contributes Claude-native capture; PR #114 adds verified Free-tier semantics.",
+      "acceptance": "Local-only capture, owner-only storage, no credential reads, no real account data in Git."
+    }
+  ],
+  "pull_requests": [
+    {
+      "number": 93,
+      "title": "Phase 12 P8 account entitlement and premium-tier discovery",
+      "state": "open",
+      "head": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29",
+      "base": "feat/phase-12-p7-usage-aware-recovery-2026-11-29",
+      "scope": "Provider-neutral P8 account snapshot and entitlement policy; canonical input for P13."
+    },
+    {
+      "number": 97,
+      "title": "Verified Claude account entitlement discovery",
+      "state": "open",
+      "head": "feat/phase-12-p8-verified-account-entitlements-2026-11-29",
+      "base": "feat/phase-12-p7-usage-aware-recovery-2026-11-29",
+      "scope": "Claude-specific capability/freshness evidence; integrate unique mapping rather than parallel policy."
+    },
+    {
+      "number": 105,
+      "title": "Subscription account entitlement and capacity discovery",
+      "state": "open",
+      "head": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+      "base": "feat/phase-12-p7-usage-aware-recovery-2026-11-29",
+      "scope": "Seven AC capacity work items; currently has a parallel capacity snapshot schema that overlaps P8."
+    },
+    {
+      "number": 118,
+      "title": "Expose verified account tiers and capacity report",
+      "state": "open",
+      "head": "feat/phase-13-account-capacity-report-freshness-2026-11-29",
+      "base": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+      "scope": "AC7 all-account capacity report, future/stale evidence rejection, private 0600 output; stacked on PR #105."
+    },
+    {
+      "number": 107,
+      "title": "Phase 13 Q6 local provider CLI and plan-tier discovery",
+      "state": "open",
+      "head": "feat/phase-13-local-account-entitlement-discovery-2026-11-29",
+      "base": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
+      "scope": "Generic local executable doctor and guided plan/model capture; quota remains unknown."
+    },
+    {
+      "number": 109,
+      "title": "Phase 12 P8 workstream reconciliation",
+      "state": "open",
+      "head": "chore/phase-12-p8-entitlement-reconciliation-2026-11-29",
+      "base": "feat/phase-12-p7-usage-aware-recovery-2026-11-29",
+      "scope": "P8 ownership proposal; records that P13 follow-ons must preserve P8/P7 boundaries."
+    },
+    {
+      "number": 110,
+      "title": "Phase 13 Q4 official provider account and usage sources",
+      "state": "open",
+      "head": "feat/phase-13-u4-provider-source-availability-2026-11-29",
+      "base": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
+      "scope": "Official source matrix for five provider products; no supported automatic account adapters verified."
+    },
+    {
+      "number": 112,
+      "title": "Phase 12 P8 native Claude account discovery and tier capture",
+      "state": "open",
+      "head": "feat/phase-12-p8-claude-native-account-discovery-2026-11-29",
+      "base": "feat/phase-12-p8-account-entitlement-discovery-2026-11-29",
+      "scope": "Claude-native auth-status probe and operator-guided plan/usage/model evidence."
+    },
+    {
+      "number": 114,
+      "title": "Phase 13 verified Free-tier eligibility correction",
+      "state": "open",
+      "head": "fix/phase-13-free-tier-eligibility-2026-11-29",
+      "base": "feat/phase-13-local-account-entitlement-discovery-2026-11-29",
+      "scope": "Free tier may be account-eligible but dispatch remains blocked without authoritative available quota."
+    },
+    {
+      "number": 103,
+      "title": "Superseded Phase 13 account-tier report",
+      "state": "closed",
+      "head": "feat/phase-13-account-entitlement-report-ci-2026-11-29",
+      "base": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
+      "scope": "Superseded by PR #107; do not revive."
+    },
+    {
+      "number": 106,
+      "title": "Superseded Phase 13 account-tier report v2",
+      "state": "closed",
+      "head": "feat/phase-13-account-entitlement-report-v2-2026-11-29",
+      "base": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29",
+      "scope": "Superseded by PR #107; do not revive."
+    }
+  ],
+  "unsubmitted_branches": [
+    {
+      "branch": "feat/phase-13-account-capacity-scaling-p8-stack-2026-11-29",
+      "workstream": "Q5",
+      "unique_delta": "Synthetic capacity decision fixture bound to the canonical P8 entitlement snapshot.",
+      "recommendation": "Port the P8-compatible fixture/test into PR #105; do not maintain a parallel snapshot."
+    },
+    {
+      "branch": "feat/provider-account-evidence-source-catalog-2026-11-29",
+      "workstream": "Q4",
+      "unique_delta": "Alternative five-provider source catalog and provider-adapter schema.",
+      "recommendation": "Compare for unique source references, then fold into PR #110; avoid a second source registry."
+    }
+  ],
+  "overlap_groups": [
+    {
+      "id": "inventory-schema-ownership",
+      "workstreams": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q5"
+      ],
+      "references": [
+        "PR #93",
+        "PR #105"
+      ],
+      "decision": "P8 #93 owns canonical account/plan/auth provenance; capacity data extends it rather than duplicating identity and plan fields."
+    },
+    {
+      "id": "capacity-and-scaling",
+      "workstreams": [
+        "Q5"
+      ],
+      "references": [
+        "PR #105",
+        "PR #118",
+        "feat/phase-13-account-capacity-scaling-p8-stack-2026-11-29"
+      ],
+      "decision": "PR #105 owns capacity calculation; PR #118 adds report/freshness on top. Align both to P8 schema; port the remaining P8-compatible fixture from the unsubmitted scaling branch."
+    },
+    {
+      "id": "provider-source-research",
+      "workstreams": [
+        "Q4"
+      ],
+      "references": [
+        "PR #110",
+        "feat/provider-account-evidence-source-catalog-2026-11-29"
+      ],
+      "decision": "PR #110 is the reviewable Q4 source matrix; merge only unique source facts from the unsubmitted catalog."
+    },
+    {
+      "id": "local-discovery-and-capture",
+      "workstreams": [
+        "Q2",
+        "Q3",
+        "Q6"
+      ],
+      "references": [
+        "PR #107",
+        "PR #112",
+        "PR #114"
+      ],
+      "decision": "Generic capture #107, Claude-specific capture #112, and Free-tier semantics #114 are complementary; keep one local inventory format."
+    },
+    {
+      "id": "superseded-report-variants",
+      "workstreams": [
+        "Q5",
+        "Q6"
+      ],
+      "references": [
+        "PR #103",
+        "PR #106",
+        "PR #107"
+      ],
+      "decision": "PR #103 and #106 are closed; PR #107 is the active local discovery/report baseline."
+    }
+  ],
+  "capacity_subtrack": {
+    "id": "AC1-AC7",
+    "parent_workstream": "Q5",
+    "work_item_count": 7,
+    "artifact_coverage": 7,
+    "accepted_complete": 0,
+    "live_account_probes": 0,
+    "runtime_capacity_verifications": 0,
+    "source": "PR #105 capacity engine, PR #118 report/freshness, and unsubmitted P8-compatible scaling fixture branch",
+    "work_items": [
+      "AC1 inventory",
+      "AC2 tier provenance",
+      "AC3 usage-window reconciliation",
+      "AC4 runtime capacity evidence",
+      "AC5 capacity calculator",
+      "AC6 controlled scaling",
+      "AC7 report and CI"
+    ],
+    "global_milestone_counted": false
+  },
+  "provider_source_status": {
+    "providers": [
+      "openai_chatgpt",
+      "anthropic_claude",
+      "xai_grok",
+      "cursor",
+      "google_gemini"
+    ],
+    "official_source_reviews": 5,
+    "supported_machine_adapters": 0,
+    "live_account_verifications": 0,
+    "default_mode": "manual_ui_or_operator_run_cli",
+    "unknown_quota_blocks_dispatch": true
+  },
+  "next_actions": [
+    {
+      "id": "N1",
+      "priority": 1,
+      "action": "Confirm PR #93 as the canonical provider-neutral account/plan/auth snapshot and keep P7 #81 as the authoritative usage gate.",
+      "owner": "review"
+    },
+    {
+      "id": "N2",
+      "priority": 2,
+      "action": "Align PR #105 and stacked PR #118 capacity snapshots with the P8 canonical schema; port the P8-compatible fixture from the unsubmitted scaling branch.",
+      "owner": "PR #105 maintainers"
+    },
+    {
+      "id": "N3",
+      "priority": 3,
+      "action": "Keep PR #110 as the Q4 source matrix; do not implement automatic provider adapters while supported consumer APIs/terms remain undocumented.",
+      "owner": "Q4"
+    },
+    {
+      "id": "N4",
+      "priority": 4,
+      "action": "Review PR #107 and #114 for generic local capture and Free-tier handling; review #112 for Claude-native evidence.",
+      "owner": "review"
+    },
+    {
+      "id": "N5",
+      "priority": 5,
+      "action": "Run the guided capture on the operator workstation only after approval; keep snapshots private and report actual account tiers/usage as local evidence.",
+      "owner": "operator"
+    },
+    {
+      "id": "N6",
+      "priority": 6,
+      "action": "Implement live account adapters, secure storage, and dispatch integration only in the separate AI Coding Hub runtime repository.",
+      "owner": "AI Coding Hub"
+    }
+  ],
+  "safety_boundary": {
+    "real_account_records_committed": 0,
+    "credentials_committed": 0,
+    "provider_account_api_calls_from_ci": 0,
+    "live_dispatches": 0,
+    "automatic_identity_rotation_allowed": false,
+    "quota_pooling_allowed": false,
+    "api_fallback_allowed": false,
+    "external_provider_fallback_allowed": false,
+    "private_account_scraping_allowed": false
+  }
+}

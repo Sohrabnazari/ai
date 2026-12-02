@@ -104,7 +104,7 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, G1).
+- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, W1).
 - 24 planned milestones.
 
 ~~~mermaid

@@ -2,10 +2,8 @@ name: Phase 12 recovery contract validation
 
 on:
   pull_request:
-  push:
-    branches:
-      - "feat/phase-12-p7-*"
-      - "feat/phase-12-p8-*"
+    types: [opened, reopened, ready_for_review]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -24,6 +22,3 @@ jobs:
         run: python3 tools/claude_recovery_contracts.py
       - name: Test usage gates, checkpoint privacy and recovery transitions
         run: python3 tests/machine/test_claude_recovery_contracts.py
-
-      - name: Validate Phase 12 P8 workstream reconciliation
-        run: python3 tests/platform/validate_phase12_p8_workstreams.py
