@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Claude parallel max: sub-agent fan-out and agent teams
+
+- Added the `claude-parallel-max` pack and skill: a three-lane policy (read-only Haiku fan-out up to the sub-agent limit, writer workers at the existing cap, opt-in agent teams of 3 to 5).
+- Added read-only Haiku `fanout-explorer` and `fanout-reviewer` agents, projected create-if-missing.
+- Added `team-task-gate.py` for the `TaskCreated` and `TaskCompleted` hooks: a ticket ID in every task subject, and the scope guard before completion. Example settings only; the installer does not change `.claude/settings.json`.
+- Writer concurrency is unchanged; Phase 13 remains the capacity authority. Whether the forced sub-agent model applies to teammates is not documented and is not verified.
+
 ## Unreleased — Phase 12 P9 tier-aware entitlement dispatch evaluator
 
 - Added a deterministic local evaluator that combines P8 account authentication, active subscription, plan provenance, exact runtime model aliases and P7 authoritative usage evidence.
