@@ -598,3 +598,25 @@ It adds no new platform owner or phase counter. Its implementation sequence is:
 - The hook self-test tool and debugging guide are merged, but script-level tests do not prove runtime hook registration. The bundled hooks' documented fail-open behavior and known destructive-command gaps must be addressed before treating hooks as security controls.
 - Provider prices, subscription entitlements, usage windows and model availability require fresh, source-backed evidence. Historical operator inputs are not live provider truth.
 - The guide's recommended first vertical slice is repository-only, read-only or synthetic, with shadow routing, isolated worker execution, independent verification and human approval.
+
+
+## 20. Anthropic guides: skills, agent patterns, adoption and modernization
+
+The new Anthropic guide set adds implementation detail to the existing architecture; it does not justify another platform layer. The full source-to-repository crosswalk, gap analysis, implementation sequence and acceptance contract are in [Anthropic Agentic Engineering Practices](anthropic-agentic-engineering-practices.md).
+
+| Guide | Reusable lesson | Existing owner | Future-agent action |
+|---|---|---|---|
+| [Scaling Agentic Coding Across Your Organization](https://claude.com/resources/guides/scaling-agentic-coding-across-your-organization) | Pilot with repeatable workflows, shared instructions, champions, onboarding and outcome metrics | core/instructions, installer, packs, Agent Intelligence | Pilot one repository and a small workflow set; measure accepted outcomes before expanding |
+| [The Complete Guide to Building Skills for Claude](https://claude.com/resources/guides/the-complete-guide-to-building-skills-for-claude) | Use-case-first skills, progressive disclosure, MCP-enhanced workflows, activation testing and iteration | registry/skills.json, skills/, Agent Intelligence, model-skill routing and R30 evaluation | Add positive, paraphrased, negative, functional, security and portability cases to the existing evaluation system |
+| [Building Effective AI Agents](https://claude.com/resources/guides/building-effective-ai-agents) | Choose single-agent, sequential, parallel, hierarchical or evaluator-optimizer patterns according to task complexity | Agent Intelligence, workflow catalog, Engineering OS task DAG and AI Coding Hub | Start with one agent plus skills; delegate only when independent work or specialization justifies overhead |
+| [The Code Modernization Playbook](https://claude.com/resources/guides/the-code-modernization-playbook) | Assess legacy behavior, baseline, prove equivalence, migrate in waves and retain rollback | ai-native-engineering-modernization-plan, upgrade runbooks, test-impact and project task contracts | Add application-code modernization as a workflow distinct from AI-toolchain upgrades |
+
+### Additional cross-cutting implications
+
+- Skills are procedures; MCP is connectivity; hooks are lifecycle triggers; the Hub/Engineering OS own state and policy.
+- Long-running and always-on work must reuse existing task/run/checkpoint/recovery contracts, with idempotency, budgets, cancellation and human escalation.
+- Memory improvements must reuse Second Brain provenance, scope, trust and promotion. Do not persist raw transcripts as unreviewed durable facts.
+- CI test-impact selection must use repository dependency evidence and risk rules; AI classification is advisory and full-suite comparisons are needed to measure missed regressions.
+- Model names, product plans, API prices and concurrency must be verified independently. Marketing tiers or model labels do not establish runtime entitlement.
+
+**Status:** documentation crosswalk only. These recommendations are not evidence that the associated Hub services, runtime evaluation, always-on agents or modernization workers are deployed.
