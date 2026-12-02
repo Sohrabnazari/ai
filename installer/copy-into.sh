@@ -234,7 +234,7 @@ PY
     cp "$CONFIG/mcp.json" "$TARGET/.mcp.json"
   fi
 
-  merge_settings "$TEMPLATE/settings.json" "no-hooks"
+  merge_settings "$TEMPLATE/settings.json" "hooks"
   plant_hooks
   upsert_blocks "$TARGET/CLAUDE.md" "$TEMPLATE/CLAUDE.workflow.md" "$TEMPLATE/CLAUDE.frontend.md"
   wire_shared

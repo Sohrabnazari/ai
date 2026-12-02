@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/execution-profile.schema.json",
+  "title": "AI Development Platform execution profile",
+  "type": "object",
+  "required": ["schema_version", "id", "name", "operating_mode", "autonomy_level", "agent_selection", "limits", "approvals"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "operating_mode": { "enum": ["monitoring", "orchestration", "hybrid"] },
+    "autonomy_level": { "enum": ["supervised", "semi_autonomous", "highly_autonomous"] },
+    "agent_selection": {
+      "type": "object",
+      "required": ["strategy", "preferred_providers"],
+      "properties": {
+        "strategy": { "enum": ["manual", "capability_based", "round_robin"] },
+        "preferred_providers": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      },
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "required": ["max_parallel_agents", "max_retries", "timeout_minutes", "max_cost", "currency"],
+      "properties": {
+        "max_parallel_agents": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "max_retries": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "timeout_minutes": { "type": "integer", "minimum": 1, "maximum": 10080 },
+        "max_cost": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      },
+      "additionalProperties": false
+    },
+    "approvals": {
+      "type": "object",
+      "required": ["plan", "review", "git_push", "pull_request_create", "merge", "staging_deploy", "production_deploy"],
+      "properties": {
+        "plan": { "enum": ["human", "automatic_within_policy"] },
+        "review": { "enum": ["human_always", "human_on_exception", "agent_with_evidence"] },
+        "git_push": { "enum": ["deny", "approval", "automatic_within_policy"] },
+        "pull_request_create": { "enum": ["deny", "approval", "automatic_within_policy"] },
+        "merge": { "enum": ["deny", "approval", "automatic_within_policy"] },
+        "staging_deploy": { "enum": ["deny", "approval", "automatic_within_policy"] },
+        "production_deploy": { "enum": ["deny", "approval", "automatic_within_policy"] }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
