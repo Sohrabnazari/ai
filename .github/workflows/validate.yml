@@ -2,11 +2,14 @@ name: Validate AI templates
 
 on:
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
   push:
     branches:
       - main
       - "feat/phase-*"
       - "feat/ai-native-*"
+      - "fix/phase-12-p8-*"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,6 +28,10 @@ jobs:
         run: python3 tests/machine/test_bootstrap.py
       - name: Test Claude CLI runtime compatibility evidence ledger
         run: python3 tests/machine/test_claude_cli_compatibility.py
+      - name: Test local account entitlement discovery and plan capture
+        run: python3 tests/machine/test_account_entitlement_discovery.py
+      - name: Test account entitlement inventory and fail-closed routing
+        run: python3 tests/machine/test_account_entitlements.py
       - name: Validate unverified Claude CLI compatibility fixture
         run: python3 tools/claude_cli_compatibility.py validate registry/claude-cli-compatibility.example.json
       - name: Validate provider manifests

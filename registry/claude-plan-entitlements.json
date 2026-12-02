@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0.0",
+  "provider": "claude-code",
+  "captured_at": "2026-11-29",
+  "source_urls": [
+    "https://claude.com/pricing",
+    "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
+    "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code",
+    "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+    "https://support.claude.com/en/articles/9266767-what-is-the-team-plan",
+    "https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan",
+    "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-and-team-plans",
+    "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
+    "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan",
+    "https://support.claude.com/en/articles/17506494-claude-fable-5-2-launch-offers",
+    "https://www.anthropic.com/claude-fable-and-mythos-5-2"
+  ],
+  "important": [
+    "Plan facts describe published baseline entitlements, not guaranteed remaining quota or concurrency.",
+    "The /model command is authoritative for models available to the currently authenticated account.",
+    "The /usage command and Settings > Usage are current usage evidence sources; stale or missing observations block automatic continuation.",
+    "Verified Ultra accounts have no five-hour limit; unverified Ultra accounts retain the normal five-hour and weekly guard.",
+    "Max includes $100/month and Ultra $200/month in Claude Platform API credits; these credits do not pay for interactive Claude Code or extra subscription usage.",
+    "Team Standard seats have 1.25x Pro per-session usage; Team Premium seats have 6.25x Pro per-session usage. Both have per-member weekly limits across all models; no weekly multiplier is published.",
+    "Team API credits are $20 per Standard seat and $100 per Premium seat, pooled up to $500 per month; these are separate from Claude Code usage.",
+    "Enterprise seat-based usage is billed at API rates and is not an included subscription allowance.",
+    "Plan limits can change; live account usage remains authoritative.",
+    "Legacy Max 20x is now named Ultra; preserve the operator-observed plan label but normalize the entitlement tier to ultra using the official rename notice.",
+    "Official Fable launch-offer terms: Pro and Team Standard received a one-week inclusion through 2026-11-16 23:59 PT, up to 50% of weekly usage, plus one reset for accounts meeting the 2026-11-09 10:00 PT paid-billing cutoff; after the week, Fable requires usage credits enabled.",
+    "Official Fable launch-offer terms: Max, Ultra, Team Premium, and premium seats on legacy seat-based Enterprise receive one to three resets based on subscription duration; resets expire 2027-03-08 23:59 PT. Standard legacy Enterprise seats, self-serve Enterprise, usage-based Enterprise, and HIPAA-ready Enterprise are excluded.",
+    "Fable launch offer: Pro plans and Team Standard seats received one week of included Fable usage through 2026-11-16 23:59 PT, capped at 50% of weekly usage, plus one reset for eligible paid accounts; after the week, usage credits are required and must be enabled.",
+    "Fable launch offer: Max, Ultra, Team Premium, and premium seats on legacy seat-based Enterprise receive one to three resets based on subscription length; resets expire 2027-03-08 23:59 PT. Standard legacy Enterprise seats, self-serve Enterprise, usage-based Enterprise, and HIPAA-ready Enterprise are excluded."
+  ],
+  "tiers": {
+    "free": {
+      "claude_code_included": false,
+      "usage_window": "limited_session_and_weekly",
+      "weekly_relative_allowance": "limited",
+      "fable_entitlement": "not_included",
+      "workload_band": "not_eligible"
+    },
+    "pro": {
+      "claude_code_included": true,
+      "usage_window": "five_hour_and_weekly",
+      "weekly_relative_allowance": "1x_pro_baseline",
+      "fable_entitlement": "usage_credits_only",
+      "workload_band": "bounded"
+    },
+    "max": {
+      "claude_code_included": true,
+      "usage_window": "five_hour_and_weekly",
+      "weekly_relative_allowance": "5x_pro_per_week",
+      "fable_entitlement": "included_with_separate_weekly_limit",
+      "workload_band": "balanced",
+      "monthly_api_credit_usd": 100,
+      "session_relative_allowance": "5x_pro_per_session"
+    },
+    "ultra": {
+      "claude_code_included": true,
+      "usage_window": "weekly_only_when_verified_otherwise_five_hour_and_weekly",
+      "weekly_relative_allowance": "10x_pro_per_week",
+      "fable_entitlement": "included_with_separate_weekly_limit",
+      "workload_band": "sustained",
+      "monthly_api_credit_usd": 200,
+      "session_relative_allowance": "no_five_hour_limit_only_for_verified_accounts"
+    },
+    "team_standard": {
+      "claude_code_included": true,
+      "usage_window": "five_hour_and_weekly",
+      "weekly_relative_allowance": "weekly_limit_per_member_across_all_models_unspecified",
+      "fable_entitlement": "usage_credits_only_after_2026_11_16",
+      "workload_band": "organization_bounded",
+      "session_relative_allowance": "1.25x_pro_per_session",
+      "monthly_api_credit_usd": "20_per_seat_subject_to_500_usd_team_pool_cap",
+      "per_session_relative_allowance": "1.25x_pro_baseline"
+    },
+    "team_premium": {
+      "claude_code_included": true,
+      "usage_window": "five_hour_and_weekly",
+      "weekly_relative_allowance": "weekly_limit_per_member_across_all_models_unspecified",
+      "fable_entitlement": "included_with_separate_weekly_limit_and_eligible_reset",
+      "workload_band": "organization_balanced",
+      "session_relative_allowance": "6.25x_pro_per_session",
+      "monthly_api_credit_usd": "100_per_seat_subject_to_500_usd_team_pool_cap",
+      "per_session_relative_allowance": "6.25x_pro_baseline"
+    },
+    "enterprise_seat": {
+      "claude_code_included": true,
+      "usage_window": "consumption_billed",
+      "weekly_relative_allowance": "not_a_subscription_allowance",
+      "fable_entitlement": "premium_legacy_seat_only; standard_seats_excluded",
+      "workload_band": "separately_budgeted",
+      "session_relative_allowance": "seat_type_and_contract_specific"
+    },
+    "enterprise_usage_based": {
+      "claude_code_included": true,
+      "usage_window": "consumption_billed",
+      "weekly_relative_allowance": "not_a_subscription_allowance",
+      "fable_entitlement": "not_included",
+      "workload_band": "separately_budgeted",
+      "session_relative_allowance": "consumption_billed_no_included_allowance"
+    },
+    "api_payg": {
+      "claude_code_included": true,
+      "usage_window": "pay_as_you_go",
+      "weekly_relative_allowance": "not_a_subscription_allowance",
+      "fable_entitlement": "model_and_account_dependent",
+      "workload_band": "separately_budgeted"
+    },
+    "unknown": {
+      "claude_code_included": null,
+      "usage_window": "unknown",
+      "weekly_relative_allowance": "unknown",
+      "fable_entitlement": "unknown",
+      "workload_band": "manual_review"
+    }
+  },
+  "capacity_policy": {
+    "max_concurrent_sessions": 2,
+    "tier_may_raise_concurrency": false,
+    "tier_may_select_workload_band": true,
+    "actual_usage_gate_required_before_each_run": true,
+    "model_must_be_confirmed_by_runtime": true,
+    "unknown_tier_action": "needs_human",
+    "unknown_usage_action": "needs_human",
+    "api_billing_fallback_allowed": false,
+    "external_provider_fallback_allowed": false
+  },
+  "legacy_tier_aliases": {
+    "max_20x": {
+      "canonical_tier": "ultra",
+      "status": "renamed",
+      "legacy_label": "Max 20x",
+      "current_label": "Ultra",
+      "source_url": "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan",
+      "notes": "Anthropic states Max 20x is now called Ultra and existing Max 20x subscribers move to Ultra automatically with no price change."
+    }
+  }
+}

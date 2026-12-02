@@ -24,3 +24,6 @@ Model identifiers and provider-specific syntax belong in provider configuration,
 - A reviewer does not edit the implementation.
 - A verifier reports actual commands and exit codes; it does not fabricate evidence.
 - The builder does not unilaterally mark its task done.
+
+
+For machine-readable agent definitions, responsibilities/anti-jobs, permission boundaries, context budgets, and delegated workflow contracts, see [Agent Intelligence contract](agent-intelligence-contract.md) and the [Agent Intelligence pack](../../packs/agent-intelligence/README.md). Agent roles remain independent from provider and model identity.

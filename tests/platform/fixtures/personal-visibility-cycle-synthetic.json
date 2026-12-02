@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0.0",
+  "fixture_kind": "synthetic",
+  "window": {
+    "start_date": "2026-10-01",
+    "end_date": "2026-10-30",
+    "days": 30,
+    "timezone": "UTC"
+  },
+  "external_actions": {
+    "published": 0,
+    "scheduled": 0,
+    "comments": 0,
+    "replies": 0,
+    "likes": 0,
+    "follows": 0,
+    "connections": 0,
+    "messages": 0,
+    "profile_edits": 0
+  },
+  "platforms": [
+    {
+      "platform": "linkedin",
+      "primary_metric": "impressions",
+      "metrics": [
+        {
+          "key": "impressions",
+          "unit": "count",
+          "definition": "Synthetic post impressions.",
+          "weekly_values": [
+            220,
+            260,
+            310,
+            410
+          ]
+        },
+        {
+          "key": "profile_visits",
+          "unit": "count",
+          "definition": "Synthetic profile visits attributed to content.",
+          "weekly_values": [
+            7,
+            9,
+            12,
+            16
+          ]
+        },
+        {
+          "key": "meaningful_conversations",
+          "unit": "count",
+          "definition": "Synthetic substantive professional conversations.",
+          "weekly_values": [
+            1,
+            1,
+            2,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "platform": "x",
+      "primary_metric": "views",
+      "metrics": [
+        {
+          "key": "views",
+          "unit": "count",
+          "definition": "Synthetic post views.",
+          "weekly_values": [
+            700,
+            780,
+            900,
+            1120
+          ]
+        },
+        {
+          "key": "profile_visits",
+          "unit": "count",
+          "definition": "Synthetic profile visits attributed to content.",
+          "weekly_values": [
+            5,
+            7,
+            8,
+            11
+          ]
+        },
+        {
+          "key": "meaningful_replies",
+          "unit": "count",
+          "definition": "Synthetic substantive replies from relevant technical audiences.",
+          "weekly_values": [
+            2,
+            2,
+            3,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "platform": "github",
+      "primary_metric": "repository_visitors",
+      "metrics": [
+        {
+          "key": "repository_visitors",
+          "unit": "count",
+          "definition": "Synthetic visitors to public portfolio repositories.",
+          "weekly_values": [
+            30,
+            42,
+            55,
+            83
+          ]
+        },
+        {
+          "key": "clones",
+          "unit": "count",
+          "definition": "Synthetic repository clone events.",
+          "weekly_values": [
+            5,
+            7,
+            10,
+            16
+          ]
+        },
+        {
+          "key": "stars",
+          "unit": "count",
+          "definition": "Synthetic repository stars received.",
+          "weekly_values": [
+            1,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "platform": "blog",
+      "primary_metric": "organic_clicks",
+      "metrics": [
+        {
+          "key": "organic_clicks",
+          "unit": "count",
+          "definition": "Synthetic organic search clicks.",
+          "weekly_values": [
+            70,
+            90,
+            120,
+            180
+          ]
+        },
+        {
+          "key": "engaged_sessions",
+          "unit": "count",
+          "definition": "Synthetic sessions meeting the fixture engagement threshold.",
+          "weekly_values": [
+            42,
+            55,
+            72,
+            111
+          ]
+        },
+        {
+          "key": "contact_clicks",
+          "unit": "count",
+          "definition": "Synthetic contact or portfolio CTA clicks.",
+          "weekly_values": [
+            0,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}
