@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Autonomous Research engineering specification
+
+- Added a repository-audited specification for bounded hypothesis-driven software optimization, including protected evaluation, isolated Git experiments, statistical validity, budgets, recovery and human approval.
+- Explicitly reuses the existing multi-agent benchmark harness and platform state owners; the iterative Auto Research controller remains proposed and is not implemented.
+- Linked the guide from the README and discussion-to-implementation map.
+
 ## Unreleased — Claude parallel max: sub-agent fan-out and agent teams
 
 - Added the `claude-parallel-max` pack and skill: a three-lane policy (read-only Haiku fan-out up to the sub-agent limit, writer workers at the existing cap, opt-in agent teams of 3 to 5).
