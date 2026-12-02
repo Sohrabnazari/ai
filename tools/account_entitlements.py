@@ -60,6 +60,7 @@ def reject_sensitive_keys(value: object, path: str = "$") -> None:
 
 def validate_inventory(data: object) -> dict:
     require(isinstance(data, dict), "Inventory must be a JSON object.")
+    reject_sensitive_keys(data)
     required = {"schema_version", "inventory_id", "captured_at", "storage_scope", "accounts", "privacy"}
     require(set(data) == required, "Inventory top-level fields do not match the schema.")
     require(data["schema_version"] == "1.0.0", "Unsupported inventory schema version.")
@@ -145,7 +146,6 @@ def validate_inventory(data: object) -> dict:
         if "reset_at" in quota:
             parse_time(quota["reset_at"])
 
-    reject_sensitive_keys(data)
     return {"valid": True, "account_count": len(seen_refs), "providers": sorted({a["provider"] for a in data["accounts"]})}
 
 
@@ -168,9 +168,12 @@ def evaluate_account(account: dict, capability_name: str, *, now: datetime | Non
     if account["subscription_status"] not in {"active", "trial"}:
         account_ok = False
         reasons.append("subscription_not_active")
-    if account["billing_mode"] not in {"subscription", "included", "local"}:
+    if account["billing_mode"] not in {"subscription", "included"}:
         account_ok = False
         reasons.append("billing_mode_not_allowed")
+    if account["billing_mode"] in {"subscription", "included"} and auth["method"] == "api_key":
+        account_ok = False
+        reasons.append("api_key_is_not_subscription_auth")
     if capability is None or capability["status"] != "enabled" or capability["evidence"]["confidence"] == "unknown":
         account_ok = False
         reasons.append("model_access_not_verified")

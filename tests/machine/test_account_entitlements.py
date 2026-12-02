@@ -81,6 +81,13 @@ class AccountEntitlementTests(unittest.TestCase):
         self.assertFalse(result["account_eligible"])
         self.assertIn("model_access_not_verified", result["reasons"])
 
+    def test_api_key_authentication_is_not_subscription_entitlement(self):
+        data = fixture()["accounts"][0]
+        data["authentication"]["method"] = "api_key"
+        result = entitlements.evaluate_account(data, "example-model")
+        self.assertFalse(result["account_eligible"])
+        self.assertIn("api_key_is_not_subscription_auth", result["reasons"])
+
     def test_expired_authentication_is_not_eligible(self):
         data = fixture()["accounts"][0]
         data["authentication"]["status"] = "expired"
