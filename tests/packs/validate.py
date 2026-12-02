@@ -59,17 +59,23 @@ def main():
   if manifests["production-engineering"]["dependencies"].get("packs"):fail("production-engineering must not depend on another pack")
   roles=list((ROOT/"packs/production-engineering/agents").glob("*.md"))
   if len(roles)!=20:fail(f"production-engineering expected 20 specialist roles, found {len(roles)}")
-  expected={"project-initialization","feature-delivery","bug-fix","security-assessment","release","incident-response","maintenance"}
+  expected={"project-initialization","feature-delivery","bug-fix","security-assessment","release","incident-response","maintenance","software-engineering-lifecycle"}
   actual={p.stem for p in (ROOT/"packs/production-engineering/workflows").glob("*.md")}
   if not expected<=actual:fail("production-engineering missing workflows: "+", ".join(sorted(expected-actual)))
-  required_sources={
-   "guides/backend-architecture-fundamentals.md",
-   "guides/express-to-hono-reservation-case-study.md",
-   "templates/backend-module-migration.md",
-   "templates/domain-rules-catalog.md",
-   "roadmaps/reservation-express-to-hono.json",
-  }
-  mapped={entry["source"] for entry in manifests["production-engineering"]["files"]}
-  if not required_sources<=mapped:fail("production-engineering missing backend reference mappings")
+ # Validate the Claude execution policy and the lifecycle that the packs distribute.
+ claude_settings=read(ROOT/"packs/frontend/settings.json")
+ if claude_settings.get("model")!="opus":fail("Claude main session must default to Opus")
+ env=claude_settings.get("env",{})
+ if env.get("CLAUDE_CODE_SUBAGENT_MODEL")!="haiku" or env.get("CLAUDE_CODE_SUBAGENT_MODEL_FORCE")!="1":fail("Claude subagents must be forced to Haiku")
+ if "advisorModel" in claude_settings:fail("remove the non-native advisorModel setting")
+ worker=(ROOT/"packs/frontend/agents/ticket-worker.md").read_text()
+ if "model: haiku" not in worker or "isolation: worktree" not in worker:fail("ticket-worker must be a Haiku worktree-isolated subagent")
+ if not any(f.get("source")=="agents/ticket-worker.md" for f in manifests["frontend"]["files"]):fail("ticket-worker missing from frontend installer manifest")
+ review_settings=read(ROOT/"packs/review-loop/settings.claude.json")
+ if review_settings.get("model")!="opus" or review_settings.get("env",{}).get("CLAUDE_CODE_SUBAGENT_MODEL_FORCE")!="1":fail("review-loop Claude model policy mismatch")
+ lifecycle=(ROOT/"packs/production-engineering/workflows/software-engineering-lifecycle.md").read_text()
+ if sum(1 for n in range(1,16) if f"Phase {n} —" in lifecycle)!=15:fail("software engineering lifecycle must define all 15 phases")
+ if not any(f.get("source")=="workflows/software-engineering-lifecycle.md" for f in manifests["production-engineering"]["files"]):fail("lifecycle workflow missing from production-engineering installer manifest")
+ if "advisorModel" in (ROOT/"installer/copy-into.sh").read_text():fail("legacy installer still writes advisorModel")
  print("Validated packs: "+", ".join(sorted(manifests)))
 if __name__=="__main__":main()

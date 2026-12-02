@@ -227,6 +227,11 @@
       "strategy": "replace-if-unmodified"
     },
     {
+      "source": "workflows/software-engineering-lifecycle.md",
+      "destination": ".ai/vendor/packs/production-engineering/workflows/software-engineering-lifecycle.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
       "source": "guides/backend-architecture-fundamentals.md",
       "destination": ".ai/vendor/packs/production-engineering/guides/backend-architecture-fundamentals.md",
       "strategy": "replace-if-unmodified"

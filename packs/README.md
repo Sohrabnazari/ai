@@ -8,13 +8,13 @@ A pack is a versioned, independently selectable set of engineering capabilities 
 | --- | --- | --- | --- |
 | `frontend` | Frontend workflow, agents, prompts, and ticket templates | Core; `frontend-workflow` skill | Implemented |
 | `review-loop` | Independent review, verification, and evidence workflow | Core; `frontend` pack; `review-loop` skill | Implemented with a declared frontend dependency |
-| `production-engineering` | End-to-end engineering team, backend architecture guidance, migration workflows, policies, and templates | Core only | Phase 8 capability pack; backend reference extension in this branch |
+| `production-engineering` | End-to-end engineering team, 15-stage project lifecycle, delivery and operations workflows, policies, and templates | Core only | Registered |
 
 The machine-readable catalog is [`registry/packs.json`](../registry/packs.json). Each registered pack must have a `manifest.json`.
 
 ## Production engineering
 
-See the [production-engineering pack](production-engineering/README.md), [Phase 8 delivery plan](production-engineering/PHASES.md), and [backend architecture guide](production-engineering/guides/backend-architecture-fundamentals.md). The pack defines 20 specialist roles across eight departments, seven workflows, five policies, evidence contracts, and reusable project/task/release/runbook/incident templates. The backend extension adds Clean Architecture and DDD-lite guidance plus an Express-to-Hono migration reference. It is a reusable project capability pack, not the Remote AI Hub runtime.
+See [the production-engineering pack](production-engineering/README.md) and [Phase 8 delivery plan](production-engineering/PHASES.md). It defines 20 specialist roles across eight departments, eight workflows including the configurable 15-stage software engineering lifecycle, five policies, evidence contracts, and project/task/release/runbook/incident templates. It is a reusable project capability pack, not the Remote AI Hub runtime.
 
 ## Pack boundaries
 
@@ -43,10 +43,9 @@ Run from the repository root:
 
 ```bash
 python3 tests/packs/validate.py
-python3 tests/backend-migration/validate.py
 ```
 
-The validators check registered manifests, dependencies, install mappings, the production-engineering role/workflow inventory, and the example backend migration roadmap. They use only Python's standard library.
+The validator checks registered manifests, schema-compatible fields, provider and skill references, declared pack dependencies, dependency cycles, the review-loop file contract, and the production-engineering role/workflow inventory. It uses only Python's standard library.
 
 ## Adding a pack
 
@@ -60,8 +59,3 @@ The validators check registered manifests, dependencies, install mappings, the p
 8. Test installation into a temporary project before calling the pack implemented.
 
 A pack is not complete merely because its manifest exists. It needs reusable files, a valid dependency contract, a working installation path, and tests.
-
-
-## Personal Visibility OS
-
-The personal-visibility-os pack provides reusable workflows for personal brand, career opportunity discovery, relationship management, community discovery, and personal storytelling. Its runtime data belongs in a private target application; this public repository contains reusable contracts, instructions, and empty/example templates only.

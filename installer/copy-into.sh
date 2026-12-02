@@ -37,7 +37,6 @@ fragment = json.loads(Path(sys.argv[2]).read_text())
 include_hooks = sys.argv[3] == "hooks"
 current = json.loads(dest.read_text()) if dest.exists() else {}
 current["model"] = fragment["model"]
-current["advisorModel"] = fragment["advisorModel"]
 worktree = current.get("worktree")
 if not isinstance(worktree, dict):
     worktree = {}
@@ -191,7 +190,7 @@ PY
   wire_shared
   echo "Installed frontend into $TARGET"
   echo "Active config: ai.config.json from the example (checks on). Quiet config: ai.config.quiet.json"
-  echo "Check /model (sonnet) and /advisor (opus)."
+  echo "Claude lead: Opus. All subagents: Haiku (forced). Verify with /model and /tasks."
   exit 0
 fi
 
