@@ -279,7 +279,32 @@ The following PRs were confirmed merged during this repository review. Merged me
 
 The event-driven MCP and agent-team documents are already present in the merged documentation set. Closed unmerged duplicate PRs #166 and #167 must not be revived as separate workstreams without a new gap audit.
 
-## 12. Canonical references
+## 12. Pending companion PRs and integration order (audit: 2026-12-02)
+
+The following workstreams were open during this audit. They are documentation/specification work, not proof of deployed runtime behavior. Re-fetch their current status and diffs before relying on them; do not create duplicate documents or start implementation from an unmerged branch without reconciling it with `main`.
+
+| PR | Scope | Integration guidance |
+|---|---|---|
+| [#184](https://github.com/Sohrabnazari/ai/pull/184) | Adaptive design-interview policy and reuse of registered skills | Integrate with the design-first playbook; preserve the decision-frontier rule |
+| [#185](https://github.com/Sohrabnazari/ai/pull/185) | Workflow-stage memory retrieval and governed context use | Reconcile with the context-engineering model; memory remains evidence, not authority |
+| [#186](https://github.com/Sohrabnazari/ai/pull/186) | GraphRAG engineering lifecycle integration and canonical guide cleanup | Overlaps the discussion-map/README edits in #191; combine the non-conflicting content before merging |
+| [#187](https://github.com/Sohrabnazari/ai/pull/187) | Navigation for the existing Claude automation/hooks playbook | Navigation-only; do not duplicate the playbook or event-driven MCP spec |
+| [#188](https://github.com/Sohrabnazari/ai/pull/188) | Conversation-to-repository contribution preflight | Adopt as the mandatory audit/no-op/update/new-PR decision procedure |
+| [#189](https://github.com/Sohrabnazari/ai/pull/189) | Cross-cutting context engineering model: skills, memory, retrieval and code intelligence | Integrate with #185 and #190; it is stacked on the already-merged #164 branch, so reconcile/retarget before merge |
+| [#190](https://github.com/Sohrabnazari/ai/pull/190) | Copy-ready design-first workflow artifacts and templates | Use as the artifact format for briefs, specs, tickets, review and retrospectives; reconcile overlapping playbook edits with #184 |
+| [#191](https://github.com/Sohrabnazari/ai/pull/191) | GraphRAG traceability into the implementation map | Overlaps #186's README/map changes; consolidate both rather than merging competing copies |
+
+### Required reconciliation before implementation
+
+1. Refresh all PR metadata and file diffs; the table is a dated audit snapshot, not live status.
+2. Resolve overlapping edits to `README.md`, `CHANGELOG.md`, the design-first playbook and discussion map before merging. In particular, reconcile #186 with #191, #185 with #189, and #184 with #190.
+3. Retarget/rebase stacked branches onto the current default branch after their intended parent is merged. Do not use a merged PR's historical head branch as a long-lived integration base.
+4. Update this sequence's audit table after merges and distinguish **merged documentation**, **approved contract**, **implemented code**, **validated runtime**, and **deployed capability**.
+5. Only then create implementation tasks from the canonical merged documents. The first pilot remains repository-only, isolated, read-only/synthetic and independently verified.
+
+This section exists to prevent a future agent from mistaking several parallel draft PRs for one coherent, merged specification or duplicating their work.
+
+## 13. Canonical references
 
 - [AI-native discussion-to-implementation map](ai-native-discussion-to-implementation-map.md)
 - [AI-native engineering control plane](ai-native-engineering-control-plane.md)
