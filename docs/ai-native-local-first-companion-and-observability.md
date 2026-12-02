@@ -588,4 +588,4 @@ An implementation agent consuming this specification must:
 - [Engineering OS task state machine](task-state-machine.md)
 - [Provider execution matrix](provider-execution-matrix.md)
 - [AI Native modernization plan](ai-native-engineering-modernization-plan.md)
-- [AvalAI Jev decision-routing contract](jev-avalai-decision-routing.md)
+- [AvalAI Jev decision-routing contract (PR #163)](https://github.com/Sohrabnazari/ai/pull/163)
