@@ -1,14 +1,47 @@
-## Unreleased
+## Unreleased — Second Brain Core workstation storage foundation
 
-### Phase 8 — Production Engineering capability pack
-
-- Promotes the reserved production-engineering directory into a registered capability pack.
-- Adds 20 specialist roles across eight departments, with Sol and Luna documented as coordination identities.
-- Adds seven workflows, five policies, three evidence/role contracts, and five project/engineering/operations templates.
-- Integrates the pack with the safe installer and registry.
-- Keeps the Remote AI Hub server, workers, secrets, and production runtime outside this template repository.
+- Added the Ubuntu ext4 HDD / SSD workspace placement contract and non-destructive mount/migration runbook.
+- Added a reusable storage configuration schema, generic example, and read-only HDD mount/UUID preflight script.
+- Expanded existing SBC Phase 1 with storage discovery, stable mount, safe symlink, fail-closed writes, and encrypted outbox work packages.
+- Expanded ingestion planning to cover documents, media, databases, archives, source code, and datasets with source-specific locators.
+- Defined multi-provider cloud AI routing with deny-by-default uploads, secret scanning, and explicit private/restricted-data policy.
+- Runtime completion remains 0/6; this change adds public contracts and runbooks, not a live storage service or host configuration.
 
 # Changelog
+
+## Unreleased — Codex context handoff
+
+- Added a reviewed JSON contract for carrying task-relevant context from ChatGPT conversations into Codex workspaces.
+- Added a standard-library CLI to validate and render local CONTEXT, DECISIONS, TASK, and SOURCES files with provenance.
+- Added a Codex provider workflow and reusable codex-context-handoff skill; kept AGENTS.md separate from transient task context.
+- Added privacy gates requiring user review, sensitive-data review, and exclusion of raw transcripts; output creation refuses to overwrite existing directories.
+- Added synthetic fixtures and CI unit tests. No direct ChatGPT sync, export parser, archive runtime, or personal transcript storage is implemented.
+
+## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
+
+- Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.
+- Added Engineering OS ownership-lease schema with normalized path claims, expiry, and fencing tokens.
+- Added a ten-scenario provider/worker H0 experiment evidence schema and protocol; fixtures explicitly state that no live experiments have run.
+- Added contract fixtures and a standard-library validator for digest linkage, scope ownership, path safety, write conflicts, and H0 evidence gates.
+- Updated the roadmap to 7 active contract milestones, 17 planned milestones, and 1 merged + 6 stacked draft-PR milestones.
+- No live ingestion service, distributed scheduler, provider adapter runtime, or worker deployment is claimed.
+
+## Unreleased — Brain and Engineering OS contracts
+
+- Added the Global Brain knowledge taxonomy, scope/trust lifecycle, and source-of-truth policy (B1).
+- Added JSON Schema contracts for knowledge items, immutable source records, projects, initiatives, engineering tasks, and task transition events (B2/E1/E2).
+- Added a machine-readable Engineering OS task state machine with explicit approval gates and terminal-state rules.
+- Added representative fixtures and a standard-library contract validator to CI.
+- Updated roadmap milestone states and chart: B1, B2, E1, and E2 are in progress on the implementation branch.
+- No Brain ingestion service, Engineering OS database/API, scheduler, or remote worker runtime is claimed as implemented.
+
+## Unreleased — AI Native platform integration
+
+- Added the integrated Global Brain / Project Brain / Engineering OS / AI Coding Hub architecture and explicit ownership boundaries.
+- Added the platform data model, including task/run/approval/usage/audit and knowledge provenance entities.
+- Added a 31-milestone machine-readable roadmap, dependency graph, and milestone-state chart.
+- Added a standard-library roadmap validator and CI coverage.
+- Documented the separate runtime repository boundary and preserved the existing safe installer and remote-hub H0-H6 plan.
 
 ## 0.3.0
 
@@ -19,18 +52,18 @@
 - Made rollback verify the transaction lockfile, installed file hashes, and backup hashes before restoring any file.
 - Made rollback abort without partial restoration when project files changed after installation.
 - Removed the installer-created lockfile when rolling back a first-time installation.
-- Added a provider-by-provider runtime smoke-test matrix with evidence requirements for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.\n- GitHub Actions passed provider validation, pack validation, and all 11 installer tests on the Phase 6 branch.
+- Added a provider-by-provider runtime smoke-test matrix with evidence requirements for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.
 
 ### Phase 5 — Safe installer foundation
 
 - Added dependency-aware pack resolution.
 - Added explicit per-file install mappings to pack manifests.
-- Added `installer/manage.py` with plan, dry-run, apply, status, and rollback commands.
+- Added installer/manage.py with plan, dry-run, apply, status, and rollback commands.
 - Added project lockfile ownership records and SHA-256 drift detection.
 - Added backup/restore and path traversal protections.
 - Added temporary-repository integration tests.
-- Kept legacy `copy-into.sh` behavior intact during migration.
-- Limited the new manager to `.ai/vendor/`; native provider wiring and managed project files remain out of scope until their merge strategies are separately tested.
+- Kept legacy copy-into.sh behavior intact during migration.
+- Limited the new manager to .ai/vendor/; native provider wiring and managed project files remain out of scope until their merge strategies are separately tested.
 
 ### Phase 4 — Capability pack contracts
 

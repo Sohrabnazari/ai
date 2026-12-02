@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/langgraph-adoption-roadmap.schema.json",
+  "title": "LangGraph adoption workstream roadmap",
+  "type": "object",
+  "required": ["schema_version", "updated_at", "repository", "workstream_id", "decision", "phases", "workloads", "benchmark", "state_counts", "progress"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"type": "string"},
+    "updated_at": {"type": "string", "format": "date"},
+    "repository": {"const": "Sohrabnazari/ai"},
+    "workstream_id": {"const": "langgraph-adoption"},
+    "decision": {"enum": ["evaluate_only", "adopt", "defer", "reject"]},
+    "scope_note": {"type": "string"},
+    "phases": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "state", "evidence"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^LG[1-6]$"},
+          "title": {"type": "string", "minLength": 1},
+          "state": {"enum": ["complete", "in_progress", "planned", "blocked"]},
+          "evidence": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      }
+    },
+    "workloads": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "required_runs_per_engine", "metrics"],
+        "properties": {
+          "id": {"enum": ["api-integration", "frontend-feature", "complex-debugging"]},
+          "name": {"type": "string"},
+          "required_runs_per_engine": {"const": 5},
+          "metrics": {"type": "array", "minItems": 5, "uniqueItems": true, "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "benchmark": {
+      "type": "object",
+      "required": ["engines", "required_valid_runs", "completed_valid_runs", "status", "runtime_implemented", "additional_paid_provider_approved"],
+      "properties": {
+        "engines": {"const": ["sqlite-workflow", "langgraph-js-adapter"]},
+        "required_valid_runs": {"const": 30},
+        "completed_valid_runs": {"type": "integer", "minimum": 0, "maximum": 30},
+        "status": {"enum": ["not_started", "in_progress", "complete"]},
+        "runtime_implemented": {"type": "boolean"},
+        "additional_paid_provider_approved": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "state_counts": {
+      "type": "object",
+      "required": ["complete", "in_progress", "planned", "blocked"],
+      "properties": {
+        "complete": {"type": "integer", "minimum": 0},
+        "in_progress": {"type": "integer", "minimum": 0},
+        "planned": {"type": "integer", "minimum": 0},
+        "blocked": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "progress": {
+      "type": "object",
+      "required": ["completed_phases", "total_phases", "phase_progress_percent", "runtime_implementation_percent", "completed_benchmark_runs", "required_benchmark_runs"],
+      "properties": {
+        "completed_phases": {"type": "integer", "minimum": 0, "maximum": 6},
+        "total_phases": {"const": 6},
+        "phase_progress_percent": {"type": "number", "minimum": 0, "maximum": 100},
+        "runtime_implementation_percent": {"type": "number", "minimum": 0, "maximum": 100},
+        "completed_benchmark_runs": {"type": "integer", "minimum": 0, "maximum": 30},
+        "required_benchmark_runs": {"const": 30}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

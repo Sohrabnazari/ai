@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/knowledge-item.schema.json",
+  "title": "Global Brain knowledge item",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "scope",
+    "status",
+    "sensitivity",
+    "title",
+    "content_ref",
+    "source_ids",
+    "provenance",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^kn_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "type": {
+      "enum": [
+        "engineering_principle",
+        "architecture_pattern",
+        "decision_record",
+        "research",
+        "skill",
+        "agent_definition",
+        "policy",
+        "template",
+        "evaluation",
+        "project_context",
+        "project_learning",
+        "source_record",
+        "raw_import"
+      ]
+    },
+    "scope": {
+      "enum": [
+        "global",
+        "project",
+        "private"
+      ]
+    },
+    "owner_project_id": {
+      "type": "string",
+      "pattern": "^prj_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "private_owner_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "raw",
+        "unreviewed",
+        "under_review",
+        "verified",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "sensitivity": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "restricted"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "content_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "source_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^src_[a-z0-9][a-z0-9-]{2,63}$"
+      },
+      "uniqueItems": true
+    },
+    "provenance": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "captured_at",
+          "method"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^src_[a-z0-9][a-z0-9-]{2,63}$"
+          },
+          "captured_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "method": {
+            "enum": [
+              "direct_observation",
+              "user_provided",
+              "import",
+              "agent_generated",
+              "derived_summary",
+              "manual_research"
+            ]
+          },
+          "locator": {
+            "type": "string"
+          },
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "transformations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "review": {
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "not_required",
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "reviewer_id": {
+          "type": "string"
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "retention": {
+      "enum": [
+        "durable",
+        "limited",
+        "ephemeral"
+      ]
+    },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^kn_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "project"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "required": [
+          "owner_project_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "private"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "required": [
+          "private_owner_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "verified"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "review",
+          "confidence"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": false
+}

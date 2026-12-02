@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/knowledge-taxonomy.schema.json",
+  "title": "Global Brain knowledge taxonomy",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "scopes",
+    "types",
+    "trust_states",
+    "sensitivity_levels",
+    "promotion_policy"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "scopes": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "global",
+              "project",
+              "private"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "types": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "engineering_principle",
+          "architecture_pattern",
+          "decision_record",
+          "research",
+          "skill",
+          "agent_definition",
+          "policy",
+          "template",
+          "evaluation",
+          "project_context",
+          "project_learning",
+          "source_record",
+          "raw_import"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "trust_states": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "raw",
+          "unreviewed",
+          "under_review",
+          "verified",
+          "rejected",
+          "superseded"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "sensitivity_levels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "public",
+          "internal",
+          "confidential",
+          "restricted"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "promotion_policy": {
+      "type": "object",
+      "required": [
+        "from_project_to_global",
+        "requires_human_approval",
+        "requires_provenance",
+        "automatic_promotion"
+      ],
+      "properties": {
+        "from_project_to_global": {
+          "const": "reviewed_copy_only"
+        },
+        "requires_human_approval": {
+          "const": true
+        },
+        "requires_provenance": {
+          "const": true
+        },
+        "automatic_promotion": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

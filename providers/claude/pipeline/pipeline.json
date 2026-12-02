@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "name": "strict-sdlc",
+  "description": "Sequential 14-stage SDLC with evidence-backed transitions and explicit skips.",
+  "parallelism": {
+    "allowed_within_stage": true,
+    "require_disjoint_owner_files": true,
+    "max_workers": 3
+  },
+  "stages": [
+    {"id":"discovery","name":"Discovery","goal":"Understand the current system, users, constraints, and source-of-truth documents."},
+    {"id":"requirements","name":"Requirements","goal":"Define outcomes, non-goals, acceptance criteria, and constraints."},
+    {"id":"feasibility","name":"Feasibility","goal":"Validate technical, delivery, cost, and operational feasibility."},
+    {"id":"architecture","name":"Architecture","goal":"Record system design, interfaces, data flow, risks, and decisions."},
+    {"id":"ux-ui","name":"UX/UI","goal":"Define user journeys, interaction states, accessibility, and visual behavior when applicable."},
+    {"id":"planning","name":"Planning","goal":"Create ordered tasks, dependencies, owners, estimates, and file ownership."},
+    {"id":"environment-setup","name":"Environment setup","goal":"Verify toolchain, dependencies, secrets handling, and reproducible local checks."},
+    {"id":"implementation","name":"Implementation","goal":"Implement approved tasks with tests and isolated worktrees."},
+    {"id":"code-review","name":"Code review","goal":"Run an independent read-only review and resolve accepted findings."},
+    {"id":"qa","name":"QA","goal":"Run required tests, type checks, lint, build, and acceptance verification."},
+    {"id":"release","name":"Release","goal":"Prepare versioning, changelog, release notes, and approved pull request."},
+    {"id":"deployment","name":"Deployment","goal":"Deploy through the approved environment and verify rollout."},
+    {"id":"maintenance","name":"Maintenance","goal":"Monitor, handle regressions, and record operational follow-ups."},
+    {"id":"retrospective","name":"Retrospective","goal":"Capture outcomes, incidents, lessons, and next improvements."}
+  ],
+  "gates": {
+    "advance_requires_evidence": true,
+    "skip_requires_reason": true,
+    "push_allowed_from": "release",
+    "pull_request_allowed_from": "release",
+    "deploy_allowed_from": "deployment"
+  }
+}
