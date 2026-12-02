@@ -1,3 +1,13 @@
+## Unreleased
+
+### Phase 8 — Production Engineering capability pack
+
+- Promotes the reserved production-engineering directory into a registered capability pack.
+- Adds 20 specialist roles across eight departments, with Sol and Luna documented as coordination identities.
+- Adds seven workflows, five policies, three evidence/role contracts, and five project/engineering/operations templates.
+- Integrates the pack with the safe installer and registry.
+- Keeps the Remote AI Hub server, workers, secrets, and production runtime outside this template repository.
+
 # Changelog
 
 ## Unreleased
