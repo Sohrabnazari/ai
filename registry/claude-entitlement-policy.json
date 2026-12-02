@@ -1,11 +1,66 @@
 {
- "schema_version":"1.0.0","provider":"anthropic","billing_mode":"subscription_only",
- "default_decision":"needs_human","max_evidence_age_hours":168,
- "unknown_plan_action":"needs_human","unknown_capability_action":"needs_human","ineligible_capability_action":"deny",
- "require_verified_plan":true,"require_verified_capability":true,"require_claude_subscription_auth":true,
- "api_key_fallback_allowed":false,"third_party_provider_fallback_allowed":false,
- "subscription_identity_switching_allowed":false,"usage_quota_inference_allowed":false,
- "token_estimate_as_allowance_allowed":false,
- "usage_gate_reference":"registry/claude-recovery-policy.json",
- "runtime_model_capability_reference":"registry/claude-runtime-capabilities.example.json"
+  "schema_version": "1.0.0",
+  "provider": "anthropic",
+  "billing_mode": "subscription_only",
+  "default_decision": "needs_human",
+  "max_evidence_age_hours": 168,
+  "unknown_plan_action": "needs_human",
+  "unknown_capability_action": "needs_human",
+  "ineligible_capability_action": "deny",
+  "require_verified_plan": true,
+  "require_verified_capability": true,
+  "require_claude_subscription_auth": true,
+  "api_key_fallback_allowed": false,
+  "third_party_provider_fallback_allowed": false,
+  "subscription_identity_switching_allowed": false,
+  "usage_quota_inference_allowed": false,
+  "token_estimate_as_allowance_allowed": false,
+  "usage_gate_reference": "registry/claude-recovery-policy.json",
+  "runtime_model_capability_reference": "registry/claude-runtime-capabilities.example.json",
+  "policy_id": "claude-ultra-local-entitlement",
+  "purpose": "Fail-closed local preflight for one Claude Ultra subscription used through the unmodified Claude Code CLI.",
+  "target_plan": "ultra",
+  "account_source": {
+    "kind": "manual_claude_settings_usage",
+    "url": "https://claude.ai/settings/usage",
+    "network_access": false,
+    "credential_access": false,
+    "authoritative_for": [
+      "user-confirmed plan tier",
+      "user-observed weekly usage and reset",
+      "user-observed Ultra verification indicator"
+    ],
+    "not_authoritative_for": [
+      "future allowance",
+      "model availability",
+      "runtime authentication state"
+    ]
+  },
+  "guardrails": {
+    "snapshot_max_age_hours": 24,
+    "weekly_usage_review_at_percent": 80,
+    "weekly_usage_pause_at_percent": 95,
+    "require_verified_ultra": true,
+    "require_subscription_auth_confirmation": true,
+    "require_usage_credits_disabled": true,
+    "block_api_key_environment": true,
+    "block_provider_override_environment": true,
+    "missing_or_unknown_usage": "needs_review",
+    "unknown_plan": "needs_review",
+    "other_plan": "needs_review"
+  },
+  "billing": {
+    "api_key_fallback": false,
+    "usage_credits_fallback": false,
+    "monthly_api_credits_count_as_subscription_allowance": false,
+    "token_counts_count_as_subscription_allowance": false,
+    "account_rotation": false,
+    "external_provider_fallback": false
+  },
+  "storage": {
+    "default_path": "$XDG_CONFIG_HOME/ai-dev-kit/claude/entitlement.json",
+    "file_mode": "0600",
+    "directory_mode": "0700",
+    "repository_storage": false
+  }
 }

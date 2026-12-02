@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The integrated roadmap tracks 47 milestones across the template, Brain, Engineering OS, Remote Hub, Agent Intelligence, and provider-routing tracks: 1 merged, 6 in open draft PRs, 9 in progress, and 31 planned. Counts describe milestone state, not effort-weighted completion.
+The integrated roadmap tracks 39 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, and 24 planned across the template, Brain, Engineering OS, Hub, and Agent Intelligence tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -161,14 +161,14 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap tracks 47 milestones: 1 merged, 6 represented by open stacked draft PRs, 9 in progress, and 31 planned. Phase 11 adds the provider-routing workstream; counts are milestone states, not effort-weighted progress.
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
 
 
 ## Phase 9 — Brain ingestion, concurrency, and Hub preflight
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap tracks 47 milestones: 1 merged, 6 represented by open stacked draft PRs, 9 in progress, and 31 planned. Phase 11 adds the provider-routing workstream; counts are milestone states, not effort-weighted progress.
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
 
 
 ## Phase 10 — Agent Intelligence & Compatibility
@@ -183,34 +183,89 @@ Phase 10 adds a provider-independent agent registry, instruction/pattern governa
 Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source catalog, governance policy, schemas, and CI validator. A2–A8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
 
 
-## Phase 11 — Adaptive Provider Routing & Cross-Provider Handoff
+## Phase 11 — Claude Subscription Orchestration & Efficiency
 
-Phase 11 adds provider-independent task routing, subscription-aware budgets, provider adapter contracts, and checkpointed cross-provider handoff. Claude Code native subscription authentication is the only enabled provider in the initial policy; Codex, Gemini, Grok, and Cursor remain registered but disabled until compatibility evidence, authentication, and explicit budget approval exist.
+The Claude-only execution profile routes tasks across runtime-verified Haiku, Sonnet, and Opus capabilities using task complexity, risk, scope, uncertainty, autonomy, and existing skill matches. It adds evidence-based escalation, bounded concurrency, independent verification, usage telemetry, and policy evaluation. This phase does not use API billing or external model providers.
 
-- [Provider routing architecture](docs/provider-routing-architecture.md)
-- [Eight-stage implementation plan and progress](docs/provider-routing-implementation-plan.md)
-- [Provider adapter schema](schemas/provider-adapter.schema.json)
-- [Routing policy registry](registry/provider-routing.json)
+- [Phase 11 architecture](docs/claude-subscription-orchestration-architecture.md)
+- [Phase 11 implementation plan and progress](docs/claude-subscription-orchestration-plan.md)
+- [Routing policy](registry/claude-routing-policy.json)
+- [Runtime capability example](registry/claude-runtime-capabilities.example.json)
 
-Phase 11 has 8 stages: 0 complete, 1 in progress (R1 contract foundation), and 7 planned. Runtime provider routing and handoff execution remain unimplemented; this repository change supplies contracts and CI validation only.
+Phase 11 contains 7 milestones (C1–C7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
 
-
-## Phase 11 workstream reconciliation
-
-Several open draft PRs cover overlapping Claude subscription routing, model/skill routing, usage accounting, provider handoff, and orchestration contracts. Review their dependencies and shared schema ownership before starting another implementation:
-- [Phase 11 workstream reconciliation](docs/phase-11-workstream-reconciliation.md)
-- [Machine-readable workstream registry](registry/phase-11-workstreams.json)
-
-The coordination registry is a snapshot, not a merge-status source. Draft PR artifacts are not counted as merged, and runtime implementation remains in the separate AI Coding Hub repository.
+The integrated roadmap tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Contract delivery and runtime evidence are reported separately.
 
 
-## Provider account entitlement inventory
+## Phase 12 — Portable Claude Max machine kit
 
-Phase 11 R3 follow-up: a private, evidence-backed inventory for available provider accounts, subscription/API billing mode, plan tier, authentication, model capabilities and usage confidence. Reuses PR #50 routing, PR #29 symbolic account slots, PR #26 usage accounting and PR #81's fail-closed unknown-usage gate.
+Phase 12 makes the Claude Code setup reusable across machines without transferring credentials or copying a developer's home directory. It adds a versioned machine profile, host diagnostics and integrity-checked profile export/import. Authentication is completed locally on every machine.
 
-- [Provider account entitlement guide](docs/provider-account-entitlement-inventory.md)
-- [Inventory schema](schemas/provider-account-inventory.schema.json)
-- [Synthetic inventory example](registry/provider-account-inventory.example.json)
-- [Offline inventory CLI](tools/provider_account_inventory.py)
+- Implementation plan and progress: docs/phase-12-portable-claude-runtime.md
+- Machine profile schema: schemas/machine-profile.schema.json
+- Portable Claude Max profile: profiles/claude-max.json
 
-The populated inventory belongs in the operator's private config directory, not this repository. The initial CLI does not log in, inspect credentials, scrape provider websites, or claim real account tiers. Provider-specific read-only probes remain a later phase.
+```bash
+python3 installer/machine.py detect
+python3 installer/machine.py doctor
+python3 installer/machine.py export --output ./claude-max-portable.tar.gz
+python3 installer/machine.py import ./claude-max-portable.tar.gz
+```
+
+The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
+
+Phase 12 tracks 8 milestones: P1–P7 have draft implementation artifacts; none is accepted complete. P8 adds local account entitlement preflight in this draft. P5 has competing implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. Consolidate competing P5/P6 drafts before merge.
+
+
+### Phase 12 P4 — cross-platform bootstrap
+
+Inspect the machine and review the generated plan before applying package-manager actions:
+
+```bash
+python3 installer/bootstrap.py detect
+python3 installer/bootstrap.py plan
+python3 installer/bootstrap.py apply
+python3 installer/bootstrap.py upgrade
+```
+
+The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#seven-milestones).
+
+P4 is now **in progress**; Phase 12 has 4/7 milestones in progress and 3/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
+
+
+### Phase 12 P6 — Claude Code runtime compatibility
+
+The capability matrix separates CLI documentation/flag support from real runtime evidence. It records the exact CLI version and host, then tracks sessions, subagents, worktrees, cancellation, and schema-validated structured output.
+
+\`\`\`bash
+python3 tools/claude_cli_compatibility.py init
+python3 tools/claude_cli_compatibility.py report ~/.local/share/ai-dev-kit/runtime-evidence/claude-code-capabilities.json
+\`\`\`
+
+See [P6 test scenarios and evidence rules](docs/phase-12-runtime-compatibility.md). Existing [PR #61 Haiku preflight](https://github.com/Sohrabnazari/ai/pull/61) is reused for its bounded JSON smoke test; this matrix adds the remaining capability evidence. The committed example is intentionally unverified (0/5).
+
+
+### Phase 12 P7 — Usage-aware orchestration and recovery
+
+P7 adds versioned run checkpoints, an authoritative subscription-usage gate, and an append-only recovery event contract. It reuses Phase 11 usage events and P6 runtime capability evidence; it does not add a runtime scheduler or store credentials/session IDs.
+
+~~~bash
+python3 tools/claude_recovery_contracts.py
+python3 tests/machine/test_claude_recovery_contracts.py
+~~~
+
+Phase 12 now has 8 milestones: P1–P7 have draft artifacts and P8 is in this draft PR; 0/8 are accepted complete. P7 live pause/resume and P8 actual account verification remain unverified.
+
+
+### Phase 12 P8 — Claude Ultra account entitlement preflight
+
+P8 adds a local-only capture tool for the plan tier and weekly usage shown in your Claude account settings. It does not read OAuth/session files, call Anthropic endpoints, or upload the resulting snapshot.
+
+~~~bash
+python3 tools/claude_entitlements.py capture
+python3 tools/claude_entitlements.py status
+~~~
+
+The local policy is configured for one Ultra subscription. A non-Ultra or unknown plan requires review; API-key/provider overrides and Usage credits pay-as-you-go fallback are blocked. The 80% review and 95% pause thresholds are local safety thresholds, not Anthropic quota values. The generated snapshot stays under the user's private XDG config directory.
+
+See [P8 account entitlement preflight](docs/phase-12-account-entitlement-preflight.md), [snapshot schema](schemas/claude-account-entitlement.schema.json), and [policy](registry/claude-entitlement-policy.json). The committed example is synthetic; actual account tier and usage remain unverified until the owner runs the local capture.

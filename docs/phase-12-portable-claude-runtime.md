@@ -18,7 +18,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 6. Existing skills, MCP definitions, AGENTS.md, CLAUDE.md, provider settings, project templates and worktree conventions retain their current ownership layers.
 7. Machine profiles are portable preferences, not a backup of a developer home directory or runtime state.
 
-## Seven milestones
+## Eight milestones
 
 | ID | Milestone | State | Deliverable / exit gate |
 |---|---|---|---|
@@ -92,7 +92,7 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 8 milestones: all 8 are in progress and 0 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 is PR #81; P8 is the offline-first capability work in PR #96. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
+Phase 12 has 8 milestones: P1–P7 have draft artifacts and P8 is in this draft PR; 0/8 are accepted complete. P1–P4 have implementation artifacts; P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80; P7 adds usage-aware checkpoint and recovery contracts in this branch. Live CLI evidence remains 0/5 until sessions, subagents, worktrees, cancellation, and structured output are exercised on the same installed CLI version and host. P7 runtime verification remains 0/5.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.
 
@@ -119,31 +119,14 @@ See [P7 pause/resume and recovery contracts](phase-12-recovery-and-pause-resume.
 P7 contract artifacts: phases 1–4 complete (4/6, 66.7%); phase 5 validation pending CI; phase 6 runtime planned. Runtime verification: 0/5 scenarios. The runtime scheduler, encrypted checkpoint store, and live pause/resume tests remain future work.
 
 
-## P8 — Offline-first operation and entitlement-aware capabilities
+## P8 — Local account entitlement preflight
 
-See [offline-first mode](offline-first-mode.md), the [offline profile schema](../schemas/offline-capability-profile.schema.json), and the [offline policy](../registry/offline-first-policy.json).
+See [P8 design and operator runbook](phase-12-account-entitlement-preflight.md). P8 adds a manual, local-only observation of the account's subscription tier and Usage page. It never reads credentials or calls private endpoints.
 
-P8 separates local engineering operations from network-dependent provider operations. Offline-preferred is the default; offline-only blocks remote operations. Claude subscription inference still requires network access. Local fallback is available only after runtime discovery, local model presence, and a recorded successful inference smoke test.
+- Target tier: Ultra only; other/unknown tiers require review.
+- Verified Ultra is recorded from the absence of a Current session bar in Settings > Usage.
+- Usage credits and API-key/provider overrides are blocked to prevent accidental pay-as-you-go or non-subscription execution.
+- Weekly usage at 80% requires review; at 95% the local policy pauses. These are local guardrails, not published plan limits.
+- The snapshot is private local state, written with restrictive permissions; it must never be committed.
 
-The profile records plan tier separately from evidence quality. The current example's Max label is operator-declared and is not an authenticated account lookup. Plan names do not imply model access, usage allowance, or feature availability. Unknown entitlements fail closed. API billing and external-provider fallback remain disabled.
-
-Commands:
-
-\`\`\`bash
-python3 tools/offline_readiness.py status
-python3 tools/offline_readiness.py validate
-python3 tools/offline_readiness.py classify git_status --mode offline_only
-python3 tools/offline_readiness.py classify claude_subscription_inference --mode offline_only
-python3 tests/machine/test_offline_readiness.py
-\`\`\`
-
-| Sub-phase | Deliverable | State |
-|---|---|---|
-| P8.1 | Offline/online operation taxonomy and policy | Implemented |
-| P8.2 | Read-only local runtime/model-store discovery | Implemented |
-| P8.3 | Plan evidence and entitlement profile schema | Implemented |
-| P8.4 | Fail-closed operation classification and local fallback gate | Implemented |
-| P8.5 | Validator, regression tests, docs and isolated CI | Implemented; CI pending |
-| P8.6 | Real-host offline acceptance and local-model smoke test | Planned |
-
-**P8 contract/tooling: 5/6 sub-phases implemented (83.3%).** Live offline acceptance and local inference evidence: 0/2. Phase 12 now has eight milestones (P1–P8); P8 is in progress, not accepted complete.
+P8 artifact delivery: 4/5 subphases (80%); actual account verification: 0/1 until the account owner runs the capture on their machine.
