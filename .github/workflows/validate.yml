@@ -7,7 +7,6 @@ on:
       - main
       - "feat/phase-*"
       - "feat/ai-native-*"
-      - "feat/second-brain-*"
 
 permissions:
   contents: read
@@ -28,17 +27,17 @@ jobs:
         run: python3 tests/installer/test_manage.py
       - name: Validate Brain and Engineering OS contracts
         run: python3 tests/platform/validate_contracts.py
-      - name: Validate Phase 9 ingestion, ownership, and H0 contracts
-        run: python3 tests/platform/validate_next_phase.py
-      - name: Validate Second Brain Core phase plan
-        run: python3 tests/platform/validate_second_brain_core.py
-      - name: Validate Second Brain workstation storage contract
-        run: python3 tests/platform/validate_second_brain_storage.py
-      - name: Test P1.1 storage discovery helper
-        run: python3 tests/platform/test_second_brain_storage_discovery.py
-      - name: Test P1.7 offline outbox reference
-        run: python3 tests/platform/test_second_brain_offline_outbox.py
-      - name: Check workstation storage script syntax
-        run: bash -n examples/second-brain-storage-check.sh && bash -n examples/second-brain-storage-discover.sh
+      - name: Test ownership path conflict rules
+        run: PYTHONPATH=. python3 -m unittest discover -s tests/platform -p 'test_ownership_policy.py'
+      - name: Test redacted H0 inventory collector
+        run: python3 -m unittest discover -s tests/platform -p 'test_h0_inventory.py' -v
+      - name: Smoke-test H0 inventory JSON output
+        run: python3 tools/h0_inventory.py > /tmp/h0-inventory.json
+      - name: Test H0 worker-isolation probe offline
+        run: python3 -m unittest discover -s tests/platform -p 'test_h0_worker_isolation.py' -v
+      - name: Validate H0 evidence bundle fixtures
+        run: python3 tools/h0_evidence.py validate --files tests/platform/fixtures/h0-spike-evidence.example.json tests/platform/fixtures/h0-worker-spike.example.json
+      - name: Test H0 evidence bundle validator
+        run: python3 -m unittest discover -s tests/platform -p 'test_h0_evidence.py' -v
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py

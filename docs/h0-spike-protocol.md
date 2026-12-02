@@ -108,7 +108,7 @@ Use the existing one-scenario schema: `schemas/h0-spike-evidence.schema.json`. E
 - [Provider evidence](../tests/platform/fixtures/h0-spike-evidence.example.json)
 - [Worker evidence](../tests/platform/fixtures/h0-worker-spike.example.json)
 
-Validate with `python3 tests/platform/validate_contracts.py`.
+Validate the schema fixtures with `python3 tests/platform/validate_contracts.py`. Validate a local evidence bundle with `python3 tools/h0_evidence.py validate --input-dir ~/.local/share/ai-hub/h0-evidence`; inspect its redacted aggregate with `python3 tools/h0_evidence.py report --input-dir ~/.local/share/ai-hub/h0-evidence`. Add `--require-provider-gate` or `--require-worker-gate` only when you intend to assert the complete H0-01 or H0-02 gate. The validator requires all minimum scenarios to pass on the same provider/runtime version; it never combines versions or treats `not_run`, `blocked`, or `not_supported` as a pass.
 
 H0 is complete only when at least one provider passes the minimum adapter gate, worker isolation is demonstrated, deployment decisions are evidence-backed, limitations/cost/latency/resource data are documented, an independent reviewer checks the evidence, and the owner approves H1.
 
