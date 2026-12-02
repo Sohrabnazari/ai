@@ -148,6 +148,10 @@
 
 ## Unreleased — AI Native Engineering Control Plane integration
 
+- Extended the discussion-to-implementation map with Codex plan-tier attestation (PR #153), provider-neutral run usage (PR #154), and the P8 + Q5 + P13 capacity integration (PR #165), keeping plan, authentication, feature entitlement, usage, runtime capacity and dispatch as separate evidence.
+- Added implementation-agent acceptance rules for private plan evidence, manual-only provider sources, explicit parallel-session entitlement, synthetic-only fixtures and P9 dispatch authority.
+- Linked the agent architecture/safe-operations and supervised local-worker guides from the README.
+
 - Added an integrated implementation guide that composes existing Brain, Engineering OS, AI Coding Hub, Agent Intelligence, multi-agent orchestration and Claude setup contracts without duplicating their state owners.
 - Documented the Second Brain's five maturity levels: routed source files, indexed notes, hybrid retrieval, relational knowledge graph, and always-on capture with governed memory promotion.
 - Added the Idea-to-MVP workflow, Claude Code instructions/skills/hooks/MCP/plugins/LSP/worktree responsibilities, test-impact analysis, observability and human approval gates.
