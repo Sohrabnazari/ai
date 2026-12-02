@@ -1,40 +1,22 @@
+## Unreleased
+
+### Backend architecture and Express-to-Hono migration reference
+
+- Extends the production-engineering pack with a beginner-friendly guide to Clean Architecture, use cases, repositories, dependency injection, DDD-lite, SOLID, and Hono/NestJS trade-offs.
+- Adds an Express-to-Hono reservation migration case study, an eight-phase reference roadmap, a per-module migration record, and a domain-rules catalog.
+- Adds explicit backend lead/developer guidance for dependency direction, thin routes, ports/adapters, and evidence-based migration.
+- Keeps the database and ORM undecided until legacy models, queries, relationships, and transaction requirements are inspected.
+- Adds standard-library validation for roadmap status counts and progress; no reservation application implementation is claimed.
+
+### Phase 8 — Production Engineering capability pack
+
+- Promotes the reserved production-engineering directory into a registered capability pack.
+- Adds 20 specialist roles across eight departments, with Sol and Luna documented as coordination identities.
+- Adds seven workflows, five policy documents, three evidence/role contracts, and five project/engineering/operations templates.
+- Integrates the pack with the safe installer and registry.
+- Keeps the Remote AI Hub server, workers, secrets, and production runtime outside this template repository.
+
 # Changelog
-
-## Unreleased — Second Brain Core architecture and delivery plan
-
-- Added the private hybrid Second Brain Core architecture, explicitly aligned with the existing Global Brain and Project Brain ownership contracts.
-- Defined AgentMemory as a replaceable local session-capture adapter, not the canonical knowledge store.
-- Added REST/MCP, connector, retrieval, context assembly, hybrid deployment, security, migration, and operational contracts.
-- Added a seven-phase machine-readable delivery plan and progress validator.
-- Progress is reported separately: 1/1 design phase delivered; 0/6 private runtime phases complete. No runtime service or deployment is claimed.
-
-
-
-## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
-
-- Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.
-- Added Engineering OS ownership-lease schema with normalized path claims, expiry, and fencing tokens.
-- Added a ten-scenario provider/worker H0 experiment evidence schema and protocol; fixtures explicitly state that no live experiments have run.
-- Added contract fixtures and a standard-library validator for digest linkage, scope ownership, path safety, write conflicts, and H0 evidence gates.
-- Updated the roadmap to 7 active contract milestones, 17 planned milestones, and 1 merged + 6 stacked draft-PR milestones.
-- No live ingestion service, distributed scheduler, provider adapter runtime, or worker deployment is claimed.
-
-## Unreleased — Brain and Engineering OS contracts
-
-- Added the Global Brain knowledge taxonomy, scope/trust lifecycle, and source-of-truth policy (B1).
-- Added JSON Schema contracts for knowledge items, immutable source records, projects, initiatives, engineering tasks, and task transition events (B2/E1/E2).
-- Added a machine-readable Engineering OS task state machine with explicit approval gates and terminal-state rules.
-- Added representative fixtures and a standard-library contract validator to CI.
-- Updated roadmap milestone states and chart: B1, B2, E1, and E2 are in progress on the implementation branch.
-- No Brain ingestion service, Engineering OS database/API, scheduler, or remote worker runtime is claimed as implemented.
-
-## Unreleased — AI Native platform integration
-
-- Added the integrated Global Brain / Project Brain / Engineering OS / AI Coding Hub architecture and explicit ownership boundaries.
-- Added the platform data model, including task/run/approval/usage/audit and knowledge provenance entities.
-- Added a 31-milestone machine-readable roadmap, dependency graph, and milestone-state chart.
-- Added a standard-library roadmap validator and CI coverage.
-- Documented the separate runtime repository boundary and preserved the existing safe installer and remote-hub H0-H6 plan.
 
 ## 0.3.0
 
@@ -46,17 +28,18 @@
 - Made rollback abort without partial restoration when project files changed after installation.
 - Removed the installer-created lockfile when rolling back a first-time installation.
 - Added a provider-by-provider runtime smoke-test matrix with evidence requirements for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.
+- GitHub Actions passed provider validation, pack validation, and all 11 installer tests on the Phase 6 branch.
 
 ### Phase 5 — Safe installer foundation
 
 - Added dependency-aware pack resolution.
 - Added explicit per-file install mappings to pack manifests.
-- Added installer/manage.py with plan, dry-run, apply, status, and rollback commands.
+- Added `installer/manage.py` with plan, dry-run, apply, status, and rollback commands.
 - Added project lockfile ownership records and SHA-256 drift detection.
 - Added backup/restore and path traversal protections.
 - Added temporary-repository integration tests.
-- Kept legacy copy-into.sh behavior intact during migration.
-- Limited the new manager to .ai/vendor/; native provider wiring and managed project files remain out of scope until their merge strategies are separately tested.
+- Kept legacy `copy-into.sh` behavior intact during migration.
+- Limited the new manager to `.ai/vendor/`; native provider wiring and managed project files remain out of scope until their merge strategies are separately tested.
 
 ### Phase 4 — Capability pack contracts
 

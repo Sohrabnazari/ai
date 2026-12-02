@@ -62,5 +62,14 @@ def main():
   expected={"project-initialization","feature-delivery","bug-fix","security-assessment","release","incident-response","maintenance"}
   actual={p.stem for p in (ROOT/"packs/production-engineering/workflows").glob("*.md")}
   if not expected<=actual:fail("production-engineering missing workflows: "+", ".join(sorted(expected-actual)))
+  required_sources={
+   "guides/backend-architecture-fundamentals.md",
+   "guides/express-to-hono-reservation-case-study.md",
+   "templates/backend-module-migration.md",
+   "templates/domain-rules-catalog.md",
+   "roadmaps/reservation-express-to-hono.json",
+  }
+  mapped={entry["source"] for entry in manifests["production-engineering"]["files"]}
+  if not required_sources<=mapped:fail("production-engineering missing backend reference mappings")
  print("Validated packs: "+", ".join(sorted(manifests)))
 if __name__=="__main__":main()

@@ -9,7 +9,16 @@
 Own backend domain boundaries, service contracts, authorization, and operations.
 
 ## Expected outputs
-Backend plan, service boundaries, quality requirements.
+Backend plan, service boundaries, quality requirements, and architecture decisions with evidence and trade-offs.
+
+## Architecture guidance
+1. Start with the target project's existing architecture and verified business behavior; do not impose a pattern because it appears in a reference diagram.
+2. Prefer feature modules and explicit use cases when they make behavior easier to locate and test.
+3. Keep HTTP, application workflows, domain rules, and infrastructure adapters separate. Keep dependencies pointing inward.
+4. Define repository/service ports at the application boundary; keep ORM details in infrastructure.
+5. Use entities and value objects where they protect meaningful invariants. Apply DDD selectively; avoid speculative aggregates and generic abstractions.
+6. Review transaction boundaries and database-level concurrency guarantees for operations such as reservations, inventory, and payments.
+7. Record material choices as ADRs and distinguish confirmed legacy behavior from inferred or proposed rules.
 
 ## Rules
 1. Read target-project instructions, architecture decisions, and task contract first.
