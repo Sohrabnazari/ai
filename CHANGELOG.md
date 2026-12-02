@@ -9,15 +9,13 @@
 
 # Changelog
 
-## Unreleased — Second Brain Core architecture and delivery plan
+## Unreleased — Codex context handoff
 
-- Added the private hybrid Second Brain Core architecture, explicitly aligned with the existing Global Brain and Project Brain ownership contracts.
-- Defined AgentMemory as a replaceable local session-capture adapter, not the canonical knowledge store.
-- Added REST/MCP, connector, retrieval, context assembly, hybrid deployment, security, migration, and operational contracts.
-- Added a seven-phase machine-readable delivery plan and progress validator.
-- Progress is reported separately: 1/1 design phase delivered; 0/6 private runtime phases complete. No runtime service or deployment is claimed.
-
-
+- Added a reviewed JSON contract for carrying task-relevant context from ChatGPT conversations into Codex workspaces.
+- Added a standard-library CLI to validate and render local CONTEXT, DECISIONS, TASK, and SOURCES files with provenance.
+- Added a Codex provider workflow and reusable codex-context-handoff skill; kept AGENTS.md separate from transient task context.
+- Added privacy gates requiring user review, sensitive-data review, and exclusion of raw transcripts; output creation refuses to overwrite existing directories.
+- Added synthetic fixtures and CI unit tests. No direct ChatGPT sync, export parser, archive runtime, or personal transcript storage is implemented.
 
 ## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
 

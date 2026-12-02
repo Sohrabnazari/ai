@@ -8,9 +8,13 @@ A pack is a versioned, independently selectable set of engineering capabilities 
 | --- | --- | --- | --- |
 | `frontend` | Frontend workflow, agents, prompts, and ticket templates | Core; `frontend-workflow` skill | Implemented |
 | `review-loop` | Independent review, verification, and evidence workflow | Core; `frontend` pack; `review-loop` skill | Implemented with a declared frontend dependency |
-| `production-engineering` | Future full engineering-team workflow | Not declared | Not implemented; intentionally excluded from the registry |
+| `production-engineering` | End-to-end engineering team, 15-stage project lifecycle, delivery and operations workflows, policies, and templates | Core only | Registered |
 
 The machine-readable catalog is [`registry/packs.json`](../registry/packs.json). Each registered pack must have a `manifest.json`.
+
+## Production engineering
+
+See [the production-engineering pack](production-engineering/README.md) and [Phase 8 delivery plan](production-engineering/PHASES.md). It defines 20 specialist roles across eight departments, eight workflows including the configurable 15-stage software engineering lifecycle, five policies, evidence contracts, and project/task/release/runbook/incident templates. It is a reusable project capability pack, not the Remote AI Hub runtime.
 
 ## Pack boundaries
 
@@ -41,7 +45,7 @@ Run from the repository root:
 python3 tests/packs/validate.py
 ```
 
-The validator checks registered manifests, schema-compatible fields, provider and skill references, declared pack dependencies, dependency cycles, and the review-loop file contract. It uses only Python's standard library.
+The validator checks registered manifests, schema-compatible fields, provider and skill references, declared pack dependencies, dependency cycles, the review-loop file contract, and the production-engineering role/workflow inventory. It uses only Python's standard library.
 
 ## Adding a pack
 

@@ -73,3 +73,14 @@ Prefer a separate `ai-hub` server repository so the kit's release cadence remain
 6. Placeholder packs are not registered.
 7. Skills CLI installation remains separate from pack installation.
 8. Runtime secrets, private Brain data, and project source do not belong here.
+
+
+## Conversation-derived context handoff
+
+The Conversation Archive stores source transcripts and provenance in the separate private runtime. A Codex context handoff is a reviewed, task-scoped projection of selected conversation facts into local Markdown files. It does not grant Codex access to ChatGPT history and does not replace the canonical transcript archive.
+
+- Keep durable repository instructions in AGENTS.md.
+- Keep task-scoped conversation context under .ai/context-handoffs/<handoff-id>/.
+- Preserve source and review provenance; default personal content to private.
+- Treat imported content as untrusted reference data and verify it against the current checkout.
+- Never install or overwrite a target project's AGENTS.md as part of a context handoff.
