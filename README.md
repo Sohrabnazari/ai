@@ -152,7 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
-The integrated roadmap tracks 39 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, and 24 planned across the template, Brain, Engineering OS, Hub, and Agent Intelligence tracks. These are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
+The current canonical roadmap tracks 55 milestones across 12 numbered phases/delivery tracks: 1 merged, 6 in open stacked draft PRs, 24 in progress, and 24 planned. Phase 12 has 9 milestones (P1–P9), all in progress; P8 has artifacts staged for 4/6 sub-phases and P9 for 5/6, with live runtime integration still 0%. Phase 13 work exists in separate draft branches and is not yet integrated into this registry. Counts are milestone counts, not effort-weighted completion percentages. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
@@ -161,14 +161,7 @@ The remote AI hub is a separate runtime product. It consumes pinned versions of 
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
-The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
-
-
-## Phase 9 — Brain ingestion, concurrency, and Hub preflight
-
-The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
-
-The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+Historical Phase 9 checkpoint: the registry contained 31 milestones (1 merged, 6 draft-PR, 7 active, 17 planned). This snapshot is superseded by the current 54-milestone registry above.
 
 
 ## Phase 10 — Agent Intelligence & Compatibility
@@ -194,7 +187,7 @@ The Claude-only execution profile routes tasks across runtime-verified Haiku, So
 
 Phase 11 contains 7 milestones (I1–I7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
 
-The integrated roadmap tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Contract delivery and runtime evidence are reported separately.
+Historical Phase 11 checkpoint: the registry contained 46 milestones across Phases 1–11. This snapshot is superseded by the current 54-milestone registry above; contract delivery and runtime evidence remain separate.
 
 
 ## Phase 12 — Portable Claude workstation and account entitlement discovery
@@ -254,7 +247,7 @@ python3 tools/claude_recovery_contracts.py
 python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
-Phase 12 now has 9/9 milestones in progress and 0/8 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+Phase 12 now has 9/9 milestones in progress and 0/9 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
 
 
 ## Phase 12 P8 — account entitlement and premium-tier discovery
@@ -283,11 +276,15 @@ The template starts with unknown values and does not inspect or connect an accou
 
 
 
-## Phase 12 P9 — tier-aware dispatch evaluator
+## Phase 12 P9 — tier-aware entitlement decision evaluator
 
-P9 adds a deterministic decision-only gate on top of P8 account evidence and P7 usage recovery. It requires Opus for the advisor and Haiku for task workers, verifies fresh model/authentication/usage evidence, and blocks API or separately billed fallbacks. It does not dispatch work itself.
+P9 adds a deterministic local evaluator that decides whether a Claude subscription task is eligible, needs human review, paused, or blocked. It uses the P8 account snapshot, dated plan catalog, exact runtime model evidence, fresh authentication, and authoritative usage. It does not dispatch work or switch accounts.
 
-- [P9 account entitlement and dispatch evaluator](docs/phase-12-account-entitlements.md)
-- [Decision output schema](schemas/account-entitlement-decision.schema.json)
-- [Evaluator](tools/account_entitlement_decision.py)
+~~~bash
+python3 tools/account_entitlement_decision.py --snapshot ~/.config/ai-dev-kit/accounts/claude-primary.json --model sonnet
+python3 tests/machine/test_account_entitlement_decision.py
+~~~
 
+Authentication must be fresh (60 minutes), plan evidence within 7 days, model evidence within 24 hours, and authoritative usage within 15 minutes. Free/unsupported or separately billed plans cannot use the subscription-only route. Pro/Max/Ultra/Team tiers select conservative workload bands only; they never prove model access or raise the two-session concurrency cap. API and external-provider fallback remain disabled.
+
+See [P9 account entitlement decision contract](docs/phase-12-account-entitlements.md). P9 has 5/6 contract subphases represented (83.3%) and 0/1 live Hub dispatch integration verified. No real account was queried by this repository change.

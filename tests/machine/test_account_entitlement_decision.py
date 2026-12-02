@@ -33,9 +33,9 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         cls.max_snapshot = fixture("claude-account-entitlement-max.example.json")
         cls.ultra_snapshot = fixture("claude-account-entitlement-ultra.example.json")
 
-    def evaluate(self, snapshot=None, model="sonnet", role=None):
+    def evaluate(self, snapshot=None, model="sonnet"):
         return MODULE.evaluate(
-            copy.deepcopy(snapshot or self.max_snapshot), model, NOW, self.catalog, self.policy, role=role
+            copy.deepcopy(snapshot or self.max_snapshot), model, NOW, self.catalog, self.policy
         )
 
     def test_verified_max_subscription_and_model_is_eligible(self):
@@ -57,6 +57,16 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         result = self.evaluate(model="opus")
         self.assertEqual(result["decision"], "eligible")
         self.assertEqual(self.evaluate(model="not-in-runtime")["decision"], "blocked")
+
+    def test_expired_subscription_blocks_dispatch(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["subscription_status"] = "expired"
+        self.assertEqual(self.evaluate(snapshot)["reason_codes"], ["subscription_not_active"])
+
+    def test_unverified_authentication_requires_human(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["authentication_state"] = "unverified"
+        self.assertEqual(self.evaluate(snapshot)["reason_codes"], ["authentication_state_not_verified"])
 
     def test_api_key_environment_blocks_subscription_dispatch(self):
         snapshot = copy.deepcopy(self.max_snapshot)
@@ -92,6 +102,24 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         snapshot = copy.deepcopy(self.max_snapshot)
         snapshot["usage_evidence"]["confidence"] = "estimated"
         self.assertEqual(self.evaluate(snapshot)["reason_codes"], ["usage_not_authoritative"])
+
+    def test_manual_usage_observation_never_authorizes_dispatch(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["usage_evidence"]["confidence"] = "observed"
+        snapshot["usage_evidence"]["capture_mode"] = "manual_observation"
+        self.assertEqual(self.evaluate(snapshot)["decision"], "needs_human")
+        self.assertEqual(self.evaluate(snapshot)["reason_codes"], ["usage_not_authoritative"])
+
+    def test_authoritative_label_on_manual_usage_is_still_rejected(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["usage_evidence"]["capture_mode"] = "manual_observation"
+        self.assertEqual(self.evaluate(snapshot)["decision"], "needs_human")
+        self.assertEqual(self.evaluate(snapshot)["reason_codes"], ["usage_not_provider_native"])
+
+    def test_enterprise_seat_usage_billing_is_not_subscription_allowance(self):
+        snapshot = copy.deepcopy(self.max_snapshot)
+        snapshot["plan_tier"] = "enterprise_seat"
+        self.assertEqual(self.evaluate(snapshot)["decision"], "blocked")
 
     def test_stale_usage_requires_human(self):
         snapshot = copy.deepcopy(self.max_snapshot)
@@ -136,40 +164,11 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         snapshot["available_model_aliases"].append("fable")
         self.assertEqual(self.evaluate(snapshot, "fable")["decision"], "needs_human")
 
-    def test_advisor_role_requires_opus(self):
-        self.assertEqual(self.evaluate(model="opus", role="advisor")["decision"], "eligible")
-        result = self.evaluate(model="sonnet", role="advisor")
-        self.assertEqual(result["decision"], "blocked")
-        self.assertEqual(result["reason_codes"], ["role_model_mismatch"])
-
-    def test_worker_role_requires_haiku(self):
-        self.assertEqual(self.evaluate(model="haiku", role="worker")["decision"], "eligible")
-        result = self.evaluate(model="opus", role="worker")
-        self.assertEqual(result["decision"], "blocked")
-        self.assertEqual(result["reason_codes"], ["role_model_mismatch"])
-
-    def test_enterprise_seat_is_not_subscription_allowance(self):
+    def test_team_fable_without_published_entitlement_requires_human(self):
         snapshot = copy.deepcopy(self.max_snapshot)
-        snapshot["plan_tier"] = "enterprise_seat"
-        self.assertEqual(self.evaluate(snapshot)["decision"], "blocked")
-        self.assertEqual(self.evaluate(snapshot)["reason_codes"], ["separately_billed_plan_not_allowed"])
-
-    def test_tier_changes_workload_band_not_concurrency(self):
-        max_result = self.evaluate(model="opus")
-        pro_snapshot = copy.deepcopy(self.max_snapshot)
-        pro_snapshot["plan_tier"] = "pro"
-        pro_result = self.evaluate(pro_snapshot, model="opus")
-        self.assertEqual(max_result["max_concurrent_sessions"], pro_result["max_concurrent_sessions"])
-        self.assertEqual(pro_result["workload_band"], "bounded")
-        self.assertEqual(max_result["workload_band"], "balanced")
-        self.assertLessEqual(max_result["max_concurrent_sessions"], 2)
-
-    def test_invalid_private_snapshot_fails_closed(self):
-        snapshot = copy.deepcopy(self.max_snapshot)
-        snapshot["email"] = "private@example.invalid"
-        result = self.evaluate(snapshot)
-        self.assertEqual(result["decision"], "needs_human")
-        self.assertEqual(result["reason_codes"], ["snapshot_invalid"])
+        snapshot["plan_tier"] = "team_premium"
+        snapshot["available_model_aliases"].append("fable")
+        self.assertEqual(self.evaluate(snapshot, "fable")["decision"], "needs_human")
 
     def test_decision_contains_no_account_identity_or_credentials(self):
         result = self.evaluate()

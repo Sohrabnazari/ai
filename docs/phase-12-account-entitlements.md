@@ -151,67 +151,53 @@ The catalog deliberately does not translate plan tiers into fixed token quotas o
 Official sources and their capture date are recorded in `registry/claude-plan-entitlements.json`. See also [Claude pricing](https://claude.com/pricing), [Claude Code plan access](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [Claude Code usage and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code), and [usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work).
 
 
-## P9 — tier-aware dispatch decision evaluator
+## P9 — Tier-aware entitlement decision evaluator
 
-P9 adds a deterministic, local-only decision evaluator on top of the P8 canonical account snapshot and P7 usage/recovery contracts. It returns eligible, needs_human, paused, or blocked; it never launches a worker or dispatches a task.
+P9 consumes the P8 Claude account evidence and returns a deterministic dispatch eligibility decision. It is deliberately separate from the live AI Coding Hub scheduler.
 
-The evaluator requires:
-1. A structurally valid P8 Claude account snapshot with no identity or credential fields.
-2. A known, active, verified plan and fresh subscription-authentication evidence.
-3. No API-key environment override and a subscription authentication method.
-4. Fresh, authoritative usage evidence from /usage, Settings > Usage, or an approved team-admin source.
-5. Fresh exact model aliases observed through Claude Code /model.
-6. A model that matches the requested agent role.
+### Decision inputs and gates
 
-### Fixed role/model contract
+- Subscription status must be active or trial; expired/suspended subscriptions are blocked and unknown status requires human review.
+- Authentication must be verified and no older than 60 minutes. An API-key environment ambiguity blocks the subscription-only route.
+- Plan evidence must be verified and no older than 7 days.
+- Requested model alias must appear in the exact current Claude Code model observation, no older than 24 hours. Plan tier never grants access to Opus, Fable, or another alias.
+- Usage must be authoritative and no older than 15 minutes. Unknown/estimated usage requires human review; an authoritative limit pauses.
+- API billing and external-provider fallback are disabled. The plan catalog's maximum concurrency remains two; premium tier does not raise it.
 
-| Role | Required model | Behavior |
-|---|---|---|
-| Advisor | Opus | Any other model is blocked |
-| Worker | Haiku | Any other model is blocked |
+### Decision states
 
-There is no silent fallback to Sonnet, API billing, another provider, or another account. The caller evaluates the advisor and worker separately before scheduling work.
+| Decision | Meaning |
+|---|---|
+| eligible | Fresh authentication, active subscription, verified plan, requested model, and authoritative available usage |
+| needs_human | Missing, stale, unknown, estimated, near-limit, or ambiguous evidence |
+| paused | Authoritative usage says the limit is reached |
+| blocked | Unsupported provider/auth, API-key ambiguity, expired/suspended plan, non-subscription billing, or requested model absent from runtime evidence |
 
-### Plan and capacity behavior
+### P9 artifacts and validation
 
-Plan tiers select the catalog workload band and usage-window interpretation; they do not prove model access or multiply concurrency. The evaluator takes the fixed maximum concurrent-session ceiling from the versioned policy (2), while P13 capacity discovery may later apply stricter runtime/host limits. Pro, Max, and verified Ultra can have different workload bands and usage windows without turning published 5x/10x allowances into concurrency multipliers.
+- Decision contract: schemas/account-entitlement-decision.schema.json
+- Local evaluator: tools/account_entitlement_decision.py
+- Regression suite: tests/machine/test_account_entitlement_decision.py (26 tests)
+- CI: the existing Phase 12 entitlement workflow now compiles and runs P9 in addition to P7/P8 checks.
 
-Enterprise seat-based, Enterprise usage-based, and API PAYG are blocked by this subscription-only evaluator because their usage is separately billed or consumption-based. Team Standard/Premium require fresh organization-admin evidence and authoritative usage.
-
-### Local commands
-
-Evaluate the Opus advisor:
-
-~~~bash
-python3 tools/account_entitlement_decision.py \
-  --snapshot ~/.config/ai-dev-kit/accounts/claude-primary.json \
-  --model opus --role advisor
-~~~
-
-Evaluate a Haiku task worker:
+Run the local evaluator with a private snapshot outside Git:
 
 ~~~bash
-python3 tools/account_entitlement_decision.py \
-  --snapshot ~/.config/ai-dev-kit/accounts/claude-primary.json \
-  --model haiku --role worker
+python3 tools/account_entitlement_decision.py --snapshot ~/.config/ai-dev-kit/accounts/claude-primary.json --model sonnet
+python3 tests/machine/test_account_entitlement_decision.py
 ~~~
 
-The command emits a decision record only. The AI Coding Hub remains responsible for enforcing it before creating a worktree or starting an agent.
+The synthetic Max/Ultra/unknown fixtures are test data only. They do not represent the operator's real plan, remaining quota, authentication, or model access.
 
-### P9 implementation phases
+### P9 delivery progress
 
-| Phase | Deliverable | State |
-|---|---|---|
-| 1 | Audit P9 branch against canonical P8 PR #93 | Complete |
-| 2 | Port decision schema and evaluator without stale P8 files | Complete |
-| 3 | Enforce Opus advisor / Haiku worker role mapping | Complete |
-| 4 | Freshness, billing, Enterprise-seat and privacy regression tests | Complete |
-| 5 | CI, documentation, roadmap and evidence contract | In progress — CI pending |
-| 6 | Live account collection and AI Coding Hub dispatch integration | Planned |
+| Sub-phase | Deliverable | Artifact state | Live runtime |
+|---|---|---|---|
+| P9.1 | Reuse P8 account snapshot and dated plan catalog | Present | Not implemented |
+| P9.2 | Fresh auth, active-plan and billing-mode gates | Present | Not implemented |
+| P9.3 | Exact runtime model capability gate | Present | Not implemented |
+| P9.4 | Authoritative usage and pause/needs-human states | Present | Not implemented |
+| P9.5 | Decision schema, evaluator, 26 tests, CI and docs | Present; CI pending | Not implemented |
+| P9.6 | Hub dispatch integration and live account adapter | Planned | Not implemented |
 
-**P9 artifact phases: 5/6 complete (83.3%).** CI is pending. Live account collection and runtime dispatch integration remain 0/1 and are not claimed complete.
-
-
-## Phase 12 milestone state after P9
-
-The Phase 12 roadmap now contains 9 milestones (P1–P9): 9 in progress, 0 planned, and 0 accepted complete. This is a delivery-state count, not a code-completion percentage. P9 has 5/6 implementation artifacts staged (83.3%); CI and live AI Coding Hub integration remain pending.
+**P9 artifact coverage: 5/6 (83.3%). Live runtime integration: 0/1.** CI and owner review remain gates. No account was inspected and no provider task was dispatched.

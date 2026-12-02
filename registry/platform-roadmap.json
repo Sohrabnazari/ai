@@ -491,13 +491,13 @@
         },
         {
           "id": "P9",
-          "title": "Tier-aware dispatch decision evaluator with fixed Opus/Haiku role mapping",
+          "title": "Tier-aware entitlement decision evaluator and dispatch preflight",
           "state": "in_progress",
           "depends_on": [
             "P8",
             "P7"
           ],
-          "evidence": "feat/phase-12-p9-dispatch-evaluator-on-canonical-p8-2026-11-29"
+          "evidence": "feat/phase-12-p9-dispatch-evaluator-canonical-2026-11-29"
         }
       ]
     },

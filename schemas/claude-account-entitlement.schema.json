@@ -1,22 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/claude-account-entitlement.schema.json",
-  "title": "Local Claude subscription entitlement snapshot",
+  "title": "Claude Code account entitlement snapshot",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
-    "record_type",
-    "provider",
-    "product",
-    "plan_tier",
-    "subscription_auth_confirmed",
-    "usage_credits_enabled",
-    "ultra_verification",
-    "weekly_usage_percent",
-    "source",
-    "local_preflight",
     "snapshot_id",
+    "provider",
+    "plan_tier",
     "auth_method",
     "api_key_env_present",
     "subscription_status",
@@ -28,7 +20,15 @@
     "usage_observed_at",
     "available_model_aliases",
     "models_observed_at",
+    "ultra_verification",
     "models_source",
+    "record_type",
+    "product",
+    "subscription_auth_confirmed",
+    "usage_credits_enabled",
+    "weekly_usage_percent",
+    "source",
+    "local_preflight",
     "observed_at",
     "plan_source",
     "cli",
@@ -51,23 +51,23 @@
       "format": "date-time"
     },
     "provider": {
-      "const": "anthropic"
+      "const": "claude-code"
     },
     "plan_tier": {
       "enum": [
+        "free",
         "pro",
         "max",
         "ultra",
-        "team",
-        "enterprise",
-        "unknown",
-        "free",
         "team_standard",
         "team_premium",
         "enterprise_seat",
         "enterprise_usage_based",
         "api_payg",
-        "max_20x"
+        "unknown",
+        "max_20x",
+        "team",
+        "enterprise"
       ]
     },
     "plan_source": {
@@ -294,10 +294,10 @@
     "ultra_verification": {
       "enum": [
         "verified",
-        "temporary_limit",
+        "unverified",
         "not_applicable",
-        "unknown",
-        "unverified"
+        "temporary_limit",
+        "unknown"
       ]
     },
     "notes": {

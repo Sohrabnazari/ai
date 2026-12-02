@@ -1,21 +1,12 @@
-## Unreleased — Phase 12 P9 tier-aware entitlement dispatch evaluator
-
-- Added a deterministic local evaluator that combines P8 account authentication, active subscription, plan provenance, exact runtime model aliases and P7 authoritative usage evidence.
-- Added `eligible`, `needs_human`, `paused`, and `blocked` decisions with explicit reason codes; stale/unknown evidence fails closed.
-- Kept API and external-provider fallback disabled; Fable requires a separate usage signal and cannot reuse Claude Code quota.
-- Made the P9 output explicitly decision-only: `dispatch_authorized=false`, `capacity_check_required=true`, and Phase 13 is named as the capacity authority. P9 does not set concurrency or scale up.
-- Added a strict decision schema, synthetic decision fixture, regression tests and CI steps. Hub runtime dispatch and live account verification remain pending.
-
 # Changelog
 
-## Unreleased — Phase 12 P9 tier-aware dispatch evaluator
+## Unreleased — Phase 12 P9 entitlement decision evaluator
 
-- Ported the existing P9 decision engine onto the canonical P8 PR #93 branch without copying its divergent P8 foundation.
-- Added a versioned decision output schema and deterministic eligibility evaluator using P8 plan/capability evidence and P7 authoritative usage gates.
-- Enforced advisor=Opus and worker=Haiku; role/model mismatches are blocked without silent fallback.
-- Added active-subscription, P8 snapshot validation, Enterprise seat/API billing exclusion, freshness and privacy checks.
-- Added regression coverage for role mapping, Enterprise billing, workload-band changes without concurrency scaling, and invalid private snapshots.
-- Updated Phase 12 milestone/roadmap counts to include P9; CI and Hub runtime integration remain pending.
+- Ported the existing P9 deterministic Claude subscription evaluator onto the canonical P8 entitlement branch without importing its 54-commit divergent history.
+- Added a strict decision schema and 26 regression tests for plan, authentication, model, usage freshness, subscription status, Ultra verification, and no-fallback behavior.
+- Added explicit active/trial subscription and verified-authentication checks before a subscription dispatch can be considered eligible.
+- Added CI compile, schema, regression, and synthetic CLI smoke-test steps.
+- The evaluator remains local-only and does not dispatch work or inspect live account credentials.
 
 ## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
 

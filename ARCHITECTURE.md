@@ -131,6 +131,6 @@ The policy prefers an already connected eligible subscription. It prohibits quot
 See [P8 account entitlement plan](docs/phase-12-account-entitlements.md), [snapshot schema](schemas/account-entitlement-snapshot.schema.json), and [routing policy](registry/account-entitlement-routing-policy.json).
 
 
-### Tier-aware dispatch decision evaluator (Phase 12 P9)
+## Phase 12 P9 — entitlement decision evaluation
 
-P9 evaluates a local P8 Claude entitlement snapshot against the dated plan catalog, P8 freshness policy, exact model evidence, and P7 authoritative usage evidence. It returns a decision record only; the AI Coding Hub must enforce the result before starting a worker. The advisor role is fixed to Opus and the worker role to Haiku. Unknown/stale evidence, separately billed Enterprise seats, API billing, role/model mismatch, or missing subscription access fails closed. Plan tier selects a workload band but never increases concurrency or proves model access. See the P9 account entitlement evaluator in docs/phase-12-account-entitlements.md.
+P9 evaluates the local Claude subscription snapshot against the P8 plan catalog, exact runtime model observation, authentication freshness, and authoritative usage evidence. It returns eligible, needs_human, paused, or blocked; it never dispatches work. API and external-provider fallback remain disabled, and the conservative two-session concurrency cap is unchanged. Live account collection and dispatch remain in the separate AI Coding Hub runtime.
