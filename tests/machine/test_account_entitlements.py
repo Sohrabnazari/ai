@@ -1,147 +1,112 @@
 #!/usr/bin/env python3
-"""Regression tests for privacy-safe subscription entitlement discovery."""
+"""Regression tests for provider account entitlement inventory and routing gates."""
 import copy
 import json
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-import account_entitlements as contracts
+import account_entitlements as entitlements
 
 
-def load_fixture(name):
-    return json.loads((ROOT / "tests/platform/fixtures" / name).read_text(encoding="utf-8"))
-
-
-def observed_fixture(name="account-entitlement-premium.example.json"):
-    snapshot = load_fixture(name)
-    # Unit tests exercise the observed-snapshot path with synthetic values only.
-    snapshot["snapshot_kind"] = "observed"
-    return snapshot
-
-
-def policy():
-    return json.loads((ROOT / "registry/account-entitlement-policy.json").read_text(encoding="utf-8"))
-
-
-def claude_policy():
-    return json.loads((ROOT / "registry/claude-routing-policy.json").read_text(encoding="utf-8"))
-
-
-NOW = datetime(2026, 11, 29, 13, 0, tzinfo=timezone.utc)
+def fixture():
+    return json.loads((ROOT / "tests/platform/fixtures/account-entitlements.synthetic.json").read_text(encoding="utf-8"))
 
 
 class AccountEntitlementTests(unittest.TestCase):
-    def test_synthetic_verified_snapshot_is_valid(self):
-        self.assertTrue(contracts.validate_snapshot(load_fixture("account-entitlement-premium.example.json")))
+    def test_schema_and_empty_template_are_versioned_and_private(self):
+        schema = json.loads((ROOT / "schemas/account-entitlement-inventory.schema.json").read_text(encoding="utf-8"))
+        template = json.loads((ROOT / "registry/account-entitlements.example.json").read_text(encoding="utf-8"))
+        self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
+        self.assertFalse(schema["additionalProperties"])
+        self.assertEqual(entitlements.validate_inventory(template)["account_count"], 0)
+        self.assertEqual(template["storage_scope"], "local_private")
 
-    def test_synthetic_fixture_never_counts_as_live_account_evidence(self):
-        snapshot = load_fixture("account-entitlement-premium.example.json")
-        self.assertEqual(contracts.eligible_capabilities(snapshot, policy(), claude_policy(), NOW), [])
+    def test_synthetic_account_inventory_validates(self):
+        result = entitlements.validate_inventory(fixture())
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["account_count"], 1)
+        self.assertEqual(result["providers"], ["openai"])
 
-    def test_verified_entitlements_are_eligible_for_enabled_selected_account(self):
-        snapshot = observed_fixture()
-        eligible = contracts.eligible_capabilities(snapshot, policy(), claude_policy(), NOW)
-        self.assertEqual(eligible, ["model:haiku", "model:opus", "model:sonnet"])
-        self.assertNotIn("parallel_sessions:2", eligible)
+    def test_unknown_plan_tier_is_never_account_eligible(self):
+        data = fixture()["accounts"][0]
+        data["plan_tier"] = "unknown"
+        data["tier_evidence"] = {"source": "unknown", "confidence": "unknown", "observed_at": "2026-11-29T17:00:00Z"}
+        result = entitlements.evaluate_account(data, "example-model")
+        self.assertFalse(result["account_eligible"])
+        self.assertIn("plan_tier_unverified", result["reasons"])
 
-    def test_premium_tier_alone_does_not_grant_capabilities(self):
-        snapshot = observed_fixture("account-entitlement-unknown.example.json")
-        snapshot["selected_for_execution"] = True
-        snapshot["plan"].update({
-            "status": "unverified", "tier_class": "premium",
-            "display_name": "User-reported premium", "evidence_source": "operator_confirmed"
-        })
-        snapshot["runtime_compatibility"].update({
-            "evidence_state": "passed", "adapter_version": "test",
-            "tested_at": "2026-11-29T12:00:00Z", "evidence_ref": "synthetic-runtime"
-        })
-        self.assertEqual(contracts.eligible_capabilities(snapshot, policy(), claude_policy(), NOW), [])
+    def test_verified_plan_and_model_do_not_imply_quota(self):
+        data = fixture()["accounts"][0]
+        result = entitlements.evaluate_account(data, "example-model", now=datetime(2026, 11, 29, 17, 5, tzinfo=timezone.utc))
+        self.assertTrue(result["account_eligible"])
+        self.assertFalse(result["dispatch_eligible"])
+        self.assertIn("authoritative_available_quota_missing", result["reasons"])
 
-    def test_operator_confirmation_cannot_verify_plan(self):
-        snapshot = observed_fixture()
-        snapshot["plan"]["evidence_source"] = "operator_confirmed"
-        with self.assertRaisesRegex(contracts.ContractError, "Only provider-documented"):
-            contracts.validate_snapshot(snapshot)
+    def test_authoritative_fresh_available_quota_allows_dispatch(self):
+        data = fixture()["accounts"][0]
+        data["quota"] = {"state": "available", "source": "official_account_api", "confidence": "authoritative", "observed_at": "2026-11-29T17:00:00Z", "remaining_units": 100, "unit": "provider-reported-units"}
+        result = entitlements.evaluate_account(data, "example-model", now=datetime(2026, 11, 29, 17, 5, tzinfo=timezone.utc))
+        self.assertTrue(result["account_eligible"])
+        self.assertTrue(result["dispatch_eligible"])
 
-    def test_operator_confirmation_cannot_unlock_capability(self):
-        snapshot = observed_fixture()
-        snapshot["entitlements"][0].update({
-            "evidence_source": "operator_confirmed", "evidence_state": "verified"
-        })
-        with self.assertRaisesRegex(contracts.ContractError, "Operator confirmation"):
-            contracts.validate_snapshot(snapshot)
+    def test_estimated_quota_cannot_allow_dispatch(self):
+        data = fixture()["accounts"][0]
+        data["quota"] = {"state": "available", "source": "provider_cli", "confidence": "estimated", "observed_at": "2026-11-29T17:00:00Z"}
+        result = entitlements.evaluate_account(data, "example-model", now=datetime(2026, 11, 29, 17, 5, tzinfo=timezone.utc))
+        self.assertFalse(result["dispatch_eligible"])
 
-    def test_unselected_account_is_not_eligible(self):
-        snapshot = observed_fixture()
-        snapshot["selected_for_execution"] = False
-        self.assertEqual(contracts.eligible_capabilities(snapshot, policy(), claude_policy(), NOW), [])
+    def test_stale_quota_cannot_allow_dispatch(self):
+        data = fixture()["accounts"][0]
+        data["quota"] = {"state": "available", "source": "official_account_api", "confidence": "authoritative", "observed_at": "2026-11-27T17:00:00Z"}
+        result = entitlements.evaluate_account(data, "example-model", now=datetime(2026, 11, 29, 17, 5, tzinfo=timezone.utc))
+        self.assertFalse(result["dispatch_eligible"])
+        self.assertIn("quota_signal_stale_or_future_dated", result["reasons"])
 
-    def test_disconnected_account_is_not_eligible(self):
-        snapshot = observed_fixture()
-        snapshot["account_state"] = "disconnected"
-        snapshot["selected_for_execution"] = False
-        self.assertEqual(contracts.eligible_capabilities(snapshot, policy(), claude_policy(), NOW), [])
+    def test_api_metered_account_is_not_subscription_eligible(self):
+        data = fixture()["accounts"][0]
+        data["billing_mode"] = "api_metered"
+        result = entitlements.evaluate_account(data, "example-model")
+        self.assertFalse(result["account_eligible"])
+        self.assertIn("billing_mode_not_allowed", result["reasons"])
 
-    def test_api_billing_cannot_replace_claude_subscription(self):
-        snapshot = observed_fixture()
-        snapshot["auth_mode"] = "api_key"
-        snapshot["billing_mode"] = "api_metered"
-        self.assertEqual(contracts.eligible_capabilities(snapshot, policy(), claude_policy(), NOW), [])
+    def test_disabled_or_unknown_model_is_not_eligible(self):
+        data = fixture()["accounts"][0]
+        data["capabilities"][0]["status"] = "unknown"
+        result = entitlements.evaluate_account(data, "example-model")
+        self.assertFalse(result["account_eligible"])
+        self.assertIn("model_access_not_verified", result["reasons"])
 
-    def test_future_snapshot_is_not_eligible(self):
-        snapshot = observed_fixture()
-        snapshot["observed_at"] = "2026-11-30T00:00:00Z"
-        snapshot["expires_at"] = "2026-12-01T00:00:00Z"
-        self.assertEqual(contracts.eligible_capabilities(snapshot, policy(), claude_policy(), NOW), [])
+    def test_expired_authentication_is_not_eligible(self):
+        data = fixture()["accounts"][0]
+        data["authentication"]["status"] = "expired"
+        result = entitlements.evaluate_account(data, "example-model")
+        self.assertFalse(result["account_eligible"])
+        self.assertIn("authentication_unverified", result["reasons"])
 
-    def test_unknown_account_and_plan_fail_closed(self):
-        snapshot = load_fixture("account-entitlement-unknown.example.json")
-        self.assertEqual(contracts.eligible_capabilities(snapshot, policy(), claude_policy(), NOW), [])
+    def test_duplicate_account_refs_are_rejected(self):
+        data = fixture()
+        data["accounts"].append(copy.deepcopy(data["accounts"][0]))
+        with self.assertRaisesRegex(entitlements.InventoryError, "Duplicate account_ref"):
+            entitlements.validate_inventory(data)
 
-    def test_stale_or_expired_snapshot_is_not_eligible(self):
-        snapshot = observed_fixture()
-        self.assertEqual(
-            contracts.eligible_capabilities(
-                snapshot, policy(), claude_policy(), datetime(2026, 12, 2, tzinfo=timezone.utc)
-            ),
-            []
-        )
+    def test_sensitive_account_fields_are_rejected(self):
+        data = fixture()
+        data["accounts"][0]["authentication"]["api_key"] = "secret"
+        with self.assertRaisesRegex(entitlements.InventoryError, "Sensitive field"):
+            entitlements.validate_inventory(data)
 
-    def test_disabled_provider_is_not_eligible_even_with_premium_entitlements(self):
-        snapshot = observed_fixture()
-        snapshot["provider_id"] = "grok-build"
-        self.assertEqual(contracts.eligible_capabilities(snapshot, policy(), claude_policy(), NOW), [])
-
-    def test_model_not_enabled_by_claude_policy_is_not_eligible(self):
-        snapshot = observed_fixture()
-        routing = claude_policy()
-        routing["models"] = [model for model in routing["models"] if model["alias"] != "opus"]
-        self.assertNotIn(
-            "model:opus",
-            contracts.eligible_capabilities(snapshot, policy(), routing, NOW)
-        )
-
-    def test_credentials_and_raw_account_identifiers_are_rejected(self):
-        snapshot = observed_fixture()
-        snapshot["access_token"] = "never-store"
-        with self.assertRaisesRegex(contracts.ContractError, "Sensitive field"):
-            contracts.validate_snapshot(snapshot)
-
-    def test_email_like_account_identifier_is_rejected(self):
-        snapshot = observed_fixture()
-        snapshot["plan"]["display_name"] = "sohrab@example.com"
-        with self.assertRaisesRegex(contracts.ContractError, "Email-like"):
-            contracts.validate_snapshot(snapshot)
-
-    def test_duplicate_capability_ids_are_rejected(self):
-        snapshot = observed_fixture()
-        snapshot["entitlements"].append(copy.deepcopy(snapshot["entitlements"][0]))
-        with self.assertRaisesRegex(contracts.ContractError, "Duplicate capability"):
-            contracts.validate_snapshot(snapshot)
+    def test_template_creation_refuses_overwrite_and_sets_private_mode(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "private" / "inventory.json"
+            entitlements.write_template(path)
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            with self.assertRaisesRegex(entitlements.InventoryError, "Refusing to overwrite"):
+                entitlements.write_template(path)
 
 
 if __name__ == "__main__":

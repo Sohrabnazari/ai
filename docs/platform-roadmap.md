@@ -344,3 +344,41 @@ xychart-beta
   y-axis "Milestones" 0 --> 24
   bar [1, 6, 23, 24]
 ~~~
+
+
+## Phase 13 — Provider account entitlement discovery and routing
+
+Phase 13 adds a privacy-safe, provider-neutral inventory of the operator's actual account plans, authentication status, explicit model/feature access, billing mode, and independently sourced quota state. It reuses Phase 11 routing and Phase 12 P7 recovery; it does not create a second usage ledger.
+
+| Milestone | Scope | State |
+|---|---|---|
+| M1 | Account inventory schema and local-private template | In progress |
+| M2 | Plan tier and subscription evidence | In progress |
+| M3 | Explicit model/feature entitlement evidence | In progress |
+| M4 | Official provider account/quota adapters | Planned |
+| M5 | Fail-closed eligibility evaluator | In progress |
+| M6 | Local inventory, CLI discovery, and guided plan-tier capture | Draft PR #107 |
+
+Phase 13 has 6 subphases. Five have repository contract/tooling artifacts (83.3%); M4 remains planned because provider-supported account entitlement/quota sources must be verified before building adapters. M6's local discovery extension is in draft PR #107; CI and owner review are pending. Real account records imported: 0. Live account adapters verified: 0.
+
+See [account entitlement discovery](account-entitlement-discovery.md), [inventory schema](../schemas/account-entitlement-inventory.schema.json), and [example template](../registry/account-entitlements.example.json).
+
+### Integrated roadmap counts after Phase 13 registration
+
+| State | Milestones | Share |
+|---|---:|---:|
+| Merged | 1 | 1.7% |
+| Open stacked draft PR | 7 | 11.9% |
+| In progress | 26 | 44.1% |
+| Planned | 25 | 42.4% |
+| **Total** | **59** | **100%** |
+
+```mermaid
+xychart-beta
+  title "Platform milestones by delivery state"
+  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
+  y-axis "Milestones" 0 --> 27
+  bar [1, 7, 26, 25]
+```
+
+These are milestone counts, not effort-weighted progress. Account-tier artifacts do not prove real subscription access or available quota.

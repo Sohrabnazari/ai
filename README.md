@@ -214,7 +214,7 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 8 milestones: P1–P8 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. The P7 recovery contracts are in PR #81. P8 adds account entitlement and premium-tier discovery contracts; consolidate the competing P5/P6 drafts before merge.
+Phase 12 tracks 7 milestones: P1–P7 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. This branch stacks on P6 variant #77 and adds P7 recovery contracts; consolidate the competing P5/P6 drafts before merge.
 
 
 ### Phase 12 P4 — cross-platform bootstrap
@@ -228,9 +228,9 @@ python3 installer/bootstrap.py apply
 python3 installer/bootstrap.py upgrade
 ```
 
-The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#eight-milestones).
+The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), Homebrew on macOS, and WinGet on Windows. It only executes fixed argument arrays through the detected package manager after the explicit `apply` command. It does not use shell execution, download-and-execute scripts, inspect Claude authentication, or transfer credentials. The `upgrade` subcommand prints Homebrew, WinGet, or native-installer update commands without executing them. On Linux, the official native Claude Code installer is shown as a manual step rather than piped into a shell by this tool. See [Phase 12 plan](docs/phase-12-portable-claude-runtime.md#seven-milestones).
 
-P4 is **in progress**; Phase 12 has 8/8 milestones in progress and 0/8 accepted complete. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
+P4 is now **in progress**; Phase 12 has 4/7 milestones in progress and 3/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
 
 
 ### Phase 12 P6 — Claude Code runtime compatibility
@@ -254,16 +254,27 @@ python3 tools/claude_recovery_contracts.py
 python3 tests/machine/test_claude_recovery_contracts.py
 ~~~
 
-Phase 12 now has 8/8 milestones in progress and 0/8 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
+Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
 
 
-### Phase 12 P8 — account entitlement and premium-tier discovery
+## Phase 13 — Account entitlement-aware routing
 
-P8 defines how the runtime identifies connected provider accounts, verifies plan metadata through documented provider-native sources, and evaluates each model/feature entitlement independently. Premium tier labels alone never grant capabilities. Unknown or stale evidence fails closed; account references are opaque and pinned per run.
+The provider-neutral account inventory records plan tier, authentication, model/feature access, billing mode, and quota evidence without storing account IDs or credentials. Unknown or stale entitlement data fails closed. The inventory remains local-private.
 
-- [P8 design and six-sub-phase plan](docs/phase-12-account-entitlement-discovery.md)
-- [Account entitlement snapshot schema](schemas/account-entitlement-snapshot.schema.json)
-- [Account entitlement policy](registry/account-entitlement-policy.json)
-- [Snapshot validator and capability evaluator](tools/account_entitlements.py)
+Run the read-only local CLI doctor, then record exact plan details from each provider's own account UI:
 
-The checked-in examples are synthetic. No real account, subscription tier, credentials, or quota was inspected. P8 contract progress: 4/6 sub-phases complete (66.7%); live account discovery: 0 providers verified.
+```bash
+python3 tools/account_entitlement_discovery.py doctor
+python3 tools/account_entitlement_discovery.py capture --provider openai
+python3 tools/account_entitlement_discovery.py capture --provider anthropic
+python3 tools/account_entitlement_discovery.py capture --provider xai
+python3 tools/account_entitlement_discovery.py capture --provider cursor
+python3 tools/account_entitlement_discovery.py capture --provider google
+python3 tools/account_entitlement_discovery.py report
+```
+
+The doctor checks executable presence only. It does not run CLIs, inspect authentication, read credentials, or infer plan tiers. The guided capture records operator-observed plan/model evidence, self-reported authentication, and unknown quota by default. The report separates account eligibility from dispatch eligibility; a paid tier does not prove available quota.
+
+The default local inventory is `~/.config/ai-dev-kit/account-entitlements.json`. Never commit a populated inventory. See [account entitlement discovery](docs/account-entitlement-discovery.md).
+
+Phase 13 has six subphases: five of six (83.3%) have implementation artifacts; none is accepted complete. Official provider account/quota adapters remain planned, and no real account or premium tier has been inspected by CI. M6 is a provisional draft candidate in PR #107; canonical account inventory/entitlement ownership must be resolved in PR #109 before merge or runtime integration. M6 is a provisional draft candidate in PR #107; canonical account inventory/entitlement ownership must be resolved in PR #109 before merge or runtime integration.

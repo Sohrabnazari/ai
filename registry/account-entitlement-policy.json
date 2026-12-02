@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "policy_id": "account-entitlement-discovery-v1",
+  "policy_id": "provider-account-entitlement-routing-v1",
   "snapshot_max_age_hours": 24,
   "allowed_evidence_sources": [
     "provider_documented_cli",
@@ -58,5 +58,27 @@
     "store_private_usage_exports": false,
     "use_local_opaque_account_reference": true,
     "synthetic_fixtures_only_in_public_repository": true
-  }
+  },
+  "default_decision": "deny",
+  "require_verified_authentication": true,
+  "require_verified_plan_tier": true,
+  "require_explicit_capability_evidence": true,
+  "require_authoritative_available_quota_for_dispatch": true,
+  "max_quota_signal_age_hours": 24,
+  "allow_unknown_plan_tier": false,
+  "allow_unknown_model_access": false,
+  "allow_api_metered_as_subscription": false,
+  "allow_automatic_account_switching": false,
+  "allow_credential_export": false,
+  "human_approval_required_for_account_linking": true,
+  "human_approval_required_for_plan_or_billing_changes": true,
+  "allowed_subscription_states": [
+    "active",
+    "trial"
+  ],
+  "allowed_billing_modes": [
+    "subscription",
+    "included",
+    "local"
+  ]
 }

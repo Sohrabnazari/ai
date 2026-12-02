@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately. Phase 13 adds provider-neutral account entitlement discovery; private account inventories remain local-only.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -488,6 +488,47 @@
             "P7"
           ],
           "evidence": "feat/phase-12-p8-offline-first-entitlements-2026-11-29"
+        }
+      ]
+    },
+    {
+      "id": "provider-account-entitlements",
+      "name": "Provider Account Entitlement Discovery & Routing (Phase 13)",
+      "items": [
+        {
+          "id": "M1",
+          "title": "Privacy-safe cross-provider account inventory schema",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
+        },
+        {
+          "id": "M2",
+          "title": "Plan-tier and subscription-state evidence model",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
+        },
+        {
+          "id": "M3",
+          "title": "Explicit model and feature entitlement evidence",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
+        },
+        {
+          "id": "M4",
+          "title": "Official provider account and quota source adapters",
+          "state": "planned"
+        },
+        {
+          "id": "M5",
+          "title": "Fail-closed account and dispatch eligibility",
+          "state": "in_progress",
+          "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
+        },
+        {
+          "id": "M6",
+          "title": "Local inventory, CLI discovery, and guided plan-tier capture",
+          "state": "draft_pr",
+          "evidence": "PR #107"
         }
       ]
     },
@@ -1508,9 +1549,9 @@
   ],
   "state_counts": {
     "merged": 1,
-    "draft_pr": 14,
-    "in_progress": 68,
-    "planned": 76,
+    "draft_pr": 15,
+    "in_progress": 72,
+    "planned": 77,
     "complete": 3
   }
 }
