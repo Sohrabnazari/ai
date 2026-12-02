@@ -1,0 +1,333 @@
+{
+  "$schema": "../schemas/platform-roadmap.schema.json",
+  "schema_version": "1.0.0",
+  "updated_at": "2026-11-29",
+  "repository": "Sohrabnazari/ai",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages.",
+  "tracks": [
+    {
+      "id": "template-foundation",
+      "name": "Reusable AI template repository",
+      "items": [
+        {
+          "id": "F1",
+          "title": "Repository foundation",
+          "state": "merged",
+          "evidence": "main"
+        }
+      ]
+    },
+    {
+      "id": "template-engineering",
+      "name": "Template engineering and distribution",
+      "items": [
+        {
+          "id": "F2",
+          "title": "Shared engineering core",
+          "state": "draft_pr",
+          "evidence": "PR #1",
+          "depends_on": [
+            "F1"
+          ]
+        },
+        {
+          "id": "F3",
+          "title": "Provider integrations",
+          "state": "draft_pr",
+          "evidence": "PR #2",
+          "depends_on": [
+            "F2"
+          ]
+        },
+        {
+          "id": "F4",
+          "title": "Capability pack contracts",
+          "state": "draft_pr",
+          "evidence": "PR #3",
+          "depends_on": [
+            "F3"
+          ]
+        },
+        {
+          "id": "F5",
+          "title": "Safe dependency-aware installer",
+          "state": "draft_pr",
+          "evidence": "PR #4",
+          "depends_on": [
+            "F4"
+          ]
+        },
+        {
+          "id": "F6",
+          "title": "Installer regression and rollback safety",
+          "state": "draft_pr",
+          "evidence": "PR #5",
+          "depends_on": [
+            "F5"
+          ]
+        },
+        {
+          "id": "F7",
+          "title": "Remote AI Hub architecture",
+          "state": "draft_pr",
+          "evidence": "PR #6",
+          "depends_on": [
+            "F6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "global-brain",
+      "name": "Global Brain",
+      "items": [
+        {
+          "id": "B1",
+          "title": "Domain taxonomy and source-of-truth policy",
+          "state": "planned"
+        },
+        {
+          "id": "B2",
+          "title": "Knowledge metadata and provenance schema",
+          "state": "planned"
+        },
+        {
+          "id": "B3",
+          "title": "Immutable source ingestion and deduplication",
+          "state": "planned"
+        },
+        {
+          "id": "B4",
+          "title": "Replaceable retrieval and indexing abstraction",
+          "state": "planned"
+        },
+        {
+          "id": "B5",
+          "title": "Project Brain contract and isolation",
+          "state": "planned"
+        },
+        {
+          "id": "B6",
+          "title": "Reviewed knowledge harvesting and promotion",
+          "state": "planned"
+        },
+        {
+          "id": "B7",
+          "title": "Versioned skill, agent, and template registries",
+          "state": "planned"
+        },
+        {
+          "id": "B8",
+          "title": "Backup, export, retention, and deletion lifecycle",
+          "state": "planned"
+        }
+      ]
+    },
+    {
+      "id": "engineering-os",
+      "name": "Engineering OS",
+      "items": [
+        {
+          "id": "E1",
+          "title": "Project and initiative registry",
+          "state": "planned"
+        },
+        {
+          "id": "E2",
+          "title": "Task and dependency state machine",
+          "state": "planned"
+        },
+        {
+          "id": "E3",
+          "title": "Ownership claims and concurrency scheduler",
+          "state": "planned"
+        },
+        {
+          "id": "E4",
+          "title": "Planning and advisor approval workflow",
+          "state": "planned"
+        },
+        {
+          "id": "E5",
+          "title": "Verification and evidence pipeline",
+          "state": "planned"
+        },
+        {
+          "id": "E6",
+          "title": "Approval inbox bound to action hashes",
+          "state": "planned"
+        },
+        {
+          "id": "E7",
+          "title": "Derived board, roadmap, and progress views",
+          "state": "planned"
+        },
+        {
+          "id": "E8",
+          "title": "Hub orchestration integration",
+          "state": "planned"
+        },
+        {
+          "id": "E9",
+          "title": "Reviewed knowledge harvesting",
+          "state": "planned"
+        }
+      ]
+    },
+    {
+      "id": "remote-ai-hub",
+      "name": "Remote AI Coding Hub runtime",
+      "items": [
+        {
+          "id": "H0",
+          "title": "Provider execution and worker isolation spikes",
+          "state": "planned"
+        },
+        {
+          "id": "H1",
+          "title": "Control-plane API, identity, durable state, and audit",
+          "state": "planned",
+          "depends_on": [
+            "H0"
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Persistent workspace and isolated worker runtime",
+          "state": "planned",
+          "depends_on": [
+            "H1"
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "Model gateway and first provider adapter",
+          "state": "planned",
+          "depends_on": [
+            "H2"
+          ]
+        },
+        {
+          "id": "H4",
+          "title": "Orchestration, review, verification, and approvals",
+          "state": "planned",
+          "depends_on": [
+            "H3",
+            "E2",
+            "E5",
+            "E6"
+          ]
+        },
+        {
+          "id": "H5",
+          "title": "Operator UI/CLI and observability",
+          "state": "planned",
+          "depends_on": [
+            "H4"
+          ]
+        },
+        {
+          "id": "H6",
+          "title": "Threat model, adversarial tests, recovery, and limited release",
+          "state": "planned",
+          "depends_on": [
+            "H5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "universal-ai-platform",
+      "name": "Universal AI Development Platform",
+      "items": [
+        {
+          "id": "U1",
+          "title": "Phase 0 — Product contracts, operating modes, autonomy and policy boundaries",
+          "state": "planned",
+          "depends_on": [
+            "F7"
+          ]
+        },
+        {
+          "id": "U2",
+          "title": "Phase 1 — Project/task dashboard and derived analytics",
+          "state": "planned",
+          "depends_on": [
+            "U1",
+            "E1",
+            "E2",
+            "E7"
+          ]
+        },
+        {
+          "id": "U3",
+          "title": "Phase 2 — Integration gateway, local companion and external sessions",
+          "state": "planned",
+          "depends_on": [
+            "U1",
+            "F3",
+            "H0"
+          ]
+        },
+        {
+          "id": "U4",
+          "title": "Phase 3 — Hierarchical autonomy policy engine and approvals",
+          "state": "planned",
+          "depends_on": [
+            "U1",
+            "E6",
+            "H1"
+          ]
+        },
+        {
+          "id": "U5",
+          "title": "Phase 4 — Managed agent adapters and isolated execution",
+          "state": "planned",
+          "depends_on": [
+            "U3",
+            "U4",
+            "H2",
+            "H3"
+          ]
+        },
+        {
+          "id": "U6",
+          "title": "Phase 5 — Workflow templates, scheduling, verification and review",
+          "state": "planned",
+          "depends_on": [
+            "U5",
+            "E2",
+            "E5",
+            "H4"
+          ]
+        },
+        {
+          "id": "U7",
+          "title": "Phase 6 — Security hardening, analytics, observability and recovery",
+          "state": "planned",
+          "depends_on": [
+            "U2",
+            "U3",
+            "U4",
+            "U6",
+            "H6"
+          ]
+        },
+        {
+          "id": "U8",
+          "title": "Phase 7 — Highly autonomous policy-controlled development lifecycle",
+          "state": "planned",
+          "depends_on": [
+            "U6",
+            "U7"
+          ]
+        }
+      ]
+    }
+  ],
+  "state_counts": {
+    "merged": 1,
+    "draft_pr": 6,
+    "planned": 32
+  }
+}
