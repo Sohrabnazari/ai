@@ -1,6 +1,8 @@
 {
   "frontend-workflow": "skills/frontend-workflow",
   "review-loop": "skills/review-loop",
+  "multi-agent-evaluation": "skills/multi-agent-evaluation",
+  "agent-toolchain-integration": "skills/agent-toolchain-integration",
   "supervised-feature-development": "skills/supervised-feature-development",
   "supervised-bug-investigation": "skills/supervised-bug-investigation",
   "supervised-code-review": "skills/supervised-code-review",
