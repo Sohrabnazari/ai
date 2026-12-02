@@ -251,6 +251,28 @@ Do not skip directly from a passing synthetic fixture to live provider execution
 - Gives future agents a concrete integration order while preserving P7/P8/P9/P13 ownership.
 - Makes the difference between a documented source, an offline contract, a verified adapter and live operational evidence measurable.
 
+## 13. Cost-aware multi-provider routing and subscription-aware subagents
+
+The December 2 usage/cost discussion adds an operating-policy layer to the existing P8/Q5/P13 provider evidence and P9 dispatch authority. It is documented in [Cost-Aware Multi-Provider Agent Orchestration](cost-aware-multi-provider-agent-routing.md).
+
+This is an extension of the existing provider routing and capacity contracts, not a second router, scheduler, usage ledger or account inventory.
+
+The operator's current planning context is Claude Pro ($20/month) plus a Grok subscription ($30/month), alongside a historical coding-agent usage report and operator-supplied API price/benchmark comparisons. Those inputs are dated observations, not verified provider invoices, API entitlements, current model prices or reproducible benchmark evidence.
+
+The guide defines:
+- Subscription-backed Claude/Grok product usage separately from API-metered GPT/Claude/Grok/Qwen calls and local inference.
+- A cheap-first, task/risk-aware worker strategy with Claude as supervisor and Grok as an optional independent reviewer/research lane.
+- Model escalation only after a bounded worker fails, uncertainty remains or task risk requires stronger reasoning.
+- Per-task budgets, monthly API caps, no auto-top-up, no silent subscription-to-API fallback and no account/quota pooling.
+- A dashboard extension over existing Hub UsageEvent/AuditEvent contracts, including cost per accepted task, model benchmark provenance, account evidence, workflow state and autonomy mode.
+- Supervised, semi-autonomous and highly autonomous operating profiles enforced by the Hub/worker host rather than prompt text.
+- A golden-task evaluation method that compares quality, rework, latency and actual cost per accepted outcome.
+- A staged implementation plan: audit, registry/policy contracts, shadow routing, bounded worker execution, dashboard/evaluation and supervised pilot.
+
+The supplied weekly report's aggregate (10,270,645,412 displayed tokens and $1,826.55) and the supplied model price/benchmark tables remain operator-provided inputs. Reconcile them with provider invoices and documented sources before using them for production routing. In particular, cache-read token accounting, subscription allowances and API billing must not be conflated.
+
+**Implementation boundary:** begin with documentation/registry/policy reconciliation and shadow routing. Do not activate paid APIs, scrape private subscription pages, alter credentials, buy local hardware or claim model quality until the operator approves and measured evidence exists.
+
 ## 8. Implementation-agent execution contract
 
 A future agent using this document must:
