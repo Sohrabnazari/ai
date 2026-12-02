@@ -18,7 +18,7 @@ Inputs: [environment inventory](environment-inventory.md), [compatibility matrix
 | Decision | Options | Why it blocks |
 | --- | --- | --- |
 | `advisorModel` policy | Decided 2026-12-02: user-level setting, not written by packs or the installer | Resolved, see audit finding 6 |
-| Default model | Keep `haiku` as the user default, or follow the pack's `opus` default | Audit finding 7. It changes what every new session costs |
+| Default model | Decided 2026-12-02: keep `haiku` as the user default, and let installed projects use the pack's `opus` lead | Resolved, see audit finding 7 |
 | Node.js line | Stay on v26 or move the default to another line | Check each project's `engines` field first |
 | Is T3 Code used? | Yes or no, and its version | The OpenCode minimum version for T3 Code is unconfirmed |
 
