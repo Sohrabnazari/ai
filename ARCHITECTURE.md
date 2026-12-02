@@ -1,8 +1,8 @@
 # Architecture
 
-This repository is the source for shared AI instructions and reusable engineering capability packs. It is not a project checkout, and it is not copied wholesale into a target.
+This repository is the reusable distribution plane for shared AI engineering instructions, contracts, capability packs, provider projections, project templates, and safe project-template installation. It is not a project checkout, personal Brain data dump, or remote runtime deployment.
 
-## Layers
+## Repository layers
 
 | Layer | Path | Owns |
 |---|---|---|
@@ -19,7 +19,7 @@ Terra, Sol and Luna are roles, not providers. Shared engineering rules have one 
 
 ## Pack catalog and dependencies
 
-The registry is registry/packs.json. Every registered pack has a manifest validated by schemas/pack.schema.json and tests/packs/validate.py.
+The registry is `registry/packs.json`. Every registered pack has a manifest validated by `schemas/pack.schema.json` and `tests/packs/validate.py`.
 
 - frontend: reusable frontend workflows and templates.
 - review-loop: review and evidence workflows; declares frontend as a dependency.
@@ -29,14 +29,14 @@ The dependency graph is acyclic. The safe installer resolves dependencies recurs
 
 ## Safe installer ownership model
 
-The safe manager is installer/manage.py. It is intentionally separate from the legacy copy-into.sh during migration.
+The safe manager is `installer/manage.py`. It is intentionally separate from the legacy `copy-into.sh` during migration.
 
 | Strategy | Behavior |
 |---|---|
 | create-if-missing | Never overwrites an existing destination |
 | replace-if-unmodified | Updates only when the current SHA-256 matches the lockfile's last installed hash; otherwise reports conflict |
 
-Pack files are staged under .ai/vendor/packs/<pack-id>/. The project lockfile is .ai/lock.json; backups are stored under .ai/backups/<UTC timestamp>/.
+Pack files are staged under `.ai/vendor/packs/<pack-id>/`. The project lockfile is `.ai/lock.json`; backups are stored under `.ai/backups/<UTC timestamp>/`.
 
 The manager supports plan, dry-run install, explicit install --apply, status and rollback. It rejects path traversal, duplicate destinations, unknown packs, dependency cycles, unowned existing files, and locally modified or symlinked managed paths. A conflict aborts before any write. Apply uses temporary files, backups and atomic replacement.
 
@@ -77,7 +77,7 @@ Prefer a separate server repository so the kit's release cadence remains indepen
 
 1. No product-named directories.
 2. No project-specific commands in shared core instructions.
-3. No duplicated source of truth for shared rules.
+3. No duplicated source of truth for shared rules or task lifecycle.
 4. No silent overwrite of project-owned files.
 5. Provider, core and pack changes remain isolated.
 6. Placeholder packs are not registered.

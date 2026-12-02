@@ -33,6 +33,7 @@ The broader architecture requires a self-hosted remote control plane, persistent
 - [Remote hub architecture](docs/remote-ai-hub-architecture.md)
 - [Remote hub implementation plan](docs/remote-ai-hub-implementation-plan.md)
 - [Provider execution-mode matrix](docs/provider-execution-matrix.md)
+- [H0 discovery runbook](docs/h0-discovery-runbook.md): reproducible provider, worker-isolation, and deployment decision protocol.
 
 The hub should consume pinned versions of this kit. Keep server runtime code, secrets, databases and worker images out of this template repository unless a separate monorepo decision is made.
 
@@ -81,3 +82,42 @@ npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
 \`\`\`
 
 Skill installation and pack installation are separate operations.
+
+## AI Native Software Engineering platform
+
+The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
+
+- [Integrated platform blueprint](docs/platform-integration-blueprint.md)
+- [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
+- [Platform data model and ownership](docs/platform-data-model.md)
+- [Implementation boundaries](docs/platform-implementation-boundaries.md)
+- [Machine-readable roadmap](registry/platform-roadmap.json)
+
+The roadmap records the foundation and Phases 2–7 as merged milestones, and Global Brain / Engineering OS / hub runtime milestones as planned. CI validates it with `python3 tests/platform/validate_roadmap.py`.
+
+The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
+
+
+## Project template generator
+
+The project template catalog composes registered capability packs into reusable project environments. See [templates/README.md](templates/README.md).
+
+```bash
+python3 installer/project.py list
+python3 installer/project.py inspect frontend
+python3 installer/project.py plan /absolute/path/to/project frontend
+python3 installer/project.py apply /absolute/path/to/project frontend
+```
+
+The generator reuses `installer/manage.py` for packs, writes project-owned `.ai/project.json`, and projects shared `AGENTS.md` plus selected Claude, Codex, Cursor, Gemini, and Grok instruction bridges using safe create-if-missing and additive JSON merge strategies. Select providers with repeated `--provider` flags. Generic, frontend, and frontend-review templates are available; backend, fullstack, monorepo, distributed-systems, and AI-native production templates remain planned until their capability packs and tests are ready.
+
+
+## AI runtime routing and efficiency
+
+- [11-phase implementation plan](docs/ai-runtime-routing-efficiency.md)
+- [Model routing policy](registry/model-routing-policy.json)
+- [Usage event schema](schemas/ai-usage-event.schema.json)
+- [Routing decision schema](schemas/model-routing-decision.schema.json)
+- [Provider handoff schema](schemas/provider-handoff-package.schema.json)
+
+This branch adds reusable contracts only. Live collectors, model adapters, orchestration, benchmark execution, and dashboards remain runtime work for the separate AI Coding Hub.
