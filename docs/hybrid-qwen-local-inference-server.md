@@ -241,7 +241,7 @@ Mode selection is explicit per project/session and enforced by the Hub/worker ho
 
 Prices are dated discovery references, not guaranteed offers. Refresh them before procurement.
 
-- RTX 3090 Germany sold/asking-price observations: [LocalLLMRig EU buying guide, checked 1 Dec 2026](https://localllmrig.com/guides/used-rtx-3090-buying-guide-eu); [GPUHound Germany listings](https://www.gpuhound.com/de/gpus/geforce-rtx-3090); [Kleinanzeigen example, 30 Nov 2026](https://www.kleinanzeigen.de/s-anzeige/gigabyte-rtx-3090-gaming-oc-24gb-4k-gaming-ki-geeignet/3587185425-225-542).
+- RTX 3090 Germany sold/asking-price observations: [LocalLLMRig EU buying guide, checked 1 Dec 2026](https://localllmrig.com/guides/used-rtx-3090-buying-guide-eu); [GPUHound Germany listings](https://www.gpuhound.com/de/gpus/geforce-rtx-3090); [Kleinanzeigen example, 30 Nov 2026](https://www.kleinanzeigen.de/s-anzeige/gigabyte-rtx-3090-gaming-oc-24gb-4k-gaming-ki-ai-geeignet/3587185425-225-542).
 - CPU reference: [Geizhals AMD Ryzen 9 7900](https://geizhals.de/amd-ryzen-9-7900-100-100000590box-a2871172.html).
 - Motherboard reference: [Geizhals MSI MAG B650 Tomahawk WiFi](https://geizhals.de/msi-mag-b650-tomahawk-wifi-a2824300.html).
 - Case reference: [Geizhals Fractal Design Define 7 XL](https://geizhals.de/fractal-design-define-7-xl-v12862.html).
