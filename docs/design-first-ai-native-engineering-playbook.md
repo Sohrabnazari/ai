@@ -352,7 +352,7 @@ A future implementation based on this guide is not complete because the document
 
 ## 14. Operational spec-driven workflow for coding agents
 
-This section makes the design-first lifecycle executable as an agent operating procedure. It is inspired by Matt Pocock's Skills v1.3 workflow, but remains provider-neutral and subordinate to the repository's canonical Engineering OS, Agent Intelligence, AI Coding Hub, worker, and approval contracts.
+This section makes the design-first lifecycle executable as an agent operating procedure. It is informed by [Matt Pocock's Skills v1.3 walkthrough](https://www.youtube.com/watch?v=BsJGo1wFTvQ) (October 5, 2026), but remains provider-neutral and subordinate to the repository's canonical Engineering OS, Agent Intelligence, AI Coding Hub, worker, and approval contracts.
 
 ### 14.1 Separate orchestration from reusable engineering disciplines
 
