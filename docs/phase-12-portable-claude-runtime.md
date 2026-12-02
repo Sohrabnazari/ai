@@ -22,13 +22,13 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 
 | ID | Milestone | State | Deliverable / exit gate |
 |---|---|---|---|
-| P10 | Machine profile contract | In progress | Versioned schema and Claude Max profile; secret-bearing fields rejected |
-| P11 | Machine detection and doctor | In progress | OS/architecture/runtime discovery; missing-prerequisite report; no credential inspection |
-| P12 | Portable profile export/import | In progress | Integrity-checked archive; safe import; no secrets; overwrite refused unless explicit |
-| P13 | Cross-platform bootstrap | Planned | Idempotent Linux/macOS/Windows setup with dry-run, backups and explicit permission boundaries |
-| P14 | Project attachment and config projection | Planned | Attach selected packs/skills and project-local config without overwriting native settings |
-| P15 | Claude runtime adapter evidence | Planned | Pinned CLI capability matrix for sessions, subagents, worktrees, cancellation and structured output |
-| P16 | Usage-aware orchestration and recovery | Planned | Bounded concurrency, resumable attempts, usage-limit pause behavior and audit evidence |
+| P17 | Machine profile contract | In progress | Versioned schema and Claude Max profile; secret-bearing fields rejected |
+| P18 | Machine detection and doctor | In progress | OS/architecture/runtime discovery; missing-prerequisite report; no credential inspection |
+| P19 | Portable profile export/import | In progress | Integrity-checked archive; safe import; no secrets; overwrite refused unless explicit |
+| P20 | Cross-platform bootstrap | In progress | OS/package-manager detection, dry-run plan, allowlisted argv-only package installs, and explicit manual native-installer steps |
+| P21 | Project attachment and config projection | Planned | Attach selected packs/skills and project-local config without overwriting native settings |
+| P22 | Claude runtime adapter evidence | Planned | Pinned CLI capability matrix for sessions, subagents, worktrees, cancellation and structured output |
+| P23 | Usage-aware orchestration and recovery | Planned | Bounded concurrency, resumable attempts, usage-limit pause behavior and audit evidence |
 
 ## Implemented in this branch
 
@@ -37,6 +37,7 @@ This repository remains the distribution plane. The running AI Coding Hub, remot
 - installer/machine.py: detect, doctor, export and import commands.
 - tests/machine/test_machine.py: profile, archive integrity, secret rejection, unsafe member and overwrite tests.
 - CI runs the machine-profile regression suite.
+- P20 adds `installer/bootstrap.py` with `detect`, `plan`, explicit `apply`, and read-only `upgrade` guidance plus cross-platform safety tests.
 
 The doctor reports whether Git and Claude Code executables are available. It deliberately does not inspect authentication; users authenticate locally with Claude Code. Import stores only the profile under the user's XDG configuration directory and never invokes a login flow.
 
@@ -90,6 +91,6 @@ Review dry-run output first. The machine profile does not install MCP servers, c
 
 ## Progress reporting
 
-Phase 12 has 7 milestones: 3 are in progress and 4 are planned. The initial implementation slices are present but remain open until CI and review pass. Cross-platform dependency installation, project attachment, live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
+Phase 12 has 7 milestones: 4 are in progress and 3 are planned. The initial implementation slices are present but remain open until CI and review pass. The bootstrap plan and allowlisted package-manager actions are implemented; update commands are printed for operator review and never executed automatically. Real-machine installation verification remains pending. Project attachment, live Claude runtime adapter, remote orchestration service, and dashboard integration are not claimed complete.
 
 Contract delivery and runtime evidence are separate. Actual Claude login, model availability, quota behavior and end-to-end multi-agent execution require verification on a real machine.

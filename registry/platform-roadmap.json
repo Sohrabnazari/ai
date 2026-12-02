@@ -249,6 +249,75 @@
       "name": "Agent Intelligence & Compatibility (Phase 10)",
       "items": [
         {
+          "id": "A49",
+          "title": "Research source catalog and governance",
+          "state": "in_progress",
+          "evidence": "feat/agent-intelligence-compatibility-phase-10-2026-11-29"
+        },
+        {
+          "id": "A50",
+          "title": "Versioned provider-independent agent profiles",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "A51",
+          "title": "Instruction and prompt-pattern registry",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "A52",
+          "title": "Scope-safe context compiler contract",
+          "state": "planned",
+          "depends_on": [
+            "B2",
+            "B4"
+          ]
+        },
+        {
+          "id": "A53",
+          "title": "Provider-neutral workflow catalog",
+          "state": "planned",
+          "depends_on": [
+            "F2",
+            "F3"
+          ]
+        },
+        {
+          "id": "A54",
+          "title": "Provider compatibility and version registry",
+          "state": "planned",
+          "depends_on": [
+            "F3"
+          ]
+        },
+        {
+          "id": "A55",
+          "title": "Agent evaluation and regression harness",
+          "state": "planned",
+          "depends_on": [
+            "A50",
+            "A51",
+            "A52",
+            "A54"
+          ]
+        },
+        {
+          "id": "A56",
+          "title": "Research ingestion and reviewed promotion pipeline",
+          "state": "planned",
+          "depends_on": [
+            "A49",
+            "B3",
+            "B6"
+          ]
+        },
+        {
           "id": "A41",
           "title": "Research source catalog and governance",
           "state": "in_progress",
@@ -855,6 +924,48 @@
       "name": "Claude Subscription Orchestration & Efficiency (Phase 11)",
       "items": [
         {
+          "id": "C25",
+          "title": "Claude subscription-only execution and billing boundary",
+          "state": "in_progress",
+          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+        },
+        {
+          "id": "C26",
+          "title": "Runtime-discovered Claude Code model capability registry",
+          "state": "in_progress",
+          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+        },
+        {
+          "id": "C27",
+          "title": "Task intelligence, complexity/risk scoring, and skill matching",
+          "state": "in_progress",
+          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+        },
+        {
+          "id": "C28",
+          "title": "Capability-based model routing and evidence-based escalation",
+          "state": "in_progress",
+          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+        },
+        {
+          "id": "C29",
+          "title": "Bounded agent orchestration, worktree ownership, and approvals",
+          "state": "in_progress",
+          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+        },
+        {
+          "id": "C30",
+          "title": "Usage telemetry, efficiency metrics, and operator reporting",
+          "state": "in_progress",
+          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+        },
+        {
+          "id": "C31",
+          "title": "Golden-task evaluation, feedback, and versioned policy governance",
+          "state": "in_progress",
+          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+        },
+        {
           "id": "C18",
           "title": "Claude subscription-only execution and billing boundary",
           "state": "in_progress",
@@ -944,6 +1055,61 @@
       "id": "portable-claude-runtime",
       "name": "Portable Claude Max machine kit (Phase 12)",
       "items": [
+        {
+          "id": "P17",
+          "title": "Versioned machine profile contract and Claude Max preset",
+          "state": "in_progress",
+          "evidence": "feat/portable-claude-max-machine-kit-2026-11-29"
+        },
+        {
+          "id": "P18",
+          "title": "Machine detection and prerequisite doctor",
+          "state": "in_progress",
+          "evidence": "feat/portable-claude-max-machine-kit-2026-11-29"
+        },
+        {
+          "id": "P19",
+          "title": "Credential-safe profile export/import with integrity checks",
+          "state": "in_progress",
+          "evidence": "feat/portable-claude-max-machine-kit-2026-11-29"
+        },
+        {
+          "id": "P20",
+          "title": "Cross-platform dependency bootstrap and upgrade",
+          "state": "in_progress",
+          "depends_on": [
+            "P17",
+            "P18"
+          ],
+          "evidence": "feat/phase-12-cross-platform-claude-bootstrap-2026-11-29"
+        },
+        {
+          "id": "P21",
+          "title": "Safe project attachment and native configuration projection",
+          "state": "planned",
+          "depends_on": [
+            "P17",
+            "P20"
+          ]
+        },
+        {
+          "id": "P22",
+          "title": "Claude Code runtime compatibility and session evidence",
+          "state": "planned",
+          "depends_on": [
+            "P18",
+            "P19"
+          ]
+        },
+        {
+          "id": "P23",
+          "title": "Usage-aware orchestration, pause/resume and recovery",
+          "state": "planned",
+          "depends_on": [
+            "P21",
+            "P22"
+          ]
+        },
         {
           "id": "P10",
           "title": "Versioned machine profile contract and Claude Max preset",
@@ -2302,8 +2468,8 @@
   "state_counts": {
     "merged": 1,
     "draft_pr": 15,
-    "in_progress": 100,
-    "planned": 138,
+    "in_progress": 112,
+    "planned": 148,
     "complete": 3
   }
 }

@@ -2,6 +2,13 @@
 
 ## Unreleased — Phase 12 Portable Claude Max machine kit
 
+- Added a cross-platform prerequisite bootstrap planner for Linux package managers, Homebrew, and WinGet.
+- Added read-only, install-method-specific Claude Code upgrade guidance; updates are never run automatically.
+- Added read-only detection and dry-run planning plus an explicit apply command restricted to fixed package-manager argument vectors (no shell execution).
+- Kept Linux native Claude Code installation as an operator-run step; no remote install script is executed by the bootstrap.
+- Added cross-platform plan and execution-safety regression tests.
+- Updated Phase 12 P20 state to in progress; real-machine smoke tests remain pending.
+
 - Added a strict, versioned machine-profile schema and a Claude Code / Max profile that inherits model selection from local Claude Code settings.
 - Added machine detection and doctor commands for Git and Claude Code prerequisites without inspecting authentication state.
 - Added credential-safe profile export/import with SHA-256 verification, strict archive-member checks, overwrite protection and timestamped backups.
