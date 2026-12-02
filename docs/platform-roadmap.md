@@ -146,7 +146,48 @@ xychart-beta
 
 The chart measures contract-artifact delivery only. It is not a runtime completion percentage. H0 cannot exit until real CLI/worker experiments produce evidence and a decision record.
 
-### Historical platform milestone state at Phase 9
+### Updated platform milestone state
+
+| State | Count | Share |
+|---|---:|---:|
+| Merged foundation | 1 | 3.2% |
+| Open stacked draft PR milestones | 6 | 19.4% |
+| Active implementation milestones | 7 | 22.6% |
+| Planned milestones | 17 | 54.8% |
+| **Total** | **31** | **100%** |
+
+Counts are milestone counts, not effort-weighted progress. The open PR stack and parallel Phase 8/template-engine work are tracked separately; they are not silently treated as merged.
+
+
+## Phase 9 — Brain ingestion, ownership concurrency, and H0 preflight
+
+Phase 9 continues the Global Brain and Engineering OS tracks while preparing the Remote AI Hub runtime without moving runtime code into this repository.
+
+| Milestone | Deliverable | State | Exit evidence |
+|---|---|---|---|
+| B3 | Immutable source ingestion, idempotency, scope-aware deduplication | In progress | Event/receipt schemas, fixtures, validator; live ingestion service remains future work |
+| E3 | Exclusive write leases, path overlap checks, lease expiry, fencing tokens | In progress | Ownership claim schema, fixture, conflict validator; distributed scheduler remains future work |
+| H0 | Provider execution and worker isolation experiments | In progress | Ten-scenario evidence contract and execution protocol; fixture is explicitly not_run |
+
+### Phase 9 progress
+
+- Contract artifacts: 3 of 3 milestone contracts added.
+- Automated contract validation: added to CI; result pending this branch's workflow run.
+- Live Brain ingestion service: not implemented.
+- Distributed ownership scheduler: not implemented.
+- Live provider/worker experiments: 0 of 10 scenarios executed in the fixture; H0 is not complete.
+
+```mermaid
+xychart-beta
+  title "Phase 9 milestone contract delivery"
+  x-axis ["B3 ingestion", "E3 ownership", "H0 experiment protocol"]
+  y-axis "Contract artifacts (%)" 0 --> 100
+  bar [100, 100, 100]
+```
+
+The chart measures contract-artifact delivery only. It is not a runtime completion percentage. H0 cannot exit until real CLI/worker experiments produce evidence and a decision record.
+
+### Updated platform milestone state
 
 | State | Count | Share |
 |---|---:|---:|
@@ -194,7 +235,7 @@ xychart-beta
 
 This chart reports milestone state, not implementation effort. A1 is not complete until its registry/policy validation passes in CI and its provenance/review rules are accepted. No runtime completion is claimed.
 
-### Historical integrated roadmap snapshot after Phase 10 planning
+### Integrated roadmap state after Phase 10 planning
 
 | State | Count | Share |
 |---|---:|---:|
@@ -241,38 +282,36 @@ Phase 11 adds a Claude Code subscription-only execution policy. It does not add 
 xychart-beta
   title "Phase 11 delivery evidence"
   x-axis ["Contracts on branch", "Runtime verified"]
-  y-axis "Milestones" 0 --> 9
-  bar [9, 0]
+  y-axis "Milestones" 0 --> 7
+  bar [7, 0]
 ```
 
 The chart distinguishes artifacts present in this branch from working runtime behavior. It is not a release-readiness or overall platform-completion percentage.
 
-Historical Phase 11 checkpoint: the integrated roadmap tracked **46 milestones across Phases 1–11**. This snapshot is superseded by the current 54-milestone registry below. Counts describe milestone states, not effort-weighted completion.
+The integrated roadmap now tracks **46 milestones across Phases 1–11**: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Counts describe milestone states, not effort-weighted completion.
 
 
-## Phase 12 — Portable Claude workstation and account entitlements
+## Phase 12 — Portable Claude Max machine kit
 
-Phase 12 adds portable workstation setup, usage-aware recovery and provider-account entitlement evidence. It does not transfer subscription logins, create API entitlements, or implement the separate AI Coding Hub runtime.
+Phase 12 adds a portable machine profile and credential-safe migration path for Claude Code users. It follows Phase 11's Claude-only subscription orchestration policy; it does not transfer a subscription login, create an API entitlement, or implement the separate AI Coding Hub runtime.
 
 | ID | Deliverable | State | Evidence / next gate |
 |---|---|---|---|
 | P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
 | P2 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
 | P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
-| P4 | Cross-platform dependency bootstrap and upgrade | In progress | Dry-run, backups, idempotent setup and explicit permission boundary |
+| P4 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
 | P5 | Safe project attachment and native configuration projection | In progress | PRs #76/#78/#79: competing project attachment approaches; select one canonical implementation before merge |
 | P6 | Claude Code runtime compatibility and session evidence | In progress | PRs #77/#80: competing compatibility-evidence approaches; this P7 stack uses #77 |
-| P7 | Usage-aware orchestration, pause/resume and recovery | In progress | PR #81: authoritative usage gate and human-approved recovery contracts |
-| P8 | Account entitlement and premium-tier discovery | In progress | PR #93: provider-neutral account snapshot, plan/capability evidence, eligibility policy and CI |
-| P9 | Tier-aware entitlement decision evaluator | In progress | PR #128: deterministic local decision evaluator, freshness gates, 26 tests and CI |
+| P7 | Usage-aware orchestration, pause/resume and recovery | Planned | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
 
 ### Phase 12 progress
 
-- Milestones: 9 of 9 in progress; 0 planned; 0 accepted complete.
+- Milestones: 7 of 7 in progress; 0 planned; 0 accepted complete.
 - Profile schema and preset: added in this branch; CI result pending.
 - Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
 - Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
-- P4 cross-platform bootstrap is in PR #60; P5 has competing drafts #76/#78/#79; P6 has competing drafts #77/#80; P7 recovery contracts are in PR #81; P8 account entitlement contracts are in PR #93; P9's local evaluator is in PR #128. Real-host installation, live CLI scenarios, provider account adapters, and the runtime scheduler remain unverified.
+- P4 cross-platform bootstrap is in PR #60; P5 has competing drafts in PRs #76/#78/#79; P6 has competing drafts in PRs #77/#80; P7 recovery contracts are in this branch. Real-host installation, live CLI scenarios, and the runtime scheduler remain unverified.
 
 ```mermaid
 xychart-beta
@@ -282,85 +321,63 @@ xychart-beta
   bar [7, 0]
 ```
 
-This chart reports milestone state, not effort-weighted completion. All eight milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. All seven milestones remain in progress pending review and runtime evidence; no Phase 12 milestone is accepted complete. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 
 | State | Count | Share |
 |---|---:|---:|
-| Merged | 1 | 1.8% |
-| Open stacked draft PR | 6 | 10.9% |
-| In progress | 24 | 43.6% |
-| Planned | 24 | 43.6% |
-| **Total** | **55** | **100%** |
+| Merged | 1 | 1.9% |
+| Open stacked draft PR | 6 | 11.3% |
+| In progress | 22 | 41.5% |
+| Planned | 24 | 45.3% |
+| **Total** | **53** | **100%** |
 
 Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
 
 
 ~~~mermaid
 xychart-beta
-  title "Integrated roadmap milestones after P8"
+  title "Integrated roadmap milestones after P7"
   x-axis ["Merged", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 24
-  bar [1, 6, 24, 24]
+  bar [1, 6, 22, 24]
 ~~~
 
 
-## Phase 12 P8 — account entitlement and premium-tier discovery
+## Phase 13 — Provider account entitlement discovery and routing
 
-P8 adds provider-neutral account/plan/capability evidence to the portable machine workstream. It does not duplicate P7 usage gating or create another usage ledger. P7 remains the authoritative pause/recovery contract; P8 supplies the account entitlement evidence used by route eligibility.
+Phase 13 adds a privacy-safe, provider-neutral inventory of the operator's actual account plans, authentication status, explicit model/feature access, billing mode, and independently sourced quota state. It reuses Phase 11 routing and Phase 12 P7 recovery; it does not create a second usage ledger.
 
-| P8 sub-phase | Scope | State |
+| Milestone | Scope | State |
 |---|---|---|
-| 1 | Account entitlement snapshot schema | In PR |
-| 2 | Local-private account inventory | Planned |
-| 3 | Claude plan catalog and guided local evidence capture; other provider adapters | Claude profile in PR; other providers planned |
-| 4 | Entitlement-aware eligibility policy | In PR |
-| 5 | Validator, fixtures, regression tests and CI | In PR |
-| 6 | Live onboarding and runtime route integration | Planned |
+| Q1 | Account inventory schema and local-private template | In progress |
+| Q2 | Plan tier and subscription evidence | In progress |
+| Q3 | Explicit model/feature entitlement evidence | In progress |
+| Q4 | Official provider account/quota source availability | In progress — PR #110 |
+| Q5 | Fail-closed eligibility evaluator | In progress |
+| Q6 | Local inventory CLI and reporting | In progress |
+
+Phase 13 has 6 canonical work packages. Artifacts are represented for 6/6 (100%); 0/6 are accepted complete. Q4 source research covers five provider products, but supported automatic adapters remain 0/5. Real account records imported: 0. Live account adapters verified: 0. See [Phase 13 workstream reconciliation](phase-13-workstream-reconciliation.md).
+
+See [account entitlement discovery](account-entitlement-discovery.md), [inventory schema](../schemas/account-entitlement-inventory.schema.json), and [example template](../registry/account-entitlements.example.json).
+
+### Integrated roadmap counts after Phase 13 registration
+
+| State | Milestones | Share |
+|---|---:|---:|
+| Merged | 1 | 1.7% |
+| Open stacked draft PR | 6 | 10.2% |
+| In progress | 28 | 47.5% |
+| Planned | 24 | 40.7% |
+| **Total** | **59** | **100%** |
 
 ```mermaid
 xychart-beta
-  title "Phase 12 P8 sub-phase delivery"
-  x-axis ["In PR", "Planned"]
-  y-axis "Sub-phases" 0 --> 3
-  bar [4, 2]
+  title "Platform milestones by delivery state"
+  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
+  y-axis "Milestones" 0 --> 27
+  bar [1, 6, 28, 24]
 ```
 
-P8 has 6 sub-phases: 4 are staged in this draft PR and 2 are planned. No live provider account has been inspected. A plan tier is not treated as proof of model access. See [P8 implementation plan](phase-12-account-entitlements.md).
-
-
-## Phase 12 P9 — tier-aware entitlement decision evaluator
-
-P9 is stacked on the canonical P8 entitlement branch (PR #93). It ports only the unique evaluator/schema/test work from the older P9 branch, rather than importing its 54-commit divergent history.
-
-| P9 sub-phase | Scope | State |
-|---|---|---|
-| 1 | Reuse P8 account snapshot and plan catalog | In PR |
-| 2 | Active subscription and fresh authentication gates | In PR |
-| 3 | Exact runtime model evidence gate | In PR |
-| 4 | Authoritative usage, pause and human-review states | In PR |
-| 5 | Decision schema, local evaluator, 26 tests and CI | In PR; CI pending |
-| 6 | Live Hub dispatch and account adapter | Planned |
-
-P9 has 5/6 sub-phases staged (83.3%); live runtime integration is 0/1. The evaluator is local-only and does not dispatch work.
-
-### Integrated roadmap snapshot after P9
-
-| State | Count | Share |
-|---|---:|---:|
-| Merged | 1 | 1.8% |
-| Open stacked draft PR | 6 | 10.9% |
-| In progress | 24 | 43.6% |
-| Planned | 24 | 43.6% |
-| **Total** | **55** | **100%** |
-
-~~~mermaid
-xychart-beta
-  title "Integrated roadmap milestones after P9"
-  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 24
-  bar [1, 6, 24, 24]
-~~~
-
-These are roadmap milestone counts, not effort-weighted completion. All nine Phase 12 milestones remain in progress pending review and runtime evidence.
+These are milestone counts, not effort-weighted progress. Account-tier artifacts do not prove real subscription access or available quota.
