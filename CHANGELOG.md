@@ -18,6 +18,15 @@
 
 # Changelog
 
+## Unreleased — Phase 12 P8 offline-first mode
+
+- Added an offline/online operation policy that distinguishes local repository work from remote inference, Git, search, MCP, and sync operations.
+- Added read-only local runtime discovery for Ollama, llama.cpp, and LM Studio without network calls, server startup, model downloads, or credential inspection.
+- Added an offline capability profile schema that separates operator-declared plan labels from authoritative entitlement evidence.
+- Added fail-closed classification and local fallback gating; a local runtime and model artifact are insufficient without a successful smoke-test record.
+- Kept Claude subscription inference network-dependent and API/external-provider billing fallback disabled.
+- Added isolated CI validation and regression coverage. Real-host offline acceptance and local inference smoke evidence remain pending.
+
 ## Unreleased — Phase 12 P7 usage-aware recovery
 
 - Added versioned checkpoint, authoritative subscription-usage gate, and append-only recovery-event schemas.
@@ -107,3 +116,11 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+## Unreleased — Phase 12 P8 account entitlement preflight
+
+- Added a local-only Claude Ultra entitlement snapshot tool based on operator-observed account plan and Claude Settings > Usage data.
+- Added fail-closed checks for non-Ultra/unknown plans, unverified Ultra status, stale usage observations, API-key/provider overrides, and Usage credits pay-as-you-go fallback.
+- Kept snapshots under the user's private XDG config directory; the tool never reads OAuth/session credentials or uploads account data.
+- Added synthetic fixtures, regression tests, and isolated CI validation.

@@ -1,0 +1,72 @@
+{
+  "id": "media-production",
+  "name": "Media Production",
+  "version": "0.1.0",
+  "description": "Media production contracts, skill, evidence templates, and optional integrations.",
+  "dependencies": {
+    "core": "0.3.0",
+    "skills": [
+      "media-production"
+    ]
+  },
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install /path media-production --apply",
+  "files": [
+    {
+      "source": "README.md",
+      "destination": ".ai/vendor/packs/media-production/README.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "architecture.md",
+      "destination": ".ai/vendor/packs/media-production/architecture.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "integration-contract.md",
+      "destination": ".ai/vendor/packs/media-production/integration-contract.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "provider-assessment.md",
+      "destination": ".ai/vendor/packs/media-production/provider-assessment.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "roadmap.md",
+      "destination": ".ai/vendor/packs/media-production/roadmap.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "pilot-brief.md",
+      "destination": ".ai/vendor/packs/media-production/pilot-brief.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "schemas/production-brief.schema.json",
+      "destination": ".ai/vendor/packs/media-production/schemas/production-brief.schema.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "schemas/run-evidence.schema.json",
+      "destination": ".ai/vendor/packs/media-production/schemas/run-evidence.schema.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/production-brief.template.json",
+      "destination": ".ai/vendor/packs/media-production/templates/production-brief.template.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/run-evidence.template.json",
+      "destination": ".ai/vendor/packs/media-production/templates/run-evidence.template.json",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
+}

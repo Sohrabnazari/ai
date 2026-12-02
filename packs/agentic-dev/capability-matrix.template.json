@@ -1,0 +1,71 @@
+{
+  "probedAt": "",
+  "controlPlane": "t3-code",
+  "writerIsolation": "git-worktree",
+  "peerSwarm": "tmux",
+  "tools": [
+    {
+      "id": "claude",
+      "label": "Claude Code",
+      "installed": false,
+      "version": "",
+      "authenticated": "absent"
+    },
+    {
+      "id": "codex",
+      "label": "Codex",
+      "installed": false,
+      "version": "",
+      "authenticated": "absent"
+    },
+    {
+      "id": "opencode",
+      "label": "OpenCode",
+      "installed": false,
+      "version": "",
+      "authenticated": "absent"
+    },
+    {
+      "id": "cursor",
+      "label": "Cursor CLI",
+      "installed": false,
+      "version": "",
+      "authenticated": "absent"
+    },
+    {
+      "id": "grok",
+      "label": "Grok",
+      "installed": false,
+      "version": "",
+      "authenticated": "absent"
+    },
+    {
+      "id": "gh",
+      "label": "GitHub CLI",
+      "installed": false,
+      "version": "",
+      "authenticated": "absent"
+    },
+    {
+      "id": "tmux",
+      "label": "tmux",
+      "installed": false,
+      "version": "",
+      "authenticated": "not-applicable"
+    },
+    {
+      "id": "cmux",
+      "label": "cmux TUI",
+      "installed": false,
+      "version": "",
+      "authenticated": "not-applicable"
+    },
+    {
+      "id": "docker",
+      "label": "Docker",
+      "installed": false,
+      "version": "",
+      "authenticated": "not-applicable"
+    }
+  ]
+}

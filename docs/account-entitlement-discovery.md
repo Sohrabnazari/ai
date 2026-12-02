@@ -23,7 +23,7 @@ Related work reused rather than duplicated:
 - PR #77/#80: competing Claude runtime compatibility evidence branches.
 - PR #81: authoritative usage gate, pause/resume, and recovery contracts.
 
-Those artifacts do not inspect local executable availability or provide an operator-guided workflow to capture plan tiers from provider account pages. This PR extends the existing U6 local tooling milestone; it does not add a second inventory schema or usage ledger.
+Those artifacts do not inspect local executable availability or provide an operator-guided workflow to capture plan tiers from provider account pages. This PR extends the existing M6 local tooling milestone; it does not add a second inventory schema or usage ledger.
 
 ## Account inventory model
 
@@ -94,16 +94,16 @@ Phase 12 P7 remains the run-time safety gate for Claude pause/resume. This provi
 
 | ID | Deliverable | State | Exit evidence |
 |---|---|---|---|
-| U1 | Canonical privacy-safe account inventory schema | In progress | Strict schema and empty local-private template |
-| U2 | Plan-tier and subscription-state evidence | In progress | Provenance/confidence model; unknown remains unknown |
-| U3 | Explicit model/feature entitlement evidence | In progress | Capability evidence independent of plan labels |
-| U4 | Official provider account/quota source adapters | Planned | Supported source, terms, freshness, and live tests per provider |
-| U5 | Fail-closed account and dispatch eligibility | In progress | Evaluator and synthetic regression coverage |
-| U6 | Local inventory, CLI discovery, and guided plan-tier capture | In progress — extended in this PR | Offline doctor, guided capture, private local write, plan-aware report |
+| M1 | Canonical privacy-safe account inventory schema | In progress | Strict schema and empty local-private template |
+| M2 | Plan-tier and subscription-state evidence | In progress | Provenance/confidence model; unknown remains unknown |
+| M3 | Explicit model/feature entitlement evidence | In progress | Capability evidence independent of plan labels |
+| M4 | Official provider account/quota source adapters | Planned | Supported source, terms, freshness, and live tests per provider |
+| M5 | Fail-closed account and dispatch eligibility | In progress | Evaluator and synthetic regression coverage |
+| M6 | Local inventory, CLI discovery, and guided plan-tier capture | In progress — extended in this PR | Offline doctor, guided capture, private local write, plan-aware report |
 
-**Phase 13 has 6 subphases. Five of six (83.3%) have implementation artifacts; none is accepted complete yet.** U4 remains planned until supported official account/quota sources and their access terms are verified. Real provider account adapters verified: 0. CI and owner review for this extension are pending.
+**Phase 13 has 6 subphases. Five of six (83.3%) have implementation artifacts; none is accepted complete yet.** M4 remains planned until supported official account/quota sources and their access terms are verified. Real provider account adapters verified: 0. CI and owner review for this extension are pending.
 
-**Ownership warning:** U6's new doctor/capture workflow is a provisional candidate in draft PR #107. PR #109 proposes PR #98 as the canonical private inventory and PR #93 as the entitlement contract. Do not merge or connect this U6 inventory independently until that ownership decision is reviewed; port only unique CLI-presence/capture behavior if approved.
+**Ownership warning:** M6's new doctor/capture workflow is a provisional candidate in draft PR #107. PR #109 proposes PR #98 as the canonical private inventory and PR #93 as the entitlement contract. Do not merge or connect this M6 inventory independently until that ownership decision is reviewed; port only unique CLI-presence/capture behavior if approved.
 
 ## Data and chart
 
@@ -121,7 +121,7 @@ The existing test fixture contains one synthetic paid-tier account, synthetic mo
 ~~~mermaid
 xychart-beta
   title "Phase 13 work-package artifact coverage"
-  x-axis ["U1", "U2", "U3", "U4", "U5", "U6"]
+  x-axis ["M1", "M2", "M3", "M4", "M5", "M6"]
   y-axis "Artifact coverage (%)" 0 --> 100
   bar [100, 100, 100, 0, 100, 100]
 ~~~
@@ -141,4 +141,4 @@ This chart measures repository artifacts only. It does not claim account verific
 
 ## Next implementation gate
 
-Implement U4 only after identifying provider-supported account usage/entitlement sources for the specific accounts the operator chooses to connect. Start with one provider at a time, record exact source/version and freshness, and keep live account adapters in the AI Coding Hub runtime repository. This public repository should continue to contain schemas, policy, validators, and reusable local tooling only.
+Implement M4 only after identifying provider-supported account usage/entitlement sources for the specific accounts the operator chooses to connect. Start with one provider at a time, record exact source/version and freshness, and keep live account adapters in the AI Coding Hub runtime repository. This public repository should continue to contain schemas, policy, validators, and reusable local tooling only.
