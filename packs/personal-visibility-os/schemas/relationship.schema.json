@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Relationship record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "relationship_type",
+    "source",
+    "consent",
+    "visibility"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "relationship_type": {
+      "enum": [
+        "professional",
+        "community",
+        "friend",
+        "acquaintance",
+        "mentor",
+        "recruiter",
+        "maintainer",
+        "other"
+      ]
+    },
+    "source": {
+      "type": "string"
+    },
+    "shared_interests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "last_interaction_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "next_follow_up_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "interaction_notes": {
+      "type": "string"
+    },
+    "consent": {
+      "enum": [
+        "unknown",
+        "user_provided",
+        "explicitly_consented",
+        "do_not_contact"
+      ]
+    },
+    "visibility": {
+      "enum": [
+        "private",
+        "internal"
+      ]
+    },
+    "retention_review_at": {
+      "type": "string",
+      "format": "date"
+    }
+  }
+}
