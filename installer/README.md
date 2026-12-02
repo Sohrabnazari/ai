@@ -41,7 +41,7 @@ python3 tests/installer/test_manage.py
 See docs/phase-12-portable-claude-runtime.md for machine detection and credential-safe profile export/import. Machine profile management is separate from project pack installation.
 
 
-## Cross-platform machine bootstrap (Phase 12 P4)
+## Cross-platform machine bootstrap (Phase 12 P20)
 
 The bootstrap is separate from profile import and project pack installation:
 
@@ -61,3 +61,19 @@ python3 installer/bootstrap.py upgrade
 - No authentication, OAuth/session files, API keys, shell environment, MCP secrets, project settings, or private data are read or transferred.
 
 Linux package actions are planned for root sessions only. When not root, the tool prints a manual administrator command; it never invokes `sudo` or elevates privileges. Real-machine smoke tests are still required for each supported platform.
+
+
+## Project attachment and native Claude configuration (Phase 12 P5)
+
+First stage packs with the existing safe installer, then project the Claude-specific assets:
+
+```bash
+python3 installer/manage.py install /path/to/project frontend review-loop --apply
+python3 installer/attach.py plan /path/to/project frontend review-loop
+python3 installer/attach.py apply /path/to/project frontend review-loop --yes
+python3 installer/attach.py status /path/to/project
+```
+
+`attach.py` writes only project-local `.claude/skills/`, `.claude/agents/`, `.claude/rules/`, and a conflict-checked merge to `.claude/settings.json`. It requires packs to be staged in `.ai/vendor/packs/` by `manage.py`. Existing user settings and unrelated project settings are preserved; conflicting scalar values, unowned files, and drift in previously managed files stop the operation. `--no-settings` skips the settings merge. The ownership ledger and backups are stored under `.ai/`; no user-level Claude configuration, MCP secrets, root instruction files, or private data are touched.
+
+Validation: `python3 tests/machine/test_project_attach.py`.

@@ -1,0 +1,74 @@
+{
+  "dataset_version": "synthetic-v1",
+  "cases": [
+    {
+      "case_id": "project-exact-ticket",
+      "query": "SWC-2271 account inquiry validation decision",
+      "scope": {
+        "workspace_id": "ws-fixture",
+        "project_id": "prj-banking-fixture",
+        "include_global": true
+      },
+      "expected_relevant_ids": [
+        "kn-fixture-ticket-2271",
+        "kn-fixture-account-validation"
+      ],
+      "forbidden_ids": [
+        "kn-fixture-other-project-api",
+        "kn-fixture-private-note"
+      ],
+      "purpose": "Project-plus-global scope; exclude private and other-project records before search."
+    },
+    {
+      "case_id": "global-approved-policy",
+      "query": "approved frontend accessibility policy",
+      "scope": {
+        "workspace_id": "ws-fixture",
+        "project_id": "prj-banking-fixture",
+        "include_global": true
+      },
+      "expected_relevant_ids": [
+        "kn-fixture-global-a11y-policy"
+      ],
+      "forbidden_ids": [
+        "kn-fixture-private-career-note",
+        "kn-fixture-other-project-design"
+      ],
+      "purpose": "Global approved policy is eligible; private and other-project records are forbidden."
+    },
+    {
+      "case_id": "project-only-search",
+      "query": "local repository component conventions",
+      "scope": {
+        "workspace_id": "ws-fixture",
+        "project_id": "prj-portal-fixture",
+        "include_global": false
+      },
+      "expected_relevant_ids": [
+        "kn-fixture-portal-conventions"
+      ],
+      "forbidden_ids": [
+        "kn-fixture-global-a11y-policy",
+        "kn-fixture-banking-decision",
+        "kn-fixture-private-note"
+      ],
+      "purpose": "Project-only scope excludes global, other-project, and private records."
+    },
+    {
+      "case_id": "identifier-dominance",
+      "query": "commit 9f31c2a migration rollback behavior",
+      "scope": {
+        "workspace_id": "ws-fixture",
+        "project_id": "prj-banking-fixture",
+        "include_global": false
+      },
+      "expected_relevant_ids": [
+        "kn-fixture-commit-9f31c2a"
+      ],
+      "forbidden_ids": [
+        "kn-fixture-similar-rollback-story"
+      ],
+      "purpose": "Exact-identifier retrieval must preserve provenance and avoid semantic-only substitution."
+    }
+  ]
+}

@@ -104,7 +104,7 @@ The machine-readable source is [registry/platform-roadmap.json](../registry/plat
 
 - 1 merged foundation milestone.
 - 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, A1).
+- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, G1).
 - 24 planned milestones.
 
 ~~~mermaid
@@ -262,13 +262,13 @@ Phase 11 adds a Claude Code subscription-only execution policy. It does not add 
 
 | ID | Deliverable | State on this branch | Runtime evidence |
 |---|---|---|---|
-| C1 | Subscription-only execution and billing boundary | Contract added | Not run |
-| C2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
-| C3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
-| C4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
-| C5 | Bounded orchestration and human approvals | Safety policy added | Not run |
-| C6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
-| C7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
+| I1 | Subscription-only execution and billing boundary | Contract added | Not run |
+| I2 | Runtime-discovered model capabilities | Contract and unverified example added | Not run |
+| I3 | Task intelligence and existing-skill matching | Policy contract added | Not run |
+| I4 | Capability routing and evidence-based escalation | Policy contract added | Not run |
+| I5 | Bounded orchestration and human approvals | Safety policy added | Not run |
+| I6 | Usage telemetry and metric definitions | Event schema and fixture added | Not run |
+| I7 | Golden-task evaluation and policy governance | Plan and acceptance gates added | Not run |
 
 ### Phase 11 progress
 
@@ -300,28 +300,30 @@ Phase 12 adds a portable machine profile and credential-safe migration path for 
 | P1 | Versioned machine profile contract and Claude Max preset | In progress | Schema and profile added; CI run #434 passed |
 | P2 | Machine detection and prerequisite doctor | In progress | OS, architecture, Git and Claude Code executable checks; verify on clean hosts |
 | P3 | Credential-safe profile export/import | In progress | SHA-256 manifest, strict archive, safe import and overwrite backup; CI run #434 passed |
-| P4 | Cross-platform dependency bootstrap and upgrade | Planned | Dry-run, backups, idempotent setup and explicit permission boundary |
-| P5 | Safe project attachment and native configuration projection | Planned | Reuse existing safe installer; preserve project-owned files and native settings |
+| P4 | Cross-platform dependency bootstrap and upgrade | In progress | OS/package-manager plan and explicit argv-only apply path; real-host smoke tests pending |
+| P5 | Safe project attachment and native configuration projection | In progress | Project-local skills/agents/rules, conflict-checked settings merge, hash ownership and backups; real project smoke test pending |
 | P6 | Claude Code runtime compatibility and session evidence | Planned | Pinned CLI matrix and live smoke tests for sessions, subagents, worktrees and cancellation |
 | P7 | Usage-aware orchestration, pause/resume and recovery | Planned | Bounded concurrency, rate-limit pause, immutable attempts and audit evidence |
 
 ### Phase 12 progress
 
-- Milestones: 3 of 7 in progress; 4 planned.
+- Milestones: 5 of 7 in progress; 2 planned.
 - Profile schema and preset: added in this branch; CI result pending.
 - Machine detection/doctor: implemented for OS, architecture, Git and Claude Code executable availability; it deliberately does not inspect authentication.
 - Export/import: implemented for an allowlisted profile only, with SHA-256 verification and safe overwrite behavior; CI result pending.
-- Cross-platform installer, automated project attachment, live Claude Code runtime tests and quota-aware scheduler: not implemented.
+- P4 bootstrap: implementation is in the stacked P4 PR; real-host install evidence is pending.
+- P5 project attachment: project-local skills/agents/rules and conflict-checked settings projection are implemented on this branch; real-project smoke tests are pending.
+- P6 runtime compatibility tests and P7 quota-aware scheduler: not implemented.
 
 ```mermaid
 xychart-beta
   title "Phase 12 milestone state"
   x-axis ["In progress", "Planned"]
   y-axis "Milestones" 0 --> 7
-  bar [3, 4]
+  bar [5, 2]
 ```
 
-This chart reports milestone state, not effort-weighted completion. The three in-progress milestones remain open pending review and live-machine evidence; CI run #434 passed. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
+This chart reports milestone state, not effort-weighted completion. The five in-progress milestones remain open pending review and live-machine evidence. CI run #434 covers the earlier P1/P3 base; the current P4/P5 stack needs its own CI run. Authentication, model availability, subscription limits and multi-agent behavior require live tests on a real machine.
 
 ### Integrated roadmap snapshot after Phase 12
 
@@ -329,8 +331,8 @@ This chart reports milestone state, not effort-weighted completion. The three in
 |---|---:|---:|
 | Merged | 1 | 1.9% |
 | Open stacked draft PR | 6 | 11.3% |
-| In progress | 18 | 34.0% |
-| Planned | 28 | 52.8% |
+| In progress | 20 | 37.7% |
+| Planned | 26 | 49.1% |
 | **Total** | **53** | **100%** |
 
 Counts are roadmap milestone counts, not effort-weighted progress. The machine-readable roadmap is authoritative.
