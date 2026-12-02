@@ -84,3 +84,20 @@ Its responsibilities are:
 - quarantined research intake with human-reviewed promotion.
 
 The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.
+
+
+## Claude subscription orchestration (Phase 11)
+
+Phase 11's Claude-only routing and usage contracts live in `docs/claude-subscription-orchestration-architecture.md`, `registry/claude-routing-policy.json`, and `schemas/`. The runtime belongs to the AI Coding Hub, not this distribution repository.
+
+This phase does not remove other provider adapters or provider-neutral agent contracts. It defines a constrained execution profile for the Claude subscription workflow. The profile prohibits API-key fallback, external provider execution, autonomous production release, and unverified model aliases. Token telemetry, API-equivalent estimates, and actual subscription allowance remain separate data classes.
+
+
+## Machine portability boundary (Phase 12)
+
+The machine profile and export/import utility are distribution tooling, not a remote runtime. They carry only an allowlisted profile and integrity manifest. Authentication, local settings, secrets, private Brain data, project checkouts, task state and worker artifacts remain local or in their owning runtime. Use installer/machine.py for machine profiles and installer/manage.py for project packs; do not merge these responsibilities.
+
+
+### Cross-platform bootstrap (Phase 12 P20)
+
+`installer/bootstrap.py` is a separate, explicit machine prerequisite bootstrap. `plan` is read-only; `apply` executes only fixed argument vectors for detected OS package managers. It does not invoke a shell, run remote installer scripts, inspect authentication, transfer credentials, change project files, or edit native Claude settings. Linux native Claude Code installation remains a manual command for the operator to review and run. The machine bootstrap does not replace `installer/manage.py` or `installer/machine.py`.

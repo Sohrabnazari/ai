@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/agent-usage-event.schema.json",
+  "title": "Claude Code Agent Usage Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "occurred_at",
+    "task_id",
+    "run_id",
+    "attempt",
+    "provider",
+    "billing_mode",
+    "authentication",
+    "role",
+    "model_alias",
+    "measurement_source",
+    "outcome",
+    "validation"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "parent_agent_id": {
+      "type": "string"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "provider": {
+      "const": "claude-code"
+    },
+    "billing_mode": {
+      "const": "subscription"
+    },
+    "authentication": {
+      "const": "claude_subscription"
+    },
+    "role": {
+      "enum": [
+        "orchestrator",
+        "advisor",
+        "builder",
+        "explorer",
+        "reviewer",
+        "verifier"
+      ]
+    },
+    "model_alias": {
+      "enum": [
+        "haiku",
+        "sonnet",
+        "opus"
+      ]
+    },
+    "resolved_model": {
+      "type": "string"
+    },
+    "runtime_capability_snapshot_id": {
+      "type": "string"
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "input": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cache_creation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cache_read": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "retry_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "escalation_reason": {
+      "type": "string"
+    },
+    "measurement_source": {
+      "enum": [
+        "claude_code_session",
+        "claude_code_hook",
+        "account_usage_source",
+        "manual_import"
+      ]
+    },
+    "measurement_confidence": {
+      "enum": [
+        "authoritative",
+        "observed",
+        "estimated",
+        "unknown"
+      ]
+    },
+    "subscription_usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "availability",
+        "source"
+      ],
+      "properties": {
+        "availability": {
+          "enum": [
+            "available",
+            "unavailable",
+            "not_reported"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "used_units": {
+          "type": "number",
+          "minimum": 0
+        },
+        "remaining_units": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "api_equivalent_estimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "currency",
+        "pricing_source",
+        "is_subscription_charge"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "const": "USD"
+        },
+        "pricing_source": {
+          "type": "string"
+        },
+        "is_subscription_charge": {
+          "const": false
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "success",
+        "failed",
+        "cancelled",
+        "blocked"
+      ]
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_run",
+            "not_required"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "status"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "not_run"
+                ]
+              },
+              "exit_code": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "human_interventions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

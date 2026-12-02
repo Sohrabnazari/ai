@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/content-brief.schema.json",
+  "title": "Source-grounded multi-channel content brief",
+  "type": "object",
+  "required": [
+    "id",
+    "objective",
+    "audience",
+    "angle",
+    "knowledge_item_ids",
+    "claims",
+    "channels",
+    "status",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^cb_[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "audience": {
+      "type": "string",
+      "minLength": 1
+    },
+    "angle": {
+      "type": "string",
+      "minLength": 1
+    },
+    "knowledge_item_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^kn_[a-z0-9][a-z0-9-]{2,63}$"
+      }
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "claim",
+          "supporting_knowledge_ids",
+          "verification_state"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 1
+          },
+          "supporting_knowledge_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "verification_state": {
+            "enum": [
+              "unverified",
+              "supported",
+              "rejected"
+            ]
+          },
+          "personal_experience": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "channels": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "blog",
+          "linkedin",
+          "x",
+          "github",
+          "newsletter"
+        ]
+      }
+    },
+    "drafts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "channel",
+          "revision",
+          "content_ref",
+          "content_sha256",
+          "status"
+        ],
+        "properties": {
+          "channel": {
+            "enum": [
+              "blog",
+              "linkedin",
+              "x",
+              "github",
+              "newsletter"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "content_ref": {
+            "type": "string"
+          },
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "in_review",
+              "approved",
+              "published",
+              "rejected"
+            ]
+          },
+          "approval_hash": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "publication_policy": {
+      "enum": [
+        "manual_only",
+        "approved_schedule"
+      ]
+    },
+    "status": {
+      "enum": [
+        "idea",
+        "briefed",
+        "drafting",
+        "in_review",
+        "approved",
+        "published",
+        "rejected"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}

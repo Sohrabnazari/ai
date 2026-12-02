@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0.0",
+  "source_of_truth": "AI Coding Hub append-only UsageEvent and AuditEvent records; metrics below are derived views, not a second event store.",
+  "dimensions": [
+    "project_id",
+    "task_id",
+    "run_attempt_id",
+    "agent_id",
+    "agent_profile_version",
+    "workflow_id",
+    "workflow_version",
+    "provider",
+    "model",
+    "worker_id"
+  ],
+  "metrics": [
+    {
+      "id": "run_success_rate",
+      "unit": "ratio",
+      "definition": "successful terminal run attempts / all terminal run attempts"
+    },
+    {
+      "id": "run_failure_rate",
+      "unit": "ratio",
+      "definition": "failed terminal run attempts / all terminal run attempts"
+    },
+    {
+      "id": "retry_rate",
+      "unit": "ratio",
+      "definition": "run attempts with retry_parent / all run attempts"
+    },
+    {
+      "id": "latency_p50_p95",
+      "unit": "milliseconds",
+      "definition": "p50 and p95 wall-clock duration grouped by agent, workflow, provider, and model"
+    },
+    {
+      "id": "token_usage",
+      "unit": "tokens",
+      "definition": "input and output tokens attributed to each immutable run attempt"
+    },
+    {
+      "id": "estimated_cost",
+      "unit": "currency",
+      "definition": "provider-reported or explicitly estimated cost with currency and pricing-source metadata"
+    },
+    {
+      "id": "budget_utilization",
+      "unit": "ratio",
+      "definition": "consumed budget / approved run or task budget"
+    },
+    {
+      "id": "review_rework_rate",
+      "unit": "ratio",
+      "definition": "reviewed changes requiring rework / changes independently reviewed"
+    },
+    {
+      "id": "policy_denials",
+      "unit": "count",
+      "definition": "tool, filesystem, network, or secret actions denied by host policy"
+    },
+    {
+      "id": "approval_wait_time",
+      "unit": "milliseconds",
+      "definition": "time spent waiting for human plan or action-bound approval"
+    },
+    {
+      "id": "ownership_conflicts",
+      "unit": "count",
+      "definition": "E3 ownership lease acquisition conflicts and fencing-token rejections"
+    },
+    {
+      "id": "context_efficiency",
+      "unit": "tokens",
+      "definition": "estimated versus actual context tokens, truncation, and source-section inclusion"
+    },
+    {
+      "id": "duplicate_work",
+      "unit": "count",
+      "definition": "overlapping or repeated task work detected by task, path, and artifact correlation"
+    }
+  ],
+  "privacy": [
+    "Never emit secret values, raw prompt contents, or private Brain text into metric labels.",
+    "Apply project/task authorization before exposing any metric dimension.",
+    "Keep provider request IDs and source references for reconciliation without storing credentials."
+  ]
+}
