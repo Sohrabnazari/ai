@@ -61,4 +61,25 @@ class InstallerTests(unittest.TestCase):
   outside=self.root/"outside";outside.mkdir()
   vendor=self.target/".ai/vendor";vendor.parent.mkdir();vendor.symlink_to(outside,target_is_directory=True)
   r=self.runcli("plan",self.target,"base",ok=False);self.assertIn("Refusing symlink",r.stderr)
+ def test_agent_intelligence_pack_installs_registered_content(self):
+  env=dict(os.environ,AI_TEMPLATE_ROOT=str(SCRIPT.parents[1]))
+  result=subprocess.run(["python3",str(SCRIPT),"install",str(self.target),"agent-intelligence","--apply"],env=env,text=True,capture_output=True)
+  self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+  expected=[
+   ".ai/vendor/packs/agent-intelligence/agents/engineering-coordinator.json",
+   ".ai/vendor/packs/agent-intelligence/agents/implementation-worker.json",
+   ".ai/vendor/packs/agent-intelligence/workflows/feature-delivery.json",
+   ".ai/vendor/packs/agent-intelligence/policies/anti-jobs.md",
+   ".ai/vendor/packs/agent-intelligence/docs/observability.md",
+   ".ai/vendor/packs/agent-intelligence/templates/agent-profile.template.json",
+  ]
+  for path in expected:self.assertTrue((self.target/path).is_file(),path)
+  lock=json.loads((self.target/".ai/lock.json").read_text())
+  self.assertIn("agent-intelligence",lock["packs"])
+ def test_agent_intelligence_pack_dry_run_does_not_write(self):
+  env=dict(os.environ,AI_TEMPLATE_ROOT=str(SCRIPT.parents[1]))
+  result=subprocess.run(["python3",str(SCRIPT),"install",str(self.target),"agent-intelligence"],env=env,text=True,capture_output=True)
+  self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+  self.assertIn("Dry run only",result.stdout)
+  self.assertFalse((self.target/".ai").exists())
 if __name__=="__main__":unittest.main()

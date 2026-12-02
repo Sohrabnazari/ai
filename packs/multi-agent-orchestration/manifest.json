@@ -4,7 +4,10 @@
   "version": "0.3.0",
   "description": "Provider-neutral orchestration integration research, safe adapter spike tools, operating model, and benchmark protocol.",
   "dependencies": {
-    "core": "0.3.0"
+    "core": "0.3.0",
+    "skills": [
+      "multi-agent-evaluation"
+    ]
   },
   "providers": [
     "claude",
@@ -68,6 +71,11 @@
     {
       "source": "tools/ruflo_preflight.py",
       "destination": ".ai/vendor/packs/multi-agent-orchestration/tools/ruflo_preflight.py",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "hermes-runtime-integration.md",
+      "destination": ".ai/vendor/packs/multi-agent-orchestration/hermes-runtime-integration.md",
       "strategy": "replace-if-unmodified"
     }
   ]

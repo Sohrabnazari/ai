@@ -1,0 +1,25 @@
+{
+  "snapshot_id": "fixture-unverified",
+  "captured_at": "2026-11-29T00:00:00Z",
+  "cli_version": "fixture",
+  "authentication": {
+    "method": "unknown",
+    "status": "unverified",
+    "api_key_detected": false
+  },
+  "models": [
+    {
+      "alias": "haiku",
+      "availability": "unverified"
+    },
+    {
+      "alias": "sonnet",
+      "availability": "unverified"
+    },
+    {
+      "alias": "opus",
+      "availability": "unverified"
+    }
+  ],
+  "source": "test fixture"
+}

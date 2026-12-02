@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "context_id": "ctx_feature-delivery-demo",
+  "task_ref": "tsk_demo-001",
+  "project_ref": "prj_demo-001",
+  "agent_profile_ref": "packs/agent-intelligence/agents/repository-analyst.json",
+  "base_revision": "0123456789abcdef0123456789abcdef01234567",
+  "sections": [
+    {
+      "kind": "repository_instruction",
+      "source_ref": "repo:AGENTS.md",
+      "scope": "repository",
+      "sensitivity": "internal",
+      "trust_state": "verified",
+      "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "included": true,
+      "reason": "Canonical repository instructions"
+    }
+  ],
+  "excluded_scopes": [
+    "other_project",
+    "private_personal",
+    "secrets",
+    "credentials",
+    "untrusted_raw_exports"
+  ],
+  "budget": {
+    "max_tokens": 8000,
+    "estimated_tokens": 2400
+  }
+}

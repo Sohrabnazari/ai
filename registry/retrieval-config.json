@@ -1,0 +1,35 @@
+{
+  "version": "v1",
+  "lexical": {
+    "provider": "postgresql_fts",
+    "candidate_limit": 40
+  },
+  "vector": {
+    "enabled": false,
+    "provider": "none",
+    "candidate_limit": 0,
+    "embedding_model": null,
+    "embedding_dimensions": null
+  },
+  "fusion": {
+    "method": "reciprocal_rank_fusion",
+    "rrf_k": 60,
+    "candidate_limit": 50
+  },
+  "adjustments": {
+    "freshness_weight": 0.1,
+    "authority_weight": 0.15,
+    "confidence_weight": 0.15,
+    "importance_weight": 0.1
+  },
+  "rerank": {
+    "enabled": false,
+    "candidate_limit": 12,
+    "max_relationship_expansions": 5
+  },
+  "context": {
+    "default_token_budget": 10000,
+    "max_token_budget": 30000,
+    "max_items_per_section": 20
+  }
+}
