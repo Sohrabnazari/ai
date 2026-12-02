@@ -78,7 +78,7 @@ def main() -> None:
 
     actual_counts = {
         state: sum(1 for item in items.values() if item["state"] == state)
-        for state in ("merged", "draft_pr", "planned")
+        for state in ("merged", "draft_pr", "in_progress", "planned")
     }
     if roadmap.get("state_counts") != actual_counts:
         fail(f"state_counts mismatch: expected {actual_counts}, got {roadmap.get('state_counts')}")

@@ -1,41 +1,64 @@
+## Unreleased — Second Brain Core workstation storage foundation
+
+- Added the Ubuntu ext4 HDD / SSD workspace placement contract and non-destructive mount/migration runbook.
+- Added a reusable storage configuration schema, generic example, and read-only HDD mount/UUID preflight script.
+- Expanded existing SBC Phase 1 with storage discovery, stable mount, safe symlink, fail-closed writes, and encrypted outbox work packages.
+- Expanded ingestion planning to cover documents, media, databases, archives, source code, and datasets with source-specific locators.
+- Defined multi-provider cloud AI routing with deny-by-default uploads, secret scanning, and explicit private/restricted-data policy.
+- Runtime completion remains 0/6; this change adds public contracts and runbooks, not a live storage service or host configuration.
+
 # Changelog
 
-## Unreleased — Universal AI Development Platform
+## Unreleased — Codex context handoff
 
-- Added monitoring, orchestration, and hybrid operating modes, independently configurable from supervised, semi-autonomous, and highly autonomous policies.
-- Added organization/project/workflow/task/session policy inheritance, capability-level decisions, immutable execution snapshots, and payload-bound approvals.
-- Added external coding-agent integration contracts for managed, observed, and attached sessions, including local companion and normalized event ingestion.
-- Added platform API, logical storage, task lifecycle, SSE, and dashboard metric contracts.
-- Added execution profile schema, reusable presets, and standard-library validation.
-- Extended the machine-readable roadmap with eight universal-platform phases (U1–U8).
+- Added a reviewed JSON contract for carrying task-relevant context from ChatGPT conversations into Codex workspaces.
+- Added a standard-library CLI to validate and render local CONTEXT, DECISIONS, TASK, and SOURCES files with provenance.
+- Added a Codex provider workflow and reusable codex-context-handoff skill; kept AGENTS.md separate from transient task context.
+- Added privacy gates requiring user review, sensitive-data review, and exclusion of raw transcripts; output creation refuses to overwrite existing directories.
+- Added synthetic fixtures and CI unit tests. No direct ChatGPT sync, export parser, archive runtime, or personal transcript storage is implemented.
+
+## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
+
+- Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.
+- Added Engineering OS ownership-lease schema with normalized path claims, expiry, and fencing tokens.
+- Added a ten-scenario provider/worker H0 experiment evidence schema and protocol; fixtures explicitly state that no live experiments have run.
+- Added contract fixtures and a standard-library validator for digest linkage, scope ownership, path safety, write conflicts, and H0 evidence gates.
+- Updated the roadmap to 7 active contract milestones, 17 planned milestones, and 1 merged + 6 stacked draft-PR milestones.
+- No live ingestion service, distributed scheduler, provider adapter runtime, or worker deployment is claimed.
+
+## Unreleased — Brain and Engineering OS contracts
+
+- Added the Global Brain knowledge taxonomy, scope/trust lifecycle, and source-of-truth policy (B1).
+- Added JSON Schema contracts for knowledge items, immutable source records, projects, initiatives, engineering tasks, and task transition events (B2/E1/E2).
+- Added a machine-readable Engineering OS task state machine with explicit approval gates and terminal-state rules.
+- Added representative fixtures and a standard-library contract validator to CI.
+- Updated roadmap milestone states and chart: B1, B2, E1, and E2 are in progress on the implementation branch.
+- No Brain ingestion service, Engineering OS database/API, scheduler, or remote worker runtime is claimed as implemented.
 
 ## Unreleased — AI Native platform integration
 
-- Added integrated boundaries for Global Brain, BrainSystem, Project Brain, Engineering OS, AI Coding Hub, remote infrastructure and target projects.
-- Preserved the existing seven-phase repository roadmap; documented the 2026-11-29 branch/PR progress snapshot.
-- Added specialized agent role and orchestration contracts, including task states, immutable runs, scoped workspaces, approvals and evidence gates.
-- Added Engineering OS dashboard specification with traceable size-weighted progress calculations.
-- Clarified that .ai/ is the intended canonical target-project AI configuration boundary while core/instructions/AGENTS.md remains this repository's shared instruction source.
-- Recorded that the dashboard, Brain services and Hub runtime are not implemented in this template repository.
-- Added ADR 0003 to prevent duplicated registries, task ledgers and knowledge stores.
+- Added the integrated Global Brain / Project Brain / Engineering OS / AI Coding Hub architecture and explicit ownership boundaries.
+- Added the platform data model, including task/run/approval/usage/audit and knowledge provenance entities.
+- Added a 31-milestone machine-readable roadmap, dependency graph, and milestone-state chart.
+- Added a standard-library roadmap validator and CI coverage.
+- Documented the separate runtime repository boundary and preserved the existing safe installer and remote-hub H0-H6 plan.
 
 ## 0.3.0
 
 ### Phase 6 — Regression hardening
 
 - Expanded installer integration coverage from 6 to 11 tests.
-- Added idempotent re-installation, upgrade rollback, post-install file drift, lockfile drift and symlink-path regression tests.
-- Made rollback verify transaction lockfile, installed file hashes and backup hashes before restoring any file.
+- Added idempotent re-installation, upgrade rollback, post-install file drift, lockfile drift, and symlink-path regression tests.
+- Made rollback verify the transaction lockfile, installed file hashes, and backup hashes before restoring any file.
 - Made rollback abort without partial restoration when project files changed after installation.
 - Removed the installer-created lockfile when rolling back a first-time installation.
-- Added a provider-by-provider runtime smoke-test matrix with evidence requirements for Claude Code, Codex, Cursor, Gemini CLI and Grok Build.
-- GitHub Actions passed provider validation, pack validation and all 11 installer tests on the Phase 6 branch.
+- Added a provider-by-provider runtime smoke-test matrix with evidence requirements for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.
 
 ### Phase 5 — Safe installer foundation
 
 - Added dependency-aware pack resolution.
 - Added explicit per-file install mappings to pack manifests.
-- Added installer/manage.py with plan, dry-run, apply, status and rollback commands.
+- Added installer/manage.py with plan, dry-run, apply, status, and rollback commands.
 - Added project lockfile ownership records and SHA-256 drift detection.
 - Added backup/restore and path traversal protections.
 - Added temporary-repository integration tests.
@@ -45,15 +68,6 @@
 ### Phase 4 — Capability pack contracts
 
 - Added a Draft 2020-12 JSON Schema for pack manifests.
-- Documented pack boundaries, dependencies, supported providers and installation expectations.
-- Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references and pack file mappings.
+- Documented pack boundaries, dependencies, supported providers, and installation expectations.
+- Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
-
-
-## Unreleased — Claude-first routing and AI runtime efficiency
-
-- Added an 11-phase plan for Claude subscription-first usage optimization, capability-aware routing, bounded orchestration, worktree isolation, cross-provider handoff, benchmarks, and observability.
-- Added a model-routing policy with Haiku/Sonnet/Opus task classes, Fable disabled pending runtime verification, two-worker/two-retry limits, and explicit external-provider approval.
-- Added schemas for AI usage events, routing decisions, and provider handoff packages.
-- Separated measured usage, billable API cost, API-equivalent estimates, and subscription allowance observations.
-- Runtime collectors, adapters, orchestration, benchmark execution, and dashboard remain planned.

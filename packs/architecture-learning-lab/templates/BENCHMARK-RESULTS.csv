@@ -1,0 +1,1 @@
+architecture,scenario,run,commit,os,runtime,hardware,concurrency,duration_seconds,requests,errors,p50_ms,p95_ms,p99_ms,throughput_rps,cpu_percent,peak_memory_mb,db_queries_per_request,queue_lag_ms,raw_artifact

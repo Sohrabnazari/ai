@@ -1,97 +1,134 @@
 # AI templates and skills
 
-This repository is a generic, reusable AI engineering kit. It is not a project checkout and contains no product-specific directories. Install a selected pack into a target project; generated tickets, project commands, and local configuration belong in that target.
+This folder is a generic kit. Copy it into another project when you want to test it there. It does not contain a folder per product. `copy-into.sh` generates the ticket files in the project you pass.
 
-## Architecture
+The session model is Sonnet. The advisor is Opus. Sub-agents are Haiku. ChatGPT uses Terra, Sol, and Luna. Grok uses `grok` for every role, with review in a fresh read-only pass. `applications` in the agent config is a default list. Replace it from the target repo.
 
-Read [ARCHITECTURE.md](ARCHITECTURE.md) for ownership and installation boundaries. Before a stable release, complete the [provider runtime smoke-test matrix](docs/provider-smoke-tests.md).
+## Structure
 
-- [Core](core/README.md): provider-neutral instructions, engineering standards, workflows, and contracts.
-- [Providers](providers/): Claude, Codex, Cursor, Gemini, and Grok-specific loading and configuration.
-- [Packs](packs/README.md): independently selectable capabilities and dependency contracts.
-- [Skills](skills/): distributable skills for npx skills add.
-- [Installer](installer/): compatibility installer and safe pack manager.
+Four layers. A change in one layer does not replace another. The rules are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-The canonical shared instruction file is [core/instructions/AGENTS.md](core/instructions/AGENTS.md). Provider files should point to it rather than maintain competing copies. Role contracts are separate from provider/model configuration.
+```text
+README.md                         this file
+ARCHITECTURE.md                   ownership rules; read this before moving files
+copy-into.sh                      wrapper; the script is installer/copy-into.sh
+core/instructions/AGENTS.md       shared rules, one copy
+providers/claude/                 Claude settings, hook, CLAUDE.md pointer
+providers/codex/                  Codex reads AGENTS.md; no config file in this kit
+providers/cursor/                 Cursor rules, including the Terra / Sol / Luna workflow
+providers/gemini/                 Gemini settings and GEMINI.md
+providers/grok/                   Grok workflow and the rules pointer
+packs/frontend/                   frontend pack
+packs/review-loop/                review-loop pack; declares a dependency on frontend
+skills/                           skills for npx skills add; not copied into every pack
+installer/                        copy-into.sh and the ownership notes
+registry/                         pack, provider, and skill index
+```
 
-## AI-native engineering system
+Running the review-loop on a target generates this inside that project. These paths are not product folders in this repo:
 
-The seven-phase template roadmap is extended by a cross-cutting architecture for Global Brain, Project Brain, BrainSystem, Engineering OS, specialized agents, task orchestration, a project dashboard and the Remote AI Coding Hub. These are separate ownership boundaries, not a new competing phase sequence.
+```text
+<target>/
+  .claude/agents/ticket-explorer.md
+  .claude/agents/ticket-worker.md
+  .claude/agents/ticket-reviewer.md
+  .claude/agents/ticket-test-runner.md
+  .claude/skills/review-loop/SKILL.md
+  .claude/settings.json
+  .cursor/agents/read-only-explorer.md
+  .cursor/agents/module-worker.md
+  .cursor/agents/code-reviewer.md
+  .cursor/agents/verifier.md
+  .cursor/rules/review-loop.mdc
+  providers/claude.md
+  providers/chatgpt.md
+  providers/grok.md
+  prompts/orchestrator.md
+  prompts/ticket-worker.md
+  tickets/software-engineering-plan.md
+  tickets/BOARD.md
+  tickets/PROJECT.md
+  tickets/TICKET.template.md
+  tickets/evidence.template.json
+  tickets/evidence.template.md
+  tickets/<id>.evidence.json    written per ticket, from the verifier
+  AGENTS.md                 shared rules, created only when the target has none
+  CLAUDE.md                 starts with @AGENTS.md
+  GEMINI.md
+  GROK.md                   pointer only; Grok loads AGENTS.md itself
+  .gemini/settings.json     context file is AGENTS.md
+  .cursor/rules/agents-md.mdc
+  .grok/rules/agents-md.md  pointer only
+```
 
-- [Integrated system architecture](docs/ai-native-engineering-system-architecture.md)
-- [Seven-phase roadmap and progress snapshot](docs/ai-native-engineering-roadmap.md)
-- [Agent orchestration contract](docs/agent-orchestration.md)
-- [Engineering OS dashboard specification](docs/engineering-os-dashboard.md)
-- [Architecture decision: Brain / Engineering OS / Hub boundaries](docs/decisions/0003-brain-engineering-os-and-hub-boundaries.md)
+The frontend command also writes `ai.config.json` (checks on, only when missing), `ai.config.quiet.json` (checks off), `.mcp.json` (only when missing), and the frontend skill.
 
-The target project's .ai/ directory is the intended canonical project AI configuration boundary. This repository's core/instructions/AGENTS.md remains the canonical shared instruction template. Provider-native files are generated or maintained as provider-specific projections only after their real loading behavior and safe merge strategy are validated. The current installer does not yet implement this complete project configuration model.
+## Apply
 
-## Remote AI server and coding hub
+```bash
+./copy-into.sh /absolute/path/to/the/project
+./copy-into.sh /absolute/path/to/the/project review-loop
+```
 
-The broader architecture requires a self-hosted remote control plane, persistent isolated coding workers, centralized model/provider access, task orchestration, usage accounting and human approval gates. This is a separate runtime product, not another capability pack.
+The first command is the frontend kit. The second is the review loop. Re-running either one does not duplicate the Claude or agents blocks, and it does not replace an existing `AGENTS.md`. The review-loop command does not replace an existing `ai.config.json` or `.mcp.json`.
 
-- [Remote hub architecture](docs/remote-ai-hub-architecture.md)
-- [Remote hub implementation plan](docs/remote-ai-hub-implementation-plan.md)
-- [Provider execution-mode matrix](docs/provider-execution-matrix.md)
-- [H0 discovery runbook](docs/h0-discovery-runbook.md): reproducible provider, worker-isolation, and deployment decision protocol.
+After `review-loop`, fill `tickets/PROJECT.md` from that checkout:
 
-The hub should consume pinned versions of this kit. Keep server runtime code, secrets, databases and worker images out of this template repository unless a separate monorepo decision is made.
+- Use `pnpm` when `packageManager` starts with `pnpm`. Otherwise use `npm`.
+- `test` becomes `<pm> test`. No `test` script leaves the test command empty.
+- `lint` becomes `<pm> run lint`.
+- `type-check` or `type:check` becomes `<pm> run <that script>`. With neither, and TypeScript installed, use `<pm> exec tsc --noEmit`.
+- When `nx.json` exists, run Nx through those package scripts.
+- A `github.com` remote uses `gh pr create`. Any other host keeps an empty command, and the ticket stores the title and body.
+- The default branch is the branch `origin/HEAD` points at.
+- A linked worktree opens the agent in that directory. A normal clone uses `claude --worktree <branch>`.
 
-## Core workflows
+## Workflow
 
-For non-trivial engineering tasks, use:
+Brainstorm, write the plan, implement, test-driven development, review, one worktree per ticket, then finish the branch.
 
-brainstorm -> plan -> implement -> TDD -> review -> verify -> document -> branch completion
+1. Brainstorm the outcome. Read `tickets/software-engineering-plan.md`.
+2. Write the plan. Lock `owner_files`. The advisor sees it before implementation.
+3. Implement on that ticket's branch, only inside `owner_files`.
+4. When the repo has a test runner: failing test, then the change, then the refactor.
+5. Read-only review. Fix findings at confidence 75 or above.
+6. Run the commands in `tickets/PROJECT.md`. Write `tickets/<id>.evidence.json` from the exit codes.
+7. Open the pull request. `done` waits for the advisor and for required commands that exited 0.
 
-The detailed, provider-neutral workflows live in [core/workflows](core/workflows/README.md). Security, coding, testing, Git and engineering principles are in [core/instructions](core/README.md).
+Two tickets run together only when their file lists do not overlap. The builder does not set `done`.
 
-## Capability packs
+| Role | Claude | ChatGPT | Grok |
+| --- | --- | --- | --- |
+| Builder | sonnet | Terra | grok |
+| Advisor | opus | Sol | grok, fresh read-only pass |
+| Explore, review, verify | haiku | Luna | grok, fresh read-only pass |
 
-- frontend: frontend workflow, agents, prompts and ticket templates.
-- review-loop: independent review, verification and evidence workflow; depends on frontend.
-- production-engineering: planned only; not installable and not registered.
+Claude ids in `packs/frontend/settings.json` are `sonnet`, `opus`, and `haiku`, with `CLAUDE_CODE_SUBAGENT_MODEL=haiku` and `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. Cursor and Grok do not read `advisorModel`.
 
-See [the pack catalog](packs/README.md) and [the pack authoring contract](docs/pack-authoring.md). Validate with python3 tests/packs/validate.py.
+## Settings for later
 
-## Safe pack installation
+`providers/claude/settings/user.settings.json` is the user-scope example. `providers/claude/settings/project.settings.json` is the monorepo example. `copy-into.sh` does not merge those permission files.
 
-The new safe installer stages reusable content under .ai/vendor/packs/. It resolves pack dependencies, records versions and hashes in .ai/lock.json, refuses unowned or locally modified file conflicts and creates backups for rollback.
+The user example allows routine git, Nx, npm, yarn, pnpm, Biome, and Docker commands. It asks before `git push` and `docker push`. `providers/claude/settings/hooks/block-destructive.sh` exits 2 for `rm -rf`, `git push --force`, `git reset --hard`, and `sudo`. The Cursor workflow and the Grok workflow use the same bans. They do not read `.env`, `secrets/`, `~/.aws`, or `~/.ssh`.
 
-\`\`\`bash
-# Preview
-python3 installer/manage.py plan /absolute/path/to/project review-loop
+Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, `SUPERPOWERS_DISABLE_TELEMETRY`.
 
-# Dry run (no writes)
-python3 installer/manage.py install /absolute/path/to/project review-loop
+## Install a skill
 
-# Apply after reviewing the plan
-python3 installer/manage.py install /absolute/path/to/project review-loop --apply
-
-# Inspect ownership or roll back the latest transaction
-python3 installer/manage.py status /absolute/path/to/project
-python3 installer/manage.py rollback /absolute/path/to/project
-\`\`\`
-
-This new manager deliberately stages content instead of editing root instructions or native provider settings. The legacy ./copy-into.sh /path and ./copy-into.sh /path review-loop commands remain available during migration; they retain their existing behavior and do not yet use the lockfile manager.
-
-## Skills
-
-\`\`\`bash
+```bash
 npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
-\`\`\`
+```
 
-Skill installation and pack installation are separate operations.
+`Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
 
-## AI Native Software Engineering platform
+Other skills, and Superpowers, are in `install-later.md`. Superpowers is not installed. In Claude Code, user scope, then restart:
 
-The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
+```text
+/plugin install superpowers@claude-plugins-official
+```
 
-- [Integrated platform blueprint](docs/platform-integration-blueprint.md)
-- [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
-- [Platform data model and ownership](docs/platform-data-model.md)
-- [Implementation boundaries](docs/platform-implementation-boundaries.md)
-- [Machine-readable roadmap](registry/platform-roadmap.json)
+Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install superpowers@superpowers-marketplace`. Its skills cover brainstorming, writing plans, test-driven development, sub-agents, git worktrees, and code review. That is the same order as the workflow above.
 
 | File | Role |
 | --- | --- |
@@ -103,11 +140,30 @@ The target system connects five independently owned planes: Global Brain, per-pr
 | `packs/review-loop/software-engineering-plan.md` | The ten engineering steps, the completion contract, and the review rounds, copied to `tickets/software-engineering-plan.md` when the project has no plan yet. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
 
-## Remote AI Hub implementation plans
+## AI Native Software Engineering platform
 
-Reusable, project-agnostic implementation plans for the H0 readiness work are in [`docs/h0-implementation-plans/`](docs/h0-implementation-plans/README.md). They cover provider CLI execution, isolated workers and Git workspaces, and deployment/identity/secrets. Use them when onboarding a new project; fill project-specific discovery and decision records in that project rather than copying environment-specific assumptions into this toolkit.
+The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
+
+- [Integrated platform blueprint](docs/platform-integration-blueprint.md)
+- [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
+- [Platform data model and ownership](docs/platform-data-model.md)
+- [Implementation boundaries](docs/platform-implementation-boundaries.md)
+- [Machine-readable roadmap](registry/platform-roadmap.json)
+- [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
+- [Second Brain Core architecture](docs/second-brain-core-architecture.md)
+- [Second Brain Core API and adapter contracts](docs/second-brain-core-api-contract.md)
+- [Second Brain Core workstation storage and Phase 1 setup](docs/second-brain-core-workstation-storage.md)
+- [Second Brain Core implementation plan and progress](docs/second-brain-core-implementation-plan.md)
+- [Second Brain Core machine-readable roadmap](registry/second-brain-core-roadmap.json)
+- [Canonical task state machine](docs/task-state-machine.md)
+
+The platform roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 7 active contract milestones (B1, B2, B3, E1, E2, E3, H0), and 17 planned milestones. The Second Brain Core sub-plan has 7 delivery phases (SBC-0 through SBC-6): its design baseline now includes the Ubuntu SSD/HDD workstation storage contract, while all 6 private-runtime phases remain planned (0% runtime completion). The storage example is generic; host UUIDs, personal paths, source files, and credentials stay outside this public repository. CI validates the platform, Second Brain roadmap, and workstation storage contracts.
+
+The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
 
-## Closed pull request plan archive
+## Phase 9 — Brain ingestion, concurrency, and Hub preflight
 
-Historical design notes for closed or superseded implementation PRs are indexed in [docs/pr/](docs/pr/README.md). Each archived PR has its own folder and README documenting scope, changes, validation, closure reason, and canonical successor. These are historical records, not proof of current runtime readiness.
+The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
+
+The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.

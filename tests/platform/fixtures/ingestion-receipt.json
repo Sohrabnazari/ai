@@ -1,0 +1,9 @@
+{
+  "id": "rcp_fixture-001",
+  "event_id": "ing_fixture-001",
+  "outcome": "accepted",
+  "source_record_id": "src_fixture-001",
+  "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deduplication_key": "project:prj_fixture-001:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "decided_at": "2026-11-29T10:01:01Z"
+}

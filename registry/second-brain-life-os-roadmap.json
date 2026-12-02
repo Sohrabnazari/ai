@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-11-29",
+  "repository": "Sohrabnazari/ai",
+  "total_phases": 5,
+  "design_phases_delivered": 1,
+  "runtime_phases_total": 4,
+  "runtime_phases_complete": 0,
+  "runtime_completion_percent": 0,
+  "phases": [
+    {
+      "id": "LIFE-0",
+      "number": 0,
+      "name": "PARA and Life OS domain contracts",
+      "state": "design_complete",
+      "runtime_completion_percent": 0,
+      "dependencies": [],
+      "deliverables": [
+        "PARA record and relation model",
+        "Inbox capture and triage contract",
+        "Task planning adapter over canonical Engineering OS lifecycle",
+        "Goals, learning, habits, journal, finance, travel, documents, contacts, and automation domain schema",
+        "Privacy and approval boundaries; synthetic fixtures and validator"
+      ],
+      "acceptance": [
+        "All 13 record types are represented in the versioned schema",
+        "Sensitive personal records default to private and are excluded from broad context",
+        "No duplicate task lifecycle or project/task source of truth is introduced",
+        "Synthetic fixtures validate without private user data"
+      ]
+    },
+    {
+      "id": "LIFE-1",
+      "number": 1,
+      "name": "PARA, Inbox, and knowledge capture",
+      "state": "planned",
+      "runtime_completion_percent": 0,
+      "dependencies": [
+        "LIFE-0"
+      ],
+      "deliverables": [
+        "PARA CRUD and archive/restore",
+        "Universal Inbox and triage workflow",
+        "Web/mobile/email/chat/Git capture adapters",
+        "Relation integrity and scope-aware search"
+      ],
+      "acceptance": [
+        "Inbox items can be triaged into canonical records",
+        "Archive is reversible and does not delete source history",
+        "All relations are authorized before lookup"
+      ]
+    },
+    {
+      "id": "LIFE-2",
+      "number": 2,
+      "name": "Planning, projects, goals, and learning",
+      "state": "planned",
+      "runtime_completion_percent": 0,
+      "dependencies": [
+        "LIFE-1"
+      ],
+      "deliverables": [
+        "Personal task adapter and canonical task state mapping",
+        "Daily, weekly, monthly views and timeboxing",
+        "Project progress rollups and goal milestones",
+        "Learning plans, topics, and resource links"
+      ],
+      "acceptance": [
+        "Backlog tasks appear in dated views only after scheduling",
+        "Task state transitions use the Engineering OS contract",
+        "Progress is derived from linked deliverables, not manually duplicated"
+      ]
+    },
+    {
+      "id": "LIFE-3",
+      "number": 3,
+      "name": "Habits and private journal",
+      "state": "planned",
+      "runtime_completion_percent": 0,
+      "dependencies": [
+        "LIFE-2"
+      ],
+      "deliverables": [
+        "Habit cadence and append-only log service",
+        "Completion statistics and calendar views",
+        "Morning/evening journal templates and private attachments"
+      ],
+      "acceptance": [
+        "Habit percentages use scheduled occurrences as denominator",
+        "Journal records are private and excluded from default agent context",
+        "Corrections preserve append-only history"
+      ]
+    },
+    {
+      "id": "LIFE-4",
+      "number": 4,
+      "name": "Finance, travel, files, contacts, and automation",
+      "state": "planned",
+      "runtime_completion_percent": 0,
+      "dependencies": [
+        "LIFE-3"
+      ],
+      "deliverables": [
+        "Integer-minor-unit finance ledger, budgets, and savings targets",
+        "Trip, itinerary, checklist, countdown, and expense relations",
+        "Private document object references and contact records",
+        "Approval-gated automations with audit and idempotency"
+      ],
+      "acceptance": [
+        "No floating-point money or payment execution",
+        "Travel and finance data remain private by default",
+        "External side effects require approval bound to exact action payload",
+        "Document binaries and credentials stay outside Git"
+      ]
+    }
+  ]
+}
