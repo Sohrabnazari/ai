@@ -9,7 +9,7 @@ Claude settings in this kit:
 - `env.CLAUDE_CODE_SUBAGENT_MODEL_FORCE: 1` — forces every subagent to Haiku, overriding individual agent model fields.
 - `ticket-worker` also declares `model: haiku` and `isolation: worktree`.
 
-The previous `advisorModel: opus` setting was not a native Claude Code setting and did not guarantee an Opus advisor. The main session now runs Opus instead; there is intentionally no separate Opus subagent because the force-Haiku policy applies to every subagent.
+The previous `advisorModel: opus` entry in the pack settings is gone. `advisorModel` is a supported setting, but it is a user-level preference that `/advisor` saves in the user's own settings, so packs and the installer do not write it. The main session now runs Opus instead; there is intentionally no separate Opus subagent because the force-Haiku policy applies to every subagent.
 
 Launch explicitly when needed:
 
