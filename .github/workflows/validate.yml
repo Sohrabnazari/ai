@@ -41,3 +41,5 @@ jobs:
         run: python3 -m unittest discover -s tests/platform -p 'test_h0_evidence.py' -v
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
+      - name: Validate Agent Intelligence contracts and research registry
+        run: python3 tests/platform/validate_agent_intelligence.py

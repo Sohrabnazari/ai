@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/agent-research-source.schema.json",
+  "title": "Agent research source registry",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "updated_at",
+    "policy",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope_note": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "required": [
+        "id",
+        "repository",
+        "url",
+        "category",
+        "priority",
+        "research_use",
+        "trust",
+        "review_state",
+        "license_status",
+        "intake_mode",
+        "runtime_dependency"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priority": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "research_use": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trust": {
+          "enum": [
+            "untrusted",
+            "reviewed"
+          ]
+        },
+        "review_state": {
+          "enum": [
+            "unreviewed",
+            "metadata_reviewed",
+            "quarantined",
+            "analyzed",
+            "pattern_proposed",
+            "approved",
+            "rejected"
+          ]
+        },
+        "license_status": {
+          "enum": [
+            "unknown",
+            "verified",
+            "restricted",
+            "not_applicable"
+          ]
+        },
+        "intake_mode": {
+          "enum": [
+            "metadata-only",
+            "manual-experiment-only"
+          ]
+        },
+        "runtime_dependency": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

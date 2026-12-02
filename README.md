@@ -20,7 +20,6 @@ providers/gemini/                 Gemini settings and GEMINI.md
 providers/grok/                   Grok workflow and the rules pointer
 packs/frontend/                   frontend pack
 packs/review-loop/                review-loop pack; declares a dependency on frontend
-packs/claude-multi-model/         Claude-led subscription-only multi-model workflow
 skills/                           skills for npx skills add; not copied into every pack
 installer/                        copy-into.sh and the ownership notes
 registry/                         pack, provider, and skill index
@@ -141,14 +140,37 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/review-loop/se-plan.md` | The nine engineering steps copied to `tickets/SE-PLAN.md` when that file is missing. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
 
-## Claude-led subscription multi-model pack
+## AI Native Software Engineering platform
 
-Install into a target Git checkout with:
+The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
-~~~bash
-./copy-into.sh /absolute/path/to/the/project claude-multi-model
-~~~
+- [Integrated platform blueprint](docs/platform-integration-blueprint.md)
+- [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
+- [Platform data model and ownership](docs/platform-data-model.md)
+- [Implementation boundaries](docs/platform-implementation-boundaries.md)
+- [Machine-readable roadmap](registry/platform-roadmap.json)
+- [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
+- [Canonical task state machine](docs/task-state-machine.md)
 
-This pack keeps Claude Opus as the sole orchestrator. Cursor CLI can use Gemini 4 Neon / Carbon only when the account has an included legacy Other Models pool; Neon is dispatchable by model ID, while Carbon High requires a manual UI effort selection. Gemini CLI uses Google-account subscription sign-in. GLM-5.4 uses a Z.ai Coding Plan-specific key through the Coding Plan endpoint, with ZCode browser sign-in as a manual fallback. Codex CLI uses ChatGPT-plan sign-in. Each automated route requires owner attestation and a fresh manually recorded quota snapshot. OpenCode is documented but not auto-routed; DeepSeek remains disabled without a verified subscription-authenticated coding route.
+The roadmap tracks 31 milestones: 1 merged foundation, 6 open draft PRs (Phases 2–7), 4 in-progress contracts (B1, B2, E1, E2) on the current implementation branch, and 20 planned milestones. CI validates roadmap and contract fixtures with `python3 tests/platform/validate_roadmap.py`, `python3 tests/platform/validate_contracts.py`, and `python3 tests/platform/validate_agent_intelligence.py`.
 
-The pack adds provider-specific worker profiles, capability checks, isolated Git worktrees with exclusive per-worktree locks, safe CLI adapters, read-only independent review, same-subscription fallback, and a local privacy-safe usage ledger. It does not scrape subscription balances, inspect credential stores, enable YOLO mode, or fall back to general API billing. See the [pack guide](packs/claude-multi-model/README.md).
+The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
+
+
+## Phase 9 — Brain ingestion, concurrency, and Hub preflight
+
+The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
+
+The integrated roadmap tracks 39 milestones: 1 merged, 6 represented by open stacked draft PRs, 8 in progress, and 24 planned across template engineering, Global Brain, Engineering OS, Remote AI Hub, and Agent Intelligence. These are milestone counts, not effort-weighted completion percentages.nted by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
+
+
+## Phase 10 — Agent Intelligence & Compatibility
+
+Phase 10 adds a provider-independent agent registry, instruction/pattern governance, context compilation, workflow catalog, compatibility evidence, and evaluation plan. The seven prompt-research repositories are metadata-only research sources; they are not runtime dependencies and their prompt contents are not vendored.
+
+- [Agent Intelligence architecture](docs/agent-intelligence-architecture.md)
+- [Research governance and trust policy](docs/agent-prompt-research-governance.md)
+- [Phase 10 implementation plan](docs/agent-intelligence-implementation-plan.md)
+- [Research source registry](registry/agent-research-sources.json)
+
+Phase 10 contains 8 milestones (G1–G8). G1 is in progress with the source catalog, governance policy, schemas, and CI validator. G2–G8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.

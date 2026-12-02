@@ -1,15 +1,67 @@
 # Changelog
 
+## Unreleased — Phase 10 Agent Intelligence & Compatibility
+
+- Added provider-independent Agent Intelligence architecture, keeping AgentMemory canonical and separating roles from provider/model routing.
+- Catalogued the seven supplied prompt/agent research repositories as untrusted, metadata-only research inputs; no prompt corpus is vendored.
+- Added research provenance, license-review, quarantine, and human-promotion governance.
+- Added JSON Schema contracts for research sources, agent profiles, and compiled context packages.
+- Added a standard-library validator and synthetic research-source fixtures.
+- Added an eight-milestone Phase 10 roadmap track and progress charts; G1 is in progress and G2–G8 remain planned.
+- Reconciled Phase 9 roadmap registry states for B3, E3, and H0 with the Phase 9 documentation.
+- No live context compiler, AgentMemory schema migration, provider adapter runtime, prompt ingestion service, or evaluation engine is claimed.
+
+## Unreleased — Phase 9: Brain ingestion, concurrency, and H0 preflight
+
+- Added immutable Brain ingestion event and append-only receipt schemas with scope-aware idempotency/deduplication contracts.
+- Added Engineering OS ownership-lease schema with normalized path claims, expiry, and fencing tokens.
+- Added a ten-scenario provider/worker H0 experiment evidence schema and protocol; fixtures explicitly state that no live experiments have run.
+- Added contract fixtures and a standard-library validator for digest linkage, scope ownership, path safety, write conflicts, and H0 evidence gates.
+- Updated the roadmap to 7 active contract milestones, 17 planned milestones, and 1 merged + 6 stacked draft-PR milestones.
+- No live ingestion service, distributed scheduler, provider adapter runtime, or worker deployment is claimed.
+
+## Unreleased — Brain and Engineering OS contracts
+
+- Added the Global Brain knowledge taxonomy, scope/trust lifecycle, and source-of-truth policy (B1).
+- Added JSON Schema contracts for knowledge items, immutable source records, projects, initiatives, engineering tasks, and task transition events (B2/E1/E2).
+- Added a machine-readable Engineering OS task state machine with explicit approval gates and terminal-state rules.
+- Added representative fixtures and a standard-library contract validator to CI.
+- Updated roadmap milestone states and chart: B1, B2, E1, and E2 are in progress on the implementation branch.
+- No Brain ingestion service, Engineering OS database/API, scheduler, or remote worker runtime is claimed as implemented.
+
+## Unreleased — AI Native platform integration
+
+- Added the integrated Global Brain / Project Brain / Engineering OS / AI Coding Hub architecture and explicit ownership boundaries.
+- Added the platform data model, including task/run/approval/usage/audit and knowledge provenance entities.
+- Added a 31-milestone machine-readable roadmap, dependency graph, and milestone-state chart.
+- Added a standard-library roadmap validator and CI coverage.
+- Documented the separate runtime repository boundary and preserved the existing safe installer and remote-hub H0-H6 plan.
+
 ## 0.3.0
 
-Shared rules, provider files, and packs are separate directories. `frontend/` is `packs/frontend/`. `review-loop/` is `packs/review-loop/`. `instructions/AGENTS.md` is `core/instructions/AGENTS.md`. Claude, Cursor, Gemini, and Grok files are under `providers/`. `./copy-into.sh` still installs a pack and still skips an existing `AGENTS.md`.
+### Phase 6 — Regression hardening
 
-## Unreleased — Claude subscription multi-model pack
+- Expanded installer integration coverage from 6 to 11 tests.
+- Added idempotent re-installation, upgrade rollback, post-install file drift, lockfile drift, and symlink-path regression tests.
+- Made rollback verify the transaction lockfile, installed file hashes, and backup hashes before restoring any file.
+- Made rollback abort without partial restoration when project files changed after installation.
+- Removed the installer-created lockfile when rolling back a first-time installation.
+- Added a provider-by-provider runtime smoke-test matrix with evidence requirements for Claude Code, Codex, Cursor, Gemini CLI, and Grok Build.
 
-- Add a Claude-led, subscription-only workflow pack with Codex CLI, Cursor CLI, Gemini CLI, and Z.ai Coding Plan adapters; retain Opus as the only orchestrator.
-- Add provider-specific worker profiles, including automated GLM Coding Plan and manual ZCode handoffs; keep OpenCode and DeepSeek out of automatic dispatch.
-- Map Gemini 4 Neon / Carbon to their documented Cursor model IDs. Dispatch Neon High by ID; block Carbon High in the CLI until its high-effort UI setting can be applied, and document the manual UI route.
-- Add entitlement-aware routing, same-subscription fallback, exclusive per-worktree worker locks, safe Git worktree lifecycle helpers, and a local usage/quota evidence ledger.
-- Add read-only subscription auditing and independent review agents.
-- Extend the existing copy-into installer with an idempotent claude-multi-model mode.
-- Subscription balances remain provider-owned; local usage events are not authoritative quota data.
+### Phase 5 — Safe installer foundation
+
+- Added dependency-aware pack resolution.
+- Added explicit per-file install mappings to pack manifests.
+- Added installer/manage.py with plan, dry-run, apply, status, and rollback commands.
+- Added project lockfile ownership records and SHA-256 drift detection.
+- Added backup/restore and path traversal protections.
+- Added temporary-repository integration tests.
+- Kept legacy copy-into.sh behavior intact during migration.
+- Limited the new manager to .ai/vendor/; native provider wiring and managed project files remain out of scope until their merge strategies are separately tested.
+
+### Phase 4 — Capability pack contracts
+
+- Added a Draft 2020-12 JSON Schema for pack manifests.
+- Documented pack boundaries, dependencies, supported providers, and installation expectations.
+- Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
+- Kept production-engineering unregistered until it has reusable content and a tested installation path.

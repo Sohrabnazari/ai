@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "updated_at": "2026-11-29",
   "repository": "Sohrabnazari/ai",
-  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages.",
+  "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 10 is an additional Agent Intelligence track; runtime implementation is tracked separately from contract delivery.",
   "tracks": [
     {
       "id": "template-foundation",
@@ -102,7 +102,7 @@
         {
           "id": "B4",
           "title": "Replaceable retrieval and indexing abstraction",
-          "state": "in_progress",
+          "state": "planned",
           "evidence": "feat/second-brain-retrieval-context-assembly-2026-11-29"
         },
         {
@@ -240,6 +240,81 @@
           "state": "planned",
           "depends_on": [
             "H5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agent-intelligence",
+      "name": "Agent Intelligence & Compatibility (Phase 10)",
+      "items": [
+        {
+          "id": "G1",
+          "title": "Research source catalog and governance",
+          "state": "in_progress",
+          "evidence": "feat/agent-intelligence-phase-10-2026-11-29"
+        },
+        {
+          "id": "G2",
+          "title": "Versioned provider-independent agent profiles",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "G3",
+          "title": "Instruction and prompt-pattern registry",
+          "state": "planned",
+          "depends_on": [
+            "B7"
+          ]
+        },
+        {
+          "id": "G4",
+          "title": "Scope-safe context compiler contract",
+          "state": "planned",
+          "depends_on": [
+            "B2",
+            "B4"
+          ]
+        },
+        {
+          "id": "G5",
+          "title": "Provider-neutral workflow catalog",
+          "state": "planned",
+          "depends_on": [
+            "F2",
+            "F3"
+          ]
+        },
+        {
+          "id": "G6",
+          "title": "Provider compatibility and version registry",
+          "state": "planned",
+          "depends_on": [
+            "F3"
+          ]
+        },
+        {
+          "id": "G7",
+          "title": "Agent evaluation and regression harness",
+          "state": "planned",
+          "depends_on": [
+            "G2",
+            "G3",
+            "G4",
+            "G6"
+          ]
+        },
+        {
+          "id": "G8",
+          "title": "Research ingestion and reviewed promotion pipeline",
+          "state": "planned",
+          "depends_on": [
+            "G1",
+            "B3",
+            "B6"
           ]
         }
       ]
@@ -749,6 +824,6 @@
     "merged": 1,
     "draft_pr": 11,
     "in_progress": 26,
-    "planned": 42
+    "planned": 50
   }
 }
