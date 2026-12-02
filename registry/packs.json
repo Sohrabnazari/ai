@@ -10,5 +10,6 @@
   "dify-workflows": "packs/dify-workflows",
   "personal-visibility-os": "packs/personal-visibility-os",
   "agentic-dev": "packs/agentic-dev",
-  "claude-multi-model": "packs/claude-multi-model"
+  "claude-multi-model": "packs/claude-multi-model",
+  "career-intelligence": "packs/career-intelligence"
 }

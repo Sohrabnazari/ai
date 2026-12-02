@@ -14,5 +14,6 @@
   "supervised-code-review": "skills/supervised-code-review",
   "supervised-release-readiness": "skills/supervised-release-readiness",
   "conversation-archive": "skills/conversation-archive",
-  "codex-context-handoff": "skills/codex-context-handoff"
+  "codex-context-handoff": "skills/codex-context-handoff",
+  "career-intelligence": "skills/career-intelligence"
 }

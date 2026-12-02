@@ -59,6 +59,12 @@ The remote coding hub is a separate runtime product. Its architecture and H0-H6 
 
 Prefer a separate `ai-hub` server repository so the kit's release cadence remains independent from database migrations, server deployments, and worker images. Private Global Brain data also remains outside this public repository.
 
+## Career Intelligence capability
+
+Career Intelligence is a private Global Brain domain distributed here only as generic schemas, blank templates, skills, and workflows. Its canonical profile, achievement evidence, resume variants, job records, recruiter contacts, applications, and interview notes belong in a private Brain scope. The pack must not copy personal records into public Git or project templates. AIHawk and LinkedIn Skills are optional adapters; external submission, messaging, profile changes, and publishing remain human-approved.
+
+See docs/career-intelligence-architecture.md and docs/career-intelligence-roadmap.md.
+
 ## Repository rules
 
 1. No product-named directories.
