@@ -6,8 +6,89 @@
   "dependencies": {
     "core": "0.3.0"
   },
-  "providers": ["claude", "codex", "cursor", "gemini", "grok"],
-  "install": "copy-into.sh /path agentic-dev",
-  "controlPlane": "t3-code",
-  "doesNotRequire": ["cmux", "docker", "a premium subscription"]
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install /path agentic-dev --apply",
+  "files": [
+    {
+      "source": "README.md",
+      "destination": ".ai/vendor/packs/agentic-dev/README.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/capability-scout.md",
+      "destination": ".ai/vendor/packs/agentic-dev/agents/capability-scout.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "agents/independent-reviewer.md",
+      "destination": ".ai/vendor/packs/agentic-dev/agents/independent-reviewer.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "architecture.md",
+      "destination": ".ai/vendor/packs/agentic-dev/architecture.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "audit.md",
+      "destination": ".ai/vendor/packs/agentic-dev/audit.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "capability-matrix.template.json",
+      "destination": ".ai/vendor/packs/agentic-dev/capability-matrix.template.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "check.sh",
+      "destination": ".ai/vendor/packs/agentic-dev/check.sh",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "discover.sh",
+      "destination": ".ai/vendor/packs/agentic-dev/discover.sh",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "github.md",
+      "destination": ".ai/vendor/packs/agentic-dev/github.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "patterns.md",
+      "destination": ".ai/vendor/packs/agentic-dev/patterns.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "prompts/orchestrator.md",
+      "destination": ".ai/vendor/packs/agentic-dev/prompts/orchestrator.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "routing.json",
+      "destination": ".ai/vendor/packs/agentic-dev/routing.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "rules/agents-block.md",
+      "destination": ".ai/vendor/packs/agentic-dev/rules/agents-block.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "sessions.md",
+      "destination": ".ai/vendor/packs/agentic-dev/sessions.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "pack-metadata.json",
+      "destination": ".ai/vendor/packs/agentic-dev/pack-metadata.json",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
 }
