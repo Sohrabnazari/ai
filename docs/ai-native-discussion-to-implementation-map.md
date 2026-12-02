@@ -519,3 +519,39 @@ The guide separates the agency's commercial pipeline from engineering execution.
 The Software Agency workbench is a UI over canonical APIs/events. It does not own task, run, memory, approval or permission state. Personal Visibility OS is a separate domain and data scope, even though it may reuse generic BrainSystem and agent-team capabilities.
 
 **Status:** documentation and workflow guidance only. No CRM, agency runtime, client integration or production dashboard is claimed.
+
+
+## 18. LLM Wiki and incremental knowledge compounding
+
+The LLM Wiki walkthrough adds a specific maintenance pattern to the existing Second Brain architecture: preserve raw sources, incrementally synthesize them into linked Markdown knowledge pages, reconcile new evidence with existing claims, and periodically lint the resulting wiki. The implementation specification is [LLM Wiki: governed knowledge compounding](llm-wiki-knowledge-compounding.md).
+
+### Existing foundation and missing behavior
+
+- Reuse merged PR #56 / Second Brain Core for Markdown-first storage, source preservation and the private runtime boundary.
+- Reuse PR #156 for the five-level Brain maturity model, B1–B8 ownership, ingestion, retrieval, local-first capture and governed promotion.
+- Reuse PR #48 for Agent Intelligence roles and context compilation.
+- Reuse PR #164 for design-first delivery and governed learning.
+- The gap is the explicit incremental page-synthesis contract: stable page identity, claim-level citations, minimal page deltas, contradiction/supersession handling, wiki lint findings and a safe repair workflow.
+
+### Engineering benefit
+
+- Avoids recomputing cross-document synthesis for every question.
+- Gives agents reusable, navigable project and global knowledge with source traceability.
+- Makes conflicts, stale claims, orphan pages and missing evidence observable.
+- Reduces repeated research while retaining raw-source verification.
+- Provides a measurable alternative to raw-source-only RAG, not a replacement for retrieval.
+
+### Ownership and implementation boundary
+
+The wiki is a derived knowledge projection, not a new Brain/database or source of truth. B3 remains authoritative for immutable ingestion; B1/B2 remain authoritative for taxonomy/provenance; SBC remains authoritative for knowledge/retrieval; Project Brain owns project-local Markdown/ADRs; Engineering OS owns tasks; AI Hub owns runs and orchestration. Obsidian is optional and not a runtime dependency.
+
+### Future-agent action
+
+1. Reconcile the page and claim metadata against existing B1–B8 schemas; do not invent another ID namespace or lifecycle.
+2. Build synthetic fixtures and deterministic link/frontmatter/provenance validation first.
+3. Implement dry-run, idempotent source-to-wiki deltas using the existing ingestion/knowledge interfaces.
+4. Add contradiction/freshness lint and a review queue; keep semantic repair, trust promotion and cross-scope publication human-gated.
+5. Compare raw-source RAG, wiki-only and wiki-first-plus-source-verification on the same golden question set.
+6. Keep runtime implementation in the private SBC service; this repository receives only reusable contracts, templates, fixtures and validators.
+
+**Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
