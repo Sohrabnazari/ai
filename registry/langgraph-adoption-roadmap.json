@@ -1,0 +1,39 @@
+{
+  "$schema": "../schemas/langgraph-adoption-roadmap.schema.json",
+  "schema_version": "1.0.0",
+  "updated_at": "2026-11-29",
+  "repository": "Sohrabnazari/ai",
+  "workstream_id": "langgraph-adoption",
+  "decision": "evaluate_only",
+  "scope_note": "Phase counts are delivery-state counts, not effort-weighted progress. This workstream is separate from the 9 major repository phases and 31 platform milestones.",
+  "phases": [
+    {"id": "LG1", "title": "Research and architecture fit", "state": "complete", "evidence": "docs/langchain-adoption-assessment.md"},
+    {"id": "LG2", "title": "Workflow contract and reusable distribution pack", "state": "complete", "evidence": "docs/langgraph-workflow-contract.md; packs/langgraph-orchestration; skills/langgraph-orchestration"},
+    {"id": "LG3", "title": "TypeScript LangGraph.js runtime spike", "state": "planned", "evidence": "Separate AI Coding Hub runtime repository; not implemented here"},
+    {"id": "LG4", "title": "Comparative benchmark against SQLite workflow engine", "state": "planned", "evidence": "docs/langgraph-benchmark-protocol.md"},
+    {"id": "LG5", "title": "Controlled pilot and security/recovery validation", "state": "planned", "evidence": "docs/langgraph-adoption-roadmap.md"},
+    {"id": "LG6", "title": "Evidence-backed adoption decision", "state": "planned", "evidence": "docs/langgraph-adoption-roadmap.md"}
+  ],
+  "workloads": [
+    {"id": "api-integration", "name": "API integration", "required_runs_per_engine": 5, "metrics": ["task_success_rate", "acceptance_test_pass_rate", "review_findings", "wall_clock_seconds", "retry_count", "usage"]},
+    {"id": "frontend-feature", "name": "Frontend feature", "required_runs_per_engine": 5, "metrics": ["task_success_rate", "acceptance_test_pass_rate", "review_findings", "wall_clock_seconds", "retry_count", "usage"]},
+    {"id": "complex-debugging", "name": "Complex debugging", "required_runs_per_engine": 5, "metrics": ["task_success_rate", "acceptance_test_pass_rate", "review_findings", "wall_clock_seconds", "retry_count", "checkpoint_recovery_success", "usage"]}
+  ],
+  "benchmark": {
+    "engines": ["sqlite-workflow", "langgraph-js-adapter"],
+    "required_valid_runs": 30,
+    "completed_valid_runs": 0,
+    "status": "not_started",
+    "runtime_implemented": false,
+    "additional_paid_provider_approved": false
+  },
+  "state_counts": {"complete": 2, "in_progress": 0, "planned": 4, "blocked": 0},
+  "progress": {
+    "completed_phases": 2,
+    "total_phases": 6,
+    "phase_progress_percent": 33.3,
+    "runtime_implementation_percent": 0,
+    "completed_benchmark_runs": 0,
+    "required_benchmark_runs": 30
+  }
+}
