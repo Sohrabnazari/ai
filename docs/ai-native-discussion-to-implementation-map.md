@@ -561,40 +561,44 @@ The wiki is a derived knowledge projection, not a new Brain/database or source o
 **Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
 
 
-## 19. Unified multi-agent conversation and multi-model chat
+## 19. Autonomous Research for software engineering
 
-The December 2 discussion asks for one user-facing chat in which a primary orchestrator can delegate bounded analysis or coding work to Claude, GPT/Codex, Gemini, DeepSeek, GLM, Grok and future providers. The implementation specification is [Unified Conversation for Multi-Model Agent Orchestration](unified-multi-agent-conversation-orchestration.md).
+The Auto Research walkthrough describes a bounded loop: define a measurable objective and constraints, generate one hypothesis, implement an isolated candidate, evaluate it independently, retain a verified improvement or discard the candidate, record evidence, and repeat within a fixed budget. The implementation specification is [Autonomous Research for AI-Native Software Engineering](auto-research-engineering.md).
 
 ### Existing foundation and precise gap
 
-- Reuse PR #20 and the multi-agent orchestration pack for specialist roles, task boundaries and independent verification.
-- Reuse PR #50 and `docs/provider-routing-architecture.md` for provider-neutral adapters, eligibility, billing separation and checkpointed handoff.
-- Reuse PR #148/#149 and `packs/claude-multi-model/` for the Claude-led subscription-first worker workflow.
-- Reuse PR #163 for optional Jev/AvalAI decision signals; Jev is advisory and does not replace the deterministic router.
-- Reuse PR #165/#170 for authoritative capacity/usage gates and cost-aware provider selection.
-- Reuse PR #182 for bounded parallel agent execution.
-- Reuse `docs/ai-native-local-first-companion-and-observability.md` for the local companion, durable event outbox and event-derived shared UI.
-
-The missing integration contract is specifically the user-facing conversation model: one parent conversation/run, linked child-agent runs, explicit Auto/Ask agents/Direct interaction modes, attributable worker results, and one orchestrator-owned synthesis. Existing cross-provider handoff deliberately transfers a task checkpoint rather than a full transcript; preserve that rule.
+- Reuse the merged [PR #73 multi-agent benchmark harness](../tools/multi-agent-benchmark/README.md): fixed benchmark matrices, immutable base commits, fresh detached worktrees, argv-only adapters, verification, raw artifacts and reports.
+- Reuse the [multi-agent evaluation skill](../skills/multi-agent-evaluation/SKILL.md), Agent Intelligence evaluation contracts, routing golden-task corpus, Hub run/usage/audit records, Workspace Manager and Engineering OS ownership/approval state.
+- The current benchmark harness is a measurement runner. It does not yet generate sequential hypotheses, implement a candidate after each score, compare against the latest accepted checkpoint, or drive an automatic accept/reject/retry campaign.
+- The missing capability is therefore a bounded experiment controller over existing execution and evaluation infrastructure—not another benchmark runner, task store, orchestrator, event ledger or agent registry.
 
 ### Engineering benefit
 
-- Removes manual copy/paste between separate model chats while preserving provider-specific execution.
-- Gives the user one place to inspect delegation, progress, errors, model identity, billing mode, artifacts and verification.
-- Prevents model gateways from being mistaken for coding-agent runtimes.
-- Makes provider disagreements and evidence visible instead of blending responses without attribution.
-- Reduces unnecessary fan-out by delegating only when a second model or worker adds measurable value.
-- Keeps subscriptions, API billing, local inference and usage accounting separate.
+- Automates repetitive hypothesis → implementation → measurement → rollback cycles.
+- Finds reproducible improvements in frontend/backend performance, build/test duration, database queries and agent workflow effectiveness.
+- Retains unsuccessful experiments and failure classifications as reusable evidence.
+- Measures improvements against a stable baseline instead of relying on an agent's self-assessment.
+- Makes resource use, regression risk, and the reason for every accept/reject decision auditable.
+
+### Ownership and safety invariants
+
+- Engineering OS owns campaign/task state, dependencies and approvals.
+- Agent Intelligence supplies existing planner/coordinator, implementer, verifier and reviewer contracts.
+- AI Coding Hub owns model/provider routing, run attempts, budgets, usage and audit.
+- Workspace Manager/worker owns isolated experiment worktrees.
+- Protected evaluation and benchmark tooling owns the score; the implementation agent cannot edit the evaluator, datasets, thresholds, policy or budget.
+- One primary metric is paired with non-negotiable correctness, security, accessibility and compatibility constraints. A proxy metric must not be treated as the real outcome.
+- Candidates run in disposable worktrees from an immutable accepted SHA. Rejected candidates cannot modify the developer's checkout or accepted checkpoint.
+- Pause, cancellation, timeout, crash recovery, usage gates and human approval reuse existing platform controls. No automatic push, merge, release, deployment or production side effect.
 
 ### Future-agent action
 
-1. Audit current Hub conversation/session/run/event contracts and the local-first companion UI; map existing entities before proposing schema changes.
-2. Implement a synthetic UI prototype for one conversation with parent/child run events and the Auto, Ask agents and Direct modes.
-3. Connect one verified orchestrator/provider first; add additional API adapters only after protocol, privacy, billing and capability evidence.
-4. Keep model API calls distinct from coding-agent runtimes that can access repositories and execute tools.
-5. Reuse Engineering OS task state, Agent Intelligence context compilation, provider routing, usage gates, Workspace Manager and the durable outbox.
-6. Pass bounded task packets—not entire transcripts or hidden reasoning—to workers. Return summaries, decisions, citations, artifacts and unresolved questions.
-7. Add parallel workers only with non-overlapping ownership and independent verification; retain human approval for consequential actions.
-8. Compare single-agent and multi-agent results on identical golden tasks before enabling automatic delegation.
+1. Re-inspect PR #73's harness, tests, schemas and current Hub/Engineering OS/Workspace Manager contracts; do not copy existing worktree, evidence or usage implementations.
+2. Define a versioned human-approved research contract: objective, target write scope, protected evaluator, baseline, environment, budgets, guardrails, repetition/noise threshold and stopping conditions.
+3. Build a deterministic local prototype with a fake adapter and synthetic target before invoking any paid provider.
+4. Add the smallest experiment-controller vertical slice: baseline → one hypothesis → isolated candidate → correctness gate → repeated evaluation → accept/reject/inconclusive → append-only evidence.
+5. Integrate campaign references with existing task/run/usage/audit state; do not add another canonical store.
+6. Pilot one low-risk measurable objective, such as frontend bundle size or build duration, and require independent review before promoting a candidate.
+7. Add other objective packs only after each evaluator's validity, anti-gaming controls and acceptance criteria are reviewed.
 
-**Status:** documentation only. No unified multi-agent chat runtime, live AvalAI gateway, provider account integration or production UI is implemented by this specification.
+**Status:** this specification and navigation are documentation only. The existing fixed-matrix benchmark harness is implemented; the iterative Auto Research controller is not implemented, and no autonomous optimization result is claimed.
