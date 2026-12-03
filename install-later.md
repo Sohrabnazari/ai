@@ -31,3 +31,5 @@ The full URL works the same way:
 npx skills add https://github.com/Sohrabnazari/ai --skill frontend-workflow
 npx skills add https://github.com/Sohrabnazari/ai --skill review-loop
 ```
+
+For plugin and skill candidates, their fit, and how to share them across machines and with coworkers, see [docs/skills-and-plugins-catalog.md](docs/skills-and-plugins-catalog.md).
