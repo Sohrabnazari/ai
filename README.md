@@ -128,6 +128,7 @@ npx skills add Sohrabnazari/ai --skill technology-stack-discovery -y -a claude-c
 npx skills add Sohrabnazari/ai --skill performance-engineering -y -a claude-code
 npx skills add Sohrabnazari/ai --skill hono-bun-microservices -y -a claude-code
 npx skills add Sohrabnazari/ai --skill authentication-authorization-engineering -y -a claude-code
+npx skills add Sohrabnazari/ai --skill capability-builder -y -a claude-code
 npx skills add Sohrabnazari/ai --skill english-coach -y -a claude-code
 ```
 
