@@ -64,3 +64,41 @@ Each step is one pack plus its skill, a catalog update that removes the gap, and
 3. Edit `registry/action-tags.json`: point the tag at the new pack and skills, remove closed gaps, and set `status` to `available` only when no gaps remain.
 4. Run `python3 tests/platform/validate_action_tags.py` and `python3 -m unittest tests/installer/test_action_tags.py -v`.
 5. Open one pull request per pack, and do not claim a tag or language as supported without evidence in the catalog.
+
+## Add your own tags and build new capabilities
+
+Nothing here limits the work you give to AI. The built-in tags are a reviewed starting set; your own tags live in a file of your own and can describe any kind of work.
+
+### Your own tags
+
+Your tags go in `~/.config/ai-kit/action-tags.json` (or the file named by `AI_KIT_TAGS_FILE` or `--tags-file`). They overlay the built-in tags, can add any tag, and can override a built-in id (the installer tells you). The built-in catalog is never written.
+
+```bash
+python3 installer/manage.py tags                                   # list built-in and your tags
+python3 installer/manage.py tags add frontend-dev --name "My frontend setup" \
+  --pack frontend --pack review-loop --skill react-frontend-engineering \
+  --external owner/repo:react-best-practices --gap "no design system yet"
+python3 installer/manage.py tags show frontend-dev
+python3 installer/manage.py install /path/to/project @frontend-dev           # dry run
+python3 installer/manage.py install /path/to/project @frontend-dev --apply
+python3 installer/manage.py tags remove frontend-dev                          # your tags only
+```
+
+A tag can list packs from this kit (installed), recommended skills (named), external skills as `owner/repo:skill` (printed as `npx skills add` commands, never run, review the source first), the bots and agents it provides, and gaps. A tag that lists a pack this kit does not have fails with a message pointing at the builder. Combine tags freely: `@web-frontend @frontend-dev`.
+
+### Build a skill, an agent or a bot for a job
+
+```bash
+python3 tools/capability_builder.py new bot short-form-studio \
+  --description "Makes short explainer videos, reels and carousels end to end: research, script, voiceover, coded motion graphics, edit, QA and delivery" \
+  --audience "creators who want polished short-form content without editing it themselves" \
+  --stages "research,script,voiceover,motion graphics,edit,QA,delivery" \
+  --for claude,cursor,grok,codex --tag short-form --out /path/to/project
+python3 tools/capability_builder.py check /path/to/project   # fails while any [fill in: ...] is left
+```
+
+`new skill` and `new agent` work the same way. A bot gets a provider-neutral card (`bots/<name>/bot.md`) in the shape of a provider bot listing, a numbered workflow, tools, approval points and guardrails, plus native files for Claude (`.claude/agents`), Cursor (`.cursor/agents`), Grok (`.grok/agents`) and Codex (`.codex/agents`). The Codex and Grok files are written where each provider's manifest says they go, and are marked as drafts to confirm against that tool's own documentation. `--tag` adds the result to your tag so `@short-form` recalls it.
+
+The `capability-builder` skill tells an AI agent how to do this end to end: understand the job, check what exists, choose skill, agent or bot, scaffold, fill in real content from research, prove it on a real task, tag it and hand it over. Ask any agent: "use capability-builder to make a bot that does X for Y."
+
+The only built-in limits are three human approval points (publishing, spending money, messaging people or using their accounts) and no secrets in generated files. The builder writes structure; a person or an agent supplies the substance.
