@@ -207,6 +207,8 @@ export const logger = winston.createLogger({
 Example use outside the Hono request lifecycle:
 
 ~~~ts
+import * as Sentry from "@sentry/hono/bun";
+
 try {
   await runBackgroundTask();
 } catch (error) {
