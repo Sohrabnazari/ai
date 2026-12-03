@@ -1,0 +1,314 @@
+# Developer Capability Profile and Stack Coverage
+
+**Status:** proposed reusable capability contract; documentation-only  
+**Snapshot:** 2026-12-03  
+**Audience:** engineering owner, architecture advisor, coordinator, implementation agents, skill authors and reviewers
+
+## 1. Purpose
+
+Turn the engineering profile discussed in the December 2026 developer-assessment conversation into reusable, project-adaptable guidance for AI coding agents.
+
+The profile describes a product-minded software engineer with a frontend engineering specialization, full-stack implementation experience, growing architecture responsibilities, and an interest in AI-native engineering workflows. It is not a résumé, a certification, a fixed job title, or a claim that every listed technology has equal proficiency.
+
+The purpose is to help a future agent:
+
+- understand the engineering domains and technology families relevant to a task;
+- select existing skills and specialists before proposing new ones;
+- identify genuine coverage gaps in the reusable template;
+- adapt to the target repository's actual stack rather than blindly imposing this profile;
+- plan work at the correct architectural level;
+- verify implementation with repository-native tools and evidence.
+
+This document is an implementation handoff. It does not install skills, add runtime capabilities, or assert that every listed technology has been tested.
+
+## 2. Profile summary
+
+The best concise description is:
+
+> Product-minded software engineer with a frontend specialization, full-stack delivery experience, strong interest in reusable architecture and developer productivity, and an emerging AI-native engineering practice.
+
+Avoid describing the profile as an established Software Architect, Staff Engineer, DevOps specialist, or expert in every backend technology. Those are possible development directions, not demonstrated facts from this conversation.
+
+### Working strengths evidenced by the discussions
+
+- React and TypeScript application engineering.
+- Component reuse, shared libraries, design systems and monorepo organization.
+- Frontend performance and maintainability.
+- API integration, data validation and client-side state/server-state management.
+- Backend API and application development across Node.js and PHP ecosystems.
+- Practical relational database and cache use.
+- Refactoring, codebase exploration and developer workflow automation.
+- Design-first problem solving, documentation and AI-assisted implementation.
+
+### Growth areas, not proficiency claims
+
+- Distributed systems internals and failure semantics.
+- Cloud platform operations and infrastructure as code.
+- Production observability, reliability and incident response.
+- Large-scale system design and technical leadership.
+- Deeper backend specialization and independent operational ownership.
+
+Agents must treat these as learning/development topics unless a target repository or task supplies stronger evidence.
+
+## 3. Technology and capability coverage
+
+The following matrix is a profile-derived starting point. It is not a mandate to install every tool in every project.
+
+| Domain | Technologies / practices | Profile relevance | Agent capability expected |
+|---|---|---|---|
+| Languages | TypeScript, JavaScript, PHP | Core working languages discussed | Read project version/config, follow idioms, type/lint/test changes |
+| Frontend frameworks | React, Next.js | Primary specialization | Component architecture, routing, rendering, forms, data fetching, accessibility |
+| Frontend platform | Nx, monorepos, shared libraries | Strong recurring engineering focus | Inspect project graph, boundaries, affected commands, generators and caching |
+| UI systems | Tailwind CSS, Ant Design, MUI, Mantine | Practical UI toolkit exposure | Reuse existing tokens/components; avoid introducing competing systems |
+| Client data | TanStack Query, Axios, Zod | Common implementation stack | API contracts, cache invalidation, validation, error/loading states |
+| Backend runtimes | Node.js, NestJS, Hono | Backend implementation interests | Module boundaries, middleware, validation, auth, error handling, API contracts |
+| Backend language/framework | PHP, Laravel | Existing professional experience | Follow Laravel conventions, routing, validation, policies, migrations and queues |
+| Data stores | PostgreSQL, MySQL, Redis | Database and caching interests | Schema/index/query reasoning, transactions, migrations, cache/TTL/invalidation |
+| API architecture | REST, microservices, authentication, RBAC | Recurrent design topics | Contract-first APIs, service boundaries, authorization and failure handling |
+| Testing | Jest, React Testing Library, Playwright, Selenium | Established test-tool exposure | Select unit/component/integration/E2E layers; report real commands and outcomes |
+| Runtime / delivery | Linux, Docker, CI/CD | Practical engineering and workflow focus | Inspect host/repo constraints, container lifecycle, pipeline and rollback behavior |
+| Quality attributes | Performance, accessibility, security, maintainability | Cross-cutting standards | Include explicit acceptance criteria and measurable regression checks |
+| Architecture | Modular monoliths, service boundaries, distributed systems concepts | Active design and learning area | Compare options, explain trade-offs, avoid premature microservices |
+| AI-native engineering | Skills, agent roles, worktrees, orchestration, context governance, independent verification | Strategic engineering interest | Use canonical contracts, bounded delegation, evidence and human approvals |
+
+### Stack precedence
+
+The profile never overrides the target project's actual architecture.
+
+1. Inspect README, agent instructions, manifests, lockfiles, runtime versions, tests, CI and deployment configuration.
+2. Record the project's actual language/framework versions and established patterns.
+3. Select only relevant capability skills.
+4. Prefer existing dependencies and conventions; do not add a new library merely because it appears in this profile.
+5. If the repository differs from the profile, follow the repository unless the task explicitly requests a migration.
+6. Record unknown or unverified technologies as unknown, not as installed or supported.
+
+## 4. Existing repository capabilities to reuse
+
+The audit of `main` found an established distribution architecture and a broad skills catalog. The implementation agent must inspect the current versions rather than recreating these assets.
+
+| Existing capability | Canonical location | Reuse guidance |
+|---|---|---|
+| Shared agent rules | `core/instructions/AGENTS.md` and `core/instructions/*.md` | Keep engineering standards provider-neutral |
+| Frontend pack | `packs/frontend/` | Reuse project setup and frontend workflow projection |
+| React engineering skill | `skills/react-frontend-engineering/` | First choice for React-specific tasks |
+| Frontend workflow skill | `skills/frontend-workflow/` | Ticket decomposition, worktrees, implementation and review |
+| Review loop | `packs/review-loop/`, `skills/review-loop/` | Reuse verification and evidence gates |
+| Architecture learning lab | `packs/architecture-learning-lab/`, `skills/architecture-learning-lab/` | Use for guided architecture exploration, not production authority |
+| Agent Intelligence | `packs/agent-intelligence/`, `docs/agent-intelligence-architecture.md` | Role, capability, context and provider-compatibility ownership |
+| Agent orchestration | `packs/multi-agent-orchestration/` and related contracts | Reuse bounded specialist delegation |
+| Skill registry | `registry/skills.json` | Update only when a genuinely new distributable skill is accepted |
+| Pack registry | `registry/packs.json` | Register installable packs only after manifest/schema/tests exist |
+
+The shared instructions currently define general engineering, coding, security, testing and Git standards. They are not a substitute for technology-specific skills.
+
+## 5. Coverage assessment and gaps
+
+### Covered or partially covered
+
+- **React / frontend:** an existing React skill and frontend pack provide a clear base. Confirm the actual skill content covers React version-aware patterns, Next.js App Router, TypeScript, accessibility, performance and testing before claiming complete coverage.
+- **Nx / monorepos:** the frontend template has Nx-aware workflow guidance. It should remain repository-detected rather than hard-coded into generic core rules.
+- **Review and testing:** the review-loop, supervised testing/review workflows and evidence contracts already cover the lifecycle. Extend them rather than creating another reviewer or verifier.
+- **Architecture:** the architecture learning lab and Agent Intelligence architecture cover general design reasoning. Technology-specific architecture playbooks should be separate, optional skills only where they add actionable value.
+- **AI orchestration:** existing agent, provider, context, workflow and evaluation contracts cover the platform-level problem. Do not create a second agent registry or orchestration runtime.
+
+### Gaps to investigate before implementation
+
+1. **Backend TypeScript skill coverage:** determine whether NestJS and Hono can be covered by one backend TypeScript skill with framework-specific modules, or whether distinct skills are justified by materially different workflows.
+2. **PHP / Laravel skill coverage:** no dedicated PHP/Laravel skill is identified in the audited skill registry. Inspect all existing backend packs/docs before proposing one.
+3. **Database engineering:** determine whether PostgreSQL, MySQL and Redis practices belong in focused skills or in backend skill references. Include migrations, transactions, indexes, query plans, cache invalidation and integration testing.
+4. **Next.js depth:** verify App Router, server/client component boundaries, server actions, caching, rendering modes, metadata, route handlers and version-specific behavior.
+5. **Testing stack:** ensure React Testing Library, Jest and Playwright guidance is discoverable and project-aware; Selenium should be supported when already present, not installed by default.
+6. **Production engineering:** the profile includes Docker, Linux and CI/CD, but these need project-aware operational guidance. Reuse the existing production-engineering and release-readiness work; do not create a second DevOps pack.
+7. **System design learning:** create or extend practical learning exercises for distributed systems and cloud architecture only after checking the architecture-learning-lab and existing design playbooks.
+
+A gap is confirmed only after inspecting existing skill contents, manifests, references, registry entries, tests and relevant open/closed PRs. A missing technology keyword alone is not sufficient reason to create a skill.
+
+## 6. Recommended reusable skill architecture
+
+Do not create one giant "full-stack" skill containing every language and framework. Prefer a small number of focused, composable capabilities.
+
+Proposed direction, subject to the gap audit:
+
+- **Frontend engineering:** extend the existing React skill where necessary; include Next.js and TypeScript modules or references when they share the same workflow.
+- **Backend TypeScript engineering:** evaluate a common skill with NestJS and Hono framework modules.
+- **PHP / Laravel engineering:** add only if no current skill or pack already covers the required workflows.
+- **Database engineering:** add a focused capability only if database practices cannot be maintained clearly as backend references.
+- **Production engineering:** reuse and complete existing production-engineering assets; keep infrastructure actions approval-gated.
+- **Architecture learning:** extend the existing lab with scenario-based exercises rather than creating another architecture advisor.
+
+Each skill should define:
+
+- Trigger conditions and explicit non-goals.
+- Supported technology versions and how to detect them.
+- Required repository discovery steps.
+- Preferred implementation patterns and anti-patterns.
+- Security and data-handling constraints.
+- Testing and verification commands, discovered from the target repository.
+- Expected deliverables and evidence format.
+- Links to authoritative references and a review/update policy.
+
+Skills teach bounded workflows; they do not claim that an agent has runtime access to a language toolchain, database, cloud account or deployment environment.
+
+## 7. Agent use of the profile
+
+The profile is advisory metadata for task planning, not an authorization policy or a substitute for repository discovery.
+
+| Agent role | How to use the profile | Required boundary |
+|---|---|---|
+| Architecture advisor | Identify relevant domain constraints, compare options and expose unknowns | Read-only; human approves consequential design decisions |
+| Coordinator / planner | Select skill references and split work by bounded ownership | No overlapping write scopes; dependencies explicit |
+| Frontend engineer | Apply frontend/React/Next.js capability when detected | Edit assigned files only |
+| Backend engineer | Select Node/Nest/Hono or PHP/Laravel based on repository evidence | Do not introduce another runtime or service without approval |
+| Data engineer | Review schema, migrations, query/index and cache implications | Destructive or production data changes require approval |
+| DevOps / production engineer | Inspect Docker, CI, deployment and observability setup | No production action without explicit approval |
+| QA / verifier | Choose the smallest meaningful test layers and run project commands | Read-only verification; record actual exit codes |
+| Security reviewer | Review auth, RBAC, secrets, dependencies, input validation and boundaries | Independent read-only review |
+| Documentation engineer | Keep architecture and operational docs aligned with implementation | Do not describe planned work as implemented |
+
+The coordinator should pass only task-relevant profile fragments to workers. Do not broadcast the entire profile or personal career context to every agent.
+
+## 8. Task lifecycle and acceptance requirements
+
+Use the repository's canonical Engineering OS and review-loop state machine. The following is a task-level checklist, not a new workflow engine.
+
+### Understand and inspect
+
+- Identify the requested outcome and affected user/system behavior.
+- Inspect repository instructions, structure, manifests, versions, architecture, tests and CI.
+- Find the relevant existing skill, pack, contract and prior implementation.
+- Check open and closed PRs/issues before proposing repository changes.
+- Record unknowns and conflicts.
+
+### Design and plan
+
+- Describe the current and desired state.
+- Select only the technology skills justified by repository evidence.
+- Define interfaces, data changes, failure modes, security and compatibility risks.
+- Split independent tasks with non-overlapping file ownership.
+- Define acceptance criteria and verification commands before implementation.
+- Obtain human approval for consequential architecture or data changes.
+
+### Implement and verify
+
+- Use established patterns and small changes.
+- Add or update tests at appropriate layers.
+- Run formatting, lint, type checks, tests, build and security checks that the repository supports.
+- Have an independent reviewer inspect the diff.
+- Record exact commands, exit codes, test scope, failures and skipped checks.
+- Never infer a passing result from code inspection alone.
+
+### Submit and report
+
+- Use a unique feature branch and focused commits.
+- Open a PR only after repository audit and successful applicable validation.
+- Do not push to protected/default branches, merge, deploy or perform destructive operations without authorization.
+- Report changed paths, branch, commit SHA, PR URL, validation evidence, limitations and rollback notes.
+
+## 9. Implementation phases for a future agent
+
+This document does not authorize broad skill creation. The future implementation agent should proceed incrementally.
+
+| Phase | Work | Exit criteria |
+|---|---|---|
+| C0 — Coverage inventory | Inspect every relevant skill, pack, manifest, registry, reference, test, issue and PR | Evidence-backed matrix of existing, partial, missing and unverified coverage |
+| C1 — Frontend coverage | Audit React skill and frontend pack for TypeScript, Next.js, Nx, UI systems, data fetching, accessibility and performance | Gaps are documented; existing assets extended rather than duplicated |
+| C2 — Backend coverage | Audit NestJS, Hono, Node.js and Laravel/PHP material | Decision on shared vs separate skills justified by workflows and tests |
+| C3 — Data layer coverage | Audit PostgreSQL, MySQL, Redis, migrations, transactions and caching | Database guidance has clear ownership and project-detection rules |
+| C4 — Quality and operations | Audit testing, Docker, Linux, CI/CD, release and production-engineering guidance | Existing QA/production packs reused; missing operational workflows specified |
+| C5 — Agent capability integration | Determine whether the Agent Intelligence profile schema needs a stack-capability reference | Provider-neutral schema changes only if the current schema cannot express the requirement |
+| C6 — Validation and distribution | Add fixtures, validators, installer/skill-registry updates and documentation navigation as needed | Skills install correctly; manifests and registries validate; target-project dry run is safe |
+
+C0 is mandatory before C1–C6. A phase may conclude that no change is needed.
+
+## 10. Dependencies, risks and safeguards
+
+### Dependencies
+
+- Existing shared engineering instructions and pack/skill schemas.
+- Current React/frontend and architecture-learning skills.
+- Agent Intelligence profile and compatibility contracts.
+- Review-loop, evidence and evaluation infrastructure.
+- Repository CI and skill installation validation.
+
+### Risks
+
+- Duplicating existing skills under different names.
+- Treating a technology list as proof of proficiency or installed capability.
+- Hard-coding one developer's preferred stack into generic project instructions.
+- Overloading context with irrelevant skills.
+- Applying outdated framework patterns without checking installed versions.
+- Adding unnecessary dependencies, microservices or infrastructure.
+- Allowing agents to change production data, permissions or deployment state.
+
+### Mitigations
+
+- Inspect before adding; extend canonical sources.
+- Use project detection and explicit version metadata.
+- Keep profile metadata optional and user/project scoped.
+- Use retrieval and task relevance to select only needed skill references.
+- Require tests and independent review.
+- Keep privileged operations behind human approval.
+- Keep personal Brain content, private career data, project source and credentials out of this public repository.
+
+## 11. Validation strategy and acceptance criteria
+
+The future implementation is accepted only when:
+
+1. Every relevant existing skill and pack has been inventoried.
+2. Each technology is classified as covered, partially covered, missing, not applicable or unverified, with evidence.
+3. No duplicate skill or pack is introduced.
+4. Skills declare triggers, supported versions, boundaries, implementation guidance and verification.
+5. The profile does not override project-specific instructions or stack detection.
+6. Any profile schema change is backward-compatible or includes a migration plan and fixtures.
+7. Registries, manifests and schemas validate.
+8. Skill installation and pack dry-run/install/rollback tests pass where affected.
+9. Golden tasks cover at least one representative frontend and backend workflow before claiming end-to-end capability.
+10. An independent reviewer checks the implementation and its claims.
+11. Documentation distinguishes specification, implementation, tested and runtime-verified states.
+
+### Suggested measurements
+
+- Skill selection precision: relevant skills selected / all skills selected.
+- Skill coverage: verified technology workflows / in-scope technology workflows.
+- Duplicate guidance count.
+- Task completion rate on fixed golden tasks.
+- Defect escape and regression rate.
+- Verification completeness.
+- Context tokens spent on irrelevant skill material.
+- Agent rework and human intervention rate.
+
+Do not claim improvement until baseline and post-change runs use equivalent tasks and pinned tool versions.
+
+## 12. Repository audit record
+
+The December 3, 2026 audit inspected:
+
+- Repository metadata and default branch.
+- Root README, architecture and plan documents.
+- Shared `core/instructions/AGENTS.md`.
+- Skill and pack registries.
+- Existing frontend pack and React/frontend workflow skill.
+- Agent Intelligence architecture and implementation plan.
+- Discussion-to-implementation map.
+- Current branches, open PRs, closed PR search and open issues.
+
+Findings:
+
+- Default branch: `main`.
+- Root `AGENTS.md` is absent; shared portable rules are in `core/instructions/AGENTS.md`.
+- The repository already has extensive frontend, architecture, orchestration, review and production-related assets.
+- No dedicated backend TypeScript or PHP/Laravel skill was confirmed by the initial registry audit. This remains a coverage question until all relevant pack contents and PR history are inspected.
+- Two unrelated PRs were open at audit time (#199 and #200). The existing discussion map and recent conversation-related PR work make a new generic discussion index or orchestration architecture unnecessary.
+- The repository contains an existing discussion-to-implementation map; this document is a focused developer-stack capability specification and implementation handoff.
+
+This audit is a snapshot, not a permanent statement of repository state. Re-run it before implementation.
+
+## 13. Non-goals
+
+- This is not a résumé or public professional bio.
+- This does not certify proficiency in every listed technology.
+- This does not prescribe a universal application stack.
+- This does not install every language runtime, database or infrastructure tool.
+- This does not create another task store, agent registry, context compiler, orchestrator or memory database.
+- This does not implement runtime agents, cloud resources, CI pipelines or production deployment.
+- This does not move personal Brain data into the public AI template.
