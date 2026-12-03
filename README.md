@@ -153,7 +153,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 
 - [TypeScript service stack: Bun, Hono, Next.js, PostgreSQL, Redis and observability](packs/production-engineering/guides/typescript-service-stack.md)
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
-- [Action-tagged cross-domain AI OS composition](docs/action-tag-driven-ai-os-composition.md) — proposed action taxonomy and resolver design for software, web design, media, short-form content, social publishing, research and future domains.
+- [Action-tagged cross-domain AI OS composition](docs/action-tag-driven-ai-os-composition.md) — extensible action tags, AI-callable execution contracts, specialist bot teams, portable provider adapters and cross-domain project/workspace workflows.
 - [Skills and plugins catalog](docs/skills-and-plugins-catalog.md)
 - [LLM Wiki: governed knowledge compounding](docs/llm-wiki-knowledge-compounding.md)
 - [GraphRAG for the Global and Project Brain](docs/ai-native-graphrag-architecture.md)
