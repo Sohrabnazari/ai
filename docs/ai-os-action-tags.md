@@ -140,7 +140,7 @@ The useful design patterns are:
 
 The public page describes an AIDA-specific setup, including a custom `SendToAgent` handoff instruction. Do not assume that mechanism is a public, portable API. Verify the actual delegation tool exposed by each target host.
 
-Grok's official product documentation separately describes durable personal Bots, a primary Bot that coordinates other Bots, reusable skills and routines, and Team Bots. A Grok Team Bot is a shared Bot with team roles, apps, secrets and files; it is not the same thing as a roster of separate specialist Bots. Grok also recommends creating a focused Bot when a job has a long-lived owner, while keeping the roster small. <Cite refs={["turn688867view1","turn688867view0","turn263318view1"]}/>
+Grok's official product documentation separately describes durable personal Bots, a primary Bot that coordinates other Bots, reusable skills and routines, and Team Bots. A Grok Team Bot is a shared Bot with team roles, apps, secrets and files; it is not the same thing as a roster of separate specialist Bots. Grok also recommends creating a focused Bot when a job has a long-lived owner, while keeping the roster small. Sources: [Grok Bots](https://docs.grok.com/grok-bot/bots), [Team Bots](https://docs.grok.com/grok-bot/team-bots), and [Skills and routines](https://docs.grok.com/grok-bot/skills-routines-and-automations).
 
 ### Do not run everywhere by default
 
