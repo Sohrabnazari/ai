@@ -13,6 +13,7 @@ Use this skill when designing or reviewing a React application. The goal is main
 2. Inspect the existing app structure, package manager, TypeScript configuration, lint/test scripts, routing, API layer, and established component patterns.
 3. Follow the repository's conventions unless they create a concrete correctness, security, accessibility, or maintainability problem.
 4. Read the matching framework documentation for the installed version before using version-sensitive APIs.
+5. Use the [technology and language capability catalog](../../docs/frontend-engineering/technology-capability-catalog.md) to classify relevant project evidence; do not treat catalog entries as adoption recommendations.
 
 The reference guide is in `docs/frontend-engineering/` in this repository:
 - `README.md`: principles and decision rules.
