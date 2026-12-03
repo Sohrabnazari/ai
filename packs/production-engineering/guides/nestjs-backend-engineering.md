@@ -10,7 +10,7 @@ Use this guide when a target repository has selected NestJS or is evaluating it.
 
 The target repository's package manifest, lockfile, source, architecture decisions, CI, and deployment configuration remain authoritative. The profile is not a mandate to add every listed tool.
 
-This is the first detailed language profile in the template: TypeScript on Node.js with NestJS. Other languages can be detected by the generic technology-discovery skill, but this pack does not claim equivalent framework-specific skills for PHP, Python, Go, or Java yet.
+This is the detailed NestJS profile in the Production Engineering pack. The template also provides the cross-stack `polyglot-application-engineering` skill for Go, PHP, JavaScript/TypeScript, Laravel, Yii2, Phalcon, AngularJS, concurrency, distributed systems, RabbitMQ, Docker and DevOps. That playbook is not equivalent to a full framework-specific profile for every ecosystem. Python and Java application engineering, for example, remain discovery-only unless a separate maintained profile is added. Use the canonical technology capability map to distinguish broad language guidance from deep framework specialization.
 
 ## 2. Start with a modular monolith
 
