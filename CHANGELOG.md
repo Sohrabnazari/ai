@@ -1,3 +1,10 @@
+## Unreleased — Laravel database performance skill
+
+- Added a reusable Laravel guide for numeric video dimensions/duration, deterministic sorting, independent short/long limits, index selection, EXPLAIN-based verification, and safe migration/backfill sequencing.
+- Added the installable `laravel-database-performance` skill and registered it for provider-independent skill discovery.
+- Reused the existing Production Engineering Database Engineer/Database Architect roles; no duplicate role, backend pack, database runtime, or application code was added.
+- Documentation and skill guidance only; no Laravel application migration, benchmark, production index, or runtime implementation is claimed.
+
 ## Unreleased — Design interview policy alignment
 
 - Reconciled the design-first interview guidance: batch independent questions at the current decision frontier, but ask sequentially when answers are dependent or a high-impact trade-off needs focused discussion.

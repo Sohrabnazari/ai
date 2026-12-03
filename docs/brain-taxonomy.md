@@ -30,6 +30,19 @@ A type describes what an item is. A scope describes who may access it. A lifecyc
 
 The project owner is mandatory for project-scoped records. Private records require an explicit private owner and must not be promoted to global scope by an automated process.
 
+## Physical folders are not scope or authorization
+
+Folders are an organizational aid, not a security or data-model boundary. A folder name, path prefix, Obsidian tag, backlink, or numeric ordering prefix must not determine access rights or silently change a record's scope.
+
+- Numeric folder prefixes are optional visual sorting conventions. They have no technical effect on knowledge-graph relationships, RAG retrieval, metadata validation, or agent behavior.
+- Use explicit record metadata and the existing project registry to identify type, scope, owner, trust/review state and provenance.
+- Global Brain folders may contain project index/reference notes, but the owning project repository (or explicitly registered shared-docs location) remains canonical for Project Brain source files.
+- Application code and Git worktrees belong in the Code workspace, not inside the Global Brain vault.
+- Obsidian is an optional authoring/navigation surface. Its vault boundary and graph view do not replace server-side authorization or source ownership.
+- An ingestion adapter may use a configured folder as a classification hint, but must validate the resulting scope and owner against the registry before reading or indexing content.
+
+See [workspace-wide Agent and Brain integration](workspace-agent-brain-integration.md#physical-workspace-layout-and-obsidian) for the practical directory layout and implementation sequence.
+
 ## Trust lifecycle
 
 `raw → unreviewed → under_review → verified`
