@@ -163,13 +163,13 @@ Minimal Hono integration:
 
 ~~~ts
 import { Hono } from "hono";
-import { sentry } from "@sentry/hono/bun";
+import * as Sentry from "@sentry/hono/bun";
 
 const app = new Hono();
 
 app.use(
   "*",
-  sentry(app, {
+  Sentry.sentry(app, {
     dsn: process.env.SENTRY_DSN,
     environment: process.env.NODE_ENV ?? "development",
     tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE ?? 0.1),
@@ -276,6 +276,7 @@ export default nextConfig;
 Example for a frontend using npm and a committed `package-lock.json`:
 
 ~~~dockerfile
+# Replace major aliases with an exact tested patch tag and digest for production.
 FROM node:24-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -411,7 +412,7 @@ volumes:
   postgres_data:
 ~~~
 
-Compose interpolation values must be supplied through a protected local `.env` file or the deployment secret mechanism; never commit real values. For cache-only Redis, remove append-only persistence and do not add a volume. For durable queues or sessions, define and test persistence, backup and recovery.
+The Redis password shown in this compact development example is passed as a server argument; for production, prefer a mounted Redis ACL/config secret and a managed secret store rather than exposing credentials in process arguments. PostgreSQL URL credentials containing reserved characters must be URL-encoded. Compose interpolation values must be supplied through a protected local `.env` file or the deployment secret mechanism; never commit real values. For cache-only Redis, remove append-only persistence and do not add a volume. For durable queues or sessions, define and test persistence, backup and recovery.
 
 The Compose example deliberately does not publish PostgreSQL or Redis ports to the host. Add local-only port mappings through a development override when needed. The API and web containers communicate using service DNS names; a browser cannot resolve `http://api:3000`. Use an external API origin or a Next.js server-side proxy for browser requests.
 
