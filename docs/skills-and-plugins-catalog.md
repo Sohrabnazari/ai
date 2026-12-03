@@ -4,6 +4,8 @@ Candidate Claude Code skills and plugins, with fit, install commands, and how to
 
 Nothing here is installed by this kit. The kit copies files and does not manage plugins (see [install-later.md](../install-later.md)).
 
+The same data is installable as the `agent-skills-catalog` pack (`packs/agent-skills-catalog/`): a machine-readable `catalog.json`, a read-only `skills_catalog.py plan --agent <name>` and an AI runbook (`INSTALL.agent.md`) that any agent in this repo can follow. Plugins are Claude-only, so other agents get the text-only skills.
+
 ## Decisions
 
 | Item | Fit | Decision | Reason |

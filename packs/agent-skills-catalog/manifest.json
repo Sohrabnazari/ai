@@ -1,0 +1,39 @@
+{
+  "id": "agent-skills-catalog",
+  "name": "Agent skills catalog",
+  "version": "0.1.0",
+  "description": "Machine-readable skill and plugin catalog with a read-only install planner and an AI install runbook.",
+  "dependencies": {
+    "core": "0.3.0"
+  },
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install /path agent-skills-catalog --apply",
+  "files": [
+    {
+      "source": "README.md",
+      "destination": ".ai/vendor/packs/agent-skills-catalog/README.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "INSTALL.agent.md",
+      "destination": ".ai/vendor/packs/agent-skills-catalog/INSTALL.agent.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "catalog.json",
+      "destination": ".ai/vendor/packs/agent-skills-catalog/catalog.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tools/skills_catalog.py",
+      "destination": ".ai/vendor/packs/agent-skills-catalog/tools/skills_catalog.py",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
+}
