@@ -4,7 +4,7 @@
 Build the smallest complete working application against the Phase 1 domain/API contract before introducing layers, ports, CQRS, events, or service boundaries.
 
 ## Runtime
-- Node.js 24+
+- Node.js 26+
 - TypeScript, Fastify, PostgreSQL, Zod, Vitest
 - One process, one deployable application, one PostgreSQL database
 - Synchronous request handling and direct SQL from route handlers

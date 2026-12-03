@@ -1,0 +1,282 @@
+# Cost-Aware Multi-Provider Agent Orchestration
+
+**Status:** implementation-agent design guidance; documentation only  
+**Snapshot:** 2026-12-02  
+**Audience:** AI Coding Hub, Engineering OS, provider/runtime adapter owners and implementation agents
+
+## 1. Purpose
+
+Define how the AI-native engineering platform should use existing consumer subscriptions and separately billed API models to deliver more accepted engineering work at lower cost.
+
+The immediate operator context for this design is:
+
+- Claude Pro subscription: USD 20/month.
+- Grok subscription: USD 30/month.
+- Combined fixed subscription spend: USD 50/month.
+- The operator supplied weekly coding-agent usage records covering 2026-07-06 through 2026-11-23, with a displayed aggregate of 10,270,645,412 tokens and USD 1,826.55.
+- The operator supplied an API price comparison for GPT-6 Luna, Claude Haiku 5.5, Grok 4.3, Qwen3.8-27B, GPT-6.1 Terra, Grok 4.7, Claude Sonnet 5.5 and Claude Opus 5.5.
+- The operator supplied a model benchmark screenshot showing overall scores and estimated cost per successful task.
+
+These are operator-provided planning inputs, not independently verified provider invoices, current price quotes, subscription entitlements or reproducible benchmark results. Keep them as dated, provenance-labelled observations. Do not hardcode them as provider truth.
+
+## 2. Reuse existing platform ownership
+
+This design extends existing architecture. It does not create another orchestrator, scheduler, provider router, usage ledger, account inventory, agent registry or task database.
+
+| Concern | Canonical owner | Required behavior |
+|---|---|---|
+| Product task state, dependencies and ownership | Engineering OS | Owns task lifecycle and file/workspace ownership |
+| Run orchestration, provider routing, budgets and audit | AI Coding Hub | Owns execution attempts and policy-enforced dispatch |
+| Provider identity, subscription and feature entitlement | P8 account/entitlement contracts | Separates plan, authentication and feature evidence |
+| Runtime compatibility and tested concurrency | P6 / P13 evidence | Records tested runtime capabilities and effective capacity |
+| Usage allowance and pause/continue | P7 and provider-neutral Q5 | Uses fresh, run/task/attempt-scoped evidence |
+| Dispatch authorization | P9 and existing Hub policy | Makes the final deterministic decision |
+| Agent roles, context and workflow definitions | Agent Intelligence | Defines provider-neutral roles, anti-jobs and typed outputs |
+| Evaluation and quality evidence | Existing golden-task/evaluation system | Compares equivalent tasks and records acceptance outcomes |
+
+Read the canonical documents and PRs #48, #105, #134, #148, #153, #154, #156, #163, #164 and #165 before implementation. Check their current GitHub state and exact ownership before changing code.
+
+## 3. Billing and access model: never conflate subscriptions with API
+
+A provider integration must declare one explicit billing mode:
+
+- `subscription`: execution through a supported first-party consumer product/runtime, within that product's native allowance.
+- `api_metered`: provider API key and per-token or other metered billing.
+- `managed_workspace`: organization-managed access and billing.
+- `local`: local model inference with measured host cost.
+- `unknown`: billing/access cannot be established; dispatch is blocked or requires operator review.
+
+Claude Pro and Grok subscriptions are not general API credits. Do not assume a subscription login can be reused as a generic API endpoint, that a subscription provides unlimited usage, or that it authorizes third-party clients. Use only documented, supported product integrations and respect their terms.
+
+Keep subscription consumption and API costs separate in telemetry and reporting. Do not silently fall back from a subscription runtime to a paid API. Any API dispatch requires an explicit API billing mode, an enabled provider/model, a budget reservation, and the applicable approval policy.
+
+A plan name is not proof of current authentication, model access, tool availability, remaining allowance, reset time, concurrency or cloud execution entitlement. Reuse P8/Q5/P13/P9 evidence and fail closed on unknown or stale facts.
+
+## 4. Two-level execution strategy
+
+### 4.1 Subscription-backed supervisory lane
+
+The current operator's intended allocation is:
+
+- **Claude Pro / Claude Code:** primary planner and supervisor for requirements clarification, architecture, task decomposition, high-risk decisions, final integration review and escalation. Select the strongest model actually exposed by the authenticated Claude runtime for the specific task; do not assume a named model is included in Pro or available at all times.
+- **Grok subscription:** optional independent research, alternative reasoning and review lane when the supported Grok product/runtime is available. Do not assume consumer Grok access is a callable API or that Grok and Cursor allowances are independent.
+- **Human:** owns product intent, policy exceptions, approvals for risky actions, merge and deployment.
+
+The subscriptions are fixed-cost access channels, not unlimited worker pools. Their usage should be budgeted using each product's own usage windows and current evidence.
+
+### 4.2 API-backed specialist lane
+
+Use API models only for bounded work where a supported API integration is configured and its measured value justifies the cost.
+
+The operator-provided price table suggests the following candidate tiers, but all prices must be verified before activation:
+
+| Candidate | Supplied input / 1M | Supplied output / 1M | Initial role |
+|---|---:|---:|---|
+| GPT-6 Luna | $0.05 | $0.25 | Routine low-risk worker |
+| Claude Haiku 5.5 | $0.10 | $0.50 | Routine worker / second-pass checks |
+| Grok 4.3 | $1.25 | $2.50 | Mid-tier coding/reasoning |
+| Qwen3.8-27B | $0.50 | $3.00 | Candidate coding specialist |
+| GPT-6.1 Terra | $0.50 | $2.50 | Mid-tier implementation |
+| Grok 4.7 | $2.00 | $6.00 | High-capability escalation |
+| Claude Sonnet 5.5 | $2.00 | $10.00 | High-capability implementation/review |
+| Claude Opus 5.5 | $4.00 | $20.00 | Exceptional architecture/review |
+
+The registry must store provider, exact model ID, billing mode, source URL, observed_at, currency, input/output rates, cache rates where applicable, reasoning/tool capabilities, context constraints, rate limits, status and verification state. Prices are time-sensitive and must not be inferred from a model name or benchmark screenshot.
+
+## 5. Task routing policy
+
+Route by task complexity, risk, uncertainty, tool requirements, context needs and measured acceptance—not by model prestige or raw parameter count.
+
+| Task class | Default lane | Escalation condition |
+|---|---|---|
+| Repository exploration, summaries, symbol lookup | Cheapest verified subscription/API worker | Ambiguous architecture or incomplete context |
+| Documentation, comments, changelog, simple tests | Lowest-cost capable worker | Requires domain judgment or substantial synthesis |
+| Small isolated UI/component change | Low-cost coding worker | Complex state, accessibility, performance or cross-package impact |
+| Type fixes, formatting, mechanical refactor | Low-cost worker plus deterministic checks | Public API or broad dependency changes |
+| API integration and business rules | Mid-tier coding/reasoning worker | Security, data integrity or cross-service implications |
+| Multi-module feature | Mid/high-tier worker after approved task contract | Uncertain design, migration or broad blast radius |
+| Independent review | Different provider/model from builder where practical | High risk or reviewer disagreement |
+| Architecture, threat model, irreversible changes | Claude supervisor; strongest eligible reasoning model | Human architecture/security review required |
+| Final acceptance | Independent verifier + Claude supervisor | Human approval for merge/release/deploy |
+
+Rules:
+
+1. One primary implementation worker per task by default.
+2. Add a second agent only for a distinct role: test generation, independent review or a genuinely independent alternative.
+3. Builder and reviewer should not share the same model session or write scope.
+4. Escalate only the unresolved portion; do not resend the entire task history unnecessarily.
+5. Retry at most twice automatically, with failure classification and a changed strategy.
+6. Never let a worker self-authorize a more expensive model, raise its budget or change task permissions.
+7. The Hub's deterministic policy makes dispatch decisions; model-generated routing suggestions are advisory.
+
+## 6. Evidence-based model selection
+
+The supplied benchmark screenshot reports an overall score and a cost-per-successful-task metric. This is a better decision direction than token price alone, but it cannot be adopted as verified truth without the benchmark definition, task set, sample count, scoring rubric, model versions, provider settings, context, tools, retry policy and cost accounting.
+
+The supplied LocalScore leaderboard is also a candidate discovery source, not a production routing authority. Scores, Elo, context windows and throughput must be tied to the exact model version, quantization, runtime and evaluation date. A model's advertised context is not proof that the selected endpoint/runtime supports that context economically.
+
+Create a local golden-task evaluation set from representative repository work:
+
+- React/Next.js/TypeScript feature implementation.
+- Nx workspace and package-boundary changes.
+- REST integration, validation and error handling.
+- Unit/integration test authoring and repair.
+- Bug diagnosis from logs and failing tests.
+- Read-only code review and security-sensitive diff review.
+- Documentation grounded in the actual codebase.
+
+For every candidate, hold task packet, repository snapshot, tool permissions, test commands and acceptance rubric constant. Record:
+
+- task accepted or rejected by independent review;
+- correctness and escaped defects;
+- rework, retries and human correction time;
+- input/output/cache tokens and actual billed cost;
+- latency and time-to-accepted-change;
+- tool failures, context truncation and policy denials;
+- cost per accepted task and cost per accepted PR.
+
+Do not compare a subscription's fixed monthly price to API token cost without allocating subscription usage consistently. Report marginal API cost, fixed subscription cost and fully allocated cost separately.
+
+## 7. Usage data: interpret the operator report carefully
+
+The supplied report displays 10,270,645,412 aggregate tokens and USD 1,826.55 across the listed weekly records. It includes unusually large cache-read volumes and weekly cost changes. The report's aggregation may be based on provider-specific accounting or a CLI usage estimator; it is not necessarily equivalent to invoices.
+
+Before optimizing from it, reconcile:
+
+1. Provider invoice/usage dashboard totals against the CLI report.
+2. Whether cache-read tokens are counted as billable, discounted or informational for each provider.
+3. Whether the weekly rows represent complete, non-overlapping periods.
+4. Whether subscription usage is assigned an estimated cost by the reporting tool.
+5. Whether model aliases changed during the report window.
+6. Whether the displayed total includes retries, tool calls or duplicate accounting.
+
+Store raw private usage exports only in the operator's private local state. Public repository fixtures must be synthetic. Keep a sanitized aggregate only when it cannot identify an account or expose private activity.
+
+## 8. Initial cost policy for this operator
+
+The current fixed subscriptions total USD 50/month. Start with no new hardware purchase and no automatic Qwen API commitment. Validate the subscription-backed workflow first.
+
+Suggested initial API policy (operator-adjustable):
+
+| Guardrail | Initial value |
+|---|---:|
+| Monthly API budget | USD 30 |
+| Per-task default API budget | USD 0.50 |
+| Exceptional escalation ceiling | USD 2.00/task |
+| Automatic retries | 2 |
+| Concurrent implementation workers | 3, subject to verified runtime capacity |
+| Concurrent high-cost workers | 1 |
+| API auto-top-up | Disabled |
+| Silent subscription-to-API fallback | Forbidden |
+| Merge / release / deployment | Human approval |
+
+These are proposed policy defaults, not usage guarantees. A budget must be reserved before dispatch and reconciled against actual provider usage after completion. Unknown pricing, unknown billing mode or unavailable budget means no API dispatch.
+
+Subscription limits are tracked separately using native provider windows. If no supported authoritative usage source exists, preserve the state as unknown/manual-review; do not scrape private pages or invent remaining quota. A usage observation must be scoped to the provider, product, account alias, run, task and attempt.
+
+## 9. Dashboard requirements
+
+Extend the existing AI Hub dashboard and UsageEvent/AuditEvent contracts. Do not create another dashboard backend or telemetry ledger.
+
+Required views:
+
+1. **Overview:** accepted tasks/PRs, success rate, rework, active runs, latency, spend and policy denials.
+2. **Model comparison:** task-class quality, cost per accepted task, latency and evaluation sample count.
+3. **Provider accounts:** subscription/API/local billing mode, verified capabilities, entitlement evidence, usage freshness and native reset window.
+4. **Live orchestration:** workflow DAG, worker role/model, run state, worktree, dependencies, retries and cancellation.
+5. **Cost explorer:** subscription fixed cost, API metered spend, local operating cost, cached tokens and task-level budget reservations.
+6. **Evidence:** task contract, exact diff, command/test exit codes, reviewer findings and acceptance decision.
+7. **Policy controls:** supervised/semi-autonomous/highly-autonomous mode, allowed models, per-task budget, concurrency and approval requirements.
+
+The supplied screenshot is a useful visual reference for a model benchmark table, but the platform should show sample count, evaluation date, model/version and provenance alongside scores. Never display a synthetic estimate as measured production performance.
+
+## 10. Autonomy modes
+
+Expose autonomy as an explicit per-project or per-session policy profile. It must change enforceable permissions, not merely the prompt.
+
+| Mode | Agent authority | Human responsibility |
+|---|---|---|
+| Supervised | Agents plan/execute/test/review within task scope; risky actions require approval | Approve important changes, PR publication, merge and deployment |
+| Semi-autonomous | Agents plan, execute, test, review and open PRs within budgets and policy; exceptions pause | Handle exceptions and approve merge/deployment |
+| Highly autonomous | Agents may progress through approved lifecycle steps and bounded retries; all external/irreversible actions remain constrained by explicit policy | Set policy, inspect audit/evidence, approve high-impact actions |
+
+The Hub/worker host enforces file scope, process/network access, secrets boundary, budget, concurrency, action approvals and cancellation. A prompt or Claude settings file is not a security boundary.
+
+For the initial rollout, use supervised mode. Promote a task class to semi-autonomous only after golden-task evidence. Highly autonomous mode requires a separate risk review and a proven rollback/recovery path.
+
+## 11. Claude Code configuration guidance
+
+Treat Claude Code settings as one runtime projection of the canonical policy, not the policy database.
+
+- Keep user-global defaults conservative and project-specific permissions in the project scope.
+- Use supported permission modes and sandbox settings verified against the installed Claude Code version.
+- Keep secrets and credential paths denied; require approval for push, merge, deployment, destructive commands and external side effects.
+- Use hooks for deterministic lifecycle checks and lightweight feedback; keep final acceptance at the task boundary.
+- Do not set `bypassPermissions` to achieve autonomy.
+- Do not copy unverified community keys or environment variables into settings.
+- Validate settings against the official schema and installed CLI behavior.
+- Use Claude subagents for Claude-native roles only. External GPT/Grok/Qwen workers require separate supported adapters; Claude Code's subagent model field is not a universal provider router.
+- Keep subscription authentication and API credentials separate. Never export or copy OAuth/session credentials between providers or machines.
+
+## 12. Implementation sequence for a future agent
+
+### Stage 0 — Audit and evidence
+
+- Read the control-plane, Agent Intelligence, Phase 11–13, provider execution, P7/P8/P9/P13, and local-worker documents.
+- Audit open PRs and branches, especially #153, #154, #156, #163, #164 and #165.
+- Identify which parts are already specified, implemented, draft-only, runtime-unverified or missing.
+- Verify current subscription product names and actual supported integrations locally with operator consent; do not inspect credentials.
+- Reconcile the operator usage report against provider dashboards/invoices outside the public repository.
+
+### Stage 1 — Registry and policy contracts
+
+- Extend the existing model/provider registry with verified model IDs, billing mode, dated prices, capabilities and source provenance.
+- Extend existing routing policy with task class, risk, quality threshold, cost ceiling and escalation rule.
+- Reuse existing budget and usage contracts; do not add a second ledger.
+- Add synthetic fixtures for subscription, API-metered, local, unknown and stale states.
+
+### Stage 2 — Shadow routing and cost accounting
+
+- Implement routing recommendations in shadow mode only.
+- Do not dispatch automatically.
+- Compare predicted route and estimated cost with actual human-selected model and actual provider cost.
+- Test fail-closed behavior for missing price, unknown billing mode, stale usage and unavailable entitlement.
+
+### Stage 3 — Bounded worker execution
+
+- Integrate only supported subscription runtimes and explicitly configured API adapters.
+- Begin with one cheap worker and one independent reviewer.
+- Use existing Hub task DAGs, Workspace Manager worktrees and action-bound approvals.
+- Keep all API dispatch behind a monthly budget and per-task reservation.
+
+### Stage 4 — Dashboard and golden-task evaluation
+
+- Extend the existing dashboard and event contracts.
+- Run the same golden tasks across candidates.
+- Promote a model/task route only when quality and safety thresholds are met and cost per accepted task improves.
+
+### Stage 5 — Supervised pilot and mode promotion
+
+- Pilot on one non-production repository slice.
+- Require independent review, deterministic tests and owner approval.
+- Measure accepted outcomes, rework, latency, cost and policy violations.
+- Promote only proven task classes to semi-autonomous operation.
+
+## 13. Acceptance criteria
+
+- [ ] Subscription and API billing are distinct in configuration, dispatch, telemetry and reporting.
+- [ ] Claude Pro and Grok consumer subscriptions are not treated as API credits or unlimited endpoints.
+- [ ] Model prices and benchmark results have source, timestamp, version and verification state.
+- [ ] Unknown entitlement, billing mode, quota or pricing fails closed.
+- [ ] No silent API fallback, account rotation, quota pooling or automatic top-up exists.
+- [ ] Routing is deterministic and explainable; model suggestions cannot grant permissions or raise budgets.
+- [ ] Builder/reviewer separation and worktree/file ownership are enforced.
+- [ ] Usage and cost are attributed to exact run/task/attempt and reconciled with provider evidence.
+- [ ] The dashboard distinguishes measured, estimated, synthetic and operator-attested data.
+- [ ] Golden-task evaluation measures cost per accepted outcome, quality, rework and latency.
+- [ ] Autonomy modes enforce different permissions in the Hub/worker host.
+- [ ] Claude settings are validated against the installed version and do not bypass security.
+- [ ] No real account usage export, credential, personal identifier or private repository content is committed.
+- [ ] Runtime completion is not claimed until tests, provider smoke tests and a supervised pilot produce evidence.
+
+**Current status:** design guidance only. This document does not implement provider adapters, access subscription APIs, verify current prices/entitlements, run model benchmarks, change Claude settings, or authorize paid execution.

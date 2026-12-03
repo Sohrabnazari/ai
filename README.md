@@ -145,6 +145,8 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [LLM Wiki: governed knowledge compounding](docs/llm-wiki-knowledge-compounding.md)
+- [Claude Code memory systems and Second Brain integration](docs/claude-code-memory-and-second-brain-integration.md)
 - [Claude Code event-driven MCP automation](docs/claude-code-event-driven-mcp-automation.md)
 - [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
 - [Herdr multi-agent terminal workspace](docs/herdr-multi-agent-terminal-workspace.md)
@@ -306,7 +308,7 @@ The design-first playbook turns the engineering principles into a repeatable wor
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
 - [Agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
 - [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
-- [AI-native agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
+- [Claude Code automation and hooks playbook](docs/claude-code-automation-and-hooks-playbook.md)
 
 
 The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md) guide connects Dify workflows, AIDA-derived specialist roles, Personal Visibility agency packs, runtime evaluation and event-driven hooks into one implementation sequence. It reuses existing platform authorities and does not introduce another orchestrator or task store.

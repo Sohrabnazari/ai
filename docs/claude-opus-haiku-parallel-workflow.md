@@ -20,7 +20,7 @@ The project settings also set `model: opus`, `worktree.baseRef: head`, and force
 
 ## Why this corrects the previous configuration
 
-The old template used `model: sonnet` plus an `advisorModel: opus` field. `advisorModel` is not a native Claude Code session setting, so it did not guarantee an Opus advisor. The new configuration makes the actual main session Opus and all spawned subagents Haiku. There is no separate Opus subagent because the force-Haiku setting intentionally overrides every subagent model.
+The old template used `model: sonnet` plus an `advisorModel: opus` field. `advisorModel` is a supported Claude Code setting, but it is a personal, user-level preference that `/advisor` saves in the user's own settings. A pack or installer should not set it for a project, and with an Opus main session a second Opus advisor adds nothing. The new configuration makes the actual main session Opus and all spawned subagents Haiku. There is no separate Opus subagent because the force-Haiku setting intentionally overrides every subagent model.
 
 ## Execution flow
 
@@ -58,6 +58,8 @@ The ticket hierarchy is initiative/project → epic → story → task → subta
 - Each task worker gets its own worktree. Never let two workers share a worktree.
 - Use `worktree.baseRef: head` so task worktrees start from the current approved parent HEAD, not an unrelated default branch.
 - If a task needs a file outside `owner_files`, it must stop and request a scope change. Opus updates the plan and rechecks conflicts before rescheduling.
+
+Read-only fan-out beyond these writers, and opt-in agent teams, are in the [claude-parallel-max pack](../packs/claude-parallel-max/policy.md). It does not raise this writer limit.
 
 ## Completion and evidence
 

@@ -36,10 +36,16 @@ jobs:
         run: python3 tools/claude_cli_compatibility.py validate registry/claude-cli-compatibility.example.json
       - name: Validate provider manifests
         run: python3 tests/providers/validate.py
+      - name: Self-test the Claude hook scripts
+        run: python3 tools/hook_selftest.py
+      - name: Test the hook self-test tool
+        run: python3 -m unittest tests/providers/test_hook_selftest.py -v
       - name: Validate capability pack manifests
         run: python3 tests/packs/validate.py
       - name: Test the review-loop scope guard
         run: python3 -m unittest tests/packs/test_scope_guard.py -v
+      - name: Test the agent-team task gate
+        run: python3 -m unittest tests/packs/test_team_task_gate.py -v
       - name: Test safe installer
         run: python3 tests/installer/test_manage.py
       - name: Validate Brain and Engineering OS contracts

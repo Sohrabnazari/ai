@@ -1,0 +1,40 @@
+name: Decision engine contracts
+
+on:
+  pull_request:
+    paths:
+      - "core/contracts/decision-engine-contract.md"
+      - "docs/jev-avalai-decision-routing.md"
+      - "schemas/jev-systemone-*.schema.json"
+      - "registry/decision-engine-provider-profile.json"
+      - "tools/validate_decision_engine.py"
+      - "tests/platform/test_decision_engine.py"
+      - "tests/platform/fixtures/jev-systemone-*.example.json"
+      - ".github/workflows/decision-engine-contracts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  decision-engine-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Parse schemas, registry and fixtures
+        run: |
+          python3 -m json.tool schemas/jev-systemone-request.schema.json > /dev/null
+          python3 -m json.tool schemas/jev-systemone-response.schema.json > /dev/null
+          python3 -m json.tool registry/decision-engine-provider-profile.json > /dev/null
+          python3 -m json.tool tests/platform/fixtures/jev-systemone-request.example.json > /dev/null
+          python3 -m json.tool tests/platform/fixtures/jev-systemone-response.example.json > /dev/null
+      - name: Compile validator and tests
+        run: |
+          python3 -m py_compile tools/validate_decision_engine.py tests/platform/test_decision_engine.py
+      - name: Validate provider contract and fixtures
+        run: python3 tools/validate_decision_engine.py
+      - name: Run decision-engine regression tests
+        run: python3 tests/platform/test_decision_engine.py

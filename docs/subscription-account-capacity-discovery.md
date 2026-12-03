@@ -72,6 +72,33 @@ python3 tests/platform/test_p8_capacity_adapter.py
 
 The adapter is currently Claude Code-only because the available P7 usage-gate contract is Claude-scoped. Grok, OpenAI, Cursor and Google require a provider-neutral usage-gate contract before this adapter can evaluate them. It is one-account/run scoped because P7 decisions are run-scoped. A Hub worker must request a fresh P7 decision for each dispatch attempt; do not reuse a previous run's usage gate.
 
+## Provider-neutral Q5 integration
+
+The original `tools/p8_capacity_adapter.py` remains the Claude/P7 compatibility path. The new `tools/provider_usage_capacity_adapter.py` joins P8 + Q5 + P13 without translating Q5 into the Claude-specific P7 schema.
+
+- P8 remains the only account, plan and authentication source.
+- Q5 remains the run/task/attempt-scoped usage decision source.
+- P13 remains the runtime/concurrency/operator capacity authority.
+- The adapter requires an explicitly available and verified P8 `parallel_sessions` capability. A premium plan label alone cannot satisfy this requirement.
+- The account's product must match across P8, Q5 and P13. ChatGPT and Codex are separate products even though they share the OpenAI provider.
+- The provider source matrix must explicitly mark a source `provider_cli_verified` or `official_api_verified`, and its method/confidence must match the observation. Manual UI attestation stays human-review-only.
+- Free, generic-paid, unknown and unverified plan records cannot scale. API-metered, managed-workspace and local billing cannot enter this subscription capacity path.
+- Provider concurrency, runtime-tested concurrency, the P8 parallel-session entitlement, operator cap, policy cap and authoritative usage cap are intersected. Plan tier never raises concurrency.
+- The result records P8/P13/Q5 evidence IDs and run/task/attempt identifiers. It always sets `dispatch_authorized=false`; P9 remains the dispatch gate.
+
+The checked-in source matrix currently marks all five consumer products `manual_capture_only`. The generic adapter is therefore ready for reviewed provider-source graduation, but it does not claim automatic live usage access for any provider. Its positive-path test uses an in-memory source-matrix promotion only.
+
+Example:
+
+```bash
+python3 tools/provider_usage_capacity_adapter.py \
+  --p8-snapshot tests/platform/fixtures/provider-capacity-p8.synthetic.json \
+  --capacity-evidence tests/platform/fixtures/provider-capacity-p13.synthetic.json \
+  --usage-evidence tests/platform/fixtures/provider-capacity-usage.synthetic.json \
+  --now 2026-12-02T12:15:00Z
+python3 tests/platform/test_provider_usage_capacity_adapter.py
+```
+
 ## Tier-aware capacity calculation
 
 For each account:
@@ -168,3 +195,11 @@ All snapshot, authentication, subscription, plan, usage, and runtime timestamps 
 - No API billing, API-key fallback, quota pooling, subscription-token extraction or automatic rate-limit failover.
 - No production AI Coding Hub scheduler or dashboard implementation; those remain runtime responsibilities.
 - No assumption that a provider's premium tier guarantees a specific number of parallel sessions.
+
+## Q5 follow-up — provider-neutral usage gate
+
+The P8/P7 capacity adapter is currently Claude Code-only because the P7 usage decision schema is Claude-scoped. The follow-up contract for additional provider products is documented in [provider-neutral usage gate](provider-neutral-usage-gate.md). It normalizes source, confidence, freshness and native usage windows without inventing consumer APIs or comparing provider quota units.
+
+The contract keeps plan tier separate from usage availability: a premium tier can select a workload band, but it cannot make an unknown quota available or raise concurrency. Manual UI observations remain non-authoritative; unknown/stale evidence requires human review. The Grok/Cursor shared X Subscription pool is represented by one opaque reference and is never aggregated or transferred.
+
+Phase 13 remains six canonical work packages (Q1–Q6), with 0/6 accepted complete. This Q5 follow-up adds one offline artifact set; live account verification, supported provider usage adapters and live capacity verification remain 0.
