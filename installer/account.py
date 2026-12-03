@@ -12,6 +12,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -69,6 +70,7 @@ def load_json(path: Path):
 
 
 def validate_snapshot(snapshot: dict, catalog: dict) -> None:
+    reject_private_fields(snapshot)
     required = {
         "schema_version", "snapshot_id", "provider", "plan_tier", "auth_method",
         "api_key_env_present", "subscription_status", "authentication_state", "authentication_observed_at", "plan_evidence", "usage_evidence", "usage_state",
@@ -174,7 +176,7 @@ def recommend(snapshot: dict, catalog: dict, now: datetime | None = None) -> dic
     if tier == "free":
         result.update(status="blocked", reason="Claude Code is not included with the Free plan; do not attempt subscription execution.")
         return result
-    if tier in {"api_payg", "enterprise_seat", "enterprise_usage_based"} or snapshot["auth_method"] != "claude_subscription":
+    if tier in {"api_payg", "enterprise_seat", "enterprise_usage_based"} or snapshot["auth_method"] not in {"claude_subscription", "unknown"}:
         result.update(status="blocked", reason="This Phase 12 profile is subscription-only; API/cloud/usage-billed authentication is a separate billing mode.")
         return result
     if snapshot["api_key_env_present"]:
@@ -308,14 +310,28 @@ def make_template() -> dict:
 
 def write_template(path: Path) -> Path:
     """Write an unknown-only account template outside the public repository."""
-    output = path.expanduser().resolve()
+    requested = path.expanduser()
+    require(not requested.is_symlink(),
+            "Account snapshot destination must not be a symbolic link.")
+    output = requested.resolve()
     repository_root = ROOT.resolve()
     require(not output.is_relative_to(repository_root),
             "Account snapshots must be stored outside the public repository.")
     output.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-        handle.write(json.dumps(make_template(), indent=2) + "\\n")
+    if os.name == "posix":
+        directory_mode = stat.S_IMODE(output.parent.stat().st_mode)
+        require(directory_mode & 0o077 == 0,
+                "Account snapshot directory must be private (chmod 700).")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    descriptor = os.open(output, flags, 0o600)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(make_template(), indent=2) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+    except Exception:
+        output.unlink(missing_ok=True)
+        raise
     return output
 
 

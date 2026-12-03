@@ -30,7 +30,7 @@ set -eu
 test "$(id -u)" -ne 0
 grep -Eq '^NoNewPrivs:[[:space:]]+1$' /proc/self/status
 grep -Eq '^CapEff:[[:space:]]+0+$' /proc/self/status
-test ! -S /var/run/docker.sock
+for s in /var/run/docker* /run/docker*; do test ! -S "$s"; done
 if touch /h0-rootfs-write-probe 2>/dev/null; then
   rm -f /h0-rootfs-write-probe
   exit 41
@@ -191,8 +191,8 @@ def write_evidence(directory: Path, records: list[dict[str, Any]],
     artifact_path = artifact_dir / "worker-smoke-artifact.json"
     if not any(record["scenario"] == "artifact_capture" for record in records):
         records.append(evidence_record(
-            "artifact_capture", "passed", artifact_payload["docker_server_version"],
-            artifact_payload["worker_image_ref"], 0,
+            "artifact_capture", "passed", artifact_payload.get("docker_server_version") or records[0]["provider_version"],
+            artifact_payload.get("worker_image_ref") or records[0]["environment"]["worker_image_digest"], 0,
             "Captured a redacted smoke summary and bounded container/workspace output in the referenced mode-0600 artifact.",
         ))
     record_paths = [directory / f"{record['scenario']}.json" for record in records]

@@ -16,11 +16,16 @@ jobs:
   offline-preflight-tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Check out the commit (no marketplace actions; the repository allows local actions only)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git remote add origin "${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY}.git"
+          auth="$(printf 'x-access-token:%s' "${TOKEN}" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q --detach FETCH_HEAD
       - name: Run offline fake-CLI tests
-        run: python -m unittest tests.platform.test_subscription_provider_preflight -v
+        run: python3 -m unittest tests.platform.test_subscription_provider_preflight -v
       - name: Validate capability example JSON
-        run: python -m json.tool registry/subscription-provider-capabilities.example.json > /dev/null
+        run: python3 -m json.tool registry/subscription-provider-capabilities.example.json > /dev/null

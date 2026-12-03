@@ -177,7 +177,7 @@ class AccountEntitlementDecisionTests(unittest.TestCase):
         self.assertEqual(result["reason_codes"], ["fable_5_2_exact_alias_required"])
 
     def test_max_fable_5_2_requires_separate_available_weekly_allowance(self):
-        result = self.evaluate(self.fable_snapshot())
+        result = self.evaluate(self.fable_snapshot(), "claude-fable-5-2")
         self.assertEqual(result["decision"], "eligible")
         self.assertEqual(result["effective_usage_window"], "fable_separate_weekly")
 

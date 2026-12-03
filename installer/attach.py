@@ -205,7 +205,7 @@ def build_plan(target: Path, packs: list[str], skills: list[str], profile_path: 
     pack_summary = {"resolved": resolved_packs, "operations": [], "conflicts": []}
     pack_command = None
     if resolved_packs:
-        _, pack_ops, pack_conflicts, _ = manage.plan(target, resolved_packs)
+        _, pack_ops, pack_conflicts, *_ = manage.plan(target, resolved_packs)
         pack_summary["operations"] = [{"path": op["path"], "action": op["action"], "pack": op["pack"]} for op in pack_ops]
         pack_summary["conflicts"] = pack_conflicts
         pack_command = ["python3", "installer/manage.py", "install", str(target), *resolved_packs, "--apply"]

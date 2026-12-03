@@ -110,7 +110,7 @@ class ClaudeReleaseAccountTests(unittest.TestCase):
         data = snapshot(tier="max", label="Max")
         result = self.evaluate(data, "fable_5_2_model")
         self.assertEqual(result["status"], "eligible")
-        self.assertFalse(self.catalog["source"]["verified"])
+        self.assertFalse(MODULE.load_json(MODULE.CATALOG_PATH)["source"]["verified"])
 
     def test_fable_reset_requires_fresh_explicit_settings_evidence(self):
         data = snapshot(tier="max", label="Max")
