@@ -7,7 +7,8 @@ trap 'rm -rf "$TMP"' EXIT
 git -C "$TMP" init -q
 git -C "$TMP" config user.email test@example.invalid
 git -C "$TMP" config user.name "Installer Test"
-printf '# Existing project notes\n\nKeep this text.\n' > "$TMP/CLAUDE.md"\nprintf 'Project-owned shared instructions.\n' > "$TMP/AGENTS.md"
+printf '# Existing project notes\n\nKeep this text.\n' > "$TMP/CLAUDE.md"
+printf 'Project-owned shared instructions.\n' > "$TMP/AGENTS.md"
 mkdir -p "$TMP/.ai"
 printf '{"owner":"project"}\n' > "$TMP/.ai/multi-model.json"
 
