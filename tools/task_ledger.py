@@ -20,7 +20,8 @@ Status is derived from registry/platform-roadmap.json with the rule the Platform
                                                            key names (never values) to FILE
     task_ledger.py subtask start TASK AGENT TEXT           record a subtask or subagent working on a task
     task_ledger.py subtask done ID [--failed]              close a subtask
-    task_ledger.py export --out DIR                        write milestones.json, merged_prs.json and subtasks.json for the progress board
+    task_ledger.py export --out DIR                        write milestones.json, merged_prs.json, subtasks.json and
+                                                           critical_path.json for the progress board
 
 The ledger default is .ai/tasks.json. It never stores prompts or tool output: hook events record only
 the event name, tool name and a timestamp. Nothing here touches the network.
@@ -37,6 +38,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ROADMAP = ROOT / "registry" / "platform-roadmap.json"
+DEFAULT_GATES = ROOT / "registry" / "foundation-gates.json"
 DEFAULT_LEDGER = Path(os.environ.get("TASK_LEDGER", ".ai/tasks.json"))
 LOG_LIMIT = 200
 SUBTASK_LIMIT = 500
@@ -49,9 +51,11 @@ def now() -> str:
 
 
 def derive(roadmap: dict, overrides: dict[str, str] | None = None, started: set[str] | None = None,
-           merged_heads: set[str] | None = None) -> list[dict]:
+           merged_heads: set[str] | None = None, gates: dict[str, bool] | None = None) -> list[dict]:
+    """`gates` maps a gate id to whether it is accepted. A dependency on a gate that is not accepted blocks."""
     overrides = overrides or {}
     merged_heads = merged_heads or set()
+    gates = gates or {}
     started = started or set()
     items = {}
     for track in roadmap["tracks"]:
@@ -65,7 +69,8 @@ def derive(roadmap: dict, overrides: dict[str, str] | None = None, started: set[
 
     rows = []
     for item_id, (track, item) in items.items():
-        unmet = [d for d in item.get("depends_on", []) if d in items and not is_done(d)]
+        unmet = [d for d in item.get("depends_on", [])
+                 if (d in items and not is_done(d)) or (d in gates and not gates[d])]
         if is_done(item_id):
             status = "done"
         elif unmet:
@@ -114,15 +119,48 @@ def fetch_merged_prs() -> list[dict]:
         return []
 
 
-def sync(data: dict, roadmap_path: Path, merged_prs: list[dict] | None = None) -> None:
+def fetch_issue_states(numbers: list[int]) -> dict[int, str]:
+    """Issue states (OPEN or CLOSED) from GitHub through the gh CLI. An unreadable issue is left out."""
+    import subprocess
+    out = {}
+    for number in numbers:
+        try:
+            raw = subprocess.run(["gh", "issue", "view", str(number), "--json", "state"], capture_output=True, text=True,
+                                 timeout=30, check=True).stdout
+            out[number] = json.loads(raw)["state"]
+        except Exception:
+            continue
+    return out
+
+
+def build_gates(gates_path: Path, issue_states: dict[int, str] | None, previous: list[dict]) -> list[dict]:
+    """Gates with each work package's issue state. Unknown state counts as not accepted."""
+    if not gates_path.is_file():
+        return []
+    old = {wp["issue"]: wp.get("state", "UNKNOWN") for g in previous for wp in g.get("work_packages", [])}
+    gates = []
+    for gate in json.loads(gates_path.read_text(encoding="utf-8"))["gates"]:
+        wps = []
+        for wp in gate["work_packages"]:
+            state = (issue_states or {}).get(wp["issue"]) or old.get(wp["issue"], "UNKNOWN")
+            wps.append({**wp, "state": state})
+        gates.append({"id": gate["id"], "title": gate["title"], "work_packages": wps,
+                      "accepted": all(w["state"] == "CLOSED" for w in wps)})
+    return gates
+
+
+def sync(data: dict, roadmap_path: Path, merged_prs: list[dict] | None = None,
+         issue_states: dict[int, str] | None = None, gates_path: Path = DEFAULT_GATES) -> None:
     roadmap = json.loads(roadmap_path.read_text(encoding="utf-8"))
+    data["gates"] = build_gates(gates_path, issue_states, data.get("gates", []))
     current = (data.get("current") or {}).get("id")
     if merged_prs is not None:
         data["merged_prs"] = [{"number": p["number"], "title": p["title"], "head": p["headRefName"],
                                "merged_at": p["mergedAt"], "created_at": p.get("createdAt", "")}
                               for p in sorted(merged_prs, key=lambda p: p["mergedAt"])]
     heads = {p["head"] for p in data.get("merged_prs", [])}
-    data["milestones"] = derive(roadmap, data.get("overrides", {}), {current} if current else set(), heads)
+    data["milestones"] = derive(roadmap, data.get("overrides", {}), {current} if current else set(), heads,
+                                {g["id"]: g["accepted"] for g in data["gates"]})
     prs = {p["head"]: p["number"] for p in data.get("merged_prs", [])}
     for row in data["milestones"]:
         row["pr"] = prs.get(row["evidence"])
@@ -201,6 +239,54 @@ def running_subagents(data: dict) -> int:
     return sum(1 for r in _subtasks(data) if r["status"] == "running" and r["kind"] == "subagent")
 
 
+def critical_path(data: dict) -> list[dict]:
+    """Unfinished milestones and gates ranked by how much work they hold up.
+
+    direct: unfinished milestones that list it in depends_on. total: all unfinished milestones that reach it through
+    any chain of dependencies. A gate is a prerequisite that is not a roadmap milestone (foundation-gates.json).
+    """
+    rows = {m["id"]: m for m in data["milestones"]}
+    gates = {g["id"]: g for g in data.get("gates", [])}
+    roadmap = json.loads(DEFAULT_ROADMAP.read_text(encoding="utf-8"))
+    deps = {i["id"]: i.get("depends_on", []) for t in roadmap["tracks"] for i in t["items"]}
+    rev: dict[str, set[str]] = {}
+    for item_id, ds in deps.items():
+        if item_id in rows and rows[item_id]["status"] != "done":
+            for d in ds:
+                rev.setdefault(d, set()).add(item_id)
+
+    def downstream(node: str) -> set[str]:
+        seen: set[str] = set()
+        stack = [node]
+        while stack:
+            for child in rev.get(stack.pop(), ()):
+                if child not in seen:
+                    seen.add(child)
+                    stack.append(child)
+        return seen
+
+    out = []
+    for gate in gates.values():
+        if gate["accepted"]:
+            continue
+        done = sum(1 for w in gate["work_packages"] if w["state"] == "CLOSED")
+        out.append({"id": gate["id"], "title": gate["title"], "kind": "gate", "track_name": "Foundation gate",
+                    "status": "blocked", "direct": len(rev.get(gate["id"], ())), "total": len(downstream(gate["id"])),
+                    "detail": f"{done} of {len(gate['work_packages'])} work packages accepted"})
+    for item_id, row in rows.items():
+        if row["status"] == "done":
+            continue
+        total = len(downstream(item_id))
+        if total:
+            out.append({"id": item_id, "title": row["title"], "kind": "milestone", "track_name": row["track_name"],
+                        "status": row["status"], "direct": len(rev.get(item_id, ())), "total": total,
+                        "detail": ("waiting on " + row["blocked_by"]) if row["blocked_by"] else ""})
+    out.sort(key=lambda r: (-r["total"], -r["direct"], r["id"]))
+    for rank, row in enumerate(out, 1):
+        row["rank"] = rank
+    return out
+
+
 BOARD_KEYS = ("id", "track", "track_name", "title", "recorded_state", "status", "blocked_by", "phase", "pr")
 
 
@@ -216,6 +302,8 @@ def export_board(data: dict, out: Path) -> None:
     prs = [{"number": p["number"], "title": p["title"], "merged_at": p["merged_at"],
             "merged_day": p["merged_at"][:10], "created_day": p["created_at"][:10]} for p in data.get("merged_prs", [])]
     (out / "merged_prs.json").write_text(json.dumps({"rows": prs, "meta": meta}), encoding="utf-8")
+    cp = critical_path(data)
+    (out / "critical_path.json").write_text(json.dumps({"rows": cp, "meta": meta}), encoding="utf-8")
     titles = {m["id"]: (m["title"], m["track_name"]) for m in data["milestones"]}
     subs = []
     for r in _subtasks(data):
@@ -228,7 +316,7 @@ def export_board(data: dict, out: Path) -> None:
                      "agent": r["agent"], "description": r["description"], "status": r["status"],
                      "started_at": r["started_at"], "ended_at": r["ended_at"], "minutes": minutes})
     (out / "subtasks.json").write_text(json.dumps({"rows": subs, "meta": meta}), encoding="utf-8")
-    print(f"wrote {len(rows)} milestones, {len(prs)} merged pull requests and {len(subs)} subtasks to {out}")
+    print(f"wrote {len(rows)} milestones, {len(prs)} merged pull requests, {len(subs)} subtasks and {len(cp)} critical-path rows to {out}")
 
 
 def record_hook(data: dict, payload: dict) -> None:
@@ -299,12 +387,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     merged = None
+    issue_states = None
+    if a.from_github:
+        gates_file = DEFAULT_GATES
+        if gates_file.is_file():
+            nums = [wp["issue"] for g in json.loads(gates_file.read_text(encoding="utf-8"))["gates"] for wp in g["work_packages"]]
+            issue_states = fetch_issue_states(nums)
     if a.merged_prs:
         merged = json.loads(Path(a.merged_prs).read_text(encoding="utf-8"))
     elif a.from_github:
         merged = fetch_merged_prs()
     if a.action == "sync" or not data["milestones"]:
-        sync(data, Path(a.roadmap), merged)
+        sync(data, Path(a.roadmap), merged, issue_states)
         if a.action == "sync":
             log(data, "sync", total=len(data["milestones"]))
             save(path, data)

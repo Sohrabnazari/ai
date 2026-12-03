@@ -40,6 +40,79 @@ class DeriveTests(unittest.TestCase):
         self.assertEqual((c["done"], c["in_progress"], c["progress"]), (1, 1, 30))
 
 
+GATED = {"tracks": [{"id": "T", "name": "Track", "items": [
+    {"id": "A", "title": "a", "state": "planned", "depends_on": ["G0"]},
+    {"id": "B", "title": "b", "state": "planned", "depends_on": ["A"]},
+    {"id": "C", "title": "c", "state": "planned", "depends_on": ["A", "B"]},
+    {"id": "D", "title": "d", "state": "planned"},
+]}]}
+
+
+class GateTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.roadmap = Path(self.dir.name, "roadmap.json")
+        self.roadmap.write_text(json.dumps(GATED))
+        self.gates = Path(self.dir.name, "gates.json")
+        self.gates.write_text(json.dumps({"gates": [{"id": "G0", "title": "Gate", "work_packages": [
+            {"id": "G0-1", "title": "one", "issue": 1}, {"id": "G0-2", "title": "two", "issue": 2}]}]}))
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def synced(self, states):
+        data = {"milestones": [], "gates": [], "log": [], "overrides": {}}
+        tl.sync(data, self.roadmap, None, states, gates_path=self.gates)
+        return data
+
+    def test_unaccepted_gate_blocks_its_dependents(self):
+        data = self.synced({1: "CLOSED", 2: "OPEN"})
+        status = {r["id"]: r["status"] for r in data["milestones"]}
+        self.assertEqual((status["A"], status["B"], status["C"], status["D"]), ("blocked", "blocked", "blocked", "todo"))
+        self.assertFalse(data["gates"][0]["accepted"])
+
+    def test_gate_accepted_only_when_every_issue_is_closed(self):
+        data = self.synced({1: "CLOSED", 2: "CLOSED"})
+        status = {r["id"]: r["status"] for r in data["milestones"]}
+        self.assertTrue(data["gates"][0]["accepted"])
+        self.assertEqual((status["A"], status["B"]), ("todo", "blocked"))
+
+    def test_unreadable_issue_state_counts_as_not_accepted(self):
+        data = self.synced({1: "CLOSED"})
+        self.assertEqual(data["gates"][0]["work_packages"][1]["state"], "UNKNOWN")
+        self.assertFalse(data["gates"][0]["accepted"])
+        again = {"milestones": [], "gates": data["gates"], "log": [], "overrides": {}}
+        tl.sync(again, self.roadmap, None, None, gates_path=self.gates)
+        self.assertEqual(again["gates"][0]["work_packages"][0]["state"], "CLOSED")
+
+    def test_critical_path_counts_direct_and_transitive_downstream(self):
+        data = self.synced({1: "OPEN", 2: "OPEN"})
+        original = tl.DEFAULT_ROADMAP
+        tl.DEFAULT_ROADMAP = self.roadmap
+        try:
+            rows = {r["id"]: r for r in tl.critical_path(data)}
+        finally:
+            tl.DEFAULT_ROADMAP = original
+        self.assertEqual((rows["G0"]["kind"], rows["G0"]["direct"], rows["G0"]["total"]), ("gate", 1, 3))
+        self.assertEqual((rows["A"]["direct"], rows["A"]["total"]), (2, 2))
+        self.assertEqual(rows["B"]["total"], 1)
+        self.assertNotIn("C", rows)
+        self.assertNotIn("D", rows)
+        self.assertEqual([r["rank"] for r in sorted(rows.values(), key=lambda r: r["rank"])], [1, 2, 3])
+        self.assertEqual(rows["G0"]["detail"], "0 of 2 work packages accepted")
+
+    def test_accepted_gate_leaves_the_critical_path(self):
+        data = self.synced({1: "CLOSED", 2: "CLOSED"})
+        original = tl.DEFAULT_ROADMAP
+        tl.DEFAULT_ROADMAP = self.roadmap
+        try:
+            ids = [r["id"] for r in tl.critical_path(data)]
+        finally:
+            tl.DEFAULT_ROADMAP = original
+        self.assertNotIn("G0", ids)
+        self.assertEqual(ids[0], "A")
+
+
 class CliTests(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
@@ -92,6 +165,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual({r["id"]: r["status"] for r in rows}["C"], "blocked")
         self.assertEqual(set(rows[0]), set(tl.BOARD_KEYS))
         self.assertTrue((out / "merged_prs.json").is_file())
+        self.assertTrue((out / "critical_path.json").is_file())
 
     def test_capture_records_key_names_never_values(self):
         capture = Path(self.dir.name, "capture.jsonl")

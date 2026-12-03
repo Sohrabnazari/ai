@@ -37,7 +37,7 @@ python3 tools/task_ledger.py statusline                 # U1 write validator | s
 | Side pane | The `task-ledger` mod (`providers/claude/mods/task-ledger/`): `/ledger` opens a read-only pane with progress, the current task and its last steps, and the milestones that block the most work. `/ledger refresh` and the pane's refresh button re-read the file; `/ledger close` closes it. |
 | Chat | `/task start ID [step text]`, `/task step TEXT`, `/task done ID`, `/task clear`, `/task status` (`providers/claude/commands/task.md`). The command runs one allowed Bash command on `tools/ai/task_ledger.py` and reports the line it prints. It has `disable-model-invocation`, so only you can start it. |
 | Hook log | `SubagentStart`, `SubagentStop`, `TaskCreated` and `TaskCompleted` hooks append metadata only: event, agent type, and for task events the subject cut to 80 characters. Prompts, task descriptions, tool input and tool output are never stored. The hook does nothing when no ledger exists and never fails the session. |
-| Board artifact | `task_ledger.py export --out DIR` writes `milestones.json`, `merged_prs.json` and `subtasks.json` in the board's row format. See "Refreshing the board". |
+| Board artifact | `task_ledger.py export --out DIR` writes `milestones.json`, `merged_prs.json`, `subtasks.json` and `critical_path.json` in the board's row format. See "Refreshing the board". |
 
 ## Subtasks and subagents
 
@@ -48,6 +48,12 @@ The ledger's `subtasks` list records what each subagent or subtask is doing and 
 - **Views:** the status line shows running subagents (`2 agents | 58% (102/177)`); the pane lists what is running now; `export` writes `subtasks.json` with each row joined to its task title and track (`Unassigned` when not linked). The list keeps the newest 500 rows.
 
 Rows exist only where the hooks are installed. The board shows a snapshot, refreshed on request.
+
+## Foundation gates and the critical path
+
+Some prerequisites are not roadmap milestones. `registry/foundation-gates.json` declares them; today it holds **H0**, the foundation and runtime validation gate, with its three work packages (issues #15, #16, #17). A roadmap item that lists a gate id in `depends_on` (H1 lists H0) stays blocked until every work package issue of that gate is closed. `sync --from-github` reads the issue states through `gh`; when an issue cannot be read, the gate counts as not accepted.
+
+`critical_path` ranks every unfinished gate and milestone by how much work it holds up: `direct` is the number of unfinished milestones that list it in `depends_on`, and `total` counts every unfinished milestone that reaches it through any chain. `export` writes it as `critical_path.json`. On the current roadmap the H0 gate holds up 25 milestones and the chain H1 to H6 holds up 23, 21, 20, 16, 9 and 5, ahead of everything else. These runtime milestones cannot be finished in this repository; the view shows where work has to start.
 
 ## Hook payload fields (checked against the Claude Code documentation)
 
