@@ -9,6 +9,8 @@ Use this skill **after technology discovery** when an approved task requires eng
 
 This skill complements the existing technology-stack-discovery skill. Discovery owns repository inventory and evidence classification; this skill provides implementation and design guidance. Do not create a second technology registry or repeat the full inventory unless new repository evidence is needed for the current task.
 
+When a durable stack inventory is useful, start from templates/project-platform-profile.yaml. Copy it into a target repository only with owner approval, populate it from inspected evidence, and keep it free of secrets and private exports.
+
 ## Required workflow
 
 1. Read the target project's instructions, README, architecture/ADR documents and approved task scope.
