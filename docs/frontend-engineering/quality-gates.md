@@ -12,6 +12,8 @@ Use these checks proportionally to the change. Read the target repository's scri
 - [ ] Cancellation, race conditions, pagination, and optimistic updates are handled when applicable.
 - [ ] API errors are mapped to useful user-facing behavior without leaking sensitive details.
 
+For typed custom hooks that extend query results or trigger notifications, also use [TypeScript contracts and React Query hook patterns](typescript-react-query-hook-contracts.md). In particular, preserve query lifecycle distinctions, type injected dependencies, and test side-effect idempotence.
+
 ## Performance
 
 - [ ] No memoization was added solely as a style convention.
@@ -79,6 +81,10 @@ A trivial static wrapper or label does not automatically need its own isolated t
 - [ ] Keep domain types distinct from transport types when their contracts differ.
 - [ ] Avoid redundant JSDoc that repeats obvious TypeScript signatures.
 - [ ] Document non-obvious invariants, business rules, and public contracts.
+- [ ] Give generic custom hooks an explicit, inferable callable contract when it is part of their public API.
+- [ ] Preserve the query's data/error generics when extending a TanStack Query result.
+- [ ] Type injected dependencies from their owning context/store; do not expose `any` in public hook signatures.
+- [ ] Use type-only imports for type declarations where supported by the project's compiler configuration.
 
 ## Accessibility and UX
 
