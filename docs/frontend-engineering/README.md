@@ -66,6 +66,10 @@ Use the root README for setup and project overview, architecture docs for cross-
 | Is a component a trivial wrapper? | Do not require a standalone test by default |
 | Is a page self-explanatory? | Do not create a README solely to describe its files |
 
+## Real-time event delivery
+
+- [Real-time frontend engineering: Server-Sent Events](realtime-sse.md): transport selection, EventSource lifecycle, React ownership, cross-tab sharing, backend requirements, security, and verification.
+
 ## Related references
 
 - [Technology and language capability catalog](technology-capability-catalog.md): project discovery, evidence states, and technology-selection rules.
