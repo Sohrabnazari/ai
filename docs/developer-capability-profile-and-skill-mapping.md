@@ -62,8 +62,8 @@ This document intentionally does not reproduce that catalog. It describes the de
 | Frontend platform | Nx, monorepos, shared libraries, build systems | Reuse frontend pack and project-specific Nx guidance; do not hard-code Nx into generic rules |
 | UI engineering | Tailwind CSS, Ant Design, MUI, Mantine, accessibility, design systems | Reuse React skill and frontend quality standards; add framework/library references only when they add actionable guidance |
 | Client data and forms | TanStack Query, Axios, Zod, form and validation libraries | Reuse frontend engineering guidance; verify current package versions and project conventions |
-| Backend TypeScript | Node.js, NestJS, Hono, REST APIs, authentication, RBAC | Audit existing backend architecture references and PR #49; decide whether a focused backend skill is justified |
-| Backend PHP | PHP, Laravel, REST APIs, migrations, queues, authorization | Audit existing backend references and PR history; no dedicated Laravel skill was confirmed in the initial registry inventory |
+| Backend TypeScript | Node.js, TypeScript, NestJS, Hono, Express fundamentals, REST APIs, authentication, RBAC, queues | Reuse `backend-stack-engineering`, the Production Engineering NestJS guide, `hono-bun-microservices`, and `nestjs-bullmq-background-processing` where registered; Express remains a framework option, not a reason for another broad skill |
+| Backend PHP | PHP 8.x, Laravel, Yii2/Phalcon legacy maintenance, REST APIs, migrations, queues, authorization | Reuse `polyglot-application-engineering` and `laravel-database-performance`; add a dedicated Laravel skill only if a concrete workflow gap remains after inspecting current references |
 | Data engineering | PostgreSQL, MySQL, Redis, SQL, migrations, transactions, caching | Reuse backend/database architecture guidance; add focused database capability only if existing materials are insufficient |
 | Testing and quality | Jest, React Testing Library, Playwright, Selenium, linting, type checking | Reuse review-loop and supervised verification workflows; select checks from the target repository |
 | Production engineering | Linux, Docker, CI/CD, release readiness, monitoring | Reuse the production-engineering pack and release-readiness skills; do not create a parallel DevOps team |
@@ -101,30 +101,33 @@ The shared instructions currently define general engineering, coding, security, 
 - **Architecture:** the architecture learning lab and Agent Intelligence architecture cover general design reasoning. Technology-specific architecture playbooks should be separate, optional skills only where they add actionable value.
 - **AI orchestration:** existing agent, provider, context, workflow and evaluation contracts cover the platform-level problem. Do not create a second agent registry or orchestration runtime.
 
-### Gaps to investigate before implementation
+### Current coverage and remaining gaps
 
-1. **Backend TypeScript skill coverage:** determine whether NestJS and Hono can be covered by one backend TypeScript skill with framework-specific modules, or whether distinct skills are justified by materially different workflows.
-2. **PHP / Laravel skill coverage:** no dedicated PHP/Laravel skill is identified in the audited skill registry. Inspect all existing backend packs/docs before proposing one.
-3. **Database engineering:** determine whether PostgreSQL, MySQL and Redis practices belong in focused skills or in backend skill references. Include migrations, transactions, indexes, query plans, cache invalidation and integration testing.
-4. **Next.js depth:** verify App Router, server/client component boundaries, server actions, caching, rendering modes, metadata, route handlers and version-specific behavior.
-5. **Testing stack:** ensure React Testing Library, Jest and Playwright guidance is discoverable and project-aware; Selenium should be supported when already present, not installed by default.
-6. **Production engineering:** the profile includes Docker, Linux and CI/CD, but these need project-aware operational guidance. Reuse the existing production-engineering and release-readiness work; do not create a second DevOps pack.
-7. **System design learning:** create or extend practical learning exercises for distributed systems and cloud architecture only after checking the architecture-learning-lab and existing design playbooks.
+The merged repository now has a stronger baseline than the original profile audit. Re-check the current `main` branch and open PRs before acting; the following is a routing summary, not a runtime certification.
+
+1. **Backend TypeScript:** use `backend-stack-engineering` for TypeScript/JavaScript service design and the Production Engineering NestJS guide for Nest-specific architecture. Use `hono-bun-microservices` for Hono/Bun runtime and service concerns, and the BullMQ skill for queue processing. Do not create another general Node backend skill. Express fundamentals are covered as a framework option; add deeper Express guidance only when a real project exposes a gap.
+2. **PHP / Laravel:** `polyglot-application-engineering` provides broad PHP/Laravel implementation guidance and `laravel-database-performance` covers a focused database-performance workflow. A dedicated Laravel application skill remains a possible future specialization, not an assumed requirement.
+3. **Database engineering:** reuse PostgreSQL/MySQL/Redis references and existing transaction, migration, queue and performance guidance. A new database skill is justified only if these concerns cannot be maintained coherently in the current owners.
+4. **Frontend depth:** verify React 19-era behavior, Next.js App Router and server/client boundaries, Nx boundaries/caching, TanStack Query cache/select/invalidation patterns, forms/validation, accessibility, Core Web Vitals and security against the actual installed versions.
+5. **Quality and operations:** reuse Jest/RTL/Playwright/Selenium as detected, performance/load-testing guidance, Docker/Linux/CI and Production Engineering roles. Do not standardize by migrating a working project to a different test tool.
+6. **System design and leadership:** strengthen requirements decomposition, modular monolith design, API/data contracts, ADRs, estimation, code review, mentoring, incident ownership and production reliability through the existing Architecture Learning Lab and Production Engineering capabilities.
+
+A missing keyword is not a confirmed gap. A gap requires an actionable workflow that is absent from the current skills, guides, tests and open PRs.
 
 A gap is confirmed only after inspecting existing skill contents, manifests, references, registry entries, tests and relevant open/closed PRs. A missing technology keyword alone is not sufficient reason to create a skill.
 
 ## 6. Recommended reusable skill architecture
 
-Do not create one giant "full-stack" skill containing every language and framework. Prefer a small number of focused, composable capabilities.
+Do not create one giant "full-stack" skill containing every language and framework, and do not create one permanent agent per language. Prefer a small number of focused, composable capabilities with progressive loading.
 
-Proposed direction, subject to the gap audit:
-
-- **Frontend engineering:** extend the existing React skill where necessary; include Next.js and TypeScript modules or references when they share the same workflow.
-- **Backend TypeScript engineering:** evaluate a common skill with NestJS and Hono framework modules.
-- **PHP / Laravel engineering:** add only if no current skill or pack already covers the required workflows.
-- **Database engineering:** add a focused capability only if database practices cannot be maintained clearly as backend references.
-- **Production engineering:** reuse and complete existing production-engineering assets; keep infrastructure actions approval-gated.
+- **Frontend engineering:** keep `react-frontend-engineering` and the frontend pack as the primary owners; extend only for verified gaps in Next.js, Nx, data fetching, accessibility, performance or testing.
+- **Backend TypeScript:** reuse `backend-stack-engineering`, the NestJS guide, `hono-bun-microservices` and the BullMQ specialist skill by task. Keep NestJS, Hono and Express as selectable framework profiles, not a forced multi-framework runtime.
+- **PHP / Laravel:** reuse the polyglot skill and Laravel database-performance skill. A separate Laravel skill requires a demonstrated, maintainable workflow gap.
+- **Data and messaging:** keep database, transaction, concurrency, Redis and broker guidance attached to the relevant backend or specialist capability; share language-neutral contracts and fixtures across implementations.
+- **Production engineering:** reuse the registered Production Engineering pack and its roles; keep infrastructure actions approval-gated.
 - **Architecture learning:** extend the existing lab with scenario-based exercises rather than creating another architecture advisor.
+
+Current follow-up work to inspect before further edits includes PR #244 (backend skill composition/runtime compatibility), PR #245 (future technology-and-skill capability resolver), PR #246 (technology coverage audit) and PR #248 (application-platform composition). These are open proposals at this snapshot, not merged capabilities.
 
 Each skill should define:
 
@@ -138,6 +141,54 @@ Each skill should define:
 - Links to authoritative references and a review/update policy.
 
 Skills teach bounded workflows; they do not claim that an agent has runtime access to a language toolchain, database, cloud account or deployment environment.
+
+## Role progression and practical learning path
+
+This is a reusable development pathway for a frontend-specialist engineer who wants broader software-engineering ownership. It is guidance for planning and evidence collection, not a job-title promise or a proficiency certification.
+
+| Stage | Target role family | Capability emphasis | Evidence expected before claiming readiness |
+|---|---|---|---|
+| 1 | Senior Frontend Engineer | React, TypeScript, Next.js, Nx, browser fundamentals, API integration, accessibility, performance, testing | Own complex features end to end; explain rendering/data boundaries; improve measurable performance or maintainability; maintain reliable tests |
+| 2 | Lead Frontend Developer / Frontend Tech Lead | Frontend architecture, shared libraries/design systems, standards, code review, mentoring, estimation, cross-team API contracts | Lead a bounded frontend initiative; document decisions; review/mentor; coordinate delivery without assuming a large people-management remit |
+| 3 | Frontend-led Full-Stack / Senior Software Engineer | Independently deliver APIs, business rules, persistence, auth/RBAC, queues, observability and deployment | Ship a tested vertical slice spanning UI, API, database and deployment; demonstrate transaction and failure semantics |
+| 4 | Software Tech Lead | Cross-stack architecture, system design, technical roadmap, risk/estimation, reliability, security, production ownership and team enablement | Own a system-level outcome across teams/services; make and document trade-offs; guide delivery and verify production outcomes |
+
+### Recommended stack investment for this pathway
+
+- **Keep frontend as the deepest specialization:** React, TypeScript, Next.js App Router, Nx, TanStack Query, forms/validation, component architecture, accessibility, performance and Playwright/RTL.
+- **Use NestJS as the primary new backend learning/portfolio framework:** Node.js runtime, modules/DI, DTO validation, guards, PostgreSQL, migrations, auth/RBAC, tests, Redis and queues. Learn HTTP and Express middleware fundamentals first; do not split equal study time across Express, NestJS and Hono.
+- **Keep PHP/Laravel as a complementary strength:** modern PHP, Eloquent, policies, migrations, transactions, queues and feature tests. Revisit Yii2/Phalcon only for an actual legacy target.
+- **Build database and reliability depth:** PostgreSQL first, retain MySQL competence, then Redis and RabbitMQ/BullMQ as justified. Prioritize SQL/indexes, transaction isolation, idempotency, concurrency, retries and recovery over collecting broker/framework names.
+- **Learn production fundamentals before platform complexity:** Docker/Compose, Linux, Nginx, CI/CD, logs/metrics/traces, health checks, backups and rollback. Kubernetes and Terraform are later, project-driven topics.
+- **Treat Go, Python, Java/Spring and C#/.NET as conditional options:** learn them when a target role or project justifies the investment; do not switch the primary specialization merely because they appear in advertisements.
+
+### Portfolio evidence for full-stack progression
+
+A reusable enterprise operations or financial-workflow application is a suitable proving ground:
+
+1. React/Next.js frontend with role-aware workflows, accessible forms, searchable tables and clear server/client data boundaries.
+2. NestJS API with OpenAPI, validation, authentication and authorization.
+3. PostgreSQL schema, migrations, constraints, indexes and auditable history.
+4. A critical mutation protected by a database transaction, idempotency key and concurrency-safe balance/state validation.
+5. Background work through Redis/BullMQ or RabbitMQ only where asynchronous delivery is justified; include retry and duplicate-delivery tests.
+6. Docker Compose, CI, structured logs, health/readiness checks and a documented rollback approach.
+7. Unit, integration, API-contract and end-to-end tests, including failure and concurrent-request scenarios.
+
+A Laravel implementation of one bounded module can demonstrate cross-framework transfer, but do not build two complete systems merely to list two frameworks.
+
+### AI-native benefit and agent handoff
+
+The profile should help the coordinator choose a task-relevant skill set, not install every skill or broadcast the full profile to every worker. For each task, the planner should emit:
+
+- target role/capability being exercised and the specific task outcome;
+- detected project stack and evidence (manifest, lockfile, source, CI, tests);
+- selected skills with registry versions and why each is relevant;
+- missing tools or unsupported framework/runtime combinations;
+- bounded agent roles, dependencies and non-overlapping `owner_files`;
+- acceptance criteria, project-native commands and expected evidence;
+- risks, approvals, fallback options and rollback requirements.
+
+The verifier must report observed commands, versions, exit codes and artifacts. A skill being registered or installed is not proof that the agent can execute the toolchain or deliver a correct implementation.
 
 ## 7. Agent use of the profile
 
@@ -287,12 +338,12 @@ Findings:
 - Default branch: `main`.
 - Root `AGENTS.md` is absent; shared portable rules are in `core/instructions/AGENTS.md`.
 - The repository already has extensive frontend, architecture, orchestration, review and production-related assets.
-- No dedicated backend TypeScript or PHP/Laravel skill was confirmed by the initial registry audit. PR #201 provides a general discovery catalog, not a replacement for framework-specific implementation guidance. This remains a coverage question until all relevant pack contents and PR history are inspected.
+- The current main branch contains backend-stack, NestJS, Hono/Bun, BullMQ, polyglot PHP/Laravel and Laravel database-performance guidance. The original C0/C2 gap statements have been superseded; use the current skill registry and the open follow-up PRs rather than relying on this historical snapshot.
 - Two unrelated PRs were open at audit time (#199 and #200). The existing discussion map and recent conversation-related PR work make a new generic discussion index or orchestration architecture unnecessary.
 - PR #201 now supplies the shared technology catalog and discovery skill; this document is the complementary developer-profile and task-capability mapping, not a duplicate catalog.
 - The repository contains an existing discussion-to-implementation map; this document is a focused developer capability specification and implementation handoff.
 
-This audit is a snapshot, not a permanent statement of repository state. Re-run it before implementation.
+This audit is a snapshot, not a permanent statement of repository state. Re-run it before implementation. On 2026-12-03, the follow-up audit also found open PRs #244, #245, #246 and #248; none should be treated as merged until GitHub confirms that state.
 
 ## 13. Non-goals
 
