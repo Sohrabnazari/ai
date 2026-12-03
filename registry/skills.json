@@ -37,5 +37,6 @@
   "python-engineering": "skills/python-engineering",
   "java-engineering": "skills/java-engineering",
   "architecture-deepening": "skills/architecture-deepening",
-  "grounded-rag-answering": "skills/grounded-rag-answering"
+  "grounded-rag-answering": "skills/grounded-rag-answering",
+  "agent-software-factory": "skills/agent-software-factory"
 }
