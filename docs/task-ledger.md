@@ -1,0 +1,82 @@
+# Task ledger
+
+One JSON file, `.ai/tasks.json`, holds milestone status plus the task and step in progress. Progress views read it; none of them owns task data. This follows the rule in [engineering-os-dashboard.md](engineering-os-dashboard.md): the ledger is authoritative, views render it.
+
+Tool: `tools/task_ledger.py`. Tests: `tests/platform/test_task_ledger.py`. Settings fragment: `providers/claude/settings/task-ledger.settings.json` (opt-in, not merged by the installer).
+
+## Status rule
+
+The rule behind the Platform Progress Board, unchanged:
+
+| Status | When |
+|---|---|
+| done | recorded state is `complete` or `merged`, or its evidence branch is the head of a merged pull request |
+| blocked | not done, and a dependency is not done |
+| in_progress | recorded state is `in_progress` or `draft_pr`, or it was started with `start` |
+| todo | everything else |
+
+Progress counts done as 1, in progress as 0.5, the rest as 0. Checked against the board: the pre-#198 roadmap and the pull requests merged before #198 give 80 done, 58 blocked, 12 in progress, 27 to do, 49%, the numbers the board showed.
+
+## Use
+
+```bash
+python3 tools/task_ledger.py sync --from-github        # rebuild rows from the roadmap and merged PRs
+python3 tools/task_ledger.py start U1 --step "draft schemas"
+python3 tools/task_ledger.py step "write validator"
+python3 tools/task_ledger.py done U1
+python3 tools/task_ledger.py statusline                 # U1 write validator | step 2 | 58% (102/177)
+```
+
+`start` refuses a blocked milestone. `done` is a local override that unblocks dependents until the next roadmap change makes it real.
+
+## Views
+
+| View | How |
+|---|---|
+| Claude Code status line | `statusLine` command in the settings fragment prints the current task, step count and overall progress. |
+| Side pane | The `task-ledger` mod (`providers/claude/mods/task-ledger/`): `/ledger` opens a read-only pane with progress, the current task and its last steps, and the milestones that block the most work. `/ledger refresh` and the pane's refresh button re-read the file; `/ledger close` closes it. |
+| Chat | `/task start ID [step text]`, `/task step TEXT`, `/task done ID`, `/task clear`, `/task status` (`providers/claude/commands/task.md`). The command runs one allowed Bash command on `tools/ai/task_ledger.py` and reports the line it prints. It has `disable-model-invocation`, so only you can start it. |
+| Hook log | `SubagentStart`, `SubagentStop`, `TaskCreated` and `TaskCompleted` hooks append metadata only: event, agent type, and for task events the subject cut to 80 characters. Prompts, task descriptions, tool input and tool output are never stored. The hook does nothing when no ledger exists and never fails the session. |
+| Board artifact | `task_ledger.py export --out DIR` writes `milestones.json` and `merged_prs.json` in the board's row format. See "Refreshing the board". |
+
+## Hook payload fields (checked against the Claude Code documentation)
+
+All hooks receive `session_id`, `cwd`, `hook_event_name` and more. `SubagentStart` and `SubagentStop` add `agent_id` and `agent_type`. `TaskCreated` and `TaskCompleted` add `task_id` and `task_subject`. The ledger hook reads exactly these. Plain stdout is not documented for these four events, so the hook prints nothing. These were read from the documentation, not captured from a live session. The statusLine command receives a JSON object on stdin that the ledger ignores.
+
+## Refreshing the board
+
+The board page cannot read a local file, so a refresh is a short run, not a live feed:
+
+```bash
+python3 tools/task_ledger.py sync --from-github
+python3 tools/task_ledger.py export --out /tmp/board
+```
+
+Then upload the two files as assets of the board artifact and point the `milestones` and `merged_prs` dataset documents at the new asset URLs (their `source.url` field, at the top level of each document). Ask Claude to do it: "refresh the progress board from the ledger".
+
+## Install in a project
+
+1. Copy `tools/task_ledger.py` to `tools/ai/` and run `python3 tools/ai/task_ledger.py sync --from-github`.
+2. Merge `providers/claude/settings/task-ledger.settings.json` into `.claude/settings.json` by hand. It changes the status line and registers hooks, so the installer leaves it to you.
+3. Copy `providers/claude/commands/task.md` to `.claude/commands/task.md`.
+4. For the pane, copy `providers/claude/mods/task-ledger/` to `.claude/skills/task-ledger/` (Claude Code 2.1.287 or later, trusted folder). Run `claude plugin validate .claude/skills/task-ledger` first.
+
+## Verification
+
+- `python3 -m unittest tests/platform/test_task_ledger.py`: ledger rules, hooks, export (10 tests).
+- `node --test tests/providers/mods/task-ledger-view.test.ts`: the pane's view model (5 tests). CI runs it on Node 24.
+- `claude plugin validate providers/claude/mods/task-ledger`: passes. It type-checks the pane against Claude Code's own mod types. It warns about the `.ts` import extension (the stack-viewer mod does the same) and a missing icon.
+
+## Live check (one session, about two minutes)
+
+This proves what the documentation could not. In a project with the ledger installed:
+
+1. Merge the settings fragment, adding `--capture .ai/hook-capture.jsonl` to the hook command.
+2. Start Claude Code, run a task that spawns one subagent, and create one task.
+3. Read `.ai/hook-capture.jsonl`. Each line holds the event name and the payload's key names, never values. Confirm `SubagentStart` lists `agent_id` and `agent_type`, and `TaskCreated` lists `task_id` and `task_subject`.
+4. Run `/ledger` and compare the pane with `python3 tools/task_ledger.py status`.
+5. Remove `--capture` again.
+
+## Not verified
+
+The pane has not been opened in a live Claude Code session. The validator checks structure and types, not what the pane looks like. If `/ledger` misbehaves, the view model and the file path are the first places to look.
