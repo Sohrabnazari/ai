@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/usage-reconciliation.schema.json",
+  "title": "Usage ingestion and subscription allowance reconciliation (C12)",
+  "description": "Output of tools/routing_efficiency_contracts.py reconcile_usage. Units are weighted token workload, not a provider quota measurement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "decision", "reasons", "now", "allowance", "window", "counts", "totals", "used_units", "remaining_units", "utilization", "burn_rate_units_per_hour", "projected_exhaustion_at", "rejected_events", "note"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "decision": { "enum": ["allow", "warn", "block"] },
+    "reasons": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "now": { "type": "string", "minLength": 1 },
+    "allowance": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["window_id", "provider", "billing_mode", "total_allowance", "source", "confidence", "observed_at"],
+      "properties": {
+        "window_id": { "type": "string", "minLength": 1 },
+        "provider": { "type": "string", "minLength": 1 },
+        "billing_mode": { "type": "string" },
+        "total_allowance": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "source": { "type": "string" },
+        "confidence": { "type": "string" },
+        "observed_at": { "type": "string" }
+      }
+    },
+    "window": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": { "start": { "type": "string" }, "end": { "type": "string" } }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valid_unique", "counted", "duplicates_ignored", "duplicate_conflicts", "out_of_window", "excluded_scope", "rejected"],
+      "properties": {
+        "valid_unique": { "type": "integer", "minimum": 0 },
+        "counted": { "type": "integer", "minimum": 0 },
+        "duplicates_ignored": { "type": "integer", "minimum": 0 },
+        "duplicate_conflicts": { "type": "integer", "minimum": 0 },
+        "out_of_window": { "type": "integer", "minimum": 0 },
+        "excluded_scope": { "type": "integer", "minimum": 0 },
+        "rejected": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens"],
+      "properties": {
+        "input_tokens": { "type": "integer", "minimum": 0 },
+        "output_tokens": { "type": "integer", "minimum": 0 },
+        "cache_read_tokens": { "type": "integer", "minimum": 0 },
+        "cache_write_tokens": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "used_units": { "type": "number", "minimum": 0 },
+    "remaining_units": { "type": ["number", "null"] },
+    "utilization": { "type": ["number", "null"], "minimum": 0 },
+    "burn_rate_units_per_hour": { "type": ["number", "null"], "minimum": 0 },
+    "projected_exhaustion_at": { "type": ["string", "null"] },
+    "rejected_events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["index", "event_id", "reason"],
+        "properties": {
+          "index": { "type": "integer", "minimum": 0 },
+          "event_id": { "type": ["string", "null"] },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "note": { "type": "string", "minLength": 1 }
+  }
+}
