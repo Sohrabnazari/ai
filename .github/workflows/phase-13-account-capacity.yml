@@ -36,6 +36,6 @@ jobs:
       - name: Render all-account plan-tier and capacity report
         run: python3 tools/subscription_account_capacity.py --report --now 2026-11-29T12:00:00Z | python3 -m json.tool > /dev/null
       - name: Run account entitlement and scaling regression tests
-        run: python3 tests/platform/test_subscription_account_capacity.py
+        run: python3 -m unittest tests/platform/test_subscription_account_capacity.py -v
       - name: Run P8/P7 capacity adapter tests
-        run: python3 tests/platform/test_p8_capacity_adapter.py
+        run: python3 -m unittest tests/platform/test_p8_capacity_adapter.py -v
