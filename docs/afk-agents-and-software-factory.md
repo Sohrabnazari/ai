@@ -48,7 +48,7 @@ Open PRs on agent harness and autonomous execution safety (#257, #258, #269, #27
 ## 4. Implementation plan (one bounded PR each)
 
 1. **Skill and templates (this PR):** `skills/agent-software-factory` with the pipeline, sandbox rules, job-state templates and escalation policy.
-2. **Pilot (single-ticket local run done 2026-12-03, see guide section 7; parallel, escalation and cost still open):** run the pipeline in a throwaway repo with a synthetic issue, Docker sandbox, API key in an untracked `.env`. Exit evidence: accepted task, logs, rework count, cost, rollback.
+2. **Pilot (single-ticket local run done 2026-12-03, see guide section 7; two-ticket parallel run done; escalation, rejection of a bad build and intake still open):** run the pipeline in a throwaway repo with a synthetic issue, Docker sandbox, API key in an untracked `.env`. Exit evidence: accepted task, logs, rework count, cost, rollback.
 3. **Intake:** label-filtered GitHub issues, read-only first.
 4. **Dashboard:** read-only view of the job-state files; reuse existing observability docs before building anything new.
 5. **Production signals and rollback:** only after 2 to 4 are measured and the owner approves.
