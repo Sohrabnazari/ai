@@ -205,36 +205,53 @@ Counts are milestone counts, not effort-weighted progress. The open PR stack and
 
 Phase 10 adds a cross-cutting Agent Intelligence subsystem while preserving AgentMemory as the canonical memory foundation and keeping provider execution in the separate AI Hub runtime.
 
+The W-series is the provider-independent capability roadmap. The K-series tracks the parallel agent-profile, context, delegation, compatibility, approval, metrics, and evaluation contract work. Do not treat either series as a running runtime service.
+
 | ID | Deliverable | State | Evidence / next gate |
 |---|---|---|---|
-| A1 | Research source catalog and governance | In progress | Seven-source metadata registry, provenance schema, quarantine/promotion policy, CI validator |
-| A2 | Versioned provider-independent agent profiles | Planned | Role/capability/policy schema and validated profiles |
-| A3 | Instruction and prompt-pattern registry | Planned | Canonical patterns with provenance, license and review state |
-| A4 | Scope-safe context compiler contract | Planned | Reproducible packages, authorization-before-retrieval, budget/conflict/omission evidence |
-| A5 | Provider-neutral workflow catalog | Planned | Shared workflows consumed by multiple provider adapters |
-| A6 | Provider compatibility and version registry | Planned | Version-pinned capability matrix backed by direct evidence |
-| A7 | Agent evaluation and regression harness | Planned | Repeatable golden tasks and safety/retrieval/workflow metrics |
-| A8 | Research ingestion and reviewed promotion pipeline | Planned | Idempotent metadata intake; human approval before canonical promotion |
+| W1 | Research source catalog and governance | Merged | PRs #32, #48 |
+| W2 | Versioned provider-independent agent profiles | Planned | Role/capability/policy schema and validated profiles |
+| W3 | Instruction and prompt-pattern registry | Planned | Canonical patterns with provenance, license and review state |
+| W4 | Scope-safe context compiler contract | Merged | PR #227 |
+| W5 | Provider-neutral workflow catalog | Merged | PR #227 |
+| W6 | Provider compatibility and version registry | Merged | PR #227 |
+| W9 | Technology and skill capability resolution | Planned | Resolve task requirements against detected project stack, registered skills, agent/provider compatibility, runtime tool availability, and validation profiles |
+| W7 | Agent evaluation and regression harness | Planned | Golden tasks cover skill-selection precision, unsupported capabilities, version mismatch, missing tools, safety, retrieval, and workflow metrics |
+| W8 | Research ingestion and reviewed promotion pipeline | Planned | Idempotent metadata intake; human approval before canonical promotion |
+
+### Capability resolution design
+
+The technology catalog and task-specific skills are already available in the template. W9 makes their selection machine-resolvable without turning the catalog into a second dependency inventory or automatically installing tools.
+
+The resolver should produce a versioned decision manifest containing:
+- required and optional technology capabilities inferred from the task;
+- project evidence states and source paths;
+- selected skills and their registry versions;
+- agent/provider compatibility and runtime tool availability;
+- validation commands and expected evidence;
+- unknowns, unsupported requirements, risks, and approval needs.
+
+The resolver must not equate catalog presence with installation, skill availability with provider execution support, or documentation with tested proficiency. Project manifests and lockfiles remain authoritative. Skill installation and dependency changes remain separate, permissioned operations.
+
+See [Agent Intelligence architecture](agent-intelligence-architecture.md) and [implementation plan](agent-intelligence-implementation-plan.md) for the resolver contract and acceptance criteria.
 
 ### Phase 10 progress
 
-- Milestones: 1 of 8 active; 7 planned.
-- Initial contract/documentation slice: source catalog, governance, schemas, architecture, and validator added in this branch.
-- Research sources catalogued: 7 of 7.
-- License reviews: 0 of 7 completed; all are explicitly marked unknown.
-- Runtime context compiler: not implemented.
-- Provider compatibility tests: not executed by this contract slice.
-- Evaluation baselines: not implemented.
+- W-series: 4 of 9 milestones merged; 5 planned.
+- Technology catalog, stack-discovery skill, and framework-specific guidance are reusable documentation/skills, not an executing resolver.
+- Runtime capability resolution: not implemented.
+- Golden evaluation of skill selection and compatibility: not implemented.
+- Provider/runtime compatibility must remain version-pinned and evidence-backed.
 
 ```mermaid
 xychart-beta
-  title "Phase 10 milestone state"
-  x-axis ["In progress", "Planned"]
-  y-axis "Milestones" 0 --> 8
-  bar [1, 7]
+  title "Phase 10 W-series milestone state"
+  x-axis ["Merged", "Planned"]
+  y-axis "Milestones" 0 --> 9
+  bar [4, 5]
 ```
 
-This chart reports milestone state, not implementation effort. A1 is not complete until its registry/policy validation passes in CI and its provenance/review rules are accepted. No runtime completion is claimed.
+This chart reports milestone state, not implementation effort or runtime completion.
 
 ### Integrated roadmap state after Phase 10 planning
 
