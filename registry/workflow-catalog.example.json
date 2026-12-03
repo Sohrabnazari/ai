@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "agent-workflow-catalog",
+  "version": "1.0.0",
+  "capabilities": [
+    "repository.read",
+    "repository.write",
+    "command.run_allowlisted",
+    "agent.delegate",
+    "memory.propose",
+    "handover.write"
+  ],
+  "workflows": [
+    {
+      "id": "research-task",
+      "version": "1.0.0",
+      "kind": "research",
+      "purpose": "Collect and summarise evidence for a question without changing the repository.",
+      "required_capabilities": ["repository.read"],
+      "steps": [
+        {
+          "id": "gather",
+          "action": "explore",
+          "description": "Identify relevant repository files and sources for the question.",
+          "depends_on": [],
+          "required_capabilities": ["repository.read"],
+          "outputs": ["evidence_refs"]
+        },
+        {
+          "id": "summarise",
+          "action": "observe",
+          "description": "Summarise findings with source references and open questions.",
+          "depends_on": ["gather"],
+          "required_capabilities": ["repository.read"],
+          "outputs": ["research_summary"]
+        }
+      ]
+    },
+    {
+      "id": "plan-task",
+      "version": "1.0.0",
+      "kind": "plan",
+      "purpose": "Turn an approved outcome into an implementation plan with owner files.",
+      "required_capabilities": ["repository.read"],
+      "steps": [
+        {
+          "id": "intake",
+          "action": "intake",
+          "description": "Normalise the outcome and its acceptance criteria.",
+          "depends_on": [],
+          "required_capabilities": [],
+          "outputs": ["acceptance_criteria"]
+        },
+        {
+          "id": "map",
+          "action": "explore",
+          "description": "Map the code paths and constraints the outcome touches.",
+          "depends_on": ["intake"],
+          "required_capabilities": ["repository.read"],
+          "outputs": ["constraints"]
+        },
+        {
+          "id": "plan",
+          "action": "plan",
+          "description": "Propose the change plan, its owner files and the risks.",
+          "depends_on": ["map"],
+          "required_capabilities": ["repository.read"],
+          "outputs": ["implementation_plan", "owner_files"]
+        }
+      ]
+    },
+    {
+      "id": "implement-task",
+      "version": "1.0.0",
+      "kind": "implement",
+      "purpose": "Edit only approved owner files for one bounded task.",
+      "required_capabilities": ["repository.read", "repository.write"],
+      "steps": [
+        {
+          "id": "change",
+          "action": "implement",
+          "description": "Apply the approved change to the owner files only.",
+          "depends_on": [],
+          "required_capabilities": ["repository.read", "repository.write"],
+          "outputs": ["change_set", "changed_files"]
+        },
+        {
+          "id": "report",
+          "action": "observe",
+          "description": "Record what changed, why, and which files were touched.",
+          "depends_on": ["change"],
+          "required_capabilities": ["repository.read"],
+          "outputs": ["implementation_report"]
+        }
+      ]
+    },
+    {
+      "id": "review-change",
+      "version": "1.0.0",
+      "kind": "review",
+      "purpose": "Review a diff independently and report findings without editing.",
+      "required_capabilities": ["repository.read"],
+      "steps": [
+        {
+          "id": "inspect",
+          "action": "review",
+          "description": "Read the diff and the owner files it touches, then list findings by severity.",
+          "depends_on": [],
+          "required_capabilities": ["repository.read"],
+          "outputs": ["review_findings"]
+        }
+      ]
+    },
+    {
+      "id": "verify-change",
+      "version": "1.0.0",
+      "kind": "verify",
+      "purpose": "Run allowlisted checks and record actual outputs and exit codes.",
+      "required_capabilities": ["repository.read", "command.run_allowlisted"],
+      "steps": [
+        {
+          "id": "run-checks",
+          "action": "verify",
+          "description": "Run the allowlisted checks for the task and capture each exit code.",
+          "depends_on": [],
+          "required_capabilities": ["command.run_allowlisted"],
+          "outputs": ["verification_results"]
+        }
+      ]
+    },
+    {
+      "id": "handover-task",
+      "version": "1.0.0",
+      "kind": "handover",
+      "purpose": "Hand a finished task to the next owner with evidence and open items.",
+      "required_capabilities": ["repository.read", "handover.write"],
+      "steps": [
+        {
+          "id": "write-handover",
+          "action": "handoff",
+          "description": "Write the handover note with status, evidence references and open items.",
+          "depends_on": [],
+          "required_capabilities": ["repository.read", "handover.write"],
+          "outputs": ["handover_note"]
+        }
+      ]
+    },
+    {
+      "id": "propose-memory",
+      "version": "1.0.0",
+      "kind": "memory_proposal",
+      "purpose": "Propose memory updates with provenance for review; never promote them directly.",
+      "required_capabilities": ["repository.read", "memory.propose"],
+      "steps": [
+        {
+          "id": "draft-proposals",
+          "action": "observe",
+          "description": "Draft memory proposals, each with its source references and a reason.",
+          "depends_on": [],
+          "required_capabilities": ["repository.read", "memory.propose"],
+          "outputs": ["memory_proposals"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "provider-compatibility-example",
+  "principle": "Capabilities are recorded per provider and CLI version range. unverified means unsupported for lookup. Only documented or observed evidence with a reference can support a capability. This example makes no live provider probe and pins no real CLI version; version ranges are placeholders until an observed release is recorded.",
+  "providers": [
+    {
+      "provider": "claude",
+      "version_range": ">=0.0.0",
+      "capabilities": [
+        {"capability": "instructions.project", "support": "supported", "evidence_level": "documented", "evidence_ref": "docs/provider-compatibility.md"},
+        {"capability": "repository.read", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "repository.write", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "command.run_allowlisted", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "agent.delegate", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "memory.propose", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "handover.write", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null}
+      ]
+    },
+    {
+      "provider": "codex",
+      "version_range": ">=0.0.0",
+      "capabilities": [
+        {"capability": "instructions.project", "support": "supported", "evidence_level": "documented", "evidence_ref": "docs/provider-compatibility.md"},
+        {"capability": "repository.read", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "repository.write", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "command.run_allowlisted", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "agent.delegate", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "memory.propose", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "handover.write", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null}
+      ]
+    },
+    {
+      "provider": "cursor",
+      "version_range": ">=0.0.0",
+      "capabilities": [
+        {"capability": "instructions.project", "support": "supported", "evidence_level": "documented", "evidence_ref": "docs/provider-compatibility.md"},
+        {"capability": "repository.read", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "repository.write", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "command.run_allowlisted", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "agent.delegate", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "memory.propose", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "handover.write", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null}
+      ]
+    },
+    {
+      "provider": "gemini",
+      "version_range": ">=0.0.0",
+      "capabilities": [
+        {"capability": "instructions.project", "support": "supported", "evidence_level": "documented", "evidence_ref": "docs/provider-compatibility.md"},
+        {"capability": "repository.read", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "repository.write", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "command.run_allowlisted", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "agent.delegate", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "memory.propose", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "handover.write", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null}
+      ]
+    },
+    {
+      "provider": "grok",
+      "version_range": ">=0.0.0",
+      "capabilities": [
+        {"capability": "instructions.project", "support": "supported", "evidence_level": "documented", "evidence_ref": "docs/provider-compatibility.md"},
+        {"capability": "repository.read", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "repository.write", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "command.run_allowlisted", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "agent.delegate", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "memory.propose", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null},
+        {"capability": "handover.write", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null}
+      ]
+    }
+  ]
+}

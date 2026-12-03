@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/context-compile-result.schema.json",
+  "title": "Scope-safe context compile result (W4)",
+  "description": "Output of tools/agent_intelligence_contracts.py compile_context. The package block has the same shape as schemas/context-package.schema.json; content_sha256 and package_sha256 add the content binding. Secret and quarantined sources never appear in items.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "package", "content_sha256", "package_sha256"],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "package_id", "project_id", "agent_id", "task_ref", "scopes", "compiler_version", "created_at", "budget", "items", "omissions", "conflicts"],
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "package_id": {
+          "type": "string",
+          "pattern": "^ctx-[a-f0-9]{16}$"
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scopes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["global", "project", "private"]
+          }
+        },
+        "compiler_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["unit", "limit", "used"],
+          "properties": {
+            "unit": {
+              "const": "tokens"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "used": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source_id", "scope", "trust", "revision", "reason"],
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope": {
+                "enum": ["global", "project", "private"]
+              },
+              "trust": {
+                "enum": ["untrusted", "reviewed", "verified"]
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "omissions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source_id", "reason"],
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "enum": ["out_of_scope", "other_project", "secret", "quarantined", "duplicate", "budget"]
+              }
+            }
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "content_sha256": {
+      "type": "object",
+      "description": "Map of included source_id to the SHA-256 of its content. Keys must equal the included items.",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "package_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 over canonical JSON of {package, content_sha256}."
+    }
+  }
+}
