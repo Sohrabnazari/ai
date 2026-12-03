@@ -53,3 +53,21 @@ Track input, output, cache creation, cache reads, elapsed time, verification, re
 Primary efficiency metric: tokens per verified successful task. Secondary metrics: successful tasks per allowance observation interval, latency, first-pass verification, and rework.
 
 Report synthetic data as synthetic. Report API-equivalent cost only as an estimate, never as the subscription bill or quota consumption.
+
+
+## Opus 5.5-specific controls
+
+Apply these only after verifying the resolved model and runtime capabilities. Do not project Claude API behavior onto Claude Code CLI or another provider.
+
+- **Effort:** for Opus 5.5, begin at `medium` and calibrate with representative golden tasks. Compare quality, acceptance, latency, token use and rework. Do not assume effort labels transfer between models.
+- **Cache:** use a per-message effort override only when the active API/runtime explicitly supports it. Anthropic documents this as beta for the API. A top-level effort change can invalidate cached messages; do not claim cache preservation without a runtime test.
+- **Long tasks:** maintain a durable checklist tied to the canonical task record. At each turn boundary, check unfinished acceptance criteria, running tools/subagents, blockers and evidence. A progress message or text-only end-of-turn is not completion.
+- **Continuation:** automatic continuation must be bounded (for example, two or three attempts), cancellable and stopped when blocked. Never create an unbounded loop or continue after cancellation.
+- **Time:** use estimated budgets or elapsed-time signals when supported. Treat model-visible budgets as advisory; enforce hard deadlines with orchestrator timeouts. Never skip verification to meet a budget.
+- **Explanations:** request concise rationale, decisions, assumptions, changed files and verification evidence. Do not request hidden chain-of-thought or reasoning extraction.
+- **Earlier answers:** do not globally freeze prior conclusions. Revisit them whenever new code, test, security or repository evidence changes the facts.
+- **Frontend:** reuse the design-system pack and project tokens. Give concrete visual constraints and patterns to avoid; verify with browser, accessibility and visual-regression checks.
+- **Images:** for dense visuals, use native vision first, then optional Pillow/OpenCV crop-and-zoom in an isolated image-analysis container. Do not install these libraries as application dependencies.
+- **Account resets:** do not automate banked/temporary usage resets or infer entitlements. Treat them as provider UI/account information requiring manual confirmation.
+
+Before applying any provider-specific setting, verify current official documentation, installed version, account/runtime support and the effect on cache, billing and permissions.
