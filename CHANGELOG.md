@@ -1,9 +1,9 @@
-## Unreleased — Laravel database performance skill
+## Unreleased — Hono + Bun microservices engineering skill
 
-- Added a reusable Laravel guide for numeric video dimensions/duration, deterministic sorting, independent short/long limits, index selection, EXPLAIN-based verification, and safe migration/backfill sequencing.
-- Added the installable `laravel-database-performance` skill and registered it for provider-independent skill discovery.
-- Reused the existing Production Engineering Database Engineer/Database Architect roles; no duplicate role, backend pack, database runtime, or application code was added.
-- Documentation and skill guidance only; no Laravel application migration, benchmark, production index, or runtime implementation is claimed.
+- Added a reusable implementation blueprint for Hono, TypeScript, Bun, service RPC, PostgreSQL ownership and migrations, Redis-backed rate limiting, TLS/mTLS, Docker Alpine, health checks and observability.
+- Added the installable `hono-bun-microservices` skill and registered it for future agent discovery.
+- Explicitly corrected unsafe/inaccurate sample assumptions: Hono RPC is not gRPC, Bun/gRPC compatibility requires a spike, migrations run as a one-shot release job, payment money uses exact decimal storage, and Redis limits must be atomic.
+- Documentation and skill instructions only; no application runtime, dependency, infrastructure or deployment implementation is included.
 
 ## Unreleased — Design interview policy alignment
 

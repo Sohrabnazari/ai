@@ -593,31 +593,54 @@ These are expected benefits, not measured outcomes. A single bounded project pil
 
 **Implementation boundary:** documentation and contracts only. No graph extraction worker, graph database, query API, agent runtime or productivity gain is claimed.
 
+## 20. NestJS + BullMQ background processing and durable batch operations
 
+### Discussion and reusable capability
 
-## 20. IDE coding-agent plans, context and subscription efficiency
+The account-blocking example uses a NestJS multipart endpoint to accept a common operation amount and an Excel list of account identifiers, then delegates per-account work to BullMQ workers backed by Redis. Expected business outcomes include blocked, insufficient funds and missing account; infrastructure failures must remain distinguishable and retryable only when safe.
 
-The Copilot/Cursor/Claude discussion exposed a recurring evaluation trap: users often ask for the number of chats or messages available at a fixed context size, while products meter different native units and expose different IDE workflows. Raw message-count rankings are not reliable when context selection, model, agent tools, plan allowance, reset window and acceptance quality differ.
+### Existing owners to reuse
 
-### Existing ownership and work to reuse
+- `packs/production-engineering/guides/backend-architecture-fundamentals.md` owns framework-neutral layering, use cases, dependency injection and transaction concepts.
+- `packs/production-engineering/agents/backend-developer.md` owns backend implementation responsibilities and completion evidence.
+- Existing Agent Intelligence and Engineering OS contracts own skill selection, task scope, ownership, approvals and verification evidence.
+- The target application's database remains authoritative for business state. Redis/BullMQ does not become a second task ledger or financial record store.
+- Cross-stack technology discovery remains a separate capability; do not create a duplicate technology registry here.
 
-- [Cost-aware multi-provider routing](cost-aware-multi-provider-agent-routing.md) owns model/task evaluation, subscription-vs-API accounting, golden tasks and cost-per-accepted-outcome policy.
-- [Subscription-first operations runbook](subscription-first-ai-native-operations-runbook.md) owns account entitlement, provider-native usage gates, runtime capability evidence and safe pause behavior.
-- [Modernization plan](ai-native-engineering-modernization-plan.md) owns version/source verification and upgrade safety.
-- Technology stack discovery and the skill proposed in PR #201 own evidence-based language/framework/tool discovery; do not add another language catalog.
-- Agent Intelligence and the existing Hub remain the owners of roles, dispatch, task/run state, usage events and audit.
+No existing BullMQ-specific skill or NestJS background-processing implementation was found in the audited main-branch skill registry or repository search. Existing backend fundamentals and the Hono/Bun microservices skill are adjacent guidance, not substitutes for NestJS's DI and processor integration.
 
-### Engineering benefit
+### Engineering benefits
 
-A controlled benchmark helps select an IDE/provider combination based on accepted engineering output rather than advertised message counts. It makes trade-offs visible across multi-file context, language/framework support, agentic terminal/test loops, reliability, native quota consumption, cost and human rework. It also prevents unsupported subscription-limit assumptions from becoming hard-coded routing policy.
+- Keeps HTTP request latency independent from long-running batch work.
+- Separates API intake, queue transport, business use cases and persistence.
+- Uses Nest dependency injection consistently in API and worker processes.
+- Makes partial batch completion explicit and reportable.
+- Prevents duplicate financial effects after queue redelivery or worker crashes.
+- Protects balance invariants under concurrent requests.
+- Gives agents a repeatable test and operational checklist for asynchronous workloads.
 
-### Future-agent action
+These are design benefits; no performance or production reliability improvement is claimed without a target-project pilot and measurements.
 
-1. Audit current official plan documentation and installed VS Code/PhpStorm integrations at evaluation time; record dated sources and exact versions.
-2. Build a small golden-task matrix from representative project languages and frameworks, using frozen repository snapshots and acceptance criteria.
-3. Compare equivalent context packets; explicitly mark context/token measurements unavailable when a product does not expose them.
-4. Record each provider's native quota unit/window independently. Never pool quotas or invent conversions between messages, premium requests, tokens and subscription allowances.
-5. Use independent review and deterministic tests to measure accepted outcomes, rework, latency and cost.
-6. Extend existing Hub events and dashboards only after the measurement schema and privacy review are accepted; do not build another ledger or IDE adapter without a demonstrated gap.
+### Future-agent implementation sequence
 
-**Implementation boundary:** documentation and benchmark specification only. This discussion does not prove current vendor pricing, quota sizes, IDE feature availability, context limits or a winning product. No subscription setting, IDE plugin, provider adapter or application source is changed.
+1. Discover the target's NestJS, `@nestjs/bullmq`, BullMQ, Redis, database and ORM versions; inspect current module, transaction and deployment patterns.
+2. Confirm the business meaning of available/blocked balance, currency and precision, account identity, operator authorization, approval and audit requirements.
+3. Define batch/item states, stable operation IDs, uniqueness constraints, durable reports and retry classification.
+4. Implement DTO/file validation and spreadsheet parsing; persist accepted batch/items before queueing.
+5. Use Nest's BullMQ integration (`BullModule`, `@InjectQueue`, `@Processor`, `WorkerHost`) when compatible; inject the application use case rather than manually constructing it.
+6. Make account changes atomic with ledger/audit writes and database-enforced idempotency. Use integer minor units or a decimal type for money.
+7. Add bounded concurrency, retry/backoff, recovery/reconciliation, status/report APIs and privacy-safe observability.
+8. Verify malformed uploads, duplicate rows/jobs, insufficient balances, transaction rollback, concurrent operations, worker crashes, Redis/database outages and report authorization.
+9. Obtain independent code/security review and human approval before any real financial operation or production rollout.
+
+### Acceptance evidence
+
+- Every accepted row has one durable terminal or retry-pending state.
+- Insufficient-funds outcomes do not mutate balances and are not retried.
+- Duplicate delivery cannot apply a second financial effect.
+- Concurrent processing cannot violate account balance invariants.
+- Batch reports survive Redis cleanup and process restarts.
+- Actual commands, versions, exit codes, test reports, review findings and residual risks are recorded.
+
+**Implementation boundary:** the generic repository contains reusable skill and specification material only. Do not add application code, real account data, credentials, production configuration or banking-specific project folders here. Runtime implementation belongs in the target application repository and remains not started by this documentation change.
+
