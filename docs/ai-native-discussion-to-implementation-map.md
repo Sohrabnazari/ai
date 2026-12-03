@@ -593,48 +593,54 @@ These are expected benefits, not measured outcomes. A single bounded project pil
 
 **Implementation boundary:** documentation and contracts only. No graph extraction worker, graph database, query API, agent runtime or productivity gain is claimed.
 
-## 20. Obsidian, physical workspace boundaries and scoped RAG
+## 20. NestJS + BullMQ background processing and durable batch operations
 
-The discussion clarified how to use Obsidian as a knowledge graph without placing application repositories inside the Brain vault. The implementation guidance is consolidated in [Workspace-wide Agent and Brain Integration — Physical workspace layout and Obsidian](workspace-agent-brain-integration.md#physical-workspace-layout-and-obsidian).
+### Discussion and reusable capability
 
-### Existing foundation
+The account-blocking example uses a NestJS multipart endpoint to accept a common operation amount and an Excel list of account identifiers, then delegates per-account work to BullMQ workers backed by Redis. Expected business outcomes include blocked, insufficient funds and missing account; infrastructure failures must remain distinguishable and retryable only when safe.
 
-- Reuse the five-plane ownership model and repository boundaries in `ARCHITECTURE.md`.
-- Reuse B1 taxonomy for independent type/scope/owner/trust/provenance dimensions.
-- Reuse B3 immutable, scope-aware ingestion and SBC-4 retrieval/context assembly.
-- Reuse Phase 12 workspace discovery for explicit Code, Brain and Planning roots, repository/worktree inventory, symlink boundaries and project-to-Brain mappings.
-- Reuse Project Brain ownership in each project repository or its explicitly registered shared-docs location.
-- Treat Obsidian as optional authoring/navigation and GraphRAG as a selective derived retrieval strategy; neither is a canonical permission or task system.
+### Existing owners to reuse
 
-### Gap addressed
+- `packs/production-engineering/guides/backend-architecture-fundamentals.md` owns framework-neutral layering, use cases, dependency injection and transaction concepts.
+- `packs/production-engineering/agents/backend-developer.md` owns backend implementation responsibilities and completion evidence.
+- Existing Agent Intelligence and Engineering OS contracts own skill selection, task scope, ownership, approvals and verification evidence.
+- The target application's database remains authoritative for business state. Redis/BullMQ does not become a second task ledger or financial record store.
+- Cross-stack technology discovery remains a separate capability; do not create a duplicate technology registry here.
 
-The existing contracts define ownership and retrieval behavior, but the practical workspace guidance needed a single explicit example and agent handoff covering:
-
-- sibling `Brain/` and `Code/` roots;
-- project documentation remaining with its owning repository;
-- optional Global Brain project index notes instead of duplicated project documents;
-- Obsidian vault boundaries and the fact that separate vault graphs are not automatically one graph;
-- optional numeric folder prefixes as cosmetic sorting only;
-- explicit metadata and registry mappings as the basis for scope-aware ingestion.
+No existing BullMQ-specific skill or NestJS background-processing implementation was found in the audited main-branch skill registry or repository search. Existing backend fundamentals and the Hono/Bun microservices skill are adjacent guidance, not substitutes for NestJS's DI and processor integration.
 
 ### Engineering benefits
 
-- Prevents source-code/worktree pollution of the knowledge vault.
-- Avoids conflicting copies of architecture decisions and project documentation.
-- Makes Obsidian useful without making it a runtime dependency.
-- Allows Global Brain and active Project Brain context to be combined safely.
-- Prevents folder names, backlinks or semantic similarity from becoming accidental authorization.
-- Gives future agents a dry-run-first migration and validation sequence.
+- Keeps HTTP request latency independent from long-running batch work.
+- Separates API intake, queue transport, business use cases and persistence.
+- Uses Nest dependency injection consistently in API and worker processes.
+- Makes partial batch completion explicit and reportable.
+- Prevents duplicate financial effects after queue redelivery or worker crashes.
+- Protects balance invariants under concurrent requests.
+- Gives agents a repeatable test and operational checklist for asynchronous workloads.
 
-### Future-agent action
+These are design benefits; no performance or production reliability improvement is claimed without a target-project pilot and measurements.
 
-1. Inspect the real workspace, repositories, vaults, symlinks and project registry before proposing changes.
-2. Produce a read-only inventory and canonical-owner mapping; do not move files during discovery.
-3. Reconcile mappings with B1/B3/SBC-4 and workspace-discovery schemas; do not create another Brain, project registry, vector store or graph service.
-4. Propose exact migration paths and rollback before any owner-approved file move.
-5. Implement only missing registry/ingestion integration, using explicit root allowlists and scope checks before retrieval.
-6. Validate project isolation, provenance, symlink handling, idempotency, rebuildability and link integrity with synthetic fixtures and a bounded pilot.
-7. Compare retrieval against the current lexical/vector baseline before enabling graph expansion.
+### Future-agent implementation sequence
 
-**Implementation boundary:** documentation only. No local filesystem was scanned or modified; no Obsidian vault, RAG service, index, database, or agent runtime was implemented.
+1. Discover the target's NestJS, `@nestjs/bullmq`, BullMQ, Redis, database and ORM versions; inspect current module, transaction and deployment patterns.
+2. Confirm the business meaning of available/blocked balance, currency and precision, account identity, operator authorization, approval and audit requirements.
+3. Define batch/item states, stable operation IDs, uniqueness constraints, durable reports and retry classification.
+4. Implement DTO/file validation and spreadsheet parsing; persist accepted batch/items before queueing.
+5. Use Nest's BullMQ integration (`BullModule`, `@InjectQueue`, `@Processor`, `WorkerHost`) when compatible; inject the application use case rather than manually constructing it.
+6. Make account changes atomic with ledger/audit writes and database-enforced idempotency. Use integer minor units or a decimal type for money.
+7. Add bounded concurrency, retry/backoff, recovery/reconciliation, status/report APIs and privacy-safe observability.
+8. Verify malformed uploads, duplicate rows/jobs, insufficient balances, transaction rollback, concurrent operations, worker crashes, Redis/database outages and report authorization.
+9. Obtain independent code/security review and human approval before any real financial operation or production rollout.
+
+### Acceptance evidence
+
+- Every accepted row has one durable terminal or retry-pending state.
+- Insufficient-funds outcomes do not mutate balances and are not retried.
+- Duplicate delivery cannot apply a second financial effect.
+- Concurrent processing cannot violate account balance invariants.
+- Batch reports survive Redis cleanup and process restarts.
+- Actual commands, versions, exit codes, test reports, review findings and residual risks are recorded.
+
+**Implementation boundary:** the generic repository contains reusable skill and specification material only. Do not add application code, real account data, credentials, production configuration or banking-specific project folders here. Runtime implementation belongs in the target application repository and remains not started by this documentation change.
 
