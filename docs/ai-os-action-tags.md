@@ -26,7 +26,7 @@ python3 installer/manage.py install /path/to/project @short-form-social --apply
 | --- | --- | --- | --- | --- |
 | `ai-os-core` | Every project: agent profiles, efficiency, skill catalog | available | agent-intelligence, claude-ultra-efficiency, agent-skills-catalog | none |
 | `web-frontend` | React/TypeScript web apps, realtime UIs | available | frontend, review-loop | none |
-| `web-design` | UI and web design delivery | partial | frontend | design-system and visual QA pack; design handoff contract |
+| `web-design` | UI and web design delivery | available | frontend, design-system | none |
 | `backend` | APIs, data, security, services | available | production-engineering | none |
 | `fullstack` | Frontend plus backend products | available | frontend, review-loop, production-engineering | none |
 | `ai-agents` | Multi-agent and workflow systems | available | multi-agent-orchestration, langgraph-orchestration, dify-workflows, claude-multi-model | none |
@@ -43,14 +43,13 @@ Planned, with no skill yet: Rust, Java/Kotlin, C#, Swift/Dart (mobile). They are
 
 Not yet covered by any pack, grouped by the tag that needs them:
 
-- `web-design`: design tokens, accessibility and responsive audit, visual regression evidence.
 - Mobile, data/ML and DevOps/infrastructure have no tag yet.
 
 ## Roadmap, in order
 
 1. ~~`media-shorts` pack~~ done: closes `short-form-social`.
 2. ~~`video-editing` pack~~ done: closes `video-editing`.
-3. `design-system` pack: tokens, accessibility and visual QA, handoff (closes `web-design`).
+3. ~~`design-system` pack: tokens, accessibility and visual QA, handoff (closes `web-design`).~~ Done.
 4. Language skills (Python done), then Rust and Java/Kotlin, then mobile.
 5. Promote the planned `backend`, `fullstack`, `monorepo` project templates in `registry/project-templates.json` to reference these tags.
 
