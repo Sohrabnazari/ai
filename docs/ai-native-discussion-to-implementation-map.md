@@ -593,48 +593,31 @@ These are expected benefits, not measured outcomes. A single bounded project pil
 
 **Implementation boundary:** documentation and contracts only. No graph extraction worker, graph database, query API, agent runtime or productivity gain is claimed.
 
-## 20. Obsidian, physical workspace boundaries and scoped RAG
 
-The discussion clarified how to use Obsidian as a knowledge graph without placing application repositories inside the Brain vault. The implementation guidance is consolidated in [Workspace-wide Agent and Brain Integration — Physical workspace layout and Obsidian](workspace-agent-brain-integration.md#physical-workspace-layout-and-obsidian).
 
-### Existing foundation
+## 20. IDE coding-agent plans, context and subscription efficiency
 
-- Reuse the five-plane ownership model and repository boundaries in `ARCHITECTURE.md`.
-- Reuse B1 taxonomy for independent type/scope/owner/trust/provenance dimensions.
-- Reuse B3 immutable, scope-aware ingestion and SBC-4 retrieval/context assembly.
-- Reuse Phase 12 workspace discovery for explicit Code, Brain and Planning roots, repository/worktree inventory, symlink boundaries and project-to-Brain mappings.
-- Reuse Project Brain ownership in each project repository or its explicitly registered shared-docs location.
-- Treat Obsidian as optional authoring/navigation and GraphRAG as a selective derived retrieval strategy; neither is a canonical permission or task system.
+The Copilot/Cursor/Claude discussion exposed a recurring evaluation trap: users often ask for the number of chats or messages available at a fixed context size, while products meter different native units and expose different IDE workflows. Raw message-count rankings are not reliable when context selection, model, agent tools, plan allowance, reset window and acceptance quality differ.
 
-### Gap addressed
+### Existing ownership and work to reuse
 
-The existing contracts define ownership and retrieval behavior, but the practical workspace guidance needed a single explicit example and agent handoff covering:
+- [Cost-aware multi-provider routing](cost-aware-multi-provider-agent-routing.md) owns model/task evaluation, subscription-vs-API accounting, golden tasks and cost-per-accepted-outcome policy.
+- [Subscription-first operations runbook](subscription-first-ai-native-operations-runbook.md) owns account entitlement, provider-native usage gates, runtime capability evidence and safe pause behavior.
+- [Modernization plan](ai-native-engineering-modernization-plan.md) owns version/source verification and upgrade safety.
+- Technology stack discovery and the skill proposed in PR #201 own evidence-based language/framework/tool discovery; do not add another language catalog.
+- Agent Intelligence and the existing Hub remain the owners of roles, dispatch, task/run state, usage events and audit.
 
-- sibling `Brain/` and `Code/` roots;
-- project documentation remaining with its owning repository;
-- optional Global Brain project index notes instead of duplicated project documents;
-- Obsidian vault boundaries and the fact that separate vault graphs are not automatically one graph;
-- optional numeric folder prefixes as cosmetic sorting only;
-- explicit metadata and registry mappings as the basis for scope-aware ingestion.
+### Engineering benefit
 
-### Engineering benefits
-
-- Prevents source-code/worktree pollution of the knowledge vault.
-- Avoids conflicting copies of architecture decisions and project documentation.
-- Makes Obsidian useful without making it a runtime dependency.
-- Allows Global Brain and active Project Brain context to be combined safely.
-- Prevents folder names, backlinks or semantic similarity from becoming accidental authorization.
-- Gives future agents a dry-run-first migration and validation sequence.
+A controlled benchmark helps select an IDE/provider combination based on accepted engineering output rather than advertised message counts. It makes trade-offs visible across multi-file context, language/framework support, agentic terminal/test loops, reliability, native quota consumption, cost and human rework. It also prevents unsupported subscription-limit assumptions from becoming hard-coded routing policy.
 
 ### Future-agent action
 
-1. Inspect the real workspace, repositories, vaults, symlinks and project registry before proposing changes.
-2. Produce a read-only inventory and canonical-owner mapping; do not move files during discovery.
-3. Reconcile mappings with B1/B3/SBC-4 and workspace-discovery schemas; do not create another Brain, project registry, vector store or graph service.
-4. Propose exact migration paths and rollback before any owner-approved file move.
-5. Implement only missing registry/ingestion integration, using explicit root allowlists and scope checks before retrieval.
-6. Validate project isolation, provenance, symlink handling, idempotency, rebuildability and link integrity with synthetic fixtures and a bounded pilot.
-7. Compare retrieval against the current lexical/vector baseline before enabling graph expansion.
+1. Audit current official plan documentation and installed VS Code/PhpStorm integrations at evaluation time; record dated sources and exact versions.
+2. Build a small golden-task matrix from representative project languages and frameworks, using frozen repository snapshots and acceptance criteria.
+3. Compare equivalent context packets; explicitly mark context/token measurements unavailable when a product does not expose them.
+4. Record each provider's native quota unit/window independently. Never pool quotas or invent conversions between messages, premium requests, tokens and subscription allowances.
+5. Use independent review and deterministic tests to measure accepted outcomes, rework, latency and cost.
+6. Extend existing Hub events and dashboards only after the measurement schema and privacy review are accepted; do not build another ledger or IDE adapter without a demonstrated gap.
 
-**Implementation boundary:** documentation only. No local filesystem was scanned or modified; no Obsidian vault, RAG service, index, database, or agent runtime was implemented.
-
+**Implementation boundary:** documentation and benchmark specification only. This discussion does not prove current vendor pricing, quota sizes, IDE feature availability, context limits or a winning product. No subscription setting, IDE plugin, provider adapter or application source is changed.
