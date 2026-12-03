@@ -348,20 +348,29 @@ Do not implement the whole AI OS in one change. Reconcile each phase against cur
 | Phase | Deliverable | Proposed owner | Acceptance evidence |
 |---|---|---|---|
 | A0 — Reconcile | Map current action-like registries, packs, skills, templates, schemas, open PRs and existing installers | Repository analyst | No duplicate registry or pack; ownership and gaps documented |
-| A1 — Action taxonomy | Stable action IDs, typed qualifiers, lifecycle states, aliases and deprecation policy | Global Brain / Agent Intelligence | Reviewed catalog; duplicate/unknown ID tests; examples for all initial domains |
-| A2 — Action schema and registry | Versioned JSON Schema and registry; references to existing pack/skill/agent/workflow/tool IDs | Agent Intelligence | Schema validation, referential integrity, compatibility and dependency-cycle tests |
+| A1 — Extensible action taxonomy | Built-in and user-defined namespaces, aliases, custom domains, bundles, registry precedence, lifecycle and deprecation policy | Global Brain / Agent Intelligence | Users can add private/team/project actions without core changes; collision, provenance and override tests |
+| A2 — Action and artifact schemas | Versioned schemas for actions, skills, agents, bots, workflows, packs, templates, tool adapters, knowledge sources and evaluations | Agent Intelligence | Schema validation, artifact compatibility, provenance, permission and dependency-cycle tests |
 | A3 — Resolver | Read-only CLI/API that accepts project/task actions and emits an explainable composition plan | Existing project-template/installer owner | Deterministic plan, minimal dependency closure, conflict/unknown handling, no writes in plan mode |
 | A4 — Project profile integration | Extend the existing project-template/project profile contracts with optional action sets and resolved capability lock | Project template engine | Backward-compatible migration, schema fixtures, stable lockfile and round-trip tests |
 | A5 — Safe apply/update/remove | Extend the existing safe installer for resolved packs and projections; preserve user-owned files and existing CLI behavior | Installer | Dry-run/apply/update/remove tests, backups, rollback, idempotency, symlink/path safety |
-| A6 — Domain action mappings | Map software, design, media, short-form content, social and research actions to existing packs/skills/workflows | Domain pack owners | Every mapping references registered assets and has an input/output and verification contract |
-| A7 — Tool/provider readiness | Detect tool installation, licenses, provider support, account permissions and runtime constraints | Toolchain integrations | Real smoke-test evidence; unavailable dependencies fail closed with remediation |
-| A8 — Evaluations and adoption | Golden intent-to-action fixtures, composition quality, safety tests and install guides | QA / Agent Intelligence | Precision/recall review, deterministic resolver tests, regression suite and documented support matrix |
+| A6 — Domain action mappings | Map any user-selected work domain to existing or newly generated artifacts; initial examples cover software, design, media, social and research | Domain pack owners | New domains can be added without core code changes; each action has I/O and verification contracts |
+| A7 — Artifact generation and provider projections | Generate, validate, version and export agents, skills and provider-native bots (including Grok where supported) from canonical definitions | Agent Intelligence / provider adapters | Golden tests; target capability matrix; unsupported features reported; no false claim of external publication |
+| A8 — Tool readiness, evaluations and adoption | Detect tools/licenses/permissions; evaluate intent resolution, artifact generation and cross-provider exports | QA / Agent Intelligence | Deterministic tests, provider smoke tests, safety regression suite and documented support matrix |
 
-**Sequencing gate:** A1–A2 must be approved before A3. A3 must be read-only and deterministic before installer changes in A5. A5 must pass fresh-project and preconfigured-project regression tests before any action-based install is advertised as available. Domain integrations must not claim live execution until target-level evidence exists.
+**Sequencing gate:** A1–A2 must be approved before A3. A3 must be read-only and deterministic before installer changes in A5. A5 must pass fresh-project and preconfigured-project regression tests before any action-based install is advertised as available. Artifact generation must emit reviewable source definitions and validation evidence before provider export. Provider projections must not claim external bot creation/publication until a target API or explicit user-side deployment has succeeded.
 
 ## 10. Required tests and acceptance criteria
 
 - Every action ID is unique, namespaced, versioned and has a lifecycle state.
+- Users can define new private, project, team and shared action namespaces without editing the universal core or waiting for a release.
+- The built-in catalog is discoverable starter content, not a closed list of supported domains or job types.
+- Actions can install existing artifacts or generate missing skills, agents, bots, workflows, packs, templates and adapters; generated artifacts are validated and versioned.
+- A canonical provider-neutral bot definition can be exported to supported targets such as Grok, Claude, GPTs, Gemini or Brain runtime; target-specific limitations are explicit.
+- The system distinguishes generating a bot definition from creating/publishing a bot in an external account.
+- Users can compose actions into bundles, alias them, fork/extend them, and choose local/team/shared distribution.
+- Registry precedence, trust, provenance and override rules prevent untrusted imports from silently replacing trusted definitions.
+- Natural-language requests and explicit action IDs both resolve to explainable plans.
+
 - Every referenced pack, skill, agent, workflow, provider and tool exists or is explicitly marked as an optional external dependency.
 - Dependency resolution is deterministic, acyclic, minimal and explainable.
 - Unknown actions, unsupported versions, missing tools and incompatible providers fail safely with actionable diagnostics.
@@ -384,8 +393,11 @@ Do not implement the whole AI OS in one change. Reconcile each phase against cur
 | Media Production pack and skill | Existing; execution runtime/adapters are not generally installed |
 | Social/content packs and approval contracts | Existing; account and publishing runtime are not installed |
 | Cross-domain action-tag taxonomy and resolver | Proposed; not implemented |
+| User-defined action namespaces, aliases and bundles | Proposed; not implemented |
+| Agent/skill/bot artifact generation and lifecycle | Proposed; not implemented |
+| Provider-native bot projections (Grok, Claude, GPTs, Gemini, etc.) | Proposed; not implemented |
 | Action registry/schema and project action profile | Proposed; not implemented |
 | One-command cross-domain action installation | Proposed; not implemented |
 | Unified cross-domain AI OS runtime | Roadmap; not implemented by this documentation |
 
-This document is an implementation specification, not evidence that the planned resolver, tool integrations, media editor, social publisher or universal runtime already exists.
+This document is an implementation specification, not evidence that the planned resolver, custom action installation, agent/skill/bot generator, provider-native bot deployment, tool integrations, media editor, social publisher or universal runtime already exists.
