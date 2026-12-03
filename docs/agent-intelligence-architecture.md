@@ -43,6 +43,7 @@ The diagram shows logical ownership and data flow, not a deployed topology. Rese
 | Component | Responsibility | Canonical owner |
 |---|---|---|
 | Agent Registry | Stable role, capability, provider adapter, version, and policy metadata | Agent Intelligence |
+| Technology & Skill Capability Resolver | Resolve task requirements against observed project stack, versioned skills, agent profiles, provider/runtime evidence, and validation profiles | Agent Intelligence; consumes the technology catalog and skill registry |
 | Instruction Registry | Provider-neutral instructions, approved patterns, templates, and provenance | Global Brain / this repository |
 | Context Compiler | Resolve scoped context, rank it, enforce budgets, emit a reproducible package | Brain service boundary |
 | Workflow Catalog | Research, plan, implement, review, verify, handover, and memory proposal workflows | Shared core |
@@ -50,6 +51,42 @@ The diagram shows logical ownership and data flow, not a deployed topology. Rese
 | Compatibility Registry | Record tested provider/CLI versions and capability gaps | Agent Intelligence |
 | Evaluation Engine | Golden tasks, regression cases, scoring, and evidence | Agent Intelligence |
 | Research Intake | Catalog sources, quarantine raw material, extract reviewed patterns | Research registry |
+
+### Technology and skill capability resolution
+
+The resolver is a planned Agent Intelligence capability. The technology catalog and registered skills are already available as human-readable guidance; this component makes selection reproducible and evidence-backed. It must not become another package/dependency inventory or an installer.
+
+**Inputs**
+- Task requirements and acceptance criteria, including required language/framework/runtime capabilities.
+- Project stack evidence collected from repository instructions, manifests, lockfiles, source imports, build/test configuration, and CI.
+- Versioned skill and pack registry metadata, including skill triggers, supported domains, dependencies, and validation guidance.
+- Agent profile capabilities and provider/CLI compatibility records for the exact installed versions.
+- Runtime/tool availability evidence from the execution environment, with permission and credential availability represented separately.
+
+**Resolution output**
+- Required and optional capability identifiers with task rationale.
+- Project evidence state (`detected`, `declared`, `used`, `configured`, `tested`, `runtime_verified`, `candidate`, or `unknown`).
+- Selected skills and their registry versions; missing or incompatible skills are explicit.
+- Agent/provider compatibility result (`supported`, `partial`, `unsupported`, or `unknown`) with evidence and version constraints.
+- Required tools/runtimes and whether they are available in this execution environment.
+- Validation profile: checks, commands, environments, and expected evidence.
+- Unresolved requirements, risks, fallback options, and any human approval needed.
+
+**Resolution rules**
+1. Match task requirements first, then intersect with project evidence and the agent's demonstrated capabilities.
+2. A technology catalog entry or skill file is not proof of installed tooling, provider compatibility, or successful execution.
+3. Prefer existing project conventions and skills; avoid duplicate or overlapping skills unless their ownership is explicit.
+4. Do not install dependencies, skills, CLIs, plugins, runtimes, or providers automatically as a side effect of planning. Installation is a separate, permissioned action with an inspectable diff and rollback.
+5. Keep `unknown` and `unsupported` visible. Never silently substitute a different framework or pretend an agent can perform a task it cannot verify.
+6. Bind compatibility claims to versions and test evidence. Revalidate when the project lockfile, agent CLI, provider adapter, or skill version changes.
+7. Use golden task fixtures to test false-positive and false-negative skill selection, version mismatches, missing tools, project scope, and safe fallback.
+
+**Boundaries**
+- The target repository's manifests and lockfiles remain authoritative for project dependencies.
+- `registry/skills.json` and pack manifests remain authoritative for template-distributed skill/pack identity.
+- Provider compatibility records remain authoritative for provider/CLI support.
+- The resolver may recommend a skill install, but the installer or Skills CLI performs it only after explicit authorization.
+- It does not infer a human developer's professional experience from repository technology evidence.
 
 Agent Intelligence reads canonical memory; it must not create a second memory database. The AgentMemory implementation and physical schema remain authoritative. The entities in this repository are logical contracts, not a mandate to add tables to the Brain immediately.
 
