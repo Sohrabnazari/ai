@@ -87,6 +87,18 @@ def main():
   expected={"project-initialization","feature-delivery","bug-fix","security-assessment","release","incident-response","maintenance","software-engineering-lifecycle"}
   actual={p.stem for p in (ROOT/"packs/production-engineering/workflows").glob("*.md")}
   if not expected<=actual:fail("production-engineering missing workflows: "+", ".join(sorted(expected-actual)))
+ if "production-engineering" in manifests:
+  required_backend_files={"guides/nestjs-backend-engineering.md","templates/backend-stack-profile.md"}
+  mapped_backend_files={f["source"] for f in manifests["production-engineering"]["files"]}
+  missing=required_backend_files-mapped_backend_files
+  if missing:fail("production-engineering missing backend stack mappings: "+", ".join(sorted(missing)))
+ stack_skill=skills.get("technology-stack-discovery")
+ if stack_skill!="skills/technology-stack-discovery":fail("technology-stack-discovery skill registry path mismatch")
+ stack_skill_file=ROOT/stack_skill/"SKILL.md"
+ if not stack_skill_file.is_file():fail("technology-stack-discovery SKILL.md missing")
+ stack_skill_text=stack_skill_file.read_text()
+ if "npx @nestjs/skills@latest add --agent all" not in stack_skill_text:fail("technology-stack-discovery must document official NestJS Agent Skills adoption")
+ if "NestJS / Node.js backend discovery" not in stack_skill_text:fail("technology-stack-discovery backend discovery guidance missing")
  # Validate the Claude execution policy and the lifecycle that the packs distribute.
  claude_settings=read(ROOT/"packs/frontend/settings.json")
  if claude_settings.get("model")!="opus":fail("Claude main session must default to Opus")
