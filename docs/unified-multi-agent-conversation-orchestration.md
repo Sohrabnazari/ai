@@ -319,7 +319,7 @@ Commands such as recap, rewind, diagnostics, skill diagnostics, advisor escalati
 - Treat mods as executable extensions subject to source, license, dependency, permission and runtime review. A UI progress or cancel control is not a security boundary.
 - Keep shortcuts and split-view behavior in the UI layer; they do not justify a new engineering skill or runtime service.
 
-The existing [Claude Code mods adoption guide](claude-code-mods-engineering-adoption.md) and [chat-to-real-work mapping](claude-chat-to-real-work-engineering-mapping.md) own their respective source-specific assessments. This section defines the cross-provider session/artifact contracts and must not duplicate their installation guidance.
+The existing [Claude Code mods adoption guide (PR #280)](https://github.com/Sohrabnazari/ai/pull/280) and [chat-to-real-work mapping (PR #259)](https://github.com/Sohrabnazari/ai/pull/259) own their respective source-specific assessments. This section defines the cross-provider session/artifact contracts and must not duplicate their installation guidance.
 
 ### 10.8 Capability and language impact
 
