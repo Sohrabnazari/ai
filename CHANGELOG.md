@@ -1,3 +1,11 @@
+## Unreleased — Application platform architecture skill
+
+- Added `application-platform-architecture`, an installable product-to-capability composition skill that reuses the existing capability catalog, technology discovery, polyglot playbooks and specialist skills.
+- Reconciled the technology coverage map and application support matrix with the skills merged on 2026-12-03; removed stale pending-PR and unsupported-skill claims.
+- Updated the application implementation roadmap to distinguish delivered specialist guidance from remaining schemas, contracts, templates, runtime services and local installation.
+- Added task-oriented skill installation guidance; optional skills are installed selectively rather than all at once.
+- Documentation and reusable skill only. No local Brain/AI filesystem, application runtime, service, or deployment was changed.
+
 ## Unreleased — Bun/Hono and separate Next.js service stack
 
 - Added an installable `backend-stack-engineering` skill and a production-engineering guide for TypeScript/JavaScript runtime and service-boundary decisions.
