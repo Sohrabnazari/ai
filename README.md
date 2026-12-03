@@ -118,6 +118,7 @@ Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`,
 ```bash
 npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
+npx skills add Sohrabnazari/ai --skill technology-stack-discovery -y -a claude-code
 ```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
@@ -139,6 +140,19 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/frontend/worktrees.md` | One checkout per ticket. |
 | `packs/review-loop/software-engineering-plan.md` | The ten engineering steps, the completion contract, and the review rounds, copied to `tickets/software-engineering-plan.md` when the project has no plan yet. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
+
+
+## Backend engineering
+
+The [technology and language capability catalog](docs/frontend-engineering/technology-capability-catalog.md) defines the cross-stack evidence model. The [Production Engineering pack](packs/production-engineering/README.md) includes a reusable NestJS backend guide and project profile template.
+
+For current NestJS APIs, use the official [NestJS Agent Skills](https://github.com/nestjs/agent-skills) alongside this repository's provider-neutral discovery skill. These upstream skills are external, version-sensitive references; they are not vendored here.
+
+For an existing NestJS project, install only after reviewing compatibility and approving the project-file changes:
+
+~~~bash
+npx @nestjs/skills@latest add --agent all
+~~~
 
 ## AI Native Software Engineering platform
 
