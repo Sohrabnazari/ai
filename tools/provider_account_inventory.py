@@ -111,8 +111,11 @@ def validate_inventory(data: Any) -> None:
         if "auth_method" in account and account["auth_method"] not in AUTH_METHODS:
             fail(f"{where}.auth_method: invalid or unsupported method")
         validate_evidence(account["auth_evidence"], f"{where}.auth_evidence")
-        if account["auth_state"] == "connected" and account["auth_evidence"]["level"] not in {"authoritative", "operator_verified", "observed"}:
-            fail(f"{where}: connected auth requires observed or stronger evidence")
+        auth_evidence = account["auth_evidence"]
+        auth_is_verified = auth_evidence["level"] in {"authoritative", "operator_verified"}
+        auth_is_cli_observed = auth_evidence["level"] == "observed" and auth_evidence["source"] == "provider_cli"
+        if account["auth_state"] == "connected" and not (auth_is_verified or auth_is_cli_observed):
+            fail(f"{where}: connected auth requires verified evidence or a provider CLI observation")
         plan = account["plan"]
         if not isinstance(plan, dict):
             fail(f"{where}.plan: expected object")
