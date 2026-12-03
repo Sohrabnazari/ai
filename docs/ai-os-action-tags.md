@@ -39,7 +39,7 @@ python3 installer/manage.py install /path/to/project @short-form-social --apply
 
 Supported with cited evidence: TypeScript/JavaScript, Go, PHP, Python via `python-engineering` (plus Docker, RabbitMQ, concurrency and distributed-systems guidance in `polyglot-application-engineering`).
 
-Planned, with no skill yet: Rust, Java/Kotlin, C#, Swift/Dart (mobile). They are listed in the catalog as `planned` so agents do not assume coverage.
+Only languages used in this project's development are listed. Rust, Java/Kotlin, C# and Swift/Dart are out of scope and not in the catalog; add an entry with evidence if that changes.
 
 Not yet covered by any pack, grouped by the tag that needs them:
 
@@ -52,7 +52,7 @@ Not yet covered by any pack, grouped by the tag that needs them:
 1. `media-shorts` pack: platform specs, hook/caption/thumbnail templates, calendar and review loop (closes `short-form-social`).
 2. `video-editing` workflow pack: timeline, captions, colour and delivery checklists (closes `video-editing`).
 3. `design-system` pack: tokens, accessibility and visual QA, handoff (closes `web-design`).
-4. Language skills (Python done), then Rust and Java/Kotlin, then mobile.
+4. Language skills: done (Python); other languages only if the project starts using them.
 5. Promote the planned `backend`, `fullstack`, `monorepo` project templates in `registry/project-templates.json` to reference these tags.
 
 Each step is one pack plus its skill, a catalog update that removes the gap, and a passing `tests/platform/validate_action_tags.py`.

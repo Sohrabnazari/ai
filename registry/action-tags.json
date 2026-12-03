@@ -199,26 +199,6 @@
       "evidence": [
         "skills/python-engineering"
       ]
-    },
-    {
-      "id": "rust",
-      "status": "planned",
-      "evidence": []
-    },
-    {
-      "id": "java-kotlin",
-      "status": "planned",
-      "evidence": []
-    },
-    {
-      "id": "csharp",
-      "status": "planned",
-      "evidence": []
-    },
-    {
-      "id": "swift-dart-mobile",
-      "status": "planned",
-      "evidence": []
     }
   ]
 }
