@@ -1,8 +1,10 @@
-# Changelog
+## Unreleased — Evidence-based frontend technology profiles
 
-## 2026-12-03
-
-- Added a reusable NestJS + BullMQ background-processing skill and a durable batch-processing specification, including DI, idempotency, atomic financial updates, retries, reporting and verification requirements.
+- Extended the existing `react-frontend-engineering` skill with optional Next.js and Nx workspace adapters, project technology discovery, evidence labels, and version-aware implementation guidance.
+- Added a reusable project technology-profile template for target repositories; project-specific manifests, versions, routes, business workflows and private data remain outside this generic repository.
+- Added a cross-language technology and skill coverage map, distinguishing existing installable skills, documentation-only work, prior-work evidence and unspecialized areas such as NestJS and Laravel/PHP.
+- Updated the frontend engineering rollout record to reflect that its original six phases were completed and merged in PR #33; downstream adoption remains project-specific.
+- Documentation and skill guidance only. No application code, dependencies, provider runtime, or downstream project was changed.
 
 ## Unreleased — Design interview policy alignment
 
