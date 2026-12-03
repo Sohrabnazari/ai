@@ -143,7 +143,7 @@ When using this model in a project:
 | packs/career-intelligence/templates/career-profile.template.json | Canonical profile structure and skill evidence references |
 | skills/career-intelligence/SKILL.md | Agent workflow for private profile and development planning |
 | skills/react-frontend-engineering/SKILL.md | Frontend implementation/review behavior |
-| skills/hono-bun-microservices/SKILL.md | Optional Hono/Bun backend specialization when installed and applicable |
+| Hono/Bun microservices specialization | Optional backend skill bundle when installed and applicable |
 | packs/production-engineering/ | Specialist roles, workflows, policies, and quality gates |
 | packs/agent-intelligence/ | Provider-independent role and workflow contracts |
 
