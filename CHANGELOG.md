@@ -4,6 +4,11 @@
 - Added future-agent acceptance criteria and measurement guidance for feedback latency, escaped defects, rework, cross-module impact and review findings.
 - Reused the existing glossary, TDD, module-design, review and Engineering OS/Hub contracts; no new skill, agent, orchestrator, runtime or quality-scoring service was introduced.
 - Documentation-only. The supplied subtitle transcript did not identify the speaker, talk title or source URL; no attribution has been invented, and no productivity improvement is claimed.
+## Unreleased — Effect-TS contract-first TypeScript architecture
+- Added an optional implementation guide based on the supplied video subtitles, covering explicit typed success/error/dependency channels, shared contracts for HTTP API/RPC/MCP/CLI, reusable database and application services, structured provider-independent AI operations, frontend error handling, and durable long-running work.
+- Registered the guide in the Production Engineering pack and linked it from the root README, pack README, backend-stack skill, and discussion-to-implementation map.
+- Added adoption gates: preserve existing stacks by default, require an ADR and a measured vertical slice, verify exact Effect/runtime versions, and reuse canonical platform authentication, task, provider-routing, and orchestration owners.
+- Documentation and pack guidance only. Effect was not installed; no application, runtime, MCP server, worker, or deployment was implemented or tested.
 ## Unreleased — Claude Code experimental Code Mode adoption
 - Extended the existing event-driven MCP automation guide with the distinction between Claude Code's client-side experimental Code Mode and server-side MCP Code Mode.
 - Documented current compatibility requirements, opt-in activation boundaries, permission/hook/sandbox limitations, output and telemetry risks, and a controlled baseline-vs-Code-Mode evaluation protocol.
