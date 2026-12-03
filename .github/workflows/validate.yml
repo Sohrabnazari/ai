@@ -24,7 +24,8 @@ jobs:
         run: |
           git init -q .
           git remote add origin "${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY}.git"
-          git -c "http.extraheader=AUTHORIZATION: bearer ${TOKEN}" fetch -q --depth 1 origin "${GITHUB_SHA}"
+          auth="$(printf 'x-access-token:%s' "${TOKEN}" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_SHA}"
           git checkout -q --detach FETCH_HEAD
       - name: Show interpreter versions
         run: |
