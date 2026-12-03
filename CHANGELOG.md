@@ -179,3 +179,12 @@
 - Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
 - Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
 - Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
+
+
+## Unreleased — Model evaluation: frontend and visual quality
+
+- Extended the existing R30 model/skill routing evaluation protocol with task-specific evaluation dimensions for frontend visual design, responsive behavior, interaction correctness, accessibility, data visualization, performance, maintainability, and localization.
+- Added controlled model-comparison requirements covering exact runtime-reported model identity, pinned task/design-system/browser conditions, equivalent budgets, deterministic screenshots, objective tests, blinded rubric review, repeated runs, and uncertainty reporting.
+- Kept cost-per-accepted-implementation distinct from token price and separated measured API charges, subscription usage, and local compute cost.
+- Reused the existing R30/R32 evaluation and promotion owners; no new model router, leaderboard, runtime, skill, language pack, or provider integration was introduced.
+- Protocol documentation only: no live model comparison, frontend benchmark run, skill installation, or local Brain modification is claimed.
