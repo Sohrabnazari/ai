@@ -1,0 +1,58 @@
+# Loop Contract
+
+All files live in `loop/` of the target project and are versioned in git. No secrets.
+
+## tasks.json
+
+```json
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "Short imperative title",
+      "depends_on": [],
+      "owned_files": ["src/example/**"],
+      "acceptance": [
+        { "description": "Unit tests for example pass", "command": "npm test -- example" }
+      ],
+      "status": "todo",
+      "attempts": 0,
+      "evidence": []
+    }
+  ]
+}
+```
+
+- `status`: `todo`, `in_progress`, `done`, `blocked`.
+- `evidence` entries: `{ "command": "...", "exit_code": 0, "at": "ISO-8601", "commit": "<sha>" }`.
+- Each acceptance item is a command with an expected exit code of 0, or a documented manual check that needs owner sign-off.
+- Order tasks so each is independently verifiable; split any task that needs more than one iteration.
+
+## config.json
+
+```json
+{
+  "version": 1,
+  "max_iterations": 30,
+  "max_attempts_per_task": 3,
+  "iteration_timeout_minutes": 30,
+  "cost_cap_usd": 20,
+  "allowed_commands": ["npm test", "npm run lint", "git commit"],
+  "verification_commands": ["npm run lint", "npm test"],
+  "branch": "loop/<name>",
+  "stop_on": ["budget", "attempt_limit", "missing_verification", "out_of_scope_change"]
+}
+```
+
+## progress.md
+
+Append-only. One entry per iteration: date, task id, outcome (`done`/`failed`/`blocked`), files changed, commands run with exit codes, lessons for the next iteration.
+
+## Anti-patterns
+
+- Running several tasks in one session, or carrying conversation state between iterations.
+- Marking `done` from a summary instead of command output.
+- Tasks without runnable acceptance.
+- Rewriting acceptance criteria to make a failing task pass.
+- Letting the loop touch main, secrets or infrastructure without recorded approval.

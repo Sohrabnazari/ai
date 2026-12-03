@@ -34,5 +34,6 @@
   "english-coach": "skills/english-coach",
   "media-shorts": "skills/media-shorts",
   "video-editing-workflow": "skills/video-editing-workflow",
-  "python-engineering": "skills/python-engineering"
+  "python-engineering": "skills/python-engineering",
+  "loop-harness": "skills/loop-harness"
 }
