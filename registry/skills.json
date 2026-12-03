@@ -38,5 +38,6 @@
   "java-engineering": "skills/java-engineering",
   "architecture-deepening": "skills/architecture-deepening",
   "grounded-rag-answering": "skills/grounded-rag-answering",
-  "agent-software-factory": "skills/agent-software-factory"
+  "agent-software-factory": "skills/agent-software-factory",
+  "loop-harness": "skills/loop-harness"
 }
