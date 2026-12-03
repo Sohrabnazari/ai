@@ -61,12 +61,15 @@ For a new project, inspect the installed Nest CLI's `nest new --help` and select
 
 ### Backend stack decision rules
 
-- Use an Active LTS or Maintenance LTS Node.js release; verify the current schedule and align local, CI, and container versions.
+- For Node.js projects, use an Active LTS or Maintenance LTS release; verify the current schedule and align local, CI, and container versions. For Bun projects, pin the exact Bun runtime separately from the package manager and verify every runtime-sensitive dependency.
 - Preserve TypeScript strictness and the existing module system.
 - Prefer a modular monolith before independent services.
 - For PostgreSQL + Drizzle, select one migration authority. The example profile uses Drizzle for typed queries and `node-pg-migrate` for migrations; do not also apply Drizzle Kit migrations to the same schema.
 - Use Redis for justified cache, sessions, rate-limit state, and queues; PostgreSQL remains the source of truth for durable commerce records.
 - Nest's default throttler storage is in-memory. Multi-instance deployments need compatible shared Redis storage and tests for proxy IP and authenticated-user tracking.
+- Distinguish Hono's typed `hono/client` RPC (HTTP API type sharing for TypeScript clients) from network RPC such as gRPC/Protobuf or ConnectRPC. Select network RPC only after real service boundaries and interoperability requirements exist.
+- Bun 1.4 release notes report compatibility improvements for `@grpc/grpc-js` and ConnectRPC in specified proxy/load-balancer scenarios; this is not blanket certification for every gRPC feature or dependency version. Verify the exact client/server, HTTP/2, TLS/mTLS, deadlines, streaming and deployment path.
+- For `node-pg-migrate`, distinguish Bun package installation from migration runtime support. Its published getting-started prerequisites specify Node.js 22.12+; use a Node migration job by default when the application runtime is Bun unless the exact Bun CLI/migration workflow has passed CI integration tests.
 - Use gRPC only after real service boundaries exist. Secure production traffic with TLS and mTLS when mutual workload identity is required.
 - Keep logs, error tracking, metrics, traces, and health checks distinct; avoid overlapping stacks without a reason.
 - Run migrations once as an ordered deployment job before replicas. A local single-process prestart script is acceptable for development, not as a per-replica production migration strategy.

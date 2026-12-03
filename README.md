@@ -119,6 +119,8 @@ Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`,
 npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
 npx skills add Sohrabnazari/ai --skill backend-stack-engineering -y -a claude-code
+npx skills add Sohrabnazari/ai --skill hono-bun-microservices -y -a claude-code
+npx skills add Sohrabnazari/ai --skill authentication-authorization-engineering -y -a claude-code
 ```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.

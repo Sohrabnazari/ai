@@ -133,7 +133,7 @@ The following categories are a discovery vocabulary for common web projects. The
 | Category | Technologies and languages to recognize | Agent guidance |
 |---|---|---|
 | Web languages and markup | JavaScript, TypeScript, HTML5, CSS, Sass/SCSS, SQL, PHP, JSX, TSX | Inspect compiler/runtime and project conventions; distinguish languages from markup, styles, and query languages |
-| JS runtimes and package management | Node.js, Bun, npm, pnpm, Yarn, Corepack | Use the project's declared package manager and supported runtime; never switch package managers casually |
+| JS runtimes and package management | Node.js, Bun, npm, pnpm, Yarn, Corepack | Record runtime and package manager separately; pin the runtime, preserve the declared package manager and test native/runtime-sensitive dependencies |
 | Frontend frameworks | React, Next.js, React Native, Expo, Vue, Angular, Svelte | Load framework-specific guidance only when detected or explicitly selected |
 | Rendering and React/Next concepts | CSR, SSR, SSG, ISR, App Router, React Server Components, Server Actions, Suspense, hydration | Verify the installed framework/version; do not assume a feature is available from a framework name alone |
 | Routing and state | React Router, TanStack Router, Context, Redux Toolkit, Zustand, Jotai, Recoil | Prefer existing state/routing conventions; distinguish server state from client state |
@@ -142,7 +142,8 @@ The following categories are a discovery vocabulary for common web projects. The
 | UI and component systems | Ant Design, Material UI, Mantine, Bootstrap, Chakra UI, shadcn/ui, Radix UI, Headless UI, React Aria, React Spectrum | Check design-system ownership, accessibility behavior, theming, bundle cost, and compatibility before adoption |
 | Styling and design systems | Tailwind CSS, styled-components, Emotion, CSS Modules, PostCSS, CSS variables, BEM, Atomic Design, design tokens, theming | Follow the current styling architecture; do not mix styling systems without a clear boundary |
 | Animation and interaction | Framer Motion, CSS transitions/animations | Respect reduced-motion preferences and measure runtime cost |
-| APIs and protocols | REST, GraphQL, tRPC, WebSockets, Server-Sent Events (SSE), OpenAPI/Swagger | Treat API contracts as versioned boundaries; preserve authentication, authorization, and error semantics |
+| Backend HTTP frameworks | Hono, Express, Fastify, NestJS | Inspect runtime adapter, middleware, validation, error handling and framework version; keep domain logic framework-independent |
+| APIs and protocols | REST, GraphQL, tRPC, Hono typed RPC (`hono/client`), gRPC/Protobuf, ConnectRPC, WebSockets, Server-Sent Events (SSE), OpenAPI/Swagger | Distinguish shared TypeScript HTTP route types from independent network RPC contracts; version contracts and preserve auth, deadlines, errors and compatibility |
 | Build and bundling | Webpack, Babel, Vite, Turbopack, code splitting, lazy loading, tree shaking | Inspect actual build pipeline and production output before changing bundlers |
 | Monorepos and task runners | Nx, Turborepo, npm/pnpm/Yarn workspaces | Reuse the existing task graph and project boundaries; do not introduce a second orchestrator |
 | Code quality | ESLint, Prettier, Biome, oxlint, Stylelint | Use configured tools; avoid overlapping formatters/linters without an explicit ownership decision |
@@ -154,7 +155,9 @@ The following categories are a discovery vocabulary for common web projects. The
 | Frontend security | OWASP guidance, XSS, CSRF, CSP, secure cookie handling, OAuth 2.0, JWT | Enforce authorization server-side; never expose secrets in client bundles |
 | Deployment and edge | Vercel, Netlify, Cloudflare Pages/Workers, Docker, GitHub Actions, CI/CD | Treat deployment providers as optional project infrastructure; inspect existing pipelines and rollback behavior |
 | Desktop and mobile | React Native, Expo, Electron, Tauri | Separate web UI expertise from native/mobile/desktop runtime experience; require platform-specific validation |
-| Backend and persistence | Laravel, PHP, Node.js, Express, NestJS, MySQL, PostgreSQL, Redis, Prisma | Include only when task scope crosses the backend boundary; inspect existing service ownership and data model |
+| Backend and persistence | Laravel, PHP, Node.js, Bun, Hono, Express, NestJS, MySQL, PostgreSQL, Redis, Drizzle, Prisma | Include only when task scope crosses the backend boundary; inspect runtime, service ownership, database driver and data model |
+| Database migrations | Drizzle Kit, `node-pg-migrate`, Prisma Migrate, framework-native migrations | Select one migration authority per schema; verify the migration runner's runtime prerequisites and execute migrations as a controlled release job |
+| Observability and operations | Winston, Sentry, Prometheus, OpenTelemetry, structured logs, health/readiness probes | Select distinct tools for logs, errors, metrics and traces; verify runtime SDK support, cardinality, redaction and shutdown behavior |
 | Engineering practices | Git, GitFlow, Scrum, Kanban, code review, pair programming, TDD, clean code, design systems, micro frontends | Use practices where they solve an actual coordination or architecture problem; do not add process ceremony by default |
 
 

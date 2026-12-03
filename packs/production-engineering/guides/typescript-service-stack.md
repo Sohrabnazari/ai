@@ -113,6 +113,8 @@ Migration policy:
 6. Back up before destructive changes and define a rollback/forward-fix plan.
 7. Test transaction and concurrency guarantees at the database boundary.
 
+**Choose one migration authority per schema.** The sample scripts above use Drizzle Kit. If the project selects `node-pg-migrate` instead, remove/disable the Drizzle Kit migration scripts for that schema and keep Drizzle only as the query layer. The `node-pg-migrate` getting-started guide lists Node.js 22.12+ as a prerequisite while allowing installation with Bun; for a Bun application, use a pinned Node.js one-shot migration job unless the exact Bun CLI execution has passed CI integration tests. Never run both migration systems against the same schema.
+
 Use database constraints and transactions for invariants. An application-level "check then insert" is not a concurrency guarantee.
 
 ## 4. Redis: one instance or separate instances?

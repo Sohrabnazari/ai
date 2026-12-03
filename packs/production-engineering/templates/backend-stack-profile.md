@@ -12,9 +12,10 @@ Fill this file from repository evidence before planning backend work. Do not cop
 
 ## Language and runtime
 - Language(s):
-- Runtime and exact version:
-- Runtime support status (Active LTS / Maintenance LTS / other):
-- Version source (.nvmrc, .node-version, engines, CI, Docker):
+- Runtime family (Node.js / Bun / other) and exact version:
+- Runtime support status / release channel and source:
+- Runtime version evidence (.nvmrc, .node-version, bunfig, package.json, CI, Docker):
+- Runtime-sensitive dependency compatibility evidence (tested versions, commands, environment):
 - TypeScript/compiler version and strictness:
 - Module system (ESM/CommonJS):
 - Package manager and lockfile:
@@ -38,6 +39,8 @@ Fill this file from repository evidence before planning backend work. Do not cop
 - Migration tool (single owner):
 - Migration directory/config/history table:
 - Migration command and deployment job:
+- Migration runner runtime/version and documented minimum prerequisites:
+- Migration authority is exclusive for this schema (Drizzle Kit / node-pg-migrate / other):
 - Transaction/isolation assumptions:
 - Backup/restore owner and retention:
 - Schema compatibility/rollback policy:
@@ -53,7 +56,8 @@ Fill this file from repository evidence before planning backend work. Do not cop
 
 ## Service communication
 - Services actually deployed:
-- HTTP/gRPC/message-broker contracts:
+- HTTP/gRPC/ConnectRPC/message-broker contracts:
+- RPC model (Hono typed HTTP client / gRPC-Protobuf / ConnectRPC / REST / messaging):
 - Protobuf source and compatibility policy:
 - TLS/mTLS mode:
 - Certificate/secret source:
@@ -83,7 +87,8 @@ Fill this file from repository evidence before planning backend work. Do not cop
 - CI workflow and latest verified run:
 
 ## Containers and deployment
-- Docker base image and exact Node version:
+- Docker base image and exact application runtime/version (Node.js / Bun / other):
+- Alpine/musl and native dependency compatibility evidence:
 - Multi-stage build:
 - Runtime user:
 - Health check:
@@ -97,17 +102,20 @@ Fill this file from repository evidence before planning backend work. Do not cop
 | Item | State (detected/declared/used/configured/tested/runtime-verified/candidate/unknown) | Evidence path/command | Version | Open questions |
 |---|---|---|---|---|
 | Node.js | | | | |
+| Bun | | | | |
+| Hono | | | | |
 | TypeScript | | | | |
 | NestJS | | | | |
 | PostgreSQL | | | | |
 | Drizzle | | | | |
-| Migration tool | | | | |
+| Migration tool and runner runtime | | | | |
 | Redis | | | | |
 | Rate limiting | | | | |
-| gRPC/TLS | | | | |
+| Hono typed RPC / gRPC / ConnectRPC / TLS | | | | |
 | Winston | | | | |
 | Sentry | | | | |
 | Prometheus | | | | |
+| OpenTelemetry | | | | |
 | Terminus | | | | |
 | Docker | | | | |
 | CI | | | | |
