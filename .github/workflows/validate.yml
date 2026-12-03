@@ -117,3 +117,7 @@ jobs:
         run: python3 tests/platform/validate_account_entitlements.py
       - name: Test Claude entitlement tool
         run: python3 -m unittest tests/machine/test_claude_entitlement.py -v
+      - name: Validate action tag catalog
+        run: python3 tests/platform/validate_action_tags.py
+      - name: Test action tags in the installer
+        run: python3 -m unittest tests/installer/test_action_tags.py -v

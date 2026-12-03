@@ -1,0 +1,220 @@
+{
+  "$schema": "../schemas/action-tag-catalog.schema.json",
+  "schema_version": "1.0.0",
+  "tags": [
+    {
+      "id": "ai-os-core",
+      "name": "Universal AI-OS foundation",
+      "domain": "foundation",
+      "status": "available",
+      "packs": [
+        "agent-intelligence",
+        "claude-ultra-efficiency",
+        "agent-skills-catalog"
+      ],
+      "skills": [],
+      "gaps": []
+    },
+    {
+      "id": "web-frontend",
+      "name": "Frontend web apps (React/TypeScript, realtime UIs)",
+      "domain": "development",
+      "status": "available",
+      "packs": [
+        "frontend",
+        "review-loop"
+      ],
+      "skills": [
+        "react-frontend-engineering",
+        "realtime-frontend-engineering",
+        "performance-engineering"
+      ],
+      "gaps": []
+    },
+    {
+      "id": "web-design",
+      "name": "Web and UI design delivery",
+      "domain": "design",
+      "status": "partial",
+      "packs": [
+        "frontend"
+      ],
+      "skills": [
+        "frontend-workflow"
+      ],
+      "gaps": [
+        "design-system and visual QA pack (tokens, accessibility, responsive audit)",
+        "Figma/handoff contract"
+      ]
+    },
+    {
+      "id": "backend",
+      "name": "Backend services, APIs, data and security",
+      "domain": "development",
+      "status": "available",
+      "packs": [
+        "production-engineering"
+      ],
+      "skills": [
+        "backend-stack-engineering",
+        "authentication-authorization-engineering",
+        "nestjs-bullmq-background-processing",
+        "hono-bun-microservices",
+        "laravel-database-performance",
+        "polyglot-application-engineering"
+      ],
+      "gaps": []
+    },
+    {
+      "id": "fullstack",
+      "name": "Fullstack product development (frontend + backend)",
+      "domain": "development",
+      "status": "available",
+      "packs": [
+        "frontend",
+        "review-loop",
+        "production-engineering"
+      ],
+      "skills": [
+        "react-frontend-engineering",
+        "backend-stack-engineering",
+        "authentication-authorization-engineering",
+        "application-platform-architecture",
+        "polyglot-application-engineering"
+      ],
+      "gaps": []
+    },
+    {
+      "id": "ai-agents",
+      "name": "Building and operating multi-agent AI systems",
+      "domain": "ai",
+      "status": "available",
+      "packs": [
+        "multi-agent-orchestration",
+        "langgraph-orchestration",
+        "dify-workflows",
+        "claude-multi-model"
+      ],
+      "skills": [
+        "multi-agent-evaluation",
+        "langgraph-orchestration",
+        "dify-workflow-design"
+      ],
+      "gaps": []
+    },
+    {
+      "id": "video-editing",
+      "name": "Video editing and media production pipelines",
+      "domain": "media",
+      "status": "partial",
+      "packs": [
+        "media-production"
+      ],
+      "skills": [
+        "media-production"
+      ],
+      "gaps": [
+        "timeline/NLE editing workflow pack",
+        "captions, subtitles and colour-grade checklists"
+      ]
+    },
+    {
+      "id": "short-form-social",
+      "name": "YouTube Shorts, Instagram Reels and TikTok short-form creation",
+      "domain": "media",
+      "status": "partial",
+      "packs": [
+        "media-production",
+        "personal-visibility"
+      ],
+      "skills": [
+        "media-production",
+        "personal-visibility-agency"
+      ],
+      "gaps": [
+        "platform format and safe-area specs",
+        "hook, caption and thumbnail templates",
+        "posting calendar and analytics review loop"
+      ]
+    },
+    {
+      "id": "personal-brand",
+      "name": "Personal brand, career and community visibility",
+      "domain": "growth",
+      "status": "available",
+      "packs": [
+        "personal-visibility-os",
+        "personal-visibility",
+        "career-intelligence"
+      ],
+      "skills": [
+        "personal-visibility-os",
+        "career-intelligence"
+      ],
+      "gaps": []
+    },
+    {
+      "id": "learning",
+      "name": "Learning journeys and architecture study",
+      "domain": "growth",
+      "status": "available",
+      "packs": [
+        "architecture-learning-lab"
+      ],
+      "skills": [
+        "architecture-learning-lab"
+      ],
+      "gaps": []
+    }
+  ],
+  "languages": [
+    {
+      "id": "typescript-javascript",
+      "status": "supported",
+      "evidence": [
+        "skills/polyglot-application-engineering",
+        "skills/react-frontend-engineering"
+      ]
+    },
+    {
+      "id": "go",
+      "status": "supported",
+      "evidence": [
+        "skills/polyglot-application-engineering"
+      ]
+    },
+    {
+      "id": "php",
+      "status": "supported",
+      "evidence": [
+        "skills/polyglot-application-engineering",
+        "skills/laravel-database-performance"
+      ]
+    },
+    {
+      "id": "python",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "rust",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "java-kotlin",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "csharp",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "swift-dart-mobile",
+      "status": "planned",
+      "evidence": []
+    }
+  ]
+}
