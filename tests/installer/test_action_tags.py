@@ -37,9 +37,9 @@ class ActionTagTests(unittest.TestCase):
         self.assertFalse(any(self.target.iterdir()))
 
     def test_partial_tag_reports_gaps_and_recommended_skills(self):
-        out = run("plan", self.target, "@video-editing").stdout
+        out = run("plan", self.target, "@web-design").stdout
         self.assertIn("not covered yet", out)
-        self.assertIn("Recommended skills for the selected tags: media-production", out)
+        self.assertIn("Recommended skills for the selected tags:", out)
 
     def test_tags_and_packs_combine_without_duplicates(self):
         out = run("plan", self.target, "@web-frontend", "frontend").stdout

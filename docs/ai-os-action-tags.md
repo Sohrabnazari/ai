@@ -30,8 +30,8 @@ python3 installer/manage.py install /path/to/project @short-form-social --apply
 | `backend` | APIs, data, security, services | available | production-engineering | none |
 | `fullstack` | Frontend plus backend products | available | frontend, review-loop, production-engineering | none |
 | `ai-agents` | Multi-agent and workflow systems | available | multi-agent-orchestration, langgraph-orchestration, dify-workflows, claude-multi-model | none |
-| `video-editing` | Video editing and media pipelines | partial | media-production | timeline/NLE workflow pack; captions and colour checklists |
-| `short-form-social` | YouTube Shorts, Instagram Reels, TikTok | partial | media-production, personal-visibility | platform format/safe-area specs; hook, caption and thumbnail templates; posting calendar and analytics loop |
+| `video-editing` | Video editing and media pipelines | available | media-production, video-editing | none |
+| `short-form-social` | YouTube Shorts, Instagram Reels, TikTok | available | media-production, media-shorts, personal-visibility | none |
 | `personal-brand` | Personal brand, career, community | available | personal-visibility-os, personal-visibility, career-intelligence | none |
 | `learning` | Architecture study and learning journeys | available | architecture-learning-lab | none |
 
@@ -44,13 +44,12 @@ Planned, with no skill yet: Python, Rust, Java/Kotlin, C#, Swift/Dart (mobile). 
 Not yet covered by any pack, grouped by the tag that needs them:
 
 - `web-design`: design tokens, accessibility and responsive audit, visual regression evidence.
-- `video-editing` and `short-form-social`: editing workflow, subtitle and caption QA, vertical-format specs per platform, hook/caption/thumbnail templates, publishing calendar with analytics review.
 - Mobile, data/ML and DevOps/infrastructure have no tag yet.
 
 ## Roadmap, in order
 
-1. `media-shorts` pack: platform specs, hook/caption/thumbnail templates, calendar and review loop (closes `short-form-social`).
-2. `video-editing` workflow pack: timeline, captions, colour and delivery checklists (closes `video-editing`).
+1. ~~`media-shorts` pack~~ done: closes `short-form-social`.
+2. ~~`video-editing` pack~~ done: closes `video-editing`.
 3. `design-system` pack: tokens, accessibility and visual QA, handoff (closes `web-design`).
 4. Language skills for Python, then Rust and Java/Kotlin, then mobile.
 5. Promote the planned `backend`, `fullstack`, `monorepo` project templates in `registry/project-templates.json` to reference these tags.
