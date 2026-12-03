@@ -644,3 +644,10 @@ These are expected benefits. They are not measured performance or reliability re
 ## Video-derived Claude Code workflow techniques
 
 The 32-technique Claude Code video is mapped to the existing platform owners in [Claude Code: 32 workflow techniques mapped to AI-native engineering](claude-code-32-techniques-engineering-mapping.md). This is a source-specific crosswalk and adoption specification, not a new workflow engine or provider runtime. Reuse the existing context compiler, Engineering OS task/evidence contracts, worktree manager, provider routing, hooks, browser tooling and human approval policy. Only pursue the documented follow-up phases when current product-version checks and repository/PR audits show a real gap.
+
+
+## 21. From Claude Chat to Real Work: SOPs, goal briefs and governed skill extraction
+
+The supplied Claude Code workflow transcript distinguishes repeatable SOPs from outcome-driven delegation, recommends modular task context and structured goal briefs, and shows how successful recurring work can become reusable skills. The engineering interpretation is documented in [From Claude Chat to Real Work: Engineering Workflow Mapping](claude-chat-to-real-work-engineering-mapping.md).
+
+Reuse the existing Design-First Playbook, artifact templates, Context Engineering Operating Model, Engineering OS task contracts, Agent Intelligence and governed retrospective. The additive guidance is the procedure-driven / outcome-driven / hybrid execution distinction and a concrete session-to-skill promotion checklist. Do not create a second specification format, context store, skill registry, orchestrator or permission system. Treat the video's “never ask until done” instruction as bounded autonomy only: escalate at blocking, safety, scope and approval boundaries.
