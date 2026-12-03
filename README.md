@@ -124,6 +124,7 @@ npx skills add Sohrabnazari/ai --skill technology-stack-discovery -y -a claude-c
 npx skills add Sohrabnazari/ai --skill performance-engineering -y -a claude-code
 npx skills add Sohrabnazari/ai --skill hono-bun-microservices -y -a claude-code
 npx skills add Sohrabnazari/ai --skill authentication-authorization-engineering -y -a claude-code
+npx skills add Sohrabnazari/ai --skill english-coach -y -a claude-code
 ```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.

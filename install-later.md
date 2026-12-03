@@ -107,6 +107,7 @@ Do not install every skill into every application. The technology catalog and `t
 - `performance-engineering`: load testing, capacity, latency, and performance investigations.
 - `realtime-frontend-engineering`: only when SSE/EventSource or similar real-time browser behavior is required.
 - Framework-specific skills (NestJS/BullMQ, Hono/Bun, Laravel, authentication) only when the target project and task require them.
+- `english-coach`: a personal skill, not a project skill. It adds a short "English check" to the end of each reply. Install it for yourself; see `skills/english-coach/README.md`.
 
 These commands install skills into the selected agent's skill location; they do not install project dependencies or prove that a provider runtime can execute every technology. For a project-local install, run from that project. For a user/global install, use the Skills CLI's global option deliberately. Inspect the resulting diff and avoid copying personal settings or secrets into the generic kit.
 
