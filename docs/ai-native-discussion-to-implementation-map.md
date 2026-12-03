@@ -305,6 +305,7 @@ The system is successful when it improves accepted outcomes and engineering qual
 - [PR #165 — provider-neutral usage to capacity integration](https://github.com/Sohrabnazari/ai/pull/165)
 - [PR #153 — local-private Codex plan-tier attestation](https://github.com/Sohrabnazari/ai/pull/153)
 - [PR #165 — provider-neutral usage-to-capacity integration](https://github.com/Sohrabnazari/ai/pull/165)
+- [Codebase entropy and the architecture-deepening loop](codebase-entropy-and-architecture-deepening.md) and [Grounded RAG answering contract](grounded-rag-answering-contract.md) — guidance distilled from external talks.
 - Existing Hermes adapter and multi-agent benchmark work on their current branches/PRs.
 - Existing Brain, Engineering OS, Agent Intelligence, task ownership, provider routing, usage and worktree contracts.
 
