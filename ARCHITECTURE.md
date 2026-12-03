@@ -34,9 +34,11 @@ The registry is `registry/packs.json`. Every registered pack has a manifest vali
 
 - frontend: reusable frontend workflows and templates.
 - review-loop: review and evidence workflows; declares frontend as a dependency.
-- production-engineering: placeholder only; not registered or installable.
+- production-engineering: registered, installable engineering organization, workflows, policies, contracts, and templates. Backend framework guides are delivered through this pack; framework-specific external skills remain separately installed.
 
 The dependency graph is acyclic. The safe installer resolves dependencies recursively and installs dependencies before dependents.
+
+The Production Engineering pack includes a framework-independent backend operating model and optional stack profiles such as NestJS. See the [technology and language capability catalog](docs/frontend-engineering/technology-capability-catalog.md) and [NestJS backend guide](packs/production-engineering/guides/nestjs-backend-engineering.md). Guidance does not imply a runtime, dependency, service, or provider integration has been installed or tested.
 
 ## Safe installer ownership model
 

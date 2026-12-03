@@ -72,6 +72,11 @@
       "source": "templates/run-evidence.template.json",
       "destination": ".ai/vendor/packs/media-production/templates/run-evidence.template.json",
       "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "frame-extraction.md",
+      "destination": ".ai/vendor/packs/media-production/frame-extraction.md",
+      "strategy": "replace-if-unmodified"
     }
   ]
 }

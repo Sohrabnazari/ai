@@ -593,3 +593,31 @@ These are expected benefits, not measured outcomes. A single bounded project pil
 
 **Implementation boundary:** documentation and contracts only. No graph extraction worker, graph database, query API, agent runtime or productivity gain is claimed.
 
+
+
+## 20. IDE coding-agent plans, context and subscription efficiency
+
+The Copilot/Cursor/Claude discussion exposed a recurring evaluation trap: users often ask for the number of chats or messages available at a fixed context size, while products meter different native units and expose different IDE workflows. Raw message-count rankings are not reliable when context selection, model, agent tools, plan allowance, reset window and acceptance quality differ.
+
+### Existing ownership and work to reuse
+
+- [Cost-aware multi-provider routing](cost-aware-multi-provider-agent-routing.md) owns model/task evaluation, subscription-vs-API accounting, golden tasks and cost-per-accepted-outcome policy.
+- [Subscription-first operations runbook](subscription-first-ai-native-operations-runbook.md) owns account entitlement, provider-native usage gates, runtime capability evidence and safe pause behavior.
+- [Modernization plan](ai-native-engineering-modernization-plan.md) owns version/source verification and upgrade safety.
+- Technology stack discovery and the skill proposed in PR #201 own evidence-based language/framework/tool discovery; do not add another language catalog.
+- Agent Intelligence and the existing Hub remain the owners of roles, dispatch, task/run state, usage events and audit.
+
+### Engineering benefit
+
+A controlled benchmark helps select an IDE/provider combination based on accepted engineering output rather than advertised message counts. It makes trade-offs visible across multi-file context, language/framework support, agentic terminal/test loops, reliability, native quota consumption, cost and human rework. It also prevents unsupported subscription-limit assumptions from becoming hard-coded routing policy.
+
+### Future-agent action
+
+1. Audit current official plan documentation and installed VS Code/PhpStorm integrations at evaluation time; record dated sources and exact versions.
+2. Build a small golden-task matrix from representative project languages and frameworks, using frozen repository snapshots and acceptance criteria.
+3. Compare equivalent context packets; explicitly mark context/token measurements unavailable when a product does not expose them.
+4. Record each provider's native quota unit/window independently. Never pool quotas or invent conversions between messages, premium requests, tokens and subscription allowances.
+5. Use independent review and deterministic tests to measure accepted outcomes, rework, latency and cost.
+6. Extend existing Hub events and dashboards only after the measurement schema and privacy review are accepted; do not build another ledger or IDE adapter without a demonstrated gap.
+
+**Implementation boundary:** documentation and benchmark specification only. This discussion does not prove current vendor pricing, quota sizes, IDE feature availability, context limits or a winning product. No subscription setting, IDE plugin, provider adapter or application source is changed.

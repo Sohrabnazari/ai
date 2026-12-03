@@ -118,6 +118,7 @@ Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`,
 ```bash
 npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
+npx skills add Sohrabnazari/ai --skill technology-stack-discovery -y -a claude-code
 ```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
@@ -139,6 +140,19 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/frontend/worktrees.md` | One checkout per ticket. |
 | `packs/review-loop/software-engineering-plan.md` | The ten engineering steps, the completion contract, and the review rounds, copied to `tickets/software-engineering-plan.md` when the project has no plan yet. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
+
+
+## Backend engineering
+
+The [technology and language capability catalog](docs/frontend-engineering/technology-capability-catalog.md) defines the cross-stack evidence model. The [Production Engineering pack](packs/production-engineering/README.md) includes a reusable NestJS backend guide and project profile template.
+
+For current NestJS APIs, use the official [NestJS Agent Skills](https://github.com/nestjs/agent-skills) alongside this repository's provider-neutral discovery skill. These upstream skills are external, version-sensitive references; they are not vendored here.
+
+For an existing NestJS project, install only after reviewing compatibility and approving the project-file changes:
+
+~~~bash
+npx @nestjs/skills@latest add --agent all
+~~~
 
 ## AI Native Software Engineering platform
 
@@ -312,6 +326,8 @@ python3 tests/platform/test_ai_native_control_plane.py
 The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects the recent AI-native engineering discussions to existing architecture owners and implementation steps, including the Software Agency workspace, stage-gated delivery and agent-team requirements.
 
 - [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Technology and language capability catalog](docs/frontend-engineering/technology-capability-catalog.md)
+- [Technology stack discovery skill](skills/technology-stack-discovery/SKILL.md)
 - [Autonomous Research for AI-Native Software Engineering](docs/auto-research-engineering.md)
 - [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md)
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
@@ -327,3 +343,13 @@ The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and
 
 - [AI-Native Engineering: Integrated Implementation Sequence](docs/ai-native-engineering-integrated-implementation-sequence.md) — unified adoption order for control plane, agents, routing, memory, retrieval, hooks and verification.
 - [Anthropic Agentic Engineering Practices](docs/anthropic-agentic-engineering-practices.md) — source crosswalk and implementation contract for skills, agent patterns, adoption, modernization and bounded automation.
+
+
+## Authentication and authorization engineering
+
+Reusable, provider-independent guidance for secure login, OAuth 2.0/OIDC, JWT/session lifecycle, refresh-token rotation, Redis auth state, scopes, RBAC, ACL, ABAC, ReBAC, and HTTP authorization semantics across PHP, Laravel, NestJS, Hono/Bun, Next.js 15, and microservices.
+
+- [Authentication and authorization engineering blueprint](docs/authentication-authorization-engineering.md)
+- Install: `npx skills add Sohrabnazari/ai --skill authentication-authorization-engineering -y -a claude-code`
+
+This is a reusable skill/reference, not an implemented authentication service or proof of runtime compatibility.

@@ -33,3 +33,10 @@ Never weaken authorization, audit, or data integrity.
 
 ## Completion evidence
 Return task ID, summary, changed paths, exact commands and exit codes, acceptance evidence, remaining issues, and proposed next state. Self-report is not independent verification.
+
+
+## NestJS backend guidance
+
+- Inspect the installed Nest major, Node.js LTS line, HTTP adapter, package manager, module boundaries, ORM, migration owner, Redis use, observability, health checks, and CI before proposing architecture.
+- Read the Production Engineering pack's NestJS guide and use official NestJS Agent Skills for version-specific framework APIs.
+- Prefer a modular monolith for an initial commerce or business application. Extract services only for a demonstrated independent deployment, scaling, security, or ownership boundary.
