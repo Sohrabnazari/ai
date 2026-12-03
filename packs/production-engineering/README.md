@@ -30,3 +30,16 @@ Review the plan before applying. The safe installer tracks ownership and refuses
 6. Require human approval for protected merges, production releases, destructive operations, and policy exceptions.
 
 Installation supplies reusable instructions and contracts only; it does not prove provider runtime compatibility or production readiness.
+
+
+## NestJS projects
+
+Read the backend architecture fundamentals guide and the NestJS backend engineering guide. Fill the backend stack profile template from observed repository evidence.
+
+For current framework APIs, prefer the official [NestJS Agent Skills](https://github.com/nestjs/agent-skills). They cover project setup, features, authentication, data, testing, and production. Install them separately and only after reviewing compatibility and approving target-project changes:
+
+~~~bash
+npx @nestjs/skills@latest add --agent all
+~~~
+
+The Production Engineering pack does not install external skills or change target dependencies.
