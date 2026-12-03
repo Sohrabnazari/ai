@@ -20,6 +20,7 @@ Status is derived from registry/platform-roadmap.json with the rule the Platform
                                                            key names (never values) to FILE
     task_ledger.py subtask start TASK AGENT TEXT           record a subtask or subagent working on a task
     task_ledger.py subtask done ID [--failed]              close a subtask
+    task_ledger.py event --agent A --kind K [--id ID] [--text T]   agent-neutral event (see EVENT_KINDS); no prompts stored
     task_ledger.py export --out DIR                        write milestones.json, merged_prs.json, subtasks.json and
                                                            critical_path.json for the progress board
 
@@ -29,8 +30,10 @@ the event name, tool name and a timestamp. Nothing here touches the network.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
+import re
 import sys
 import tempfile
 from datetime import datetime, timezone
@@ -85,6 +88,63 @@ def derive(roadmap: dict, overrides: dict[str, str] | None = None, started: set[
             "phase": item.get("phase", ""), "evidence": item.get("evidence", ""),
         })
     return rows
+
+
+@contextlib.contextmanager
+def locked(path: Path):
+    """Serialise ledger read-modify-write across processes with a lock file (POSIX; a no-op elsewhere)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = open(str(path) + ".lock", "a")
+    try:
+        try:
+            import fcntl
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        except ImportError:
+            pass
+        yield
+    finally:
+        handle.close()
+
+
+EVENT_KINDS = ("subagent_start", "subagent_stop", "task_start", "task_done", "step")
+AGENT_RE = re.compile(r"^[A-Za-z0-9._-]{1,40}$")
+ID_RE = re.compile(r"^[A-Za-z0-9._:/-]{1,128}$")
+
+
+def apply_event(data: dict, event: dict) -> str:
+    """Apply one agent-neutral event to the ledger. Raises ValueError on anything malformed.
+
+    Fields: agent (who), kind (one of EVENT_KINDS), id (subagent or task id), text (80 characters at most).
+    Only these fields are read; nothing else in the payload is stored.
+    """
+    agent, kind = event.get("agent"), event.get("kind")
+    if not isinstance(agent, str) or not AGENT_RE.match(agent):
+        raise ValueError("agent must match [A-Za-z0-9._-]{1,40}")
+    if kind not in EVENT_KINDS:
+        raise ValueError("kind must be one of " + ", ".join(EVENT_KINDS))
+    ident = event.get("id", "")
+    if kind in ("subagent_start", "subagent_stop", "task_start", "task_done") and (not isinstance(ident, str) or not ID_RE.match(ident)):
+        raise ValueError("id must match [A-Za-z0-9._:/-]{1,128}")
+    text = event.get("text", "")
+    if not isinstance(text, str):
+        raise ValueError("text must be a string")
+    text = text[:80]
+    sub_id = f"{agent}:{ident}"
+    task = _task_id(data)
+    if kind == "subagent_start":
+        open_subtask(data, sub_id=sub_id, task_id=task, kind="subagent", agent=agent, description=text or agent)
+    elif kind == "subagent_stop":
+        close_subtask(data, sub_id, create={"task_id": task, "kind": "subagent", "agent": agent, "description": text or agent})
+    elif kind == "task_start":
+        open_subtask(data, sub_id=f"task:{sub_id}", task_id=task, kind="task", agent=agent, description=text or "task")
+    elif kind == "task_done":
+        close_subtask(data, f"task:{sub_id}", create={"task_id": task, "kind": "task", "agent": agent, "description": text or "task"})
+    elif kind == "step":
+        current = data.get("current")
+        if current:
+            current.setdefault("steps", []).append({"at": now(), "text": f"{agent}: {text}"[:120]})
+    log(data, "event", agent=agent, event_kind=kind)
+    return kind
 
 
 def load(path: Path) -> dict:
@@ -354,10 +414,14 @@ def record_hook(data: dict, payload: dict) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("action", choices=["sync", "start", "step", "done", "clear", "status", "statusline", "hook", "export", "subtask"])
+    p.add_argument("action", choices=["sync", "start", "step", "done", "clear", "status", "statusline", "hook", "export", "subtask", "event"])
     p.add_argument("arg", nargs="?", help="milestone ID for start and done; step text for step; start or done for subtask")
     p.add_argument("rest", nargs="*", help="subtask start: TASK AGENT TEXT; subtask done: ID")
     p.add_argument("--failed", action="store_true", help="subtask done: mark the subtask failed")
+    p.add_argument("--agent", help="event: name of the agent (Claude, codex, cursor, ...)")
+    p.add_argument("--kind", help="event: subagent_start, subagent_stop, task_start, task_done or step")
+    p.add_argument("--id", dest="event_id", default="", help="event: subagent or task id")
+    p.add_argument("--text", default="", help="event: short description, 80 characters at most")
     p.add_argument("--step")
     p.add_argument("--roadmap", default=str(DEFAULT_ROADMAP))
     p.add_argument("--ledger", default=str(DEFAULT_LEDGER))
@@ -368,7 +432,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--from-github", action="store_true", help="read merged pull requests through the gh CLI")
     a = p.parse_args(argv)
     path = Path(a.ledger)
+    with locked(path):
+        return _dispatch(a, path)
+
+
+def _dispatch(a: argparse.Namespace, path: Path) -> int:
     data = load(path)
+
+    if a.action == "event":
+        try:
+            apply_event(data, {"agent": a.agent, "kind": a.kind, "id": a.event_id, "text": a.text})
+        except ValueError as error:
+            raise SystemExit(f"event refused: {error}")
+        save(path, data)
+        print(statusline(data))
+        return 0
 
     if a.action == "hook":
         try:
