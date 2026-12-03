@@ -35,6 +35,10 @@ jobs:
         run: python3 tests/machine/test_account_entitlement_discovery.py
       - name: Test account entitlement inventory and fail-closed routing
         run: python3 tests/machine/test_account_entitlements.py
+      - name: Test safe project attachment and native-config preservation
+        run: python3 tests/machine/test_attach.py
+      - name: Test project-local Claude pack attachment
+        run: python3 tests/machine/test_project_attach.py
       - name: Validate unverified Claude CLI compatibility fixture
         run: python3 tools/claude_cli_compatibility.py validate registry/claude-cli-compatibility.example.json
       - name: Validate provider manifests

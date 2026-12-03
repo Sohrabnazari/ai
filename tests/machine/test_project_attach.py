@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "installer"))
-import attach
+import project_attach as attach
 
 
 class ProjectAttachmentTests(unittest.TestCase):
@@ -67,10 +67,10 @@ class ProjectAttachmentTests(unittest.TestCase):
     def test_existing_project_setting_conflict_is_not_overwritten(self):
         settings = self.target / ".claude/settings.json"
         settings.parent.mkdir()
-        settings.write_text(json.dumps({"model": "opus"}), encoding="utf-8")
+        settings.write_text(json.dumps({"model": "sonnet"}), encoding="utf-8")
         with self.assertRaises(attach.AttachError):
             attach.build_plan(self.target, ["review-loop"])
-        self.assertEqual(json.loads(settings.read_text())["model"], "opus")
+        self.assertEqual(json.loads(settings.read_text())["model"], "sonnet")
         self.assertFalse((self.target / ".claude/skills").exists())
 
     def test_unowned_existing_file_conflict_is_not_overwritten(self):
