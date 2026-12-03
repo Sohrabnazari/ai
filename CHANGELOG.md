@@ -1,3 +1,10 @@
+## Unreleased — Design interview policy alignment
+
+- Reconciled the design-first interview guidance: batch independent questions at the current decision frontier, but ask sequentially when answers are dependent or a high-impact trade-off needs focused discussion.
+- Clarified numbered response handling, recommendation acceptance, assumption visibility, and frontier recomputation so agents do not treat ambiguous replies as approval.
+- Added explicit reuse guidance for the existing `supervised-feature-development`, `review-loop`, and frontend-specific workflow skills; no new skill or registry was introduced.
+- Documentation-only; no runtime behavior or test result is claimed.
+
 # Changelog
 
 ## Unreleased — GraphRAG for AI-native engineering context
