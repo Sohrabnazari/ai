@@ -19,7 +19,7 @@ Use the correction-record template. Never overwrite the original correction; app
 
 ## Precedence
 
-1. Privacy, safety, platform-policy, and human-approval controls are immutable to agent self-editing.
+1. Privacy, safety, platform-policy, and human approval controls are immutable to agent self-editing.
 2. Explicit, current user corrections.
 3. User-approved positioning and voice guide.
 4. Verified examples from the user's own published writing.

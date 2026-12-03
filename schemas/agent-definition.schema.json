@@ -3,6 +3,7 @@
   "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/agent-definition.schema.json",
   "title": "Provider-neutral agent definition",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "schema_version",
     "id",
@@ -17,107 +18,15 @@
     "runtime",
     "context",
     "output_contract",
-    "approval",
-    "department",
-    "responsibility",
-    "prohibited_actions",
-    "allowed_tools",
-    "autonomy",
-    "approval_policy",
-    "model_policy"
+    "approval"
   ],
   "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
     "id": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]{2,63}$"
-    },
-    "department": {
-      "enum": [
-        "management",
-        "research",
-        "knowledge",
-        "learning",
-        "content",
-        "quality",
-        "production",
-        "distribution"
-      ]
-    },
-    "responsibility": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 1000
-    },
-    "capabilities": {
-      "type": "array",
-      "minItems": 1,
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "minLength": 1
-      }
-    },
-    "prohibited_actions": {
-      "type": "array",
-      "minItems": 1,
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "minLength": 1
-      }
-    },
-    "allowed_tools": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "minLength": 1
-      }
-    },
-    "autonomy": {
-      "enum": [
-        "read_only",
-        "draft_only",
-        "scoped_write",
-        "approval_gated_action"
-      ]
-    },
-    "approval_policy": {
-      "enum": [
-        "none",
-        "canonical_write",
-        "global_promotion",
-        "external_publication",
-        "per_action"
-      ]
-    },
-    "model_policy": {
-      "type": "object",
-      "required": [
-        "tier",
-        "provider_neutral"
-      ],
-      "properties": {
-        "tier": {
-          "enum": [
-            "fast",
-            "balanced",
-            "reasoning"
-          ]
-        },
-        "provider_neutral": {
-          "const": true
-        },
-        "max_retries": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 5
-        }
-      },
-      "additionalProperties": false
-    },
-    "schema_version": {
-      "const": "1.0.0"
     },
     "name": {
       "type": "string",
@@ -155,6 +64,14 @@
     "anti_jobs": {
       "type": "array",
       "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "capabilities": {
+      "type": "array",
       "uniqueItems": true,
       "items": {
         "type": "string",
@@ -380,6 +297,5 @@
         }
       }
     }
-  },
-  "additionalProperties": false
+  }
 }

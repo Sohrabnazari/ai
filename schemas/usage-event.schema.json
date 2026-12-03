@@ -1,492 +1,94 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/usage-event.schema.json",
-  "title": "Claude Code normalized usage event",
+  "title": "AI Coding Hub Usage Event",
   "description": "Append-only normalized provider/model usage record. Runtime billing and provider response data remain authoritative; this schema does not estimate missing values as zero.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
     "event_id",
-    "occurred_at",
-    "source",
-    "provider",
-    "product",
-    "billing_mode",
-    "session_id",
-    "model",
-    "agent",
-    "tokens",
-    "execution",
-    "outcome",
     "project_id",
     "task_id",
     "run_id",
     "agent_id",
     "role",
+    "provider",
+    "model",
     "transport",
     "started_at",
     "status",
+    "tokens",
     "cost"
   ],
   "properties": {
-    "schema_version": {
-      "const": "1.0.0"
-    },
-    "event_id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "project_id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "task_id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "run_id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "parent_run_id": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "attempt": {
-      "type": "integer",
-      "minimum": 1
-    },
-    "agent_id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "parent_agent_id": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "role": {
-      "type": "string",
-      "minLength": 1
-    },
-    "provider": {
-      "type": "string",
-      "minLength": 1,
-      "const": "anthropic"
-    },
-    "model": {
-      "type": "object",
-      "minLength": 1,
-      "additionalProperties": false,
-      "required": [
-        "requested_alias",
-        "resolved_model_id"
-      ],
-      "properties": {
-        "requested_alias": {
-          "type": "string",
-          "minLength": 1
-        },
-        "resolved_model_id": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "route_reason": {
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      }
-    },
-    "model_version": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
+    "schema_version": { "const": "1.0.0" },
+    "event_id": { "type": "string", "minLength": 1 },
+    "project_id": { "type": "string", "minLength": 1 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "run_id": { "type": "string", "minLength": 1 },
+    "parent_run_id": { "type": ["string", "null"] },
+    "attempt": { "type": "integer", "minimum": 1 },
+    "agent_id": { "type": "string", "minLength": 1 },
+    "parent_agent_id": { "type": ["string", "null"] },
+    "role": { "type": "string", "minLength": 1 },
+    "provider": { "type": "string", "minLength": 1 },
+    "model": { "type": "string", "minLength": 1 },
+    "model_version": { "type": ["string", "null"] },
     "transport": {
-      "enum": [
-        "api",
-        "cli_subscription",
-        "cli_api",
-        "local"
-      ]
+      "enum": ["api", "cli_subscription", "cli_api", "local"]
     },
-    "endpoint": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "provider_request_id": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "provider_session_id": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "pricing_snapshot_id": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "started_at": {
-      "type": "string",
-      "format": "date-time"
-    },
-    "ended_at": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "format": "date-time"
-    },
-    "duration_ms": {
-      "type": [
-        "integer",
-        "null"
-      ],
-      "minimum": 0
-    },
+    "endpoint": { "type": ["string", "null"] },
+    "provider_request_id": { "type": ["string", "null"] },
+    "provider_session_id": { "type": ["string", "null"] },
+    "pricing_snapshot_id": { "type": ["string", "null"] },
+    "started_at": { "type": "string", "format": "date-time" },
+    "ended_at": { "type": ["string", "null"], "format": "date-time" },
+    "duration_ms": { "type": ["integer", "null"], "minimum": 0 },
     "status": {
-      "enum": [
-        "succeeded",
-        "failed",
-        "cancelled",
-        "timed_out",
-        "unknown"
-      ]
+      "enum": ["succeeded", "failed", "cancelled", "timed_out", "unknown"]
     },
     "tokens": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "input",
-        "output",
-        "cache_creation_input",
-        "cache_read_input",
-        "cache_read",
-        "cache_write"
-      ],
+      "required": ["input", "output", "cache_read", "cache_write"],
       "properties": {
-        "input": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "output": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "cache_read": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 0
-        },
-        "cache_write": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 0
-        },
-        "reasoning": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 0
-        },
-        "cache_creation_input": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "cache_read_input": {
-          "type": "integer",
-          "minimum": 0
-        }
+        "input": { "type": ["integer", "null"], "minimum": 0 },
+        "output": { "type": ["integer", "null"], "minimum": 0 },
+        "cache_read": { "type": ["integer", "null"], "minimum": 0 },
+        "cache_write": { "type": ["integer", "null"], "minimum": 0 },
+        "reasoning": { "type": ["integer", "null"], "minimum": 0 }
       }
     },
     "cost": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "amount",
-        "currency",
-        "basis"
-      ],
+      "required": ["amount", "currency", "basis"],
       "properties": {
-        "amount": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "minimum": 0
-        },
-        "currency": {
-          "type": "string",
-          "minLength": 3,
-          "maxLength": 3
-        },
+        "amount": { "type": ["number", "null"], "minimum": 0 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
         "basis": {
-          "enum": [
-            "provider_reported",
-            "pricing_estimate",
-            "subscription_allocated",
-            "unknown"
-          ]
+          "enum": ["provider_reported", "pricing_estimate", "subscription_allocated", "unknown"]
         },
-        "reconciled_amount": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "minimum": 0
-        },
-        "reconciled_at": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "format": "date-time"
-        }
+        "reconciled_amount": { "type": ["number", "null"], "minimum": 0 },
+        "reconciled_at": { "type": ["string", "null"], "format": "date-time" }
       }
     },
     "retry": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "is_retry": {
-          "type": "boolean"
-        },
-        "retry_reason": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "retry_of_run_id": {
-          "type": [
-            "string",
-            "null"
-          ]
-        }
+        "is_retry": { "type": "boolean" },
+        "retry_reason": { "type": ["string", "null"] },
+        "retry_of_run_id": { "type": ["string", "null"] }
       }
     },
     "task_outcome": {
-      "enum": [
-        "not_final",
-        "accepted",
-        "rejected",
-        "blocked",
-        "unknown"
-      ]
+      "enum": ["not_final", "accepted", "rejected", "blocked", "unknown"]
     },
     "metadata": {
       "type": "object",
       "description": "Non-sensitive provider metadata only; never store prompts, credentials, or raw private context."
-    },
-    "occurred_at": {
-      "type": "string",
-      "format": "date-time"
-    },
-    "source": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "kind",
-        "capture_mode"
-      ],
-      "properties": {
-        "kind": {
-          "enum": [
-            "claude-code-session",
-            "claude-code-hook",
-            "manual-observation"
-          ]
-        },
-        "capture_mode": {
-          "enum": [
-            "local-metadata",
-            "explicit-ui-observation",
-            "synthetic-fixture"
-          ]
-        },
-        "version": {
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      }
-    },
-    "product": {
-      "const": "claude-code"
-    },
-    "billing_mode": {
-      "enum": [
-        "subscription",
-        "api",
-        "unknown"
-      ]
-    },
-    "subscription_plan": {
-      "enum": [
-        "pro",
-        "max",
-        "ultra",
-        "unknown"
-      ]
-    },
-    "session_id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "project_ref": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "task_ref": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "agent": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "role",
-        "is_subagent"
-      ],
-      "properties": {
-        "role": {
-          "enum": [
-            "advisor",
-            "coordinator",
-            "explorer",
-            "implementer",
-            "reviewer",
-            "verifier",
-            "knowledge-curator"
-          ]
-        },
-        "is_subagent": {
-          "type": "boolean"
-        },
-        "parent_session_ref": {
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      }
-    },
-    "execution": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "duration_ms",
-        "tool_call_count",
-        "compaction_count"
-      ],
-      "properties": {
-        "duration_ms": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "tool_call_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "compaction_count": {
-          "type": "integer",
-          "minimum": 0
-        }
-      }
-    },
-    "allowance_observation": {
-      "type": [
-        "object",
-        "null"
-      ],
-      "additionalProperties": false,
-      "required": [
-        "source",
-        "observed_at",
-        "remaining_percent"
-      ],
-      "properties": {
-        "source": {
-          "enum": [
-            "official-usage-ui",
-            "official-supported-export",
-            "unavailable"
-          ]
-        },
-        "observed_at": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "remaining_percent": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "minimum": 0,
-          "maximum": 100
-        }
-      }
-    },
-    "outcome": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "status",
-        "verification"
-      ],
-      "properties": {
-        "status": {
-          "enum": [
-            "succeeded",
-            "failed",
-            "cancelled",
-            "unknown"
-          ]
-        },
-        "verification": {
-          "enum": [
-            "passed",
-            "failed",
-            "not-run",
-            "not-applicable"
-          ]
-        },
-        "rework_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "human_intervention_count": {
-          "type": "integer",
-          "minimum": 0
-        }
-      }
     }
   }
 }

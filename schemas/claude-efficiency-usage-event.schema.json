@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/usage-event.schema.json",
+  "title": "Claude Code normalized usage event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_id", "occurred_at", "source", "provider", "product", "billing_mode", "session_id", "model", "agent", "tokens", "execution", "outcome"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "event_id": { "type": "string", "minLength": 1 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "capture_mode"],
+      "properties": {
+        "kind": { "enum": ["claude-code-session", "claude-code-hook", "manual-observation"] },
+        "capture_mode": { "enum": ["local-metadata", "explicit-ui-observation", "synthetic-fixture"] },
+        "version": { "type": ["string", "null"] }
+      }
+    },
+    "provider": { "const": "anthropic" },
+    "product": { "const": "claude-code" },
+    "billing_mode": { "enum": ["subscription", "api", "unknown"] },
+    "subscription_plan": { "enum": ["pro", "max", "ultra", "unknown"] },
+    "session_id": { "type": "string", "minLength": 1 },
+    "project_ref": { "type": ["string", "null"] },
+    "task_ref": { "type": ["string", "null"] },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requested_alias", "resolved_model_id"],
+      "properties": {
+        "requested_alias": { "type": "string", "minLength": 1 },
+        "resolved_model_id": { "type": ["string", "null"] },
+        "route_reason": { "type": ["string", "null"] }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "is_subagent"],
+      "properties": {
+        "role": { "enum": ["advisor", "coordinator", "explorer", "implementer", "reviewer", "verifier", "knowledge-curator"] },
+        "is_subagent": { "type": "boolean" },
+        "parent_session_ref": { "type": ["string", "null"] }
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input", "output", "cache_creation_input", "cache_read_input"],
+      "properties": {
+        "input": { "type": "integer", "minimum": 0 },
+        "output": { "type": "integer", "minimum": 0 },
+        "cache_creation_input": { "type": "integer", "minimum": 0 },
+        "cache_read_input": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["duration_ms", "tool_call_count", "compaction_count"],
+      "properties": {
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "tool_call_count": { "type": "integer", "minimum": 0 },
+        "compaction_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "allowance_observation": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["source", "observed_at", "remaining_percent"],
+      "properties": {
+        "source": { "enum": ["official-usage-ui", "official-supported-export", "unavailable"] },
+        "observed_at": { "type": "string", "format": "date-time" },
+        "remaining_percent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "verification"],
+      "properties": {
+        "status": { "enum": ["succeeded", "failed", "cancelled", "unknown"] },
+        "verification": { "enum": ["passed", "failed", "not-run", "not-applicable"] },
+        "rework_count": { "type": "integer", "minimum": 0 },
+        "human_intervention_count": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}
