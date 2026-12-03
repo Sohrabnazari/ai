@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "source": "docs/engineering-os-dashboard.md section 3",
+  "weights": {
+    "backlog": 0.0,
+    "todo": 0.0,
+    "discovery": 0.25,
+    "planning": 0.25,
+    "implementation": 0.5,
+    "verification": 0.5,
+    "review": 0.9,
+    "documentation": 0.9,
+    "pr_open": 0.9,
+    "done": 1.0,
+    "accepted": 1.0
+  },
+  "blocked": "preserve_last_valid_weight",
+  "denominator": "failed and cancelled tasks stay counted unless an audited scope change removes them"
+}

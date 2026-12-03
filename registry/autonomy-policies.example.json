@@ -1,0 +1,7 @@
+[
+  {"id": "acme-org", "version": 1, "scope": "organization", "operating_mode": "hybrid",
+   "capabilities": {"pull_request.merge": "approval", "deployment.production": "deny", "policy.modify": "deny"}},
+  {"id": "hybrid-semi-autonomous", "version": 1, "scope": "project", "autonomy_level": "semi_autonomous",
+   "agent_selection": {"strategy": "capability_based", "preferred_providers": ["codex", "claude-code", "opencode"]},
+   "limits": {"max_parallel_agents": 3, "max_retries": 2, "timeout_minutes": 60, "max_cost": 20, "currency": "USD"}}
+]
