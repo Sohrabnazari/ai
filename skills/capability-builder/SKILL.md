@@ -1,6 +1,6 @@
 ---
 name: capability-builder
-description: Design and build a new skill, agent or provider bot for any job the user wants AI to do, tag it so it installs with one @tag, and hand it over finished. Use when the user wants a new bot, agent or skill, wants to add an action tag for a kind of work, or says something like "make a bot that does X for Y".
+description: Design and build a new skill, agent or provider bot (Grok, ChatGPT, Gemini, Claude, Cursor, Codex) for any job the user wants AI to do, give it a namespaced action tag such as sohrab.creator.explainer-video so it installs with one @tag, and hand it over tested. Use when the user wants a new bot, agent or skill, wants to add or find an action tag, or says something like "make a bot that does X for Y".
 ---
 
 # Capability builder
@@ -15,7 +15,9 @@ Ask only what you cannot find out. You need: what the result is, who it is for, 
 
 ## 2. Check what exists
 
-Run `python3 installer/manage.py tags` and look in `skills/` and `packs/` of the kit and in the user's own skills folder. Reuse a tag or skill when it fits; extend rather than duplicate.
+Run `python3 installer/manage.py tags find <words from the request>` (it matches ids, names, aliases and descriptions), then look in `skills/` and `packs/` of the kit and in the user's own skills folder. Reuse a tag or skill when it fits; extend rather than duplicate (`capability_builder.py extend` adds a stage to an existing bot).
+
+Action tags are `namespace.domain.name`, lowercase with hyphens: `sohrab.creator.explainer-video`, `team.marketing.campaign-launch`, `software.frontend.build`. The namespace says who owns it and avoids collisions; it does not restrict the kind of work. Tags are layered built-in, then org (`AI_KIT_ORG_TAGS_FILE`), then the user's file, then the project's `.ai/action-tags.json`; a later layer overrides an earlier one and the installer says so.
 
 ## 3. Choose the form
 
@@ -32,22 +34,25 @@ When unsure, build the bot card first; skills and agents can be cut from it late
 
 ```bash
 python3 tools/capability_builder.py new bot <name> --description "<card sentence>" --audience "<who it is for>" \
-  --stages "research,script,voiceover,edit,QA,delivery" --for claude,cursor,grok,codex --tag <tag-id> --out <project>
+  --stages "research,script,voiceover,edit,QA,delivery" --uses files,network,code \
+  --for claude,cursor,grok,codex,chatgpt,gemini --tag <namespace.domain.name> --out <project>
 ```
 
-Use `new skill` or `new agent` for those forms. Names are lowercase with hyphens. The tool never overwrites without `--force` and writes only under `--out`.
+A bot gets one canonical definition (`bots/<name>/bot.json` and `bot.md`), a `RUNBOOK.md` that tells an agent how to install, run, test and deploy it, golden cases in `tests/cases.json`, and provider files generated from the canonical one. Use `new skill` or `new agent` for those forms. The tool never overwrites without `--force` and writes only under `--out`. After editing the canonical files, regenerate every provider file with `capability_builder.py export bots/<name> --for all`; never hand-edit a provider file.
 
 ## 5. Fill in real content
 
-Every `[fill in: ...]` must become concrete: named tools, commands, files, quality bars, example inputs and outputs. Research the domain first (official documentation, the user's existing work) and record sources next to the claims they support. Do not leave generic filler. Then run `python3 tools/capability_builder.py check <project>`; it fails while a marker is left.
+Every `[fill in: ...]` must become concrete. A specialist bot needs, in this order: its **Only job** (one outcome), its **Anti-jobs** (what it must refuse or hand to another bot), when it **wakes** and when it **stays quiet**, voice and style rules, the shared **reference files** it reads first, numbered **workflow stages** with the artifact each produces, **output rules** (for example "show the draft, then stop"), the tools it may use and where it may write, **approval points** ("silence is not approval"), guardrails, example requests, conversation starters and golden cases. Name tools, commands, files and quality bars; research the domain first (official documentation, the user's existing work) and record sources next to the claims they support. Scheduled or routine runs stay off unless the owner asks. Do not leave generic filler.
+
+Then run `capability_builder.py check <project>` (fails while a marker is left) and `capability_builder.py eval bots/<name>` (structure, the approval rule, at least three golden cases, license, no secret values). `eval` reads files; it does not run the bot.
 
 ## 6. Prove it
 
-Run the capability on one small real task. Show the user the output and what went wrong. A native bot file for Codex or Grok is a draft until checked against that tool's own documentation; say so.
+Run the capability on one small real task and on each golden case. Show the user the output and what went wrong. Native files for Codex, Grok, ChatGPT and Gemini are drafts until a person has checked them against that tool's own documentation and created the bot there; creating a file never publishes anything. `export` prints what each target must be checked for (files, schedule, network, code).
 
 ## 7. Tag and hand over
 
-`--tag <id>` adds the result to the user's own tags file (`python3 installer/manage.py tags show <id>`). To install a setup by tag: `python3 installer/manage.py install <project> @<id>`. Report what was built, where it lives, how to install it, what was tested, and what is still a draft.
+`--tag <id>` adds the result to the user's own tags file (`python3 installer/manage.py tags show <id>`; `tags restore` undoes the last change). Add aliases, approval gates and a description with `tags add`. To install a setup by tag: `python3 installer/manage.py install <project> @<id>`. Report what was built, where it lives, how to install it, what was tested, and what is still a draft.
 
 ## Limits
 

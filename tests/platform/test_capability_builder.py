@@ -39,10 +39,14 @@ class BuilderTests(unittest.TestCase):
         self.assertEqual([l for l in card.splitlines() if l.startswith("### ")],
                          ["### 1. Research", "### 2. Script", "### 3. Voiceover", "### 4. Edit"])
         self.assertIn("A human approves before the bot publishes", card)
+        self.assertIn("Silence is not approval", card)
         for rel in (".claude/agents/short-form-studio.md", ".cursor/agents/short-form-studio.md",
                     ".grok/agents/short-form-studio.md", ".codex/agents/short-form-studio.toml"):
             self.assertTrue((self.out / rel).is_file(), rel)
-        self.assertEqual(len(files), 5)
+        for rel in ("exports/chatgpt/short-form-studio.md", "exports/gemini/short-form-studio.md",
+                    "bots/short-form-studio/bot.json", "bots/short-form-studio/RUNBOOK.md", "bots/short-form-studio/tests/cases.json"):
+            self.assertTrue((self.out / rel).is_file(), rel)
+        self.assertEqual(len(files), 10)
         self.assertIn("confirm the field names", (self.out / ".codex/agents/short-form-studio.toml").read_text())
 
     def test_codex_toml_escapes_quotes(self):
@@ -112,6 +116,143 @@ class BuilderTests(unittest.TestCase):
                 text = path.read_text().lower()
                 for needle in ("api_key", "password", "token=", "http://", "https://"):
                     self.assertNotIn(needle, text, f"{needle} in {path}")
+
+
+FILLED = "Concrete content written for this test."
+
+
+def fill(path):
+    import re
+    for f in Path(path).rglob("*"):
+        if f.is_file() and f.suffix in (".md", ".json", ".toml"):
+            f.write_text(re.sub(r"\[fill in[^\]]*\]", FILLED, f.read_text()))
+
+
+class BotLifecycleTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.out = Path(self.tmp.name) / "proj"
+        cb.new("bot", "explainer-reels", CARD, self.out, audience=AUD, stages="research,script,edit,QA", providers=["chatgpt"],
+               action="sohrab.creator.explainer-video", uses=["files", "network"])
+        self.bot = self.out / "bots" / "explainer-reels"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_bot_json_is_the_canonical_record(self):
+        meta = json.loads((self.bot / "bot.json").read_text())
+        self.assertEqual((meta["id"], meta["version"], meta["actions"], meta["uses"], meta["required_secrets"]),
+                         ("explainer-reels", "0.1.0", ["sohrab.creator.explainer-video"], ["files", "network"], []))
+        self.assertEqual(meta["stages"], ["research", "script", "edit", "QA"])
+        self.assertIn("does not publish", meta["note"])
+
+    def test_every_bot_section_exists_in_the_scaffold(self):
+        card = (self.bot / "bot.md").read_text()
+        for section in cb.BOT_SECTIONS:
+            self.assertRegex(card, rf"(?m)^## {section}$", section)
+
+    def test_runbook_names_the_install_command_and_does_not_publish(self):
+        text = (self.bot / "RUNBOOK.md").read_text()
+        self.assertIn("install <project> @sohrab.creator.explainer-video --apply", text)
+        self.assertIn("does not publish anything", text)
+
+    def test_eval_fails_on_the_scaffold_and_passes_when_complete(self):
+        self.assertTrue(cb.evaluate(self.bot))
+        fill(self.out)
+        self.assertEqual(cb.evaluate(self.bot), [])
+
+    def test_eval_catches_each_structural_gap(self):
+        fill(self.out)
+        card = self.bot / "bot.md"
+        text = card.read_text()
+        card.write_text(text.replace("Silence is not approval", "Approval is optional"))
+        self.assertTrue(any("silence" in p for p in cb.evaluate(self.bot)))
+        card.write_text(text.replace("## Anti-jobs", "## Other"))
+        self.assertTrue(any("Anti-jobs" in p for p in cb.evaluate(self.bot)))
+        card.write_text(text)
+        cases = self.bot / "tests" / "cases.json"
+        data = json.loads(cases.read_text())
+        data["cases"] = data["cases"][:2]
+        cases.write_text(json.dumps(data))
+        self.assertTrue(any("3 golden" in p for p in cb.evaluate(self.bot)))
+        data["cases"] = [{"id": "a", "prompt": "p", "must": [], "must_not": []}] * 3
+        cases.write_text(json.dumps(data))
+        self.assertTrue(any("needs prompt, must and must_not" in p for p in cb.evaluate(self.bot)))
+        (self.bot / "RUNBOOK.md").unlink()
+        self.assertTrue(any("RUNBOOK" in p for p in cb.evaluate(self.bot)))
+
+    def test_eval_flags_a_secret_value_but_not_the_word(self):
+        fill(self.out)
+        self.assertEqual(cb.evaluate(self.bot), [])  # the template text says "No secrets, tokens"
+        card = self.bot / "bot.md"
+        card.write_text(card.read_text() + "\nOPENAI_API_KEY=abcd1234efgh5678\n")
+        self.assertTrue(any("secret value" in p for p in cb.evaluate(self.bot)))
+
+    def test_eval_rejects_secret_values_listed_as_required_secrets(self):
+        fill(self.out)
+        meta_path = self.bot / "bot.json"
+        meta = json.loads(meta_path.read_text())
+        meta["required_secrets"] = ["API_KEY=abc123"]
+        meta_path.write_text(json.dumps(meta))
+        self.assertTrue(any("names only" in p for p in cb.evaluate(self.bot)))
+
+    def test_export_needs_a_finished_bot_unless_drafts_are_allowed(self):
+        with self.assertRaises(cb.BuildError):
+            cb.export(self.bot, ["grok"], self.out)
+        files, notes = cb.export(self.bot, ["grok"], self.out, allow_drafts=True)
+        self.assertTrue((self.out / ".grok/agents/explainer-reels.md").is_file())
+        self.assertIn("Not published", notes[0])
+        self.assertIn("files, network", notes[0])
+
+    def test_export_from_one_canonical_definition_gives_every_provider_the_same_instructions(self):
+        fill(self.out)
+        cb.export(self.bot, list(cb.PROVIDERS), self.out)
+        body = (self.bot / "bot.md").read_text()
+        for rel in (".claude/agents/explainer-reels.md", ".cursor/agents/explainer-reels.md", ".grok/agents/explainer-reels.md",
+                    "exports/chatgpt/explainer-reels.md", "exports/gemini/explainer-reels.md"):
+            self.assertIn(body, (self.out / rel).read_text(), rel)
+        gpt = (self.out / "exports/chatgpt/explainer-reels.md").read_text()
+        self.assertIn("does not publish a custom GPT", gpt)
+        self.assertIn("Conversation starters", gpt)
+        self.assertIn("does not publish a Gem", (self.out / "exports/gemini/explainer-reels.md").read_text())
+
+    def test_export_refuses_a_folder_that_is_not_a_bot(self):
+        with self.assertRaises(cb.BuildError):
+            cb.export(self.out, ["grok"], self.out, allow_drafts=True)
+
+    def test_extend_adds_a_numbered_stage_and_bumps_the_version(self):
+        version = cb.extend(self.bot, "subtitles", after="script")
+        self.assertEqual(version, "0.2.0")
+        stages = [l for l in (self.bot / "bot.md").read_text().splitlines() if l.startswith("### ")]
+        self.assertEqual(stages, ["### 1. Research", "### 2. Script", "### 3. Subtitles", "### 4. Edit", "### 5. QA"])
+        self.assertEqual(json.loads((self.bot / "bot.json").read_text())["stages"], ["research", "script", "subtitles", "edit", "QA"])
+        self.assertTrue(cb.check([self.bot]), "the new stage has a fill-in marker")
+
+    def test_extend_refuses_duplicates_and_unknown_anchors(self):
+        with self.assertRaises(cb.BuildError):
+            cb.extend(self.bot, "script")
+        with self.assertRaises(cb.BuildError):
+            cb.extend(self.bot, "x1", after="nope")
+        with self.assertRaises(cb.BuildError):
+            cb.extend(self.bot, "  ")
+
+    def test_extend_keeps_filled_in_stage_text(self):
+        fill(self.out)
+        card = self.bot / "bot.md"
+        card.write_text(card.read_text().replace(FILLED, "Real script stage text.", 1))
+        cb.extend(self.bot, "review", after="research")
+        self.assertIn(FILLED, card.read_text())
+        self.assertEqual(sum(1 for l in card.read_text().splitlines() if l.startswith("### ")), 5)
+
+    def test_cli_eval_export_and_extend(self):
+        run = lambda *a: subprocess.run([sys.executable, str(TOOL), *map(str, a)], capture_output=True, text=True)
+        self.assertEqual(run("eval", self.bot).returncode, 1)
+        self.assertEqual(run("extend", self.bot, "--stage", "qa review").returncode, 0)
+        self.assertEqual(run("export", self.bot, "--for", "grok", "--out", self.out).returncode, 2)
+        self.assertEqual(run("export", self.bot, "--for", "grok", "--out", self.out, "--allow-drafts").returncode, 0)
+        fill(self.out)
+        r = run("eval", self.bot)
+        self.assertEqual(r.returncode, 0, r.stdout)
 
 
 if __name__ == "__main__":

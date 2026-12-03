@@ -10,8 +10,8 @@ import tagstore  # noqa: E402
 SCRIPT = ROOT / "installer" / "manage.py"
 
 
-def run(tags_file, *args, ok=True):
-    env = dict(os.environ, AI_KIT_TAGS_FILE=str(tags_file))
+def run(tags_file, *args, ok=True, env_extra=None):
+    env = dict(os.environ, AI_KIT_TAGS_FILE=str(tags_file), **(env_extra or {}))
     r = subprocess.run(["python3", str(SCRIPT), "--tags-file", str(tags_file), *map(str, args)], text=True, capture_output=True, env=env)
     if ok and r.returncode:
         raise AssertionError(r.stdout + r.stderr)
@@ -111,6 +111,99 @@ class CliTests(unittest.TestCase):
         run(self.tags, "tags", "add", "Bad Id", ok=False)
         run(self.tags, "tags", "add", ok=False)
         self.assertFalse(self.tags.exists())
+
+
+class NamespaceTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.tags = self.dir / "tags.json"
+        self.project = self.dir / "project"
+        (self.project / ".ai").mkdir(parents=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_dotted_ids_validate(self):
+        for good in ("sohrab.creator.explainer-video", "team.marketing.campaign-launch", "project-x.customer-demo.prepare", "web-frontend", "a.b.c.d.e"):
+            self.assertEqual(tagstore.validate({"id": good})["id"], good)
+        for bad in ("a..b", ".a", "a.", "Sohrab.x", "a.b.c.d.e.f", "a b.c", "a/b", "-a.b", "a." + "x" * 41, "x." * 49 + "x"):
+            with self.assertRaises(tagstore.TagError):
+                tagstore.validate({"id": bad})
+
+    def test_metadata_is_validated_and_defaulted(self):
+        tag = tagstore.validate({"id": "a1", "description": "  multi \n line ", "aliases": ["make a bot"], "version": "2.1.0"})
+        self.assertEqual((tag["description"], tag["aliases"], tag["version"]), ("multi line", ["make a bot"], "2.1.0"))
+        self.assertEqual(tagstore.validate({"id": "a1"})["version"], "1.0.0")
+        with self.assertRaises(tagstore.TagError):
+            tagstore.validate({"id": "a1", "version": "latest"})
+        with self.assertRaises(tagstore.TagError):
+            tagstore.validate({"id": "a1", "requires": ["Bad Id"]})
+        with self.assertRaises(tagstore.TagError):
+            tagstore.validate({"id": "a1", "provenance": {"k": 5}})
+
+    def test_install_by_namespaced_tag_and_gate_notice(self):
+        run(self.tags, "tags", "add", "sohrab.creator.explainer-video", "--pack", "frontend", "--gate", "publishing", "--gate", "asset rights")
+        out = run(self.tags, "plan", self.project, "@sohrab.creator.explainer-video").stdout
+        self.assertIn("needs a human to approve: publishing, asset rights", out)
+        self.assertIn("frontend", out)
+
+    def test_find_resolves_plain_words_through_aliases_and_descriptions(self):
+        run(self.tags, "tags", "add", "sohrab.creator.explainer-video", "--alias", "make a grok bot for explainer reels",
+            "--description", "Makes short explainer videos end to end")
+        out = run(self.tags, "tags", "find", "grok", "bot", "explainer", "reels").stdout
+        self.assertEqual(out.splitlines()[0].split()[0], "sohrab.creator.explainer-video")
+        self.assertIn("No tag matches", run(self.tags, "tags", "find", "zzzz", "qqqq").stdout)
+        self.assertNotEqual(run(self.tags, "tags", "find", ok=False).returncode, 0)
+
+    def test_project_scope_overrides_user_and_user_overrides_org(self):
+        org = self.dir / "org.json"
+        org.write_text(json.dumps({"tags": [{"id": "team.x.y", "skills": ["org-skill"]}]}))
+        run(self.tags, "tags", "add", "team.x.y", "--skill", "user-skill")
+        env = {"AI_KIT_ORG_TAGS_FILE": str(org)}
+        out = run(self.tags, "tags", "show", "team.x.y", env_extra=env)
+        self.assertIn("overrides the org", out.stdout)
+        self.assertEqual(json.loads(out.stdout.split("\n", 1)[1])["source"], "user")
+        (self.project / ".ai" / "action-tags.json").write_text(json.dumps({"tags": [{"id": "team.x.y", "skills": ["project-skill"]}]}))
+        plan = run(self.tags, "plan", self.project, "@team.x.y", env_extra=env)
+        self.assertIn("project-skill", plan.stdout)
+        self.assertNotIn("user-skill", plan.stdout.split("Recommended skills")[-1])
+        self.assertIn("the project tag @team.x.y overrides the user one", plan.stdout)
+
+    def test_project_scope_add_writes_only_that_file(self):
+        run(self.tags, "tags", "add", "proj.a.b", "--scope", "project", "--project", self.project, "--skill", "s1")
+        self.assertTrue((self.project / ".ai" / "action-tags.json").is_file())
+        self.assertFalse(self.tags.exists())
+        self.assertIn("proj.a.b", run(self.tags, "tags", "--project", self.project).stdout)
+        run(self.tags, "tags", "add", "x.y.z", "--scope", "project", ok=False)
+
+    def test_requires_expand_first_and_dedupe(self):
+        run(self.tags, "tags", "add", "base.setup.install", "--pack", "frontend")
+        run(self.tags, "tags", "add", "app.feature.build", "--pack", "review-loop", "--requires", "base.setup.install", "--skill", "s2")
+        out = run(self.tags, "plan", self.project, "@app.feature.build", "@base.setup.install").stdout
+        self.assertEqual(out.count("Resolved packs:"), 1)
+        resolved = [l for l in out.splitlines() if l.startswith("Resolved packs")][0]
+        self.assertLess(resolved.index("frontend"), resolved.index("review-loop"))
+
+    def test_requires_cycle_and_unknown_requirement_are_errors(self):
+        run(self.tags, "tags", "add", "cyc.a.x", "--skill", "s", "--requires", "cyc.b.x")
+        run(self.tags, "tags", "add", "cyc.b.x", "--skill", "s", "--requires", "cyc.a.x")
+        r = run(self.tags, "plan", self.project, "@cyc.a.x", ok=False)
+        self.assertIn("cycle", r.stdout + r.stderr)
+        run(self.tags, "tags", "add", "lonely.a.x", "--skill", "s", "--requires", "does.not.exist")
+        r = run(self.tags, "plan", self.project, "@lonely.a.x", ok=False)
+        self.assertIn("Unknown action tag", r.stdout + r.stderr)
+
+    def test_restore_undoes_one_change_and_toggles(self):
+        run(self.tags, "tags", "add", "keep.me.now", "--skill", "s1")
+        run(self.tags, "tags", "add", "second.tag.x", "--skill", "s1")
+        self.assertIn("second.tag.x", run(self.tags, "tags").stdout)
+        run(self.tags, "tags", "restore")
+        self.assertNotIn("second.tag.x", run(self.tags, "tags").stdout)
+        run(self.tags, "tags", "restore")
+        self.assertIn("second.tag.x", run(self.tags, "tags").stdout)
+        fresh = self.dir / "fresh.json"
+        run(fresh, "tags", "restore", ok=False)
 
 
 if __name__ == "__main__":

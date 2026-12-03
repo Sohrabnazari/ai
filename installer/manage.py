@@ -47,23 +47,29 @@ def catalog():
     return result
 
 TAGS_FILE = None  # set from --tags-file; otherwise AI_KIT_TAGS_FILE or the default user file
+PROJECT_DIR = None  # the install target, so its own .ai/action-tags.json joins the registries
 
-def action_tags():
-    """Built-in tags overlaid with the user's own tags. A user tag with a built-in id overrides it."""
+def action_tags(project=None):
+    """Registries in precedence order, lowest first: built-in, org, user, project. A later one overrides an earlier one
+    with the same id and says so; nothing is replaced silently."""
     catalog_file = read(ROOT / "registry/action-tags.json")
-    tags = {tag["id"]: dict(tag, source="built-in", external=[], provides={}) for tag in catalog_file["tags"]}
-    try:
-        mine = tagstore.load(tagstore.user_path(TAGS_FILE))
-    except tagstore.TagError as error:
-        raise Error("User tags file: " + str(error))
-    for tag in mine:
-        if tag["id"] in tags:
-            print("Note: your tag @" + tag["id"] + " overrides the built-in one.")
-        tags[tag["id"]] = dict(tag, source="user")
+    tags = {tag["id"]: dict(tag, source="built-in", external=[], provides={}, aliases=[], requires=[], approval_gates=[],
+                            risk=[], verification=[], version="1.0.0", description="", provenance={})
+            for tag in catalog_file["tags"]}
+    for scope, path in tagstore.scope_paths(project or PROJECT_DIR, TAGS_FILE):
+        try:
+            mine = tagstore.load(path)
+        except tagstore.TagError as error:
+            raise Error(scope + " tags file: " + str(error))
+        for tag in mine:
+            if tag["id"] in tags:
+                print("Note: the " + scope + " tag @" + tag["id"] + " overrides the " + tags[tag["id"]]["source"] + " one.")
+            tags[tag["id"]] = dict(tag, source=scope)
     return tags
 
-def expand_tags(requested):
-    """Replace @tag entries with the packs of that action tag, keeping order and removing duplicates."""
+def expand_tags(requested, _seen=None):
+    """Replace @tag entries with the packs of that action tag, keeping order and removing duplicates.
+    A tag may require other tags; they are expanded first and a cycle is an error."""
     tags = None
     external_commands = []
     packs, recommended_skills = [], []
@@ -81,8 +87,18 @@ def expand_tags(requested):
             if missing:
                 raise Error("Action tag @" + tag["id"] + " lists packs this kit does not have: " + ", ".join(missing)
                             + " (build them with tools/capability_builder.py, or remove them from the tag)")
-            expanded = tag["packs"]
+            expanded = list(tag["packs"])
+            seen = (_seen or []) + [tag["id"]]
+            for needed in tag.get("requires", []):
+                if needed in seen:
+                    raise Error("Action tags require each other in a cycle: " + " -> ".join(seen + [needed]))
+                sub_packs, sub_skills, sub_external = expand_tags(["@" + needed], seen)
+                expanded = sub_packs + expanded
+                recommended_skills.extend(sub_skills)
+                external_commands.extend(sub_external)
             recommended_skills.extend(tag["skills"])
+            if tag.get("approval_gates"):
+                print("Note: @" + tag["id"] + " needs a human to approve: " + ", ".join(tag["approval_gates"]) + ".")
             for ext in tag.get("external", []):
                 external_commands.append("npx skills add " + ext["source"] + " --skill " + ext["skill"] + " -y -a claude-code")
             provided = tag.get("provides") or {}
@@ -459,20 +475,42 @@ def rollback(target):
     print("Rolled back " + str(folder))
 
 def handle_tags(args):
-    path = tagstore.user_path(TAGS_FILE)
+    project = args.project.resolve() if args.project else None
+    if args.scope == "project":
+        if not project:
+            raise Error("--scope project needs --project DIR")
+        path = project / ".ai" / "action-tags.json"
+    else:
+        path = tagstore.user_path(TAGS_FILE)
+    words = args.tag_id
     try:
         if args.action == "list":
-            for tag in action_tags().values():
+            for tag in action_tags(project).values():
                 extra = ", ".join(tag["packs"] + [e["skill"] for e in tag.get("external", [])])
-                print(tag["id"].ljust(22) + tag["status"].ljust(11) + tag["source"].ljust(10) + extra)
+                print(tag["id"].ljust(36) + tag["status"].ljust(11) + tag["source"].ljust(10) + extra)
             print("Your tags file: " + str(path))
             return
-        if not args.tag_id:
-            raise Error("tags " + args.action + " needs a tag id")
+        if args.action == "find":
+            if not words:
+                raise Error("tags find needs words, for example: tags find explainer video bot")
+            hits = tagstore.find(list(action_tags(project).values()), " ".join(words))
+            if not hits:
+                print("No tag matches. Create one: tags add <id> ... or tools/capability_builder.py new bot ...")
+            for tag in hits[:8]:
+                print(tag["id"].ljust(36) + tag["source"].ljust(10) + (tag.get("description") or tag["name"])[:80])
+            return
+        if args.action == "restore":
+            if not tagstore.restore(path):
+                raise Error("There is no earlier version of " + str(path))
+            print("Restored the previous version of " + str(path) + " (run again to undo the restore)")
+            return
+        if len(words) != 1:
+            raise Error("tags " + args.action + " needs exactly one tag id")
+        tag_id = words[0]
         if args.action == "show":
-            tag = action_tags().get(args.tag_id)
+            tag = action_tags(project).get(tag_id)
             if tag is None:
-                raise Error("Unknown action tag: " + args.tag_id)
+                raise Error("Unknown action tag: " + tag_id)
             print(json.dumps(tag, indent=2))
             return
         if args.action == "add":
@@ -480,8 +518,12 @@ def handle_tags(args):
             for item in args.external:
                 source, _, skill = item.partition(":")
                 external.append({"source": source, "skill": skill})
-            tag = tagstore.add(path, {"id": args.tag_id, "name": args.name, "domain": args.domain, "status": args.status,
-                                      "packs": args.pack, "skills": args.skill, "external": external, "gaps": args.gap},
+            tag = tagstore.add(path, {"id": tag_id, "name": args.name, "domain": args.domain, "status": args.status,
+                                      "description": args.description, "version": args.version, "aliases": args.alias,
+                                      "requires": args.requires, "approval_gates": args.gate, "risk": args.risk,
+                                      "verification": args.verify, "packs": args.pack, "skills": args.skill,
+                                      "external": external, "gaps": args.gap,
+                                      "provenance": {"created_with": "installer/manage.py tags add"}},
                                merge=args.merge)
             missing = [p for p in tag["packs"] if p not in catalog()]
             print("Saved @" + tag["id"] + " in " + str(path))
@@ -489,9 +531,9 @@ def handle_tags(args):
                 print("Note: these packs are not in this kit yet and will block install until they exist: " + ", ".join(missing))
             return
         if args.action == "remove":
-            if not tagstore.remove(path, args.tag_id):
-                raise Error("No such tag in your file (built-in tags cannot be removed): " + args.tag_id)
-            print("Removed @" + args.tag_id + " from " + str(path))
+            if not tagstore.remove(path, tag_id):
+                raise Error("No such tag in that file (built-in tags cannot be removed): " + tag_id)
+            print("Removed @" + tag_id + " from " + str(path))
     except tagstore.TagError as error:
         raise Error(str(error))
 
@@ -505,8 +547,17 @@ def main():
         command.add_argument("--provider", choices=("claude",), required=(name == "attach"))
         command.add_argument("--apply", action="store_true")
     tags_cmd = sub.add_parser("tags", help="list, show, add or remove action tags (your own tags live in a user file)")
-    tags_cmd.add_argument("action", nargs="?", choices=("list", "show", "add", "remove"), default="list")
-    tags_cmd.add_argument("tag_id", nargs="?")
+    tags_cmd.add_argument("action", nargs="?", choices=("list", "show", "add", "remove", "find", "restore"), default="list")
+    tags_cmd.add_argument("tag_id", nargs="*", help="a tag id (show, add, remove) or words to look for (find)")
+    tags_cmd.add_argument("--description")
+    tags_cmd.add_argument("--version")
+    tags_cmd.add_argument("--alias", action="append", default=[], help="plain-language name that resolves to this tag (repeatable)")
+    tags_cmd.add_argument("--requires", action="append", default=[], help="another tag this one expands first (repeatable)")
+    tags_cmd.add_argument("--gate", action="append", default=[], help="something a human must approve (repeatable)")
+    tags_cmd.add_argument("--risk", action="append", default=[])
+    tags_cmd.add_argument("--verify", action="append", default=[], help="a check that proves the result (repeatable)")
+    tags_cmd.add_argument("--scope", choices=("user", "project"), default="user", help="which of your files to write")
+    tags_cmd.add_argument("--project", type=Path, help="the project folder, for --scope project and for listing its tags")
     tags_cmd.add_argument("--name")
     tags_cmd.add_argument("--domain")
     tags_cmd.add_argument("--status")
@@ -521,8 +572,10 @@ def main():
     rollback_command = sub.add_parser("rollback")
     rollback_command.add_argument("target", type=Path)
     args = parser.parse_args()
-    global TAGS_FILE
+    global TAGS_FILE, PROJECT_DIR
     TAGS_FILE = args.tags_file
+    if args.command in ("plan", "install", "attach"):
+        PROJECT_DIR = args.target.resolve()
     if args.command == "tags":
         handle_tags(args)
         return

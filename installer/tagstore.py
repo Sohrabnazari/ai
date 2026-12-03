@@ -11,11 +11,15 @@ import re
 import tempfile
 from pathlib import Path
 
-ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
+SEGMENT = r"[a-z0-9][a-z0-9-]{0,39}"
+# A flat id ("web-frontend") or a dotted namespaced id ("sohrab.creator.explainer-video", up to five segments).
+ID_RE = re.compile(rf"^{SEGMENT}(?:\.{SEGMENT}){{0,4}}$")
+MAX_ID = 100
 SKILL_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 SOURCE_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
-LIST_FIELDS = ("packs", "skills", "gaps")
-PROVIDES = ("bots", "agents", "skills")
+LIST_FIELDS = ("packs", "skills", "gaps", "aliases", "approval_gates", "risk", "verification", "requires")
+PROVIDES = ("bots", "agents", "skills", "workflows", "packs")
+SCOPES = ("built-in", "org", "user", "project")
 
 
 class TagError(ValueError):
@@ -36,8 +40,8 @@ def validate(tag: dict) -> dict:
     if not isinstance(tag, dict):
         raise TagError("a tag must be an object")
     tag_id = tag.get("id")
-    if not isinstance(tag_id, str) or not ID_RE.match(tag_id):
-        raise TagError("tag id must match [a-z0-9][a-z0-9-]{0,39}")
+    if not isinstance(tag_id, str) or len(tag_id) > MAX_ID or not ID_RE.match(tag_id):
+        raise TagError("tag id must be lowercase letters, digits and hyphens, optionally dot-separated like sohrab.creator.explainer-video")
     out = {"id": tag_id, "name": str(tag.get("name") or tag_id)[:80], "domain": str(tag.get("domain") or "custom")[:40],
            "status": str(tag.get("status") or "custom")[:20]}
     for field in LIST_FIELDS:
@@ -48,6 +52,18 @@ def validate(tag: dict) -> dict:
     for name in out["packs"] + out["skills"]:
         if not SKILL_RE.match(name):
             raise TagError(f"not a valid pack or skill name: {name}")
+    for name in out["requires"]:
+        if not ID_RE.match(name):
+            raise TagError(f"requires must list tag ids: {name}")
+    out["aliases"] = [a[:80] for a in out["aliases"]]
+    out["version"] = str(tag.get("version") or "1.0.0")[:20]
+    if not re.match(r"^\d+\.\d+\.\d+$", out["version"]):
+        raise TagError("version must look like 1.0.0")
+    out["description"] = " ".join(str(tag.get("description") or "").split())[:600]
+    prov = tag.get("provenance", {})
+    if not isinstance(prov, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in prov.items()):
+        raise TagError("provenance must be an object of text values")
+    out["provenance"] = {k: v[:200] for k, v in prov.items()}
     external = tag.get("external", [])
     if not isinstance(external, list):
         raise TagError("external must be a list")
@@ -62,7 +78,7 @@ def validate(tag: dict) -> dict:
         raise TagError("provides may only hold bots, agents, skills")
     out["provides"] = {}
     for key, values in provides.items():
-        if not isinstance(values, list) or not all(isinstance(v, str) and SKILL_RE.match(v) for v in values):
+        if not isinstance(values, list) or not all(isinstance(v, str) and (SKILL_RE.match(v) or ID_RE.match(v)) for v in values):
             raise TagError(f"provides.{key} must be a list of names")
         out["provides"][key] = list(dict.fromkeys(values))
     return out
@@ -82,6 +98,9 @@ def load(path: Path) -> list[dict]:
 
 def save(path: Path, tags: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_file():
+        backup = path.with_name(path.name + ".bak")
+        backup.write_bytes(path.read_bytes())  # one level of undo: `tags restore`
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tags-", suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf-8") as handle:
         json.dump({"tags": tags}, handle, indent=2)
@@ -121,3 +140,40 @@ def remove(path: Path, tag_id: str) -> bool:
         return False
     save(path, kept)
     return True
+
+
+def restore(path: Path) -> bool:
+    """Put the previous version of the user file back (one level)."""
+    backup = path.with_name(path.name + ".bak")
+    if not backup.is_file():
+        return False
+    data = backup.read_bytes()
+    current = path.read_bytes() if path.is_file() else None
+    path.write_bytes(data)
+    if current is not None:
+        backup.write_bytes(current)  # restoring twice toggles back
+    return True
+
+
+def scope_paths(project: str | os.PathLike | None = None, user_file: str | os.PathLike | None = None) -> list[tuple[str, Path]]:
+    """Registries in precedence order, lowest first: org, user, project. The built-in catalog is loaded separately."""
+    paths = []
+    org = os.environ.get("AI_KIT_ORG_TAGS_FILE")
+    if org:
+        paths.append(("org", Path(org).expanduser()))
+    paths.append(("user", user_path(user_file)))
+    if project:
+        paths.append(("project", Path(project) / ".ai" / "action-tags.json"))
+    return paths
+
+
+def find(tags: list[dict], text: str) -> list[dict]:
+    """Rank tags against plain words: id, name, aliases and description. No matches returns an empty list."""
+    words = [w for w in re.split(r"[^a-z0-9]+", text.lower()) if len(w) > 2]
+    scored = []
+    for tag in tags:
+        fields = [(tag["id"].lower(), 3), (tag["name"].lower(), 3), (" ".join(tag.get("aliases", [])).lower(), 3), (tag.get("description", "").lower(), 1)]
+        score = sum(weight for word in words for field, weight in fields if word in field)
+        if score:
+            scored.append((score, tag))
+    return [t for _, t in sorted(scored, key=lambda x: (-x[0], x[1]["id"]))]
