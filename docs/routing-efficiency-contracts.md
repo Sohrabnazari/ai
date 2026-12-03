@@ -43,6 +43,8 @@ Rejection reasons: `billing_unknown`, `api_billing_not_allowed`, `entitlement_un
 - A bad event is rejected alone: missing, negative, boolean, float or non-finite numbers, unknown or content
   fields (prompt, response, transcript and similar), credential-like fields, or a naive timestamp. The batch
   continues.
+- `event_id` must have no leading or trailing whitespace, and event keys must be strings. Deduplication is
+  case-insensitive (casefold).
 - The first valid occurrence of an `event_id` counts. Later repeats are ignored and counted. A repeat whose
   content differs is also counted as a conflict.
 - Only events matching the allowance provider and `billing_mode`, inside `[window_start, window_end)`, count.
@@ -50,6 +52,8 @@ Rejection reasons: `billing_unknown`, `api_billing_not_allowed`, `entitlement_un
 - Output: remaining units, utilization, burn rate per hour, projected exhaustion time, and a decision of
   `allow`, `warn` or `block`. Warn is at `warn_utilization` (inclusive). Block is at `block_utilization`
   (inclusive). A projection that exhausts before the window ends warns.
+- When remaining units reach zero or below, the reason `allowance_exhausted` is added and the decision is
+  `block`. `remaining_units` can be negative when usage is over the limit.
 - Fail closed. A missing allowance, a missing total, an `unknown` source or confidence, a stale or future
   observation, a window that has not started, or a closed window each blocks.
 
@@ -64,6 +68,8 @@ explanation. Aliases come from the `claude-code` provider in the registry. No mo
 
 - An unsupported requested alias, or an unsupported current alias, returns `blocked`. There is no provider
   switch.
+- A requested alias whose tier is below the risk floor (high and critical resolve to `advanced`, from
+  `claude-routing-policy.json`) returns `blocked`, with the reason in the explanation. This matches `route_task`.
 - Mid-session upgrade guard: if the session is mid-session and the prompt cache is warm, an upgrade to a higher
   tier is `refused` and the current alias is kept. The exception is an explicit `saving_claim`
   (`estimated_saving_usd`, `cache_rebuild_cost_usd`, `justification`) whose saving is strictly above the rebuild
@@ -91,8 +97,10 @@ idle gap.
 - Tasks in one batch never conflict. Conflicts are: owner paths that overlap under their access modes
   (`exclusive_write` conflicts with any overlap, `shared_read` with another `shared_read` does not), a shared
   side-effect key (lockfile, migration, port), or unknown ownership.
+- Owner paths must have no leading or trailing whitespace, in the path or any segment. Comparison is
+  case-insensitive (casefold). Side-effect keys are trimmed and casefolded before comparison.
 - Unknown ownership is an empty or null `owner_files`. Such a task runs alone and is never grouped.
-- `depends_on` is rejected, not ordered. A sequence must be laid out by the caller.
+- `depends_on` is rejected, not ordered, unless it is absent, null, or an empty list. A sequence must be laid out by the caller.
 - Ordering is deterministic (input order, first fit per round). Each round places at least one task, so the
   plan terminates. Every deferral records its reason and what it was blocked by.
 
@@ -123,7 +131,7 @@ tests.
 
 ## Tests
 
-`tests/platform/test_routing_efficiency_contracts.py`: 79 unittest tests covering the invariants above and the
+`tests/platform/test_routing_efficiency_contracts.py`: 103 unittest tests covering the invariants above and the
 failure paths. The schema-validation tests run when `jsonschema` is importable and are skipped otherwise.
 
 Run: `python3 -m unittest tests/platform/test_routing_efficiency_contracts.py`
@@ -149,4 +157,8 @@ Run: `python3 -m unittest tests/platform/test_routing_efficiency_contracts.py`
   registry are synthetic or operator assumptions. They are not verified provider facts.
 - Whether cache reads count against the subscription allowance is unknown. The example weights count them in
   full, which is conservative. Operators should set this from the native source.
+- Symlink escapes are not rejected by the pure path normaliser. Paths are checked lexically only. A caller that
+  needs filesystem safety must resolve paths itself.
+- Case-insensitive filesystems are handled by casefold comparison of the strings. The filesystem itself is
+  never read.
 - Depends-on ordering, provider-side model IDs, and the native allowance source are not defined here.

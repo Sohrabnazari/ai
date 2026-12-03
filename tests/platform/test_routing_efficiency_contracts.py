@@ -2,6 +2,7 @@ import copy
 import json
 import sys
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -293,10 +294,14 @@ class UsageReconciliationTests(unittest.TestCase):
         self.assertEqual(out["counts"]["out_of_window"], 1)
 
     def test_warn_threshold_is_inclusive(self):
+        # now is 6 days into the window: projected exhaustion (Dec 9) falls after the window end, so only
+        # the utilization threshold can produce the warn
         out = rec.reconcile_usage([event("e1", input_tokens=3750000, output_tokens=0)],
-                                  allowance=REGISTRY["allowance"], now=NOW)
+                                  allowance=allowance(observed_at="2026-12-06T23:00:00Z"),
+                                  now="2026-12-07T00:00:00Z")
         self.assertEqual(out["utilization"], 0.75)
         self.assertEqual(out["decision"], "warn")
+        self.assertEqual(out["reasons"], ["utilization_at_or_above_warn"])
 
     def test_block_threshold_is_inclusive_and_just_below_warns(self):
         at = rec.reconcile_usage([event("e1", input_tokens=4500000, output_tokens=0)],
@@ -336,7 +341,8 @@ class UsageReconciliationTests(unittest.TestCase):
                                   allowance=REGISTRY["allowance"], now="2026-12-03T09:00:00Z")
         self.assertAlmostEqual(out["burn_rate_units_per_hour"], 1000000 / 57)
         self.assertEqual(out["decision"], "allow")
-        self.assertGreater(out["projected_exhaustion_at"], "2026-12-08T00:00:00")
+        projected = datetime.fromisoformat(out["projected_exhaustion_at"])
+        self.assertGreater(projected, datetime(2026, 12, 8, tzinfo=timezone.utc))
 
     def test_projection_before_window_end_warns(self):
         out = rec.reconcile_usage([event("e1", input_tokens=3000000, output_tokens=0)],
@@ -573,6 +579,127 @@ class SubagentPlanTests(unittest.TestCase):
     def test_batch_plan_validates_against_schema(self):
         out = rec.plan_subagent_batches([self.task("a", ["src"]), self.task("b", ["src/x"])], registry=REGISTRY)
         check_schema("subagent-batch-plan", out)
+
+
+class ReviewRegressionTests(unittest.TestCase):
+    # Regression tests for the independent review of 6dbe4c0. Each fails before its fix.
+
+    # defect 1: risk floor is enforced for requested aliases
+    def test_requested_alias_below_risk_floor_is_blocked(self):
+        out = rec.route_claude(task(kind="architecture", risk="high"), requested_alias="haiku", registry=REGISTRY)
+        self.assertEqual(out["decision"], "blocked")
+        self.assertIsNone(out["alias"])
+        self.assertIn("risk floor", out["explanation"])
+        self.assertIn("requested_alias_below_risk_floor:haiku<advanced", out["matched_rules"])
+
+    def test_critical_exploration_cannot_request_haiku(self):
+        out = rec.route_claude(task(risk="critical"), requested_alias="haiku", registry=REGISTRY)
+        self.assertEqual(out["decision"], "blocked")
+        route = rec.route_task(task(risk="critical"), registry=REGISTRY)
+        self.assertEqual(route["model"], "opus")
+
+    def test_requested_alias_at_or_above_floor_is_routed(self):
+        out = rec.route_claude(task(risk="critical"), requested_alias="opus", registry=REGISTRY)
+        self.assertEqual((out["decision"], out["alias"]), ("routed", "opus"))
+
+    # defect 2: owner paths are canonical and compared case-insensitively
+    def test_owner_path_with_surrounding_whitespace_is_rejected(self):
+        for bad in (" src/ui", "src/ui ", "src/ui/ ", "src/ ui"):
+            with self.assertRaises(rec.ContractError):
+                rec.plan_subagent_batches([{"id": "a", "owner_files": [bad]}], registry=REGISTRY)
+
+    def test_owner_paths_differing_only_in_case_serialize(self):
+        out = rec.plan_subagent_batches([{"id": "a", "owner_files": ["src/UI"]},
+                                         {"id": "b", "owner_files": ["src/ui/Button.tsx"]}],
+                                        max_concurrency=2, registry=REGISTRY)
+        self.assertEqual(out["batch_count"], 2)
+
+    # defect 3: side-effect keys are trimmed and case-insensitive
+    def test_side_effect_keys_trimmed_and_casefolded_serialize(self):
+        lock = rec.plan_subagent_batches([{"id": "a", "owner_files": ["x.py"], "side_effects": ["lockfile"]},
+                                          {"id": "b", "owner_files": ["y.py"], "side_effects": ["lockfile "]}],
+                                         max_concurrency=2, registry=REGISTRY)
+        port = rec.plan_subagent_batches([{"id": "a", "owner_files": ["x.py"], "side_effects": ["port:3000"]},
+                                          {"id": "b", "owner_files": ["y.py"], "side_effects": ["Port:3000"]}],
+                                         max_concurrency=2, registry=REGISTRY)
+        self.assertEqual(lock["batch_count"], 2)
+        self.assertEqual(port["batch_count"], 2)
+
+    # defect 4: event ids are canonical and deduplicated case-insensitively
+    def test_event_id_with_surrounding_whitespace_is_rejected(self):
+        out = rec.reconcile_usage([event(" e1"), event("e2")], allowance=REGISTRY["allowance"], now=NOW)
+        self.assertEqual(out["counts"]["rejected"], 1)
+        self.assertEqual(out["counts"]["counted"], 1)
+
+    def test_event_ids_differing_only_in_case_are_duplicates(self):
+        out = rec.reconcile_usage([event("e1"), event("E1")], allowance=REGISTRY["allowance"], now=NOW)
+        self.assertEqual(out["counts"]["counted"], 1)
+        self.assertEqual(out["counts"]["duplicates_ignored"], 1)
+
+    # defect 5: non-string event keys reject only that event
+    def test_non_string_event_key_rejects_only_that_event(self):
+        bad = event("bad")
+        bad[1] = "x"
+        out = rec.reconcile_usage([bad, event("ok")], allowance=REGISTRY["allowance"], now=NOW)
+        self.assertEqual(out["counts"]["rejected"], 1)
+        self.assertEqual(out["counts"]["counted"], 1)
+
+    # defect 6: non-string aliases fail closed instead of raising TypeError
+    def test_list_requested_alias_returns_blocked(self):
+        out = rec.route_claude(task(), requested_alias=["haiku"], registry=REGISTRY)
+        self.assertEqual(out["decision"], "blocked")
+
+    def test_list_current_alias_returns_blocked(self):
+        out = rec.route_claude(task(), session={"current_alias": ["haiku"]}, registry=REGISTRY)
+        self.assertEqual(out["decision"], "blocked")
+
+    # defect 7: any non-empty depends_on is rejected, including falsy non-empty-looking values
+    def test_depends_on_any_non_empty_value_is_rejected(self):
+        for bad in (0, False, "", "b", {"x": 1}, ["b"]):
+            with self.assertRaises(rec.ContractError):
+                rec.plan_subagent_batches([{"id": "a", "owner_files": ["x.py"], "depends_on": bad}],
+                                          registry=REGISTRY)
+
+    def test_depends_on_absent_null_or_empty_list_is_allowed(self):
+        for ok in (None, []):
+            out = rec.plan_subagent_batches([{"id": "a", "owner_files": ["x.py"], "depends_on": ok}],
+                                            registry=REGISTRY)
+            self.assertEqual(out["task_count"], 1)
+
+
+class CoverageGapTests(unittest.TestCase):
+    def test_tier_below_required_reason_for_route_task(self):
+        out = rec.route_task(task(kind="architecture"), registry=REGISTRY)
+        self.assertIn({"provider_id": "claude-code", "model": "haiku", "reason": "tier_below_required"},
+                      out["rejected_candidates"])
+
+    def test_upgrade_guard_needs_mid_session_as_well_as_warm_cache(self):
+        out = rec.route_claude(task(kind="architecture"),
+                               session={"current_alias": "haiku", "mid_session": False, "prompt_cache_warm": True},
+                               registry=REGISTRY)
+        self.assertEqual((out["decision"], out["alias"]), ("routed", "opus"))
+
+    def test_event_before_window_start_is_excluded_and_blocks(self):
+        out = rec.reconcile_usage([event("early", timestamp="2026-11-30T10:00:00Z")],
+                                  allowance=allowance(observed_at="2026-11-29T20:00:00Z"),
+                                  now="2026-11-30T12:00:00Z")
+        self.assertEqual(out["counts"]["out_of_window"], 1)
+        self.assertEqual(out["counts"]["counted"], 0)
+        self.assertIn("window_not_started", out["reasons"])
+        self.assertEqual(out["decision"], "block")
+
+    def test_exhausted_allowance_blocks_at_and_over_limit(self):
+        at = rec.reconcile_usage([event("e1", input_tokens=5000000, output_tokens=0)],
+                                 allowance=REGISTRY["allowance"], now=NOW)
+        over = rec.reconcile_usage([event("e1", input_tokens=6000000, output_tokens=0)],
+                                   allowance=REGISTRY["allowance"], now=NOW)
+        self.assertEqual((at["decision"], at["reasons"]), ("block", ["allowance_exhausted"]))
+        self.assertEqual(over["remaining_units"], -1000000)
+        self.assertEqual(over["reasons"], ["allowance_exhausted"])
+
+    def test_empty_turns_raise(self):
+        with self.assertRaises(rec.ContractError):
+            rec.analyze_prompt_cache([], ttl_seconds=300, compact_at_tokens=1, clear_at_tokens=2)
 
 
 if __name__ == "__main__":

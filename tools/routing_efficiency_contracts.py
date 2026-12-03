@@ -339,6 +339,8 @@ def route_task(task: dict, *, allow_api_billing: bool = False, registry: dict | 
 def _clean_event(event) -> dict:
     if not isinstance(event, dict):
         raise ContractError("event must be an object")
+    if any(not isinstance(key, str) for key in event):
+        raise ContractError("event keys must be strings")
     _gate.reject_private(event)  # raises for credential-like fields
     if CONTENT_FIELDS & set(event):
         raise ContractError(f"event carries content fields {sorted(CONTENT_FIELDS & set(event))}")
@@ -346,8 +348,11 @@ def _clean_event(event) -> dict:
     missing = EVENT_FIELDS - set(event)
     if missing:
         raise ContractError(f"event is missing fields {sorted(missing)}")
+    event_id = _text(event["event_id"], "event_id")
+    if event_id != event_id.strip():
+        raise ContractError("event_id must not have leading or trailing whitespace")
     clean = {
-        "event_id": _text(event["event_id"], "event_id"),
+        "event_id": event_id,
         "provider": _text(event["provider"], "provider"),
         "model": _text(event["model"], "model"),
         "billing_mode": _choice(event["billing_mode"], _gate.BILLING, "billing_mode"),
@@ -392,12 +397,13 @@ def reconcile_usage(events: list, *, allowance: dict | None, now: str) -> dict:
             rejected.append({"index": index, "event_id": event_id if isinstance(event_id, str) else None,
                              "reason": str(exc)})
             continue
-        if clean["event_id"] in seen:
+        dedupe_key = clean["event_id"].casefold()
+        if dedupe_key in seen:
             duplicates += 1
-            if seen[clean["event_id"]] != clean:
+            if seen[dedupe_key] != clean:
                 conflicts += 1
             continue
-        seen[clean["event_id"]] = clean
+        seen[dedupe_key] = clean
         accepted.append(clean)
 
     counts = {"valid_unique": len(accepted), "counted": 0, "duplicates_ignored": duplicates,
@@ -458,6 +464,8 @@ def reconcile_usage(events: list, *, allowance: dict | None, now: str) -> dict:
             hours_left = max(remaining, 0) / burn
             metrics["projected_exhaustion_at"] = (now_dt + timedelta(hours=hours_left)).isoformat()
 
+    if total is not None and metrics["remaining_units"] <= 0:
+        reasons.append("allowance_exhausted")  # remaining_units may be negative when over the limit
     if reasons:
         decision = "block"
     elif metrics["utilization"] >= allowance["block_utilization"]:
@@ -508,13 +516,13 @@ def route_claude(task: dict, *, requested_alias: str | None = None, session: dic
     rules = list(cls["matched_rules"])
     rules.append(f"recommended_alias:{recommended}")
 
-    def result(decision: str, alias: str | None) -> dict:
+    def result(decision: str, alias: str | None, blocked_text: str | None = None) -> dict:
         tier = aliases[alias]["tier"] if alias else None
         effort = EFFORT_BY_TIER[tier] if tier else None
         if effort:
             rules.append(f"effort:{effort}")
         if decision == "blocked":
-            text = "Blocked: no supported alias to route to (fail closed); no provider switch."
+            text = blocked_text or "Blocked: no supported alias to route to (fail closed); no provider switch."
         elif decision == "refused":
             text = f"Refused upgrade; kept {alias}."
         else:
@@ -524,12 +532,20 @@ def route_claude(task: dict, *, requested_alias: str | None = None, session: dic
                 "resolved_model_id": None, "matched_rules": rules,
                 "explanation": f"{text} Rules: {'; '.join(rules)}."}
 
-    if requested_alias is not None and requested_alias not in aliases:
-        rules.append(f"unsupported_alias:{requested_alias}")
-        return result("blocked", None)
-    if current is not None and current not in aliases:
-        rules.append(f"unsupported_current_alias:{current}")
-        return result("blocked", None)
+    if requested_alias is not None and (not isinstance(requested_alias, str) or requested_alias not in aliases):
+        rules.append(f"unsupported_alias:{requested_alias!r}")
+        return result("blocked", None, "Blocked: requested alias is not a supported Claude alias (fail closed).")
+    if current is not None and (not isinstance(current, str) or current not in aliases):
+        rules.append(f"unsupported_current_alias:{current!r}")
+        return result("blocked", None, "Blocked: current alias is not supported (fail closed).")
+
+    floors, _ = _claude_policy()
+    floor = floors.get(cls["risk"])
+    if requested_alias and floor and TIER_RANK[aliases[requested_alias]["tier"]] < TIER_RANK[floor]:
+        rules.append(f"requested_alias_below_risk_floor:{requested_alias}<{floor}")
+        return result("blocked", None,
+                      f"Blocked: requested {requested_alias} is below the {floor} risk floor for "
+                      f"{cls['risk']} risk; no downgrade below the floor.")
 
     chosen = requested_alias or recommended
     if requested_alias:
@@ -639,7 +655,8 @@ def _plan_task(raw, index: int) -> dict:
         raise ContractError(f"task {index} must be an object")
     _no_unknown_keys(raw, TASK_PLAN_FIELDS, f"task {index}")
     task_id = _text(raw.get("id"), f"task {index} id")
-    if raw.get("depends_on"):
+    depends = raw.get("depends_on")
+    if depends is not None and not (isinstance(depends, list) and not depends):
         raise ContractError(f"task {task_id}: depends_on is not supported; sequence dependent tasks manually")
     owners_raw = raw.get("owner_files")
     if owners_raw is None:
@@ -648,16 +665,18 @@ def _plan_task(raw, index: int) -> dict:
         raise ContractError(f"task {task_id} owner_files must be a list or null")
     owners = []
     for path in owners_raw:
+        if not isinstance(path, str) or path != path.strip() or any(s != s.strip() for s in path.split("/")):
+            raise ContractError(f"task {task_id} owner_files must be canonical paths without surrounding whitespace: {path!r}")
         try:
-            owners.append(_ownership.normalize_repo_path(path))
+            owners.append(_ownership.normalize_repo_path(path).casefold())  # case-insensitive overlap
         except ValueError as exc:
             raise ContractError(f"task {task_id} owner_files: {exc}") from exc
     access = _choice(raw.get("access", "exclusive_write"), ACCESS_MODES, f"task {task_id} access")
     side_effects = raw.get("side_effects", [])
     if not isinstance(side_effects, list) or any(not isinstance(s, str) or not s.strip() for s in side_effects):
         raise ContractError(f"task {task_id} side_effects must be a list of non-empty strings")
-    return {"id": task_id, "owners": owners, "unknown": not owners, "access": access,
-            "side_effects": sorted(set(side_effects))}
+    keys = sorted({s.strip().casefold() for s in side_effects})  # trimmed and case-insensitive keys
+    return {"id": task_id, "owners": owners, "unknown": not owners, "access": access, "side_effects": keys}
 
 
 def _conflict(a: dict, b: dict) -> str | None:
