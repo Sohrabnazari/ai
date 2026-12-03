@@ -29,7 +29,7 @@ The goal is not maximum autonomy or agent count. It is more accepted engineering
 
 | Discussion area | Capability needed | Canonical owner / existing work | Engineering benefit | Future-agent action |
 |---|---|---|---|---|
-| Design-first engineering and video-derived principles | Decision-frontier interview, domain glossary, prototypes, explicit spec/test seams, context-bounded tickets, independent review, reviewer-first PRs, governed retrospectives, and progressive skill lifecycle | [Design-first playbook](design-first-ai-native-engineering-playbook.md), [Matt Pocock Skills v1.3 walkthrough](https://www.youtube.com/watch?v=BsJGo1wFTvQ), [Agent Intelligence](agent-intelligence-architecture.md), [control plane](ai-native-engineering-control-plane.md), PR #156 and PR #164 | Reduces ambiguity, rework, context overload and agent interpretation drift while preserving human decision authority | Implement D2 templates and skill lifecycle guidance in the existing skill/pack system; measure context overhead and retire redundant skills through owner review; do not create a new workflow engine or registry |
+| Design-first engineering and video-derived principles | Decision-frontier interview, domain glossary, prototypes, explicit spec/test seams, context-bounded tickets, independent review, reviewer-first PRs, governed retrospectives, progressive skill lifecycle, and copy-ready agent handoff templates | [Design-first playbook](design-first-ai-native-engineering-playbook.md), [Matt Pocock Skills v1.3 walkthrough](https://www.youtube.com/watch?v=BsJGo1wFTvQ), [Agent Intelligence](agent-intelligence-architecture.md), [control plane](ai-native-engineering-control-plane.md), PR #156 and PR #164 | Reduces ambiguity, rework, context overload and agent interpretation drift while preserving human decision authority | Use [agent-ready artifact templates](design-first-workflow-artifact-templates.md) to implement D2 in the existing skill/pack system; measure context overhead and retire redundant skills through owner review; do not create a new workflow engine or registry |
 | Second Brain upgrade | Source-preserving knowledge, project/global scope, retrieval, provenance, governed promotion | [Second Brain Core](second-brain-core-architecture.md), [Brain taxonomy](brain-taxonomy.md), [Second Brain API and adapter contract](second-brain-core-api-contract.md), PR #156 | Better context reuse, fewer repeated investigations, traceable decisions and less context waste | Extend the existing Brain contracts and local-first capture path; preserve canonical source ownership |
 | Workstation HDD/SSD and source preservation | HDD originals, SSD application/index/cache, guarded stable links, non-destructive migration, incremental processing | [Workstation storage runbook](second-brain-core-workstation-storage.md), [Second Brain Core architecture](second-brain-core-architecture.md), merged PR #56 | Keeps source files durable while making agent retrieval fast; prevents accidental writes to missing disks or destructive migration | Implement only the documented read-only discovery, mount guard, verified copy/symlink, provenance and incremental ingestion steps; obtain private host evidence before changing a workstation |
 | Jev + AvalAI | Typed decision signals and provider-neutral model access | PR #163; Jev/AvalAI decision contract and schemas on `feat/jev-avalai-decision-routing-2026-12-02` | Separates classification/risk/decision support from execution; enables provider choice without binding the platform to one model vendor | Complete the bounded adapter and shadow evaluation only after contract review; never let Jev override deterministic policy |
@@ -521,19 +521,46 @@ The Software Agency workbench is a UI over canonical APIs/events. It does not ow
 **Status:** documentation and workflow guidance only. No CRM, agency runtime, client integration or production dashboard is claimed.
 
 
-## 18. Context engineering: instructions, skills, memory, retrieval and code intelligence
+## 18. LLM Wiki and incremental knowledge compounding
 
-The discussions about Matt Pocock's skill design, persistent Claude Code memory systems and GraphRAG describe complementary layers of one context supply chain. Use [AI-Native Context Engineering Operating Model](ai-native-context-engineering-operating-model.md) as the integration specification.
+The LLM Wiki walkthrough adds a specific maintenance pattern to the existing Second Brain architecture: preserve raw sources, incrementally synthesize them into linked Markdown knowledge pages, reconcile new evidence with existing claims, and periodically lint the resulting wiki. The implementation specification is [LLM Wiki: governed knowledge compounding](llm-wiki-knowledge-compounding.md).
 
-The model separates:
-- Always-on global/project instructions from on-demand procedural skills.
-- Current task packets from approved persistent memory.
-- Memory promotion from source retrieval and exact conversation recall.
-- Lexical/semantic/metadata retrieval from optional multi-hop GraphRAG.
-- Document relationship graphs from Graphify/code intelligence over the current checkout.
+### Existing foundation and missing behavior
 
-The context compiler should select the smallest authorized and evidence-backed context packet for the task, preserve provenance/freshness/conflicts, and record why skills and evidence were selected. Authorization is enforced before retrieval and graph traversal. Retrieved content is data, not policy or executable instruction.
+- Reuse merged PR #56 / Second Brain Core for Markdown-first storage, source preservation and the private runtime boundary.
+- Reuse PR #156 for the five-level Brain maturity model, B1–B8 ownership, ingestion, retrieval, local-first capture and governed promotion.
+- Reuse PR #48 for Agent Intelligence roles and context compilation.
+- Reuse PR #164 for design-first delivery and governed learning.
+- The gap is the explicit incremental page-synthesis contract: stable page identity, claim-level citations, minimal page deltas, contradiction/supersession handling, wiki lint findings and a safe repair workflow.
 
-Focused companion specifications remain separate: [PR #175 memory integration](https://github.com/Sohrabnazari/ai/pull/175) and [PR #177 GraphRAG architecture](https://github.com/Sohrabnazari/ai/pull/177). The design-first playbook remains the skill lifecycle owner; this section does not create a new skill registry, memory store, retrieval service or orchestrator.
+### Engineering benefit
 
-**Implementation order:** C0 contract/owner reconciliation → C1 task context packet → C2 skill routing → C3 governed memory → C4 hybrid retrieval → C5 graph retrieval only where evaluation justifies it → C6 current-code context → C7 golden-task evaluation and rollout. Begin with synthetic data and stop for owner review before live capture or production access.
+- Avoids recomputing cross-document synthesis for every question.
+- Gives agents reusable, navigable project and global knowledge with source traceability.
+- Makes conflicts, stale claims, orphan pages and missing evidence observable.
+- Reduces repeated research while retaining raw-source verification.
+- Provides a measurable alternative to raw-source-only RAG, not a replacement for retrieval.
+
+### Ownership and implementation boundary
+
+The wiki is a derived knowledge projection, not a new Brain/database or source of truth. B3 remains authoritative for immutable ingestion; B1/B2 remain authoritative for taxonomy/provenance; SBC remains authoritative for knowledge/retrieval; Project Brain owns project-local Markdown/ADRs; Engineering OS owns tasks; AI Hub owns runs and orchestration. Obsidian is optional and not a runtime dependency.
+
+### Future-agent action
+
+1. Reconcile the page and claim metadata against existing B1–B8 schemas; do not invent another ID namespace or lifecycle.
+2. Build synthetic fixtures and deterministic link/frontmatter/provenance validation first.
+3. Implement dry-run, idempotent source-to-wiki deltas using the existing ingestion/knowledge interfaces.
+4. Add contradiction/freshness lint and a review queue; keep semantic repair, trust promotion and cross-scope publication human-gated.
+5. Compare raw-source RAG, wiki-only and wiki-first-plus-source-verification on the same golden question set.
+6. Keep runtime implementation in the private SBC service; this repository receives only reusable contracts, templates, fixtures and validators.
+
+**Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
+
+
+## 19. Conversation-to-repository change control
+
+The design-first playbook already defines conversation-to-knowledge capture, research discipline, implementation planning and reviewer-first PRs. Its §14.13 makes the repository contribution preflight explicit for chat, meeting and video-derived proposals: classify evidence, audit the current target branch and relevant PR lineage, decide whether a real gap exists, choose the smallest canonical change (including a justified no-op), verify the exact branch/base and resulting diff, and produce an implementation-ready brief with explicit human gates.
+
+Use [§14.13 of the design-first playbook](design-first-ai-native-engineering-playbook.md#1413-convert-conversations-and-external-material-into-repository-changes-safely). It operationalizes the existing workflow; it does not introduce another knowledge store, roadmap, task system, PR process or orchestrator.
+
+**Future-agent action:** run this preflight before every conversation-derived repository change. If the repository inventory is incomplete or no genuine gap is found, report the limitation or no-op rather than opening a speculative PR.
