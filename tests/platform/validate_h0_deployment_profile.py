@@ -100,7 +100,7 @@ def validate_profile(profile: dict[str, Any], schema: dict[str, Any]) -> None:
     if decisions["multi_tenant_execution"]["recommendation"] != "blocked_until_gvisor_or_firecracker_evaluated":
         raise ValueError("multi-tenant execution must remain blocked pending stronger isolation evidence")
     if decisions["provider_eligibility"]["recommendation"] != "no_provider_approved_until_h0_01_runtime_evidence":
-        raise ValueError("provider approval requires H0-01 runtime evidence")
+        raise ValueError("Provider approval requires H0-01 runtime evidence")
     if decisions["identity"]["status"] != "owner_input_required":
         raise ValueError("an OIDC provider must be explicitly selected by the owner")
     if len(profile.get("owner_inputs_required", [])) < 5:

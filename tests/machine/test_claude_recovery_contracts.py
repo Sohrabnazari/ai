@@ -101,7 +101,7 @@ class RecoveryContractTests(unittest.TestCase):
     def test_resume_pending_requires_human_approval_reference(self):
         checkpoint, usage, events, policy = fixtures()
         events.append({
-            "event_id": "event-resume", "sequence": 4, "run_id": checkpoint["run_id"], "task_id": checkpoint["task_id"],
+            "schema_version": "1.0.0", "event_id": "event-resume", "sequence": 4, "run_id": checkpoint["run_id"], "task_id": checkpoint["task_id"],
             "occurred_at": "2026-11-29T14:01:00Z", "event_type": "resume_requested", "from_state": "paused",
             "to_state": "resume_pending", "actor": "system", "reason": "human_approved_resume",
             "idempotency_key": "resume-1", "payload_sha256": "f" * 64,
