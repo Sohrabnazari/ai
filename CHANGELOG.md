@@ -1,12 +1,15 @@
-## Unreleased — Claude Code experimental Code Mode adoption
+## Unreleased — Effect-TS contract-first TypeScript architecture
 
+- Added an optional implementation guide based on the supplied video subtitles, covering explicit typed success/error/dependency channels, shared contracts for HTTP API/RPC/MCP/CLI, reusable database and application services, structured provider-independent AI operations, frontend error handling, and durable long-running work.
+- Registered the guide in the Production Engineering pack and linked it from the root README, pack README, backend-stack skill, and discussion-to-implementation map.
+- Added adoption gates: preserve existing stacks by default, require an ADR and a measured vertical slice, verify exact Effect/runtime versions, and reuse canonical platform authentication, task, provider-routing, and orchestration owners.
+- Documentation and pack guidance only. Effect was not installed; no application, runtime, MCP server, worker, or deployment was implemented or tested.
+## Unreleased — Claude Code experimental Code Mode adoption
 - Extended the existing event-driven MCP automation guide with the distinction between Claude Code's client-side experimental Code Mode and server-side MCP Code Mode.
 - Documented current compatibility requirements, opt-in activation boundaries, permission/hook/sandbox limitations, output and telemetry risks, and a controlled baseline-vs-Code-Mode evaluation protocol.
 - Reused the existing Engineering OS, AI Coding Hub, MCP compatibility, hook, worker isolation, benchmark and evidence contracts; no new orchestrator, registry, skill, language profile, runtime or automatic activation was added.
 - Documentation only. No local Claude Code feature was enabled, no settings or credentials were changed, and no token-saving or runtime result is claimed.
-
 ## Unreleased — AI OS action tags
-
 - Added `registry/action-tags.json` and its schema: action tags (web-frontend, web-design, backend, fullstack, ai-agents, video-editing, short-form-social, personal-brand, learning, ai-os-core) mapped to existing packs and skills, with explicit gaps and an evidence-gated language support list.
 - `installer/manage.py` accepts `@tag` in `plan`, `install` and `attach` and has a `tags` command; the safe-install guarantees are unchanged.
 - Added `docs/ai-os-action-tags.md` (benefits, audit, roadmap, agent implementation guide), `tests/platform/validate_action_tags.py` and `tests/installer/test_action_tags.py`, and wired both into `validate.yml`.
