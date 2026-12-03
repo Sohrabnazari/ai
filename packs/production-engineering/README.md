@@ -9,6 +9,11 @@ Reusable project-local operating model for a full software engineering team. Thi
 - Role/task/release evidence contracts and project/task/runbook/incident/release templates.
 - A project lifecycle from intake and discovery through requirements, architecture, implementation, verification, release, maintenance, and knowledge extraction.
 
+## Backend stack reference
+
+- [TypeScript service stack](guides/typescript-service-stack.md): Bun + Hono API, separate Next.js frontend, PostgreSQL + Drizzle, Redis workload boundaries, Winston/Sentry observability, and multi-stage Docker/Compose examples.
+- The guide is a decision reference, not a requirement to adopt every technology. Inspect the target repository and record compatibility evidence before implementation.
+
 ## Boundary
 Consumes shared `core/` contracts and existing provider integrations. Installs generic content under `.ai/vendor/packs/production-engineering/`. Does not install a dashboard, API, database, queue, worker service, monitoring stack, credentials, or production automation. The Remote AI Hub is a separate runtime product documented under `docs/remote-ai-hub-*`.
 

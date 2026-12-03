@@ -257,6 +257,11 @@
       "strategy": "replace-if-unmodified"
     },
     {
+      "source": "guides/typescript-service-stack.md",
+      "destination": ".ai/vendor/packs/production-engineering/guides/typescript-service-stack.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
       "source": "guides/nestjs-backend-engineering.md",
       "destination": ".ai/vendor/packs/production-engineering/guides/nestjs-backend-engineering.md",
       "strategy": "replace-if-unmodified"

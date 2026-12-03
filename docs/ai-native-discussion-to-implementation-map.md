@@ -593,8 +593,49 @@ These are expected benefits, not measured outcomes. A single bounded project pil
 
 **Implementation boundary:** documentation and contracts only. No graph extraction worker, graph database, query API, agent runtime or productivity gain is claimed.
 
+## 20. Bun/Hono backend and independently deployed Next.js frontend
 
+The recent stack discussion combines a TypeScript backend runtime/framework, a separate frontend server, relational persistence, cache/queue infrastructure, observability and container packaging. The implementation guide is [TypeScript service stack](../packs/production-engineering/guides/typescript-service-stack.md), distributed through the existing Production Engineering pack; the on-demand skill is [backend-stack-engineering](../skills/backend-stack-engineering/SKILL.md).
 
-## Developer capability profile and stack skill mapping
+### Existing foundation and gap
 
-The developer-profile discussion is captured in [Developer Capability Profile and Skill Mapping](developer-capability-profile-and-skill-mapping.md). It complements PR #201's technology catalog and discovery skill: PR #201 owns stack detection/evidence vocabulary; this profile maps engineering domains to existing specialist skills, records framework-specific coverage questions and defines future-agent selection and verification behavior. Do not duplicate the catalog or create a new agent registry, skill router or task store.
+- Reuse the existing backend architecture fundamentals, Hono/Nest comparison, feature-module boundaries, use cases, repository ports, Drizzle adapter examples and Backend Lead/DevOps roles.
+- Reuse the Production Engineering pack and safe installer; do not create a second backend pack or project-named application folder.
+- The missing reusable guidance was the combined runtime/dependency compatibility matrix, Bun-specific Sentry/Hono integration, Winston limitations, separate Next.js deployment, Redis workload isolation criteria, and corrected multi-stage Docker/Compose examples.
+- The guide does not assert that Bun is the right runtime for every Hono deployment, that Winston is automatically integrated with Sentry, or that every service needs its own Redis instance.
+
+### Recommended ownership
+
+| Component | Responsibility | Boundary |
+|---|---|---|
+| Bun + Hono | Backend HTTP and application API | Routes remain thin; domain/application policy is framework-independent |
+| Next.js | Frontend UI, SSR and browser-facing application | Separate build/deploy when justified; browser never receives private infrastructure credentials |
+| PostgreSQL + Drizzle | Durable relational data and migrations | PostgreSQL is the source of truth; reviewed migrations run as a controlled release step |
+| Redis | Cache, sessions, rate limits and queues | Prefixes + ACLs by workload; separate deployments only for real isolation/scale/persistence needs |
+| Winston | Structured application logs | Optional; Bun transport compatibility must be tested |
+| Sentry | Exceptions, tracing, metrics and supported log ingestion | Runtime-specific SDK; avoid duplicate capture and redact sensitive data |
+| Docker | Reproducible service images | Multi-stage, pinned, non-root, health-checked and secret-free images |
+
+### Engineering benefits
+
+- Explicit service ownership prevents frontend/backend coupling and accidental browser access to internal services.
+- Type-safe persistence with reviewed migrations improves data consistency and testability.
+- Redis separation is based on workload, trust and failure domains rather than app count.
+- Structured logs and Sentry traces/errors make production failures diagnosable without treating every log line as an exception.
+- Multi-stage builds reduce shipped tooling and provide reproducible runtime environments.
+- A reusable skill gives future agents a repeatable inspect → design → implement → verify workflow instead of blindly copying a stack.
+
+These are expected benefits. They are not measured performance or reliability results.
+
+### Future-agent implementation sequence
+
+1. Inspect the target repository, current language/runtime, package manager and lockfiles, service topology, existing database/cache, logging, Sentry and Docker configuration.
+2. Verify exact package/runtime compatibility against official documentation and a disposable smoke test; unknown compatibility remains unverified.
+3. Approve the service boundary and API origin, data ownership, Redis data classes/ACLs, migration policy, observability/redaction and container deployment choices.
+4. Implement one vertical slice at a time: backend health/API, database migration, Redis adapter, Sentry/logging, frontend API integration, then container packaging.
+5. Test unit/use-case, HTTP, database integration/transactions, Redis failure, error capture/redaction, frontend SSR/proxy, Docker build/start/health and graceful shutdown.
+6. Run independent review and report exact commands, exit codes, image/runtime versions, evidence, remaining risks and rollback.
+7. Require human approval for destructive migrations, production secret/permission changes, pushes, merges and deployment.
+
+**Implementation boundary:** this contribution adds reusable documentation and a skill only. It does not install the stack into an application, execute Docker, create databases, or claim runtime compatibility without a target-project smoke test.
+

@@ -118,7 +118,7 @@ Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`,
 ```bash
 npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
-npx skills add Sohrabnazari/ai --skill realtime-frontend-engineering -y -a claude-code
+npx skills add Sohrabnazari/ai --skill backend-stack-engineering -y -a claude-code
 ```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
@@ -145,7 +145,7 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 
 The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
-- [Real-time frontend SSE and EventSource engineering](docs/frontend-engineering/realtime-sse.md)
+- [TypeScript service stack: Bun, Hono, Next.js, PostgreSQL, Redis and observability](packs/production-engineering/guides/typescript-service-stack.md)
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
 - [LLM Wiki: governed knowledge compounding](docs/llm-wiki-knowledge-compounding.md)
 - [GraphRAG for the Global and Project Brain](docs/ai-native-graphrag-architecture.md)
@@ -314,9 +314,6 @@ python3 tests/platform/test_ai_native_control_plane.py
 The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects the recent AI-native engineering discussions to existing architecture owners and implementation steps, including the Software Agency workspace, stage-gated delivery and agent-team requirements.
 
 - [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
-- [Technology and language capability catalog](docs/frontend-engineering/technology-capability-catalog.md)
-- [Technology stack discovery skill](skills/technology-stack-discovery/SKILL.md)
-- [Developer capability profile and skill mapping](docs/developer-capability-profile-and-skill-mapping.md)
 - [Autonomous Research for AI-Native Software Engineering](docs/auto-research-engineering.md)
 - [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md)
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
@@ -332,3 +329,9 @@ The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and
 
 - [AI-Native Engineering: Integrated Implementation Sequence](docs/ai-native-engineering-integrated-implementation-sequence.md) — unified adoption order for control plane, agents, routing, memory, retrieval, hooks and verification.
 - [Anthropic Agentic Engineering Practices](docs/anthropic-agentic-engineering-practices.md) — source crosswalk and implementation contract for skills, agent patterns, adoption, modernization and bounded automation.
+
+
+## Backend and database engineering
+
+- [Laravel database performance](docs/backend-engineering/laravel-database-performance.md) — numeric video metadata, deterministic resolution/duration sorting, independent short/long result limits, index design, query-plan verification, and safe migration/backfill guidance.
+- Installable skill: `npx skills add Sohrabnazari/ai --skill laravel-database-performance -y -a claude-code`.

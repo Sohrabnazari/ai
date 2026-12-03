@@ -1,11 +1,9 @@
-# Changelog
+## Unreleased — Bun/Hono and separate Next.js service stack
 
-## Unreleased — Node.js + FFmpeg Docker execution profile
-
-- Extended the existing media-production capability with a reusable Node.js + FFmpeg + Docker execution specification.
-- Documented container reproducibility, non-root execution, codec verification, safe process invocation, input isolation, resource limits, cancellation, ffprobe validation, and independent test evidence.
-- Updated the media-production skill, integration contract, pack manifest, and README to make the execution profile discoverable and installable.
-- This is documentation and implementation guidance only; no Docker image, Node adapter, FFmpeg runtime, or live media-processing integration is claimed as implemented or tested.
+- Added an installable `backend-stack-engineering` skill and a production-engineering guide for TypeScript/JavaScript runtime and service-boundary decisions.
+- Documented Bun + Hono, PostgreSQL + Drizzle, Redis namespace/ACL and instance-separation criteria, Winston/Sentry responsibilities, Next.js standalone deployment, and multi-stage Alpine Docker/Compose references.
+- Corrected unsafe/inaccurate patterns: no browser Redis access or `NEXT_PUBLIC_*` secrets, no assumption that Winston transports are Sentry-compatible, no duplicate Sentry exception capture, and no unverified Alpine/native dependency compatibility.
+- Documentation and skill guidance only. No application runtime, dependency, Docker image, database migration, Redis service or production deployment was implemented or tested.
 
 ## Unreleased — Design interview policy alignment
 

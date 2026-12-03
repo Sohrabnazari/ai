@@ -24,6 +24,11 @@ For non-trivial backend work or a framework migration:
 5. Keep database/ORM choices open until the actual models, query patterns, and transaction requirements are inspected.
 6. Preserve compatibility with regression and contract tests; do not remove the old implementation before cutover is accepted.
 
+
+### TypeScript service stack
+
+For Bun/Hono, Next.js, PostgreSQL/Drizzle, Redis, Winston/Sentry or Docker work, read `guides/typescript-service-stack.md`. Treat its configurations as reference examples: inspect the target's versions and package manager, verify runtime compatibility, and document service boundaries before implementation. Do not expose Redis/database secrets to browser code or automatically split Redis into multiple instances.
+
 ## Provider integration
 
 The pack is provider-neutral. The existing provider adapters in this repository explain how each tool loads shared instructions, but safe pack installation only stages vendor files. It does not automatically rewrite `AGENTS.md`, `CLAUDE.md`, Cursor rules, MCP configuration, or native provider settings.
