@@ -1,9 +1,9 @@
-## Unreleased — Reusable application capability catalog
+## Unreleased — Laravel database performance skill
 
-- Added a normalized catalog for identity, billing, commerce, content, communications, booking, marketplaces, collaboration, media, business operations and cross-cutting platform capabilities.
-- Added evidence-based language/framework support guidance and a phased implementation specification for future application-engineering packs and backend/fullstack/distributed templates.
-- Clarified modular-monolith-first design, service extraction criteria, language-neutral contracts, multi-tenancy, payment/authentication safety and verification gates.
-- Documentation-only: no services, application runtime, installable pack, or new template availability is claimed.
+- Added a reusable Laravel guide for numeric video dimensions/duration, deterministic sorting, independent short/long limits, index selection, EXPLAIN-based verification, and safe migration/backfill sequencing.
+- Added the installable `laravel-database-performance` skill and registered it for provider-independent skill discovery.
+- Reused the existing Production Engineering Database Engineer/Database Architect roles; no duplicate role, backend pack, database runtime, or application code was added.
+- Documentation and skill guidance only; no Laravel application migration, benchmark, production index, or runtime implementation is claimed.
 
 ## Unreleased — Design interview policy alignment
 
