@@ -120,6 +120,7 @@ Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`,
 npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
 npx skills add Sohrabnazari/ai --skill technology-stack-discovery -y -a claude-code
+npx skills add Sohrabnazari/ai --skill polyglot-application-engineering -y -a claude-code
 ```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
@@ -329,6 +330,7 @@ The design-first playbook turns the engineering principles into a repeatable wor
 - [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
 - [Technology and language capability catalog](docs/frontend-engineering/technology-capability-catalog.md)
 - [Technology stack discovery skill](skills/technology-stack-discovery/SKILL.md)
+- [Polyglot application engineering skill](skills/polyglot-application-engineering/SKILL.md) — implementation playbooks for Go, PHP frameworks, AngularJS, RabbitMQ, concurrency, distributed systems, Docker, DevOps and ProcessMaker.
 - [Autonomous Research for AI-Native Software Engineering](docs/auto-research-engineering.md)
 - [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md)
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
