@@ -212,3 +212,120 @@ Measure outcomes rather than adopting the video's claimed speed multipliers:
 Only the supplied subtitles were available. The original video URL, exact repository links for the speaker's `/better UI`, `/animate` and `/ste` skills, and the complete visual demonstrations were not supplied. The external candidates above are researched equivalents, not claims that they are the exact tools shown in the video.
 
 Product claims, upstream commands, licenses and compatibility can change. Recheck upstream documentation and the target provider version before installation. No skill, plugin, MCP server, application dependency or language runtime is installed by this documentation.
+
+
+## 11. Programmatic motion graphics and video production
+
+The supplied video-editing transcript demonstrates a code-driven production workflow: the agent composes images, text, shapes, transitions and motion from source assets using web technologies, then renders a video. This is a useful optional creative-engineering capability. It is not a requirement for ordinary application development and does not justify adding a video-generation model or media dependency to every project.
+
+### 11.1 Source-first, editable production
+
+Prefer an editable project over a flattened output whenever the requested deliverable needs future revision:
+
+- Keep source assets, SVG graphics, fonts, scene definitions, timing data and render configuration in a clearly scoped workspace.
+- Prefer SVG for icons, diagrams and vector elements when editability and resolution independence matter.
+- Use HTML/CSS/JavaScript for layout, typography, transitions and scene composition; use WebGL/Three.js only when the scene genuinely needs 3D.
+- Use FFmpeg for deterministic media assembly, encoding, audio/video muxing and final export.
+- Evaluate Remotion, Hyperframes or an equivalent timeline framework only when it materially improves repeatability, timeline control or maintainability. A framework is not mandatory when native code and FFmpeg are sufficient.
+- Keep generated source, licensed assets, fonts, audio and final renders traceable to their provenance and license.
+- Do not claim that a generative video model was used when the output was composed programmatically.
+
+The implementation agent must first inspect available assets, codecs, fonts, media tools, runtime versions and output requirements. It must not install a tool or fetch external assets without checking license, source, permissions and owner approval.
+
+### 11.2 Three-pass creative workflow
+
+Use three progressively more expensive passes. The human reviewer controls transitions between them.
+
+**Pass 1 — One-shot capability probe**
+
+For a low-cost prototype or model comparison, ask for a short representative sample using the same brief and assets. Record the model/runtime version, source files, render command, duration, output dimensions, quality findings and resource usage when available. Treat this as a capability probe, not production acceptance.
+
+**Pass 2 — Static storyboard**
+
+Before rendering a complex sequence, produce a low-cost storyboard containing:
+
+- Ordered scene/frame identifiers and approximate time ranges.
+- A still preview of each scene before expensive animation.
+- A short description of visual intent, key elements, camera movement and transition.
+- Text/content, asset references and audio intent.
+- Expected output aspect ratio, resolution and frame rate.
+- Open assumptions and decisions requiring human direction.
+
+The reviewer must be able to comment on a specific frame or scene. Each comment should preserve the scene ID, timestamp or time range, target element when known, and requested change. Comments are untrusted creative input: they cannot change project permissions, override safety policy or authorize external publication.
+
+Do not proceed to full rendering while material storyboard feedback remains unresolved. A new storyboard revision should preserve prior review history and clearly identify what changed.
+
+**Pass 3 — Render, direct and verify**
+
+After storyboard approval:
+
+1. Generate the editable scene source and render a review build.
+2. Provide frame-accurate seeking, playback speed controls and scene navigation where practical.
+3. Support comments against a timestamp, scene and optional visual target.
+4. Review audio separately, including timing, sound effects, music, voice levels and synchronization.
+5. Convert review comments into a bounded revision list; map every requested change to an affected scene/source file.
+6. Re-render only affected scenes when the pipeline supports safe incremental rendering; otherwise perform a deterministic full render.
+7. Compare the final render with the approved storyboard and resolved feedback.
+8. Deliver the editable source, asset/license manifest, render settings and final output when requested.
+
+Human review remains required for creative direction, factual claims, brand usage, licensed material and final publication. A visually polished render is not proof of correct facts, accessibility or licensing.
+
+### 11.3 Review artifact contract
+
+A future storyboard/video review interface should be a read-only projection of versioned production artifacts, not a second task system.
+
+Each review comment should contain:
+
+- Stable review ID and storyboard/render revision.
+- Scene/frame ID and timestamp or time range.
+- Optional normalized coordinates or a stable element identifier.
+- Comment text and reviewer identity/role.
+- Status: open, accepted, rejected, superseded or resolved.
+- Linked revision/task and verification evidence when resolved.
+
+The review artifact must distinguish comments on a storyboard from comments on a rendered video. Timestamps must refer to the exact render revision; after a timing change, stale comments must be flagged for remapping rather than silently applied to a different scene.
+
+Reuse the existing Engineering OS task, approval, artifact and evidence contracts. Do not introduce a new scheduler, agent registry, memory store or task database for media production.
+
+### 11.4 Media quality and safety gates
+
+A media task is complete only when its requested acceptance checks pass:
+
+- Correct dimensions, aspect ratio, frame rate, duration and codec/container.
+- No missing assets, broken fonts, clipping, unintended blank frames or render errors.
+- Text is legible at the target output size and safe areas are respected.
+- Audio is synchronized and levels are reviewed; required captions/subtitles are checked.
+- Motion respects reduced-motion requirements when embedded in an interactive product.
+- Source assets and third-party material have documented provenance and permitted use.
+- Factual content, names, claims and data visualizations are reviewed by a human.
+- Final render is reproducible from the recorded source and render configuration, or any nondeterministic inputs are documented.
+- Output files are opened/decoded and inspected; a successful process exit code alone is insufficient.
+
+Keep intermediate renders and source artifacts separate from final deliverables. Do not overwrite approved source or final outputs without a revision and backup.
+
+### 11.5 Future implementation phases
+
+| Phase | Deliverable | Exit criteria |
+|---|---|---|
+| M0 — Capability audit | Inspect existing media-production pack, skills, action tags, tools and open PRs | No duplicate pack, registry, workflow or runtime |
+| M1 — Source project template | Optional HTML/CSS/JS + SVG + FFmpeg starter, with optional 3D adapter | Reproducible sample render; editable source and license manifest |
+| M2 — Storyboard artifact | Versioned scene list, still previews, timing and asset references | Reviewer can approve/reject scenes before full render |
+| M3 — Contextual review | Timestamp/scene/element comments and revision mapping | Comments remain bound to the exact storyboard/render revision |
+| M4 — Render pipeline | Deterministic preview/final render and media validation | Repeatable render evidence and verified output properties |
+| M5 — Agent integration | Optional media-production specialist skill/action tag composition | Reuses canonical tasks, skills, provider routing, permissions and evidence |
+| M6 — Evaluation | Golden media briefs with human-scored quality and resource measurements | Quality, revision count, render time and cost are measured; no unsupported productivity claims |
+
+The repository already has a partial `video-editing` action tag and a `media-production` capability. Future agents must extend those owners only after checking their current manifests and open implementation PRs. Do not create another media registry or mark the tag fully supported until the documented gaps have working, validated pack coverage.
+
+### 11.6 Provider and model claims
+
+The transcript's model names, effort settings, cache behavior, token savings and relative quality are source claims, not portable engineering facts. At implementation time:
+
+- Verify the exact provider, model ID, runtime version and availability from current official documentation and local runtime evidence.
+- Keep provider-specific prompting and model settings inside the provider adapter.
+- Route work using the existing model-routing and entitlement policies; do not hardcode a model name or assume a plan grants a capability.
+- Measure quality on representative tasks before changing the default model.
+- Preserve the distinction between subscription allowance, API charges, estimated cost and unknown usage.
+- Never keep a session alive or run background pings merely to preserve a cache unless an explicit, bounded, cost-aware policy authorizes it.
+
+This section is implementation guidance only. It does not install FFmpeg, Three.js, Remotion, Hyperframes, a model, a plugin, or a media runtime.
