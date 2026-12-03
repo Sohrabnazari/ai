@@ -65,3 +65,20 @@ Add rows here as videos are processed (section 2). A row that is `missing` becom
 ## 6. Open documentation PRs to consolidate before writing more
 
 Many documentation-only PRs are open at the time of this snapshot (Effect-TS architecture, agent harness and deterministic execution, autonomous execution safety, code quality as throughput constraint, environment readiness, MCP server skills, chat-to-work workflow, 32 workflow techniques, architecture-deepening loop, AI-callable actions). Re-list them with `gh pr list` and for each decide: merge, fold into the canonical document it overlaps, or close. Do not open further documents on these topics.
+
+## 7. Pilot evidence
+
+| Pilot | Date | Scope | Result |
+| --- | --- | --- | --- |
+| `agent-software-factory` in a throwaway local repo | 2026-12-03 | One synthetic ticket (`slugify`), Docker sandbox, Claude Sonnet via a copied subscription login, no GitHub, no API key | Pass. Plan (script), implement (test-first, 4 tests), review (found accent and `null` bugs, 9 tests), merge (`--no-ff`), ticket closed. Wall time about 38 s. Tests re-run on the merged result: 9 pass, 0 fail. |
+
+Container settings used: `--cap-drop ALL`, `no-new-privileges`, 2 GB memory, 512 pids, non-root user, only the job's clone mounted. Credentials were a temporary copy, deleted afterwards.
+
+Findings
+- The reviewer caught real defects the implementer missed, which supports a separate review step.
+- Warning "Claude configuration file not found at /home/agent/.claude.json" appears in the container; pre-seed that file in the image.
+- Network egress was open (the API needs it). An egress allowlist is not done.
+- Using a subscription login for unattended automation: provider terms unchecked. Prefer a scoped API key for further pilots.
+- Not exercised: parallel tickets, GitHub issue intake, `needs-human` escalation, rejection of a bad build, cost per accepted task.
+
+Status: pilot step 8 is partly evidenced (single ticket, local). Do not expand to concurrency or external actions until the untested items above are measured and the owner approves.
