@@ -20,7 +20,7 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "agent-definition.schema.json"
+        "$ref": "brain-agent-definition.schema.json"
       }
     }
   },

@@ -97,7 +97,7 @@ def main():
     check(agents_doc, "brain-agent-workforce.schema.json", "agent registry")
     agents = {}
     for agent in agents_doc.get("agents", []):
-        check(agent, "agent-definition.schema.json", agent.get("id", "agent"))
+        check(agent, "brain-agent-definition.schema.json", agent.get("id", "agent"))
         if agent["id"] in agents:
             fail(f"duplicate agent ID {agent['id']}")
         agents[agent["id"]] = agent

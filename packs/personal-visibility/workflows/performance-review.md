@@ -16,7 +16,7 @@ Run on the Friday window in SCHEDULE.md, or manually when requested. Skip conclu
 1. Freeze the reporting window and timezone before collecting metrics.
 2. Verify every post and metric snapshot has a source and belongs to the same declared window.
 3. Keep LinkedIn, X, GitHub, and blog metrics separate. Never sum or rank unlike platform metrics.
-4. Distinguish missing, unavailable, and zero values.
+4. Distinguish missing, unavailable, unknown, and zero values.
 5. Segment results by platform, content pillar, format, opening/hook, post length, and posting window only when the sample supports it.
 6. Apply minimum directional sample floors: 8 social posts per platform, 3 blog articles, or 3 GitHub project milestones. Below the floor, state "insufficient sample" and show raw observations only.
 7. Prioritize meaningful professional conversations, relevant profile visits, qualified portfolio/blog traffic, and inbound opportunities. Treat impressions, views, likes, and follower changes as diagnostic context.

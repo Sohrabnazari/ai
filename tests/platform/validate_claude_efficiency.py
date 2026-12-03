@@ -7,12 +7,12 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-USAGE_SCHEMA = ROOT / "schemas" / "usage-event.schema.json"
+USAGE_SCHEMA = ROOT / "schemas" / "claude-efficiency-usage-event.schema.json"
 BENCHMARK_SCHEMA = ROOT / "schemas" / "efficiency-benchmark.schema.json"
-USAGE_FIXTURE = ROOT / "tests" / "platform" / "fixtures" / "usage-event.json"
+USAGE_FIXTURE = ROOT / "tests" / "platform" / "fixtures" / "claude-efficiency-usage-event.json"
 BENCHMARK_FIXTURE = ROOT / "tests" / "platform" / "fixtures" / "efficiency-benchmark.json"
 ROADMAP = ROOT / "registry" / "platform-roadmap.json"
-EXPECTED_PHASES = {f"C{i}" for i in range(1, 8)}
+EXPECTED_PHASES = {f"C{i}" for i in range(11, 18)}
 
 
 def fail(message: str) -> None:

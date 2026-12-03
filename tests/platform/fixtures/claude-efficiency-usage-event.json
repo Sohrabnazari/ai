@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "event_id": "synthetic-usage-001",
+  "occurred_at": "2026-11-29T12:00:00Z",
+  "source": { "kind": "claude-code-session", "capture_mode": "synthetic-fixture", "version": "fixture" },
+  "provider": "anthropic",
+  "product": "claude-code",
+  "billing_mode": "subscription",
+  "subscription_plan": "ultra",
+  "session_id": "redacted-session",
+  "project_ref": "fixture-project",
+  "task_ref": "TASK-SYNTHETIC-001",
+  "model": { "requested_alias": "sonnet", "resolved_model_id": "fixture-model-id", "route_reason": "routine implementation fixture" },
+  "agent": { "role": "implementer", "is_subagent": false, "parent_session_ref": null },
+  "tokens": { "input": 1200, "output": 240, "cache_creation_input": 160, "cache_read_input": 4200 },
+  "execution": { "duration_ms": 95000, "tool_call_count": 5, "compaction_count": 0 },
+  "allowance_observation": { "source": "unavailable", "observed_at": "2026-11-29T12:00:00Z", "remaining_percent": null },
+  "outcome": { "status": "succeeded", "verification": "passed", "rework_count": 0, "human_intervention_count": 1 }
+}
