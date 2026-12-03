@@ -128,7 +128,6 @@ npx skills add Sohrabnazari/ai --skill technology-stack-discovery -y -a claude-c
 npx skills add Sohrabnazari/ai --skill performance-engineering -y -a claude-code
 npx skills add Sohrabnazari/ai --skill hono-bun-microservices -y -a claude-code
 npx skills add Sohrabnazari/ai --skill authentication-authorization-engineering -y -a claude-code
-npx skills add Sohrabnazari/ai --skill capability-builder -y -a claude-code
 npx skills add Sohrabnazari/ai --skill english-coach -y -a claude-code
 ```
 
@@ -217,6 +216,8 @@ Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source cata
 The Claude-only execution profile routes tasks across runtime-verified Haiku, Sonnet, and Opus capabilities using task complexity, risk, scope, uncertainty, autonomy, and existing skill matches. It adds evidence-based escalation, bounded concurrency, independent verification, usage telemetry, and policy evaluation. This phase does not use API billing or external model providers.
 
 - [Phase 11 architecture](docs/claude-subscription-orchestration-architecture.md)
+- [Claude Ultra engineering efficiency and Opus 5.5 guidance](docs/claude-ultra-efficiency-architecture.md)
+- [Claude Ultra efficiency implementation plan](docs/claude-ultra-efficiency-implementation-plan.md)
 - [Phase 11 implementation plan and progress](docs/claude-subscription-orchestration-plan.md)
 - [Routing policy](registry/claude-routing-policy.json)
 - [Runtime capability example](registry/claude-runtime-capabilities.example.json)
