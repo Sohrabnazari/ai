@@ -171,6 +171,8 @@ A consumer subscription is not generic API credit. Do not silently fall back fro
 
 Provider routing and skill routing are separate decisions.
 
+Use [the technology capability map](technology-capability-map.md), [the application technology support matrix](application-technology-support-matrix.md), [the detailed technology capability catalog](frontend-engineering/technology-capability-catalog.md), and `registry/skills.json` as the current discovery sources. The registry already includes reusable capabilities such as React frontend engineering, backend stack engineering, Hono/Bun microservices, Laravel database performance, NestJS BullMQ processing, authentication/authorization, polyglot application engineering, performance engineering, and review/development workflows. These are repository assets, not proof that each skill is installed in every target project or that every listed stack has a production-ready template. Respect the evidence labels and known specialization gaps in the support matrix; do not create duplicate skills merely to mirror each framework or library.
+
 1. Inspect the repository to identify languages, frameworks, package managers, build systems, test runners and architecture conventions.
 2. Resolve relevant skills from the existing skill registry and capability catalog.
 3. Load only skills needed for the current task; respect dependencies and avoid unrelated context.
