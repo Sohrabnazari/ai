@@ -55,16 +55,22 @@ The stages are independently observable. A model decision must not silently chan
 Classification is multi-dimensional. Domain, task type, difficulty, risk, scope, autonomy and verification requirements are separate fields.
 
 Initial reusable engineering domains:
-- Frontend: React, Next.js, TypeScript, component systems, forms, API integration, state management, RTL and accessibility.
+- Frontend: React, Next.js, TypeScript, component systems, forms, API integration, state management and accessibility.
 - Frontend architecture: Nx, monorepos, shared libraries, design systems, dependency boundaries and migration planning.
-- Backend: NestJS, Express, Laravel/PHP, REST contracts, authentication, authorization and business logic.
+- JavaScript/TypeScript backend: Node.js, NestJS, Express, REST contracts, authentication, authorization and business logic.
+- Go engineering: Go modules, package boundaries, interfaces, error handling, contexts, goroutines, channels and profiling.
+- PHP engineering: Composer, PHP runtime/extensions, Laravel, Yii2 and Phalcon; keep framework-specific and legacy guidance separate.
+- Legacy frontend: AngularJS module structure, scopes, digest lifecycle, directives, services and migration boundaries.
 - Data: PostgreSQL, MySQL, Redis, schema design, migrations and query performance.
-- Testing and quality: Jest, React Testing Library, Playwright, integration tests, regression strategy and test architecture.
-- Performance: bundle analysis, rendering, caching, runtime profiling and Core Web Vitals.
-- Infrastructure: Linux, Docker, Nginx, CI/CD, deployment and observability.
-- System architecture and security: distributed systems, threat modeling, financial/transactional integrity and cross-service design.
+- Messaging and distributed systems: RabbitMQ/AMQP, exchanges, queues, acknowledgements, redelivery, idempotency, retries, dead-letter handling, outbox/inbox and consistency.
+- Concurrency: goroutines, channels, worker pools, async/event-loop behavior, shared-state safety, cancellation, backpressure and shutdown.
+- Testing and quality: unit, integration, contract, concurrency, regression and end-to-end testing.
+- Performance: bundle analysis, rendering, caching, runtime profiling, pprof and Core Web Vitals.
+- Containers and DevOps: Docker, Compose, Linux, CI/CD, deployment, observability, incident response and rollback.
+- Workflow platforms: ProcessMaker processes, version-specific plugins/extensions, connectors and API integrations.
+- System architecture and security: systems design, quality attributes, threat modeling, financial/transactional integrity and cross-service design.
 
-A project profile may add technologies, proficiency/maturity, repository evidence and local conventions. The generic registry must not claim a technology is installed or used by a project without inspecting that project. Skill availability and provider compatibility are runtime facts, not assumptions.
+A project profile may add technologies, versions, proficiency/maturity, repository evidence, commands and local conventions. The generic registry must not claim a technology is installed or used by a project without inspecting that project. Catalogued capability, repository detection, local configuration and successful verification are separate states. Skill availability and provider compatibility are runtime facts, not assumptions.
 
 Suggested difficulty dimensions (each 1–5):
 - reasoning complexity: 25%;
