@@ -107,7 +107,39 @@ Do not install every skill into every application. The technology catalog and `t
 - `performance-engineering`: load testing, capacity, latency, and performance investigations.
 - `realtime-frontend-engineering`: only when SSE/EventSource or similar real-time browser behavior is required.
 - Framework-specific skills (NestJS/BullMQ, Hono/Bun, Laravel, authentication) only when the target project and task require them.
+- `english-coach`: a personal skill, not a project skill. It adds a short "English check" to the end of each reply. Install it for yourself; see `skills/english-coach/README.md`.
 
 These commands install skills into the selected agent's skill location; they do not install project dependencies or prove that a provider runtime can execute every technology. For a project-local install, run from that project. For a user/global install, use the Skills CLI's global option deliberately. Inspect the resulting diff and avoid copying personal settings or secrets into the generic kit.
 
 The official NestJS Agent Skills are a separate project-level option. The discovery skill documents their installer, but they are not installed automatically because they modify project skill directories and require project-owner approval.
+
+
+## Optional visual feedback, motion and technical-language skills
+
+Install these only when the target project and task need them. They are external candidates, not vendored or enabled by the template.
+
+```bash
+# Motion principles for animation and micro-interaction work (MIT)
+npx skills add LottieFiles/motion-design-skill --skill motion-design -a claude-code
+
+# Fine visual polish; evaluate against the project's design-system rules first (MIT)
+npx skills add jakubkrehel/skills --skill better-ui -a claude-code
+
+# Read-only design audit against an existing product's own visual evidence (MIT)
+npx skills add ibelick/ui-skills --skill improve-ui -a claude-code
+
+# Controlled technical English; use pragmatic mode and preserve technical terms (MIT)
+npx skills add danyuchn/asd-ste100-skill -a claude-code
+```
+
+Agentation is an application development dependency, not a global skill. Its upstream repository uses PolyForm Shield 1.0.0, so review the license before commercial use or redistribution. If approved for a React 18+ project, add it as a development dependency and keep its toolbar out of production:
+
+```bash
+pnpm add -D agentation
+```
+
+Direct agent synchronization is optional. Start with copy/paste feedback. If MCP is justified, use the upstream local server setup, bind the app to localhost, run the upstream doctor command, and verify an end-to-end annotation before use. Do not expose the annotation server publicly.
+
+WhisperFlow is a personal dictation product, not a project skill or template dependency. Do not add it to a project manifest or require team members to use it. Review its current privacy, retention, platform and pricing terms independently.
+
+For the engineering workflow, use [the outcome-first delivery and visual-feedback guide](docs/outcome-first-delivery-and-visual-feedback.md). No external candidate is installed by these instructions.
