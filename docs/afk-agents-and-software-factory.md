@@ -151,7 +151,7 @@ The phases below are intentionally ordered. Each phase is a separate, bounded im
 
 **Exit evidence:** adversarial isolation tests pass; the synthetic task completes; cancellation and cleanup work; no host credential or unrelated filesystem access is possible.
 
-**Status (2026-12-03):** a single-ticket local pilot is done (see `docs/ai-native-implementation-guide.md` section 7); parallel runs, escalation and cost remain open.
+**Status (2026-12-03):** a single-ticket local pilot is done (see `docs/ai-native-implementation-guide.md` section 7); a two-ticket parallel run is also done (guide section 7); escalation, rejection of a bad build and intake remain open.
 
 ### Phase 2 — Integrate the factory delivery DAG
 
