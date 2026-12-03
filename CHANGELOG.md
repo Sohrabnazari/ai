@@ -1,3 +1,10 @@
+## Unreleased — Code quality as the AI-throughput constraint
+
+- Extended the existing design-first playbook with explicit guidance on changeability, software entropy, feedback-limited implementation batches, testability through cohesive modules, interface-first delegation, and risk-scaled implementation review.
+- Added future-agent acceptance criteria and measurement guidance for feedback latency, escaped defects, rework, cross-module impact and review findings.
+- Reused the existing glossary, TDD, module-design, review and Engineering OS/Hub contracts; no new skill, agent, orchestrator, runtime or quality-scoring service was introduced.
+- Documentation-only. The supplied subtitle transcript did not identify the speaker, talk title or source URL; no attribution has been invented, and no productivity improvement is claimed.
+
 ## Unreleased — Application platform architecture skill
 
 - Added `application-platform-architecture`, an installable product-to-capability composition skill that reuses the existing capability catalog, technology discovery, polyglot playbooks and specialist skills.
