@@ -1,3 +1,10 @@
+## Unreleased — Obsidian and Brain workspace boundaries
+
+- Clarified sibling Brain/Code workspace roots and kept Project Brain source files with their owning repositories.
+- Documented Obsidian as an optional authoring/navigation surface, not an authorization or runtime dependency.
+- Clarified that numeric folder prefixes are cosmetic only; scope, ownership, trust and provenance come from explicit metadata and registry mappings.
+- Added a dry-run-first future-agent sequence for scope-aware ingestion, RAG indexing and safe migration. Documentation only; no local workspace or runtime was modified.
+
 ## Unreleased — Design interview policy alignment
 
 - Reconciled the design-first interview guidance: batch independent questions at the current decision frontier, but ask sequentially when answers are dependent or a high-impact trade-off needs focused discussion.
