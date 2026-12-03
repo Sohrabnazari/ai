@@ -101,6 +101,24 @@ class GateTests(unittest.TestCase):
         self.assertEqual([r["rank"] for r in sorted(rows.values(), key=lambda r: r["rank"])], [1, 2, 3])
         self.assertEqual(rows["G0"]["detail"], "0 of 2 work packages accepted")
 
+    def test_unblocks_now_depth_and_shared_descendants_count_once(self):
+        data = self.synced({1: "OPEN", 2: "OPEN"})
+        original = tl.DEFAULT_ROADMAP
+        tl.DEFAULT_ROADMAP = self.roadmap
+        try:
+            rows = {r["id"]: r for r in tl.critical_path(data)}
+        finally:
+            tl.DEFAULT_ROADMAP = original
+        # C depends on both A and B (a diamond under G0): it is counted once for G0 and A.
+        self.assertEqual(rows["G0"]["total"], 3)
+        self.assertEqual(rows["A"]["total"], 2)
+        # A is G0's only open dependent whose sole blocker is G0; B and C also wait on A.
+        self.assertEqual(rows["G0"]["unblocks_now"], 1)
+        self.assertEqual(rows["A"]["unblocks_now"], 1)   # B waits only on A; C waits on A and B
+        self.assertEqual(rows["B"]["unblocks_now"], 0)   # C still also waits on A
+        self.assertEqual((rows["G0"]["depth"], rows["A"]["depth"], rows["B"]["depth"]), (3, 2, 1))
+        self.assertTrue(all("synced_at" in r for r in rows.values()))
+
     def test_accepted_gate_leaves_the_critical_path(self):
         data = self.synced({1: "CLOSED", 2: "CLOSED"})
         original = tl.DEFAULT_ROADMAP

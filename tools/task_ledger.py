@@ -243,7 +243,9 @@ def critical_path(data: dict) -> list[dict]:
     """Unfinished milestones and gates ranked by how much work they hold up.
 
     direct: unfinished milestones that list it in depends_on. total: all unfinished milestones that reach it through
-    any chain of dependencies. A gate is a prerequisite that is not a roadmap milestone (foundation-gates.json).
+    any chain of dependencies, counted as a set (a shared descendant counts once). unblocks_now: direct dependents
+    whose only unfinished blocker is this node. depth: longest chain of unfinished milestones below it ("longest
+    chain", not a critical path, because there are no durations). A gate is a prerequisite that is not a roadmap milestone (foundation-gates.json).
     """
     rows = {m["id"]: m for m in data["milestones"]}
     gates = {g["id"]: g for g in data.get("gates", [])}
@@ -265,6 +267,25 @@ def critical_path(data: dict) -> list[dict]:
                     stack.append(child)
         return seen
 
+    def depth(node: str, memo: dict[str, int]) -> int:
+        """Longest chain of unfinished milestones below this node (0 when nothing waits on it)."""
+        if node in memo:
+            return memo[node]
+        memo[node] = 0  # guards against a cycle in bad data
+        memo[node] = max((1 + depth(c, memo) for c in rev.get(node, ())), default=0)
+        return memo[node]
+
+    def unblocks_now(node: str) -> int:
+        """Direct dependents whose only unfinished blocker is this node."""
+        count = 0
+        for child in rev.get(node, ()):
+            open_blockers = [d for d in deps.get(child, [])
+                             if (d in rows and rows[d]["status"] != "done") or (d in gates and not gates[d]["accepted"])]
+            if open_blockers == [node]:
+                count += 1
+        return count
+
+    memo: dict[str, int] = {}
     out = []
     for gate in gates.values():
         if gate["accepted"]:
@@ -272,6 +293,7 @@ def critical_path(data: dict) -> list[dict]:
         done = sum(1 for w in gate["work_packages"] if w["state"] == "CLOSED")
         out.append({"id": gate["id"], "title": gate["title"], "kind": "gate", "track_name": "Foundation gate",
                     "status": "blocked", "direct": len(rev.get(gate["id"], ())), "total": len(downstream(gate["id"])),
+                    "unblocks_now": unblocks_now(gate["id"]), "depth": depth(gate["id"], memo),
                     "detail": f"{done} of {len(gate['work_packages'])} work packages accepted"})
     for item_id, row in rows.items():
         if row["status"] == "done":
@@ -280,10 +302,12 @@ def critical_path(data: dict) -> list[dict]:
         if total:
             out.append({"id": item_id, "title": row["title"], "kind": "milestone", "track_name": row["track_name"],
                         "status": row["status"], "direct": len(rev.get(item_id, ())), "total": total,
+                        "unblocks_now": unblocks_now(item_id), "depth": depth(item_id, memo),
                         "detail": ("waiting on " + row["blocked_by"]) if row["blocked_by"] else ""})
     out.sort(key=lambda r: (-r["total"], -r["direct"], r["id"]))
     for rank, row in enumerate(out, 1):
         row["rank"] = rank
+        row["synced_at"] = data.get("synced_at", "")
     return out
 
 
