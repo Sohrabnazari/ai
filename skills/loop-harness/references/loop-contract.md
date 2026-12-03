@@ -56,3 +56,23 @@ Append-only. One entry per iteration: date, task id, outcome (`done`/`failed`/`b
 - Tasks without runnable acceptance.
 - Rewriting acceptance criteria to make a failing task pass.
 - Letting the loop touch main, secrets or infrastructure without recorded approval.
+
+## Validation
+
+Schemas: `schemas/loop-tasks.schema.json`, `schemas/loop-config.schema.json`. Check a project's files with:
+
+```bash
+python3 tests/platform/validate_loop_files.py --tasks loop/tasks.json --config loop/config.json
+```
+
+The validator also enforces: unique ids, known and acyclic dependencies, `done` only with passing evidence (exit code 0) for every acceptance command and only after its dependencies are `done`, and a branch other than main/master. An acceptance item without `command` must set `"manual": true` and needs owner sign-off.
+
+## Runner
+
+`tools/loop_runner.py` runs the loop locally:
+
+```bash
+python3 tools/loop_runner.py --project /path/to/project --agent-cmd "claude -p" --approved
+```
+
+It starts one fresh agent process per iteration (prompt on stdin), runs each acceptance command itself and writes the evidence, ignoring the agent's own status claim. It stops on budget, attempt limit, missing or manual verification, unclean tree, edits outside `owned_files` or to `config.json`/`requirements.md`, or a wrong branch. It never pushes. `--dry-run` shows the next task only. It writes `loop/report.json`. `cost_cap_usd` is not measured by the runner; enforce it in the provider layer.
