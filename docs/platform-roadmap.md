@@ -16,7 +16,7 @@ All pull requests are merged: the template foundation, the six follow-on phases 
 | Installer regression/release | 1 | Merged | #5 |
 | Remote hub architecture | 1 | Merged | #6 |
 | Global Brain | 8 | 3 in progress, 5 planned | B1–B3 active; B4–B8 planned |
-| Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 active; E4–E9 planned |
+| Engineering OS | 9 | 4 merged, 3 in progress, 2 planned | E1–E3 active; E4–E7 offline contracts merged (#225); E8–E9 planned |
 | Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 planned |
 
 ## Delivery dependency graph
@@ -66,10 +66,10 @@ B1 is specified in [brain-taxonomy.md](brain-taxonomy.md) and [knowledge-taxonom
 | E1 | Project/initiative registry | Links Git repo, default branch, Project Brain, template pin, and policy profile | In progress |
 | E2 | Task/dependency state machine | Uses canonical task/evidence contracts; transitions are validated and auditable | In progress |
 | E3 | Ownership and concurrency scheduler | Rejects overlapping write scopes or serializes them explicitly | In progress |
-| E4 | Planning and advisor review | Acceptance criteria and owner files are approved before implementation | Planned |
-| E5 | Evidence and verification pipeline | Exact commands, exit codes, artifacts, and criterion evidence are captured | Planned |
-| E6 | Approval inbox | Decisions bind to immutable action payloads with actor and timestamp | Planned |
-| E7 | Board, roadmap, and progress views | Metrics are derived from task state and declared weights, never agent-reported percentages | Planned |
+| E4 | Planning and advisor review | Acceptance criteria and owner files are approved before implementation | Merged (offline contract, #225) |
+| E5 | Evidence and verification pipeline | Exact commands, exit codes, artifacts, and criterion evidence are captured | Merged (offline gate, #225) |
+| E6 | Approval inbox | Decisions bind to immutable action payloads with actor and timestamp | Merged (offline contract, #225) |
+| E7 | Board, roadmap, and progress views | Metrics are derived from task state and declared weights, never agent-reported percentages | Merged (offline derivation, #225) |
 | E8 | Workflow orchestration integration | Hub runs are linked to OS tasks without duplicating task state | Planned |
 | E9 | Knowledge harvesting | Completed tasks propose scoped learnings with provenance and review status | Planned |
 
@@ -102,18 +102,18 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **177 milestones** across 25 tracks (updated 2026-12-03):
 
-- 23 merged (deliverable on main).
+- 28 merged (deliverable on main).
 - 3 complete.
 - 5 in an open draft pull request (none are open; these still await a state review).
 - 72 in progress (contract or code partly on main, or a gate still open).
-- 74 planned.
+- 69 planned.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Complete", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 80
-  bar [23, 3, 5, 72, 74]
+  bar [28, 3, 5, 72, 69]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
