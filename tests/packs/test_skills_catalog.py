@@ -43,6 +43,15 @@ class CatalogTests(unittest.TestCase):
         next(i for i in bad["items"] if i["id"] == "human-gate")["decision"] = "install"
         self.assertTrue(sc.validate(bad))
 
+    def test_only_two_skills_install_by_default(self):
+        self.assertEqual([i["id"] for i in self.cat["items"] if i["decision"] == "install"], ["frontend-design", "mcp-builder"])
+
+    def test_conflict_marketplaces_need_explicit_include(self):
+        ids = {s["id"] for s in sc.plan(self.cat, "claude")}
+        self.assertFalse(ids & {"agentsys", "claude-forge", "ccplugins-awesome-claude-code-plugins"})
+        steps = sc.plan(self.cat, "claude", include=["agentsys"])
+        self.assertTrue(any("marketplace add agent-sh/agentsys" in c for s in steps for c in s["commands"]))
+
     def test_cli_never_executes(self):
         r = subprocess.run([sys.executable, str(TOOL), "plan", "--agent", "claude"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0)

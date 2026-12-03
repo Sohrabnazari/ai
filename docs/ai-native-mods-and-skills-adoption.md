@@ -2,7 +2,7 @@
 
 An implementation-ready brief for an AI agent. It records what was checked, what this kit already covers, what to adopt, and what to build. Companion to [skills-and-plugins-catalog.md](skills-and-plugins-catalog.md). Machine-readable data: `packs/agent-skills-catalog/catalog.json`.
 
-Checked on 2026-12-03 from each mod's aitmpl.com page. Source code, `plugin.json` and hook files were not read. Network and telemetry behavior is "not shown" on every page unless stated. The scanner scores on the pages are partial, automated static analysis, not proof.
+Checked on 2026-12-03 from each aitmpl.com page and ponytail's INSTALL.md. Source code, `plugin.json` and hook files were not read. Network and telemetry behavior is "not shown" on every page unless stated. The scanner scores on the pages are partial, automated static analysis, not proof.
 
 ## What a mod is
 
@@ -28,6 +28,32 @@ All installs use unpinned `@latest`, which the scanner flags as a rug-pull risk.
 | `observability/prompt-cache-control` | Unknown. The page could not be fetched. | `claude-ultra-efficiency` | Unverified. Read its source before deciding. |
 
 Nothing was installed on this PC. The five "evaluate" mods are read-only observers or a gate and are the only candidates.
+
+## Plugins and marketplaces (second pass)
+
+Pages read only; no repository source or LICENSE was opened except where a page shows one.
+
+| Item | Source | Facts | Decision |
+|---|---|---|---|
+| `ponytail` | DietrichGebert/ponytail | Two Node lifecycle hooks (events not named; hooks.json returned 404). Ruleset injected into every subagent by default. Writes `~/.claude/.ponytail-active`, `~/.config/ponytail/config.json`, a statusline script, optional `statusLine` setting. Other agents: `codex plugin add ponytail@ponytail`, `gemini extensions install github.com/DietrichGebert/ponytail`. Cost log and webhook: not shown. | Conflicts (subagent injection, settings writes). Opt-in. |
+| `champion-kit` | claude-plugins-official, Apache-2.0 | No hooks, no MCP. Seven adoption skills, one read-only agent. | Skip. Not an engineering tool. |
+| `subagents-pane` | qaokss/claude-agents-view, MIT | Snapshots to `~/.claude/mods-data/` about once a second, greps transcripts, reads Codex and Gemini logs. No network claimed. | Skip. |
+| `ratchet` | krishansubudhi/ratchet, Apache-2.0 | Line-count budget that only decreases. Stop hook blocks over-budget turns; PostToolUse warns. Writes `.ratchet.json` in the repo. Setup fetches remote instructions. | Evaluate. Matches the quality-gate direction; read `scripts/` for the uvx pin. |
+| `secret-redactor` (mod) | davila7/claude-code-templates, MIT | One `tool.call` hook redacts credential-shaped text in tool results; withholds output if redaction fails. Regex only. | Evaluate. Strongest match for playbook item 2. |
+| Other mods from the 51-entry catalog | aitmpl catalog JSON | `protected-paths-guard`, `large-edit-confirmation`, `policy-ceiling`, `admin-capability-lockdown` are relevant to autonomy policy. Pages not read. | Evaluate after reading. |
+| `claude-plugins-official` | Anthropic, 255 plugins | Pick single plugins. `commit-commands`, `hookify`, `security-guidance`, `claude-md-management` touch commits, hooks and CLAUDE.md. | Evaluate per plugin. |
+| `ccplugins`, `agentsys`, `claude-forge`, `claude-review-loop`, `gmickel` | various | Worktree, commit, PR, CLAUDE.md and hook behavior collides with this kit's rules. `2-commit-fast` removes co-author footers. | Conflicts. |
+| `claude-hud`, `playwright-skill`, `knowledge-work-plugins`, `alirezarezvani-claude-skills`, `claude-code-plugins-plus-skills`, `claude-workflow-v2`, `plugins-for-claude-natives`, `claude-notifications-go`, `hashicorp/agent-skills`, `Airtable/skills`, aitmpl hub | various | Overlap, large footprint, third-party webhooks, or domain-specific. `playwright-skill` duplicates `webapp-testing`. | Skip. |
+
+Licenses were not shown for most marketplaces. Treat them as unknown.
+
+## Languages and agents
+
+Mods and plugins are Claude Code only. For Codex, Cursor, Gemini and Grok the usable output is: text-only skills via `npx skills add -a <agent>`, and kit-owned hooks, policies and registry data. ponytail and agentsys advertise multi-agent installs; none were tested here.
+
+## Build backlog update
+
+Add to items 1 to 6: (7) secrets-redaction hook for tool output, ported from the secret-redactor idea and tested with `hook_selftest.py`; (8) protected-paths rule (`.env`, lockfiles, CI files) added to `block-destructive.sh`; (9) a repo-size ratchet as an optional quality gate, evaluated against ratchet.
 
 ## What to build in this kit (from the findings)
 

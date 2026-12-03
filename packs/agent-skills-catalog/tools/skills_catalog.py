@@ -23,6 +23,8 @@ def commands(item, agent, cat):
                 f"/plugin install {p['plugin']}@{p['marketplaceName']}"]
     if item["kind"] == "mod" and target["supportsPlugins"]:
         return [f"npx claude-code-templates@latest --mod {item['mod']['path']}  # unpinned: pin a version or read the source first"]
+    if item["kind"] == "marketplace" and target["supportsPlugins"]:
+        return [f"/plugin marketplace add {item['marketplace']['source']}  # then install single plugins by name"]
     if item["kind"] == "cli":
         return [item["terminal"]]
     return []
@@ -51,6 +53,8 @@ def validate(cat):
             errors.append(i["id"] + ": mod entry missing mod block")
         if i["kind"] == "mod" and i["decision"] in INSTALL:
             errors.append(i["id"] + ": unpinned mods cannot be install by default")
+        if i["kind"] == "marketplace" and ("marketplace" not in i or i["decision"] in INSTALL):
+            errors.append(i["id"] + ": marketplace entry invalid or install by default")
         if i["kind"] == "skill" and "skill" not in i:
             errors.append(i["id"] + ": skill entry missing skill block")
         if i["decision"] == "install" and (i.get("hooks") or i.get("thirdParty")):
