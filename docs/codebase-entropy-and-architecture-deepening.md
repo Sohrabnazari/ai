@@ -87,13 +87,13 @@ Better seams give better tests, and better tests give better agent output. This 
 
 ## 7. Agent implementation guide
 
-Do **not** add a new orchestrator. A follow-up change may add:
+Do **not** add a new orchestrator. The following are implemented in `skills/architecture-deepening/` (skill and `templates/candidate-report.template.md`):
 
 1. A skill `skills/architecture-deepening/SKILL.md` that runs steps 1 to 4 above, registered in `registry/skills.json`, read-only until the owner approves a candidate.
 2. A candidate-report template (concept, files, symptom, gain, evidence) beside the existing ticket templates.
 3. A review-loop checklist line: "interface smaller per behaviour; no duplicate rule remains".
 
-Acceptance for that follow-up: the skill refuses to edit files before an owner-approved candidate, every reported candidate cites file evidence, and `python3 tests/skills/validate_registry.py` passes.
+Acceptance: the skill refuses to edit files before an owner-approved candidate, every reported candidate cites file evidence, and `python3 tests/skills/validate_registry.py` passes.
 
 ## 8. Benefits
 

@@ -75,7 +75,7 @@ Report results per case; do not claim runtime quality before it is measured on t
 ## 7. Agent implementation guide
 
 1. Reuse the retrieval contract's request, result and capsule schemas. Do not define a parallel format.
-2. Add a prompt template file for the three-part shape beside the existing prompt assets, and a validator that every template contains the instruction, content and question parts and a citation requirement.
+2. The three-part prompt template is `skills/grounded-rag-answering/templates/grounded-answer-prompt.template.md`, checked by `tests/skills/test_rag_and_deepening_skills.py` for the instruction, content and question parts, citation requirement and abstention.
 3. Add the generator golden set under the existing synthetic fixtures with a test that checks the fixture's case coverage (section 6).
 4. Gate any generation feature on: citation coverage, correct abstention, zero scope leakage.
 
