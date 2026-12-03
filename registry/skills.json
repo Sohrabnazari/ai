@@ -1,6 +1,7 @@
 {
   "frontend-workflow": "skills/frontend-workflow",
   "review-loop": "skills/review-loop",
+  "design-system": "skills/design-system",
   "multi-agent-evaluation": "skills/multi-agent-evaluation",
   "agent-toolchain-integration": "skills/agent-toolchain-integration",
   "architecture-learning-lab": "skills/architecture-learning-lab",
@@ -31,5 +32,13 @@
   "backend-stack-engineering": "skills/backend-stack-engineering",
   "application-platform-architecture": "skills/application-platform-architecture",
   "english-coach": "skills/english-coach",
-  "capability-builder": "skills/capability-builder"
+  "capability-builder": "skills/capability-builder",
+  "media-shorts": "skills/media-shorts",
+  "video-editing-workflow": "skills/video-editing-workflow",
+  "python-engineering": "skills/python-engineering",
+  "java-engineering": "skills/java-engineering",
+  "architecture-deepening": "skills/architecture-deepening",
+  "grounded-rag-answering": "skills/grounded-rag-answering",
+  "agent-software-factory": "skills/agent-software-factory",
+  "loop-harness": "skills/loop-harness"
 }

@@ -1,0 +1,57 @@
+{
+  "id": "media-shorts",
+  "name": "Media Shorts",
+  "version": "0.1.0",
+  "description": "Platform format and safe-area specs, hook, caption and thumbnail templates, posting calendar and analytics review loop for YouTube Shorts, Instagram Reels and TikTok.",
+  "dependencies": {
+    "core": "0.3.0",
+    "skills": [
+      "media-shorts"
+    ]
+  },
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install /path media-shorts --apply",
+  "files": [
+    {
+      "source": "README.md",
+      "destination": ".ai/vendor/packs/media-shorts/README.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "platform-specs.md",
+      "destination": ".ai/vendor/packs/media-shorts/platform-specs.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "analytics-review.md",
+      "destination": ".ai/vendor/packs/media-shorts/analytics-review.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/hook.md",
+      "destination": ".ai/vendor/packs/media-shorts/templates/hook.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/caption.md",
+      "destination": ".ai/vendor/packs/media-shorts/templates/caption.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/thumbnail.md",
+      "destination": ".ai/vendor/packs/media-shorts/templates/thumbnail.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/posting-calendar.md",
+      "destination": ".ai/vendor/packs/media-shorts/templates/posting-calendar.md",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
+}
