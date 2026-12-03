@@ -1,0 +1,4 @@
+{
+  "description": "task-ledger: /ledger opens a read-only pane that renders .ai/tasks.json; it observes nothing else and writes nothing",
+  "modules": ["./task-ledger.tsx"]
+}

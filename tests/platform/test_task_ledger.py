@@ -74,6 +74,25 @@ class CliTests(unittest.TestCase):
         self.assertIn("SubagentStart", text)
         self.assertNotIn("SECRET", text)
 
+    def test_task_events_record_subject_but_not_description(self):
+        run("sync", *self.base)
+        run("start", "B", *self.base)
+        payload = json.dumps({"hook_event_name": "TaskCreated", "task_id": "t1", "task_subject": "write tests", "task_description": "SECRET DETAIL"})
+        run("hook", "--ledger", self.ledger, stdin=payload)
+        text = Path(self.ledger).read_text()
+        self.assertIn("TaskCreated: write tests", text)
+        self.assertNotIn("SECRET DETAIL", text)
+
+    def test_export_writes_board_files(self):
+        run("sync", *self.base)
+        out = Path(self.dir.name, "out")
+        r = run("export", "--out", str(out), "--ledger", self.ledger)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        rows = json.loads((out / "milestones.json").read_text())["rows"]
+        self.assertEqual({r["id"]: r["status"] for r in rows}["C"], "blocked")
+        self.assertEqual(set(rows[0]), set(tl.BOARD_KEYS))
+        self.assertTrue((out / "merged_prs.json").is_file())
+
     def test_hook_fails_open(self):
         self.assertEqual(run("hook", "--ledger", self.ledger, stdin="not json").returncode, 0)
         self.assertEqual(run("hook", "--ledger", self.ledger, stdin='{"hook_event_name":"Stop"}').returncode, 0)

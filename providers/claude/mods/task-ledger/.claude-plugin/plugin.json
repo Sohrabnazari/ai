@@ -1,0 +1,22 @@
+{
+  "name": "task-ledger",
+  "version": "0.1.0",
+  "description": "A read-only side pane that shows .ai/tasks.json: overall progress, the task and step in progress, and what blocks the most work. /ledger opens it, /ledger close closes it, /ledger refresh reads the file again.",
+  "author": { "name": "Sohrabnazari/ai" },
+  "license": "MIT",
+  "keywords": ["mod", "function-hooks", "ui", "tasks", "progress"],
+  "userConfig": {
+    "path": {
+      "type": "string",
+      "title": "Ledger path",
+      "description": "Ledger file, relative to the session folder",
+      "default": ".ai/tasks.json"
+    },
+    "columns": {
+      "type": "number",
+      "title": "Pane width",
+      "description": "Columns asked for the docked pane (40-120)",
+      "default": 56
+    }
+  }
+}

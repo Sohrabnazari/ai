@@ -16,6 +16,7 @@ Status is derived from registry/platform-roadmap.json with the rule the Platform
     task_ledger.py status [--json]                         counts and the current task
     task_ledger.py statusline                              one line for the Claude Code status line
     task_ledger.py hook                                    read a Claude Code hook payload on stdin and log it
+    task_ledger.py export --out DIR                        write milestones.json and merged_prs.json for the progress board
 
 The ledger default is .ai/tasks.json. It never stores prompts or tool output: hook events record only
 the event name, tool name and a timestamp. Nothing here touches the network.
@@ -151,6 +152,24 @@ def statusline(data: dict) -> str:
     return f"{current['id']} {last[:40]} | step {len(steps)} | {head}"
 
 
+BOARD_KEYS = ("id", "track", "track_name", "title", "recorded_state", "status", "blocked_by", "phase", "pr")
+
+
+def export_board(data: dict, out: Path) -> None:
+    """Write the two row files the Platform Progress Board loads as datasets."""
+    out.mkdir(parents=True, exist_ok=True)
+    source = f"task ledger synced {data.get('synced_at', '')}"
+    rule = ("done = recorded complete/merged or its evidence branch is the head of a merged PR; "
+            "blocked = not done with an unfinished dependency")
+    meta = [{"label": "Source", "value": source}, {"label": "Rule", "value": rule}]
+    rows = [{k: r.get(k) for k in BOARD_KEYS} for r in data["milestones"]]
+    (out / "milestones.json").write_text(json.dumps({"rows": rows, "meta": meta}), encoding="utf-8")
+    prs = [{"number": p["number"], "title": p["title"], "merged_at": p["merged_at"],
+            "merged_day": p["merged_at"][:10], "created_day": p["created_at"][:10]} for p in data.get("merged_prs", [])]
+    (out / "merged_prs.json").write_text(json.dumps({"rows": prs, "meta": meta}), encoding="utf-8")
+    print(f"wrote {len(rows)} milestones and {len(prs)} merged pull requests to {out}")
+
+
 def record_hook(data: dict, payload: dict) -> None:
     # Metadata only: never the prompt, tool input or tool output.
     event = payload.get("hook_event_name") or payload.get("event") or "unknown"
@@ -159,20 +178,26 @@ def record_hook(data: dict, payload: dict) -> None:
         entry["tool"] = payload["tool_name"]
     if payload.get("agent_type"):
         entry["agent"] = payload["agent_type"]
+    subject = payload.get("task_subject")
+    if event in ("TaskCreated", "TaskCompleted") and isinstance(subject, str):
+        entry["subject"] = subject[:80]
     log(data, "hook", **entry)
     current = data.get("current")
     if current and event in ("SubagentStart", "SubagentStop"):
         current.setdefault("steps", []).append({"at": now(), "text": f"{event}: {entry.get('agent', 'agent')}"})
+    elif current and event in ("TaskCreated", "TaskCompleted") and "subject" in entry:
+        current.setdefault("steps", []).append({"at": now(), "text": f"{event}: {entry['subject']}"})
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("action", choices=["sync", "start", "step", "done", "clear", "status", "statusline", "hook"])
+    p.add_argument("action", choices=["sync", "start", "step", "done", "clear", "status", "statusline", "hook", "export"])
     p.add_argument("arg", nargs="?", help="milestone ID for start and done; step text for step")
     p.add_argument("--step")
     p.add_argument("--roadmap", default=str(DEFAULT_ROADMAP))
     p.add_argument("--ledger", default=str(DEFAULT_LEDGER))
     p.add_argument("--json", action="store_true")
+    p.add_argument("--out", help="directory for the export action")
     p.add_argument("--merged-prs", help="JSON file from `gh pr list --state merged --json number,title,headRefName,mergedAt,createdAt`")
     p.add_argument("--from-github", action="store_true", help="read merged pull requests through the gh CLI")
     a = p.parse_args(argv)
@@ -229,6 +254,11 @@ def main(argv: list[str] | None = None) -> int:
     elif a.action == "status":
         out = {"counts": counts(data), "current": data.get("current")}
         print(json.dumps(out, indent=2) if a.json else json.dumps(out["counts"]))
+        return 0
+    elif a.action == "export":
+        if not a.out:
+            raise SystemExit("export needs --out DIR")
+        export_board(data, Path(a.out))
         return 0
     elif a.action == "statusline":
         print(statusline(data))

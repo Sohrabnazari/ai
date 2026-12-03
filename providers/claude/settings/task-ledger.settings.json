@@ -6,10 +6,44 @@
   },
   "hooks": {
     "SubagentStart": [
-      {"hooks": [{"type": "command", "command": "python3 ${CLAUDE_PROJECT_DIR}/tools/ai/task_ledger.py hook --ledger ${CLAUDE_PROJECT_DIR}/.ai/tasks.json"}]}
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ${CLAUDE_PROJECT_DIR}/tools/ai/task_ledger.py hook --ledger ${CLAUDE_PROJECT_DIR}/.ai/tasks.json"
+          }
+        ]
+      }
     ],
     "SubagentStop": [
-      {"hooks": [{"type": "command", "command": "python3 ${CLAUDE_PROJECT_DIR}/tools/ai/task_ledger.py hook --ledger ${CLAUDE_PROJECT_DIR}/.ai/tasks.json"}]}
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ${CLAUDE_PROJECT_DIR}/tools/ai/task_ledger.py hook --ledger ${CLAUDE_PROJECT_DIR}/.ai/tasks.json"
+          }
+        ]
+      }
+    ],
+    "TaskCreated": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ${CLAUDE_PROJECT_DIR}/tools/ai/task_ledger.py hook --ledger ${CLAUDE_PROJECT_DIR}/.ai/tasks.json"
+          }
+        ]
+      }
+    ],
+    "TaskCompleted": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ${CLAUDE_PROJECT_DIR}/tools/ai/task_ledger.py hook --ledger ${CLAUDE_PROJECT_DIR}/.ai/tasks.json"
+          }
+        ]
+      }
     ]
   }
 }

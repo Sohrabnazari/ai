@@ -34,13 +34,39 @@ python3 tools/task_ledger.py statusline                 # U1 write validator | s
 | View | How |
 |---|---|
 | Claude Code status line | `statusLine` command in the settings fragment prints the current task, step count and overall progress. |
-| Hook log | `SubagentStart` and `SubagentStop` hooks append metadata only (event, agent type, time). Prompts, tool input and tool output are never stored. The hook does nothing when no ledger exists and never fails the session. |
-| Board artifact | The Platform Progress Board reads the same row fields (`id`, `track`, `track_name`, `title`, `recorded_state`, `status`, `blocked_by`, `phase`, `pr`). Refresh it from the ledger. |
+| Side pane | The `task-ledger` mod (`providers/claude/mods/task-ledger/`): `/ledger` opens a read-only pane with progress, the current task and its last steps, and the milestones that block the most work. `/ledger refresh` and the pane's refresh button re-read the file; `/ledger close` closes it. |
+| Chat | `/task start ID [step text]`, `/task step TEXT`, `/task done ID`, `/task clear`, `/task status` (`providers/claude/commands/task.md`). The command runs one allowed Bash command on `tools/ai/task_ledger.py` and reports the line it prints. It has `disable-model-invocation`, so only you can start it. |
+| Hook log | `SubagentStart`, `SubagentStop`, `TaskCreated` and `TaskCompleted` hooks append metadata only: event, agent type, and for task events the subject cut to 80 characters. Prompts, task descriptions, tool input and tool output are never stored. The hook does nothing when no ledger exists and never fails the session. |
+| Board artifact | `task_ledger.py export --out DIR` writes `milestones.json` and `merged_prs.json` in the board's row format. See "Refreshing the board". |
+
+## Hook payload fields (checked against the Claude Code documentation)
+
+All hooks receive `session_id`, `cwd`, `hook_event_name` and more. `SubagentStart` and `SubagentStop` add `agent_id` and `agent_type`. `TaskCreated` and `TaskCompleted` add `task_id` and `task_subject`. The ledger hook reads exactly these. Plain stdout is not documented for these four events, so the hook prints nothing. These were read from the documentation, not captured from a live session. The statusLine command receives a JSON object on stdin that the ledger ignores.
+
+## Refreshing the board
+
+The board page cannot read a local file, so a refresh is a short run, not a live feed:
+
+```bash
+python3 tools/task_ledger.py sync --from-github
+python3 tools/task_ledger.py export --out /tmp/board
+```
+
+Then upload the two files as assets of the board artifact and point the `milestones` and `merged_prs` dataset documents at the new asset URLs (their `source.url` field, at the top level of each document). Ask Claude to do it: "refresh the progress board from the ledger".
 
 ## Install in a project
 
-Copy `tools/task_ledger.py` to `tools/ai/`, run `sync`, and merge the settings fragment into `.claude/settings.json` by hand. The fragment changes the status line and registers hooks, so the installer leaves it to you.
+1. Copy `tools/task_ledger.py` to `tools/ai/` and run `python3 tools/ai/task_ledger.py sync --from-github`.
+2. Merge `providers/claude/settings/task-ledger.settings.json` into `.claude/settings.json` by hand. It changes the status line and registers hooks, so the installer leaves it to you.
+3. Copy `providers/claude/commands/task.md` to `.claude/commands/task.md`.
+4. For the pane, copy `providers/claude/mods/task-ledger/` to `.claude/skills/task-ledger/` (Claude Code 2.1.287 or later, trusted folder). Run `claude plugin validate .claude/skills/task-ledger` first.
 
-## Not built
+## Verification
 
-A side pane (mod) and a write path from chat to the ledger. The hook payload fields for subagent events were not verified against a live session; the hook records whatever event name arrives and ignores the rest.
+- `python3 -m unittest tests/platform/test_task_ledger.py`: ledger rules, hooks, export (10 tests).
+- `node --test tests/providers/mods/task-ledger-view.test.ts`: the pane's view model (5 tests). CI does not run this one.
+- `claude plugin validate providers/claude/mods/task-ledger`: passes. It type-checks the pane against Claude Code's own mod types. It warns about the `.ts` import extension (the stack-viewer mod does the same) and a missing icon.
+
+## Not verified
+
+The pane has not been opened in a live Claude Code session. The validator checks structure and types, not what the pane looks like. If `/ledger` misbehaves, the view model and the file path are the first places to look.
