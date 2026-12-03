@@ -146,6 +146,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
 - [LLM Wiki: governed knowledge compounding](docs/llm-wiki-knowledge-compounding.md)
+- [GraphRAG for the Global and Project Brain](docs/ai-native-graphrag-architecture.md)
 - [Claude Code event-driven MCP automation](docs/claude-code-event-driven-mcp-automation.md)
 - [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
 - [Herdr multi-agent terminal workspace](docs/herdr-multi-agent-terminal-workspace.md)
