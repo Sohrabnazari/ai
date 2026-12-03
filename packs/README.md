@@ -9,9 +9,11 @@ A pack is a versioned, independently selectable set of engineering capabilities 
 | `frontend` | Frontend workflow, agents, prompts, and ticket templates | Core; `frontend-workflow` skill | Implemented |
 | `review-loop` | Independent review, verification, and evidence workflow | Core; `frontend` pack; `review-loop` skill | Implemented with a declared frontend dependency |
 | `multi-agent-orchestration` | Research, integration contracts, safe local spike tools, and benchmark protocol for orchestration frameworks | Core | Implemented as a contract/tooling pack; upstream runtimes remain unvalidated |
-| `production-engineering` | Future full engineering-team workflow | Not declared | Not implemented; intentionally excluded from the registry |
+| `production-engineering` | Reusable engineering roles, delivery workflows, policies, evidence contracts, and project templates, including backend and NestJS guidance | Core | Registered and installable; runtime integrations remain project-owned and must be verified |
 
 The machine-readable catalog is [`registry/packs.json`](../registry/packs.json). Each registered pack must have a `manifest.json`.
+
+The Production Engineering pack includes a NestJS backend guide and backend stack profile template. Official NestJS Agent Skills are optional external skills installed separately; the pack does not vendor or silently install them.
 
 ## Pack boundaries
 
