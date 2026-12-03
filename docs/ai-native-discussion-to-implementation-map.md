@@ -593,3 +593,48 @@ These are expected benefits, not measured outcomes. A single bounded project pil
 
 **Implementation boundary:** documentation and contracts only. No graph extraction worker, graph database, query API, agent runtime or productivity gain is claimed.
 
+## 20. Obsidian, physical workspace boundaries and scoped RAG
+
+The discussion clarified how to use Obsidian as a knowledge graph without placing application repositories inside the Brain vault. The implementation guidance is consolidated in [Workspace-wide Agent and Brain Integration — Physical workspace layout and Obsidian](workspace-agent-brain-integration.md#physical-workspace-layout-and-obsidian).
+
+### Existing foundation
+
+- Reuse the five-plane ownership model and repository boundaries in `ARCHITECTURE.md`.
+- Reuse B1 taxonomy for independent type/scope/owner/trust/provenance dimensions.
+- Reuse B3 immutable, scope-aware ingestion and SBC-4 retrieval/context assembly.
+- Reuse Phase 12 workspace discovery for explicit Code, Brain and Planning roots, repository/worktree inventory, symlink boundaries and project-to-Brain mappings.
+- Reuse Project Brain ownership in each project repository or its explicitly registered shared-docs location.
+- Treat Obsidian as optional authoring/navigation and GraphRAG as a selective derived retrieval strategy; neither is a canonical permission or task system.
+
+### Gap addressed
+
+The existing contracts define ownership and retrieval behavior, but the practical workspace guidance needed a single explicit example and agent handoff covering:
+
+- sibling `Brain/` and `Code/` roots;
+- project documentation remaining with its owning repository;
+- optional Global Brain project index notes instead of duplicated project documents;
+- Obsidian vault boundaries and the fact that separate vault graphs are not automatically one graph;
+- optional numeric folder prefixes as cosmetic sorting only;
+- explicit metadata and registry mappings as the basis for scope-aware ingestion.
+
+### Engineering benefits
+
+- Prevents source-code/worktree pollution of the knowledge vault.
+- Avoids conflicting copies of architecture decisions and project documentation.
+- Makes Obsidian useful without making it a runtime dependency.
+- Allows Global Brain and active Project Brain context to be combined safely.
+- Prevents folder names, backlinks or semantic similarity from becoming accidental authorization.
+- Gives future agents a dry-run-first migration and validation sequence.
+
+### Future-agent action
+
+1. Inspect the real workspace, repositories, vaults, symlinks and project registry before proposing changes.
+2. Produce a read-only inventory and canonical-owner mapping; do not move files during discovery.
+3. Reconcile mappings with B1/B3/SBC-4 and workspace-discovery schemas; do not create another Brain, project registry, vector store or graph service.
+4. Propose exact migration paths and rollback before any owner-approved file move.
+5. Implement only missing registry/ingestion integration, using explicit root allowlists and scope checks before retrieval.
+6. Validate project isolation, provenance, symlink handling, idempotency, rebuildability and link integrity with synthetic fixtures and a bounded pilot.
+7. Compare retrieval against the current lexical/vector baseline before enabling graph expansion.
+
+**Implementation boundary:** documentation only. No local filesystem was scanned or modified; no Obsidian vault, RAG service, index, database, or agent runtime was implemented.
+
