@@ -593,3 +593,8 @@ These are expected benefits, not measured outcomes. A single bounded project pil
 
 **Implementation boundary:** documentation and contracts only. No graph extraction worker, graph database, query API, agent runtime or productivity gain is claimed.
 
+
+
+## Developer capability profile and stack skill mapping
+
+The developer-profile discussion is captured in [Developer Capability Profile and Skill Mapping](developer-capability-profile-and-skill-mapping.md). It complements PR #201's technology catalog and discovery skill: PR #201 owns stack detection/evidence vocabulary; this profile maps engineering domains to existing specialist skills, records framework-specific coverage questions and defines future-agent selection and verification behavior. Do not duplicate the catalog or create a new agent registry, skill router or task store.
