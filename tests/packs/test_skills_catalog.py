@@ -30,6 +30,19 @@ class CatalogTests(unittest.TestCase):
         bad["items"][0]["hooks"] = True
         self.assertTrue(sc.validate(bad))
 
+    def test_mods_never_default_and_warn(self):
+        for agent in self.cat["agentTargets"]:
+            self.assertFalse([s for s in sc.plan(self.cat, agent) if "mod" in s["id"]])
+        steps = sc.plan(self.cat, "claude", include=["human-gate"])
+        cmd = [c for s in steps if s["id"] == "human-gate" for c in s["commands"]][0]
+        self.assertIn("unpinned", cmd)
+        self.assertEqual([s for s in sc.plan(self.cat, "codex", include=["human-gate"]) if s["id"] == "human-gate"], [])
+
+    def test_mod_install_decision_rejected(self):
+        bad = json.loads(json.dumps(self.cat))
+        next(i for i in bad["items"] if i["id"] == "human-gate")["decision"] = "install"
+        self.assertTrue(sc.validate(bad))
+
     def test_cli_never_executes(self):
         r = subprocess.run([sys.executable, str(TOOL), "plan", "--agent", "claude"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0)

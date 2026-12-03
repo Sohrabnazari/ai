@@ -3,66 +3,467 @@
   "verifiedOn": "2026-12-03",
   "verification": "Names and commands come from each project's marketplace file via a prior audit. They have not been run from this repository. Re-check before use.",
   "agentTargets": {
-    "claude": {"skillsCliAgent": "claude-code", "supportsPlugins": true},
-    "codex": {"skillsCliAgent": "codex", "supportsPlugins": false},
-    "cursor": {"skillsCliAgent": "cursor", "supportsPlugins": false},
-    "gemini": {"skillsCliAgent": "gemini-cli", "supportsPlugins": false},
-    "grok": {"skillsCliAgent": "grok", "supportsPlugins": false}
+    "claude": {
+      "skillsCliAgent": "claude-code",
+      "supportsPlugins": true
+    },
+    "codex": {
+      "skillsCliAgent": "codex",
+      "supportsPlugins": false
+    },
+    "cursor": {
+      "skillsCliAgent": "cursor",
+      "supportsPlugins": false
+    },
+    "gemini": {
+      "skillsCliAgent": "gemini-cli",
+      "supportsPlugins": false
+    },
+    "grok": {
+      "skillsCliAgent": "grok",
+      "supportsPlugins": false
+    }
   },
   "items": [
-    {"id": "frontend-design", "kind": "skill", "decision": "install", "scope": "project-or-user",
-     "fit": "partial", "reason": "Helps new screens. Check it against the project's design system first.",
-     "skill": {"source": "anthropics/skills", "name": "frontend-design", "hooks": false},
-     "agents": ["claude", "codex", "cursor", "gemini", "grok"]},
-    {"id": "mcp-builder", "kind": "skill", "decision": "install", "scope": "user",
-     "fit": "low", "reason": "Useful only when building an MCP server.",
-     "skill": {"source": "anthropics/skills", "name": "mcp-builder", "hooks": false},
-     "agents": ["claude", "codex", "cursor", "gemini", "grok"]},
-    {"id": "skill-creator", "kind": "plugin", "decision": "already-available", "scope": "user",
-     "fit": "yes", "reason": "Anthropic plugin, already loaded.",
-     "plugin": {"marketplace": "anthropics/skills", "marketplaceName": "anthropic-agent-skills", "plugin": "example-skills"},
-     "agents": ["claude"]},
-    {"id": "webapp-testing", "kind": "present", "decision": "already-available", "scope": "project",
-     "fit": "yes", "reason": "Already in the audited project.",
-     "agents": ["claude"]},
-    {"id": "find-skills", "kind": "cli", "decision": "skip", "scope": "user",
-     "fit": "low", "reason": "Runs npx skills add/update, which creates symlinks and agent folders inside a repo.",
-     "terminal": "npx skills add vercel-labs/skills --skill find-skills -g",
-     "agents": ["claude"]},
-    {"id": "impeccable", "kind": "plugin", "decision": "skip", "scope": "user",
-     "fit": "low", "reason": "Runs a hook after every edit. Overlaps antislop-ui and design-taste-frontend.",
-     "plugin": {"marketplace": "pbakaus/impeccable", "marketplaceName": "impeccable", "plugin": "impeccable"},
-     "hooks": true, "agents": ["claude"]},
-    {"id": "champion-kit", "kind": "plugin", "decision": "skip", "scope": "user",
-     "fit": "no", "reason": "Hackathon and team-adoption reporting. Harmless.",
-     "plugin": {"marketplace": "https://www.aitmpl.com/marketplace.json", "marketplaceName": "aitmpl", "plugin": "champion-kit"},
-     "thirdParty": true, "agents": ["claude"]},
-    {"id": "subagents-pane", "kind": "plugin", "decision": "skip", "scope": "user",
-     "fit": "optional", "reason": "2-star repository. Writes prompt snippets to disk every second.",
-     "plugin": {"marketplace": "https://www.aitmpl.com/marketplace.json", "marketplaceName": "aitmpl", "plugin": "subagents-pane"},
-     "thirdParty": true, "agents": ["claude"]},
-    {"id": "ponytail", "kind": "plugin", "decision": "conflicts", "scope": "user",
-     "fit": "conflicts", "reason": "Runs Node on every prompt and in every subagent. Writes a cost log. Has a webhook setting.",
-     "plugin": {"marketplace": "DietrichGebert/ponytail", "marketplaceName": "ponytail", "plugin": "ponytail"},
-     "hooks": true, "agents": ["claude"]},
-    {"id": "superpowers", "kind": "plugin", "decision": "conflicts", "scope": "user",
-     "fit": "conflicts", "reason": "Creates git worktrees itself. Clashes with this kit's worktree rules and destructive-command hook.",
-     "plugin": {"marketplace": "obra/superpowers-marketplace", "marketplaceName": "superpowers-marketplace", "plugin": "superpowers"},
-     "hooks": true, "agents": ["claude"]},
-    {"id": "gstack", "kind": "plugin", "decision": "conflicts", "scope": "user",
-     "fit": "conflicts", "reason": "Own commit, push and PR commands, hooks and memory override repo rules. Run /gstack:gstack-setup afterwards.",
-     "plugin": {"marketplace": "garrytan/gstack", "marketplaceName": "gstack", "plugin": "gstack"},
-     "hooks": true, "agents": ["claude"]},
-    {"id": "ecc", "kind": "plugin", "decision": "conflicts", "scope": "user",
-     "fit": "conflicts", "reason": "Renamed from everything-claude-code. Own commands, hooks and memory override repo rules.",
-     "plugin": {"marketplace": "affaan-m/ECC", "marketplaceName": "ecc", "plugin": "ecc"},
-     "hooks": true, "agents": ["claude"]},
-    {"id": "claude-mem", "kind": "plugin", "decision": "not-recommended", "scope": "user",
-     "fit": "no", "reason": "Stores full tool input and output in local SQLite, sends usage data unless disabled, edits shell startup files. Not for regulated repos.",
-     "plugin": {"marketplace": "thedotmack/claude-mem", "marketplaceName": "thedotmack", "plugin": "claude-mem"},
-     "hooks": true, "agents": ["claude"]},
-    {"id": "best-claude-skills", "kind": "unknown", "decision": "unverified", "scope": "user",
-     "fit": "unknown", "reason": "No source found. Not in aitmpl's plugin list.",
-     "agents": []}
+    {
+      "id": "frontend-design",
+      "kind": "skill",
+      "decision": "install",
+      "scope": "project-or-user",
+      "fit": "partial",
+      "reason": "Helps new screens. Check it against the project's design system first.",
+      "skill": {
+        "source": "anthropics/skills",
+        "name": "frontend-design",
+        "hooks": false
+      },
+      "agents": [
+        "claude",
+        "codex",
+        "cursor",
+        "gemini",
+        "grok"
+      ]
+    },
+    {
+      "id": "mcp-builder",
+      "kind": "skill",
+      "decision": "install",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Useful only when building an MCP server.",
+      "skill": {
+        "source": "anthropics/skills",
+        "name": "mcp-builder",
+        "hooks": false
+      },
+      "agents": [
+        "claude",
+        "codex",
+        "cursor",
+        "gemini",
+        "grok"
+      ]
+    },
+    {
+      "id": "skill-creator",
+      "kind": "plugin",
+      "decision": "already-available",
+      "scope": "user",
+      "fit": "yes",
+      "reason": "Anthropic plugin, already loaded.",
+      "plugin": {
+        "marketplace": "anthropics/skills",
+        "marketplaceName": "anthropic-agent-skills",
+        "plugin": "example-skills"
+      },
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "webapp-testing",
+      "kind": "present",
+      "decision": "already-available",
+      "scope": "project",
+      "fit": "yes",
+      "reason": "Already in the audited project.",
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "find-skills",
+      "kind": "cli",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Runs npx skills add/update, which creates symlinks and agent folders inside a repo.",
+      "terminal": "npx skills add vercel-labs/skills --skill find-skills -g",
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "impeccable",
+      "kind": "plugin",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Runs a hook after every edit. Overlaps antislop-ui and design-taste-frontend.",
+      "plugin": {
+        "marketplace": "pbakaus/impeccable",
+        "marketplaceName": "impeccable",
+        "plugin": "impeccable"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "champion-kit",
+      "kind": "plugin",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "no",
+      "reason": "Hackathon and team-adoption reporting. Harmless.",
+      "plugin": {
+        "marketplace": "https://www.aitmpl.com/marketplace.json",
+        "marketplaceName": "aitmpl",
+        "plugin": "champion-kit"
+      },
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "subagents-pane",
+      "kind": "plugin",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "optional",
+      "reason": "2-star repository. Writes prompt snippets to disk every second.",
+      "plugin": {
+        "marketplace": "https://www.aitmpl.com/marketplace.json",
+        "marketplaceName": "aitmpl",
+        "plugin": "subagents-pane"
+      },
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "ponytail",
+      "kind": "plugin",
+      "decision": "conflicts",
+      "scope": "user",
+      "fit": "conflicts",
+      "reason": "Runs Node on every prompt and in every subagent. Writes a cost log. Has a webhook setting.",
+      "plugin": {
+        "marketplace": "DietrichGebert/ponytail",
+        "marketplaceName": "ponytail",
+        "plugin": "ponytail"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "superpowers",
+      "kind": "plugin",
+      "decision": "conflicts",
+      "scope": "user",
+      "fit": "conflicts",
+      "reason": "Creates git worktrees itself. Clashes with this kit's worktree rules and destructive-command hook.",
+      "plugin": {
+        "marketplace": "obra/superpowers-marketplace",
+        "marketplaceName": "superpowers-marketplace",
+        "plugin": "superpowers"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "gstack",
+      "kind": "plugin",
+      "decision": "conflicts",
+      "scope": "user",
+      "fit": "conflicts",
+      "reason": "Own commit, push and PR commands, hooks and memory override repo rules. Run /gstack:gstack-setup afterwards.",
+      "plugin": {
+        "marketplace": "garrytan/gstack",
+        "marketplaceName": "gstack",
+        "plugin": "gstack"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "ecc",
+      "kind": "plugin",
+      "decision": "conflicts",
+      "scope": "user",
+      "fit": "conflicts",
+      "reason": "Renamed from everything-claude-code. Own commands, hooks and memory override repo rules.",
+      "plugin": {
+        "marketplace": "affaan-m/ECC",
+        "marketplaceName": "ecc",
+        "plugin": "ecc"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "claude-mem",
+      "kind": "plugin",
+      "decision": "not-recommended",
+      "scope": "user",
+      "fit": "no",
+      "reason": "Stores full tool input and output in local SQLite, sends usage data unless disabled, edits shell startup files. Not for regulated repos.",
+      "plugin": {
+        "marketplace": "thedotmack/claude-mem",
+        "marketplaceName": "thedotmack",
+        "plugin": "claude-mem"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "best-claude-skills",
+      "kind": "unknown",
+      "decision": "unverified",
+      "scope": "user",
+      "fit": "unknown",
+      "reason": "No source found. Not in aitmpl's plugin list.",
+      "agents": []
+    },
+    {
+      "id": "turn-inspector",
+      "kind": "mod",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "medium",
+      "reason": "Read-only observer. Shows per-turn input, output and real token totals. Holds full prompts and file contents in session memory only.",
+      "mod": {
+        "path": "ui/turn-inspector",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "agent-flow",
+      "kind": "mod",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "medium",
+      "reason": "Read-only observer of subagent trees. Records prompts and answers in memory. Disk behavior not shown.",
+      "mod": {
+        "path": "ui/agent-flow",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "stack-viewer",
+      "kind": "mod",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "medium",
+      "reason": "Read-only map of loaded skills, hooks, MCP servers and settings precedence. Reads settings files and masks sensitive values.",
+      "mod": {
+        "path": "ui/stack-viewer",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "universal-audit-log",
+      "kind": "mod",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "medium",
+      "reason": "Logs every event to .claude/logs/mods-audit.jsonl. May store prompts in plaintext; whether content is recorded is not shown.",
+      "mod": {
+        "path": "observability/universal-audit-log",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "human-gate",
+      "kind": "mod",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "medium",
+      "reason": "Asks before deploy, publish, push to protected branches, money, outbound and data-destructive calls. Heuristic, overlaps this kit's block-destructive hook.",
+      "mod": {
+        "path": "security/human-gate",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "jev-model-router",
+      "kind": "mod",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Routes model and effort per prompt. Sends prompts to a third party when a key is set. Overlaps the kit's routing policy; main-model switching breaks the prompt cache.",
+      "mod": {
+        "path": "productivity/jev-model-router",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "jev-skill-suggestion",
+      "kind": "mod",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Hides Claude's skill listing and attaches one skill per prompt. Sends prompts to a third party when a key is set. Edits settings.",
+      "mod": {
+        "path": "productivity/jev-skill-suggestion",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "ultra-config",
+      "kind": "mod",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Rewrites global permissions, env and effort settings. Overlaps claude-ultra-efficiency profiles.",
+      "mod": {
+        "path": "productivity/ultra-config",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "aitmpl",
+      "kind": "mod",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "In-session catalog browser. Its install button runs unpinned npx.",
+      "mod": {
+        "path": "productivity/aitmpl",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "live-preview",
+      "kind": "mod",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Headless-browser screenshots of any URL saved into the project. Frontend-only value.",
+      "mod": {
+        "path": "ui/live-preview",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "pet",
+      "kind": "mod",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "none",
+      "reason": "Game. No engineering value.",
+      "mod": {
+        "path": "games/pet",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "prompt-cache-control",
+      "kind": "mod",
+      "decision": "unverified",
+      "scope": "user",
+      "fit": "unknown",
+      "reason": "Page could not be fetched (policy refusal). Read its source before any decision.",
+      "mod": {
+        "path": "observability/prompt-cache-control",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": false,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    }
   ]
 }
