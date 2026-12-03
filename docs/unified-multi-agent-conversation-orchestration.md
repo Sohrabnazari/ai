@@ -213,7 +213,121 @@ The UI must distinguish live state from persisted state, stale connection from i
 - Do not allow model-generated output to modify routing policy, grant permissions, increase budgets or approve its own work.
 - Preserve project isolation across conversations, context packages, artifacts and workers.
 
-## 10. Implementation phases
+## 10. Session topology and execution surfaces
+
+The desktop experience described in the source video is useful as an interaction pattern, but its product-specific features must be represented as optional capabilities over the existing Hub session/run model. Do not assume every provider or coding runtime supports nested sessions, cross-session inspection, side chats, cloud projects, or the same keyboard commands.
+
+### 10.1 Distinguish the execution concepts
+
+| Concept | Meaning | Canonical owner / rule |
+|---|---|---|
+| Conversation | Durable user-facing thread and message history | Hub conversation API |
+| Session | A provider/runtime interaction context with its own lifecycle and context window | Hub session/run adapter; provider-native session IDs are external references |
+| Orchestration run | One attempt to answer a user message or execute a coordinated workflow | Hub run lifecycle |
+| Child agent run | A bounded specialist task delegated by a parent run | Hub run linkage + Engineering OS task ownership |
+| Nested session | An independently interactive child conversation created for a subproblem | Optional runtime capability; link to parent but do not make it a second task authority |
+| Side chat | A read-only investigation against a snapshot of another session's visible context | Separate child run with read-only scope; must not mutate or interrupt the source run |
+| Master session | Operator-facing coordinator that summarizes status and pending decisions across authorized sessions | Hub query/projection over canonical session/run events; never scrape or infer hidden model state |
+| Project workspace | Durable project scope containing approved context, files, tools and policy | Project/Brain ownership plus Hub workspace references |
+
+A nested session and a sub-agent are not synonyms. A sub-agent normally receives one bounded task and returns a structured result. A nested session is useful when the operator needs to inspect and continue a child conversation directly. Both remain subordinate to the parent orchestration and canonical task contracts.
+
+### 10.2 Parent/child session behavior
+
+- Create a child session only when the work benefits from independent context, separate interaction, or a different execution environment.
+- Record parent conversation/run/session references, child identity, purpose, scope, owner, provider/runtime capability, creation time and terminal state.
+- Give every child a task-scoped context packet; do not copy the full parent transcript by default.
+- Keep child outputs attributable: decisions, concise summaries, artifacts, citations, changed-file references and unresolved questions.
+- A child may request clarification or operator intervention. Its completion does not automatically complete the parent task.
+- Parent synthesis must reconcile child results, preserve disagreement and verify evidence before reporting completion.
+- Enforce depth, fan-out, concurrency, time and budget limits. Detect cycles and reject unbounded recursive session creation.
+- Child sessions cannot expand their own permissions, budget, project scope or file ownership.
+
+The Hub owns durable parent/child linkage and lifecycle. Provider-native session IDs are adapter metadata, not canonical identifiers. If a runtime lacks native nested sessions, the Hub may emulate the interaction using linked runs only when the UX and persistence semantics are explicit; do not claim native support.
+
+### 10.3 Master-session and side-chat interaction
+
+A master-session view should be a read model over authorized Hub records. It can summarize active sessions, blockers, failed checks, pending approvals, decisions required from the human, recent artifacts and budget/usage warnings. It must link each item to its source session/run and show freshness.
+
+- Query only sessions the current user is authorized to inspect.
+- Prefer event-derived state and structured summaries over replaying full transcripts.
+- Treat provider-reported status as evidence with timestamps, not guaranteed truth.
+- Do not let a master session issue writes, cancel work, approve actions or change policy unless the user invokes a separately authorized action.
+- Side chats receive a bounded, read-only snapshot and cannot write to the source conversation, worktree or task.
+- Side-chat results are advisory. A finding that requires a change becomes a normal Engineering OS task with ownership and acceptance criteria.
+- Side chats have explicit budgets and retention; they must not silently spawn more workers.
+
+This provides the benefit of asking “what is this run doing?” without injecting status questions into a long-running implementation context or changing its task instructions.
+
+### 10.4 Local sessions versus cloud project workspaces
+
+Treat execution location as an explicit runtime capability and policy decision, not a cosmetic toggle.
+
+| Dimension | Local execution | Cloud execution |
+|---|---|---|
+| Workspace | Local checkout/worktree under developer control | Isolated remote workspace with pinned image/runtime |
+| Continuity | Depends on local host availability unless a local supervisor persists it | Can continue independently of the developer workstation when the service supports it |
+| Data boundary | Source and local context remain on the host subject to configured tools | Uploaded or mounted data may leave the host; residency, retention and provider processing must be reviewed |
+| Credentials | Local credential broker or scoped short-lived credentials | Server-side secret broker; never copy a developer home directory or raw OAuth state |
+| Tools | Local tools and services, subject to host policy | Only explicitly mounted tools/services and network routes |
+| Recovery | Worktree/checkpoint recovery and local supervisor | Durable run checkpoint, workspace snapshot and worker recovery contract |
+
+Before enabling a cloud project, document its data classification, allowed repositories/files, region, retention, network egress, secret access, runtime image, backup/deletion behavior and cost owner. Do not upload a Brain, repository or client dataset merely because a provider UI offers a project feature. Cloud project support remains unavailable until the provider adapter and privacy/security review prove it.
+
+Local and cloud runs must use the same Engineering OS task ownership, Hub run IDs, evidence schema and approval policy. Moving a task between environments requires an explicit checkpoint handoff; do not assume provider conversation history or prompt cache is portable.
+
+### 10.5 Context and session observability
+
+A session rail or equivalent operator panel should expose useful, evidence-backed state:
+
+- Project/worktree and local-versus-cloud execution location.
+- Session/run status, parent link, active child runs, waiting approvals and last event time.
+- Context-window capacity and composition where the runtime exposes it.
+- Loaded instruction, skill, connector/tool and retrieved-context inventories.
+- Artifact list with provenance and verification status.
+- Usage/capacity data with source, timestamp and billing mode.
+
+Context measurements must distinguish exact provider-reported values from estimates and unknowns. The context compiler should use progressive loading, task-scoped retrieval and skill activation metadata to reduce irrelevant preloaded context. Diagnostics may report skill load size, activation frequency and last-used evidence, but must not disable required security, policy or verification instructions merely to save tokens.
+
+Use the existing context-engineering, skill-routing, usage and observability contracts. Do not create a second token ledger or independent skill registry. Cache warmth/TTL and subscription consumption are provider-specific; never assume a prompt cache expires or bills identically across providers.
+
+### 10.6 Artifact lifecycle and AI-enabled deliverables
+
+Documents, slide decks, design previews, dashboards, code-generated animations and other outputs should use the existing artifact/run model. Add a new artifact type only when a real consumer and storage contract require it.
+
+Every durable artifact should record:
+- Stable artifact ID and immutable version or content hash.
+- Project and data scope, owner and visibility.
+- Source conversation, run and producing agent/runtime.
+- Media/content type, storage reference and creation time.
+- Input/source references and license/provenance where applicable.
+- Validation, preview and verification state.
+- Publication/sharing state, expiry and revocation where applicable.
+
+Drafting, previewing, exporting and publishing are different actions. Sharing a link or publishing externally requires the appropriate project policy and human approval. A generated artifact is not a verified engineering deliverable until its content, links, data and required behavior have been checked.
+
+An AI-enabled artifact (for example, a dashboard with an embedded natural-language query surface) is an application integration, not merely a generated file. It requires an authenticated backend, explicit user/project authorization, a narrow data-query contract, output validation, rate and budget limits, prompt-injection defenses, audit events and data-freshness indicators. Never embed provider secrets in a public artifact or let the embedded model access arbitrary connected-app data.
+
+### 10.7 Provider-specific commands, mods and desktop controls
+
+Commands such as recap, rewind, diagnostics, skill diagnostics, advisor escalation, usage indicators and keyboard shortcuts are provider/UI conveniences. Keep them in provider adapters or optional interface extensions:
+
+- Map recap to a concise, source-linked checkpoint; it does not replace durable task state.
+- Map rewind to a conversation checkpoint only. It must not silently revert Git changes, delete files or rewrite task evidence.
+- Map doctor/skill diagnostics to read-only checks of settings, skill metadata, compatibility and context overhead; proposed fixes require normal review.
+- Map advisor escalation to the canonical model-routing policy and record the reason, selected model and usage evidence.
+- Treat mods as executable extensions subject to source, license, dependency, permission and runtime review. A UI progress or cancel control is not a security boundary.
+- Keep shortcuts and split-view behavior in the UI layer; they do not justify a new engineering skill or runtime service.
+
+The existing [Claude Code mods adoption guide](claude-code-mods-engineering-adoption.md) and [chat-to-real-work mapping](claude-chat-to-real-work-engineering-mapping.md) own their respective source-specific assessments. This section defines the cross-provider session/artifact contracts and must not duplicate their installation guidance.
+
+### 10.8 Capability and language impact
+
+No programming language or framework is introduced by these desktop features. Use `registry/skills.json`, `registry/action-tags.json`, `docs/technology-capability-map.md` and the application support matrix as the canonical inventories. Session orchestration is a provider/runtime capability, not a language skill. Reuse existing polyglot and provider skills; add a specialist skill only when a repeatable, language-specific procedure is missing and can be evaluated independently.
+
+**No third-party skill, mod, connector or provider runtime is installed by this specification.** Any future adoption must verify the exact upstream source, revision, license, provider compatibility and permissions, then use the existing safe installer and capability evidence process.
+
+## 11. Implementation phases
 
 ### Phase U1 — Contract and UX prototype
 
@@ -261,7 +375,7 @@ The UI must distinguish live state from persisted state, stale connection from i
 
 **Exit:** owner-approved rollout profile, documented capability matrix, reproducible evaluation and rollback plan.
 
-## 11. Acceptance criteria
+## 12. Acceptance criteria
 
 - [ ] One user-facing conversation can trigger and display multiple linked agent runs.
 - [ ] One orchestrator owns final synthesis; workers cannot redefine user intent or canonical task state.
@@ -280,7 +394,7 @@ The UI must distinguish live state from persisted state, stale connection from i
 - [ ] Single-agent versus multi-agent evaluation demonstrates a measurable benefit before automatic fan-out is enabled.
 - [ ] CI, contract tests, adapter tests, UI tests and a supervised pilot pass before runtime completion is claimed.
 
-## 12. Failure handling and rollback
+## 13. Failure handling and rollback
 
 - Provider unavailable or protocol mismatch: mark the child run blocked/failed, retain the parent conversation, and offer an eligible route only if policy permits.
 - Unknown billing/entitlement or budget: pause before dispatch; never guess or silently switch to paid execution.
@@ -290,7 +404,7 @@ The UI must distinguish live state from persisted state, stale connection from i
 - UI/API outage: preserve local pending events in the existing durable outbox and replay idempotently after reconnect.
 - Rollback: disable the new conversation delegation feature flag and provider routes; retain read-only conversation history and existing single-agent workflows. Do not delete run artifacts or rewrite task history.
 
-## 13. Explicit non-goals
+## 14. Explicit non-goals
 
 - Replacing Claude Code, Codex or other native coding-agent interfaces.
 - Building a new general-purpose agent framework or model gateway from scratch.
