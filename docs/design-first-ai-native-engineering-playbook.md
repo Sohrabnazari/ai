@@ -568,3 +568,63 @@ Future implementation agents must:
 - Keep repository observations separate from human decisions and unverified assumptions.
 - Require owner approval of the specification and test seams before implementation.
 - Keep runtime enforcement, hooks, schemas and provider adapters in separate, tested implementation slices.
+
+### 14.13 Treat the agent's engineering environment as part of the product
+
+The codebase and the environment in which an agent operates are not passive inputs. They are part of the engineering system. A strong model working in an opaque, fragile, untestable repository will still produce unreliable changes; a well-structured codebase with fast, trustworthy feedback can raise the baseline quality of every agent.
+
+**Environment readiness requirements**
+
+Before delegating implementation or claiming end-to-end verification, establish whether the agent can:
+
+1. Discover the repository's actual architecture, conventions, dependencies, commands and ownership boundaries.
+2. Install or restore dependencies reproducibly using the project's declared package manager and lockfiles.
+3. Start the application and required local services with documented, bounded commands.
+4. Load representative synthetic or approved test data and reset it between runs.
+5. Exercise the real user flow through the appropriate browser, desktop or API interface.
+6. Capture relevant screenshots, browser/console errors, network failures, application logs and test output.
+7. Reproduce failures and rerun the same scenario after a change.
+8. Distinguish unavailable integrations, mocked dependencies and real end-to-end behavior.
+
+For browser-facing applications, browser interaction and screenshot evidence should be available to the agent when the task requires UI verification. For applications with local or third-party dependencies, document the minimum service prerequisites and health checks. Use mocks or fixtures only where they preserve the behavior being tested; do not describe a mocked path as a verified real integration.
+
+Record these capabilities in the existing project setup and task artifacts (for example, the existing project metadata and verification manifest). Do not create a second environment registry. Missing capabilities must be reported as explicit verification limits, not worked around by silently widening permissions, exposing secrets or inventing successful results.
+
+**Codebase quality as an agent multiplier**
+
+Maintainability is an operational requirement, not cosmetic cleanup. Prefer clear module boundaries, cohesive responsibilities, explicit contracts, meaningful names, small public interfaces, deterministic tests and useful diagnostics. Changes should leave the repository at least as easy to understand and modify as before. If repeated agent changes make the code harder to change safely, stop feature throughput and create a bounded refactoring/quality task with regression coverage.
+
+**Progressive trust and delegation**
+
+Adopt agent capabilities incrementally. Trust is earned through observed performance on a specific task class and environment; it is never a blanket permission or a model-wide trust score.
+
+| Stage | Delegation | Required evidence before increasing scope |
+|---|---|---|
+| 0 — Observe | Read-only repository exploration and explanations | Accurate source references; no unauthorized writes |
+| 1 — Assist | Small, repetitive, low-risk tasks with easy-to-check outputs | Human can inspect the work; errors are cheap and reversible |
+| 2 — Bounded implementation | One ticket, one worktree, explicit owner files and acceptance criteria | Focused tests/probes pass; diff is reviewable; no scope escape |
+| 3 — Verified workflow | Multi-step task with integration, browser/runtime checks and independent review | Repeated successful evidence across representative tasks; failures and cancellation handled correctly |
+| 4 — Parallel execution | Multiple agents on independent tickets | Stable contracts, disjoint write scopes, reliable integration and conflict handling |
+| 5 — Scoped integrations | Approved data sources and external tools, starting read-only where possible | Least-privilege access, privacy boundaries, audit evidence and action-specific approval |
+| 6 — Consequential delivery | Merge, release, deployment, destructive changes or external commitments | Explicit human approval for the exact action and payload; existing release controls remain authoritative |
+
+Start with boring work that is frequent, measurable and safe to correct. Teach the operator how to pause, cancel and inspect agent actions before increasing autonomy. Expand from one agent to multiple agents only when the single-agent workflow is predictable and task ownership can be isolated. Unknown, high-impact or difficult-to-verify work stays supervised.
+
+Trust must be scoped by project, provider/runtime version, tool, action class, data scope and risk level. It can be reduced or revoked when evidence degrades, the environment changes, or a new capability is introduced. Passing a task does not grant permission for unrelated tasks or external actions. This ladder does not override the existing human approval rules.
+
+**Long-term codebase stewardship**
+
+A future maintenance workflow may periodically identify stale documentation, missing regression tests, duplicated logic, unsafe dependency changes, growing coupling and recurring defects. It should produce small, evidence-backed proposals and prioritize work by user impact and maintenance risk. It must not launch broad autonomous rewrites or change its own quality criteria. The existing governed research/retrospective loop owns proposal, experiment, independent verification and human-approved adoption.
+
+**Acceptance criteria for adoption**
+
+- [ ] The target project has a reproducible setup and an explicit list of required services and health checks.
+- [ ] Agents can run the relevant application path and capture evidence, or clearly report why they cannot.
+- [ ] UI verification uses real browser/runtime interaction when required; mock-only evidence is labeled.
+- [ ] A first low-risk task class has a measurable baseline and human-reviewed outcomes.
+- [ ] Autonomy increases only after task-class-specific evidence and never bypasses action-bound approval.
+- [ ] Parallel work starts only after isolated worktrees, ownership and integration behavior are verified.
+- [ ] Code-quality regressions can block further feature work and create a bounded remediation task.
+- [ ] Maintenance proposals remain advisory until independently verified and human-approved.
+
+**Source basis:** Matt Pocock interview transcript supplied by the project owner (2026-12-03), especially transcript lines 860–884 (codebase as the agent's environment), 993–1015 (browser/runtime access and feedback quality), 1102–1167 (progressive trust and starting small), 1206–1247 (low-risk, measurable initial tasks), and 1282–1307 (long-term codebase stewardship/software factories). The transcript's examples are treated as engineering principles, not as evidence that any specific runtime capability is already implemented.

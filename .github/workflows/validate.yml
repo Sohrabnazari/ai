@@ -57,6 +57,10 @@ jobs:
         run: python3 tests/packs/validate.py
       - name: Validate distributable skill registry
         run: python3 tests/skills/validate_registry.py
+      - name: Test user action tags
+        run: python3 tests/installer/test_user_tags.py
+      - name: Test the capability builder
+        run: python3 -m unittest tests/platform/test_capability_builder.py -v
       - name: Test the english-coach skill
         run: python3 -m unittest tests/skills/test_english_coach.py -v
       - name: Test the review-loop scope guard

@@ -54,7 +54,8 @@ Production Engineering remains the owner of reusable backend, QA, security, DevO
 | Go | Polyglot engineering playbook | Not a Go service generator or verified deployment profile |
 | AngularJS 1.x | Legacy maintenance guidance in polyglot capability | Not modern Angular support; migrations require explicit approval |
 | Python | Repository automation/validation scripts | Not a general-purpose FastAPI/Django application profile |
-| Java/Kotlin, C#/.NET, Rust, Ruby, Elixir | Candidate vocabulary only unless a target project supplies evidence | No dedicated reusable implementation profile is claimed |
+| Java (JVM) | Dedicated `java-engineering` skill with Maven/Gradle, Spring Boot, concurrency/virtual threads, JPA/Hibernate, testing, security and deployment guidance; also registered in backend/fullstack action tags | Guidance is reusable, but no universal Java starter or target-runtime verification is implied |
+| Kotlin, C#/.NET, Rust, Ruby, Elixir | Candidate vocabulary only unless a target project supplies evidence | No dedicated reusable implementation profile is claimed |
 
 For detailed libraries, package managers, build tools, testing tools and frontend technologies, use [the technology capability catalog](frontend-engineering/technology-capability-catalog.md). For application-service support and maturity, use [the application technology support matrix](application-technology-support-matrix.md).
 
