@@ -118,6 +118,7 @@ Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`,
 ```bash
 npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
+npx skills add Sohrabnazari/ai --skill application-platform-engineering -y -a claude-code
 ```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
@@ -298,6 +299,7 @@ The integrated implementation guide connects the existing Global Brain, Project 
 - [Read-only modernization and upgrade plan](docs/ai-native-engineering-modernization-plan.md)
 - [Machine-readable ownership and phase map](registry/ai-native-control-plane-integration.json)
 - [Integration schema](schemas/ai-native-control-plane-integration.schema.json)
+- [Application platform capability catalog](docs/application-platform-capability-catalog.md) — polyglot stack discovery, engineering guidance and project profile template.
 
 Validate the integration contracts:
 
