@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Action tags expand to packs in the installer without writing anything on a dry run."""
+import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -37,9 +39,20 @@ class ActionTagTests(unittest.TestCase):
         self.assertFalse(any(self.target.iterdir()))
 
     def test_partial_tag_reports_gaps_and_recommended_skills(self):
-        out = run("plan", self.target, "@web-design").stdout
-        self.assertIn("not covered yet", out)
-        self.assertIn("Recommended skills for the selected tags:", out)
+        template = Path(self.tmp.name) / "template"
+        (template / "registry").mkdir(parents=True)
+        (template / "packs/demo").mkdir(parents=True)
+        (template / "registry/packs.json").write_text(json.dumps({"demo": "packs/demo"}))
+        (template / "packs/demo/manifest.json").write_text(json.dumps({"id": "demo", "version": "1.0.0", "files": []}))
+        (template / "registry/action-tags.json").write_text(json.dumps({"tags": [
+            {"id": "half", "name": "Half", "domain": "x", "status": "partial", "packs": ["demo"], "skills": ["demo-skill"], "gaps": ["missing piece"]}]}))
+        target = Path(self.tmp.name) / "target"
+        target.mkdir()
+        env = dict(os.environ, AI_TEMPLATE_ROOT=str(template))
+        result = subprocess.run(["python3", str(SCRIPT), "plan", str(target), "@half"], env=env, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("not covered yet: missing piece", result.stdout)
+        self.assertIn("Recommended skills for the selected tags: demo-skill", result.stdout)
 
     def test_tags_and_packs_combine_without_duplicates(self):
         out = run("plan", self.target, "@web-frontend", "frontend").stdout
