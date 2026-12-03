@@ -15,7 +15,9 @@ Status is derived from registry/platform-roadmap.json with the rule the Platform
     task_ledger.py clear                                   clear the current task
     task_ledger.py status [--json]                         counts and the current task
     task_ledger.py statusline                              one line for the Claude Code status line
-    task_ledger.py hook                                    read a Claude Code hook payload on stdin and log it
+    task_ledger.py hook [--capture FILE]                   read a Claude Code hook payload on stdin and log it;
+                                                           --capture also appends the event name and the payload's
+                                                           key names (never values) to FILE
     task_ledger.py export --out DIR                        write milestones.json and merged_prs.json for the progress board
 
 The ledger default is .ai/tasks.json. It never stores prompts or tool output: hook events record only
@@ -198,6 +200,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ledger", default=str(DEFAULT_LEDGER))
     p.add_argument("--json", action="store_true")
     p.add_argument("--out", help="directory for the export action")
+    p.add_argument("--capture", help="hook only: append event name and payload key names (no values) to this file")
     p.add_argument("--merged-prs", help="JSON file from `gh pr list --state merged --json number,title,headRefName,mergedAt,createdAt`")
     p.add_argument("--from-github", action="store_true", help="read merged pull requests through the gh CLI")
     a = p.parse_args(argv)
@@ -209,6 +212,12 @@ def main(argv: list[str] | None = None) -> int:
             payload = json.loads(sys.stdin.read() or "{}")
         except json.JSONDecodeError:
             return 0  # fail open: a hook must never break the session
+        if a.capture and isinstance(payload, dict):
+            try:
+                with open(a.capture, "a", encoding="utf-8") as handle:
+                    handle.write(json.dumps({"event": payload.get("hook_event_name"), "keys": sorted(payload)}) + "\n")
+            except OSError:
+                pass
         if path.is_file():
             record_hook(data, payload if isinstance(payload, dict) else {})
             save(path, data)

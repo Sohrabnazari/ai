@@ -93,6 +93,17 @@ class CliTests(unittest.TestCase):
         self.assertEqual(set(rows[0]), set(tl.BOARD_KEYS))
         self.assertTrue((out / "merged_prs.json").is_file())
 
+    def test_capture_records_key_names_never_values(self):
+        capture = Path(self.dir.name, "capture.jsonl")
+        payload = json.dumps({"hook_event_name": "SubagentStart", "agent_id": "a-1", "agent_type": "Explore", "prompt": "SECRET PROMPT"})
+        r = run("hook", "--ledger", self.ledger, "--capture", str(capture), stdin=payload)
+        self.assertEqual(r.returncode, 0)
+        line = json.loads(capture.read_text().splitlines()[0])
+        self.assertEqual(line["event"], "SubagentStart")
+        self.assertIn("agent_type", line["keys"])
+        self.assertNotIn("SECRET", capture.read_text())
+        self.assertNotIn("Explore", capture.read_text())
+
     def test_hook_fails_open(self):
         self.assertEqual(run("hook", "--ledger", self.ledger, stdin="not json").returncode, 0)
         self.assertEqual(run("hook", "--ledger", self.ledger, stdin='{"hook_event_name":"Stop"}').returncode, 0)

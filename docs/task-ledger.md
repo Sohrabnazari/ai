@@ -64,8 +64,18 @@ Then upload the two files as assets of the board artifact and point the `milesto
 ## Verification
 
 - `python3 -m unittest tests/platform/test_task_ledger.py`: ledger rules, hooks, export (10 tests).
-- `node --test tests/providers/mods/task-ledger-view.test.ts`: the pane's view model (5 tests). CI does not run this one.
+- `node --test tests/providers/mods/task-ledger-view.test.ts`: the pane's view model (5 tests). CI runs it on Node 24.
 - `claude plugin validate providers/claude/mods/task-ledger`: passes. It type-checks the pane against Claude Code's own mod types. It warns about the `.ts` import extension (the stack-viewer mod does the same) and a missing icon.
+
+## Live check (one session, about two minutes)
+
+This proves what the documentation could not. In a project with the ledger installed:
+
+1. Merge the settings fragment, adding `--capture .ai/hook-capture.jsonl` to the hook command.
+2. Start Claude Code, run a task that spawns one subagent, and create one task.
+3. Read `.ai/hook-capture.jsonl`. Each line holds the event name and the payload's key names, never values. Confirm `SubagentStart` lists `agent_id` and `agent_type`, and `TaskCreated` lists `task_id` and `task_subject`.
+4. Run `/ledger` and compare the pane with `python3 tools/task_ledger.py status`.
+5. Remove `--capture` again.
 
 ## Not verified
 
