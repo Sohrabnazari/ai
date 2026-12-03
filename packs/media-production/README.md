@@ -7,9 +7,11 @@ Reusable, provider-neutral capability pack for agent-assisted video/audio produc
 | [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | Pipeline selection, stage instructions, tool discovery, checkpoints, review | Research complete; adapter not implemented |
 | [HyperFrames](https://github.com/heygen-com/hyperframes) | HTML/CSS/JS composition and deterministic frame-accurate rendering | Research complete; adapter not implemented |
 | [VoiceStudio](https://github.com/debpalash/VoiceStudio) | Optional local TTS, voice design, transcription, dubbing | Research complete; adapter not implemented |
-| FFmpeg | Media probing, decoding, format conversion, frame extraction, and rendering primitives | Operator guidance only; no adapter implemented |
+| Node.js + FFmpeg + Docker | Low-level media inspection, frame extraction and transcoding runtime | Execution specification documented; runtime not implemented |
 
-These tools are complementary, not interchangeable. OpenMontage is the pipeline candidate; HyperFrames is an optional renderer; VoiceStudio is an optional local voice tool. OpenMontage already has its own rendering path, so HyperFrames must remain optional until a compatibility test proves value. FFmpeg guidance is a low-level media utility, not a second orchestrator.
+These tools are complementary, not interchangeable. OpenMontage is the pipeline candidate; HyperFrames is an optional renderer; VoiceStudio is an optional local voice tool. OpenMontage already has its own rendering path, so HyperFrames must remain optional until a compatibility test proves value.
+
+Node.js + FFmpeg is a low-level execution profile, not another orchestrator or renderer framework. It is intended for media inspection and deterministic extraction tasks that the existing pipeline needs. Reuse the Engineering OS task, approval and evidence contracts.
 
 ## Install
 
@@ -25,7 +27,7 @@ The pack stages documentation and templates only. It does not install applicatio
 ## Documents
 - [Architecture](architecture.md)
 - [Integration contract](integration-contract.md)
-- [FFmpeg frame extraction](frame-extraction.md)
+- [Node.js + FFmpeg Docker execution profile](ffmpeg-nodejs-docker.md)
 - [Tool/license assessment](provider-assessment.md)
 - [Six-phase roadmap](roadmap.md)
 - [Ahriman pilot](pilot-brief.md)
@@ -35,7 +37,8 @@ The pack stages documentation and templates only. It does not install applicatio
 - Voice cloning requires explicit permission from the voice owner.
 - Request approval before paid generation, upload, publication, or destructive cleanup.
 - Keep secrets, private assets, and generated media in the target project, never this template repository.
-- Record tool versions, cost, output hashes, media verification, and human decisions.
+- Record tool versions, image digest, cost, output hashes, media verification, and human decisions.
+- Process untrusted media in isolated, resource-limited workers with network egress disabled.
 - A schema-valid fixture is not runtime evidence.
 
-Current PR status: research, contracts, skill, templates, and validation are included. No upstream application or runtime adapter is claimed as installed or tested.
+Current PR status: research, contracts, skill, templates, and validation are included. No upstream application, runtime adapter, Docker image, or rendered media is claimed as installed or tested.

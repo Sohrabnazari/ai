@@ -1,8 +1,8 @@
 {
   "id": "media-production",
   "name": "Media Production",
-  "version": "0.1.0",
-  "description": "Media production contracts, skill, evidence templates, and optional integrations.",
+  "version": "0.1.1",
+  "description": "Media production contracts, skills, evidence templates, and optional integrations including a Node.js and FFmpeg Docker execution profile.",
   "dependencies": {
     "core": "0.3.0",
     "skills": [
@@ -34,8 +34,8 @@
       "strategy": "replace-if-unmodified"
     },
     {
-      "source": "frame-extraction.md",
-      "destination": ".ai/vendor/packs/media-production/frame-extraction.md",
+      "source": "ffmpeg-nodejs-docker.md",
+      "destination": ".ai/vendor/packs/media-production/ffmpeg-nodejs-docker.md",
       "strategy": "replace-if-unmodified"
     },
     {
@@ -71,6 +71,11 @@
     {
       "source": "templates/run-evidence.template.json",
       "destination": ".ai/vendor/packs/media-production/templates/run-evidence.template.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "frame-extraction.md",
+      "destination": ".ai/vendor/packs/media-production/frame-extraction.md",
       "strategy": "replace-if-unmodified"
     }
   ]
