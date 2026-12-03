@@ -262,6 +262,17 @@ class CliTests(unittest.TestCase):
         self.assertEqual(rows["Plan"]["track_name"], "Unassigned")
         self.assertIsNone(rows["Plan"]["minutes"])
 
+    def test_event_cli_for_any_agent(self):
+        run("sync", *self.base)
+        r = run("event", "--agent", "cursor", "--kind", "subagent_start", "--id", "a1", "--text", "map", *self.base)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual((self.subtasks()[0]["agent"], self.subtasks()[0]["status"]), ("cursor", "running"))
+        run("event", "--agent", "cursor", "--kind", "subagent_stop", "--id", "a1", *self.base)
+        self.assertEqual(self.subtasks()[0]["status"], "done")
+        bad = run("event", "--agent", "cursor", "--kind", "nope", *self.base)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("event refused", bad.stderr)
+
     def test_sync_keeps_subtasks(self):
         run("sync", *self.base)
         run("subtask", "start", "B", "Explore", "map", *self.base)
