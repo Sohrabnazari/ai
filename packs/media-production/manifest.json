@@ -1,8 +1,8 @@
 {
   "id": "media-production",
   "name": "Media Production",
-  "version": "0.1.1",
-  "description": "Media production contracts, skills, evidence templates, and optional integrations including a Node.js and FFmpeg Docker execution profile.",
+  "version": "0.1.2",
+  "description": "Media production contracts, skills, evidence templates, creative motion-design workflow, and optional FFmpeg/renderer integrations.",
   "dependencies": {
     "core": "0.3.0",
     "skills": [
@@ -76,6 +76,11 @@
     {
       "source": "frame-extraction.md",
       "destination": ".ai/vendor/packs/media-production/frame-extraction.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "creative-motion-design-workflow.md",
+      "destination": ".ai/vendor/packs/media-production/creative-motion-design-workflow.md",
       "strategy": "replace-if-unmodified"
     }
   ]
