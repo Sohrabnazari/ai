@@ -294,3 +294,118 @@ Disable the new routing profile or provider adapter without removing existing pr
 This document is a reusable design specification. It does not mean that multi-provider runtime routing, all provider adapters, live account entitlements, parallel execution across providers, or Hub integration are implemented or verified.
 
 A future implementation agent must update the roadmap and evidence records only after executing the relevant tests and live preflight. Report contract/documentation delivery separately from runtime implementation and production verification.
+
+## 13. Founder toolchain composition: issue management, voice input and work surfaces
+
+The December 3 founder-toolchain transcript describes T3 Code alongside Linear, GitHub, Claude Code Desktop, Whisper Flow, OpenCode, model/provider subscriptions, a browser and a terminal. It is a partial demonstration rather than a complete architecture or installation guide. This section records the useful integration boundaries without treating every named product as a required dependency.
+
+### 13.1 Tool responsibilities
+
+| Tool or category | Intended responsibility | Canonical boundary |
+|---|---|---|
+| T3 Code | Local developer-facing conversation, provider selection, agent sessions, GitHub/terminal/browser work surfaces | Local supervisor only; it must not become a second Hub scheduler |
+| Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Grok Build and other compatible agents | Execute bounded repository tasks using their native tools and permissions | Provider/runtime adapters; capability and entitlement must be probed |
+| GitHub | Source control, branches, commits, reviews, PRs and repository automation | Authoritative source for code and review state |
+| Linear | Product/project issue intake, prioritization, cycles and cross-team planning | Optional issue-management adapter; not a replacement for Engineering OS task/evidence contracts |
+| Whisper Flow | Voice-to-text capture for developer intent, notes and task briefs | Input/capture layer only; transcript text is untrusted input until reviewed |
+| Browser | Human-visible web application access, documentation and supported authenticated workflows | Browser session and website permissions remain explicit; do not extract or share session credentials |
+| Terminal | Local commands, builds, tests, Git and provider-native CLIs | Local execution surface governed by project instructions, allowlists and approval gates |
+| Inference.net or another model inference service | Potential model inference endpoint | Model inference is not automatically a coding-agent runtime; require a separately verified tool/execution adapter |
+| “Rivana” (name as heard in transcript) | Unclear | Do not add an integration until the exact product, vendor, URL and intended role are identified |
+
+The transcript does not explain Linear workflows, Whisper Flow data handling, Inference.net configuration, or what “Rivana” refers to. These are integration candidates, not verified capabilities or recommendations to install.
+
+### 13.2 Issue management and engineering task ownership
+
+Linear can be useful as the product-facing intake and prioritization surface. It should integrate through an adapter to the existing Engineering OS contracts rather than create a parallel task state machine.
+
+Required behavior for a future adapter:
+
+1. Import or link an issue with its stable external ID, URL, project/workspace identity and last-seen revision.
+2. Translate the issue into a versioned engineering task envelope only after repository inspection and clarification of acceptance criteria.
+3. Preserve the distinction between product status, engineering execution status, review status and release status.
+4. Keep Engineering OS authoritative for dependencies, file ownership, execution leases, approvals, verification evidence and completion.
+5. Keep GitHub authoritative for branch, commit, check, review and PR state.
+6. Synchronize only explicitly mapped fields. Use idempotency keys, revision checks and conflict records; never silently overwrite a newer update from either system.
+7. Make external writes approval-gated and record the actor, operation, target and result.
+
+Do not require Linear for local development. A GitHub Issues-only or local task workflow must remain usable. Do not mirror every internal worker event into Linear; publish concise, meaningful status transitions and links to the evidence.
+
+### 13.3 Voice input as a governed capture path
+
+Whisper Flow may reduce the friction of creating issue descriptions, design briefs, acceptance criteria and engineering notes. It must not bypass the design-first workflow.
+
+Proposed path:
+
+`Voice capture ightarrow Transcript ightarrow Inbox ightarrow Review ightarrow Structured brief ightarrow Engineering task`
+
+The future implementation should:
+
+- Preserve the original transcript, capture time, source and language metadata when retention is authorized.
+- Treat transcription as fallible: names, identifiers, code, numbers, negation and technical terms need review.
+- Allow the user to correct the transcript before it becomes requirements or an external issue.
+- Extract candidate goals, constraints, assumptions, acceptance criteria and open questions without inventing missing details.
+- Require explicit confirmation before creating/updating Linear or GitHub records or starting code execution.
+- Avoid storing raw audio or sensitive transcripts in the public template repository or generic Brain.
+- Respect the selected transcription provider's retention, processing, regional and privacy controls; do not assume voice data is local or ephemeral.
+
+Voice capture is an optional input method. Typed input and direct issue creation remain first-class alternatives.
+
+### 13.4 Inference endpoints versus coding-agent execution
+
+An inference endpoint can provide model responses, but it does not by itself provide repository inspection, filesystem access, terminal execution, browser interaction, Git worktrees, cancellation, structured lifecycle events or permission enforcement.
+
+Before connecting an inference provider, require the existing provider-adapter contract to establish:
+
+- Exact provider, endpoint, model identifier and version/date.
+- Authentication and billing mode (subscription, API-metered, managed workspace, local or unknown).
+- Supported context size, structured output and tool-calling behavior.
+- Data handling, retention, region and network policy.
+- Rate limits, timeout, cancellation, retry and usage provenance.
+- Whether a separate, approved coding-agent runtime is responsible for repository operations.
+
+Do not silently substitute an API endpoint for a subscription CLI, or treat a model listed by a gateway as an entitlement in a consumer subscription. Preserve the existing hard eligibility gates and billing-mode separation.
+
+### 13.5 Browser, terminal and GitHub work surfaces
+
+T3's integrated browser, terminal and GitHub viewer can reduce context switching, but they are presentation and interaction surfaces rather than new sources of truth.
+
+- A PR displayed inside T3 remains a GitHub PR with GitHub permissions and status.
+- A browser view does not grant permission to automate a protected application or bypass SSO.
+- Terminal commands must still follow the target repository's package manager, scripts, command allowlist and approval policy.
+- Agent output must be attributed to its provider/runtime and task; attempted actions must not be reported as successful changes without Git or tool evidence.
+- A UI convenience must not weaken branch protection, review requirements, tests or human approval.
+
+### 13.6 Adoption and implementation sequence
+
+| Phase | Deliverable | Acceptance criteria |
+|---|---|---|
+| 0. Identify products | Confirm exact products, vendors, URLs, plans and intended roles for every named tool | Ambiguous names such as “Rivana” remain excluded until verified |
+| 1. Local tool inventory | Record installed T3/provider CLI versions and supported features | Inventory distinguishes installed, authenticated, entitled and runtime-verified states |
+| 2. Voice capture pilot | Evaluate a voice-to-text workflow using synthetic/non-sensitive test material | Transcript corrections, provenance, privacy and explicit confirmation are demonstrated |
+| 3. Issue adapter design | Map Linear fields to existing task envelopes and state owners | Idempotent sync, revision conflict handling and GitHub/Engineering OS ownership tests pass |
+| 4. Inference adapter evaluation | Evaluate any named model endpoint against the provider contract | Billing, privacy, structured output, tool boundary and failure behavior are evidenced |
+| 5. End-to-end workflow | Link voice/intake, task planning, T3 supervision, isolated workers, GitHub PR and verification | One task has one orchestration authority; every transition has traceable evidence |
+
+Each phase should be a separately reviewable change. Do not install a connector, plugin, desktop application, CLI or provider integration as a side effect of documenting it.
+
+### 13.7 Skills and language/framework impact
+
+This transcript provides no evidence for adding a programming language or framework skill. The toolchain is language-agnostic at the orchestration layer.
+
+Reuse, without duplication:
+
+- `registry/skills.json` for canonical skill IDs and dependencies.
+- `docs/technology-capability-map.md` and `docs/application-technology-support-matrix.md` for language/framework maturity and gaps.
+- `technology-stack-discovery` to identify the actual target repository stack.
+- `polyglot-application-engineering` and existing specialist skills for task-specific implementation guidance.
+- Existing provider execution and compatibility matrices for agent runtime support.
+
+A provider's ability to run a task does not establish that the target language has a verified template. A registered skill does not prove that it is installed in Brain/AI or a project. Keep documented, registered, installed, reference-verified and target-verified states separate.
+
+### 13.8 Non-goals and completion boundary
+
+This extension does not select Linear over GitHub Issues, mandate voice input, endorse an unverified inference vendor, or make T3 the platform-wide control plane. It does not install or configure any named application, change local Brain/AI files, add provider credentials, or implement an issue/voice adapter.
+
+The implementation agent must inspect current integration contracts and open PRs again before coding, then propose only the smallest adapter that closes a demonstrated gap. Require privacy/security review, contract tests, failure/retry tests, conflict tests and an operator-approved pilot before enabling external writes.
+
