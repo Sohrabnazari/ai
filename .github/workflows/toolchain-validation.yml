@@ -1,6 +1,7 @@
 name: Toolchain catalog validation
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "registry/toolchain-integrations.json"
