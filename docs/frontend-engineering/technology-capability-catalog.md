@@ -1,7 +1,7 @@
 # Technology and language capability catalog
 
 **Status:** reusable guidance and discovery procedure; not a claim that every listed technology is installed, adopted, or runtime-verified.  
-**Owner:** Frontend Engineering standards, consumed by the provider-independent Agent Intelligence layer.  
+**Owner:** Cross-stack engineering guidance, consumed by the provider-independent Agent Intelligence layer and Production Engineering pack.  
 **Scope:** language, framework, library, platform, testing, build, API, quality, and delivery capabilities that coding agents may encounter in application repositories.
 
 ## Purpose
@@ -251,6 +251,108 @@ A capability skill being present means that reusable guidance exists; it does no
 - [ ] No project source, personal resume, private Brain content, credentials, or account data is added to the public template.
 
 **Current status:** this PR adds the discovery procedure and documents the coverage gaps and future implementation contract. The technology-specific skills listed above are proposed, not implemented or runtime-verified by this documentation change.
+
+
+## Detailed backend profile: Node.js, TypeScript, and NestJS
+
+This is the first detailed backend profile in the catalog. It is a reusable starting point, not a mandatory stack and not evidence that a target project has adopted these tools. The Production Engineering pack contains an installable [NestJS backend guide](../../packs/production-engineering/guides/nestjs-backend-engineering.md) and [backend stack profile template](../../packs/production-engineering/templates/backend-stack-profile.md).
+
+### Language and framework
+
+| Concern | Candidate / preferred baseline | Evidence and adoption rule |
+|---|---|---|
+| Language | TypeScript | Inspect `tsconfig`, source, compiler version, module system, and strictness. |
+| Runtime | Node.js Active LTS or Maintenance LTS | Record exact version from `.nvmrc`, `.node-version`, `engines`, CI, and Docker. At the 2026-12-03 snapshot, Node 26, 24, and 22 are LTS; Node 27 is Alpha. Recheck the official release schedule before each baseline. |
+| Framework | NestJS | Record installed major/minor and adapter. Use official, version-matched docs and Agent Skills. |
+| HTTP adapter | Existing Express or Fastify adapter | Do not switch for theoretical performance; verify plugin compatibility and measure first. |
+| API contract | REST + OpenAPI where suitable | Preserve existing endpoint/error contracts; GraphQL, gRPC, and event transports require a concrete use case. |
+| Validation | Nest `ValidationPipe` with class-validator, or a Standard Schema-compatible pipe such as Zod | Choose one consistent runtime validation source per boundary. |
+
+### Persistence and data movement
+
+| Concern | Candidate / preferred baseline | Guardrail |
+|---|---|---|
+| Relational database | PostgreSQL | Durable source of truth for users, catalog, orders, payments, and inventory. |
+| Query layer | Drizzle ORM with `pg` / node-postgres | Keep ORM access in infrastructure adapters; inspect transactions and SQL behavior for installed versions. |
+| Migration owner | `node-pg-migrate` for the example profile | Use one migration system per schema. Drizzle Kit migrations are an alternative, not a second owner. |
+| Migration execution | One deployment migration job before application replicas | Do not let every replica run migrations on bootstrap. Tool locking is an additional safeguard, not deployment ordering. |
+| Cache / ephemeral state | Redis | Cache, session state, distributed throttling, and queues where justified; never the only durable source for orders or payments. |
+
+### Security and service communication
+
+| Concern | Candidate / preferred baseline | Guardrail |
+|---|---|---|
+| Authentication | JWT access tokens plus refresh-token rotation, or secure server-side sessions | Choose cookie vs bearer semantics deliberately; apply CSRF controls to cookie-authenticated flows. |
+| Authorization | Nest guards and explicit RBAC/policy checks | Enforce server-side; do not trust frontend roles. |
+| Password hashing | Argon2id for new systems where supported; bcrypt for compatibility/existing policy | Use a maintained password-hashing library and appropriate work factor. |
+| Rate limiting | `@nestjs/throttler` plus compatible Redis storage for multiple replicas | Built-in storage is in-memory. Ensure user tracking runs after auth and configure trusted proxies deliberately. |
+| Internal RPC | Nest gRPC with protobuf contracts when services are independently deployed | Optional; use deadlines, idempotency for side effects, TLS, and mTLS where required. |
+| Secret handling | Runtime secret manager / mounted secrets | Never bake private keys, certificates, JWT secrets, DB URLs, or Sentry DSNs into images or source. |
+
+### Observability and operations
+
+| Concern | Candidate / preferred baseline | Guardrail |
+|---|---|---|
+| Application logging | Nest built-in structured logger; Winston only when extra transports/formatting are needed | If Winston is selected, adapt it through Nest's `LoggerService`; avoid competing logger implementations. |
+| Error/performance tracking | `@sentry/nestjs` | Sentry is not a replacement for structured logs or Prometheus metrics. Redact sensitive data. |
+| Metrics | Prometheus Node client | The current upstream client is published as `@prometheus-io/client` (formerly `prom-client`) at this snapshot; verify package and compatibility before install. Keep labels low-cardinality. |
+| Tracing | OpenTelemetry where distributed tracing is useful | Propagate context across HTTP, gRPC, and async messages. |
+| Health | `@nestjs/terminus` | Separate liveness (process only) from readiness (critical dependencies). |
+| Dashboard | Grafana if Prometheus needs dashboards | Optional; docs or a metrics endpoint do not prove monitoring is deployed. |
+| Containers | Multi-stage Docker, non-root runtime, pinned LTS base | Test native modules before selecting Alpine; use a compatible minimal base if musl is a problem. |
+| CI | GitHub Actions or existing CI | Run lint, typecheck, tests, migration checks, security checks, and Docker build. A workflow config is not proof that a pass occurred. |
+
+### Testing profile
+
+- Unit tests for domain rules and use cases.
+- Nest testing-module tests for DI, guards, interceptors, and providers.
+- HTTP E2E tests with Supertest.
+- Integration tests against real PostgreSQL and Redis instances, not only mocks.
+- Migration tests from an empty database and the previous supported schema.
+- Concurrency tests for inventory reservations, checkout, idempotency, and payment webhooks.
+- Contract tests for OpenAPI and gRPC contracts where present.
+- Record actual commands, versions, and exit codes.
+
+### Commerce domain reference
+
+For a general-purpose shopping backend:
+
+- Catalog: products, variants, categories, attributes, media, and authoritative prices.
+- Product types: physical, digital, and service; subscriptions/bundles can be later extensions.
+- Inventory: track only where required; reserve stock transactionally to prevent overselling.
+- Cart: store product/variant identity and quantity; recalculate authoritative prices server-side at checkout.
+- Orders: snapshot product name/SKU, unit price, quantity, discounts, tax, and address.
+- Payments: provider abstraction, idempotency keys, signed webhook verification, and duplicate-event handling.
+- Fulfillment: shipping, digital entitlement/download, or service scheduling.
+
+Do not turn each domain module into a microservice by default. Start with a modular NestJS application and extract only for independent deployment, scaling, security, or team ownership needs.
+
+### Official NestJS Agent Skills
+
+NestJS maintains official Agent Skills for project setup, features, authentication, data, testing, and production. Use them for current APIs and known pitfalls rather than copying their recipes into this repository.
+
+- Repository: [nestjs/agent-skills](https://github.com/nestjs/agent-skills)
+- Existing project install: `npx @nestjs/skills@latest add --agent all`
+- Skill areas: `nestjs`, `nestjs-feature`, `nestjs-auth`, `nestjs-data`, `nestjs-testing`, `nestjs-production`
+
+The upstream skills are external and version-sensitive. Review compatibility, license, provider support, and file changes before installation. This repository's technology-stack-discovery skill remains the provider-neutral discovery and selection layer.
+
+### Authoritative references
+
+- [Node.js release schedule](https://nodejs.org/en/about/previous-releases)
+- [NestJS documentation](https://docs.nestjs.com/)
+- [NestJS Agent Skills](https://github.com/nestjs/agent-skills)
+- [NestJS validation](https://docs.nestjs.com/techniques/validation)
+- [NestJS rate limiting](https://docs.nestjs.com/security/rate-limiting)
+- [NestJS gRPC](https://docs.nestjs.com/microservices/grpc)
+- [NestJS logging](https://docs.nestjs.com/techniques/logger)
+- [NestJS Sentry recipe](https://docs.nestjs.com/recipes/sentry)
+- [NestJS Terminus](https://docs.nestjs.com/recipes/terminus)
+- [Drizzle PostgreSQL](https://orm.drizzle.team/docs/get-started-postgresql)
+- [Drizzle migrations](https://orm.drizzle.team/docs/migrations)
+- [node-pg-migrate CLI and locking](https://salsita.github.io/node-pg-migrate/cli)
+- [Prometheus Node.js client](https://github.com/prometheus/client_js)
+- [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage)
 
 ## Important distinctions
 
