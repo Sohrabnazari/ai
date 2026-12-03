@@ -327,3 +327,5 @@ The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and
 
 - [AI-Native Engineering: Integrated Implementation Sequence](docs/ai-native-engineering-integrated-implementation-sequence.md) — unified adoption order for control plane, agents, routing, memory, retrieval, hooks and verification.
 - [Anthropic Agentic Engineering Practices](docs/anthropic-agentic-engineering-practices.md) — source crosswalk and implementation contract for skills, agent patterns, adoption, modernization and bounded automation.
+
+- [Third-party Claude Code capability adoption](docs/third-party-claude-code-capability-adoption.md) — evaluation matrix, overlap rules, safe pilot sequence and implementation-agent acceptance criteria.
