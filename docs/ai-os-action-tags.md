@@ -26,33 +26,31 @@ python3 installer/manage.py install /path/to/project @short-form-social --apply
 | --- | --- | --- | --- | --- |
 | `ai-os-core` | Every project: agent profiles, efficiency, skill catalog | available | agent-intelligence, claude-ultra-efficiency, agent-skills-catalog | none |
 | `web-frontend` | React/TypeScript web apps, realtime UIs | available | frontend, review-loop | none |
-| `web-design` | UI and web design delivery | partial | frontend | design-system and visual QA pack; design handoff contract |
+| `web-design` | UI and web design delivery | available | frontend, design-system | none |
 | `backend` | APIs, data, security, services | available | production-engineering | none |
 | `fullstack` | Frontend plus backend products | available | frontend, review-loop, production-engineering | none |
 | `ai-agents` | Multi-agent and workflow systems | available | multi-agent-orchestration, langgraph-orchestration, dify-workflows, claude-multi-model | none |
-| `video-editing` | Video editing and media pipelines | partial | media-production | timeline/NLE workflow pack; captions and colour checklists |
-| `short-form-social` | YouTube Shorts, Instagram Reels, TikTok | partial | media-production, personal-visibility | platform format/safe-area specs; hook, caption and thumbnail templates; posting calendar and analytics loop |
+| `video-editing` | Video editing and media pipelines | available | media-production, video-editing | none |
+| `short-form-social` | YouTube Shorts, Instagram Reels, TikTok | available | media-production, media-shorts, personal-visibility | none |
 | `personal-brand` | Personal brand, career, community | available | personal-visibility-os, personal-visibility, career-intelligence | none |
 | `learning` | Architecture study and learning journeys | available | architecture-learning-lab | none |
 
 ## Language and skill support audit
 
-Supported with cited evidence: TypeScript/JavaScript, Go, PHP (plus Docker, RabbitMQ, concurrency and distributed-systems guidance in `polyglot-application-engineering`).
+Supported with cited evidence: TypeScript/JavaScript, Go, PHP, Python via `python-engineering`, Java via `java-engineering` (plus Docker, RabbitMQ, concurrency and distributed-systems guidance in `polyglot-application-engineering`).
 
-Planned, with no skill yet: Python, Rust, Java/Kotlin, C#, Swift/Dart (mobile). They are listed in the catalog as `planned` so agents do not assume coverage.
+Planned, with no skill yet: C#, Swift/Dart (mobile). Rust and Kotlin are intentionally out of scope. They are listed in the catalog as `planned` so agents do not assume coverage.
 
 Not yet covered by any pack, grouped by the tag that needs them:
 
-- `web-design`: design tokens, accessibility and responsive audit, visual regression evidence.
-- `video-editing` and `short-form-social`: editing workflow, subtitle and caption QA, vertical-format specs per platform, hook/caption/thumbnail templates, publishing calendar with analytics review.
 - Mobile, data/ML and DevOps/infrastructure have no tag yet.
 
 ## Roadmap, in order
 
-1. `media-shorts` pack: platform specs, hook/caption/thumbnail templates, calendar and review loop (closes `short-form-social`).
-2. `video-editing` workflow pack: timeline, captions, colour and delivery checklists (closes `video-editing`).
-3. `design-system` pack: tokens, accessibility and visual QA, handoff (closes `web-design`).
-4. Language skills for Python, then Rust and Java/Kotlin, then mobile.
+1. ~~`media-shorts` pack~~ done: closes `short-form-social`.
+2. ~~`video-editing` pack~~ done: closes `video-editing`.
+3. ~~`design-system` pack: tokens, accessibility and visual QA, handoff (closes `web-design`).~~ Done.
+4. Language skills (Python and Java done), then C# and mobile. Rust and Kotlin are out of scope.
 5. Promote the planned `backend`, `fullstack`, `monorepo` project templates in `registry/project-templates.json` to reference these tags.
 
 Each step is one pack plus its skill, a catalog update that removes the gap, and a passing `tests/platform/validate_action_tags.py`.
