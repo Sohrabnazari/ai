@@ -339,7 +339,8 @@ def evaluate_provider_capacity(p8: dict, evidence: dict, usage_evidence: dict, p
         "dispatch_gate_owner": "phase12-p9-entitlement-dispatch",
     })
     validate_decision(result)
-    return {"usage_gate": gate, "capacity_decision": result}
+    return {"usage_gate": gate, "capacity_decision": result,
+            "provider_usage_source_verified": usage_source_verified}
 
 
 def main(argv=None) -> int:

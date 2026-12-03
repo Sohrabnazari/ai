@@ -309,6 +309,8 @@ def aggregate_effective_capacity(decisions, policy):
 def build_report(snapshot, policy, *, now=None):
     """Return a sanitized account/tier/capacity report without changing runtime state."""
     now = now or datetime.now(timezone.utc)
+    if isinstance(now, str):
+        now = timestamp(now)
     decisions = []
     for account in snapshot["accounts"]:
         decision = evaluate_account(
@@ -389,7 +391,7 @@ def validate_decision(decision):
 def write_private_json(path: Path, document: dict) -> Path:
     output = path.expanduser().resolve()
     require(not output.is_relative_to(ROOT.resolve()),
-            "account capacity reports must be written outside the public repository")
+            "account capacity reports must be written outside this repository")
     output.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
