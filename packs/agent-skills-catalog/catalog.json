@@ -1,0 +1,1015 @@
+{
+  "version": "0.1.0",
+  "verifiedOn": "2026-12-03",
+  "verification": "Names and commands come from each project's marketplace file via a prior audit. They have not been run from this repository. Re-check before use.",
+  "agentTargets": {
+    "claude": {
+      "skillsCliAgent": "claude-code",
+      "supportsPlugins": true
+    },
+    "codex": {
+      "skillsCliAgent": "codex",
+      "supportsPlugins": false
+    },
+    "cursor": {
+      "skillsCliAgent": "cursor",
+      "supportsPlugins": false
+    },
+    "gemini": {
+      "skillsCliAgent": "gemini-cli",
+      "supportsPlugins": false
+    },
+    "grok": {
+      "skillsCliAgent": "grok",
+      "supportsPlugins": false
+    }
+  },
+  "items": [
+    {
+      "id": "frontend-design",
+      "kind": "skill",
+      "decision": "install",
+      "scope": "project-or-user",
+      "fit": "partial",
+      "reason": "Helps new screens. Check it against the project's design system first.",
+      "skill": {
+        "source": "anthropics/skills",
+        "name": "frontend-design",
+        "hooks": false
+      },
+      "agents": [
+        "claude",
+        "codex",
+        "cursor",
+        "gemini",
+        "grok"
+      ]
+    },
+    {
+      "id": "mcp-builder",
+      "kind": "skill",
+      "decision": "install",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Useful only when building an MCP server.",
+      "skill": {
+        "source": "anthropics/skills",
+        "name": "mcp-builder",
+        "hooks": false
+      },
+      "agents": [
+        "claude",
+        "codex",
+        "cursor",
+        "gemini",
+        "grok"
+      ]
+    },
+    {
+      "id": "skill-creator",
+      "kind": "plugin",
+      "decision": "already-available",
+      "scope": "user",
+      "fit": "yes",
+      "reason": "Anthropic plugin, already loaded.",
+      "plugin": {
+        "marketplace": "anthropics/skills",
+        "marketplaceName": "anthropic-agent-skills",
+        "plugin": "example-skills"
+      },
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "webapp-testing",
+      "kind": "present",
+      "decision": "already-available",
+      "scope": "project",
+      "fit": "yes",
+      "reason": "Already in the audited project.",
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "find-skills",
+      "kind": "cli",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Runs npx skills add/update, which creates symlinks and agent folders inside a repo.",
+      "terminal": "npx skills add vercel-labs/skills --skill find-skills -g",
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "impeccable",
+      "kind": "plugin",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Runs a hook after every edit. Overlaps antislop-ui and design-taste-frontend.",
+      "plugin": {
+        "marketplace": "pbakaus/impeccable",
+        "marketplaceName": "impeccable",
+        "plugin": "impeccable"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "champion-kit",
+      "kind": "plugin",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "no",
+      "reason": "Apache-2.0, no hooks or MCP servers; seven AI-adoption skills and a read-only agent. Not an engineering workflow tool.",
+      "plugin": {
+        "marketplace": "https://www.aitmpl.com/marketplace.json",
+        "marketplaceName": "aitmpl",
+        "plugin": "champion-kit"
+      },
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ],
+      "hooks": false
+    },
+    {
+      "id": "subagents-pane",
+      "kind": "plugin",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "optional",
+      "reason": "MIT. Writes JSON snapshots to ~/.claude/mods-data/subagents-pane/ about once a second and greps transcripts. Page claims no network. Early-access hooks API.",
+      "plugin": {
+        "marketplace": "https://www.aitmpl.com/marketplace.json",
+        "marketplaceName": "aitmpl",
+        "plugin": "subagents-pane"
+      },
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "ponytail",
+      "kind": "plugin",
+      "decision": "conflicts",
+      "scope": "user",
+      "fit": "conflicts",
+      "reason": "Two Node lifecycle hooks; ruleset injected into every subagent by default (PONYTAIL_SUBAGENT_MATCHER narrows it). Writes ~/.claude/.ponytail-active, ~/.config/ponytail/config.json, a statusline script and optionally a statusLine setting. Cost log and webhook behavior not shown on the install page (earlier audit claimed both; unverified).",
+      "plugin": {
+        "marketplace": "DietrichGebert/ponytail",
+        "marketplaceName": "ponytail",
+        "plugin": "ponytail"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ],
+      "otherAgents": {
+        "codex": "codex plugin marketplace add DietrichGebert/ponytail; codex plugin add ponytail@ponytail",
+        "gemini": "gemini extensions install github.com/DietrichGebert/ponytail"
+      }
+    },
+    {
+      "id": "superpowers",
+      "kind": "plugin",
+      "decision": "conflicts",
+      "scope": "user",
+      "fit": "conflicts",
+      "reason": "Creates git worktrees itself. Clashes with this kit's worktree rules and destructive-command hook.",
+      "plugin": {
+        "marketplace": "obra/superpowers-marketplace",
+        "marketplaceName": "superpowers-marketplace",
+        "plugin": "superpowers"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "gstack",
+      "kind": "plugin",
+      "decision": "conflicts",
+      "scope": "user",
+      "fit": "conflicts",
+      "reason": "Own commit, push and PR commands, hooks and memory override repo rules. Run /gstack:gstack-setup afterwards.",
+      "plugin": {
+        "marketplace": "garrytan/gstack",
+        "marketplaceName": "gstack",
+        "plugin": "gstack"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "ecc",
+      "kind": "plugin",
+      "decision": "conflicts",
+      "scope": "user",
+      "fit": "conflicts",
+      "reason": "Renamed from everything-claude-code. Own commands, hooks and memory override repo rules.",
+      "plugin": {
+        "marketplace": "affaan-m/ECC",
+        "marketplaceName": "ecc",
+        "plugin": "ecc"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "claude-mem",
+      "kind": "plugin",
+      "decision": "not-recommended",
+      "scope": "user",
+      "fit": "no",
+      "reason": "Stores full tool input and output in local SQLite, sends usage data unless disabled, edits shell startup files. Not for regulated repos.",
+      "plugin": {
+        "marketplace": "thedotmack/claude-mem",
+        "marketplaceName": "thedotmack",
+        "plugin": "claude-mem"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "best-claude-skills",
+      "kind": "unknown",
+      "decision": "unverified",
+      "scope": "user",
+      "fit": "unknown",
+      "reason": "No source found. Not in aitmpl's plugin list.",
+      "agents": []
+    },
+    {
+      "id": "turn-inspector",
+      "kind": "mod",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "medium",
+      "reason": "Read-only observer. Shows per-turn input, output and real token totals. Holds full prompts and file contents in session memory only.",
+      "mod": {
+        "path": "ui/turn-inspector",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "agent-flow",
+      "kind": "mod",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "medium",
+      "reason": "Read-only observer of subagent trees. Records prompts and answers in memory. Disk behavior not shown.",
+      "mod": {
+        "path": "ui/agent-flow",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "stack-viewer",
+      "kind": "mod",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "medium",
+      "reason": "Read-only map of loaded skills, hooks, MCP servers and settings precedence. Reads settings files and masks sensitive values.",
+      "mod": {
+        "path": "ui/stack-viewer",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "universal-audit-log",
+      "kind": "mod",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "medium",
+      "reason": "Logs every event to .claude/logs/mods-audit.jsonl. May store prompts in plaintext; whether content is recorded is not shown.",
+      "mod": {
+        "path": "observability/universal-audit-log",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "human-gate",
+      "kind": "mod",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "medium",
+      "reason": "Asks before deploy, publish, push to protected branches, money, outbound and data-destructive calls. Heuristic, overlaps this kit's block-destructive hook.",
+      "mod": {
+        "path": "security/human-gate",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "jev-model-router",
+      "kind": "mod",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Routes model and effort per prompt. Sends prompts to a third party when a key is set. Overlaps the kit's routing policy; main-model switching breaks the prompt cache.",
+      "mod": {
+        "path": "productivity/jev-model-router",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "jev-skill-suggestion",
+      "kind": "mod",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Hides Claude's skill listing and attaches one skill per prompt. Sends prompts to a third party when a key is set. Edits settings.",
+      "mod": {
+        "path": "productivity/jev-skill-suggestion",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "ultra-config",
+      "kind": "mod",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Rewrites global permissions, env and effort settings. Overlaps claude-ultra-efficiency profiles.",
+      "mod": {
+        "path": "productivity/ultra-config",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "aitmpl",
+      "kind": "mod",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "In-session catalog browser. Its install button runs unpinned npx.",
+      "mod": {
+        "path": "productivity/aitmpl",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "live-preview",
+      "kind": "mod",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Headless-browser screenshots of any URL saved into the project. Frontend-only value.",
+      "mod": {
+        "path": "ui/live-preview",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "pet",
+      "kind": "mod",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "none",
+      "reason": "Game. No engineering value.",
+      "mod": {
+        "path": "games/pet",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "prompt-cache-control",
+      "kind": "mod",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "low",
+      "reason": "MIT. Cache countdown and meter, /cache pane, optional idle compaction (can compact on its own). Reads settings files and ~/.claude.json. Take the idea only: a cache-aware note in claude-ultra-efficiency.",
+      "mod": {
+        "path": "observability/prompt-cache-control",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "hooks": true,
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "ratchet",
+      "kind": "plugin",
+      "decision": "evaluate",
+      "fit": "medium",
+      "hooks": true,
+      "reason": "Apache-2.0. Line-count budget that only goes down; Stop hook blocks the turn when over budget, PostToolUse warns, SessionStart prints the budget. Writes .ratchet.json and .ratchet/ in the repo. Setup fetches remote agent instructions; uvx pin claims need checking.",
+      "plugin": {
+        "marketplace": "https://www.aitmpl.com/marketplace.json",
+        "marketplaceName": "aitmpl",
+        "plugin": "ratchet"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "secret-redactor",
+      "kind": "mod",
+      "decision": "evaluate",
+      "fit": "high",
+      "hooks": true,
+      "reason": "Redacts credential-shaped strings in tool results before the model reads them; withholds output if redaction fails. Regex-based, tool results only. Overlaps the planned secrets-protection hook. Idea ported as secret-scan.sh (warning only) in PR 221.",
+      "mod": {
+        "path": "security/secret-redactor",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "block-destructive-commands",
+      "kind": "mod",
+      "decision": "skip",
+      "fit": "unknown",
+      "hooks": true,
+      "reason": "Denies destructive Bash. Duplicates this kit's block-destructive.sh. Known only from the aitmpl catalog listing; page not read.",
+      "mod": {
+        "path": "security/block-destructive-commands",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "protected-paths-guard",
+      "kind": "mod",
+      "decision": "evaluate",
+      "fit": "unknown",
+      "hooks": true,
+      "reason": "Denies edits to .env, lockfiles and CI files. Candidate to port as a kit hook. Known only from the aitmpl catalog listing; page not read. Ported as protect-paths.sh in PR 221.",
+      "mod": {
+        "path": "security/protected-paths-guard",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "large-edit-confirmation",
+      "kind": "mod",
+      "decision": "evaluate",
+      "fit": "unknown",
+      "hooks": true,
+      "reason": "Asks before large edits. Known only from the aitmpl catalog listing; page not read.",
+      "mod": {
+        "path": "security/large-edit-confirmation",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "policy-ceiling",
+      "kind": "mod",
+      "decision": "evaluate",
+      "fit": "unknown",
+      "hooks": true,
+      "reason": "Managed limits as ceilings and floors over settings. Relevant to autonomy-policy design. Known only from the aitmpl catalog listing; page not read.",
+      "mod": {
+        "path": "enterprise/policy-ceiling",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "admin-capability-lockdown",
+      "kind": "mod",
+      "decision": "evaluate",
+      "fit": "unknown",
+      "hooks": true,
+      "reason": "Withholds network and process access from plugins at the managed tier. Known only from the aitmpl catalog listing; page not read.",
+      "mod": {
+        "path": "enterprise/admin-capability-lockdown",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "subagent-tuner",
+      "kind": "mod",
+      "decision": "skip",
+      "fit": "unknown",
+      "hooks": true,
+      "reason": "Model and effort per subagent. Overlaps the kit's Haiku worker policy. Known only from the aitmpl catalog listing; page not read.",
+      "mod": {
+        "path": "productivity/subagent-tuner",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "webfetch-cache",
+      "kind": "mod",
+      "decision": "skip",
+      "fit": "unknown",
+      "hooks": true,
+      "reason": "Caches WebFetch per session. Known only from the aitmpl catalog listing; page not read.",
+      "mod": {
+        "path": "productivity/webfetch-cache",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "npm-to-pnpm-rewriter",
+      "kind": "mod",
+      "decision": "skip",
+      "fit": "unknown",
+      "hooks": true,
+      "reason": "Rewrites npm commands to pnpm, yarn or bun. Matters only if a project forces pnpm. Known only from the aitmpl catalog listing; page not read.",
+      "mod": {
+        "path": "productivity/npm-to-pnpm-rewriter",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "git-sidebar",
+      "kind": "mod",
+      "decision": "skip",
+      "fit": "unknown",
+      "hooks": true,
+      "reason": "Worktree and branch pane. Known only from the aitmpl catalog listing; page not read.",
+      "mod": {
+        "path": "ui/git-sidebar",
+        "installer": "claude-code-templates",
+        "pinned": false
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "aitmpl-marketplace",
+      "kind": "marketplace",
+      "decision": "skip",
+      "fit": "low",
+      "hooks": false,
+      "reason": "Aggregator of 38 collections. Site claims entries are reviewed and pinned; not verified.",
+      "marketplace": {
+        "source": "https://www.aitmpl.com/marketplace.json",
+        "name": "aitmpl"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "claude-plugins-official",
+      "kind": "marketplace",
+      "decision": "evaluate",
+      "fit": "low",
+      "hooks": true,
+      "reason": "Anthropic directory (255 plugins, 20 hooks). Pick single plugins. commit-commands, hookify, security-guidance and claude-md-management touch commits, hooks and CLAUDE.md; check attribution behavior first.",
+      "marketplace": {
+        "source": "anthropics/claude-plugins-official",
+        "name": "anthropics-claude-plugins-official"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "knowledge-work-plugins",
+      "kind": "marketplace",
+      "decision": "skip",
+      "fit": "low",
+      "hooks": false,
+      "reason": "Business-function plugins (85) plus vendor MCP servers. Little engineering overlap.",
+      "marketplace": {
+        "source": "anthropics/knowledge-work-plugins",
+        "name": "anthropics-knowledge-work-plugins"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "claude-hud",
+      "kind": "marketplace",
+      "decision": "skip",
+      "fit": "low",
+      "hooks": false,
+      "reason": "Status display. May collide with the existing statusline config; hooks not shown.",
+      "marketplace": {
+        "source": "jarrodwatts/claude-hud",
+        "name": "jarrodwatts-claude-hud"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "alirezarezvani-claude-skills",
+      "kind": "marketplace",
+      "decision": "skip",
+      "fit": "low",
+      "hooks": true,
+      "reason": "345 skills with SessionStart/SessionEnd and pre-commit hooks, worktree manager, CLAUDE.md writer. Large footprint; /cs:* name collisions.",
+      "marketplace": {
+        "source": "alirezarezvani/claude-skills",
+        "name": "alirezarezvani-claude-skills"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "playwright-skill",
+      "kind": "marketplace",
+      "decision": "skip",
+      "fit": "low",
+      "hooks": false,
+      "reason": "Model writes and runs Playwright scripts. webapp-testing already covers this.",
+      "marketplace": {
+        "source": "lackeyjb/playwright-skill",
+        "name": "lackeyjb-playwright-skill"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "claude-code-plugins-plus-skills",
+      "kind": "marketplace",
+      "decision": "skip",
+      "fit": "low",
+      "hooks": true,
+      "reason": "Large generic marketplace; auto-edits CLAUDE.md (claude-reflect) and formats markdown by hook. Counts on the page disagree.",
+      "marketplace": {
+        "source": "jeremylongshore/claude-code-plugins-plus-skills",
+        "name": "jeremylongshore-claude-code-plugins-plus-skills"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "claude-workflow-v2",
+      "kind": "marketplace",
+      "decision": "skip",
+      "fit": "low",
+      "hooks": true,
+      "reason": "Universal workflow plugin; hooks and commands not named on the page.",
+      "marketplace": {
+        "source": "CloudAI-X/claude-workflow-v2",
+        "name": "CloudAI-X-claude-workflow-v2"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "ccplugins-awesome-claude-code-plugins",
+      "kind": "marketplace",
+      "decision": "conflicts",
+      "fit": "low",
+      "hooks": false,
+      "reason": "create-worktrees, commit, 2-commit-fast (removes co-author footer), husky and PR commands collide with worktree and attribution rules.",
+      "marketplace": {
+        "source": "ccplugins/awesome-claude-code-plugins",
+        "name": "ccplugins-awesome-claude-code-plugins"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "agentsys",
+      "kind": "marketplace",
+      "decision": "conflicts",
+      "fit": "low",
+      "hooks": true,
+      "reason": "ship, next-task and banthis drive commits, PRs and CLAUDE.md edits.",
+      "marketplace": {
+        "source": "agent-sh/agentsys",
+        "name": "agent-sh-agentsys"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "plugins-for-claude-natives",
+      "kind": "marketplace",
+      "decision": "skip",
+      "fit": "low",
+      "hooks": true,
+      "reason": "macOS-only hooks and send-capable Gmail, calendar and KakaoTalk plugins.",
+      "marketplace": {
+        "source": "team-attention/plugins-for-claude-natives",
+        "name": "team-attention-plugins-for-claude-natives"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "claude-notifications-go",
+      "kind": "marketplace",
+      "decision": "skip",
+      "fit": "low",
+      "hooks": true,
+      "reason": "Webhooks (ntfy, Slack, Telegram) send session content to third parties. Opt-in only; playbook item 4 covers local notifications.",
+      "marketplace": {
+        "source": "777genius/claude-notifications-go",
+        "name": "777genius-claude-notifications-go"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "claude-forge",
+      "kind": "marketplace",
+      "decision": "conflicts",
+      "fit": "low",
+      "hooks": true,
+      "reason": "11 agents, 36 commands, 6-layer security hooks stack on the kit's hooks.",
+      "marketplace": {
+        "source": "sangrokjung/claude-forge",
+        "name": "sangrokjung-claude-forge"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "hashicorp-agent-skills",
+      "kind": "marketplace",
+      "decision": "skip",
+      "fit": "low",
+      "hooks": false,
+      "reason": "Terraform and Packer skills with 2 MCP servers. Adopt only in Terraform projects.",
+      "marketplace": {
+        "source": "hashicorp/agent-skills",
+        "name": "hashicorp-agent-skills"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "claude-review-loop",
+      "kind": "marketplace",
+      "decision": "conflicts",
+      "fit": "low",
+      "hooks": true,
+      "reason": "Calls Codex from hooks. Duplicates this kit's review-loop pack.",
+      "marketplace": {
+        "source": "hamelsmu/claude-review-loop",
+        "name": "hamelsmu-claude-review-loop"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "gmickel-claude-marketplace",
+      "kind": "marketplace",
+      "decision": "conflicts",
+      "fit": "low",
+      "hooks": true,
+      "reason": "Flow Next writes specs and receipts into the repo with its own agents and hooks.",
+      "marketplace": {
+        "source": "gmickel/gmickel-claude-marketplace",
+        "name": "gmickel-gmickel-claude-marketplace"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "airtable-skills",
+      "kind": "marketplace",
+      "decision": "skip",
+      "fit": "low",
+      "hooks": false,
+      "reason": "Airtable-only skills.",
+      "marketplace": {
+        "source": "Airtable/skills",
+        "name": "Airtable-skills"
+      },
+      "scope": "user",
+      "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "stitch-design",
+      "kind": "plugin",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Google Stitch design skills (Apache-2.0, pinned commit). upload-to-stitch tells the agent to read MCP config files for an API key and sends file contents over HTTP.",
+      "plugin": {
+        "marketplace": "https://www.aitmpl.com/marketplace.json",
+        "marketplaceName": "aitmpl",
+        "plugin": "stitch-design"
+      },
+      "thirdParty": true,
+      "hooks": false,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "stitch-build",
+      "kind": "plugin",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Stitch code-generation skills (react, remotion, shadcn-ui). Mostly unpinned npx in READMEs; overlaps frontend-workflow.",
+      "plugin": {
+        "marketplace": "https://www.aitmpl.com/marketplace.json",
+        "marketplaceName": "aitmpl",
+        "plugin": "stitch-build"
+      },
+      "thirdParty": true,
+      "hooks": false,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "stitch-utilities",
+      "kind": "plugin",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Stitch DESIGN.md and prompt skills. Lowest risk of the three; stitch-loop needs a separate Chrome MCP. DESIGN.md idea overlaps design-first templates.",
+      "plugin": {
+        "marketplace": "https://www.aitmpl.com/marketplace.json",
+        "marketplaceName": "aitmpl",
+        "plugin": "stitch-utilities"
+      },
+      "thirdParty": true,
+      "hooks": false,
+      "agents": [
+        "claude"
+      ]
+    }
+  ]
+}
