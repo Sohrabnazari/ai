@@ -18,5 +18,7 @@
   "media-production": "packs/media-production",
   "claude-ultra-efficiency": "packs/claude-ultra-efficiency",
   "claude-parallel-max": "packs/claude-parallel-max",
-  "agent-skills-catalog": "packs/agent-skills-catalog"
+  "agent-skills-catalog": "packs/agent-skills-catalog",
+  "media-shorts": "packs/media-shorts",
+  "video-editing": "packs/video-editing"
 }

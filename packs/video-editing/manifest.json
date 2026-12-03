@@ -1,0 +1,47 @@
+{
+  "id": "video-editing",
+  "name": "Video Editing",
+  "version": "0.1.0",
+  "description": "Timeline workflow, captions and subtitles QA, colour and delivery checklists for video editing.",
+  "dependencies": {
+    "core": "0.3.0",
+    "skills": [
+      "video-editing-workflow"
+    ]
+  },
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install /path video-editing --apply",
+  "files": [
+    {
+      "source": "README.md",
+      "destination": ".ai/vendor/packs/video-editing/README.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "timeline-workflow.md",
+      "destination": ".ai/vendor/packs/video-editing/timeline-workflow.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "captions-subtitles-qa.md",
+      "destination": ".ai/vendor/packs/video-editing/captions-subtitles-qa.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "colour-checklist.md",
+      "destination": ".ai/vendor/packs/video-editing/colour-checklist.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "delivery-checklist.md",
+      "destination": ".ai/vendor/packs/video-editing/delivery-checklist.md",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
+}

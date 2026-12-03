@@ -107,36 +107,33 @@
       "id": "video-editing",
       "name": "Video editing and media production pipelines",
       "domain": "media",
-      "status": "partial",
+      "status": "available",
       "packs": [
-        "media-production"
+        "media-production",
+        "video-editing"
       ],
       "skills": [
-        "media-production"
+        "media-production",
+        "video-editing-workflow"
       ],
-      "gaps": [
-        "timeline/NLE editing workflow pack",
-        "captions, subtitles and colour-grade checklists"
-      ]
+      "gaps": []
     },
     {
       "id": "short-form-social",
       "name": "YouTube Shorts, Instagram Reels and TikTok short-form creation",
       "domain": "media",
-      "status": "partial",
+      "status": "available",
       "packs": [
         "media-production",
+        "media-shorts",
         "personal-visibility"
       ],
       "skills": [
         "media-production",
+        "media-shorts",
         "personal-visibility-agency"
       ],
-      "gaps": [
-        "platform format and safe-area specs",
-        "hook, caption and thumbnail templates",
-        "posting calendar and analytics review loop"
-      ]
+      "gaps": []
     },
     {
       "id": "personal-brand",
