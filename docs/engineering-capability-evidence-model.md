@@ -33,7 +33,8 @@ Keep programming languages distinct from frameworks, runtimes, libraries, platfo
 | Security engineering | Application, identity, infrastructure, and supply-chain controls | Authentication, authorization/RBAC, OAuth2/OIDC, OWASP, threat modeling, TLS/mTLS, secrets, dependency review |
 | Platform / DevOps / SRE | Runtime operations, deployment, infrastructure, reliability | Linux, Docker, Nginx, CI/CD, AWS, GCP, Kubernetes, Terraform, health checks, rollback |
 | Observability | Diagnostics and production feedback | Structured logs, metrics, tracing, OpenTelemetry, Prometheus, alerting, incident response |
-| Developer productivity | Automation and engineering workflow tooling | Git/CLI automation, shell scripting, codemods, cron/schedulers, n8n, repository tooling |\n| AI-native engineering | Agent workflows and controlled AI execution | Skills, agent contracts, context engineering, model routing, worktrees, evaluations, tool policy, evidence gates |
+| Developer productivity | Automation and engineering workflow tooling | Git/CLI automation, shell scripting, codemods, cron/schedulers, n8n, repository tooling |
+| AI-native engineering | Agent workflows and controlled AI execution | Skills, agent contracts, context engineering, model routing, worktrees, evaluations, tool policy, evidence gates |
 | Technical leadership | Technical direction and team enablement | Architecture reviews, ADRs, mentoring, code review, technical planning, risk and incident ownership |
 
 This is a catalog, not a required stack. Add a capability only when it is relevant to the target role, project, or delivery. Cloudflare Workers, AWS/GCP, Kubernetes, Terraform, Kafka, and similar technologies are optional capability areas, not prerequisites. Do not infer proficiency from general software-engineering experience.
