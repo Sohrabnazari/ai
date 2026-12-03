@@ -16,6 +16,7 @@ Add a provider-independent agent intelligence layer that makes the Global Brain 
 | W6 | Provider compatibility registry | CLI/version/capability matrix and change-monitoring process | Compatibility claims are evidence-backed and version-pinned |
 | W7 | Evaluation harness | Golden tasks, safety regressions, retrieval and workflow metrics | Baseline runs are repeatable and stored by agent/version |
 | W8 | Research ingestion and promotion pipeline | Metadata ingestion, quarantine, deduplication, reviewed pattern proposals | Scope-safe, idempotent intake with human approval before promotion |
+| W9 | Technology and skill capability resolution | Evidence-backed mapping from task requirements and detected project stack to skills, agent profiles, provider/runtime support, and validation profiles | Golden fixtures prove correct selection, explicit unsupported states, version constraints, and no install-by-assumption |
 
 ## Dependencies
 
@@ -24,7 +25,8 @@ Add a provider-independent agent intelligence layer that makes the Global Brain 
 - W4 depends on B2 metadata and B4 retrieval abstraction.
 - W5 reuses the shared core workflow contracts and provider adapter layer.
 - W6 consumes provider manifests and versioned compatibility evidence.
-- W7 evaluates W2–W6 and the existing Engineering OS/Hub boundaries.
+- W9 depends on W2 agent profiles, W6 provider/runtime compatibility, and B7 versioned skill registries; it consumes the technology catalog and project evidence without duplicating package manifests.
+- W7 evaluates W2–W6, W9, and the existing Engineering OS/Hub boundaries.
 - W8 depends on B3 immutable ingestion and B6 reviewed knowledge promotion.
 
 ## Delivery sequence
@@ -33,10 +35,11 @@ Add a provider-independent agent intelligence layer that makes the Global Brain 
 2. W2 + W3: define agent and instruction registries.
 3. W4: define and test context compilation, including cross-project isolation.
 4. W5 + W6: connect provider-neutral workflows to adapter capability/version records.
-5. W7: add golden evaluation harness and baseline.
-6. W8: automate source metadata intake and reviewed promotion.
+5. W9: implement the capability resolver contract and golden selection fixtures.
+6. W7: evaluate agent/skill selection, unsupported-capability handling, and end-to-end workflows.
+7. W8: automate source metadata intake and reviewed promotion.
 
-W2/W3 may proceed in parallel after W1. W5/W6 may proceed in parallel after provider contracts are stable. W7 is a gate before broad rollout. W8 must reuse B3/B6; do not create a parallel ingestion or memory-promotion system.
+W2/W3 may proceed in parallel after W1. W5/W6 may proceed in parallel after provider contracts are stable. W9 follows W2/W6 and the versioned skill registry; W7 follows W9 and is a gate before broad rollout. W8 must reuse B3/B6; do not create a parallel ingestion or memory-promotion system.
 
 ## Definition of done
 
