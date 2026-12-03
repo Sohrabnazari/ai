@@ -12,7 +12,7 @@ Use this skill for backend architecture, runtime/framework selection, database/c
 1. Read the target repository's README, AGENTS.md, architecture decisions, package manifests, lockfiles, scripts, CI and deployment files.
 2. Inspect existing backend/frontend boundaries, language, runtime, package manager, framework, database, cache, logging, monitoring and Docker configuration.
 3. Read the production-engineering pack's `guides/backend-architecture-fundamentals.md`.
-4. Read `guides/typescript-service-stack.md` for Bun/Hono/Next.js/PostgreSQL/Redis/Drizzle/Winston/Sentry/Docker reference decisions.
+4. Read `packs/production-engineering/guides/typescript-service-stack.md` (or the installed `.ai/vendor/packs/production-engineering/guides/typescript-service-stack.md`) for Bun/Hono/Next.js/PostgreSQL/Redis/Drizzle/Winston/Sentry/Docker reference decisions.
 5. Check official documentation for the exact installed versions before using runtime-sensitive APIs. Treat examples as templates, not proof of compatibility.
 
 ## Decision rules
