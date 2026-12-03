@@ -132,3 +132,12 @@ The source analysis and implementation contract are in [outcome-first delivery a
 | WhisperFlow | Personal input tool only | External service; not an Agent Skill | No template dependency. Review privacy, retention, platform and pricing before use. |
 
 Do not install these candidates automatically. Check the upstream revision, source files, scripts, license, permissions, hooks, telemetry, token cost and provider compatibility before adoption. Do not install overlapping UI skills together without a representative-task evaluation.
+
+
+## Matt Pocock Skills — optional external engineering workflow package
+
+The upstream [mattpocock/skills](https://github.com/mattpocock/skills) repository is assessed in [the adoption guide](matt-pocock-skills-adoption.md). The inspected plugin manifest reports v1.3.2, MIT, and 27 skills across engineering and productivity.
+
+**Decision:** optional external distribution, not a default dependency and not vendored here. The design-first playbook, artifact templates, Engineering OS, Hub, Workspace Manager and Review Loop remain canonical. Select procedures only when they add value; do not introduce a second task tracker, scheduler, worktree manager or permission model.
+
+Provider installation is not Claude-only: upstream documents native plugin paths for Claude Code, Codex and GitHub Copilot, manual skill installation for Gemini CLI, and Skills CLI distribution for other supported hosts. Host capability parity is not implied. Choose one installation method per agent to avoid duplicate skills.
