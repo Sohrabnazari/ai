@@ -146,7 +146,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
 - [LLM Wiki: governed knowledge compounding](docs/llm-wiki-knowledge-compounding.md)
-- [Claude Code memory systems and Second Brain integration](docs/claude-code-memory-and-second-brain-integration.md)
+- [GraphRAG for the Global and Project Brain](docs/ai-native-graphrag-architecture.md)
 - [Claude Code event-driven MCP automation](docs/claude-code-event-driven-mcp-automation.md)
 - [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
 - [Herdr multi-agent terminal workspace](docs/herdr-multi-agent-terminal-workspace.md)
@@ -304,20 +304,11 @@ python3 tests/platform/test_ai_native_control_plane.py
 The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects the recent AI-native engineering discussions to existing architecture owners and implementation steps, including the Software Agency workspace, stage-gated delivery and agent-team requirements.
 
 - [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
-- [Design-first workflow artifact templates](docs/design-first-workflow-artifact-templates.md) — copy-ready artifacts and stage gates for future implementation agents.
-- [Conversation-to-repository change control](docs/design-first-ai-native-engineering-playbook.md#1413-convert-conversations-and-external-material-into-repository-changes-safely) — evidence classification, repository/PR audit, no-op/update/new-artifact decision and post-write verification.
 - [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md)
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
 - [Agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
 - [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
-- [Claude Code automation and hooks playbook](docs/claude-code-automation-and-hooks-playbook.md)
+- [AI-native agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
 
 
 The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md) guide connects Dify workflows, AIDA-derived specialist roles, Personal Visibility agency packs, runtime evaluation and event-driven hooks into one implementation sequence. It reuses existing platform authorities and does not introduce another orchestrator or task store.
-
-
-## Context engineering for AI-native development
-
-The [AI-Native Context Engineering Operating Model](docs/ai-native-context-engineering-operating-model.md) explains how repository instructions, progressive skills, task packets, governed memory, hybrid retrieval, GraphRAG and code intelligence should work together. It defines ownership, context selection, evidence/provenance, security boundaries, evaluation and an implementation sequence for future agents.
-
-This is an integration specification, not a new memory product or runtime. It reuses the existing Brain, Engineering OS, AI Coding Hub and skill/pack owners.

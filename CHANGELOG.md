@@ -1,14 +1,11 @@
-## 2026-12-02
-- Consolidated conversation-to-repository change preflight into the design-first playbook, discussion map and README alongside the D2 artifact templates; closed duplicate draft PR #188 in favor of PR #190.
+## Unreleased — GraphRAG discussion-to-implementation traceability
+
+- Added a canonical GraphRAG entry to the AI-native discussion map, connecting the merged GraphRAG guides (#176/#177) to Brain taxonomy, immutable ingestion, Second Brain Core, Agent Intelligence and Graphify ownership.
+- Clarified GraphRAG vs Graphify code graphs, authorization-before-retrieval, evidence-span provenance, temporal/conflict handling, incremental invalidation and PostgreSQL-first projection.
+- Added a future-agent G0–G7 implementation sequence with synthetic tests and golden-query evaluation gates; no runtime or measured retrieval improvement is claimed.
+- Added the canonical GraphRAG architecture to README navigation.
 
 # Changelog
-
-## Unreleased — Design-first workflow artifact templates
-
-- Added copy-ready templates for design briefs, decision logs, repository fact reports, domain glossaries, prototype decisions, specifications, vertical tickets, independent reviews, reviewer-first PRs and retrospective proposals.
-- Defined decision-frontier interview rules, facts-versus-decisions ownership, context-aware handoffs, stage gates and ready/done criteria for future coding agents.
-- Linked the templates from the design-first playbook, discussion map and README; D2 now has a concrete documentation deliverable.
-- Kept task state, orchestration, knowledge, skills, approvals and runtime enforcement in their existing canonical owners. Documentation only; no runtime behavior or productivity improvement is claimed.
 
 ## Unreleased — Claude parallel max: sub-agent fan-out and agent teams
 

@@ -29,7 +29,7 @@ The goal is not maximum autonomy or agent count. It is more accepted engineering
 
 | Discussion area | Capability needed | Canonical owner / existing work | Engineering benefit | Future-agent action |
 |---|---|---|---|---|
-| Design-first engineering and video-derived principles | Decision-frontier interview, domain glossary, prototypes, explicit spec/test seams, context-bounded tickets, independent review, reviewer-first PRs, governed retrospectives, progressive skill lifecycle, and copy-ready agent handoff templates | [Design-first playbook](design-first-ai-native-engineering-playbook.md), [Matt Pocock Skills v1.3 walkthrough](https://www.youtube.com/watch?v=BsJGo1wFTvQ), [Agent Intelligence](agent-intelligence-architecture.md), [control plane](ai-native-engineering-control-plane.md), PR #156 and PR #164 | Reduces ambiguity, rework, context overload and agent interpretation drift while preserving human decision authority | Use [agent-ready artifact templates](design-first-workflow-artifact-templates.md) to implement D2 in the existing skill/pack system; measure context overhead and retire redundant skills through owner review; do not create a new workflow engine or registry |
+| Design-first engineering and video-derived principles | Decision-frontier interview, domain glossary, prototypes, explicit spec/test seams, context-bounded tickets, independent review, reviewer-first PRs, governed retrospectives, and progressive skill lifecycle | [Design-first playbook](design-first-ai-native-engineering-playbook.md), [Matt Pocock Skills v1.3 walkthrough](https://www.youtube.com/watch?v=BsJGo1wFTvQ), [Agent Intelligence](agent-intelligence-architecture.md), [control plane](ai-native-engineering-control-plane.md), PR #156 and PR #164 | Reduces ambiguity, rework, context overload and agent interpretation drift while preserving human decision authority | Implement D2 templates and skill lifecycle guidance in the existing skill/pack system; measure context overhead and retire redundant skills through owner review; do not create a new workflow engine or registry |
 | Second Brain upgrade | Source-preserving knowledge, project/global scope, retrieval, provenance, governed promotion | [Second Brain Core](second-brain-core-architecture.md), [Brain taxonomy](brain-taxonomy.md), [Second Brain API and adapter contract](second-brain-core-api-contract.md), PR #156 | Better context reuse, fewer repeated investigations, traceable decisions and less context waste | Extend the existing Brain contracts and local-first capture path; preserve canonical source ownership |
 | Workstation HDD/SSD and source preservation | HDD originals, SSD application/index/cache, guarded stable links, non-destructive migration, incremental processing | [Workstation storage runbook](second-brain-core-workstation-storage.md), [Second Brain Core architecture](second-brain-core-architecture.md), merged PR #56 | Keeps source files durable while making agent retrieval fast; prevents accidental writes to missing disks or destructive migration | Implement only the documented read-only discovery, mount guard, verified copy/symlink, provenance and incremental ingestion steps; obtain private host evidence before changing a workstation |
 | Jev + AvalAI | Typed decision signals and provider-neutral model access | PR #163; Jev/AvalAI decision contract and schemas on `feat/jev-avalai-decision-routing-2026-12-02` | Separates classification/risk/decision support from execution; enables provider choice without binding the platform to one model vendor | Complete the bounded adapter and shadow evaluation only after contract review; never let Jev override deterministic policy |
@@ -556,11 +556,103 @@ The wiki is a derived knowledge projection, not a new Brain/database or source o
 
 **Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
 
+## 19. GraphRAG: relationship-aware retrieval inside the existing Brain
 
-## 19. Conversation-to-repository change control
+The GraphRAG discussions add a retrieval strategy for questions that require connecting entities, decisions, events or claims across multiple authorized sources. GraphRAG complements lexical and vector retrieval; it does not replace ordinary RAG, the LLM Wiki, or the canonical Brain source records.
 
-The design-first playbook already defines conversation-to-knowledge capture, research discipline, implementation planning and reviewer-first PRs. Its §14.13 makes the repository contribution preflight explicit for chat, meeting and video-derived proposals: classify evidence, audit the current target branch and relevant PR lineage, decide whether a real gap exists, choose the smallest canonical change (including a justified no-op), verify the exact branch/base and resulting diff, and produce an implementation-ready brief with explicit human gates.
+Use [GraphRAG for the Global and Project Brain](ai-native-graphrag-architecture.md) as the canonical implementation specification. The earlier [GraphRAG retrieval guide](graphrag-brain-retrieval.md) is useful conceptual background and a source-transcript walkthrough. Keep the two guides aligned; do not create a third GraphRAG design or treat either guide as evidence of a deployed runtime.
 
-Use [§14.13 of the design-first playbook](design-first-ai-native-engineering-playbook.md#1413-convert-conversations-and-external-material-into-repository-changes-safely). It operationalizes the existing workflow; it does not introduce another knowledge store, roadmap, task system, PR process or orchestrator.
+### Existing foundation and missing integration
 
-**Future-agent action:** run this preflight before every conversation-derived repository change. If the repository inventory is incomplete or no genuine gap is found, report the limitation or no-op rather than opening a speculative PR.
+- Reuse the Brain taxonomy and B1/B2 trust/provenance contracts for scope, identity, source revision and trust.
+- Reuse B3 immutable ingestion for original source capture and deletion/revocation events.
+- Reuse Second Brain Core and its API/context contracts for storage, retrieval and context assembly.
+- Reuse Agent Intelligence for query classification and bounded context compilation.
+- Reuse PostgreSQL as the initial relational/metadata authority and pgvector only where measured retrieval quality justifies it.
+- Reuse Graphify for source-code structure only. Graphify code graphs and document GraphRAG are different projections with different extraction, freshness and query contracts.
+- The remaining integration work is to connect query intent, authorized candidate selection, graph traversal, evidence expansion, source-grounded synthesis and invalidation to the existing Brain APIs.
+
+### Engineering benefit
+
+- Enables multi-hop questions that lexical or vector similarity alone may not answer reliably.
+- Makes relationships, temporal facts, conflicting claims and cross-document evidence explicit.
+- Improves traceability by requiring claims to resolve to authorized source revisions and evidence spans.
+- Allows retrieval cost and quality to be compared by query class rather than enabling an expensive graph path for every request.
+- Keeps the graph rebuildable: mistakes in extraction or entity resolution do not become new canonical facts.
+
+### Architecture and safety invariants
+
+1. Original Brain sources remain canonical and immutable; graph nodes, edges, embeddings and community summaries are derived, versioned and rebuildable.
+2. Authorization and scope filtering occur before source discovery and again at graph traversal, summary, cache and answer boundaries.
+3. Every extracted relationship is a source-grounded assertion with source revision and evidence locator; model confidence or valid JSON is not proof of truth.
+4. Preserve ambiguous entity matches, contradictory claims and temporal validity. Do not auto-merge identities or let the newest timestamp silently win.
+5. Use query routing: lexical for exact identifiers, vector for semantic passage retrieval, relational/metadata for structured filters, and GraphRAG only for relationship/corpus-level questions.
+6. Community summaries are discovery aids; rehydrate source evidence before answering. Abstain when evidence is missing, conflicting or outside the caller's scope.
+7. PostgreSQL-first projection remains the initial storage direction. A dedicated graph database or new vector store requires a measured benchmark and an explicit architecture decision.
+8. Indexing is incremental, idempotent and invalidated on source update/deletion, trust changes and permission revocation. Do not rebuild the whole graph after every edit.
+9. GraphRAG must not add another Brain, task store, event ledger, provider router, scheduler or agent runtime.
+
+### Future-agent implementation order
+
+| Phase | Work | Acceptance evidence |
+|---|---|---|
+| G0 | Reconcile B1–B8, source ingestion, Brain API, context compiler and Graphify boundaries | Ownership map and threat model approved |
+| G1 | Define versioned ontology, assertion, entity and evidence-span schemas | Schema validation and synthetic fixtures |
+| G2 | Implement source-grounded extraction and scoped entity normalization | Provenance, ambiguity and contradiction tests |
+| G3 | Build a rebuildable relational graph projection | Idempotency, update/delete and revocation tests |
+| G4 | Add bounded hybrid query planning and evidence fusion | Golden-query results against lexical/vector/hybrid baselines |
+| G5 | Add optional community detection and evidence-grounded summaries | Summary provenance and authorization tests |
+| G6 | Integrate with existing Brain context assembly and agent routing | No duplicate context store; source references retained |
+| G7 | Shadow evaluation and controlled rollout | Quality, latency, cost, freshness and leakage gates pass |
+
+Evaluate the same sanitized golden queries against lexical-only, vector-only, hybrid lexical/vector and hybrid GraphRAG. Report quality by query class and corpus size, plus extraction/indexing cost, query latency, freshness lag, abstention quality and authorization failures. Do not claim accuracy or cost improvements until measured.
+
+**Status:** documentation and integration guidance only. The implementation specifications exist in merged PRs #176 and #177; no extraction worker, graph runtime, database migration, production query route or retrieval benchmark is claimed by this map update.
+
+### Query and evidence flow
+
+```mermaid
+flowchart TD
+  Q[User query] --> A[Authorize caller and project scope]
+  A --> C[Classify query intent]
+  C -->|Exact identifier| L[Lexical retrieval]
+  C -->|Semantic passage| V[Vector retrieval]
+  C -->|Structured filters| R[Relational and metadata retrieval]
+  C -->|Multi-hop relationships| G[GraphRAG traversal]
+  L --> E[Collect source evidence]
+  V --> E
+  R --> E
+  G --> E
+  E --> Z[Re-check scope, source revision and evidence spans]
+  Z --> S[Grounded answer synthesis]
+  S -->|Evidence sufficient| O[Answer with citations]
+  S -->|Missing or conflicting| H[Abstain or request clarification]
+  B3[Immutable B3 source records] --> P[Derived, versioned graph projection]
+  P --> G
+  B3 --> L
+  B3 --> V
+  B3 --> R
+```
+
+### Progress and acceptance reporting
+
+The architecture and implementation sequence are documented; runtime acceptance remains separate:
+
+| Measure | Current evidence |
+|---|---:|
+| GraphRAG implementation phases specified | 8/8 |
+| Runtime phases accepted | 0/8 |
+| Live extraction/indexing worker | Not implemented or verified |
+| Production GraphRAG query route | Not implemented or verified |
+| Golden-query benchmark | Not run |
+| Dedicated graph database selected | No |
+
+```mermaid
+xychart-beta
+  title "GraphRAG runtime phase acceptance"
+  x-axis ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7"]
+  y-axis "Accepted phases" 0 --> 1
+  bar [0, 0, 0, 0, 0, 0, 0, 0]
+```
+
+Do not convert documentation coverage into runtime completion or measured quality improvement.
