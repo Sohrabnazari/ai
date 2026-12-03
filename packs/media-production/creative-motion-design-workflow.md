@@ -45,6 +45,20 @@ The existing media-production skill and pack remain the installable entry points
 8. **Review and iterate:** render a draft, run technical checks, generate a preview/contact sheet, collect timestamped feedback, convert notes into a scoped revision plan, implement approved changes, render a new revision, compare, and verify accepted notes. Obtain final human approval.
 9. **Promote learning:** keep client/brand-specific tokens and preferences in the project workspace. Propose generally reusable lessons through a focused PR after removing private footage, transcripts, personal data, credentials, and proprietary assets. Run golden tasks and independent review before promotion.
 
+### Progressive direction model
+
+Use the least expensive review stage that can resolve the current uncertainty:
+
+| Level | Agent output | Human action | When to advance |
+|---|---|---|---|
+| 1 — Capability probe | One-shot sample reel or short representative scene | Judge capability, style direction, and feasibility | The direction is promising, but the complete sequence is not yet specified |
+| 2 — Storyboard | Static scene previews, semantic beat map, transitions, text, and duration notes | Correct sequence, density, visual hierarchy, factual claims, and pacing before full rendering | Storyboard and asset plan are approved |
+| 3 — Render direction | Draft render with timestamp/frame-bound visual and audio feedback | Direct specific corrections and approve/defer each note | Required notes are resolved and final quality is approved |
+
+A one-shot output is a capability probe, not production acceptance. Storyboards are intentionally cheaper than full renders and should expose wrong direction before expensive implementation. Reuse the same representative prompt and fixture to compare model/tool changes; record exact model/runtime versions and observed results rather than repeating marketing speed or cost claims.
+
+For review, support playback, timestamp/frame selection, scene-level comments, and audio notes. A dedicated review UI is not required: a versioned Markdown/JSON review file is the first implementation. Add an editor only after repeated work demonstrates that file-based review is inadequate.
+
 ## 4. Timestamped feedback contract
 
 A review interface is optional. Start with a timestamped review document or issue comments; do not build a bespoke editor until repeated production work proves the need.
@@ -90,6 +104,8 @@ This transcript does **not** justify adding a programming language or framework 
 | HTML/CSS | Web/frontend engineering guidance | Reuse |
 | JavaScript/TypeScript | Frontend, backend, and runtime guidance | Reuse; detect the project's package manager |
 | SVG | Vector asset format, not a programming language | Add usage/validation guidance; no language registry entry |
+| Three.js | Optional JavaScript 3D/WebGL library; the transcript mentions 3D but does not establish a required dependency | Candidate only for scenes that genuinely need 3D; verify renderer compatibility, performance, accessibility/fallback, and output determinism before adoption |
+| Remotion | React-based programmatic video composition framework; not used in the demonstrated sample | Not adopted. Evaluate only as an alternative renderer if React component reuse materially benefits the target; do not combine renderers by default |
 | Node.js | Node.js + FFmpeg execution profile | Reuse |
 | FFmpeg/ffprobe | Media execution and frame-extraction guidance | Reuse; no duplicate wrapper |
 | Python | Repository automation/testing scripts | No new media runtime implied |
