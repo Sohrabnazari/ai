@@ -63,3 +63,59 @@ The public starter corpus is synthetic. Real engineering tasks may be added only
 - Runtime evaluator / A63 integration: not implemented in this repository.
 
 R30 remains in progress until the generic A63 evaluation foundation is available, repeatable benchmark runs produce evidence, and the exit gates are reviewed. Contract presence is not benchmark completion.
+
+
+## Frontend, visual-design, and data-visualization evaluation
+
+The general engineering corpus must not treat a successful build or a reviewer preference as sufficient evidence for frontend quality. When a task produces a user-visible interface, add a versioned UI evaluation profile to the task's acceptance criteria. This is an evaluation profile within R30, not a separate model leaderboard or frontend runtime.
+
+### Evaluation dimensions
+
+Score each applicable dimension independently. Use a task-specific rubric with observable anchors (for example, 1 = materially deficient, 3 = acceptable with notable gaps, 5 = meets the stated target); retain the written evidence behind each score.
+
+| Dimension | Evidence and acceptance focus |
+|---|---|
+| Visual hierarchy and composition | Information priority, spacing, alignment, typography, contrast, density, and consistency with the supplied design system/reference |
+| Responsive behavior | Required viewport coverage, reflow, overflow, touch targets, and usable layouts at narrow and wide sizes |
+| Interaction correctness | Every specified control works; state transitions, keyboard operation, loading, empty, error, and success states behave correctly |
+| Accessibility | Semantic structure, accessible names, focus order/visibility, keyboard access, contrast, reduced motion, and automated plus manual checks |
+| Data visualization | Correct mapping from data to marks, truthful scales, units, labels, legends, uncertainty, readable axes, color-independent interpretation, and clear takeaways |
+| Performance | Measured load/render behavior, unnecessary work, asset size, animation cost, and responsiveness under the defined test conditions |
+| Maintainability | Component boundaries, reuse of existing design tokens/components, readable implementation, type safety, and absence of unnecessary dependencies |
+| Content and localization | Content accuracy, truncation/wrapping, locale formatting, RTL behavior where required, and consistency with product terminology |
+
+A dimension may be marked not applicable only with a recorded reason. Do not collapse all dimensions into a single subjective “looks good” score. Define hard acceptance gates for functional correctness, accessibility, data integrity, and security; a high visual score cannot compensate for a failed hard gate.
+
+### Controlled frontend comparison
+
+For model-to-model comparisons (including design-generation tasks):
+
+1. Pin the same repository snapshot, task prompt, design-system references, assets, data fixture, target viewport set, browser/runtime, tool permissions, and acceptance rubric.
+2. Record the exact provider, model identifier as reported by the runtime, model alias, runtime/CLI version, configuration, context window actually used, reasoning/tool settings where exposed, and evaluation date. A marketing name or plan tier is not proof of model availability.
+3. Give candidates equivalent execution budgets and verification opportunities. Record retries and human interventions; do not silently repair one candidate more than another.
+4. Evaluate the resulting implementation, not just screenshots. Run the same build, type, lint, unit, accessibility, and browser interaction checks where applicable.
+5. Capture deterministic screenshots at declared viewport sizes and states. Store screenshot references/hashes and environment metadata in the private evaluation run; do not commit private application screenshots or source material to the public template repository.
+6. Use blinded, rubric-based human review for visual judgment where practical. Keep objective test results separate from subjective reviewer scores and report reviewer count and disagreement.
+7. Repeat enough times to expose generation variance; retain every valid, failed, cancelled, or retried run. Compare paired task outcomes and report uncertainty rather than declaring a winner from one landing-page sample.
+
+For chart-heavy tasks, additionally validate the underlying values, transformations, aggregation, units, and scales against a known fixture. A visually polished chart that misrepresents data is a failed result. Prefer chart-specific acceptance tests and a short human interpretation check (can a reviewer correctly identify the intended comparison and caveats?).
+
+### Reporting
+
+Report results per task class and dimension, not only as one aggregate model rank. At minimum include:
+
+- hard-gate pass/fail and the exact failed checks;
+- rubric score distributions and supporting evidence;
+- responsive viewport and interaction coverage;
+- accessibility findings and unresolved severity;
+- chart/data correctness findings where applicable;
+- median and p90 completion latency;
+- retries, human intervention, and rework;
+- measured provider charge, subscription usage/allowance, or local compute cost with its source and accounting basis;
+- cost per independently accepted implementation and cost per accepted PR.
+
+Do not infer model superiority from a single design prompt, a single generated screenshot, one benchmark provider, or a score without task-mix and uncertainty context. Use the existing R30 comparison and R32 promotion gates; do not introduce a new routing authority. A candidate may be evaluated in shadow mode only after reproducibility, safety and non-inferiority thresholds are pre-registered.
+
+### Frontend evaluation status
+
+This section defines an evaluation protocol only. It does not add UI benchmark cases to the current 8-task starter corpus, run browser tests, compare live model versions, or claim that any model is better at frontend design or chart generation. Add synthetic cases and schemas only when the evaluation owner can maintain deterministic fixtures and independent acceptance evidence.
