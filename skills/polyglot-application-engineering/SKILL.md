@@ -1,6 +1,6 @@
 ---
 name: polyglot-application-engineering
-description: Design, implement and verify cross-layer application changes across Go, PHP, JavaScript/TypeScript, legacy and modern frameworks, RabbitMQ, concurrency, distributed systems, Docker, DevOps and ProcessMaker integrations.
+description: Design, implement and verify software systems across Go, PHP, JavaScript/TypeScript, frameworks, systems design, RabbitMQ, concurrency, distributed systems, Docker, DevOps and ProcessMaker integrations.
 ---
 
 # Polyglot Application Engineering
@@ -27,6 +27,7 @@ When a durable stack inventory is useful, start from templates/project-platform-
 - **PHP:** Composer, runtime/extensions, Laravel, Yii2 and Phalcon, with framework-specific and legacy-safe conventions.
 - **JavaScript/TypeScript:** Node.js, React, Next.js and AngularJS, including explicit legacy AngularJS maintenance boundaries.
 - **Messaging:** RabbitMQ/AMQP publishers, consumers, acknowledgements, confirms, prefetch, retries, dead-lettering and idempotency.
+- **Systems engineering and design:** requirements, quality attributes, architecture boundaries, data ownership, C4 views, ADRs, capacity, security and operational failure analysis.
 - **Concurrency and distributed systems:** shared-state safety, cancellation, backpressure, consistency, partial failure, outbox/inbox, retries, timeouts, ordering and recovery.
 - **Containers and DevOps:** Docker/Compose, image security, CI/CD, deployment, observability, incident response and rollback.
 - **ProcessMaker:** version-specific processes, plugins, connectors and external integrations.
