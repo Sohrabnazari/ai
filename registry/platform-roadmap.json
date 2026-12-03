@@ -152,22 +152,26 @@
         {
           "id": "E4",
           "title": "Planning and advisor approval workflow",
-          "state": "planned"
+          "state": "merged",
+          "evidence": "PR #225"
         },
         {
           "id": "E5",
           "title": "Verification and evidence pipeline",
-          "state": "planned"
+          "state": "merged",
+          "evidence": "PR #225"
         },
         {
           "id": "E6",
           "title": "Approval inbox bound to action hashes",
-          "state": "planned"
+          "state": "merged",
+          "evidence": "PR #225"
         },
         {
           "id": "E7",
           "title": "Derived board, roadmap, and progress views",
-          "state": "planned"
+          "state": "merged",
+          "evidence": "PR #225"
         },
         {
           "id": "E8",
@@ -1124,15 +1128,16 @@
       "items": [
         {
           "id": "U1",
-          "title": "Phase 0 \u2014 Product contracts, operating modes, autonomy and policy boundaries",
-          "state": "planned",
+          "title": "Phase 0 — Product contracts, operating modes, autonomy and policy boundaries",
+          "state": "merged",
           "depends_on": [
             "F7"
-          ]
+          ],
+          "evidence": "PR #225"
         },
         {
           "id": "U2",
-          "title": "Phase 1 \u2014 Project/task dashboard and derived analytics",
+          "title": "Phase 1 — Project/task dashboard and derived analytics",
           "state": "planned",
           "depends_on": [
             "U1",
@@ -1143,7 +1148,7 @@
         },
         {
           "id": "U3",
-          "title": "Phase 2 \u2014 Integration gateway, local companion and external sessions",
+          "title": "Phase 2 — Integration gateway, local companion and external sessions",
           "state": "planned",
           "depends_on": [
             "U1",
@@ -1153,7 +1158,7 @@
         },
         {
           "id": "U4",
-          "title": "Phase 3 \u2014 Hierarchical autonomy policy engine and approvals",
+          "title": "Phase 3 — Hierarchical autonomy policy engine and approvals",
           "state": "planned",
           "depends_on": [
             "U1",
@@ -1163,7 +1168,7 @@
         },
         {
           "id": "U5",
-          "title": "Phase 4 \u2014 Managed agent adapters and isolated execution",
+          "title": "Phase 4 — Managed agent adapters and isolated execution",
           "state": "planned",
           "depends_on": [
             "U3",
@@ -1174,7 +1179,7 @@
         },
         {
           "id": "U6",
-          "title": "Phase 5 \u2014 Workflow templates, scheduling, verification and review",
+          "title": "Phase 5 — Workflow templates, scheduling, verification and review",
           "state": "planned",
           "depends_on": [
             "U5",
@@ -1185,7 +1190,7 @@
         },
         {
           "id": "U7",
-          "title": "Phase 6 \u2014 Security hardening, analytics, observability and recovery",
+          "title": "Phase 6 — Security hardening, analytics, observability and recovery",
           "state": "planned",
           "depends_on": [
             "U2",
@@ -1197,7 +1202,7 @@
         },
         {
           "id": "U8",
-          "title": "Phase 7 \u2014 Highly autonomous policy-controlled development lifecycle",
+          "title": "Phase 7 — Highly autonomous policy-controlled development lifecycle",
           "state": "planned",
           "depends_on": [
             "U6",
@@ -1646,10 +1651,10 @@
     }
   ],
   "state_counts": {
-    "merged": 23,
-    "draft_pr": 5,
+    "merged": 28,
     "in_progress": 72,
-    "planned": 74,
-    "complete": 3
+    "planned": 69,
+    "complete": 3,
+    "draft_pr": 5
   }
 }

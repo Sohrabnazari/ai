@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plan with advisor review and hash-bound approval",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "steps",
+    "allowed_paths",
+    "risk",
+    "state",
+    "plan_hash",
+    "advisor",
+    "approval"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "goal"
+        ]
+      }
+    },
+    "allowed_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "risk": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "advisor_review",
+        "changes_requested",
+        "approved",
+        "superseded",
+        "rejected"
+      ]
+    },
+    "plan_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "advisor": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "approval": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Autonomy policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "version",
+    "scope"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "scope": {
+      "enum": [
+        "organization",
+        "project",
+        "workflow",
+        "task",
+        "session"
+      ]
+    },
+    "operating_mode": {
+      "enum": [
+        "monitoring",
+        "orchestration",
+        "hybrid"
+      ]
+    },
+    "autonomy_level": {
+      "enum": [
+        "supervised",
+        "semi_autonomous",
+        "highly_autonomous"
+      ]
+    },
+    "capabilities": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "project.read",
+          "repository.read",
+          "repository.write",
+          "task.plan",
+          "task.decompose",
+          "agent.dispatch",
+          "workspace.create",
+          "workspace.exec_allowlisted",
+          "git.branch.create",
+          "git.push",
+          "pull_request.create",
+          "pull_request.merge",
+          "release.create",
+          "deployment.staging",
+          "deployment.production",
+          "secrets.request_scoped",
+          "mcp.invoke",
+          "budget.increase",
+          "policy.modify"
+        ]
+      },
+      "additionalProperties": {
+        "enum": [
+          "deny",
+          "approval",
+          "allow"
+        ]
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "agent_selection": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Approval request bound to an action payload hash",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "state",
+    "requester",
+    "capability",
+    "payload",
+    "payload_hash",
+    "policy_version",
+    "base_revision",
+    "requested_at",
+    "expires_at",
+    "approver",
+    "decision_reason",
+    "decided_at",
+    "invalidation_reason"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "pending",
+        "approved",
+        "denied",
+        "invalidated",
+        "expired"
+      ]
+    },
+    "requester": {
+      "type": "string"
+    },
+    "capability": {
+      "type": "string"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "operation",
+        "target"
+      ]
+    },
+    "payload_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "policy_version": {
+      "type": "string"
+    },
+    "base_revision": {
+      "type": "string"
+    },
+    "requested_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approver": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decision_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decided_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "invalidation_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}
