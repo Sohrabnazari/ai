@@ -1,3 +1,10 @@
+## Unreleased — Performance engineering and HTTP load testing
+
+- Added a framework-neutral performance engineering guide covering wrk, k6 and Autocannon, workload design, result validity, Docker/WSL2, Nginx, PHP-FPM, OPcache, Laravel and AI-agent verification.
+- Added the installable `performance-engineering` skill and registered it in `registry/skills.json`.
+- Documented the RealEstateHub benchmark evidence and corrected invalid conclusions: failed HTTP responses are not successful RPS; concurrency is not fixed arrival rate; worker/kernel tuning requires measurement.
+- Documentation and skill only. No benchmark runner, application configuration, runtime integration or performance improvement is implemented or claimed.
+
 ## Unreleased — Design interview policy alignment
 
 - Reconciled the design-first interview guidance: batch independent questions at the current decision frontier, but ask sequentially when answers are dependent or a high-impact trade-off needs focused discussion.
