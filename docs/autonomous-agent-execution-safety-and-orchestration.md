@@ -410,3 +410,124 @@ The supplied subtitles do not provide complete source URLs, reliable version ide
 - [Agent Intelligence architecture](agent-intelligence-architecture.md)
 - [Platform integration blueprint](platform-integration-blueprint.md)
 - [Platform implementation boundaries](platform-implementation-boundaries.md)
+
+
+## 12. Software factory workflow profile (Video 2)
+
+Video 2 demonstrates a repeatable feature-delivery loop implemented with a Claude Code skill, specialist subagents, Git branches/worktrees, Markdown job artifacts and a dashboard. Adopt the workflow pattern, not its demo-specific implementation or its assumption that an LLM approver can merge code autonomously.
+
+### 12.1 Canonical workflow
+
+A feature job follows this sequence:
+
+1. **Intake:** accept a human request or an authorized issue/event. Normalize it into a task owned by Engineering OS.
+2. **Specification:** an advisor/specification agent inspects the target repository and writes a bounded spec with goals, non-goals, affected areas, risks, acceptance criteria, test plan and unresolved decisions.
+3. **Plan approval:** require owner approval for material scope, architecture, data, security or product decisions before source writes.
+4. **Workspace preparation:** create one branch and isolated worktree for the job. Record the base commit and exact write scope.
+5. **Build:** a specialized builder implements the approved spec and reports changed paths, commits, checks and known limitations.
+6. **Independent review:** run relevant read-only reviewers against the exact base/head diff and spec. The default review set is code correctness, security, UX and visual/UI quality; omit inapplicable reviewers with a recorded reason.
+7. **Rework:** return actionable findings to the builder. Bound review/rework rounds (two is a reasonable initial default, configurable by task risk). If critical findings remain, the limit is reached, scope changes, or evidence is inconclusive, stop and request human review rather than looping indefinitely.
+8. **Approval decision:** a policy evaluator may recommend ready, rework, or escalate. It cannot grant human approval or bypass the configured gate.
+9. **Publication/integration:** after explicit authorization, publish a PR. Merge, release and deployment remain separate actions with their own approvals and CI requirements.
+10. **Post-delivery observation:** where authorized telemetry exists, observe relevant application signals and create a new linked diagnostic task for regressions. Do not silently roll back or mutate production; rollback is a separately approved operation unless an explicitly approved deterministic emergency policy says otherwise.
+
+The implementation agent must not be its own sole reviewer. Reviewer agents should have fresh, read-only contexts and must inspect the exact proposed commit, not a mutable working directory that may change during review.
+
+### 12.2 Map the demo's components to existing platform owners
+
+| Demo component | Reusable implementation boundary |
+|---|---|
+| factory skill / slash command | Thin workflow entry point that calls the canonical Engineering OS and Hub interfaces; no private task state |
+| Spec writer | Existing advisor/architect role with a versioned spec artifact |
+| Builder | Existing bounded implementation worker, one task and worktree per writer |
+| Security / UX / UI / code reviewers | Existing Agent Intelligence role profiles and independent review contract |
+| Approver agent | Policy evaluator that produces a recommendation and reason codes; never a human-approval substitute |
+| Backlog Markdown | Project-local intake adapter for small/offline projects; Engineering OS remains authoritative when available |
+| Per-job Markdown files | Human-readable projections/artifacts linked to canonical task/run IDs; not a second state machine |
+| Dashboard | Read-only observability projection over canonical task/run/evidence events |
+| factory next / factory approve | Convenience commands that request legal lifecycle actions; they must not bypass authorization |
+| Git worktree integration | Existing worker/workspace isolation and Engineering OS ownership-lease contract |
+| GitHub/Slack/Sentry/infra triggers | Future adapters into the existing authorized event/task intake, not independent schedulers |
+
+A minimal local-only implementation may use Markdown as its persistence adapter when no Engineering OS service exists. It must declare that mode explicitly, validate state transitions, and provide a migration path. Do not let Markdown files, dashboard state, agent memory and the Hub each become competing sources of truth.
+
+### 12.3 Job artifacts and state
+
+For each job, preserve references to:
+
+- Stable task/job ID, project ID and intake source.
+- Original request and normalized specification.
+- Spec version/hash, acceptance criteria and risk classification.
+- Base commit, branch, worktree identity and approved write scope.
+- Builder run and reviewer run identifiers.
+- Findings by severity, reviewer identity/profile and exact commit reviewed.
+- Rework round, disposition and unresolved exceptions.
+- Required check commands, exit codes and artifact/evidence references.
+- Approval actor, timestamp and exact action payload/hash.
+- PR URL/number, merge commit and post-delivery observations when applicable.
+
+Markdown/YAML/JSON files can render these records for people, but the canonical lifecycle and immutable transition history remain with Engineering OS. The dashboard must be read-only and must show stale, missing, failed and blocked evidence honestly. A green icon is never a substitute for an evidence reference.
+
+### 12.4 Git and concurrency rules
+
+- A job must not edit the user's active checkout or another worker's worktree.
+- Capture the base revision before implementation and verify it again at integration.
+- Keep generated job metadata and source changes separate. A changed backlog or dashboard artifact must not silently be committed with an unrelated feature.
+- Preflight cleanliness against the exact worktree and owned paths. Unrelated user changes in another checkout are not a reason to block a safely isolated job.
+- Never auto-stash, reset, clean or overwrite user changes to make a precondition pass.
+- Parallel jobs require disjoint ownership leases, including ancestor/descendant paths and shared resources such as migrations, lockfiles, generated files, test databases and ports.
+- Integrate through a PR and required CI. Do not require a shared main checkout to be clean as a substitute for correct workspace isolation.
+- Workers do not push, merge, release or deploy unless a separately authorized workflow explicitly grants that action.
+
+### 12.5 Model allocation and cost
+
+The demo's Opus/Sonnet assignments are examples, not fixed policy. Resolve a role's model from the provider-neutral routing policy, current runtime capability evidence, task risk and available subscription/usage budget.
+
+- Use a capable advisor for ambiguous specifications and high-impact decisions.
+- Use appropriately capable builders and specialist reviewers based on task complexity; do not assume every reviewer needs the most expensive model.
+- Keep security review independent and do not weaken its required capability to meet a cost target.
+- Record model/runtime identity, role, usage source, elapsed time and retries where available.
+- Compare cost/usage per independently verified accepted task, not tokens or agent count alone.
+- Unknown subscription capacity or stale runtime capability must pause or reduce work according to the existing entitlement and capacity policies; never silently fall back to paid API execution.
+
+### 12.6 Progressive intake and observability roadmap
+
+Add intake sources incrementally:
+
+1. Human-entered feature requests and a validated local backlog.
+2. GitHub Issues/PR events with repository, label, actor and idempotency checks.
+3. Approved chat/webhook intake such as Slack, with explicit project mapping and authorization.
+4. Sentry/application incidents as diagnostic tasks, preserving environment, release and trace references while redacting sensitive data.
+5. Infrastructure/application metrics for post-release observation and alert-to-task correlation.
+
+Each source adapter must validate authorization, deduplicate events, preserve provenance, enforce project scope, apply rate/budget limits and support disable/replay controls. Monitoring data may create a proposed task; it does not itself authorize a code change or production action.
+
+### 12.7 Implementation phases and acceptance
+
+Future implementation agents should deliver this profile in the following order:
+
+| Phase | Deliverable | Acceptance evidence |
+|---|---|---|
+| SF1 — Contract mapping | Map factory job/spec/review artifacts to Engineering OS task, Hub run, Agent Intelligence role and evidence schemas | No duplicate state owner; schema/contract tests pass |
+| SF2 — Single-job workflow | Intake → spec → approval → one worktree builder → independent review → bounded rework → human approval → draft PR | End-to-end synthetic feature job; denied actions remain denied |
+| SF3 — Read-only dashboard | Project jobs, phases, reviewer results, evidence, blockers and timestamps | Dashboard derives from canonical events; stale/missing evidence is visible |
+| SF4 — Parallel jobs | Dependency-aware scheduling and ownership leases across isolated worktrees | Concurrent conflict, cancellation, crash and recovery tests pass |
+| SF5 — External intake | GitHub first, then approved webhook/chat and incident adapters | Authentication, idempotency, rate limits, scope and replay tests pass |
+| SF6 — Post-delivery feedback | Correlate deployments/releases with health signals and create diagnostic tasks | Synthetic regression detection and approved rollback drill; no autonomous production mutation |
+
+Acceptance requires all of the following:
+
+- [ ] The feature spec is approved before scoped implementation begins.
+- [ ] Every writer has a distinct worktree and valid ownership lease.
+- [ ] Reviewer contexts are independent, read-only and tied to the exact commit.
+- [ ] Security findings and required checks cannot be waived by the builder or approver agent.
+- [ ] Rework is bounded and escalates unresolved findings.
+- [ ] Dashboard state is a projection, not an authority.
+- [ ] Job artifacts preserve provenance, hashes, evidence and approval history without secrets.
+- [ ] Dirty user work is preserved; no automatic destructive cleanup is used.
+- [ ] PR publication, merge, release and deployment have distinct authorization gates.
+- [ ] Parallel execution, cancellation, crash recovery and duplicate-event handling are tested.
+- [ ] Any post-deployment action is explicitly authorized and has a tested recovery/rollback path.
+- [ ] A benchmark reports accepted quality, rework, elapsed time, cost/usage and operational failures against a single-agent baseline.
+
+Do not implement every phase at once. Start with one low-risk feature class and one runtime, prove the complete single-job lifecycle, then add observability and parallelism. This is a workflow profile over the existing platform, not a new software-factory service.
