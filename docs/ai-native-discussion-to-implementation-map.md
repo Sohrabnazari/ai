@@ -315,22 +315,6 @@ The system is successful when it improves accepted outcomes and engineering qual
 These are pointers to existing work, not a claim that every PR is merged or every runtime is operational. Check current GitHub state before implementation.
 
 
-## 13. Remote execution and operator access
-
-The remote-development discussions describe several different mechanisms. They must remain separate adapters and access paths, not become a new orchestration layer:
-
-| Mode | Correct responsibility | Required guardrail |
-|---|---|---|
-| Local task worker | Execute bounded work in a task-specific local worktree | Existing task ownership, worker policy and independent verification |
-| Provider-hosted session (Cloud / Remote Control / Dispatch / Channels) | Optional provider-native remote session capability | Verify exact version, account entitlement, repository/data access, permissions, cancellation, artifacts and billing; never infer availability from a plan label |
-| Self-hosted Remote AI Hub worker | Run isolated work on an approved remote host | Preserve control-plane/worker separation, host identity, least privilege, scoped egress, budgets, audit and recovery |
-| SSH/Tmux/Herdr | Human operator access to persistent terminal sessions | Company-managed hosts only; terminal status is observational, not task acceptance or approval |
-
-Reuse [Remote AI Hub architecture](remote-ai-hub-architecture.md), [Remote AI Hub implementation plan](remote-ai-hub-implementation-plan.md) and [Herdr operator guide](herdr-multi-agent-terminal-workspace.md). A future agent must verify current provider-native feature support and account eligibility from authoritative product/runtime evidence before enabling it. Do not create another session manager, scheduler, task store or permission layer.
-
-Benefits include safer remote collaboration, persistent supervised sessions, clearer source/data residency, and consistent verification regardless of where a worker runs. Measure remote pilots by accepted-task quality, recovery success, isolation violations, audit completeness, cost and lead time—not by the number of remote sessions.
-
-
 ## 11. Supervised local implementation worker
 
 The local-AI hardware and delegation discussions converge on one optional execution profile: a high-capability lead agent (Claude in the proposed setup) owns design and review, while a local model performs approved, bounded implementation tasks.
@@ -577,50 +561,40 @@ The wiki is a derived knowledge projection, not a new Brain/database or source o
 **Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
 
 
-## 19. Integrated implementation sequence for the current platform
+## 19. Unified multi-agent conversation and multi-model chat
 
-The discussions and merged PRs from 2026-12-02 now have a cross-cutting implementation sequence in [AI-Native Engineering: Integrated Implementation Sequence](ai-native-engineering-integrated-implementation-sequence.md).
+The December 2 discussion asks for one user-facing chat in which a primary orchestrator can delegate bounded analysis or coding work to Claude, GPT/Codex, Gemini, DeepSeek, GLM, Grok and future providers. The implementation specification is [Unified Conversation for Multi-Model Agent Orchestration](unified-multi-agent-conversation-orchestration.md).
 
-Use that guide when an implementation agent needs to connect the platform's design-first workflow, Engineering OS/Hub ownership, isolated workers, provider routing, governed memory, LLM Wiki, GraphRAG, Claude Code hooks, MCP and Dify into one adoption order.
+### Existing foundation and precise gap
 
-It adds no new platform owner or phase counter. Its implementation sequence is:
+- Reuse PR #20 and the multi-agent orchestration pack for specialist roles, task boundaries and independent verification.
+- Reuse PR #50 and `docs/provider-routing-architecture.md` for provider-neutral adapters, eligibility, billing separation and checkpointed handoff.
+- Reuse PR #148/#149 and `packs/claude-multi-model/` for the Claude-led subscription-first worker workflow.
+- Reuse PR #163 for optional Jev/AvalAI decision signals; Jev is advisory and does not replace the deterministic router.
+- Reuse PR #165/#170 for authoritative capacity/usage gates and cost-aware provider selection.
+- Reuse PR #182 for bounded parallel agent execution.
+- Reuse `docs/ai-native-local-first-companion-and-observability.md` for the local companion, durable event outbox and event-derived shared UI.
 
-1. Audit current main, branches, PRs and runtime evidence.
-2. Confirm canonical ownership and contracts.
-3. Establish design briefs, role contracts and task boundaries.
-4. Validate worker/worktree and bootstrap safety.
-5. Implement a small Brain memory/retrieval vertical slice.
-6. Add wiki synthesis and GraphRAG only where a measured query need justifies it.
-7. Introduce provider routing in shadow mode using entitlement, compatibility, usage and budget evidence.
-8. Add self-tested hooks and one bounded MCP/Dify workflow.
-9. Run a supervised end-to-end pilot and expand only on measured evidence.
+The missing integration contract is specifically the user-facing conversation model: one parent conversation/run, linked child-agent runs, explicit Auto/Ask agents/Direct interaction modes, attributable worker results, and one orchestrator-owned synthesis. Existing cross-provider handoff deliberately transfers a task checkpoint rather than a full transcript; preserve that rule.
 
-### Current implementation evidence and caveats
+### Engineering benefit
 
-- PRs #156, #164, #170, #172, #174–#180 are merged as repository artifacts. Their merge does not prove all described services, providers or integrations are deployed.
-- PRs #176 and #177 both contain GraphRAG architecture material. Reconcile their overlapping contracts before implementation; do not create two graph systems.
-- The hook self-test tool and debugging guide are merged, but script-level tests do not prove runtime hook registration. The bundled hooks' documented fail-open behavior and known destructive-command gaps must be addressed before treating hooks as security controls.
-- Provider prices, subscription entitlements, usage windows and model availability require fresh, source-backed evidence. Historical operator inputs are not live provider truth.
-- The guide's recommended first vertical slice is repository-only, read-only or synthetic, with shadow routing, isolated worker execution, independent verification and human approval.
+- Removes manual copy/paste between separate model chats while preserving provider-specific execution.
+- Gives the user one place to inspect delegation, progress, errors, model identity, billing mode, artifacts and verification.
+- Prevents model gateways from being mistaken for coding-agent runtimes.
+- Makes provider disagreements and evidence visible instead of blending responses without attribution.
+- Reduces unnecessary fan-out by delegating only when a second model or worker adds measurable value.
+- Keeps subscriptions, API billing, local inference and usage accounting separate.
 
+### Future-agent action
 
-## 20. Anthropic guides: skills, agent patterns, adoption and modernization
+1. Audit current Hub conversation/session/run/event contracts and the local-first companion UI; map existing entities before proposing schema changes.
+2. Implement a synthetic UI prototype for one conversation with parent/child run events and the Auto, Ask agents and Direct modes.
+3. Connect one verified orchestrator/provider first; add additional API adapters only after protocol, privacy, billing and capability evidence.
+4. Keep model API calls distinct from coding-agent runtimes that can access repositories and execute tools.
+5. Reuse Engineering OS task state, Agent Intelligence context compilation, provider routing, usage gates, Workspace Manager and the durable outbox.
+6. Pass bounded task packets—not entire transcripts or hidden reasoning—to workers. Return summaries, decisions, citations, artifacts and unresolved questions.
+7. Add parallel workers only with non-overlapping ownership and independent verification; retain human approval for consequential actions.
+8. Compare single-agent and multi-agent results on identical golden tasks before enabling automatic delegation.
 
-The new Anthropic guide set adds implementation detail to the existing architecture; it does not justify another platform layer. The full source-to-repository crosswalk, gap analysis, implementation sequence and acceptance contract are in [Anthropic Agentic Engineering Practices](anthropic-agentic-engineering-practices.md).
-
-| Guide | Reusable lesson | Existing owner | Future-agent action |
-|---|---|---|---|
-| [Scaling Agentic Coding Across Your Organization](https://claude.com/resources/guides/scaling-agentic-coding-across-your-organization) | Pilot with repeatable workflows, shared instructions, champions, onboarding and outcome metrics | core/instructions, installer, packs, Agent Intelligence | Pilot one repository and a small workflow set; measure accepted outcomes before expanding |
-| [The Complete Guide to Building Skills for Claude](https://claude.com/resources/guides/the-complete-guide-to-building-skills-for-claude) | Use-case-first skills, progressive disclosure, MCP-enhanced workflows, activation testing and iteration | registry/skills.json, skills/, Agent Intelligence, model-skill routing and R30 evaluation | Add positive, paraphrased, negative, functional, security and portability cases to the existing evaluation system |
-| [Building Effective AI Agents](https://claude.com/resources/guides/building-effective-ai-agents) | Choose single-agent, sequential, parallel, hierarchical or evaluator-optimizer patterns according to task complexity | Agent Intelligence, workflow catalog, Engineering OS task DAG and AI Coding Hub | Start with one agent plus skills; delegate only when independent work or specialization justifies overhead |
-| [The Code Modernization Playbook](https://claude.com/resources/guides/the-code-modernization-playbook) | Assess legacy behavior, baseline, prove equivalence, migrate in waves and retain rollback | ai-native-engineering-modernization-plan, upgrade runbooks, test-impact and project task contracts | Add application-code modernization as a workflow distinct from AI-toolchain upgrades |
-
-### Additional cross-cutting implications
-
-- Skills are procedures; MCP is connectivity; hooks are lifecycle triggers; the Hub/Engineering OS own state and policy.
-- Long-running and always-on work must reuse existing task/run/checkpoint/recovery contracts, with idempotency, budgets, cancellation and human escalation.
-- Memory improvements must reuse Second Brain provenance, scope, trust and promotion. Do not persist raw transcripts as unreviewed durable facts.
-- CI test-impact selection must use repository dependency evidence and risk rules; AI classification is advisory and full-suite comparisons are needed to measure missed regressions.
-- Model names, product plans, API prices and concurrency must be verified independently. Marketing tiers or model labels do not establish runtime entitlement.
-
-**Status:** documentation crosswalk only. These recommendations are not evidence that the associated Hub services, runtime evaluation, always-on agents or modernization workers are deployed.
+**Status:** documentation only. No unified multi-agent chat runtime, live AvalAI gateway, provider account integration or production UI is implemented by this specification.
