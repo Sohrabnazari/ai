@@ -415,6 +415,11 @@ Adoption gate:
 
 ## 16. Authoritative references
 
+- Claude Code Code Mode: https://code.claude.com/docs/en/code-mode
+- Cloudflare Code Mode architecture: https://blog.cloudflare.com/code-mode-mcp/
+- Cloudflare Code Mode developer guide: https://developers.cloudflare.com/agents/tools/codemode/
+
+
 - Claude Code Hooks Reference: https://code.claude.com/docs/en/hooks
 - Claude Code MCP: https://code.claude.com/docs/en/mcp
 - Claude Code settings: https://code.claude.com/docs/en/settings
