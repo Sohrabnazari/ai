@@ -82,3 +82,9 @@ The runner records immutable base, task/configuration, provider/model/runtime, H
 The report includes sample counts, median/p90 wall time, assessed/passed counts, and cost sample counts. Do not declare a winner with fewer than five valid repetitions per configuration. Compare acceptance, verification, defects, rework, human effort, elapsed time, and total cost together.
 
 No automatic provider adapter is included; CLI flags and billing vary. The harness cannot independently verify adapter-reported usage. Successful verification is not human acceptance. Runs are serialized. Agent commands can still perform side effects within their worktree and accessible credentials; use least-privilege profiles and a disposable project clone.
+
+## Loop harness scenario
+
+`examples/multi-agent-benchmark/loop-vs-single-session.plan.json` compares one long session (config A, your own adapter) with the fresh-context loop (config B, `loop_adapter.py`). The adapter copies `examples/multi-agent-benchmark/loop-fixture/loop/` into the worktree, runs `tools/loop_runner.py` with your `--agent-cmd`, and reports the stop reason, tasks done and total attempts in `notes`. Use absolute paths in `argv` (adapters run inside the benchmark worktree).
+
+Judge the comparison on the harness's independent verification (`verification_pass`), not the adapter's `acceptance_pass`. Compare per configuration: verified-complete rate, false-completion rate (adapter or agent claims done while verification fails; target zero), human interventions and cost per verified task. Tokens and cost are null unless provider metering supplies them; do not invent them. Use the task's full requirement list for both configurations: the loop fixture's `tasks.json` and the single-session prompt must cover identical work.
