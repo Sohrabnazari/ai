@@ -56,3 +56,13 @@ Append-only. One entry per iteration: date, task id, outcome (`done`/`failed`/`b
 - Tasks without runnable acceptance.
 - Rewriting acceptance criteria to make a failing task pass.
 - Letting the loop touch main, secrets or infrastructure without recorded approval.
+
+## Validation
+
+Schemas: `schemas/loop-tasks.schema.json`, `schemas/loop-config.schema.json`. Check a project's files with:
+
+```bash
+python3 tests/platform/validate_loop_files.py --tasks loop/tasks.json --config loop/config.json
+```
+
+The validator also enforces: unique ids, known and acyclic dependencies, `done` only with passing evidence (exit code 0) for every acceptance command and only after its dependencies are `done`, and a branch other than main/master. An acceptance item without `command` must set `"manual": true` and needs owner sign-off.
