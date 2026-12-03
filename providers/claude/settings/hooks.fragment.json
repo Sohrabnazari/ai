@@ -9,6 +9,15 @@
             "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/block-destructive.sh"
           }
         ]
+      },
+      {
+        "matcher": "Read|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-paths.sh"
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -18,6 +27,15 @@
           {
             "type": "command",
             "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/post-edit-check.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/secret-scan.sh"
           }
         ]
       }

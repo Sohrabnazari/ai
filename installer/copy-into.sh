@@ -129,9 +129,10 @@ PY
 
 plant_hooks() {
   mkdir -p "$TARGET/.claude/hooks"
-  cp -f "$ROOT/providers/claude/settings/hooks/block-destructive.sh" "$TARGET/.claude/hooks/block-destructive.sh"
-  cp -f "$ROOT/providers/claude/settings/hooks/post-edit-check.sh" "$TARGET/.claude/hooks/post-edit-check.sh"
-  chmod +x "$TARGET/.claude/hooks/block-destructive.sh" "$TARGET/.claude/hooks/post-edit-check.sh"
+  for hook in block-destructive post-edit-check protect-paths secret-scan; do
+    cp -f "$ROOT/providers/claude/settings/hooks/$hook.sh" "$TARGET/.claude/hooks/$hook.sh"
+    chmod +x "$TARGET/.claude/hooks/$hook.sh"
+  done
   merge_settings "$ROOT/providers/claude/settings/hooks.fragment.json" "hooks"
   if [[ -f $TARGET/.gitignore ]] && ! grep -qxF '.claude/worktrees/' "$TARGET/.gitignore"; then
     printf '\n.claude/worktrees/\n' >> "$TARGET/.gitignore"
