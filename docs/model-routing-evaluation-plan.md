@@ -32,6 +32,7 @@ The baseline is documented in [usage-cost-baseline-2026-11.md](usage-cost-baseli
 - [usage-event.schema.json](../schemas/usage-event.schema.json) defines normalized append-only usage records.
 - [model-routing-policy.schema.json](../schemas/model-routing-policy.schema.json) validates the provider-neutral routing policy.
 - [model-routing-policy.json](../registry/model-routing-policy.json) provides an initial configuration candidate.
+- [capability-routing-policy.json](../registry/capability-routing-policy.json) holds the capability-aware Claude routing configuration; [claude-routing-policy.schema.json](../schemas/claude-routing-policy.schema.json) and [provider-routing-policy.schema.json](../schemas/provider-routing-policy.schema.json) are separate contracts and must not share a filename.
 - [usage-event.json](../tests/platform/fixtures/usage-event.json) is a synthetic contract fixture; it is not a real usage event.
 
 ## Phase 3 — runtime implementation (separate AI Coding Hub repository)

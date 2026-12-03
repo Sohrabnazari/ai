@@ -14,7 +14,7 @@ def load(relative: str):
 
 
 def main() -> int:
-    policy = load("registry/model-routing-policy.json")
+    policy = load("registry/capability-routing-policy.json")
     assert policy["defaultExecution"]["provider"] == "claude-code"
     assert policy["defaultExecution"]["billingMode"] == "subscription"
     assert policy["defaultExecution"]["allowExternalProviders"] is False
