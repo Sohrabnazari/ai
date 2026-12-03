@@ -37,7 +37,7 @@ Use one row per meaningful capability. Keep programming languages, frameworks, l
 | Security | | practice | not_assessed | self_reported | | | |
 | Platform / DevOps | | tool / platform / practice | not_assessed | self_reported | | | |
 | Observability | | tool / practice | not_assessed | self_reported | | | |
-| AI-native engineering | | tool / practice | not_assessed | self_reported | | | |
+| Developer productivity | | tool / practice | not_assessed | self_reported | | | |\n| AI-native engineering | | tool / practice | not_assessed | self_reported | | | |
 | Technical leadership | | practice | not_assessed | self_reported | | | |
 
 ### Allowed proficiency values
