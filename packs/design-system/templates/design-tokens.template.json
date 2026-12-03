@@ -1,0 +1,16 @@
+{
+  "color": {
+    "text": { "default": { "light": "#111827", "dark": "#f9fafb" } },
+    "surface": { "default": { "light": "#ffffff", "dark": "#0b0f19" } },
+    "border": { "default": { "light": "#d1d5db", "dark": "#374151" } }
+  },
+  "typography": {
+    "family": { "body": "system-ui, sans-serif" },
+    "size": { "md": "1rem" },
+    "line-height": { "md": 1.5 }
+  },
+  "space": { "1": "0.25rem", "2": "0.5rem", "4": "1rem" },
+  "radius": { "md": "0.5rem" },
+  "motion": { "duration": { "fast": "150ms" } },
+  "breakpoint": { "sm": "640px", "md": "768px", "lg": "1024px" }
+}

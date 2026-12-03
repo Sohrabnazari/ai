@@ -1,0 +1,65 @@
+{
+  "id": "design-system",
+  "name": "Design system",
+  "version": "0.1.0",
+  "description": "Design tokens, accessibility and responsive audits, visual regression evidence, and a design handoff contract extending the frontend pack.",
+  "dependencies": {
+    "core": "0.3.0",
+    "packs": [
+      "frontend"
+    ],
+    "skills": [
+      "design-system"
+    ]
+  },
+  "providers": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini",
+    "grok"
+  ],
+  "install": "python3 installer/manage.py install /path design-system --apply",
+  "files": [
+    {
+      "source": "README.md",
+      "destination": ".ai/vendor/packs/design-system/README.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "accessibility-audit.md",
+      "destination": ".ai/vendor/packs/design-system/accessibility-audit.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "design-handoff-contract.md",
+      "destination": ".ai/vendor/packs/design-system/design-handoff-contract.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "design-tokens.md",
+      "destination": ".ai/vendor/packs/design-system/design-tokens.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "responsive-audit.md",
+      "destination": ".ai/vendor/packs/design-system/responsive-audit.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/design-evidence.template.md",
+      "destination": ".ai/vendor/packs/design-system/templates/design-evidence.template.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/design-tokens.template.json",
+      "destination": ".ai/vendor/packs/design-system/templates/design-tokens.template.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "visual-regression.md",
+      "destination": ".ai/vendor/packs/design-system/visual-regression.md",
+      "strategy": "replace-if-unmodified"
+    }
+  ]
+}

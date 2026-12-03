@@ -5,6 +5,9 @@ import argparse, hashlib, json, os, re, shutil, sys, tempfile
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tagstore  # noqa: E402
+
 ROOT = Path(os.environ.get("AI_TEMPLATE_ROOT", Path(__file__).resolve().parents[1])).resolve()
 LOCK = Path(".ai/lock.json")
 BACKUPS = Path(".ai/backups")
@@ -42,6 +45,71 @@ def catalog():
             raise Error("Manifest ID mismatch: " + pack_id)
         result[pack_id] = (folder, manifest)
     return result
+
+TAGS_FILE = None  # set from --tags-file; otherwise AI_KIT_TAGS_FILE or the default user file
+PROJECT_DIR = None  # the install target, so its own .ai/action-tags.json joins the registries
+
+def action_tags(project=None):
+    """Registries in precedence order, lowest first: built-in, org, user, project. A later one overrides an earlier one
+    with the same id and says so; nothing is replaced silently."""
+    catalog_file = read(ROOT / "registry/action-tags.json")
+    tags = {tag["id"]: dict(tag, source="built-in", external=[], provides={}, aliases=[], requires=[], approval_gates=[],
+                            risk=[], verification=[], version="1.0.0", description="", provenance={})
+            for tag in catalog_file["tags"]}
+    for scope, path in tagstore.scope_paths(project or PROJECT_DIR, TAGS_FILE):
+        try:
+            mine = tagstore.load(path)
+        except tagstore.TagError as error:
+            raise Error(scope + " tags file: " + str(error))
+        for tag in mine:
+            if tag["id"] in tags:
+                print("Note: the " + scope + " tag @" + tag["id"] + " overrides the " + tags[tag["id"]]["source"] + " one.")
+            tags[tag["id"]] = dict(tag, source=scope)
+    return tags
+
+def expand_tags(requested, _seen=None):
+    """Replace @tag entries with the packs of that action tag, keeping order and removing duplicates.
+    A tag may require other tags; they are expanded first and a cycle is an error."""
+    tags = None
+    external_commands = []
+    packs, recommended_skills = [], []
+    for item in requested:
+        if not item.startswith("@"):
+            expanded = [item]
+        else:
+            tags = tags or action_tags()
+            tag = tags.get(item[1:])
+            if tag is None:
+                raise Error("Unknown action tag: " + item + " (run: manage.py tags)")
+            if not (tag["packs"] or tag["skills"] or tag.get("external")):
+                raise Error("Action tag has nothing to install yet: " + item)
+            missing = [p for p in tag["packs"] if p not in catalog()]
+            if missing:
+                raise Error("Action tag @" + tag["id"] + " lists packs this kit does not have: " + ", ".join(missing)
+                            + " (build them with tools/capability_builder.py, or remove them from the tag)")
+            expanded = list(tag["packs"])
+            seen = (_seen or []) + [tag["id"]]
+            for needed in tag.get("requires", []):
+                if needed in seen:
+                    raise Error("Action tags require each other in a cycle: " + " -> ".join(seen + [needed]))
+                sub_packs, sub_skills, sub_external = expand_tags(["@" + needed], seen)
+                expanded = sub_packs + expanded
+                recommended_skills.extend(sub_skills)
+                external_commands.extend(sub_external)
+            recommended_skills.extend(tag["skills"])
+            if tag.get("approval_gates"):
+                print("Note: @" + tag["id"] + " needs a human to approve: " + ", ".join(tag["approval_gates"]) + ".")
+            for ext in tag.get("external", []):
+                external_commands.append("npx skills add " + ext["source"] + " --skill " + ext["skill"] + " -y -a claude-code")
+            provided = tag.get("provides") or {}
+            if provided:
+                print("Note: @" + tag["id"] + " also provides " + "; ".join(k + ": " + ", ".join(v) for k, v in provided.items()) + " (live in your project, not installed from this kit).")
+            if tag["gaps"]:
+                print("Note: @" + tag["id"] + " is " + tag["status"] + "; not covered yet: " + "; ".join(tag["gaps"]))
+        for pack in expanded:
+            if pack not in packs:
+                packs.append(pack)
+    return packs, list(dict.fromkeys(recommended_skills)), list(dict.fromkeys(external_commands))
 
 def resolve(requested, packs):
     order, visiting, visited = [], set(), set()
@@ -406,6 +474,69 @@ def rollback(target):
         atomic_json(lock_path, data["previousLock"])
     print("Rolled back " + str(folder))
 
+def handle_tags(args):
+    project = args.project.resolve() if args.project else None
+    if args.scope == "project":
+        if not project:
+            raise Error("--scope project needs --project DIR")
+        path = project / ".ai" / "action-tags.json"
+    else:
+        path = tagstore.user_path(TAGS_FILE)
+    words = args.tag_id
+    try:
+        if args.action == "list":
+            for tag in action_tags(project).values():
+                extra = ", ".join(tag["packs"] + [e["skill"] for e in tag.get("external", [])])
+                print(tag["id"].ljust(36) + tag["status"].ljust(11) + tag["source"].ljust(10) + extra)
+            print("Your tags file: " + str(path))
+            return
+        if args.action == "find":
+            if not words:
+                raise Error("tags find needs words, for example: tags find explainer video bot")
+            hits = tagstore.find(list(action_tags(project).values()), " ".join(words))
+            if not hits:
+                print("No tag matches. Create one: tags add <id> ... or tools/capability_builder.py new bot ...")
+            for tag in hits[:8]:
+                print(tag["id"].ljust(36) + tag["source"].ljust(10) + (tag.get("description") or tag["name"])[:80])
+            return
+        if args.action == "restore":
+            if not tagstore.restore(path):
+                raise Error("There is no earlier version of " + str(path))
+            print("Restored the previous version of " + str(path) + " (run again to undo the restore)")
+            return
+        if len(words) != 1:
+            raise Error("tags " + args.action + " needs exactly one tag id")
+        tag_id = words[0]
+        if args.action == "show":
+            tag = action_tags(project).get(tag_id)
+            if tag is None:
+                raise Error("Unknown action tag: " + tag_id)
+            print(json.dumps(tag, indent=2))
+            return
+        if args.action == "add":
+            external = []
+            for item in args.external:
+                source, _, skill = item.partition(":")
+                external.append({"source": source, "skill": skill})
+            tag = tagstore.add(path, {"id": tag_id, "name": args.name, "domain": args.domain, "status": args.status,
+                                      "description": args.description, "version": args.version, "aliases": args.alias,
+                                      "requires": args.requires, "approval_gates": args.gate, "risk": args.risk,
+                                      "verification": args.verify, "packs": args.pack, "skills": args.skill,
+                                      "external": external, "gaps": args.gap,
+                                      "provenance": {"created_with": "installer/manage.py tags add"}},
+                               merge=args.merge)
+            missing = [p for p in tag["packs"] if p not in catalog()]
+            print("Saved @" + tag["id"] + " in " + str(path))
+            if missing:
+                print("Note: these packs are not in this kit yet and will block install until they exist: " + ", ".join(missing))
+            return
+        if args.action == "remove":
+            if not tagstore.remove(path, tag_id):
+                raise Error("No such tag in that file (built-in tags cannot be removed): " + tag_id)
+            print("Removed @" + tag_id + " from " + str(path))
+    except tagstore.TagError as error:
+        raise Error(str(error))
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -415,19 +546,54 @@ def main():
         command.add_argument("packs", nargs="+")
         command.add_argument("--provider", choices=("claude",), required=(name == "attach"))
         command.add_argument("--apply", action="store_true")
+    tags_cmd = sub.add_parser("tags", help="list, show, add or remove action tags (your own tags live in a user file)")
+    tags_cmd.add_argument("action", nargs="?", choices=("list", "show", "add", "remove", "find", "restore"), default="list")
+    tags_cmd.add_argument("tag_id", nargs="*", help="a tag id (show, add, remove) or words to look for (find)")
+    tags_cmd.add_argument("--description")
+    tags_cmd.add_argument("--version")
+    tags_cmd.add_argument("--alias", action="append", default=[], help="plain-language name that resolves to this tag (repeatable)")
+    tags_cmd.add_argument("--requires", action="append", default=[], help="another tag this one expands first (repeatable)")
+    tags_cmd.add_argument("--gate", action="append", default=[], help="something a human must approve (repeatable)")
+    tags_cmd.add_argument("--risk", action="append", default=[])
+    tags_cmd.add_argument("--verify", action="append", default=[], help="a check that proves the result (repeatable)")
+    tags_cmd.add_argument("--scope", choices=("user", "project"), default="user", help="which of your files to write")
+    tags_cmd.add_argument("--project", type=Path, help="the project folder, for --scope project and for listing its tags")
+    tags_cmd.add_argument("--name")
+    tags_cmd.add_argument("--domain")
+    tags_cmd.add_argument("--status")
+    tags_cmd.add_argument("--pack", action="append", default=[], help="a pack from this kit (repeatable)")
+    tags_cmd.add_argument("--skill", action="append", default=[], help="a recommended skill name (repeatable)")
+    tags_cmd.add_argument("--external", action="append", default=[], help="owner/repo:skill, printed as an install command, never run")
+    tags_cmd.add_argument("--gap", action="append", default=[], help="something this tag does not cover yet (repeatable)")
+    tags_cmd.add_argument("--merge", action="store_true", help="add to an existing user tag instead of replacing it")
+    parser.add_argument("--tags-file", help="user tags file (default: AI_KIT_TAGS_FILE or ~/.config/ai-kit/action-tags.json)")
     status = sub.add_parser("status")
     status.add_argument("target", type=Path)
     rollback_command = sub.add_parser("rollback")
     rollback_command.add_argument("target", type=Path)
     args = parser.parse_args()
+    global TAGS_FILE, PROJECT_DIR
+    TAGS_FILE = args.tags_file
+    if args.command in ("plan", "install", "attach"):
+        PROJECT_DIR = args.target.resolve()
+    if args.command == "tags":
+        handle_tags(args)
+        return
     target = args.target.resolve()
     if not target.is_dir() or target == ROOT:
         raise Error("Target must be an existing directory, not the template repository")
     if args.command in ("plan", "install", "attach"):
+        args.packs, recommended, external = expand_tags(args.packs)
         resolved, operations, conflicts, old_lock, skill_commands, notes = plan(
             target, args.packs, getattr(args, "provider", None)
         )
         show(resolved, operations, conflicts, skill_commands, notes)
+        if recommended:
+            print("Recommended skills for the selected tags: " + ", ".join(recommended))
+        if external:
+            print("Install separately (printed, not run; review the source first):")
+            for command in external:
+                print("  " + command)
         if args.command == "plan":
             return
         if not args.apply:

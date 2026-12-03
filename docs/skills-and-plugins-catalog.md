@@ -116,3 +116,19 @@ Recommendation for the portal: share only `frontend-design`, and maybe `mcp-buil
 2. Build the user-profile pack and copy script in this kit (copies, no secrets).
 3. In the portal, add the project settings and the chosen skills with the four registrations above, on top of the unpushed `chore/shared-agents-md` commits. Restore `apps/docs-portal/next-env.d.ts` with `git restore` first; a Next.js dev run rewrites it.
 4. Re-check every install command before use. Marketplace names change (for example, `everything-claude-code` was renamed to ECC).
+
+
+## Outcome-first delivery and visual-feedback candidates
+
+The source analysis and implementation contract are in [outcome-first delivery and visual feedback](outcome-first-delivery-and-visual-feedback.md). These are optional external capabilities, not part of the default installed skill set.
+
+| Candidate | Decision | License / compatibility | Adoption boundary |
+|---|---|---|---|
+| `LottieFiles/motion-design-skill` | Recommended optional | MIT; provider-agnostic Agent Skills format | Install only for motion/UI animation tasks. Reduced-motion and design-system rules remain mandatory. |
+| `jakubkrehel/skills` / `better-ui` | Evaluate as optional | MIT; skill instructions for supported coding agents | Narrow visual polish only. Preserve project tokens and existing design conventions. |
+| `ibelick/ui-skills` / `improve-ui` | Evaluate for read-only audits | MIT; Claude Code, Codex and Cursor support documented upstream | Use to diagnose an existing product against its own design evidence; do not treat it as an implementation or accessibility certification. |
+| `benjitaylor/agentation` | Conditional project opt-in | PolyForm Shield 1.0.0; React 18+; desktop-oriented | Not an OSI-approved open-source license. Require owner/legal review before commercial redistribution or bundling. Keep development-only and local by default. |
+| `danyuchn/asd-ste100-skill` | Optional communication aid | MIT; ASD-STE100-inspired controlled language | Prefer pragmatic use for agent-facing instructions. Preserve exact technical terms and semantic qualifiers. |
+| WhisperFlow | Personal input tool only | External service; not an Agent Skill | No template dependency. Review privacy, retention, platform and pricing before use. |
+
+Do not install these candidates automatically. Check the upstream revision, source files, scripts, license, permissions, hooks, telemetry, token cost and provider compatibility before adoption. Do not install overlapping UI skills together without a representative-task evaluation.

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "Add the parser",
+      "depends_on": [],
+      "owned_files": [
+        "src/parser/**"
+      ],
+      "acceptance": [
+        {
+          "description": "Parser tests pass",
+          "command": "npm test -- parser"
+        }
+      ],
+      "status": "todo",
+      "attempts": 0,
+      "evidence": []
+    },
+    {
+      "id": "T-002",
+      "title": "Wire the parser into the CLI",
+      "depends_on": [
+        "T-001"
+      ],
+      "owned_files": [
+        "src/cli/**"
+      ],
+      "acceptance": [
+        {
+          "description": "CLI tests pass",
+          "command": "npm test -- cli"
+        }
+      ],
+      "status": "todo",
+      "attempts": 0,
+      "evidence": []
+    }
+  ]
+}
