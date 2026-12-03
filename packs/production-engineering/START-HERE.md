@@ -33,3 +33,16 @@ To activate this pack in a target project, explicitly reference this `START-HERE
 ## Runtime boundary
 
 This pack provides role guidance, workflows, policies, contracts, and templates. It does not provision the Remote AI Hub, agent workers, CI runners, monitoring, infrastructure, secrets, or production access.
+
+
+## NestJS backend profile
+
+When the target uses NestJS:
+
+1. Read the NestJS backend guide and the cross-stack technology capability catalog.
+2. Fill the backend stack profile template from the target repository's manifests, lockfiles, source, CI, and deployment configuration.
+3. Use the official [NestJS Agent Skills](https://github.com/nestjs/agent-skills) for version-specific APIs. They are optional external skills and require separate, approved installation.
+4. Keep the target's current package manager, Node.js LTS line, Nest major, adapter, database, and migration owner authoritative.
+5. Start with a modular monolith. Do not create separate services or add Redis, gRPC, a broker, or observability products without a demonstrated requirement.
+
+For an existing project, the documented upstream command is **npx @nestjs/skills@latest add --agent all**. Review provider compatibility and file changes before running it.
