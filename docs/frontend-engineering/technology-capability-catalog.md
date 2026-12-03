@@ -112,6 +112,26 @@ Load only the skill needed for the requested work. Examples:
 
 A catalog entry is not a reason to load every related skill. Skill selection should be based on task intent, project evidence, and declared skill triggers.
 
+### 4.1 Cross-stack skill routing
+
+After discovery, route to the existing owner instead of creating or loading overlapping skills:
+
+| Detected task stack / concern | Load existing guidance |
+|---|---|
+| Go, PHP, JavaScript/TypeScript, AngularJS, Laravel/Yii2/Phalcon, RabbitMQ, concurrency, distributed systems, Docker/DevOps or ProcessMaker | [Polyglot Application Engineering](../../skills/polyglot-application-engineering/SKILL.md) and only the relevant section of its capability matrix |
+| React, Next.js, Nx, frontend libraries, accessibility and frontend quality | [React Frontend Engineering](../../skills/react-frontend-engineering/SKILL.md) |
+| Bun/Node.js + Hono backend, PostgreSQL, Redis, Docker and service boundaries | [Backend Stack Engineering](../../skills/backend-stack-engineering/SKILL.md) and, when relevant, [Hono + Bun Microservices](../../skills/hono-bun-microservices/SKILL.md) |
+| NestJS backend architecture | Production Engineering's NestJS backend guide; use official NestJS Agent Skills only after version/provenance review and owner approval |
+| NestJS + BullMQ background jobs | [NestJS + BullMQ Background Processing](../../skills/nestjs-bullmq-background-processing/SKILL.md) |
+| Laravel database schema, indexing and query optimization | [Laravel Database Performance](../../skills/laravel-database-performance/SKILL.md); use polyglot guidance for broader PHP/framework concerns |
+| Authentication, sessions, OAuth/OIDC and authorization | [Authentication and Authorization Engineering](../../skills/authentication-authorization-engineering/SKILL.md) |
+| SSE/EventSource, React stream lifecycle and cross-tab distribution | [Real-time Frontend Engineering](../../skills/realtime-frontend-engineering/SKILL.md) |
+| Load, stress, spike, soak, capacity or latency testing | [Performance Engineering](../../skills/performance-engineering/SKILL.md) |
+| Media production, FFmpeg/ffprobe and media verification | [Media Production](../../skills/media-production/SKILL.md) and the Media Production pack guides |
+| Independent code review and verification | Existing `review-loop` skill/pack and target-project quality gates |
+
+The cross-stack polyglot skill is a broad implementation playbook, not proof of deep specialization for every listed framework. Load framework-specific guides only when the target's inspected versions and task require them. Do not install a tool, dependency, language server, framework, or skill solely because a row matches.
+
 ### 5. Recommend adoption only after comparison
 
 For a proposed new technology, document:
