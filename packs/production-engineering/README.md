@@ -12,6 +12,7 @@ Reusable project-local operating model for a full software engineering team. Thi
 ## Backend stack reference
 
 - [TypeScript service stack](guides/typescript-service-stack.md): Bun + Hono API, separate Next.js frontend, PostgreSQL + Drizzle, Redis workload boundaries, Winston/Sentry observability, and multi-stage Docker/Compose examples.
+- [Effect-TS contract-first service architecture](guides/effect-typescript-contract-first-stack.md): optional Effect-based typed contracts and shared services for HTTP APIs, RPC, MCP, CLIs, AI operations, and durable background work. This is a decision guide, not a required stack.
 - The guide is a decision reference, not a requirement to adopt every technology. Inspect the target repository and record compatibility evidence before implementation.
 
 ## Boundary
