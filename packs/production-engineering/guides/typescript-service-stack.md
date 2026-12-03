@@ -163,13 +163,13 @@ Minimal Hono integration:
 
 ~~~ts
 import { Hono } from "hono";
-import * as Sentry from "@sentry/hono/bun";
+import { sentry } from "@sentry/hono/bun";
 
 const app = new Hono();
 
 app.use(
   "*",
-  Sentry.sentry(app, {
+  sentry(app, {
     dsn: process.env.SENTRY_DSN,
     environment: process.env.NODE_ENV ?? "development",
     tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE ?? 0.1),
@@ -207,7 +207,7 @@ export const logger = winston.createLogger({
 Example use outside the Hono request lifecycle:
 
 ~~~ts
-import * as Sentry from "@sentry/hono/bun";
+import * as Sentry from "@sentry/bun";
 
 try {
   await runBackgroundTask();
