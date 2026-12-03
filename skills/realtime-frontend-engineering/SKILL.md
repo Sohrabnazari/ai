@@ -11,8 +11,8 @@ Use this skill when a frontend feature needs server-pushed updates, SSE, browser
 
 1. Read the target project's README and architecture instructions.
 2. Inspect its framework, routing, auth/session model, API client, state/cache layer, package manager, test scripts, deployment topology, and existing real-time code.
-3. Read \`docs/frontend-engineering/realtime-sse.md\` from this kit for the complete design and verification contract.
-4. Use \`docs/frontend-engineering/technology-capability-catalog.md\` to classify technologies based on project evidence. Do not assume a listed technology is installed or adopted.
+3. Read `docs/frontend-engineering/realtime-sse.md` from this kit for the complete design and verification contract.
+4. Use `docs/frontend-engineering/technology-capability-catalog.md` to classify technologies based on project evidence. Do not assume a listed technology is installed or adopted.
 5. Verify browser and framework API support against current documentation for the project's supported versions.
 
 ## Required decisions
@@ -31,9 +31,9 @@ Do not select a shared-worker, leader-tab, or broker architecture without eviden
 
 - Prefer an app-scoped connection manager/provider for multiple routes in one SPA.
 - A route transition in one SPA does not require cross-tab messaging. A full page navigation creates a new JavaScript realm.
-- \`BroadcastChannel\` distributes messages but does not share an EventSource instance or elect a leader. Add explicit leader coordination if using one tab as the stream owner.
-- Evaluate \`SharedWorker\` for a genuinely shared connection across tabs, after verifying browser support and lifecycle constraints.
-- Do not propose native \`EventSource\` in a Service Worker as the default: the Service Worker global does not expose the window EventSource API and its lifecycle is not a durable process.
+- `BroadcastChannel` distributes messages but does not share an EventSource instance or elect a leader. Add explicit leader coordination if using one tab as the stream owner.
+- Evaluate `SharedWorker` for a genuinely shared connection across tabs, after verifying browser support and lifecycle constraints.
+- Do not propose native `EventSource` in a Service Worker as the default: the Service Worker global does not expose the window EventSource API and its lifecycle is not a durable process.
 - Native EventSource does not support arbitrary Authorization headers, custom methods, or request bodies. Never leak bearer tokens in URLs; assess cookie auth or Fetch streaming.
 - Close connections and remove listeners on disposal, logout, tenant/account switch, and owner teardown.
 - Do not assume auto-reconnect provides durable delivery. Define event IDs, replay retention, deduplication, and gap recovery.
