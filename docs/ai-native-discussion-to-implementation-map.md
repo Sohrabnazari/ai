@@ -555,3 +555,32 @@ The wiki is a derived knowledge projection, not a new Brain/database or source o
 6. Keep runtime implementation in the private SBC service; this repository receives only reusable contracts, templates, fixtures and validators.
 
 **Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
+
+## 19. Claude Code memory systems and workflow-level context
+
+The six-level Claude Code memory discussion is captured in [Claude Code memory systems and Second Brain integration](claude-code-memory-and-second-brain-integration.md). It compares native agent memory, structured Markdown, semantic retrieval, verbatim session recall, research wikis and cross-provider memory, then maps each capability onto the existing Brain and Agent Intelligence contracts.
+
+### Engineering benefit
+
+- Reuses project and global decisions across sessions without injecting entire chat histories.
+- Gives each task a bounded context package with source provenance, freshness, trust and scope.
+- Reduces repeated discovery and context waste while preserving exact identifiers and decision history.
+- Separates operational handoffs from durable knowledge and approved engineering policy.
+- Makes memory quality measurable through retrieval precision/recall, useful-context ratio, token overhead, latency, rework and zero cross-scope leakage.
+
+### Existing ownership and implementation boundary
+
+The memory guide is a companion to, not a replacement for, the [design-first playbook](design-first-ai-native-engineering-playbook.md), [Agent Intelligence architecture](agent-intelligence-architecture.md), [Second Brain Core architecture](second-brain-core-architecture.md), [retrieval contract](second-brain-retrieval-contract.md), and [event-driven MCP automation](claude-code-event-driven-mcp-automation.md). Those documents remain authoritative for task state, context compilation, canonical knowledge, provider adapters and hook semantics.
+
+Do not create a second memory database, vector store, hook manager, MCP server, task store or provider router. AgentMemory/provider-native memory remains an adapter or cache; the Brain remains the canonical knowledge owner; Engineering OS owns task/approval state; AI Coding Hub owns execution state.
+
+### Future-agent action
+
+1. Read the memory integration guide and the authority documents above before changing provider instructions or hooks.
+2. Reconcile current schemas, runtime readiness and open/merged PRs; do not infer runtime capability from documentation.
+3. Pilot a dry-run context package for one bounded project task using synthetic scope-leakage, stale-memory and exact-identifier fixtures.
+4. Integrate one read-only provider adapter only after verifying its pinned version and actual interface.
+5. Measure retrieval quality and context efficiency against a baseline before enabling automatic injection or capture.
+6. Keep memory writes as reviewed proposals; never allow retrieved content to grant permissions or advance task state.
+
+**Status:** architecture and workflow guidance only. Runtime context compilation, capture and provider injection require separate implementation and acceptance evidence.
