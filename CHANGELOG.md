@@ -1,3 +1,10 @@
+## Unreleased — Jev skill reranking and engineering-event triage
+
+- Extended the existing Jev/AvalAI decision design with an optional bounded skill-candidate reranking experiment and engineering-event triage use cases.
+- Preserved existing retrieval, authorization, deterministic routing, task ownership, review and approval authorities; Jev remains advisory and cannot execute or authorize actions.
+- Added output/fallback requirements and a labeled shadow-evaluation protocol; vendor speed, pricing and savings claims remain unverified and are not treated as budget or acceptance evidence.
+- Documentation only. No skill, provider credential, runtime adapter, automation or local Brain/AI installation was changed.
+
 ## Unreleased — AI OS action tags
 
 - Added `registry/action-tags.json` and its schema: action tags (web-frontend, web-design, backend, fullstack, ai-agents, video-editing, short-form-social, personal-brand, learning, ai-os-core) mapped to existing packs and skills, with explicit gaps and an evidence-gated language support list.
