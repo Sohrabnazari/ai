@@ -1,9 +1,9 @@
-## Unreleased — Performance engineering and HTTP load testing
+## Unreleased — Developer capability profile and skill mapping
 
-- Added a framework-neutral performance engineering guide covering wrk, k6 and Autocannon, workload design, result validity, Docker/WSL2, Nginx, PHP-FPM, OPcache, Laravel and AI-agent verification.
-- Added the installable `performance-engineering` skill and registered it in `registry/skills.json`.
-- Documented the RealEstateHub benchmark evidence and corrected invalid conclusions: failed HTTP responses are not successful RPS; concurrency is not fixed arrival rate; worker/kernel tuning requires measurement.
-- Documentation and skill only. No benchmark runner, application configuration, runtime integration or performance improvement is implemented or claimed.
+- Added a reusable engineering-profile handoff mapping frontend specialization, backend delivery, data, testing, production engineering, architecture and AI-native practices to existing template capabilities.
+- Explicitly stacked the profile on PR #201's technology catalog/discovery skill rather than duplicating its language/framework vocabulary or evidence model.
+- Documented backend TypeScript and PHP/Laravel skill-coverage questions, role-to-skill guidance, implementation phases, acceptance criteria and independent verification requirements.
+- Documentation only; no new runtime, specialist skill implementation, proficiency certification or production capability is claimed.
 
 ## Unreleased — Design interview policy alignment
 

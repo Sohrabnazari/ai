@@ -314,6 +314,9 @@ python3 tests/platform/test_ai_native_control_plane.py
 The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects the recent AI-native engineering discussions to existing architecture owners and implementation steps, including the Software Agency workspace, stage-gated delivery and agent-team requirements.
 
 - [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Technology and language capability catalog](docs/frontend-engineering/technology-capability-catalog.md)
+- [Technology stack discovery skill](skills/technology-stack-discovery/SKILL.md)
+- [Developer capability profile and skill mapping](docs/developer-capability-profile-and-skill-mapping.md)
 - [Autonomous Research for AI-Native Software Engineering](docs/auto-research-engineering.md)
 - [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md)
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
@@ -329,9 +332,3 @@ The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and
 
 - [AI-Native Engineering: Integrated Implementation Sequence](docs/ai-native-engineering-integrated-implementation-sequence.md) — unified adoption order for control plane, agents, routing, memory, retrieval, hooks and verification.
 - [Anthropic Agentic Engineering Practices](docs/anthropic-agentic-engineering-practices.md) — source crosswalk and implementation contract for skills, agent patterns, adoption, modernization and bounded automation.
-
-
-## Backend and database engineering
-
-- [Laravel database performance](docs/backend-engineering/laravel-database-performance.md) — numeric video metadata, deterministic resolution/duration sorting, independent short/long result limits, index design, query-plan verification, and safe migration/backfill guidance.
-- Installable skill: `npx skills add Sohrabnazari/ai --skill laravel-database-performance -y -a claude-code`.
