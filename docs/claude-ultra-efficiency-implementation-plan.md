@@ -67,3 +67,25 @@ The earlier planning target of 25% lower usage per successful task implies 33.3%
 - Model routing, retries, concurrency, and escalation are auditable.
 - Every optimization is evaluated against equivalent tasks and quality gates.
 - Contract progress and runtime progress are reported separately.
+
+
+## Opus 5.5-specific work added to existing phases
+
+The following requirements refine C13–C17; they do not create a second routing, task, scheduler or benchmark subsystem.
+
+| Existing phase | Additional implementation requirement | Acceptance evidence |
+|---|---|---|
+| C13 — Intelligent Claude model routing | Add model/version-scoped effort capabilities and a task-risk/complexity effort policy. Start Opus 5.5 evaluation at medium, then choose a default from representative golden-task results. | Capability record identifies supported levels and setting scope; effort sweep reports quality, acceptance, latency, usage and rework by task class. |
+| C14 — Context and prompt-cache optimization | Record effort-setting scope and test per-message effort changes only where supported. Preserve stable prompt prefixes and distinguish cache invalidation from cache reuse. | Runtime-specific compatibility test documents cache behavior; no unsupported cache-preservation claim. |
+| C15 — Agent orchestration and concurrency | Add durable checklist reconciliation, task completion guards, bounded continuation, active-worker checks, cancellation and advisory time-budget signals. | Tests prove text-only end-of-turn/progress updates cannot mark incomplete tasks done; continuation stops at the configured cap; hard timeout is enforced externally. |
+| C16 — Benchmarking and performance analytics | Add effort-level comparisons and time-budget experiments to the existing golden-task benchmark protocol. | Comparable task/revision cohorts report quality, acceptance, latency, token/usage dimensions, rework and sample size. |
+| C17 — Operational rollout and continuous optimization | Gate optional visual-analysis containers and provider-specific features through compatibility evidence and operator approval. | Image tooling is isolated and optional; no account-reset automation or application dependency is introduced. |
+
+### Explicit exclusions
+
+- Do not create another skill registry, model router, task checklist database, scheduler, telemetry ledger or memory store.
+- Do not make Opus 5.5 effort defaults global to other Claude models or providers.
+- Do not automate promotional/banked usage resets or scrape account pages.
+- Do not install Pillow/OpenCV into every project or add them to application dependency manifests.
+- Do not ask for hidden chain-of-thought, and do not treat an earlier answer as immutable when new evidence contradicts it.
+- Do not claim a capability is implemented because its documentation or schema exists.
