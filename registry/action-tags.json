@@ -62,7 +62,9 @@
         "hono-bun-microservices",
         "laravel-database-performance",
         "polyglot-application-engineering",
-        "python-engineering"
+        "python-engineering",
+        "rust-engineering",
+        "java-kotlin-engineering"
       ],
       "gaps": []
     },
@@ -82,7 +84,9 @@
         "authentication-authorization-engineering",
         "application-platform-architecture",
         "polyglot-application-engineering",
-        "python-engineering"
+        "python-engineering",
+        "rust-engineering",
+        "java-kotlin-engineering"
       ],
       "gaps": []
     },
@@ -202,13 +206,17 @@
     },
     {
       "id": "rust",
-      "status": "planned",
-      "evidence": []
+      "status": "supported",
+      "evidence": [
+        "skills/rust-engineering"
+      ]
     },
     {
       "id": "java-kotlin",
-      "status": "planned",
-      "evidence": []
+      "status": "supported",
+      "evidence": [
+        "skills/java-kotlin-engineering"
+      ]
     },
     {
       "id": "csharp",
