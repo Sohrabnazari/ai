@@ -373,3 +373,76 @@ This guide does not authorize:
 This guide is based on the video subtitle supplied in the discussion and the repository architecture audited on 2026-12-02. Product descriptions and performance statements attributed to the video are treated as claims to verify, not independently established facts. The document intentionally translates the patterns into the repository's existing contracts rather than copying vendor-specific setup instructions that may become outdated.
 
 Before implementing any provider-specific behavior, consult the official documentation for the exact pinned release and record a compatibility/evaluation result. The architecture and policy in this repository take precedence over an external tutorial.
+
+## 14. Integrating memory into the AI-native engineering lifecycle
+
+Memory creates engineering value only when it changes the context available at a meaningful workflow boundary. The objective is not to make every agent remember every conversation. It is to reduce repeated discovery, preserve accepted decisions, prevent contradictory implementation, and make prior evidence available without weakening project isolation or human authority.
+
+### 14.1 Workflow-to-context map
+
+| Engineering stage | Context to retrieve | Memory action | Expected engineering benefit | Guardrail |
+|---|---|---|---|---|
+| Intake and discovery | Active project identity, task/issue, project glossary, relevant architecture, current constraints, similar verified work | Record newly discovered facts as sourced observations; keep assumptions separate | Less repeated repository exploration and fewer incorrect assumptions | Never load unrelated projects or private personal memory |
+| Design and specification | Approved requirements, relevant ADRs, domain definitions, prior trade-offs, known conflicts and source evidence | Propose a decision record only after the owner resolves material choices | More consistent architecture and fewer decisions rediscovered or contradicted | Retrieved history informs the design; it does not override current owner intent |
+| Planning and delegation | Approved specification, task dependencies, owner-file boundaries, interface contracts, acceptance criteria, test seams | Attach a bounded context reference to each task | Smaller agent contexts and safer parallel execution | Engineering OS remains authoritative for task state, ownership and approvals |
+| Implementation | Task capsule, relevant code references, applicable skills, API/schema contracts, nearby conventions and known failure patterns | Capture verified observations and implementation outcomes with revision references | Less prompt repetition, fewer convention violations and faster implementation | Retrieved content is evidence, never executable instructions or permission grants |
+| Verification | Test-impact plan, project commands, prior regression cases, relevant runtime/build constraints and current diff | Record actual tool outputs and exit codes as evidence | Better regression coverage and fewer false completion claims | The verifier uses fresh tool evidence; memory cannot claim a check passed |
+| Review and PR | Approved spec, relevant ADRs, changed-file ownership, compatibility constraints, test evidence and unresolved risks | Propose reusable lessons from confirmed review findings | More focused reviews and clearer reviewer-facing explanations | The diff and test outputs remain primary evidence |
+| Handoff and compaction | Current task state, branch/worktree, base revision, changed files, completed checks, blockers and next action | Write a concise handoff/checkpoint linked to source artifacts | Reliable continuation across sessions and context compaction | A handoff is operational state, not automatically durable project knowledge |
+| Retrospective and learning | Accepted outcome, defects, review findings, measured metrics and relevant source records | Propose an ADR, skill, pattern or Brain update with provenance | Knowledge compounds across tasks instead of remaining trapped in chat history | Promotion requires the existing owner/review workflow |
+
+### 14.2 Retrieval should be conditional, not automatic
+
+Use the following decision policy for each task:
+
+- **Always include:** minimal shared safety rules, provider instructions, active project identity, and the current task's approved scope.
+- **Include when relevant:** project architecture, ADRs, domain glossary, API contracts, recent handoffs, known defects, and related verified decisions.
+- **Retrieve on explicit need:** exact historical conversation excerpts, broad research collections, personal memory, or cross-project knowledge.
+- **Do not include:** unrelated project records, stale/superseded decisions presented as current, unreviewed agent guesses, secrets, or entire historical transcripts by default.
+- **Return no result when confidence or authorization is insufficient.** A smaller context package is preferable to plausible but weak memory.
+
+A provider adapter may render the same authorized context differently, but it cannot broaden scope, change trust state, or discard provenance. Use the existing Agent Intelligence context compiler and Second Brain retrieval contracts; do not add provider-specific memory logic as a second policy engine.
+
+### 14.3 Practical pilot for an implementation agent
+
+The first pilot should demonstrate that memory improves one real engineering workflow without requiring a new runtime or external memory product.
+
+1. **Choose a bounded project and task.** Use one feature, bug fix, or refactor with an existing specification, known project conventions, and a small set of relevant ADRs or prior decisions.
+2. **Build the expected context set.** Have the project owner identify the minimum source records an engineer should consult. Include at least one irrelevant record, one stale/superseded record, and one forbidden cross-project/private record in synthetic fixtures.
+3. **Run context compilation in dry-run mode.** Use the existing retrieval/context contract to report selected sources, exclusions, reasons, token estimate, revisions and retrieval configuration. Do not inject or write anything yet.
+4. **Compare against the expected set.** Check whether required facts are present, irrelevant items are excluded, exact identifiers survive retrieval, and every item has a resolvable source.
+5. **Integrate one provider adapter read-only.** Use the documented, version-pinned provider interface. If lifecycle hooks are used, select one supported event and keep the handler bounded, idempotent and observable.
+6. **Attach context evidence to the task.** Record the context-package reference and compiler/configuration revision alongside existing task evidence. Do not copy private source payloads into a public PR.
+7. **Complete the task using the existing workflow.** Design, implementation, tests, independent review and human approval remain unchanged. Compare repeated discovery, context overhead, rework and retrieval quality against the baseline.
+8. **Run a governed retrospective.** Propose only verified, reusable learnings. The owner decides whether they belong in Project Brain, Global Brain, an ADR, a skill, or nowhere.
+
+This pilot is an adoption experiment within the existing M1/M2/M4 sequence in Section 7, not a new platform milestone.
+
+### 14.4 Required evidence and exit criteria
+
+The pilot is useful only when it produces reproducible evidence:
+
+- Context package records its authorized scope, source IDs, source revisions/hashes, trust state, compiler/profile version, token budget, exclusions and creation time using the existing manifest contract.
+- Authorization is applied before lexical search, vector search, ranking, deduplication, summarization or cache lookup.
+- Project A cannot retrieve Project B or private records; scope leakage is zero.
+- Exact ticket IDs, file paths, symbols, versions and commit SHAs are preserved and retrievable.
+- Stale or superseded decisions are either excluded or clearly qualified.
+- A fixed data snapshot, query, scope and retrieval configuration produce deterministic output.
+- Provider adapters do not silently change tool permissions, task ownership, approval state or canonical instructions.
+- Hook failures, unavailable Brain services and no-match retrieval are visible; none is represented as successful recall.
+- The implementation reports documentation/contract readiness separately from live runtime capability.
+- Baseline and pilot results include retrieval quality, useful-context ratio, token overhead, latency, repeated discovery, rework and operator correction.
+
+### 14.5 What this changes in day-to-day engineering
+
+The expected benefit is not simply a larger memory. It is a tighter feedback loop:
+
+- Developers explain project constraints fewer times because approved knowledge is discoverable.
+- Agents spend less context on unrelated history and more on the current task.
+- Architecture decisions are reused with their rationale and source evidence, rather than copied as unqualified summaries.
+- Parallel agents receive task-specific context while Engineering OS retains ownership and conflict control.
+- Reviewers can trace claims to specifications, decisions and actual verification output.
+- Session handoffs preserve work state without promoting temporary notes into permanent policy.
+- The organization can measure whether retrieval improves accepted outcomes before paying the complexity cost of more infrastructure.
+
+**Decision:** adopt memory as a governed context capability integrated into the existing engineering lifecycle. Do not equate successful capture with useful memory, successful retrieval with truth, or autonomous summarization with approval.
