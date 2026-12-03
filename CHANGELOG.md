@@ -1,3 +1,10 @@
+## Unreleased — Bun/Hono and separate Next.js service stack
+
+- Added an installable `backend-stack-engineering` skill and a production-engineering guide for TypeScript/JavaScript runtime and service-boundary decisions.
+- Documented Bun + Hono, PostgreSQL + Drizzle, Redis namespace/ACL and instance-separation criteria, Winston/Sentry responsibilities, Next.js standalone deployment, and multi-stage Alpine Docker/Compose references.
+- Corrected unsafe/inaccurate patterns: no browser Redis access or `NEXT_PUBLIC_*` secrets, no assumption that Winston transports are Sentry-compatible, no duplicate Sentry exception capture, and no unverified Alpine/native dependency compatibility.
+- Documentation and skill guidance only. No application runtime, dependency, Docker image, database migration, Redis service or production deployment was implemented or tested.
+
 ## Unreleased — Design interview policy alignment
 
 - Reconciled the design-first interview guidance: batch independent questions at the current decision frontier, but ask sequentially when answers are dependent or a high-impact trade-off needs focused discussion.
