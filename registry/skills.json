@@ -22,5 +22,6 @@
   "claude-parallel-max": "skills/claude-parallel-max",
   "technology-stack-discovery": "skills/technology-stack-discovery",
   "laravel-database-performance": "skills/laravel-database-performance",
-  "authentication-authorization-engineering": "skills/authentication-authorization-engineering"
+  "authentication-authorization-engineering": "skills/authentication-authorization-engineering",
+  "nestjs-bullmq-background-processing": "skills/nestjs-bullmq-background-processing"
 }

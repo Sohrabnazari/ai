@@ -1,9 +1,8 @@
-## Unreleased — Authentication and authorization engineering skill
+# Changelog
 
-- Added a reusable, installable authentication/authorization skill and bundled blueprint for first-party login, OAuth 2.0/OIDC, JWT and opaque tokens, refresh-token rotation, Redis/session state, scopes, RBAC, ACL, ABAC, ReBAC, HTTP semantics, and service identity.
-- Added framework guidance for pure PHP, Laravel, NestJS, Hono/Bun, Next.js 15, and microservices, with explicit runtime-verification requirements.
-- Added threat-model, implementation-phase, negative-test, acceptance, rollback, and independent-review contracts for future agents.
-- Documentation/skill only; no application auth runtime, cryptographic implementation, Redis integration, or deployment is claimed.
+## 2026-12-03
+
+- Added a reusable NestJS + BullMQ background-processing skill and a durable batch-processing specification, including DI, idempotency, atomic financial updates, retries, reporting and verification requirements.
 
 ## Unreleased — Design interview policy alignment
 
