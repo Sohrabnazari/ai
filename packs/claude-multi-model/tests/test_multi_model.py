@@ -198,6 +198,9 @@ class MultiModelCliTests(unittest.TestCase):
         config_path.write_text(json.dumps(config))
         subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
         subprocess.run(["git", "commit", "-qm", "enable Grok Build API guard test"], cwd=self.root, check=True)
+        fake_grok = self.fake_bin / "grok"
+        fake_grok.write_text("#!/usr/bin/env python3\nraise SystemExit(0)\n")
+        fake_grok.chmod(0o755)
         self.cli("quota", "record", "--provider", "grok-build", "--model", "gemini-4-neon",
                  "--task", "grok-api-block", "--status", "available",
                  "--remaining", "legacy Other Models available", "--source", "test fixture")
