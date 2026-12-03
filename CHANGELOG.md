@@ -1,5 +1,11 @@
-## Unreleased — Code quality as the AI-throughput constraint
+## Unreleased — founder AI toolchain composition
 
+- Extended the existing T3 multi-provider orchestration guide with explicit boundaries for optional Linear issue intake, voice-to-text capture, GitHub source control, browser/terminal work surfaces and model inference endpoints.
+- Defined future adapter requirements for task ownership, idempotent synchronization, transcript provenance/review, privacy, provider billing separation and verification.
+- Recorded the transcript's unresolved product name (“Rivana”) as unverified rather than inventing an integration.
+- Reused the existing skill registry and language/framework capability maps; no new skill or language profile was justified.
+- Documentation only. No desktop app, plugin, CLI, voice service, provider or local Brain/AI installation was changed.
+## Unreleased — Code quality as the AI-throughput constraint
 - Extended the existing design-first playbook with explicit guidance on changeability, software entropy, feedback-limited implementation batches, testability through cohesive modules, interface-first delegation, and risk-scaled implementation review.
 - Added future-agent acceptance criteria and measurement guidance for feedback latency, escaped defects, rework, cross-module impact and review findings.
 - Reused the existing glossary, TDD, module-design, review and Engineering OS/Hub contracts; no new skill, agent, orchestrator, runtime or quality-scoring service was introduced.
