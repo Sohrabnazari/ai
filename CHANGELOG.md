@@ -1,3 +1,10 @@
+## Unreleased — Claude session topology and artifact workflows
+
+- Extended the canonical unified multi-agent conversation specification with provider-neutral contracts for nested interactive sessions, bounded sub-agent runs, read-only side chats, master-session oversight, local/cloud execution boundaries, context observability, and versioned artifacts.
+- Defined AI-enabled artifact security, provenance, authorization, publication and data-freshness requirements; mapped provider-specific commands/mods to existing adapters and approval controls.
+- Confirmed no new language, framework, skill registry, task store, orchestrator, usage ledger, or runtime is introduced. Existing skills, language capability maps, Hub/Engineering OS ownership, and Claude-specific adoption guides remain authoritative.
+- Documentation only. No local Brain/AI files, third-party skills/mods, provider settings, credentials, connectors, or runtime services were installed or changed.
+
 ## Unreleased — AI OS action tags
 
 - Added `registry/action-tags.json` and its schema: action tags (web-frontend, web-design, backend, fullstack, ai-agents, video-editing, short-form-social, personal-brand, learning, ai-os-core) mapped to existing packs and skills, with explicit gaps and an evidence-gated language support list.
