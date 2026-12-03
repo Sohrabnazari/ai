@@ -66,7 +66,7 @@ Stop conditions: all tasks `done`; iteration, time or cost budget reached; a tas
 1. Add a `loop-harness` skill (SKILL.md plus a reference with the file schemas above) under `skills/`, register it in `registry/skills.json`, and validate with `python3 tests/skills/validate_registry.py`.
 2. Add JSON schemas for `tasks.json` and `config.json` under `schemas/` with a small validator test under `tests/`.
 3. Add a minimal local runner script that reads `config.json`, starts one fresh agent session per iteration through the existing provider execution layer, enforces budgets and stop conditions, and never decides completion itself.
-4. Extend the existing benchmark harness with one golden long-task scenario comparing single-session context summarization against the loop, measuring completed-and-verified tasks, cost and false-completion rate.
+4. (Done) Extend the existing benchmark harness with one golden long-task scenario: `examples/multi-agent-benchmark/loop-vs-single-session.plan.json` and `tools/multi-agent-benchmark/loop_adapter.py`. Original goal: one golden long-task scenario comparing single-session context summarization against the loop, measuring completed-and-verified tasks, cost and false-completion rate.
 5. Attach the skill to the `ai-agents` and `fullstack` action tags and update `docs/ai-os-action-tags.md`.
 
 Each step is its own pull request. Do not create a new task store, orchestrator or evaluation system.

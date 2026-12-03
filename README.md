@@ -128,6 +128,7 @@ npx skills add Sohrabnazari/ai --skill technology-stack-discovery -y -a claude-c
 npx skills add Sohrabnazari/ai --skill performance-engineering -y -a claude-code
 npx skills add Sohrabnazari/ai --skill hono-bun-microservices -y -a claude-code
 npx skills add Sohrabnazari/ai --skill authentication-authorization-engineering -y -a claude-code
+npx skills add Sohrabnazari/ai --skill capability-builder -y -a claude-code
 npx skills add Sohrabnazari/ai --skill english-coach -y -a claude-code
 ```
 
@@ -157,6 +158,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 
 - [TypeScript service stack: Bun, Hono, Next.js, PostgreSQL, Redis and observability](packs/production-engineering/guides/typescript-service-stack.md)
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Claude Code: 32 workflow techniques mapped to AI-native engineering](docs/claude-code-32-techniques-engineering-mapping.md)
 - [Skills and plugins catalog](docs/skills-and-plugins-catalog.md)
 - [LLM Wiki: governed knowledge compounding](docs/llm-wiki-knowledge-compounding.md)
 - [GraphRAG for the Global and Project Brain](docs/ai-native-graphrag-architecture.md)
@@ -303,6 +305,8 @@ python3 tests/machine/test_claude_mcp_compatibility.py
 ~~~
 
 No live server protocol negotiation is claimed. Keep server versions pinned before team-wide rollout, keep secrets out of shared configuration, and do not enable global legacy negotiation.
+
+The follow-up [MCP server skills and extensions adoption specification](docs/mcp-server-skills-and-extensions-adoption.md) defines safe use of server-provided skills, long-running Tasks, MRTR elicitation, provenance, permission boundaries, and staged rollout. It extends the existing architecture; it does not add another skill registry or task store.
 
 ## AI Native Engineering Control Plane
 
