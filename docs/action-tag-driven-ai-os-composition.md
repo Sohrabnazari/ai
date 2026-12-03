@@ -620,6 +620,6 @@ Do not create a second task database, scheduler, memory system, queue, installer
 - [PR #264 — design-system capability pack](https://github.com/Sohrabnazari/ai/pull/264)
 - [PR #265 — media-shorts and video-editing packs](https://github.com/Sohrabnazari/ai/pull/265)
 
-At the time of this update these PRs are open and not merged. #263–#265 depend on the action-tag foundation in #262. Reconcile their actual merged state and resulting schemas before implementing A2/A3/A5. The dotted canonical IDs in this proposal and the current @web-frontend / @short-form-social-style install aliases must be connected by explicit registry aliases; do not create competing tag registries.
+At the time of this update these PRs are open and not merged. #263–#265 depend on the action-tag foundation in #262. Reconcile their actual merged state and resulting schemas before implementing A2/A3/A5. The dotted canonical IDs in this proposal and the current @web-frontend / @short-form-social install aliases must be connected by explicit registry aliases; do not create competing tag registries.
 
 The existing [Agent Intelligence workflow contracts](https://github.com/Sohrabnazari/ai/tree/main/packs/agent-intelligence) and [Engineering OS task lifecycle](https://github.com/Sohrabnazari/ai/tree/main/core) remain the owners for agent contracts and execution state. The action resolver composes them; it does not replace them.
