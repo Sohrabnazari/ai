@@ -118,6 +118,8 @@ Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`,
 ```bash
 npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
+npx skills add Sohrabnazari/ai --skill technology-stack-discovery -y -a claude-code
+npx skills add Sohrabnazari/ai --skill performance-engineering -y -a claude-code
 ```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
@@ -145,6 +147,10 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Technology and language capability catalog](docs/frontend-engineering/technology-capability-catalog.md)
+- [Technology stack discovery skill](skills/technology-stack-discovery/SKILL.md)
+- [Performance engineering and load-testing capability](docs/performance-engineering/load-testing-capability.md)
+- [Performance engineering skill](skills/performance-engineering/SKILL.md)
 - [LLM Wiki: governed knowledge compounding](docs/llm-wiki-knowledge-compounding.md)
 - [GraphRAG for the Global and Project Brain](docs/ai-native-graphrag-architecture.md)
 - [Claude Code event-driven MCP automation](docs/claude-code-event-driven-mcp-automation.md)
@@ -312,6 +318,8 @@ python3 tests/platform/test_ai_native_control_plane.py
 The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects the recent AI-native engineering discussions to existing architecture owners and implementation steps, including the Software Agency workspace, stage-gated delivery and agent-team requirements.
 
 - [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Technology and language capability catalog](docs/frontend-engineering/technology-capability-catalog.md)
+- [Technology stack discovery skill](skills/technology-stack-discovery/SKILL.md)
 - [Autonomous Research for AI-Native Software Engineering](docs/auto-research-engineering.md)
 - [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md)
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
@@ -327,17 +335,3 @@ The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and
 
 - [AI-Native Engineering: Integrated Implementation Sequence](docs/ai-native-engineering-integrated-implementation-sequence.md) — unified adoption order for control plane, agents, routing, memory, retrieval, hooks and verification.
 - [Anthropic Agentic Engineering Practices](docs/anthropic-agentic-engineering-practices.md) — source crosswalk and implementation contract for skills, agent patterns, adoption, modernization and bounded automation.
-
-## Hono + Bun microservices engineering
-
-The `hono-bun-microservices` skill guides future agents through Hono/Bun compatibility, service RPC contracts, PostgreSQL ownership and migrations, Redis-backed rate limiting, TLS/mTLS, Docker Alpine, health checks and observability. It extends the existing Production Engineering backend architecture rather than creating a duplicate pack.
-
-- [Hono + Bun microservices engineering blueprint](docs/hono-bun-microservices-engineering.md)
-- [Install the skill](https://github.com/Sohrabnazari/ai/tree/main/skills/hono-bun-microservices)
-
-```bash
-npx skills add Sohrabnazari/ai --skill hono-bun-microservices -y -a claude-code
-```
-
-This is reusable guidance only. It does not install dependencies, create services, or claim Bun/gRPC runtime compatibility; future agents must execute the compatibility and verification steps in the blueprint.
-

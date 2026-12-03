@@ -68,8 +68,9 @@ Use the root README for setup and project overview, architecture docs for cross-
 
 ## Related references
 
-- [Technology profiles and framework adapters](technology-profile-and-stack-adapters.md)
-- [Technology and skill coverage map](../technology-capability-map.md)
+- [Technology and language capability catalog](technology-capability-catalog.md): project discovery, evidence states, and technology-selection rules.
+- [Performance engineering and load-testing capability](../performance-engineering/load-testing-capability.md): workload selection, Windows tooling, safe execution, and measurement evidence.
+
 - [Architecture and folder structure](architecture.md)
 - [Quality gates and review checklist](quality-gates.md)
 - [Implementation phases and progress](implementation-plan.md)

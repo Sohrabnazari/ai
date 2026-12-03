@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Give future agents one reusable way to discover a project's real stack, select relevant engineering guidance, and identify capability gaps without treating a broad technology list as an implementation mandate.
+Give future agents one reusable way to discover a project's actual stack, select relevant engineering guidance, and identify capability gaps without treating a broad technology list as an implementation mandate.
 
 This catalog complements, rather than replaces:
 
@@ -108,6 +108,7 @@ Load only the skill needed for the requested work. Examples:
 | Dependency/framework upgrade | Modernization plan and official migration guide |
 | API contract integration | Existing API/OpenAPI documentation and project API conventions |
 | Accessibility or frontend security review | Relevant quality gates and authoritative standards |
+| Load, stress, spike, soak, capacity, or latency benchmarking | `performance-engineering` and the performance-testing guide |
 
 A catalog entry is not a reason to load every related skill. Skill selection should be based on task intent, project evidence, and declared skill triggers.
 
@@ -148,7 +149,8 @@ The following categories are a discovery vocabulary for common web projects. The
 | Testing | Jest, Vitest, React Testing Library, Cypress, Playwright, Selenium, Mock Service Worker, Storybook, TDD | Select unit/component, integration, contract, visual, and E2E checks according to risk |
 | Browser/platform capabilities | PWA, Service Workers, Web Workers, browser storage, responsive web | Check browser support, offline behavior, lifecycle, security, and accessibility requirements |
 | Accessibility and UX | WCAG, WAI-ARIA, keyboard navigation, focus management, responsive design, cross-browser compatibility | Prefer semantic HTML and native behavior; test keyboard and assistive-technology paths |
-| Performance | Lighthouse, Core Web Vitals, React Profiler, performance budgets, caching, image optimization, compression | Establish a baseline and measure the actual user journey; do not claim optimization from configuration alone |
+| Frontend performance | Lighthouse, Core Web Vitals, React Profiler, performance budgets, caching, image optimization, compression | Establish a baseline and measure the actual user journey; do not claim optimization from configuration alone |
+| Load and API performance testing | k6 (JavaScript), Autocannon (Node.js), wrk (Lua scripts; Unix/WSL), Bombardier (Go), Vegeta (Go), Fortio (Go), JMeter (JMX/JVM), Locust (Python), Gatling (Java/Kotlin/Scala/JavaScript/TypeScript), winrk (Rust; experimental), Siege (Unix/Cygwin) | Select by workload, host OS, language, protocol semantics, reproducibility, and output quality; use `performance-engineering`; never generate unauthorized traffic |
 | Frontend security | OWASP guidance, XSS, CSRF, CSP, secure cookie handling, OAuth 2.0, JWT | Enforce authorization server-side; never expose secrets in client bundles |
 | Deployment and edge | Vercel, Netlify, Cloudflare Pages/Workers, Docker, GitHub Actions, CI/CD | Treat deployment providers as optional project infrastructure; inspect existing pipelines and rollback behavior |
 | Desktop and mobile | React Native, Expo, Electron, Tauri | Separate web UI expertise from native/mobile/desktop runtime experience; require platform-specific validation |
@@ -361,6 +363,7 @@ The upstream skills are external and version-sensitive. Review compatibility, li
 - **Library vs platform:** React is a UI library; React Native targets native mobile application runtimes; Expo is a platform/toolchain around React Native.
 - **API style vs transport:** REST, GraphQL, and tRPC describe API approaches; WebSocket and SSE describe communication mechanisms.
 - **Tool vs practice:** Jest, Playwright, and Selenium are tools; unit testing, E2E testing, and TDD are practices or test levels.
+- **Performance workload distinction:** concurrency, virtual users, arrival rate, and requests per second are different controls. A benchmark tool is not interchangeable with a realistic user-journey load-testing framework.
 - **Capability vs adoption:** A developer/agent may understand a concept without having used the associated product, and a project may declare a tool without using it.
 
 ## Quality and safety gates
