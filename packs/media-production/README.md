@@ -7,8 +7,9 @@ Reusable, provider-neutral capability pack for agent-assisted video/audio produc
 | [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | Pipeline selection, stage instructions, tool discovery, checkpoints, review | Research complete; adapter not implemented |
 | [HyperFrames](https://github.com/heygen-com/hyperframes) | HTML/CSS/JS composition and deterministic frame-accurate rendering | Research complete; adapter not implemented |
 | [VoiceStudio](https://github.com/debpalash/VoiceStudio) | Optional local TTS, voice design, transcription, dubbing | Research complete; adapter not implemented |
+| FFmpeg | Media probing, decoding, format conversion, frame extraction, and rendering primitives | Operator guidance only; no adapter implemented |
 
-These tools are complementary, not interchangeable. OpenMontage is the pipeline candidate; HyperFrames is an optional renderer; VoiceStudio is an optional local voice tool. OpenMontage already has its own rendering path, so HyperFrames must remain optional until a compatibility test proves value.
+These tools are complementary, not interchangeable. OpenMontage is the pipeline candidate; HyperFrames is an optional renderer; VoiceStudio is an optional local voice tool. OpenMontage already has its own rendering path, so HyperFrames must remain optional until a compatibility test proves value. FFmpeg guidance is a low-level media utility, not a second orchestrator.
 
 ## Install
 
@@ -24,6 +25,7 @@ The pack stages documentation and templates only. It does not install applicatio
 ## Documents
 - [Architecture](architecture.md)
 - [Integration contract](integration-contract.md)
+- [FFmpeg frame extraction](frame-extraction.md)
 - [Tool/license assessment](provider-assessment.md)
 - [Six-phase roadmap](roadmap.md)
 - [Ahriman pilot](pilot-brief.md)

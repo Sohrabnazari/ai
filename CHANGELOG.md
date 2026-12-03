@@ -1,3 +1,11 @@
+## Unreleased — Evidence-based frontend technology profiles
+
+- Extended the existing `react-frontend-engineering` skill with optional Next.js and Nx workspace adapters, project technology discovery, evidence labels, and version-aware implementation guidance.
+- Added a reusable project technology-profile template for target repositories; project-specific manifests, versions, routes, business workflows and private data remain outside this generic repository.
+- Added a cross-language technology and skill coverage map, distinguishing existing installable skills, documentation-only work, prior-work evidence and unspecialized areas such as NestJS and Laravel/PHP.
+- Updated the frontend engineering rollout record to reflect that its original six phases were completed and merged in PR #33; downstream adoption remains project-specific.
+- Documentation and skill guidance only. No application code, dependencies, provider runtime, or downstream project was changed.
+
 ## Unreleased — Design interview policy alignment
 
 - Reconciled the design-first interview guidance: batch independent questions at the current decision frontier, but ask sequentially when answers are dependent or a high-impact trade-off needs focused discussion.

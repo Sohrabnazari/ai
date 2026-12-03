@@ -54,3 +54,9 @@ A template becomes available only after its required capability packs, provider 
 6. **Evaluation and release** — fixtures across representative stacks/providers, end-to-end tests, compatibility matrix and versioned releases.
 
 Phases 1–4 are included in the current draft PR. Phases 5–6 remain planned.
+
+## Application capability and stack planning
+
+- [Reusable application capability catalog](../docs/application-capability-catalog.md)
+- [Application technology support matrix](../docs/application-technology-support-matrix.md)
+- [Application Platform Engineering implementation plan](../docs/application-platform-implementation-plan.md)
