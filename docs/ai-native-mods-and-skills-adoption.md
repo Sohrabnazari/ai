@@ -47,6 +47,15 @@ Pages read only; no repository source or LICENSE was opened except where a page 
 
 Licenses were not shown for most marketplaces. Treat them as unknown.
 
+## Third pass: Stitch and prompt-cache-control
+
+- `stitch-design`, `stitch-build`, `stitch-utilities` (Google Stitch skills, Apache-2.0, pinned to a commit): skip. `upload-to-stitch` tells the agent to read MCP config files for an API key and uploads file contents; the other two overlap the frontend workflow. Only the DESIGN.md idea is relevant and design-first templates already cover it.
+- `prompt-cache-control` (MIT): evaluate the idea only. It reads settings files and `~/.claude.json` and can compact on its own when idle. A cache-aware note belongs in `claude-ultra-efficiency`.
+
+## Implemented from this review
+
+PR 221 adds `protect-paths.sh` and `secret-scan.sh`, taking the useful parts of `protected-paths-guard` and `secret-redactor` without installing either. Remaining backlog items (audit-log schema, stack report, size ratchet, headless-refusal case) are not started.
+
 ## Languages and agents
 
 Mods and plugins are Claude Code only. For Codex, Cursor, Gemini and Grok the usable output is: text-only skills via `npx skills add -a <agent>`, and kit-owned hooks, policies and registry data. ponytail and agentsys advertise multi-agent installs; none were tested here.

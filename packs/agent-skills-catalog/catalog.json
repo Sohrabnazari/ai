@@ -455,16 +455,16 @@
     {
       "id": "prompt-cache-control",
       "kind": "mod",
-      "decision": "unverified",
+      "decision": "evaluate",
       "scope": "user",
-      "fit": "unknown",
-      "reason": "Page could not be fetched (policy refusal). Read its source before any decision.",
+      "fit": "low",
+      "reason": "MIT. Cache countdown and meter, /cache pane, optional idle compaction (can compact on its own). Reads settings files and ~/.claude.json. Take the idea only: a cache-aware note in claude-ultra-efficiency.",
       "mod": {
         "path": "observability/prompt-cache-control",
         "installer": "claude-code-templates",
         "pinned": false
       },
-      "hooks": false,
+      "hooks": true,
       "thirdParty": true,
       "agents": [
         "claude"
@@ -494,7 +494,7 @@
       "decision": "evaluate",
       "fit": "high",
       "hooks": true,
-      "reason": "Redacts credential-shaped strings in tool results before the model reads them; withholds output if redaction fails. Regex-based, tool results only. Overlaps the planned secrets-protection hook.",
+      "reason": "Redacts credential-shaped strings in tool results before the model reads them; withholds output if redaction fails. Regex-based, tool results only. Overlaps the planned secrets-protection hook. Idea ported as secret-scan.sh (warning only) in PR 221.",
       "mod": {
         "path": "security/secret-redactor",
         "installer": "claude-code-templates",
@@ -530,7 +530,7 @@
       "decision": "evaluate",
       "fit": "unknown",
       "hooks": true,
-      "reason": "Denies edits to .env, lockfiles and CI files. Candidate to port as a kit hook. Known only from the aitmpl catalog listing; page not read.",
+      "reason": "Denies edits to .env, lockfiles and CI files. Candidate to port as a kit hook. Known only from the aitmpl catalog listing; page not read. Ported as protect-paths.sh in PR 221.",
       "mod": {
         "path": "security/protected-paths-guard",
         "installer": "claude-code-templates",
@@ -953,6 +953,60 @@
       },
       "scope": "user",
       "thirdParty": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "stitch-design",
+      "kind": "plugin",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Google Stitch design skills (Apache-2.0, pinned commit). upload-to-stitch tells the agent to read MCP config files for an API key and sends file contents over HTTP.",
+      "plugin": {
+        "marketplace": "https://www.aitmpl.com/marketplace.json",
+        "marketplaceName": "aitmpl",
+        "plugin": "stitch-design"
+      },
+      "thirdParty": true,
+      "hooks": false,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "stitch-build",
+      "kind": "plugin",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Stitch code-generation skills (react, remotion, shadcn-ui). Mostly unpinned npx in READMEs; overlaps frontend-workflow.",
+      "plugin": {
+        "marketplace": "https://www.aitmpl.com/marketplace.json",
+        "marketplaceName": "aitmpl",
+        "plugin": "stitch-build"
+      },
+      "thirdParty": true,
+      "hooks": false,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "stitch-utilities",
+      "kind": "plugin",
+      "decision": "skip",
+      "scope": "user",
+      "fit": "low",
+      "reason": "Stitch DESIGN.md and prompt skills. Lowest risk of the three; stitch-loop needs a separate Chrome MCP. DESIGN.md idea overlaps design-first templates.",
+      "plugin": {
+        "marketplace": "https://www.aitmpl.com/marketplace.json",
+        "marketplaceName": "aitmpl",
+        "plugin": "stitch-utilities"
+      },
+      "thirdParty": true,
+      "hooks": false,
       "agents": [
         "claude"
       ]
