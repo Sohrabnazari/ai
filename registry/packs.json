@@ -1,6 +1,7 @@
 {
   "frontend": "packs/frontend",
   "review-loop": "packs/review-loop",
+  "design-system": "packs/design-system",
   "multi-agent-orchestration": "packs/multi-agent-orchestration",
   "agent-toolchain-integrations": "packs/agent-toolchain-integrations",
   "architecture-learning-lab": "packs/architecture-learning-lab",
