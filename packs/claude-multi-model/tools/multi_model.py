@@ -355,7 +355,7 @@ def cmd_route(args: argparse.Namespace) -> int:
     for provider in config.get("routing", {}).get("fallbackOrder", []):
         item = config.get("providers", {}).get(provider, {})
         eligible, mode, reason = provider_eligibility(root, provider, item, config, task_type=args.task_type)
-        candidates.append({"provider": provider, "eligible": eligible, "mode": mode, "reason": reason})
+        candidates.append({"provider": provider, "eligible": eligible, "mode": mode, "reason": mode if not eligible else reason, "detail": reason})
         if eligible:
             print(json.dumps({
                 "status": "selected",
@@ -400,7 +400,7 @@ def cmd_worktree_create(args: argparse.Namespace) -> int:
     if base not in path.parents:
         raise SystemExit("Refusing a worktree path outside the configured worktree directory.")
     branch = config.get("worktrees", {}).get("branchPrefix", "ai/") + slug
-    subprocess.run(["git", "check-ref-format", "--branch", branch], cwd=root, check=True)
+    subprocess.run(["git", "check-ref-format", "--branch", branch], cwd=root, check=True, stdout=subprocess.DEVNULL)
     if path.exists():
         raise SystemExit(f"Worktree path already exists: {path}")
     exists = subprocess.run(
@@ -426,7 +426,9 @@ def cmd_worktree_create(args: argparse.Namespace) -> int:
     if len(managed_paths) >= max_parallel:
         raise SystemExit(f"Parallel writer limit reached ({max_parallel}). Finish and remove a managed worktree before creating another.")
     base.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["git", "worktree", "add", "-b", branch, str(path), "HEAD"], cwd=root, check=True)
+    added = subprocess.run(["git", "worktree", "add", "-b", branch, str(path), "HEAD"], cwd=root, text=True, capture_output=True)
+    if added.returncode:
+        raise SystemExit(f"git worktree add failed: {added.stderr.strip() or added.stdout.strip()}")
     print(json.dumps({"worktree": str(path), "branch": branch, "status": "created"}, indent=2))
     return 0
 

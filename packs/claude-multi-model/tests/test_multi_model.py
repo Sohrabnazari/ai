@@ -17,6 +17,7 @@ CONFIG = {
         "grok-build": {"enabled": False, "adapter": "grok-cli", "command": "grok", "subscriptionVerified": False, "billingMode": "legacy-other-models", "allowedBillingModes": ["legacy-other-models"], "modelAliases": {"Neon High": {"verified": True, "modelId": "gemini-4-neon"}, "Carbon High": {"verified": True, "modelId": "gemini-4-carbon", "effort": "high"}}, "capabilities": ["implementation", "review", "debugging"]},
         "gemini": {"enabled": True, "adapter": "gemini-cli", "command": "gemini", "model": "auto", "subscriptionVerified": True, "billingMode": "google-ai-pro", "allowedBillingModes": ["google-ai-pro", "google-ai-ultra"]},
         "zai-manual": {"enabled": False, "adapter": "manual-zcode-handoff"},
+        "codex": {"enabled": False, "adapter": "codex-cli", "command": "codex"},
         "deepseek": {"enabled": False, "adapter": "unsupported-subscription"}
     },
     "worktrees": {"directory": ".claude/worktrees", "branchPrefix": "ai/"}
@@ -324,6 +325,8 @@ class MultiModelCliTests(unittest.TestCase):
             "capabilities": ["implementation", "review", "debugging"]
         })
         config_path.write_text(json.dumps(config))
+        subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "update test config"], cwd=self.root, check=True)
         self.cli("quota", "record", "--provider", "gemini", "--model", "auto",
                  "--task", "fallback-test", "--status", "exhausted",
                  "--remaining", "0", "--source", "test fixture")
@@ -349,6 +352,8 @@ class MultiModelCliTests(unittest.TestCase):
             "capabilities": ["implementation", "review", "debugging"]
         }
         config_path.write_text(json.dumps(config))
+        subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "update test config"], cwd=self.root, check=True)
         fake_codex = self.fake_bin / "codex"
         fake_codex.write_text(
             "#!/usr/bin/env python3\n"
@@ -396,6 +401,8 @@ class MultiModelCliTests(unittest.TestCase):
             "capabilities": ["review"]
         }
         config_path.write_text(json.dumps(config))
+        subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "update test config"], cwd=self.root, check=True)
         fake_codex = self.fake_bin / "codex"
         fake_codex.write_text("#!/usr/bin/env python3\nraise SystemExit(0)\n")
         fake_codex.chmod(0o755)
@@ -420,6 +427,8 @@ class MultiModelCliTests(unittest.TestCase):
             "allowedBillingModes": ["chatgpt-plan"], "capabilities": ["review"]
         }
         config_path.write_text(json.dumps(config))
+        subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "update test config"], cwd=self.root, check=True)
         self.cli("account", "attest", "--provider", "codex", "--plan-tier", "free", "--source", "chatgpt-settings-plan")
         doctor = json.loads(self.cli("doctor").stdout)
         codex = next(item for item in doctor["providers"] if item["provider"] == "codex")
@@ -443,6 +452,8 @@ class MultiModelCliTests(unittest.TestCase):
             "allowedBillingModes": ["chatgpt-plan"], "capabilities": ["review"]
         }
         config_path.write_text(json.dumps(config))
+        subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "update test config"], cwd=self.root, check=True)
         self.cli("quota", "record", "--provider", "codex", "--model", "auto",
                  "--task", "unknown-plan", "--status", "available",
                  "--remaining", "test fixture", "--source", "test fixture")
@@ -476,6 +487,8 @@ class MultiModelCliTests(unittest.TestCase):
             "capabilities": ["implementation", "review", "debugging"]
         }
         config_path.write_text(json.dumps(config))
+        subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "update test config"], cwd=self.root, check=True)
         fake_cursor = self.fake_bin / "cursor-agent"
         fake_cursor.write_text(
             "#!/usr/bin/env python3\n"
@@ -527,6 +540,8 @@ class MultiModelCliTests(unittest.TestCase):
             }
         }
         config_path.write_text(json.dumps(config))
+        subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "update test config"], cwd=self.root, check=True)
         fake_cursor = self.fake_bin / "cursor-agent"
         fake_cursor.write_text("#!/usr/bin/env python3\nraise SystemExit(0)\n")
         fake_cursor.chmod(0o755)
@@ -559,9 +574,12 @@ class MultiModelCliTests(unittest.TestCase):
             "capabilities": ["implementation", "review", "debugging"]
         }
         config_path.write_text(json.dumps(config))
+        subprocess.run(["git", "add", ".ai/multi-model.json"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "update test config"], cwd=self.root, check=True)
         fake_codex = self.fake_bin / "codex"
         fake_codex.write_text("#!/usr/bin/env python3\nraise SystemExit(0)\n")
         fake_codex.chmod(0o755)
+        self.cli("account", "attest", "--provider", "codex", "--plan-tier", "free", "--source", "chatgpt-settings-plan")
         self.cli("quota", "record", "--provider", "codex", "--model", "auto",
                  "--task", "locked-task", "--status", "available",
                  "--remaining", "test quota", "--source", "test fixture")
