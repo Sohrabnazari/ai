@@ -48,6 +48,14 @@ def bash(command: str) -> dict:
     return {"tool_name": "Bash", "tool_input": {"command": command}}
 
 
+def read(path: str) -> dict:
+    return {"tool_name": "Read", "tool_input": {"file_path": path}}
+
+
+def out(text: str) -> dict:
+    return {"tool_name": "Bash", "tool_response": text}
+
+
 def edit(path: str) -> dict:
     return {"tool_name": "Edit", "tool_input": {"file_path": path}}
 
@@ -77,6 +85,26 @@ CASES = [
     Case("block-destructive.sh", "allows rm of one file", bash("rm notes.txt"), 0),
     Case("block-destructive.sh", "does not match sudo inside another word", bash("echo sudoku"), 0),
     Case("block-destructive.sh", "allows a payload with no command", {"tool_name": "Bash", "tool_input": {}}, 0),
+    # protect-paths.sh: exit 2 for credential files, 0 otherwise.
+    Case("protect-paths.sh", "blocks reading .env", read(".env"), 2, "environment file"),
+    Case("protect-paths.sh", "blocks writing .env.production", edit(".env.production"), 2),
+    Case("protect-paths.sh", "blocks a nested .env via traversal", read("app/../.env"), 2),
+    Case("protect-paths.sh", "blocks a PEM key", read("certs/server.pem"), 2, "key or certificate"),
+    Case("protect-paths.sh", "blocks an SSH private key", read("/home/u/.ssh/id_ed25519"), 2),
+    Case("protect-paths.sh", "blocks AWS credentials", read("/home/u/.aws/credentials"), 2),
+    Case("protect-paths.sh", "allows .env.example", read(".env.example"), 0),
+    Case("protect-paths.sh", "allows an SSH public key name", read("id_ed25519.pub"), 0),
+    Case("protect-paths.sh", "allows ordinary source", edit("src/app.ts"), 0),
+    Case("protect-paths.sh", "allows a payload with no path", {"tool_name": "Read", "tool_input": {}}, 0),
+    Case("protect-paths.sh", "fails open on malformed JSON", "not json", 0),
+    # secret-scan.sh: exit 2 when tool output holds a credential-shaped string; never echoes the value.
+    Case("secret-scan.sh", "flags an AWS key ID", out("key AKIAIOSFODNN7EXAMPLE here"), 2, "AWS access key ID"),
+    Case("secret-scan.sh", "flags a GitHub token", out("t=ghp_" + "a" * 36), 2, "GitHub token"),
+    Case("secret-scan.sh", "flags a private key block", out("-----BEGIN RSA PRIVATE KEY-----\nabc"), 2, "private key block"),
+    Case("secret-scan.sh", "flags a secret inside a structured response", {"tool_response": {"stdout": "x AKIAIOSFODNN7EXAMPLE"}}, 2),
+    Case("secret-scan.sh", "allows ordinary output", out("total 4\nREADME.md"), 0),
+    Case("secret-scan.sh", "allows a short sk- string", out("sk-learn is a library"), 0),
+    Case("secret-scan.sh", "fails open on malformed JSON", "not json", 0),
     # Documented behavior, not a recommendation: unreadable input is allowed (the hook fails open).
     Case("block-destructive.sh", "fails open on malformed JSON", "not json", 0),
     Case("block-destructive.sh", "fails open on empty input", "", 0),

@@ -109,7 +109,7 @@ Claude ids in `packs/frontend/settings.json` are `sonnet`, `opus`, and `haiku`, 
 
 `providers/claude/settings/user.settings.json` is the user-scope example. `providers/claude/settings/project.settings.json` is the monorepo example. `copy-into.sh` does not merge those permission files.
 
-The user example allows routine git, Nx, npm, yarn, pnpm, Biome, and Docker commands. It asks before `git push` and `docker push`. `providers/claude/settings/hooks/block-destructive.sh` exits 2 for `rm -rf`, `git push --force`, `git reset --hard`, and `sudo`. The Cursor workflow and the Grok workflow use the same bans. They do not read `.env`, `secrets/`, `~/.aws`, or `~/.ssh`.
+The user example allows routine git, Nx, npm, yarn, pnpm, Biome, and Docker commands. It asks before `git push` and `docker push`. `providers/claude/settings/hooks/block-destructive.sh` exits 2 for `rm -rf`, `git push --force`, `git reset --hard`, and `sudo`. The Cursor workflow and the Grok workflow use the same bans. `protect-paths.sh` exits 2 on `Read`, `Edit`, `Write` and `MultiEdit` of `.env*` (not `.env.example`), key and certificate files, SSH private keys, `~/.aws/credentials`, `.netrc` and `.pgpass`; `PROTECTED_PATHS` adds a regular expression. `secret-scan.sh` warns, without echoing the value, when `Bash` or `Read` output holds a credential-shaped string. The Cursor and Grok workflows do not have these two hooks.
 
 Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, `SUPERPOWERS_DISABLE_TELEMETRY`.
 
