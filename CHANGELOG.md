@@ -1,9 +1,9 @@
-## Unreleased — Laravel database performance skill
+## Unreleased — Authentication and authorization engineering skill
 
-- Added a reusable Laravel guide for numeric video dimensions/duration, deterministic sorting, independent short/long limits, index selection, EXPLAIN-based verification, and safe migration/backfill sequencing.
-- Added the installable `laravel-database-performance` skill and registered it for provider-independent skill discovery.
-- Reused the existing Production Engineering Database Engineer/Database Architect roles; no duplicate role, backend pack, database runtime, or application code was added.
-- Documentation and skill guidance only; no Laravel application migration, benchmark, production index, or runtime implementation is claimed.
+- Added a reusable, installable authentication/authorization skill and bundled blueprint for first-party login, OAuth 2.0/OIDC, JWT and opaque tokens, refresh-token rotation, Redis/session state, scopes, RBAC, ACL, ABAC, ReBAC, HTTP semantics, and service identity.
+- Added framework guidance for pure PHP, Laravel, NestJS, Hono/Bun, Next.js 15, and microservices, with explicit runtime-verification requirements.
+- Added threat-model, implementation-phase, negative-test, acceptance, rollback, and independent-review contracts for future agents.
+- Documentation/skill only; no application auth runtime, cryptographic implementation, Redis integration, or deployment is claimed.
 
 ## Unreleased — Design interview policy alignment
 
