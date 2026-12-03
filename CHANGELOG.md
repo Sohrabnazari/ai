@@ -1,5 +1,10 @@
-## Unreleased — Effect-TS contract-first TypeScript architecture
+## Unreleased — Code quality as the AI-throughput constraint
 
+- Extended the existing design-first playbook with explicit guidance on changeability, software entropy, feedback-limited implementation batches, testability through cohesive modules, interface-first delegation, and risk-scaled implementation review.
+- Added future-agent acceptance criteria and measurement guidance for feedback latency, escaped defects, rework, cross-module impact and review findings.
+- Reused the existing glossary, TDD, module-design, review and Engineering OS/Hub contracts; no new skill, agent, orchestrator, runtime or quality-scoring service was introduced.
+- Documentation-only. The supplied subtitle transcript did not identify the speaker, talk title or source URL; no attribution has been invented, and no productivity improvement is claimed.
+## Unreleased — Effect-TS contract-first TypeScript architecture
 - Added an optional implementation guide based on the supplied video subtitles, covering explicit typed success/error/dependency channels, shared contracts for HTTP API/RPC/MCP/CLI, reusable database and application services, structured provider-independent AI operations, frontend error handling, and durable long-running work.
 - Registered the guide in the Production Engineering pack and linked it from the root README, pack README, backend-stack skill, and discussion-to-implementation map.
 - Added adoption gates: preserve existing stacks by default, require an ADR and a measured vertical slice, verify exact Effect/runtime versions, and reuse canonical platform authentication, task, provider-routing, and orchestration owners.
