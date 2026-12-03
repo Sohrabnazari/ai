@@ -1,3 +1,11 @@
+## Unreleased — Creative motion-design workflow for Media Production
+
+- Added an implementation-ready transcript-to-edit-to-design-system-to-code-animation-to-human-review workflow to the existing Media Production pack.
+- Extended the existing media-production skill and pack manifest; no new skill, language profile, orchestrator, renderer, transcription integration, or external dependency was introduced.
+- Reused existing FFmpeg frame extraction, media evidence, Engineering OS approvals, provider routing, and Review Loop ownership.
+- Documented timestamped revision-bound feedback, project-scoped design-system learning, skill promotion through reviewed PRs, and Persian/Arabic RTL verification.
+- Documentation and skill guidance only. No local Brain/AI installation, media runtime, third-party skill, or production render was executed.
+
 ## Unreleased — AI OS action tags
 
 - Added `registry/action-tags.json` and its schema: action tags (web-frontend, web-design, backend, fullstack, ai-agents, video-editing, short-form-social, personal-brand, learning, ai-os-core) mapped to existing packs and skills, with explicit gaps and an evidence-gated language support list.
