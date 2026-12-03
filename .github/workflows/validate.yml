@@ -18,13 +18,18 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
+      - name: Check out the commit (no marketplace actions; the repository allows local actions only)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git remote add origin "${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY}.git"
+          git -c "http.extraheader=AUTHORIZATION: bearer ${TOKEN}" fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q --detach FETCH_HEAD
+      - name: Show interpreter versions
+        run: |
+          python3 --version
+          if command -v node >/dev/null 2>&1; then node --version; else echo "node not installed"; fi
       - name: Test portable machine profile and export/import
         run: python3 tests/machine/test_machine.py
       - name: Test cross-platform machine bootstrap planning and safety
@@ -45,7 +50,6 @@ jobs:
         run: python3 -m unittest tests/providers/test_hook_selftest.py -v
       - name: Validate capability pack manifests
         run: python3 tests/packs/validate.py
-
       - name: Validate distributable skill registry
         run: python3 tests/skills/validate_registry.py
       - name: Test the review-loop scope guard
@@ -55,7 +59,13 @@ jobs:
       - name: Test the agent skills catalog
         run: python3 -m unittest tests/packs/test_skills_catalog.py -v
       - name: Test the task ledger pane view model
-        run: node --test tests/providers/mods/task-ledger-view.test.ts
+        run: |
+          # Type stripping for .ts needs Node >= 22.18 (or >= 23.6).
+          if command -v node >/dev/null 2>&1 && node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=18)?0:1)'; then
+            node --test tests/providers/mods/task-ledger-view.test.ts
+          else
+            echo "::warning::Skipping node --test tests/providers/mods/task-ledger-view.test.ts: needs Node >= 22.18 with TypeScript type stripping"
+          fi
       - name: Test Global Brain contracts
         run: python3 -m unittest tests/platform/test_brain_contracts.py -v
       - name: Test agent intelligence contracts
@@ -76,8 +86,25 @@ jobs:
         run: python3 tests/platform/validate_agent_intelligence.py
       - name: Validate Claude subscription orchestration contracts
         run: python3 tests/platform/validate_claude_orchestration.py
-
       - name: Validate offline Claude account entitlement snapshot
         run: python3 tools/claude_entitlements.py registry/claude-account-entitlement-snapshot.example.json
       - name: Test Claude account entitlement policy and privacy
-        run: python3 tests/machine/test_claude_entitlements.py
+        run: python3 -m unittest tests/machine/test_claude_entitlements.py -v
+      - name: Validate routing schemas split (cost, Claude, provider)
+        run: python3 -m unittest tests/platform/test_routing_schema_split.py -v
+      - name: Validate cost-aware routing policy
+        run: python3 tests/platform/validate_cost_routing.py
+      - name: Validate provider routing contracts
+        run: python3 tests/platform/validate_provider_routing.py
+      - name: Validate capability routing and handoff contracts
+        run: python3 tests/routing/validate_contracts.py
+      - name: Validate Brain agent workforce
+        run: python3 tests/platform/validate_brain_workforce.py
+      - name: Validate Claude efficiency contracts
+        run: python3 tests/platform/validate_claude_efficiency.py
+      - name: Validate personal visibility operations
+        run: python3 tests/platform/validate_personal_visibility_operations.py
+      - name: Validate account entitlement eligibility contracts
+        run: python3 tests/platform/validate_account_entitlements.py
+      - name: Test Claude entitlement tool
+        run: python3 -m unittest tests/machine/test_claude_entitlement.py -v
