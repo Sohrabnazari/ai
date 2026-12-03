@@ -143,3 +143,27 @@ Direct agent synchronization is optional. Start with copy/paste feedback. If MCP
 WhisperFlow is a personal dictation product, not a project skill or template dependency. Do not add it to a project manifest or require team members to use it. Review its current privacy, retention, platform and pricing terms independently.
 
 For the engineering workflow, use [the outcome-first delivery and visual-feedback guide](docs/outcome-first-delivery-and-visual-feedback.md). No external candidate is installed by these instructions.
+
+
+## Matt Pocock Skills — optional external workflow package
+
+The full assessment, skill-to-platform mapping, provider compatibility, safety boundaries and future validation plan are in [docs/matt-pocock-skills-adoption.md](docs/matt-pocock-skills-adoption.md).
+
+The upstream package is optional. Its 27 skills overlap with the design-first workflow and Review Loop already in this kit. Do not install all skills by default. For selective installation, use only the procedures needed by the target project:
+
+```bash
+# Example: domain interview and glossary/ADR support
+npx skills@latest add mattpocock/skills --skill grill-with-docs --skill grilling --skill domain-modeling -a claude-code
+
+# Example: independent review and PR explanation
+npx skills@latest add mattpocock/skills --skill code-review --skill pr -a claude-code
+
+# Example: governed session retrospective
+npx skills@latest add mattpocock/skills --skill retro -a claude-code
+```
+
+For the full native plugin, use the upstream provider-specific commands in its [official README](https://github.com/mattpocock/skills#installation-30-second-setup). Do not combine the full plugin with selective Skills CLI installation in the same agent.
+
+Do not run `setup-matt-pocock-skills` automatically. It can configure tracker labels and create project docs. First inspect the target project's existing tracker and map it to the canonical Engineering OS authority.
+
+This package adds no programming language or framework support. Use [the technology capability map](docs/technology-capability-map.md) and `technology-stack-discovery` for language/framework selection and evidence.
