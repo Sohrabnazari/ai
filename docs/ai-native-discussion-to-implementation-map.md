@@ -593,3 +593,12 @@ These are expected benefits, not measured outcomes. A single bounded project pil
 
 **Implementation boundary:** documentation and contracts only. No graph extraction worker, graph database, query API, agent runtime or productivity gain is claimed.
 
+
+
+## Performance engineering and backend load testing
+
+The RealEstateHub load-testing discussion is captured in [Performance engineering and HTTP load testing](performance-engineering-and-load-testing.md) and the installable `performance-engineering` skill. Reuse the existing Production Engineering pack, observability policy, task contracts and independent review workflow; do not create a second benchmark runtime or monitoring stack.
+
+The guide standardizes workload design across wrk (closed-loop concurrency), Autocannon (concurrency/pipelining) and k6 (arrival-rate workloads), and requires response validation, successful 2xx RPS, latency percentiles, error/drop accounting, generator headroom and server saturation evidence. It also records the Laravel/Docker/Nginx/PHP-FPM/WSL2 lessons, including invalid high-RPS error benchmarks and unsafe blind worker/kernel tuning.
+
+**Future-agent action:** audit the target project and existing observability before creating scripts; implement only missing benchmark templates/adapters, start with synthetic or isolated targets, and require approval for production stress tests. This contribution is documentation and skill only; it does not claim an implemented load-test runner or measured application improvement.
