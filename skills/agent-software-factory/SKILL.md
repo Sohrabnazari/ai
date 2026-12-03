@@ -1,0 +1,33 @@
+---
+name: agent-software-factory
+description: Run backlog tickets through a sandboxed spec, build, parallel review, rework and approve/merge pipeline with AFK agents in isolated worktrees, using markdown job state and risk-based human escalation.
+---
+
+# Agent software factory
+
+Read `docs/afk-agents-and-software-factory.md` first. This skill is a recipe, not a new orchestrator: Engineering OS owns task state, approvals and evidence.
+
+## Preconditions (fail closed)
+- Run inside a sandbox (container or equivalent). Never bypass permissions on a bare host.
+- Clean working tree, a dedicated branch or git worktree per job, one writer per file.
+- Secrets only in an untracked env file; token scoped to the repository.
+- Owner approval recorded for paid API use and for any auto-merge.
+
+## Pipeline
+1. **Intake:** pick only tickets carrying the factory label and not blocked. A planner emits a JSON plan of unblocked tickets.
+2. **Spec:** a spec writer produces acceptance criteria and risks into the job file.
+3. **Build:** one builder per ticket, test-first, in its own worktree.
+4. **Review:** parallel narrow reviewers (security, UX, UI, code, project standards), ideally including a different model. At most two rework rounds, then escalate.
+5. **Approve:** an approver merges only when reviews pass, the diff matches the spec and no escalation rule fires. Otherwise status is `needs-human` with the reasons.
+6. **Merge:** a merger agent combines branches, resolves conflicts, runs checks, links and closes the ticket.
+
+## Job state (markdown, one folder per job, untracked or backed up)
+`backlog.md`, `<job>/spec.md`, `<job>/build.md`, `<job>/reviews/<role>.md`, `<job>/decision.md`. Status values: `queued`, `spec`, `building`, `review`, `rework`, `approved`, `merged`, `needs-human`. Bookkeeping files must never block a merge.
+
+## Escalate to a human always
+Auth and access control, billing, data migrations, cache or index invalidation, dependency or CI changes, reviewer disagreement, failing or missing tests.
+
+## Measure
+Accepted tasks, rework rounds, escalation rate and reasons, cost per accepted task, escaped defects. Compare against a single-agent baseline before expanding concurrency.
+
+Orchestrator should be the strongest available model; sub-agents may use cheaper models. Check current provider terms before using a subscription for unattended automation.

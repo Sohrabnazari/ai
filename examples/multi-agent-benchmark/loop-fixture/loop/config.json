@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "max_iterations": 30,
+  "max_attempts_per_task": 3,
+  "iteration_timeout_minutes": 30,
+  "cost_cap_usd": 20,
+  "allowed_commands": [
+    "npm test",
+    "npm run lint",
+    "git commit"
+  ],
+  "verification_commands": [
+    "npm run lint",
+    "npm test"
+  ],
+  "branch": "loop/benchmark",
+  "stop_on": [
+    "budget",
+    "attempt_limit",
+    "missing_verification",
+    "out_of_scope_change"
+  ]
+}

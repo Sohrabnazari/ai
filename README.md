@@ -83,6 +83,10 @@ After `review-loop`, fill `tickets/PROJECT.md` from that checkout:
 - The default branch is the branch `origin/HEAD` points at.
 - A linked worktree opens the agent in that directory. A normal clone uses `claude --worktree <branch>`.
 
+## Install by action tag
+
+Pick what you are doing and install the matching packs: `python3 installer/manage.py plan /path/to/project @fullstack @ai-os-core` (list tags with `manage.py tags`). Tags cover web frontend and design, backend, fullstack, AI agents, video editing, short-form social, personal brand and learning, with honest gaps. See [docs/ai-os-action-tags.md](docs/ai-os-action-tags.md).
+
 ## Workflow
 
 Brainstorm, write the plan, implement, test-driven development, review, one worktree per ticket, then finish the branch.
@@ -124,6 +128,7 @@ npx skills add Sohrabnazari/ai --skill technology-stack-discovery -y -a claude-c
 npx skills add Sohrabnazari/ai --skill performance-engineering -y -a claude-code
 npx skills add Sohrabnazari/ai --skill hono-bun-microservices -y -a claude-code
 npx skills add Sohrabnazari/ai --skill authentication-authorization-engineering -y -a claude-code
+npx skills add Sohrabnazari/ai --skill capability-builder -y -a claude-code
 npx skills add Sohrabnazari/ai --skill english-coach -y -a claude-code
 ```
 
@@ -154,11 +159,13 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [TypeScript service stack: Bun, Hono, Next.js, PostgreSQL, Redis and observability](packs/production-engineering/guides/typescript-service-stack.md)
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
 - [Action-tagged cross-domain AI OS composition](docs/action-tag-driven-ai-os-composition.md) — extensible action tags, AI-callable execution contracts, specialist bot teams, portable provider adapters and cross-domain project/workspace workflows.
+- [Claude Code: 32 workflow techniques mapped to AI-native engineering](docs/claude-code-32-techniques-engineering-mapping.md)
 - [Skills and plugins catalog](docs/skills-and-plugins-catalog.md)
 - [LLM Wiki: governed knowledge compounding](docs/llm-wiki-knowledge-compounding.md)
 - [GraphRAG for the Global and Project Brain](docs/ai-native-graphrag-architecture.md)
 - [Claude Code event-driven MCP automation](docs/claude-code-event-driven-mcp-automation.md)
 - [AI-native discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
+- [Agent harness engineering](docs/agent-harness-engineering.md)
 - [Claude Code memory systems and Second Brain integration](docs/claude-code-memory-and-second-brain-integration.md)
 - [GraphRAG Brain retrieval architecture](docs/graphrag-brain-retrieval.md)
 - [AI-native GraphRAG architecture](docs/ai-native-graphrag-architecture.md)
@@ -299,6 +306,8 @@ python3 tests/machine/test_claude_mcp_compatibility.py
 ~~~
 
 No live server protocol negotiation is claimed. Keep server versions pinned before team-wide rollout, keep secrets out of shared configuration, and do not enable global legacy negotiation.
+
+The follow-up [MCP server skills and extensions adoption specification](docs/mcp-server-skills-and-extensions-adoption.md) defines safe use of server-provided skills, long-running Tasks, MRTR elicitation, provenance, permission boundaries, and staged rollout. It extends the existing architecture; it does not add another skill registry or task store.
 
 ## AI Native Engineering Control Plane
 
