@@ -163,6 +163,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Implementation boundaries](docs/platform-implementation-boundaries.md)
 - [Machine-readable roadmap](registry/platform-roadmap.json)
 - [Brain taxonomy and scope policy](docs/brain-taxonomy.md)
+- [Workspace-wide Agent and Brain integration](docs/workspace-agent-brain-integration.md) — physical Code/Brain separation, Obsidian role, and scoped RAG ingestion.
 - [GraphRAG for the Global Brain and Project Brains](docs/graphrag-brain-retrieval.md)
 - [Canonical task state machine](docs/task-state-machine.md)
 
