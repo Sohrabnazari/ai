@@ -14,8 +14,8 @@ Use this skill for backend architecture, runtime/framework selection, database/c
 3. Read the production-engineering pack's `guides/backend-architecture-fundamentals.md`.
 4. Read `packs/production-engineering/guides/typescript-service-stack.md` (or the installed `.ai/vendor/packs/production-engineering/guides/typescript-service-stack.md`) for Bun/Hono/Next.js/PostgreSQL/Redis/Drizzle/Winston/Sentry/Docker reference decisions.
 5. For projects considering Effect, read `packs/production-engineering/guides/effect-typescript-contract-first-stack.md`. Treat it as an optional profile; do not combine Effect with the existing Hono/NestJS stack or migrate a working service without an approved ADR.
-5. Check official documentation for the exact installed versions before using runtime-sensitive APIs. Treat examples as templates, not proof of compatibility.
-6. Select specialist skills using the composition rules below; do not load every related skill for every task.
+6. Check official documentation for the exact installed versions before using runtime-sensitive APIs. Treat examples as templates, not proof of compatibility.
+7. Select specialist skills using the composition rules below; do not load every related skill for every task.
 
 ## Skill composition and ownership
 
