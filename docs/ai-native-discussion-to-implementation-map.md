@@ -593,3 +593,54 @@ These are expected benefits, not measured outcomes. A single bounded project pil
 
 **Implementation boundary:** documentation and contracts only. No graph extraction worker, graph database, query API, agent runtime or productivity gain is claimed.
 
+## 1. NestJS + BullMQ background processing and durable batch operations
+
+### Discussion and reusable capability
+
+The account-blocking example uses a NestJS multipart endpoint to accept a common operation amount and an Excel list of account identifiers, then delegates per-account work to BullMQ workers backed by Redis. Expected business outcomes include blocked, insufficient funds and missing account; infrastructure failures must remain distinguishable and retryable only when safe.
+
+### Existing owners to reuse
+
+- `docs/frontend-engineering/technology-capability-catalog.md` and `skills/technology-stack-discovery` own evidence-based stack discovery and capability selection.
+- `packs/production-engineering/guides/backend-architecture-fundamentals.md` owns framework-neutral layering, use cases, dependency injection and transaction concepts.
+- `packs/production-engineering/agents/backend-developer.md` owns backend implementation responsibilities and completion evidence.
+- Existing Agent Intelligence and Engineering OS contracts own skill selection, task scope, ownership, approvals and verification evidence.
+- The target application's database remains authoritative for business state. Redis/BullMQ does not become a second task ledger or financial record store.
+
+No existing BullMQ-specific skill or NestJS background-processing implementation was found in the audited skill registry or repository search. Existing backend fundamentals and the Hono/Bun microservices skill are adjacent guidance, not substitutes for NestJS's DI and processor integration.
+
+### Engineering benefits
+
+- Keeps HTTP request latency independent from long-running batch work.
+- Separates API intake, queue transport, business use cases and persistence.
+- Uses Nest dependency injection consistently in API and worker processes.
+- Makes partial batch completion explicit and reportable.
+- Prevents duplicate financial effects after queue redelivery or worker crashes.
+- Protects balance invariants under concurrent requests.
+- Gives agents a repeatable test and operational checklist for asynchronous workloads.
+
+These are design benefits; no performance or production reliability improvement is claimed without a target-project pilot and measurements.
+
+### Future-agent implementation sequence
+
+1. Discover the target's NestJS, `@nestjs/bullmq`, BullMQ, Redis, database and ORM versions; inspect current module, transaction and deployment patterns.
+2. Confirm the business meaning of available/blocked balance, currency and precision, account identity, operator authorization, approval and audit requirements.
+3. Define batch/item states, stable operation IDs, uniqueness constraints, durable reports and retry classification.
+4. Implement DTO/file validation and spreadsheet parsing; persist accepted batch/items before queueing.
+5. Use Nest's BullMQ integration (`BullModule`, `@InjectQueue`, `@Processor`, `WorkerHost`) when compatible; inject the application use case rather than manually constructing it.
+6. Make account changes atomic with ledger/audit writes and database-enforced idempotency. Use integer minor units or a decimal type for money.
+7. Add bounded concurrency, retry/backoff, recovery/reconciliation, status/report APIs and privacy-safe observability.
+8. Verify malformed uploads, duplicate rows/jobs, insufficient balances, transaction rollback, concurrent operations, worker crashes, Redis/database outages and report authorization.
+9. Obtain independent code/security review and human approval before any real financial operation or production rollout.
+
+### Acceptance evidence
+
+- Every accepted row has one durable terminal or retry-pending state.
+- Insufficient-funds outcomes do not mutate balances and are not retried.
+- Duplicate delivery cannot apply a second financial effect.
+- Concurrent processing cannot violate account balance invariants.
+- Batch reports survive Redis cleanup and process restarts.
+- Actual commands, versions, exit codes, test reports, review findings and residual risks are recorded.
+
+**Implementation boundary:** the generic repository contains reusable skill and specification material only. Do not add application code, real account data, credentials, production configuration or banking-specific project folders here. Runtime implementation belongs in the target application repository and remains not started by this documentation change.
+
