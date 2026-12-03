@@ -35,17 +35,16 @@
       "id": "web-design",
       "name": "Web and UI design delivery",
       "domain": "design",
-      "status": "partial",
+      "status": "available",
       "packs": [
-        "frontend"
+        "frontend",
+        "design-system"
       ],
       "skills": [
-        "frontend-workflow"
+        "frontend-workflow",
+        "design-system"
       ],
-      "gaps": [
-        "design-system and visual QA pack (tokens, accessibility, responsive audit)",
-        "Figma/handoff contract"
-      ]
+      "gaps": []
     },
     {
       "id": "backend",
