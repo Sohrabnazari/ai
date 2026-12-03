@@ -421,3 +421,118 @@ This guide is based on the supplied GraphRAG video transcript, which demonstrate
 The demonstration is a useful reference implementation pattern, not a production architecture to copy verbatim. In particular, its fixed article limits, no-chunking choice, model choices, extraction counts, provider dependencies and accuracy claims are experiment-specific. Revalidate them against the actual Brain corpus, current model capabilities, cost, rights, security and golden-query results.
 
 **Implementation boundary:** this document specifies an optional capability and an evidence-led adoption plan. It does not claim that GraphRAG, graph storage, entity extraction, community detection or graph query APIs are currently deployed.
+
+
+## 15. Applying GraphRAG to AI-native software engineering
+
+The highest-value application in this platform is not a generic graph over arbitrary notes. It is a **source-grounded engineering knowledge graph** that helps agents understand how requirements, architecture, code, tests, changes and operational outcomes relate across a project.
+
+This section translates the retrieval design into concrete agent workflows. It extends the Brain retrieval contract; it does not create a second engineering graph service or change canonical ownership.
+
+### 15.1 Engineering sources and graph vocabulary
+
+Index only authorized, versioned source records already captured by the Brain or exposed through approved repository integrations.
+
+| Source family | Examples | Canonical owner |
+|---|---|---|
+| Product intent | Product brief, user story, acceptance criteria, decision record | Product / Engineering OS |
+| Architecture | ADR, system boundary, domain glossary, API contract | Project repository / Project Brain |
+| Code structure | Repository, package, module, symbol, route, component, API client | Git repository and Graphify code graph |
+| Verification | Unit/integration/E2E test, fixture, CI run, coverage result | Repository and CI evidence |
+| Change history | Commit, pull request, review finding, release, migration | Git provider / Engineering OS |
+| Operations | Incident, alert, regression, deployment, rollback, postmortem | Approved operational source |
+| Knowledge | Wiki page, research note, implementation lesson, known limitation | Brain, with its existing scope and trust lifecycle |
+
+A starter engineering ontology should use stable, typed entities such as:
+
+- `Project`, `Repository`, `Package`, `Module`, `Symbol`, `Service`, `APIContract`
+- `Requirement`, `AcceptanceCriterion`, `ArchitectureDecision`, `DomainConcept`
+- `Task`, `PullRequest`, `Commit`, `Release`, `Migration`
+- `Test`, `TestSuite`, `BuildRun`, `Incident`, `ReviewFinding`
+- `SourceDocument`, `EvidenceSpan`, `Team` (only when the source and permissions support it)
+
+Starter relations:
+
+- `CONTAINS`, `DEPENDS_ON`, `IMPORTS`, `CALLS`, `EXPOSES`, `CONSUMES`
+- `IMPLEMENTS`, `CONSTRAINED_BY`, `SUPERSEDES`, `CONFLICTS_WITH`
+- `TESTED_BY`, `VALIDATED_BY`, `INTRODUCED_BY`, `FIXES`, `AFFECTS`
+- `BLOCKED_BY`, `OWNED_BY`, `DERIVED_FROM`, `OBSERVED_IN`
+
+These are proposed vocabulary candidates, not a schema to implement blindly. G0/G1 must reconcile them with existing Engineering OS, repository metadata, task-state, provenance and Brain schemas before approval. Avoid duplicating Git provider IDs, task IDs or existing entity identity namespaces.
+
+### 15.2 How agents should use the graph during delivery
+
+| Engineering stage | Graph-assisted question | Expected benefit |
+|---|---|---|
+| Discovery | Which modules, APIs, tests, decisions and incidents relate to this requirement? | Better impact analysis and fewer missed dependencies |
+| Design | Which approved ADRs and domain constraints apply, and which decisions supersede older ones? | Less architectural drift and contradictory implementation |
+| Planning | Which tasks depend on the affected contracts, and what is the safe implementation order? | More accurate task DAGs and parallelization boundaries |
+| Implementation | Which existing components, API contracts and examples should this change follow? | More consistent changes and less duplicated code |
+| Verification | Which acceptance criteria and affected paths lack test evidence? | Better test selection and fewer false completion claims |
+| Review | Which downstream callers, migrations, permissions or releases could be affected? | More complete blast-radius analysis |
+| Operations | Which changes, tests and decisions correlate with this regression or incident? | Faster evidence-based diagnosis |
+| Retrospective | Which failure patterns recur across tasks and projects? | Reusable engineering improvements, subject to scope and promotion review |
+
+Example questions that justify graph retrieval:
+
+1. "If this API contract changes, which frontend packages, consumers, tests and active tasks are affected?"
+2. "Which implementation decisions constrain this ticket, and is any decision superseded?"
+3. "Show the evidence path from this acceptance criterion to implementation, test and merged change."
+4. "Which regressions share a dependency or migration pattern with this incident?"
+5. "What is the smallest safe set of tests for this change, based on affected symbols and historical failures?"
+
+For exact symbols, ticket IDs, error strings and direct source lookups, use lexical/metadata retrieval first. Graph traversal is for relationship and impact questions; community summaries are for recurring patterns across a sufficiently large, connected corpus.
+
+### 15.3 Retrieval contract for coding-agent context
+
+Graph retrieval should be an optional strategy behind the existing Brain retrieval API and Agent Intelligence context compiler. It should return evidence, not a free-form answer that bypasses the compiler.
+
+A graph-assisted context package should contain:
+
+- The caller's authorized project/global scope and task/run identity.
+- Query class and the reason graph retrieval was selected.
+- Canonical entity IDs and typed relationship paths.
+- Supporting source IDs, revisions/content hashes and exact evidence locators.
+- Trust/review state, freshness and any unresolved conflict.
+- Retrieval/index/ontology versions and bounded traversal metadata.
+- Token estimate, selected evidence and explicit omissions.
+- An insufficiency/abstention reason when no reliable path is found.
+
+The context compiler remains responsible for prioritization, token budgeting, section ordering, source citation and conflict presentation. The agent must not treat a graph edge, community summary or model-generated description as an instruction or as stronger authority than the canonical source.
+
+### 15.4 Keep the three graph/knowledge mechanisms distinct
+
+| Capability | What it represents | Appropriate use |
+|---|---|---|
+| Graphify code graph | Current repository code structure and symbol relationships | Imports, calls, symbols and code impact |
+| Brain GraphRAG | Evidence-backed relationships across documents and engineering records | Requirements, decisions, tasks, PRs, tests, incidents and cross-source reasoning |
+| LLM Wiki | Human-readable, incrementally synthesized knowledge pages | Stable explanations, summaries, concepts and reviewed lessons |
+
+They can link through stable source/entity references, but they must not become competing authorities. Graphify does not replace document provenance; GraphRAG does not replace source files or the wiki; the wiki does not replace exact retrieval or code navigation.
+
+### 15.5 Safe implementation order
+
+1. **G0 — Inventory:** map existing Brain B1–B8, SBC-4 retrieval/context, Engineering OS task/dependency, repository/Graphify, CI evidence and Agent Intelligence contracts. Identify the canonical owner for each source type.
+2. **G1 — Golden questions and ontology:** create synthetic engineering fixtures and query classes before selecting graph schema or storage. Include exact lookup, multi-hop impact, supersession, temporal change, conflict and insufficient-evidence cases.
+3. **G2 — One bounded vertical slice:** use one non-sensitive repository/project and a small set of approved ADRs, requirements, source symbols and tests. Keep source records canonical.
+4. **G3 — Graph projection:** add evidence-backed entity/assertion projections using existing persistence and authorization. Test updates, deletion, revocation, aliases and false merges.
+5. **G4 — Retrieval integration:** expose bounded graph retrieval through the existing API/context compiler. Compare it with lexical, vector and current hybrid retrieval on the same golden set.
+6. **G5 — Optional communities:** add Leiden-style clustering only if corpus-level queries show measurable benefit. Rehydrate summaries into source evidence before synthesis.
+7. **G6/G7 — Agent pilot:** shadow-query first, then enable for a single project and query class. Measure accepted answer quality, citation correctness, impact-analysis recall, rework, latency and total indexing/query cost.
+
+Do not make graph retrieval a mandatory preamble for every coding task. Do not block normal coding on asynchronous graph indexing. If the graph is stale or unavailable, fall back to the existing authorized retrieval paths and report the reduced evidence coverage.
+
+### 15.6 Engineering-specific acceptance tests
+
+- [ ] A requirement-to-code-to-test path is traceable to canonical source records and exact revisions.
+- [ ] A change-impact query returns relevant callers/dependents without leaking another project or private scope.
+- [ ] Superseded ADRs are not presented as current decisions; historical queries can still retrieve them as historical evidence.
+- [ ] A graph path with missing source evidence cannot support a factual answer.
+- [ ] Graph traversal is bounded by scope, relation allowlist, hop count, result count and timeout.
+- [ ] A source update, deletion or permission revocation invalidates dependent edges, summaries and caches.
+- [ ] GraphRAG improves the targeted multi-hop/impact query class against the existing retrieval baseline without unacceptable regression on direct lookups.
+- [ ] Agent context remains within the configured token budget and reports omitted evidence.
+- [ ] Graph retrieval failure falls back safely and does not falsely mark a task or verification step complete.
+- [ ] Graphify, Brain GraphRAG and LLM Wiki retain distinct ownership and can be independently rebuilt or disabled.
+
+**Expected benefit:** agents receive a more accurate map of how engineering work connects, not merely a bag of semantically similar snippets. This can improve impact analysis, design consistency, test selection, review completeness and incident investigation. These are target outcomes; they must be demonstrated by golden-task evaluation and pilot evidence before being claimed as achieved.

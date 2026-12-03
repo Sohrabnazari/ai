@@ -1,10 +1,18 @@
+## Unreleased — Design interview policy alignment
+
+- Reconciled the design-first interview guidance: batch independent questions at the current decision frontier, but ask sequentially when answers are dependent or a high-impact trade-off needs focused discussion.
+- Clarified numbered response handling, recommendation acceptance, assumption visibility, and frontier recomputation so agents do not treat ambiguous replies as approval.
+- Added explicit reuse guidance for the existing `supervised-feature-development`, `review-loop`, and frontend-specific workflow skills; no new skill or registry was introduced.
+- Documentation-only; no runtime behavior or test result is claimed.
+
 # Changelog
 
-## Unreleased — Autonomous Research engineering specification
+## Unreleased — GraphRAG for AI-native engineering context
 
-- Added a repository-audited specification for bounded hypothesis-driven software optimization, including protected evaluation, isolated Git experiments, statistical validity, budgets, recovery and human approval.
-- Explicitly reuses the existing multi-agent benchmark harness and platform state owners; the iterative Auto Research controller remains proposed and is not implemented.
-- Linked the guide from the README and discussion-to-implementation map.
+- Extended the canonical GraphRAG guide with an engineering ontology and source mapping for requirements, ADRs, repository structure, tasks, pull requests, tests, releases and incidents.
+- Added agent-lifecycle use cases for discovery, design, planning, implementation, verification, review and incident analysis, plus a provenance-bearing context-compiler contract.
+- Clarified the distinct ownership of Graphify code graphs, Brain GraphRAG and the LLM Wiki; added a bounded, golden-query-gated implementation order.
+- Updated the discussion-to-implementation map and README navigation; removed the redundant duplicate GraphRAG architecture document. Documentation only; no runtime or measured engineering benefit is claimed.
 
 ## Unreleased — Claude parallel max: sub-agent fan-out and agent teams
 
