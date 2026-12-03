@@ -1,3 +1,10 @@
+## Unreleased — Hono + Bun microservices engineering skill
+
+- Added a reusable implementation blueprint for Hono, TypeScript, Bun, service RPC, PostgreSQL ownership and migrations, Redis-backed rate limiting, TLS/mTLS, Docker Alpine, health checks and observability.
+- Added the installable `hono-bun-microservices` skill and registered it for future agent discovery.
+- Explicitly corrected unsafe/inaccurate sample assumptions: Hono RPC is not gRPC, Bun/gRPC compatibility requires a spike, migrations run as a one-shot release job, payment money uses exact decimal storage, and Redis limits must be atomic.
+- Documentation and skill instructions only; no application runtime, dependency, infrastructure or deployment implementation is included.
+
 ## Unreleased — Design interview policy alignment
 
 - Reconciled the design-first interview guidance: batch independent questions at the current decision frontier, but ask sequentially when answers are dependent or a high-impact trade-off needs focused discussion.
