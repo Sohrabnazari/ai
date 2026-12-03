@@ -20,7 +20,7 @@ from typing import Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-import account_entitlements as inventory_tools  # noqa: E402
+import account_entitlement_inventory as inventory_tools  # noqa: E402
 
 PROVIDERS = {
     "openai": {"product": "ChatGPT / Codex", "commands": ["codex"]},

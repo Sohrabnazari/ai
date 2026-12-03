@@ -23,10 +23,10 @@ class EntitlementError(ValueError):
     pass
 
 
-def assessment(plan: str, status: str, cli_available: bool) -> str:
+def assessment(plan: str, status: str, cli_available: bool, plan_source: str = "unknown") -> str:
     if plan == "free" or status == "inactive":
         return "blocked"
-    if plan in {"pro", "max", "team", "enterprise"} and status == "active" and cli_available:
+    if plan in {"pro", "max", "team", "enterprise"} and status == "active" and cli_available and plan_source in {"operator_attested", "admin_confirmed"}:
         return "eligible"
     return "unknown"
 

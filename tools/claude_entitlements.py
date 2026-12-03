@@ -8,9 +8,11 @@ CAPS={"claude_code_cli","cloud_sessions","computer_use_cli","subagents","agent_t
 STATES={"available","unavailable","conditional","unknown","not_tested"}
 EVIDENCE={"official_plan_matrix","interactive_status","local_smoke_test","organization_policy","not_observed"}
 SENSITIVE={"token","access_token","refresh_token","api_key","authorization","cookie","email","account_id","user_id","session_id","oauth"}
+PRIVACY_FLAGS={"credentials_stored","account_identifiers_stored","raw_evidence_stored"}
 def walk(v,path="$"):
  if isinstance(v,dict):
   for k,x in v.items():
+   if path=="$.privacy" and k in PRIVACY_FLAGS and x is False: continue
    if k.lower() in SENSITIVE or any(w in k.lower() for w in ("credential","secret","password")): raise ValueError("sensitive field at "+path+"."+k)
    walk(x,path+"."+k)
  elif isinstance(v,list):

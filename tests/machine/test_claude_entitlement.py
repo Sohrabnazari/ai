@@ -51,7 +51,11 @@ class EntitlementTests(unittest.TestCase):
         self.assertEqual(entitlement.validate(snapshot("free", "active", True, "operator_attested"))["assessment"], "blocked")
         self.assertEqual(entitlement.validate(snapshot("max", "inactive", True, "operator_attested"))["assessment"], "blocked")
 
-    def test_unattested_plan_does_not_unlock_execution(self):\n        data = snapshot("max", "active", True, "unknown")\n        self.assertEqual(entitlement.validate(data)["assessment"], "unknown")\n\n    def test_plan_alone_does_not_prove_cli_or_usage(self):
+    def test_unattested_plan_does_not_unlock_execution(self):
+        data = snapshot("max", "active", True, "unknown")
+        self.assertEqual(entitlement.validate(data)["assessment"], "unknown")
+
+    def test_plan_alone_does_not_prove_cli_or_usage(self):
         data = snapshot("max", "active", False, "operator_attested")
         self.assertEqual(entitlement.validate(data)["assessment"], "unknown")
         self.assertEqual(data["usage"]["confidence"], "unknown")

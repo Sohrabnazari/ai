@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-import account_entitlements as contracts
+import account_entitlement_eligibility as contracts
 
 
 def main() -> None:
