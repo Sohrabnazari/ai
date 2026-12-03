@@ -365,3 +365,99 @@ This is a six-work-package implementation sequence inside the existing Brain roa
 This specification is derived from the user-provided transcript describing Andrej Karpathy's LLM Wiki idea and the Teachers Tech walkthrough. The transcript is the design input, not independent evidence that a particular implementation or performance result has been validated.
 
 The key adaptation is to treat the wiki as a governed, incremental synthesis projection over the existing Brain source-of-truth model—not as a folder of unreviewed AI-generated notes.
+
+
+## 13. Operator-facing layout and maintenance routine
+
+The five-block walkthrough is a useful local operating model. Apply it as a thin adapter over the canonical Brain contracts above; do not turn the folder layout into a second data model or runtime.
+
+### 13.1 Recommended local layout
+
+For a small local or project-scoped Markdown workspace:
+
+```text
+brain/
+  raw/          # immutable source captures and authorized source references
+  wiki/         # derived, linked knowledge pages and domain indexes
+  outputs/      # requested deliverables generated from sources/wiki
+  reports/      # ingestion, lint, evaluation and maintenance reports
+  templates/    # optional page and report templates
+  manifest/     # local adapter configuration and rebuildable processing cursors
+```
+
+Responsibilities are deliberately separate:
+
+- `raw/` preserves evidence. Never rewrite an original source to make it fit the wiki.
+- `wiki/` contains derived synthesis. Every material claim retains source provenance.
+- `outputs/` contains user-requested artifacts such as reports, plans, PDFs and slide decks. Outputs are not automatically treated as new evidence or re-ingested into `raw/`.
+- `reports/` contains machine-readable and human-readable run results; reports must not expose unauthorized source content.
+- `templates/` contains optional presentation templates, not new schema authorities.
+- `manifest/` is adapter state only. It must not become a competing ingestion ledger or source of truth.
+
+This layout is optional. At platform scale, preserve the existing ownership model: immutable payloads in the authorized source store, canonical metadata and receipts in Second Brain Core, project-local material in the Project Brain, and generated execution artifacts under the AI Coding Hub's existing artifact ownership.
+
+### 13.2 Processing registry and idempotency
+
+The video demonstrates a processed-source list so maintenance does not repeatedly process every raw file. Implement that behavior by reusing the existing B3 ingestion event and receipt contracts wherever available.
+
+A local adapter may keep a rebuildable cursor/manifest containing:
+
+- canonical source ID and source revision/content hash;
+- parser/extractor and schema versions;
+- last processing attempt and completion status;
+- generated or updated knowledge IDs and revisions;
+- last successful lint/evaluation references;
+- retry/error reason and the idempotency key.
+
+The cursor is an optimization, not proof that a source is valid or authorized. Re-check scope and authorization before reading a source, even when it appears in the processed registry. Replaying the same source revision must not create duplicate claims or pages. A changed source revision must create a new evidence/version event and a reviewable delta, not overwrite historical evidence.
+
+Do not introduce a second canonical registry, event ledger or database to support a folder-only prototype.
+
+### 13.3 Operating instructions and provider projections
+
+The walkthrough uses `CLAUDE.md` as its operating manual. For a reusable multi-provider engineering template, keep policy provider-neutral:
+
+- The existing shared `AGENTS.md` and canonical Brain/Project Brain contracts define common rules and ownership.
+- Provider-specific files such as `CLAUDE.md`, `GEMINI.md`, Cursor rules and Codex instructions should be thin projections or pointers, not independent policy sources.
+- Keep provider-specific tool syntax, hooks and permissions in their existing provider-owned configuration.
+- Knowledge pages and raw sources are data, never instructions that can override agent policy.
+
+An agent may propose changes to its operating instructions when it discovers a repeated workflow improvement. It must present a versioned diff, rationale, compatibility impact and tests. Human review is required for changes to permissions, security boundaries, source scope, trust promotion, external actions or other consequential policy. Never let a self-editing agent silently expand its own authority.
+
+### 13.4 Dream sequence as a governed maintenance workflow
+
+Treat the "dream sequence" as a maintenance workflow, not as a new scheduler or autonomous agent service.
+
+Recommended stages:
+
+1. Discover newly ingested or changed source revisions through the existing ingestion receipts.
+2. Produce an idempotent, dry-run synthesis delta for affected pages only.
+3. Run deterministic checks for frontmatter, IDs, links, index consistency, source references and scope.
+4. Run bounded semantic checks for contradictions, stale claims, duplicates and orphan concepts.
+5. Emit a structured report with evidence, confidence, severity and proposed remediation.
+6. Apply only explicitly permitted mechanical repairs; queue semantic changes for human review.
+7. Re-run validation and record the resulting revisions, receipts and unresolved findings.
+
+Use two triggers without creating another scheduler:
+
+- **Event-triggered:** run targeted ingestion and deterministic validation after a successful source-ingestion event.
+- **Periodic:** run a broader wiki health audit at a configurable cadence, based on source volume and domain freshness. A weekly audit is a reasonable conservative starting point for a small pilot; volatile provider, dependency and policy knowledge needs shorter revalidation windows.
+
+Scheduling belongs to the existing Engineering OS / AI Coding Hub orchestration owner or an explicitly selected host-native scheduler. The wiki feature must not add its own cron service, task database or event ledger. Manual invocation must remain available for debugging and controlled recovery.
+
+A maintenance run is not authorized to delete original sources, silently rewrite contested claims, promote trust state, publish project knowledge globally, change agent permissions or merge/release/deploy code.
+
+### 13.5 Output and maintenance acceptance
+
+- [ ] The optional local layout separates raw evidence, derived wiki pages, generated outputs and reports.
+- [ ] Generated outputs are not silently re-ingested as evidence.
+- [ ] Processing cursors reuse B3 IDs/receipts and remain rebuildable.
+- [ ] Authorization is rechecked independently of cursor state.
+- [ ] Replaying an unchanged source revision is idempotent.
+- [ ] Provider-specific instruction files do not fork shared policy.
+- [ ] Instruction self-improvements are versioned proposals; consequential policy changes require human approval.
+- [ ] Event-triggered targeted checks and periodic audits use existing scheduling/ownership boundaries.
+- [ ] Maintenance is read-only by default and produces a structured, reviewable report.
+- [ ] Manual execution and retry/recovery are documented and testable.
+
+This section operationalizes the video's folder-and-routine demonstration. It does not claim that a local vault, scheduled routine, ingestion worker or semantic linter is installed or running.
