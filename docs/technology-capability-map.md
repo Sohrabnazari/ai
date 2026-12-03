@@ -116,3 +116,42 @@ A package in `package.json` proves declaration only. It does not prove that the 
 5. Promote repeated, verified project learnings into generic skills only after removing project-specific code, private data and business details.
 
 **Implementation boundary:** this map and the associated React changes are documentation and skill-instruction changes. They do not add framework runtimes, dependencies, code generators, project-specific configurations or application implementations.
+
+## Additional frontend platform coverage
+
+The following library families should be recognized by the reusable React/Next.js/Nx guidance. They are examples from a supplied enterprise frontend dependency inventory, not mandatory defaults for every project and not proof of source usage or runtime correctness.
+
+| Concern | Technologies to recognize | Agent implementation guidance |
+|---|---|---|
+| React and Next.js integration | React, React DOM, Next.js, @ant-design/nextjs-registry, React-version compatibility patches | Inspect installed React/Next.js majors, rendering mode, hydration behavior and framework integration before changing providers or registries. |
+| Nx workspace plugins | Nx, @nx/next, @nx/react, @nx/js, @nx/web, @nx/jest, @nx/playwright, @nx/storybook, @nx/eslint | Inspect the complete Nx plugin version matrix, workspace graph, executors and targets. Mixed plugin majors/minors are a compatibility signal to investigate, not automatic proof of a defect. |
+| Component system and styling | Ant Design, styled-components, Stylis, stylis-plugin-rtl, normalize.css, Ant Design theme configuration | Preserve the existing design system, SSR integration, theme tokens and RTL behavior. Avoid adding a second component or styling system for isolated features. |
+| Server-state and HTTP | TanStack Query, Axios, React Query Devtools | Keep API transport, query keys, invalidation, cancellation, retries, pagination and error mapping consistent. Do not create parallel caches or API clients without a clear boundary. |
+| Client state | React Context, reducers, use-immer | Use Context for scoped dependency/state sharing and immutable updates where justified. Do not assume Redux or introduce another global store by default. |
+| Forms and runtime validation | Ant Design Forms, Zod, antd-zod | Keep schema validation aligned with form behavior, API contracts and domain invariants. Test invalid, boundary and edit-mode states. |
+| Drag and drop | @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/modifiers, @dnd-kit/utilities, @dnd-kit/accessibility | Validate keyboard interaction, screen-reader announcements, collision behavior, touch/pointer behavior and stable ordering; pointer-only drag tests are insufficient. |
+| Localization, dates and formatting | i18next, react-i18next, Day.js, Jalali Day.js plugin, react-number-format | Preserve locale keys, Persian/English behavior, Jalali calendar semantics, timezone boundaries and currency/number formatting at UI and API boundaries. |
+| Visualization and media | Recharts, Lottie React, Sharp | Keep chart data transformations testable; use Sharp in the appropriate server/build environment and verify supported image formats and deployment constraints. |
+| Security-sensitive utilities | JOSE, CryptoJS, react-secure-storage | Inspect actual cryptographic and token flows. Prefer maintained, platform-appropriate primitives; never treat client-side storage or encryption as a substitute for server-side authorization and key management. |
+| Request context | request-ip | Use only in the correct server-side boundary; configure trusted proxies explicitly and do not treat arbitrary forwarded headers as authenticated identity. |
+| API documentation | Redoc | Treat generated API documentation as a view of the authoritative OpenAPI contract; validate that the contract matches actual backend behavior. |
+| Component development and visual review | Storybook, Storybook test runner, Chromatic | Use stories for meaningful component states and visual regression where configured. A Storybook dependency alone does not prove stories or Chromatic CI are active. |
+| Automated testing | Jest, jest-environment-jsdom, React Testing Library, Playwright, Selenium (earlier work) | Select the test runner already configured by the target project. Keep unit/component, integration and E2E evidence distinct. |
+| Compiler and transpilation | SWC, Babel, TypeScript | Inspect the actual compiler pipeline and plugins before changing transforms. Avoid overlapping transpilation stages without a demonstrated requirement. |
+| Code quality and Git hooks | ESLint, TypeScript ESLint, eslint-plugin-react, eslint-plugin-react-hooks, eslint-plugin-jsx-a11y, Prettier, Husky, lint-staged, Commitlint | Reuse the repository's configured lint/format/commit hooks and validate the real scripts; do not invent commands from tool names. |
+| Build/runtime assets | Node.js, Sharp, tslib, core-js | Verify Node engines, native module compatibility, polyfill requirements and production build behavior. Do not assume every transitive dependency needs direct configuration. |
+
+### Manifest-to-implementation evidence rule
+
+When a project provides a dependency manifest, agents should record each package under declared first. Promote it to observed-in-source only after locating real imports/configuration and to runtime-verified only after executing an appropriate check. The project profile should also capture:
+
+- the declared package manager and lockfile authority;
+- runtime and compiler constraints;
+- framework and Nx plugin compatibility;
+- actual scripts for development, build, lint, unit tests, E2E and Storybook;
+- whether browser-only, server-only, build-time and shared packages are placed in the correct execution boundary;
+- accessibility and RTL behavior demonstrated by source/tests, not inferred from dependency names.
+
+For example, if a manifest declares a newer Next.js/React combination alongside framework integration packages, inspect official compatibility guidance and actual SSR/hydration behavior. If Nx plugins span different version lines, verify the supported matrix and run configured workspace checks before proposing alignment. Do not mass-upgrade dependencies merely to make version numbers look uniform.
+
+This additional coverage belongs in the existing react-frontend-engineering skill and its technology profile. It does not justify one skill per package, a duplicate technology registry, or copying an application's manifest into the generic template.
