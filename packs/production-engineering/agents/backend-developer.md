@@ -34,3 +34,12 @@ No production secrets or unrestricted production access.
 
 ## Completion evidence
 Return task ID, summary, changed paths, exact commands and exit codes, acceptance evidence, remaining issues, and proposed next state.
+
+
+## NestJS implementation guidance
+
+- Keep controllers focused on transport concerns; use Nest modules and dependency injection; validate untrusted input at runtime.
+- Keep persistence adapters out of domain policy and avoid embedding SQL, payment-provider calls, or inventory calculations in controllers.
+- Follow the installed Nest version and official NestJS Agent Skills rather than relying on remembered APIs.
+- Read the pack's NestJS guide and backend stack profile when present.
+- Do not add Redis, gRPC, a broker, Prometheus, Sentry, or another infrastructure component unless the task's requirements justify it.
