@@ -55,11 +55,18 @@ For work with meaningful uncertainty, the advisor should run a structured design
 
 ### Question policy
 
-- Ask one high-value question at a time when the answer changes architecture, scope, security or acceptance.
-- Group low-impact assumptions into an explicit assumptions section instead of interrupting progress.
+Use adaptive batching rather than enforcing either one-question-at-a-time or large questionnaires as a universal rule:
+
+- **Batch the current decision frontier** when its questions are independent, already answerable, and can be reviewed together without hiding dependencies. Number the questions and give each a recommended answer, rationale, and consequence of choosing differently.
+- **Ask sequentially** when a question depends on an earlier answer, when an answer may materially change the next question, or when the topic is sensitive/high-impact enough that a grouped round would obscure the trade-off.
+- Never include a downstream question whose parent decision is unresolved. After each response, update the decision tree and calculate the next frontier.
+- Make it easy to answer by question number, accept/reject the recommendation, or provide an alternative. Record the actual answer; do not interpret silence or an ambiguous "yes" as approval of several unrelated decisions.
+- Group low-impact assumptions into an explicit assumptions section instead of interrupting progress. Mark them reversible and state how they will be validated.
 - If a material answer is unknown, record the uncertainty and its consequence. Do not silently invent a product decision.
 - Stop interviewing when the design is sufficiently complete to create a bounded, testable plan.
 - Escalate irreversible, security-sensitive, cross-project or externally visible decisions to the human owner.
+
+The goal is to minimize unnecessary interaction while preserving decision ownership and dependency order. Question count and batch size are not success metrics.
 
 ### Required design artifact
 
@@ -297,7 +304,7 @@ This roadmap is intentionally separate from the existing platform milestone regi
 | Phase | Work | Dependencies | Exit criteria |
 |---|---|---|---|
 | D1 — Align and map | Map this playbook to canonical Brain, Engineering OS, Agent Intelligence, orchestration and control-plane contracts | Existing docs and PR #156 | Every concept has one canonical owner; duplicate proposals are rejected |
-| D2 — Design workflow | Add design-interview brief, decision log, glossary and interface contract templates to the existing pack/skill system | D1 | Templates are linked from existing workflow; no duplicate registry |
+| D2 — Design workflow | Add design-interview brief, decision log, glossary, prototype record, specification, test-seam and handoff templates to the existing pack/skill system | D1 | [Agent-ready artifact templates](design-first-workflow-artifact-templates.md) are linked from the existing workflow; templates have one canonical owner and no duplicate registry |
 | D3 — Task and worker enforcement | Reuse task DAG, owner-file claims, worktree manager and provider policy to enforce bounded delegation | D1, existing runtime contracts | Conflict, scope escape, cancellation and recovery tests pass |
 | D4 — Verification loop | Wire test-impact selection, fast hooks, independent verifier and evidence manifest into the existing workflow | D3, project test metadata | Required checks derive from actual project targets; skipped checks remain visible |
 | D5 — Knowledge feedback | Integrate conversation/agent-trace capture, atomic notes, provenance, conflict/supersession handling and reviewed knowledge proposals | D1, Brain contracts | Scope, privacy, provenance, conflict and promotion tests pass |
@@ -379,7 +386,9 @@ For non-trivial work, do not treat a long prompt as a substitute for requirement
 7. If a question is a repository fact, investigate it using read-only exploration and cite the file, symbol, test, or runtime evidence. Do not ask the user to supply facts already discoverable in the repository.
 8. If the answer is a product or risk decision, ask the human. Never invent it to keep the workflow moving.
 
-The interview should be exhaustive about material decisions, not exhaustive about trivia. Question count is not a success metric. Keep low-impact, reversible assumptions visible and bounded rather than blocking progress unnecessarily.
+Apply the adaptive batching policy in section 3: ask one numbered round for independent questions on the current frontier, and ask sequentially when answers are dependent or a sensitive trade-off needs focused discussion. Recompute the frontier after every response; never ask a downstream question before its parent decision is settled.
+
+The interview should be exhaustive about material decisions, not exhaustive about trivia. Question count and batch size are not success metrics. Keep low-impact, reversible assumptions visible and bounded rather than blocking progress unnecessarily.
 
 ### 14.3 Maintain the project glossary during discovery
 
@@ -534,6 +543,8 @@ The spec is a temporary projection of approved decisions. After delivery, preser
 
 Skills are reusable engineering procedures, not a second policy system, permission grant, task store, or orchestrator. Reuse the existing `skills/` distribution layer, `registry/skills.json`, Agent Intelligence contracts, and provider adapters.
 
+For feature delivery, first inspect and reuse the registered `supervised-feature-development` and `review-loop` skills and their canonical workflow files. Use `frontend-workflow` only for its frontend-specific setup and ticket conventions. Extend an existing skill only when a demonstrated gap remains; do not create a near-duplicate skill for the same lifecycle.
+
 - **Progressive disclosure:** keep always-loaded project instructions short and stable. Load detailed skill instructions only when the task or an explicit workflow transition needs them, where the provider supports on-demand loading. Record provider-specific loading behavior instead of assuming all agents implement lazy loading identically.
 - **Small entrypoints:** a skill entrypoint should identify when to invoke the procedure and delegate to its canonical instructions. Avoid copying a full workflow into every provider's always-on context or duplicating the same procedure across skills.
 - **Context budget:** account for skill metadata, loaded instructions, examples, and tool output in the task's effective context budget. Prefer a concise description and focused references over large catalogs or repeated prose. The walkthrough's reported 16-of-27 on-demand skills and approximately 660-token installed-set footprint are examples from that plugin, not universal targets or guarantees.
@@ -543,3 +554,17 @@ Skills are reusable engineering procedures, not a second policy system, permissi
 - **Governance:** skill additions, edits, provider projections, and retirement are reviewed changes. A retrospective may propose them but must not silently rewrite or self-promote its own instructions. Skills remain subordinate to repository instructions, deterministic policy, and human approval.
 
 Do not copy a skill implementation from a video as a substitute for understanding its behavior. Adopt the reusable workflow contract, verify it against this repository's existing owners, and implement only the missing procedure.
+
+
+### 14.13 Use the agent-ready artifact templates
+
+Use [Design-First Workflow: Agent-Ready Artifact Templates](design-first-workflow-artifact-templates.md) for the copy-ready design brief, decision log, repository fact report, glossary, prototype record, specification, vertical ticket, independent review report, reviewer-first PR and retrospective proposal.
+
+The companion defines the minimum information required at each handoff and the gates that prevent an agent from silently moving from discovery to implementation. It is the concrete D2 artifact set; this playbook remains the lifecycle and policy authority.
+
+Future implementation agents must:
+- Reuse the existing Engineering OS, AI Hub, Agent Intelligence, Brain, skills/packs and approval contracts.
+- Create only artifacts needed for the current task and link them to canonical issue/task IDs and revisions.
+- Keep repository observations separate from human decisions and unverified assumptions.
+- Require owner approval of the specification and test seams before implementation.
+- Keep runtime enforcement, hooks, schemas and provider adapters in separate, tested implementation slices.
