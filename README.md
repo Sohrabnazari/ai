@@ -155,6 +155,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Cost-aware multi-provider agent routing](docs/cost-aware-multi-provider-agent-routing.md)
 - [Subscription-first AI-native operations runbook](docs/subscription-first-ai-native-operations-runbook.md)
 - [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
+- [Local-first companion and developer-workstation non-interference](docs/ai-native-local-first-companion-and-observability.md)
 - [Herdr multi-agent terminal workspace](docs/herdr-multi-agent-terminal-workspace.md)
 - [Integrated platform blueprint](docs/platform-integration-blueprint.md)
 - [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
