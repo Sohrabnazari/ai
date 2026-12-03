@@ -284,7 +284,136 @@ Project-specific metadata (for example Nx project graph and target configuration
 - **Auditable engineering:** every automated action has a reason, version, result, and evidence reference.
 - **Provider portability:** the same task and evidence contracts can later be consumed by other runtimes without moving policy into Claude-specific prompts.
 
-## 15. Authoritative references
+## 15. Code Mode: reduce tool-result traffic without weakening controls
+
+**Status:** opt-in adoption guidance; Code Mode is experimental and no local runtime activation or benchmark is claimed by this document.
+
+### 15.1 Two related patterns that must not be conflated
+
+"Code Mode" describes a general architecture pattern and a specific Claude Code feature:
+
+- **Server-side Code Mode (Cloudflare pattern):** an MCP server exposes a small discovery/execution surface (commonly `search` and `execute`). The model discovers only the needed operations, writes code against a typed API, and runs that code in a restricted server-side sandbox. Intermediate API results stay inside the sandbox and only the selected final result returns to the model.
+- **Claude Code experimental Code Mode:** Claude writes JavaScript that orchestrates existing Claude Code tools (for example Bash, Read, Edit and MCP tools) within an interactive terminal session. It can compose dependent calls, run independent calls concurrently, filter large results and return a smaller result to the conversation.
+
+These patterns share the principle of keeping intermediate data out of model context, but they are not the same implementation or security boundary. Enabling Claude Code Code Mode does not turn every connected MCP server into a Cloudflare-style `search/execute` API, and adopting a server-side Code Mode MCP server does not enable Claude Code's experimental feature.
+
+### 15.2 Why this matters
+
+In ordinary sequential tool use, each tool result is returned to the model before it chooses the next call. For a workflow that copies, filters or transforms a large payload, intermediate data can consume context even when the model only needs a small final answer.
+
+Code Mode allows deterministic code to:
+- Discover only the operations required for the current task.
+- Compose dependent calls without sending each intermediate payload through the conversation.
+- Run independent read-only calls concurrently where safe.
+- Filter, aggregate, normalize and summarize results before returning them.
+- Keep repeatable data transformation in code rather than asking the model to copy large payloads between tools.
+
+This is an execution optimization, not a substitute for architecture, task state, skills, human decisions, testing or independent verification. It complements the existing fresh-context loop and Engineering OS evidence model; it does not replace either.
+
+### 15.3 When to use it
+
+| Workload | Preferred approach | Reason |
+|---|---|---|
+| One simple read or write with a small result | Direct tool call | Code orchestration adds no meaningful value |
+| Many related reads with filtering or aggregation | Code Mode candidate | Return only the relevant subset |
+| Dependent multi-step API/MCP operations | Code Mode candidate | Intermediate results can remain in the execution environment |
+| Independent read-only checks | Code Mode candidate | Parallelize with bounded concurrency |
+| Large API with hundreds/thousands of operations | Server-side search/execute Code Mode candidate | Avoid loading every tool schema into context |
+| Architecture decisions, ambiguous requirements, security review | Normal reasoning plus specialist review | These require judgment, not just orchestration |
+| Destructive or externally visible actions | Existing approval-gated workflow | Code execution must not bypass action-level approval |
+
+Do not force Code Mode on every request. Use it only when the expected reduction in context traffic is worth the additional execution and review complexity.
+
+### 15.4 Claude Code experimental feature: compatibility and activation
+
+The official Claude Code documentation currently describes Code Mode as experimental and off by default. The compatibility requirements can change; implementation agents must re-check the official documentation at install/upgrade time rather than hard-code this snapshot as a permanent guarantee.
+
+At the documentation check on 2026-12-03, the published requirements include:
+- Claude Code v2.1.323 or later (some provider and feature combinations require later versions).
+- A supported Claude model: Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable 5.2.
+- An interactive terminal `claude` session and the native Claude Code build; it is not supported in the Desktop app, VS Code panel or cloud sessions.
+- Provider, organization, telemetry, plugin/mod and agent-team constraints documented by Anthropic. Cloud-provider support has additional version and endpoint requirements.
+
+For a one-session opt-in trial on macOS, Linux or WSL:
+
+```bash
+CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude
+```
+
+The operator must confirm the first-use prompt and verify the session banner says Code Mode is on. To persist it, Anthropic documents a user-level `~/.claude/settings.json` `env` entry. Do not write this variable into a project settings template: Claude Code ignores it in project settings, and a cloned repository must not silently enable an experimental machine-level feature. Remove the variable or set it to `0` to turn it off. A Code Mode session can only be resumed with Code Mode enabled.
+
+The template must not automatically upgrade Claude Code, change a user's settings, switch release channels, authenticate a provider, or enable this flag. Installation and activation remain operator-controlled.
+
+### 15.5 Security and permission requirements
+
+Code Mode changes the execution path and requires a fresh security review. Preserve all existing shared safety rules and add these checks before any team-wide adoption:
+
+1. Treat generated JavaScript as untrusted executable input. Inspect the code in the Claude Code transcript viewer (`Ctrl+O`) during evaluation.
+2. Keep the existing least-privilege tool permissions and `PreToolUse` hooks. Match controls against the actual tools invoked from code, not only the outer REPL call.
+3. Understand the documented Auto-mode distinction: the classifier reviews the generated code, not every runtime tool call or every value computed by that code. Keep explicit `ask`/`deny` rules and hooks for sensitive operations.
+4. Add an explicit approval rule for `REPL` when the deployment requires review of each generated code block before execution. Test that rule with a harmless fixture.
+5. Review shell command normalization and path checks. A generated command can combine directory changes and a sensitive command; string-only deny rules must be tested against equivalent command forms.
+6. Apply file access controls to `Read`, `Grep` and `Glob`, not only Bash. Preserve explicit denies for secrets and private directories.
+7. Do not assume the shell sandbox contains the entire Code Mode execution. Anthropic documents that generated JavaScript and file, web and MCP calls can run outside the shell sandbox. Use a container or VM boundary when stronger isolation is required; do not treat a shell sandbox as proof of full isolation.
+8. Treat outputs as potentially sensitive. Code may read substantially more data than it returns to the model. Review PostToolUse output handling, redaction and OpenTelemetry export settings before enabling telemetry collection.
+9. Keep external side effects (push, merge, deploy, billing, account changes, client messages, destructive writes) behind existing action-specific human approvals.
+10. On cancellation, inspect outstanding subagents, shell commands and MCP calls; stopping the parent code block does not prove all child work has stopped or roll back already completed side effects.
+
+### 15.6 Integration with existing architecture
+
+| Concern | Canonical owner to reuse | Code Mode integration |
+|---|---|---|
+| Task scope, dependencies and completion | Engineering OS task state machine and evidence contracts | Code Mode cannot change acceptance criteria or self-mark tasks complete |
+| Model/provider selection and budgets | AI Coding Hub routing and usage policy | Record the same run/task identifiers and usage evidence; no separate token ledger |
+| Tool availability and schemas | Existing MCP compatibility inventory and capability discovery | Discover exact tools/schemas and side effects before composing calls |
+| Event triggers and deterministic automation | Existing Claude event-driven MCP automation and hook registry | Use hooks for bounded triggers; do not add another hook installer |
+| Isolation and concurrent writers | Existing worker/worktree ownership and concurrency policy | Keep per-task worktrees and existing writer limits; bound parallel tool calls |
+| Verification and review | Existing review-loop, test-impact analysis and independent verifier | Return compact evidence references, then run required checks independently |
+| Long-running task continuity | Existing task packets, checkpoints and fresh-context loop | Persist task state/evidence outside the conversation; do not rely on REPL variables across sessions |
+
+For large third-party APIs, evaluate a server-side discovery/execution adapter only when a real workload demonstrates that the existing MCP schema inventory is a material context cost. Prefer typed, allowlisted APIs and a sandbox with narrowly scoped bindings. Never pass raw provider credentials into model-generated code; keep authorization in the trusted host or MCP server.
+
+### 15.7 Evaluation protocol before adoption
+
+Run a controlled comparison on representative, non-production tasks. Do not use the video’s reported token reductions (98–99%, 73%, five-times cheaper or the creator's 35% sample) as expected results or acceptance thresholds; these are workload- and setup-specific reports, not a reproducible benchmark for this template.
+
+For each selected task:
+- Pin the repository revision, prompt, model, reasoning/effort setting, permissions, tool versions and test environment.
+- Run the same task with Code Mode off and on. Randomize run order where practical and repeat each condition at least three times.
+- Include both high-tool-volume tasks (bulk repository inspection, multi-file mechanical changes, test-result filtering, API/MCP data composition) and simple tasks where direct tools should remain preferable.
+- Capture input/output tokens or provider-native usage where available, wall-clock time, tool-call count, context growth, cost/allowance evidence, completion quality, required test results, reviewer findings, rework and security/permission events.
+- Score correctness and acceptance independently of token savings. A cheaper incorrect result is a regression.
+- Report median and spread, missing telemetry, failures and sample size. Do not infer subscription quota from estimated API-equivalent cost.
+
+Adoption gate:
+- No regression in task correctness, required tests, security controls or approval behavior.
+- Measurable improvement in cost/context use or latency for the target workload.
+- No unexplained secret exposure, unauthorized side effect, permission bypass or untracked background operation.
+- Independent reviewer and owner approval before changing any shared default.
+
+### 15.8 Implementation phases for future agents
+
+1. **Capability preflight:** inspect the installed Claude Code version, release channel, model, provider, session surface, settings precedence, hooks, plugins/mods and agent-team mode. Record documentation support separately from runtime-tested evidence in the existing P6 compatibility ledger.
+2. **Policy audit:** inspect `REPL` permissions, `PreToolUse` hooks, Bash/Read/Grep/Glob rules, sandbox/container boundary, output redaction and telemetry configuration. Produce a gap report; do not mutate settings.
+3. **Opt-in pilot:** use a disposable worktree and synthetic fixtures. Keep Code Mode disabled by default and enable it only for the test session.
+4. **Golden-task benchmark:** run the baseline and Code Mode variants under the same conditions; store sanitized results in the existing benchmark/evidence system.
+5. **Independent security and quality review:** inspect generated code traces, tool events, permission outcomes, test output and any background operations.
+6. **Adoption decision:** document supported workloads, unsupported surfaces, measured benefit, residual risks and rollback. Any default change requires explicit owner approval.
+
+### 15.9 Acceptance criteria
+
+- The document distinguishes Claude Code's client-side experimental feature from server-side MCP Code Mode.
+- No project template enables the experimental flag or mutates user settings.
+- Compatibility is checked against the current official requirements; unsupported surfaces fail closed to ordinary tool use.
+- Sensitive tool permissions, hooks and path restrictions are tested against calls made from generated code.
+- The sandbox boundary is described accurately; no claim is made that shell sandboxing contains all Code Mode execution.
+- Tool output and telemetry are reviewed for secret/data leakage.
+- Baseline and Code Mode runs use equivalent golden tasks and independently scored outcomes.
+- Token savings are reported only from measured evidence, never assumed from third-party marketing figures.
+- Existing Engineering OS, AI Coding Hub, MCP registry, worktree, usage and verifier contracts remain the sole authorities.
+- No new skill, language profile, orchestrator, MCP registry, usage ledger or task store is introduced for this feature.
+
+## 16. Authoritative references
 
 - Claude Code Hooks Reference: https://code.claude.com/docs/en/hooks
 - Claude Code MCP: https://code.claude.com/docs/en/mcp
