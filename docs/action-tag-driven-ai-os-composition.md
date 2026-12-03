@@ -16,7 +16,7 @@ Examples:
 
 The same core should support research, planning, creation, editing, review, verification, and delivery across domains. Domain-specific behavior belongs in composable packs and skills; it must not be hard-coded into the shared core.
 
-**Target experience:** install the universal Brain/AI core once, then add or remove project capabilities by action tags. Task-level tags may activate additional skills and workflows without changing the project's permanent installation.
+**Target experience:** install the universal Brain/AI core once, then add or remove project capabilities by action tags. Users can also invent new action tags, generate missing agents/skills/bots, and extend or share capabilities without being limited to the built-in catalog. Task-level tags may activate additional skills and workflows without changing the project's permanent installation.
 
 ## 2. Existing assets — reuse, do not duplicate
 
@@ -131,6 +131,113 @@ The future action registry should define each action with a versioned record sim
 ```
 
 This is an illustrative contract. The implementation must define and validate the actual JSON Schema, identifiers, enums, dependency semantics and compatibility policy before activating records. An action may reference only registered packs, skills, agents, workflows and tools. Missing dependencies must produce an actionable error, not be silently ignored.
+
+### 4.4 Open-ended, user-extensible action catalog
+
+The action catalog must be **extensible by design, not a closed list of approved domains**. The initial taxonomy is a starter vocabulary and discoverability aid, never a ceiling on what Brain/AI can do.
+
+Users and projects must be able to:
+
+- Define new action IDs under personal, organization, project or published namespaces.
+- Add a new domain or capability without changing the universal core or waiting for a repository release.
+- Create aliases and natural-language descriptions (for example, "make a Grok bot for explainer reels") that resolve to canonical IDs.
+- Import an action definition from a trusted pack, URL, repository or local file after inspection.
+- Fork, extend, override or deprecate an action while preserving provenance and compatibility.
+- Compose existing actions into reusable bundles, and publish/share those bundles independently.
+- Keep private actions and definitions local; optionally publish sanitized reusable definitions to Global Brain or a shared catalog.
+
+A namespace is an ownership and collision boundary, not a product-domain restriction. For example, `sohrab.creator.explainer-video`, `team.marketing.campaign-launch`, or `project-x.customer-demo.prepare` may coexist with built-in `media.video.short.create`. Custom identifiers must be validated for syntax, ownership, collisions and version compatibility, but must not be rejected merely because their domain is new.
+
+Support a registry precedence model such as built-in → organization → personal → project, with explicit override rules and visible source/provenance. Resolution must never silently replace a higher-trust definition with an untrusted imported one. Users can choose whether an action is local-only, shared with a team, or contributed upstream.
+
+### 4.5 An action can install, create or improve capabilities
+
+An action is not limited to selecting an already-existing pack. It may request one or more lifecycle operations:
+
+- **Install:** fetch and install an existing skill, agent, bot definition, workflow, pack, template or adapter.
+- **Generate:** create a new skill, specialist agent, provider-native bot, workflow, pack or tool adapter when no suitable artifact exists.
+- **Configure:** set project-specific instructions, model/provider preferences, tools, knowledge sources, permissions and verification rules.
+- **Extend:** modify an installed artifact through a versioned, reviewable change rather than creating a duplicate.
+- **Update:** upgrade an artifact and its dependencies with a compatibility and rollback plan.
+- **Remove:** deactivate or uninstall an artifact with ownership checks and an impact plan; never delete user data implicitly.
+- **Export / publish:** produce a portable artifact or provider-specific projection, subject to the target platform's supported format and user approval.
+
+These operations must be explicit in the plan. For example, `install frontend development` should resolve and install the existing frontend pack and required skills. `create a dedicated frontend agent` should generate an agent contract and provider projections if none exists. `build me a Grok bot for explainer reels` should generate a standalone bot package and, where supported, a Grok-specific configuration/export. The system must not pretend that writing a bot definition automatically creates or publishes a bot in an external account.
+
+### 4.6 Capability artifact types
+
+Use a shared artifact contract and type-specific schemas rather than forcing everything into the skill format:
+
+| Artifact type | What it represents | Example |
+|---|---|---|
+| `action` | User-facing intent and lifecycle request | `sohrab.creator.explainer-video` |
+| `skill` | Reusable procedural knowledge | Short-form video editing skill |
+| `agent` | Role, instructions, tools, inputs/outputs and boundaries | Frontend implementation agent |
+| `bot` | Persistent assistant persona/configuration for a provider or host | Grok explainer-video bot |
+| `workflow` | Ordered or dependency-based multi-step process | Research → script → voice → edit → QA |
+| `pack` | Installable collection of compatible artifacts | Creator studio pack |
+| `template` | Project/workspace starter | Full-stack application template |
+| `tool-adapter` | Integration contract for an external executable/API | FFmpeg, Figma or social API adapter |
+| `knowledge-source` | Governed reference material and retrieval configuration | Brand guide and approved content library |
+| `evaluation` | Golden cases and quality gates | Reel quality evaluation set |
+
+An action may install or generate any combination of these types. Artifact metadata must include owner, version, license, source/provenance, compatible hosts/providers, dependencies, permissions, required secrets (names only, never values), installation destinations, update policy, tests and rollback instructions.
+
+### 4.7 Provider-native bots and portable agent definitions
+
+Treat a bot as a first-class deliverable. A provider-neutral bot specification should contain:
+
+- Name, purpose, audience and concise description.
+- System instructions/persona and task boundaries.
+- Supported action IDs and example user requests.
+- Input/output contracts and expected deliverable formats.
+- Knowledge files or retrieval sources, with source permissions and refresh policy.
+- Tools/actions it may call, network access and allowed write scopes.
+- Model/provider preference and fallback policy, without embedding credentials.
+- Safety rules, approval gates and disallowed operations.
+- Conversation starters or invocation examples.
+- Golden test prompts, expected behaviors and failure cases.
+- Version, author, license, provenance and changelog.
+
+Then generate provider-specific projections only for hosts that support the required features. Targets may include Grok custom bots, Claude agents/projects, GPTs, Gemini Gems, Codex/CLI agent configurations, IDE agents, or Brain's own runtime. These are **different deployment targets**, not interchangeable formats. The adapter must report unsupported features and preserve a canonical source definition so the bot can be regenerated for another host.
+
+For example, the user-facing request:
+
+> Makes short explainer videos, reels and carousels end to end: research, script, voiceover, coded motion graphics, edit, QA and delivery. For creators who want polished short-form content without editing them themselves.
+
+should be translated into a bot/action package with a production brief intake, research and source verification, script and storyboard generation, voice/asset rights checks, motion-graphics implementation, edit/render pipeline, platform variants, QA checklist, delivery manifest and approval gates. It should be possible to install this as a dedicated bot, invoke its workflow from a project action tag, or reuse its skills in another agent. The phrase is a product description, not proof that the target provider supports all those capabilities natively.
+
+### 4.8 User-facing interaction and CLI examples
+
+The eventual interface should support natural language and explicit commands. Illustrative commands (not implemented by this documentation):
+
+```bash
+# Install a known capability into the current project
+brain add action software.frontend.build
+
+# Add multiple capabilities; resolver computes shared dependencies once
+brain add action software.frontend.build software.backend.build
+
+# Create an action and its missing artifacts from a plain-language brief
+brain action create "sohrab.creator.explainer-video" --from-brief ./explainer-bot-brief.md
+
+# Generate a dedicated agent or provider-native bot
+brain agent create frontend-engineer --actions software.frontend.build
+brain bot create explainer-reels --provider grok --action sohrab.creator.explainer-video
+
+# Install a bot/skill/pack by action or artifact identifier
+brain add bot explainer-reels
+brain add skill media-production
+brain add pack frontend
+
+# Preview, update, export or remove safely
+brain plan add action sohrab.creator.explainer-video
+brain update bot explainer-reels
+brain export bot explainer-reels --target claude
+brain remove action software.frontend.build --plan
+```
+
+The exact CLI syntax is a design example. Future implementation must align with the existing CLI conventions and avoid introducing a competing command framework.
 
 ## 5. Composition and resolution algorithm
 
