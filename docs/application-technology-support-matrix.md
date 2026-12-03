@@ -1,126 +1,106 @@
 # Application Technology Support Matrix
 
-Status: repository-evidence inventory and proposed support policy. This is not a certification of every framework or runtime.
+**Status:** refreshed against the merged skill and documentation inventory on 2026-12-03. This matrix describes reusable repository guidance, not a guarantee that every target project can run every listed stack.
 
-## Evidence labels
+## Evidence and maturity
 
-| Label | Meaning |
+| State | Meaning |
 |---|---|
-| Verified reference | A runnable repository example or automated checks demonstrate the stated use |
-| Documented | Guidance or a learning track exists, but there is no complete reusable starter |
-| Partial | Used for tooling or a narrow example; not a general application template |
-| Candidate | Reasonable future option; no repository-level template support is established |
-| Unsupported / unverified | Do not claim compatibility until an implementation and tests exist |
+| Documented | Guidance or an implementation playbook exists |
+| Skill available | A distributable skill is registered in `registry/skills.json` |
+| Reference verified | A runnable example or automated repository validation demonstrates a narrow use |
+| Target verified | The target project's own build/tests/runtime checks passed with recorded evidence |
+| Candidate | Reasonable option, not currently established as a supported reusable profile |
+| Not implemented | No reusable runtime/service/template is provided |
 
-A language being supported by an AI model does not mean the template supports its build, package manager, conventions, security, tests, deployment, or framework ecosystem.
+These states are independent. A skill may be available while its technology is not installed in a target project. A reference example does not prove production readiness.
 
-## Current repository evidence
+## Language and framework profiles
 
-| Language / runtime | Frameworks and tools found in the kit | Evidence | Current limitation |
+| Language / framework | Current reusable support | Canonical skill or reference | Remaining gap |
 |---|---|---|---|
-| TypeScript / Node.js | Fastify, Hono migration guidance, Express reference, Node.js, Zod, Vitest, PostgreSQL | Verified reference for the Architecture Learning Lab's Fastify/TypeScript implementation; other framework choices are documented | No general-purpose backend or microservices template is available yet |
-| PHP | Laravel, plain PHP | Documented learning/legacy-refactoring track | Not a production-ready Laravel application template; no cross-language contract parity suite yet |
-| JavaScript / React | React, Next.js and frontend engineering workflows | Frontend capability pack and React skill available | Frontend coverage does not imply backend or full-stack template support |
-| Python | Python scripts, standard-library validators and platform tooling | Partial | No general-purpose Python API/service template is established |
-| Other languages | No reusable application template evidenced in the current catalog | Candidate / unverified | Must be assessed and tested before being declared supported |
+| JavaScript / TypeScript / Node.js | Documented; Fastify/TypeScript Architecture Learning Lab reference; backend stack guidance | `technology-stack-discovery`, `backend-stack-engineering`, Architecture Learning Lab | No general-purpose backend generator or complete cross-language conformance suite |
+| Bun / Hono | Skill available; stack architecture and compatibility checks documented | `hono-bun-microservices` | Runtime/package compatibility must be smoke-tested per target; no production microservice runtime template |
+| NestJS | Skill/reference guidance for modules, DI, data, security, observability and deployment | `technology-stack-discovery`, `backend-stack-engineering`, `nestjs-bullmq-background-processing` | No reusable generated NestJS starter with verified install/build/test/deploy pipeline |
+| React / Next.js / Nx | Skill available; technology profile and optional Next.js/Nx adapters | `react-frontend-engineering`, `frontend-workflow` | Target versions/plugins and commands must be discovered; no implication of backend support |
+| PHP / Laravel | Polyglot playbooks and Laravel database performance specialization | `polyglot-application-engineering`, `laravel-database-performance` | No complete Laravel service starter with shared contract conformance |
+| PHP / Yii2 / Phalcon | Documented, version-sensitive legacy/framework playbooks | `polyglot-application-engineering` | Exact product/framework versions and extension APIs must be verified |
+| Go | Documented language and concurrency playbook | `polyglot-application-engineering` | No Go service starter or verified deployment profile |
+| AngularJS 1.x | Legacy maintenance guidance | `polyglot-application-engineering` | Not modern Angular support; migration is a separately approved project |
+| Python | Partial: internal scripts and standard-library repository tooling | Repository tooling only | No reusable FastAPI/Django service profile or template |
+| Java/Kotlin / Spring | Candidate | None dedicated | Requires a concrete project, version baseline, example and shared contract tests |
+| C# / ASP.NET Core | Candidate | None dedicated | Requires a concrete project, version baseline, example and shared contract tests |
+| Rust / Ruby / Elixir and others | Candidate | None dedicated | Add only when a real project justifies maintenance and verification |
 
-The project-template catalog currently marks `backend`, `fullstack`, and `microservices` as planned. The Architecture Learning Lab's current reference stack is TypeScript/Node.js with Fastify, PostgreSQL, Zod and Vitest. Its PHP/Laravel and plain-PHP track is for learning and legacy analysis, not a second production template.
+## Infrastructure and integration
 
-## Proposed support tiers
-
-### Tier 1 — initial implementation targets
-
-1. **TypeScript + Node.js** — primary backend reference. Retain Fastify as the proven sample. Evaluate Hono and NestJS as optional adapters/profiles rather than supporting every framework simultaneously.
-2. **PHP + Laravel** — second backend profile after a minimal API, migrations, queue, authentication adapter, tests and deployment recipe pass the shared contracts.
-3. **React + Next.js** — frontend/full-stack presentation profile, reusing the existing frontend pack and adding backend/API integration only through explicit template composition.
-
-### Tier 2 — candidates after shared contracts stabilize
-
-- Python with FastAPI or Django.
-- Go with its standard HTTP stack or a selected maintained router.
-- Java/Kotlin with Spring Boot or a deliberately selected alternative.
-- C# with ASP.NET Core.
-
-### Tier 3 — evaluate only when a real project requires them
-
-- Rust, Ruby/Rails, Elixir/Phoenix, and other ecosystems.
-
-Do not add a language to Tier 1 merely to make the matrix look broad. Each additional stack creates maintenance work for dependencies, security defaults, generators, tests, documentation and release compatibility.
-
-## Cross-language architecture contract
-
-All supported stacks must implement the same language-neutral contracts:
-
-- OpenAPI 3.1 HTTP API contracts with stable error, pagination and versioning conventions.
-- Versioned event schemas; adopt AsyncAPI where it materially improves the event contract.
-- Shared domain scenarios and deterministic fixtures.
-- Explicit money representation (integer minor units plus currency), timestamps/time zones, IDs and validation rules.
-- Idempotency and concurrency semantics for mutating operations.
-- Authorization and tenant-isolation scenarios.
-- Health/readiness and observability conventions.
-- Contract tests that run against each implementation.
-
-Share the contract, fixtures and expected behavior, not source code or framework-specific internals. Each language adapter may use idiomatic folder structure and libraries while preserving the same externally observable behavior.
-
-## Infrastructure and integration evidence
-
-| Area | Current evidence | Policy |
+| Area | Current support | Maturity / limitation |
 |---|---|---|
-| Relational database | PostgreSQL in the reference application | Preferred first relational target; migrations and transaction semantics must be tested |
-| Cache / sessions | Redis appears in architecture discussions and security patterns | Optional; do not require it for simple applications |
-| Messaging | Transactional outbox and event-driven phases are documented | Add a broker only after delivery, retry, ordering and recovery needs are specified |
-| Object storage | Media/file capability is a design concern | Use a provider-neutral adapter; select and verify an actual provider per project |
-| HTTP API | OpenAPI reference contracts and REST examples | Default integration boundary for reusable services |
-| GraphQL | Mentioned in the idea inventory | Candidate; no default GraphQL template is established |
-| WebSockets / SSE | Real-time use cases are identified | Select per latency, scale and delivery requirements; test reconnect and backpressure |
-| Containers | Docker Compose in the reference example | Local development baseline, not proof of production deployment |
-| Kubernetes / Terraform / serverless | Appears in requested project ideas and platform discussions | Project-specific deployment profiles; not a universal prerequisite |
-| CI | GitHub Actions validates repository contracts and examples | Reuse CI conventions; verify each target repository's actual runner and permissions |
+| PostgreSQL and migrations | Architecture Lab and backend stack references | Documented/reference use; not a universal generated database service |
+| Redis | Backend stack, Hono/Bun and NestJS queue guidance | Documented; define workload, persistence, ACL and outage policy per project |
+| RabbitMQ / AMQP | Polyglot capability matrix | Documented; delivery is at-least-once in practice; require idempotency and recovery |
+| gRPC / Protobuf | Hono/Bun and backend stack guidance | Documented; runtime/library compatibility must be tested |
+| Docker / Compose | Production Engineering, polyglot and backend stack guidance | Documented; target images/builds are not verified by the catalog |
+| Kubernetes / Terraform / serverless | Deployment patterns are documented in broader engineering guidance | Project-specific candidate; not a default prerequisite or universal template |
+| CI/CD | GitHub Actions and Production Engineering workflows | Reuse existing workflows; verify permissions, runners and actual check results |
+| Observability | Logging, health, Prometheus/OpenTelemetry and Sentry patterns in stack guidance | Documented; no deployed monitoring stack is implied |
+| WebSockets / SSE | Registered frontend SSE/EventSource skill; backend integration patterns | SSE frontend guidance exists; no complete reusable chat/WebSocket service |
+| Object storage / media | Media Production skill and FFmpeg execution specification | Workflow guidance exists; provider and runtime adapter remain target-specific |
 
-## Testing-tool policy
+## Application and domain capability coverage
 
-Choose tools based on the selected language and test level. Do not install all named tools into every project.
+| Capability | Existing guidance | Actual implementation status |
+|---|---|---|
+| Authentication / authorization | `authentication-authorization-engineering` | Design/implementation blueprint only; no reusable auth server runtime |
+| Billing / subscriptions | `subscription-orchestration` and capability catalog | Guidance only; no payment gateway runtime |
+| CMS / blog / comments / likes | Application capability catalog | Domain documented; no reusable CMS service/template |
+| Notifications / email / SMS / push | Application capability catalog and Production Engineering guidance | Domain documented; no universal delivery runtime |
+| Booking / reservations / tickets | Application capability catalog and Architecture Learning Lab examples | Domain documented; no reusable booking service |
+| E-commerce / orders / inventory / coupons | Application capability catalog and NestJS commerce guidance | Domain documented; no complete commerce backend |
+| Forum / social / community / Q&A | Application capability catalog | Domain documented; no reusable community service |
+| Chat / collaboration / presence | Application capability catalog and real-time guidance | Partial documentation; no full chat platform runtime |
+| News / RSS / location aggregation | Application capability catalog | Domain documented; external API adapters are not implemented |
+| Marketplace / job / real estate / rental | Application capability catalog | Domain documented; no reusable marketplace runtime |
+| Video / music / live media | Media Production skill and capability catalog | Media processing guidance exists; no streaming platform runtime |
+| Project management / CRM / HR / ERP | Application capability catalog | Domain documented; no reusable business application runtime |
 
-| Test level | Preferred approach |
-|---|---|
-| Unit | Native language test runner; Vitest is used in the Node reference |
-| Integration | Real disposable database/services where practical; verify migrations and transaction behavior |
-| API contract | OpenAPI validation plus provider/consumer contract tests |
-| End-to-end | Select one maintained browser automation tool for the target; Playwright is a candidate default for new web projects |
-| Security | Dependency audit plus static analysis, secret scanning, authorization tests and targeted dynamic testing |
-| Performance | k6 or an equivalent load tool with reproducible environment and raw results |
-| Manual API exploration | Postman or an equivalent client; manual requests are not a substitute for automated contract tests |
+## Testing, security and operations
 
-Jest, Cypress, Puppeteer and Selenium remain valid tools for existing projects where already adopted. Do not migrate test infrastructure solely to standardize the template.
+| Area | Reusable support | Rule |
+|---|---|---|
+| Unit/integration/contract/E2E | Production Engineering and project-specific skill guidance | Use configured tools and commands; never install Jest/Cypress/Puppeteer/Selenium indiscriminately |
+| Browser testing | React/frontend guidance; Playwright and existing project tools | Prefer the target's established runner; verify real user journeys |
+| API testing | OpenAPI/contract guidance and manual API exploration | Postman/manual calls do not replace automated contract tests |
+| Performance/load testing | `performance-engineering` | Plan safe workloads, authorization, traffic limits, percentiles and reproducible evidence |
+| Authentication/security | `authentication-authorization-engineering` and Production Engineering security policy | Use maintained protocol libraries; test authorization and tenant isolation |
+| Password storage | Authentication blueprint | Prefer Argon2id for new systems; bcrypt only where justified; never reversible password encryption |
+| Rate limiting | Backend stack guidance | Distributed atomic policy and outage behavior must be designed; Redis is optional |
+| CSRF, headers, validation | Framework-native security guidance | CORS is not authorization; sanitization is not a substitute for validation/output encoding |
+| Secrets/encryption | Production Engineering security guidance | Managed key lifecycle; do not use client-side CryptoJS as a server key-management solution |
+| CI/CD, containers, rollback | Production Engineering and polyglot playbooks | Require actual build/deploy evidence and human approval for production changes |
 
-## Security defaults
+## Recommended initial technology strategy
 
-Security guidance must be language/framework-specific and versioned. The shared baseline includes:
+Keep the initial supported implementation surface narrow:
 
-- Established OIDC/OAuth libraries rather than custom protocol implementations.
-- Argon2id for new password-hashing implementations; bcrypt only when compatibility or platform constraints justify it.
-- Secure, HttpOnly, SameSite cookies when cookie sessions are selected; CSRF defenses when browser credentials are ambient.
-- Strict input validation and context-aware output encoding; sanitization is not a substitute for validation or safe rendering.
-- Security headers with framework-supported middleware; CORS is not authorization.
-- Rate limiting and abuse controls with a documented distributed strategy.
-- Managed secrets and encryption keys, rotation, least privilege and audit trails.
-- Signed webhook verification, replay protection and idempotent handlers.
-- Dependency and container scanning, threat modeling, authorization tests and documented incident response.
+1. **Frontend:** reuse React/TypeScript/Next.js/Nx guidance and the existing frontend pack.
+2. **Backend:** use the Architecture Learning Lab's Fastify/TypeScript reference for the baseline; treat Hono/Bun and NestJS as supported specialist guidance profiles selected by project evidence.
+3. **PHP:** retain Laravel/Yii2/Phalcon guidance, but do not claim a production-ready PHP template until a fresh starter passes the same contract and security gates.
+4. **Go:** retain its polyglot playbook; add a runnable Go template only when a concrete project requires it.
+5. **Python, Java/Kotlin and C#:** keep as candidates until there is demand, a maintained profile and contract-tested example.
 
-JWT, Redis sessions, CSRF middleware, Helmet, bcrypt, and encryption libraries are implementation options, not mandatory features to bolt onto every service. Never store passwords with reversible encryption or place secrets in a public template.
+## Template availability gate
 
-## Template support rule
+A backend/full-stack/microservices template may be marked available only when it has:
 
-A project template or language profile may be marked `available` only when all of the following exist:
+- Versioned runtime/framework profile and compatibility range.
+- Minimal runnable generated project.
+- Explicit package manager, build, lint, type-check and test commands.
+- Secure configuration/secrets contract.
+- Database migrations and disposable integration fixtures when persistence is used.
+- OpenAPI/event contract conformance tests.
+- CI and clean installation validation.
+- Safe installer dry-run/apply/rollback behavior.
+- Independent review and documented support/upgrade policy.
 
-1. A versioned stack profile and supported runtime range.
-2. A minimal runnable example or generator output.
-3. Explicit package manager, build, lint, type-check and test commands.
-4. Secure defaults and a documented secrets/configuration contract.
-5. Database migrations and integration fixtures where persistence is used.
-6. OpenAPI/event contract conformance tests.
-7. CI validation and a fresh-project installation test.
-8. Provider projection and installer compatibility evidence.
-9. Rollback/uninstall behavior and a maintained upgrade policy.
-
-Until then, label it `planned`, `documented`, or `candidate`; do not imply that a matrix entry means production readiness.
+Do not convert a documented skill into an available project template without these artifacts and passing evidence.

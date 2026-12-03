@@ -1,28 +1,98 @@
 # Engineering technology and skill coverage map
 
-**Purpose:** map languages, frameworks and engineering tools from the recent work history and discussions to reusable capabilities in this repository. This is a discovery and routing reference, not a claim that every listed technology has a dedicated skill or has been runtime-verified.
+**Purpose:** current routing index for reusable engineering skills and technology guidance in this repository. It distinguishes documentation, runnable examples, installable skills, and production-ready templates. This is not a claim that every technology is installed or runtime-verified in a target application.
 
-## Evidence levels
+## Evidence model
 
-Use explicit evidence labels in project profiles:
+Use the following independent evidence states:
 
-| Label | Meaning |
+| State | Meaning |
 |---|---|
-| `declared` | Present in a project manifest, lockfile or tool configuration |
-| `observed-in-source` | Imports, source code or configuration demonstrate actual use |
-| `runtime-verified` | An executable check confirms the capability in the target environment |
-| `work-history-described` | Described as used in earlier work, but not inspected in the current repository |
-| `design-discussed` | Appeared in an architecture discussion or proposed design |
+| `detected` | Relevant file, runtime, or configuration was found |
+| `declared` | Dependency/tool appears in a manifest or configuration |
+| `used` | Source code imports or invokes it |
+| `configured` | Build, test, lint, CI, or runtime configuration uses it |
+| `tested` | A relevant check actually ran successfully |
+| `runtime-verified` | Behavior was exercised in the target environment |
 | `documented` | Reusable guidance exists in this repository |
-| `pending-pr` | A branch/PR contains the capability but it is not merged |
-| `not-yet-specialized` | Generic guidance exists, but no dedicated framework skill exists |
+| `candidate` | Plausible option, not adopted or verified |
+| `unknown` | Evidence is insufficient |
 
-A package in `package.json` proves declaration only. It does not prove that the package is imported, configured correctly, secure, compatible with the runtime, or covered by tests. A prior work-history item does not prove that a technology is present in a new project.
+A skill being registered proves that reusable instructions are available. It does not prove that the target project has the technology installed, that an agent can execute it, or that a generated application is production-ready.
 
-## Technology inventory
+## Canonical skill ownership
 
+| Skill | Owns | Use when |
+|---|---|---|
+| `application-platform-architecture` | Product archetype selection, capability composition, bounded contexts, deployment boundaries and implementation planning | New product, broad idea inventory, reusable backend/BaaS, architecture planning |
+| `technology-stack-discovery` | Repository stack inspection and evidence classification | Before technology selection, migrations, onboarding or compatibility review |
+| `polyglot-application-engineering` | Go, PHP, JavaScript/TypeScript, legacy frameworks, RabbitMQ, concurrency, distributed systems, Docker and DevOps playbooks | Cross-stack implementation or systems work |
+| `backend-stack-engineering` | TypeScript service stack and backend implementation routing | Relevant TypeScript/Node backend work |
+| `hono-bun-microservices` | Hono/Bun service architecture, RPC, PostgreSQL, Redis, TLS, containers and observability | Hono/Bun stack is detected or approved |
+| `authentication-authorization-engineering` | Identity, OAuth/OIDC, JWT/opaque tokens, sessions, refresh lifecycle and authorization models | Authentication, authorization or service identity work |
+| `nestjs-bullmq-background-processing` | NestJS/BullMQ producers, workers, job contracts and failure handling | NestJS background jobs or batch processing |
+| `laravel-database-performance` | Laravel database performance and query guidance | Laravel database profiling/optimization |
+| `subscription-orchestration` | Subscription lifecycle and entitlements | SaaS billing/subscription workflows |
+| `react-frontend-engineering` | React/TypeScript frontend, optional Next.js/Nx adapters and frontend quality | React/Next.js UI or frontend architecture |
+| `realtime-frontend-engineering` | Browser SSE/EventSource and frontend connection ownership | SSE-driven browser updates |
+| `performance-engineering` | Workload design, load testing and evidence-based performance analysis | Capacity, latency, throughput or load testing |
+| `media-production` | Media workflow, FFmpeg and media evidence | Media inspection/processing |
+| `architecture-learning-lab` | Architecture education and comparable reference implementations | Learn/compare architecture styles or safely refactor legacy examples |
+| `review-loop` | Independent review, verification evidence and completion gates | Any implementation requiring review and proof |
+
+Production Engineering remains the owner of reusable backend, QA, security, DevOps, SRE, architecture and release roles. Do not create one permanent agent or one skill per language or library.
+
+## Language and framework coverage
+
+| Language / framework | Repository support | What this does not prove |
+|---|---|---|
+| JavaScript / TypeScript / Node.js | React frontend skill; backend-stack guidance; Fastify/TypeScript Architecture Learning Lab reference; NestJS and Hono/Bun specialist guidance | No single universal backend starter or every-runtime compatibility |
+| Bun / Hono | Registered `hono-bun-microservices` skill and Production Engineering reference | Not proof that every Node package, gRPC library or Alpine image works under Bun |
+| NestJS | NestJS backend guidance and `nestjs-bullmq-background-processing` skill | Not a generated, tested NestJS project template |
+| React / Next.js / Nx | Registered React skill with Next.js/Nx adapters and technology-profile template | Not proof that a particular target repository uses the same versions or plugins |
+| PHP / Laravel / Yii2 / Phalcon | Polyglot playbooks; Laravel database performance skill | Not a production-ready PHP/Laravel starter or proof of compatibility across framework generations |
+| Go | Polyglot engineering playbook | Not a Go service generator or verified deployment profile |
+| AngularJS 1.x | Legacy maintenance guidance in polyglot capability | Not modern Angular support; migrations require explicit approval |
+| Python | Repository automation/validation scripts | Not a general-purpose FastAPI/Django application profile |
+| Java/Kotlin, C#/.NET, Rust, Ruby, Elixir | Candidate vocabulary only unless a target project supplies evidence | No dedicated reusable implementation profile is claimed |
+
+For detailed libraries, package managers, build tools, testing tools and frontend technologies, use [the technology capability catalog](frontend-engineering/technology-capability-catalog.md). For application-service support and maturity, use [the application technology support matrix](application-technology-support-matrix.md).
+
+## Infrastructure, integration and engineering disciplines
+
+| Area | Reusable guidance | Limit |
+|---|---|---|
+| PostgreSQL / migrations | Architecture Lab reference, Hono/Bun and backend stack guidance | No universal database adapter or service starter |
+| Redis | Cache/session/rate-limit/queue guidance in backend skills | Redis is optional; it is not the source of truth for durable business records |
+| RabbitMQ / AMQP | Polyglot capability matrix: acknowledgements, retries, DLX, idempotency, outbox/inbox | No broker runtime deployed by the skill |
+| gRPC / Protobuf | Hono/Bun and backend stack guidance | Verify target runtime/library compatibility and contracts |
+| Docker / Compose / DevOps | Production Engineering and polyglot playbooks | Guidance is not proof of a production image/deployment |
+| CI/CD / observability | Production Engineering policies; Prometheus/OpenTelemetry guidance in stack references | Must be verified in the target repository and environment |
+| Identity/security | Authentication and authorization skill; shared security policies | No authentication service or security certification is implied |
+| Billing/subscriptions | Subscription orchestration skill and capability catalog | No payment gateway or billing runtime is implemented by the skill |
+| Real-time | SSE/EventSource frontend skill; relevant backend stack references | No universal WebSocket/chat platform or durable event bus is provided |
+| Performance | Performance engineering skill and load-testing guide | Tools are not installed and benchmarks are not run automatically |
+| Media | Media Production skill and Node/FFmpeg/Docker execution specification | No FFmpeg runtime is installed by the documentation |
+
+## Application-domain capability coverage
+
+The [application capability catalog](application-capability-catalog.md) is the canonical domain taxonomy. It documents reusable modules for identity, tenancy, billing, commerce, content, communication, real-time collaboration, booking, community, discovery, media, productivity, marketplaces, workforce, finance, integration and platform operations.
+
+These are **documented capability boundaries**, not implemented services. The repository does not yet provide a complete reusable runtime for authentication, payments, CMS, chat, booking, e-commerce, forum, marketplace or other listed application archetypes.
+
+## Agent routing procedure
+
+1. Load `application-platform-architecture` for product-to-capability composition and architecture planning.
+2. Load `technology-stack-discovery` to inspect the actual target repository.
+3. Select only relevant specialist skills from the ownership table above.
+4. Verify exact versions, package manager, runtime, tests, CI and deployment configuration.
+5. If no specialist skill exists, use Production Engineering roles and official version-matched documentation; record the gap rather than inventing framework behavior.
+6. Keep project-specific profiles, ADRs, endpoints, source and secrets in the owning application repository or its registered Project Brain.
+7. Require human approval for consequential architecture, data, payment/security, permissions and deployment decisions.
+8. Require independent review and actual test evidence before claiming completion.
+
+## Benefits for AI-native engineering
 **Audit snapshot:** 2026-12-03, based on the current repository contents on `main`. This is template capability evidence, not proof that a technology is installed in a particular application or that every documented workflow has passed a live runtime test.
-
 | Area | Technologies to recognize | Current reusable support | Coverage boundary |
 |---|---|---|---|
 | Languages and runtimes | JavaScript, TypeScript, Node.js, Bun, PHP, Go, Python | `technology-stack-discovery`, `polyglot-application-engineering`, `react-frontend-engineering`, `backend-stack-engineering` | Go/PHP/JS/TS have cross-stack playbooks. Python is used in template tooling and appears in load-test tooling; no general Python application skill is claimed. |
@@ -39,15 +109,10 @@ A package in `package.json` proves declaration only. It does not prove that the 
 | Delivery and operations | Docker, Compose, Linux, CI/CD, DevOps, observability, rollback | Production Engineering pack and `polyglot-application-engineering` | Reuse existing operational roles and delivery contracts; no infrastructure is installed merely because the catalog lists it. |
 | Media engineering | Node.js, FFmpeg/ffprobe, Docker, H.264 and image/frame outputs such as PNG; CUDA/PowerShell host considerations | `media-production` skill/pack and Node.js + FFmpeg execution/frame-extraction guidance | FFmpeg workflows are documented. CUDA and PowerShell are environment-specific options, not mandatory dependencies or standalone skills. Verify codecs, image support, driver/runtime and licensing on the actual host. |
 | Workflow platforms | ProcessMaker | `polyglot-application-engineering` | Generic version-sensitive integration guidance exists; a dedicated plugin skill requires a concrete ProcessMaker generation, edition and verified extension SDK. |
-
 The full technology vocabulary and evidence model remain in [the canonical technology capability catalog](frontend-engineering/technology-capability-catalog.md). This map explains which reusable engineering skills own implementation guidance after discovery.
-
 ## Existing reusable capabilities and specialization gaps
-
 ### Canonical skill and pack ownership
-
 | Existing capability | Owns | Reuse rule |
-|---|---|---|
 | `technology-stack-discovery` | Repository inspection, technology evidence classification, version discovery and skill selection | Run before technology selection, framework upgrades or cross-stack implementation planning. |
 | `polyglot-application-engineering` | Go, PHP, JavaScript/TypeScript, AngularJS, Laravel/Yii2/Phalcon, RabbitMQ, systems design, concurrency, distributed systems, Docker/DevOps and ProcessMaker guidance | Load only the relevant reference sections after stack discovery; do not turn it into a mandate to adopt every technology. |
 | `react-frontend-engineering` | React/TypeScript architecture, Next.js/Nx adapters, state/data access, accessibility, performance and frontend verification | Canonical frontend implementation skill; extend it rather than creating duplicate React/Next/Nx skills. |
@@ -61,13 +126,9 @@ The full technology vocabulary and evidence model remain in [the canonical techn
 | `media-production` | Media workflow, tool selection, Node.js/FFmpeg execution profile and media verification | Use for media production; external tools remain optional and require preflight. |
 | Production Engineering pack | Backend, DevOps, SRE, QA, security, architecture, release and operations roles/guides | Reuse the existing specialist roles; do not create one permanent agent per language. |
 | `agent-skills-catalog` pack | Skill/plugin inventory and read-only install planning | Use its planner and approval workflow; a printed install plan does not install anything. |
-
 The cross-stack capability additions in PR #220 supersede the earlier narrower polyglot proposal in PR #217, which was closed unmerged. PR #201 and subsequent stack/skill additions supply the discovery and specialist layers. The current skill registry is `registry/skills.json`; do not create a parallel registry.
-
 ### Intentional specialization gaps
-
 The template can recognize more technologies than it has deep, dedicated implementation skills for. Keep these distinctions explicit:
-
 - **Laravel full-stack/application engineering:** cross-stack PHP guidance and a Laravel database-performance skill exist. A complete Laravel profile (routing, Eloquent, queues, authorization, events, API conventions, testing, deployment and upgrades) remains a candidate only when a concrete Laravel target and version baseline are available.
 - **Go application engineering:** Go language, concurrency and distributed-systems guidance exists in the polyglot skill. A deeper Go service profile is optional future work, justified by a real Go repository or recurring task evidence.
 - **AngularJS:** legacy AngularJS 1.x maintenance guidance is present in the polyglot capability. Do not confuse it with modern Angular. A migration/maintenance playbook is optional if a real AngularJS target requires it.
@@ -76,18 +137,18 @@ The template can recognize more technologies than it has deep, dedicated impleme
 - **Java, Kotlin, Scala, Rust, C#, Ruby, Swift and other ecosystems:** recognize them when project evidence is found, but do not claim specialist implementation coverage unless a maintained skill/profile and validation evidence exist.
 - **Database-specific specialization:** PostgreSQL, MySQL and Redis are recognized in backend profiles. Add a dedicated database skill only for a demonstrated workload or operational gap.
 - **Other frontend frameworks and libraries:** Vue, modern Angular, Svelte, React Native/Expo and individual libraries are catalogued for discovery; this is not equivalent to a maintained framework-specific skill.
-
 A gap is not a reason to install a new dependency or create a skill automatically. Use the existing Production Engineering roles and version-matched official documentation until a repeatable, evidence-backed specialization need exists.
 
-## Agent routing rules
+- Product ideas are translated into reusable capabilities instead of duplicated applications.
+- Skill routing follows repository evidence and explicit ownership rather than broad keyword matching.
+- Agents reuse specialist playbooks while avoiding overlapping registries, skills and permanent agent roles.
+- Language/framework support is reported honestly: documented guidance is distinct from runnable templates and runtime verification.
+- Architecture plans become executable through bounded phases, file ownership, dependencies, acceptance criteria and rollback.
+- Human oversight and independent verification remain part of the lifecycle.
 
-1. Inspect the target repository before choosing a skill. Read its project instructions, manifests, lockfiles, source, CI and architecture docs.
-2. Create/update a project technology profile when the task spans architecture, onboarding, a cross-cutting migration or multiple agents. Use the template bundled with `react-frontend-engineering` or the target project's existing project-profile template.
-3. Match the base language/framework skill first, then add only relevant toolchain guidance. A React + Next.js + Nx project uses the React skill with Next/Nx adapters; it does not need three competing frontend skills.
-4. If a technology has only been discussed or proposed, mark it `design-discussed` or `planned`; do not treat it as installed or verified.
-5. If no specialized skill exists, use the generic Production Engineering role, inspect official documentation for the installed version, and state the missing coverage. Do not fabricate framework conventions.
-6. Keep generated profiles, exact dependency versions, internal endpoints, project names, business rules and private source details inside the owning project repository or its explicitly registered Project Brain.
+## Maintenance rule
 
+Update this map whenever a skill or capability is added, renamed, deprecated or materially expanded. Reconcile merged PRs against `main`; never leave a merged PR labelled pending or describe a registered skill as an unavailable capability. Keep detailed technology inventories in their canonical catalog and link to them rather than copying them here.
 ## Benefits for AI-native software engineering
 
 - **More accurate skill routing:** agents select guidance from the real stack instead of guessing from job titles or old conversations.

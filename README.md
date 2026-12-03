@@ -119,6 +119,7 @@ Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`,
 npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
 npx skills add Sohrabnazari/ai --skill backend-stack-engineering -y -a claude-code
+npx skills add Sohrabnazari/ai --skill application-platform-architecture -y -a claude-code
 npx skills add Sohrabnazari/ai --skill technology-stack-discovery -y -a claude-code
 npx skills add Sohrabnazari/ai --skill performance-engineering -y -a claude-code
 npx skills add Sohrabnazari/ai --skill hono-bun-microservices -y -a claude-code
