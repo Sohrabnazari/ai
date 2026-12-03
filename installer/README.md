@@ -83,3 +83,10 @@ python3 installer/manage.py rollback /absolute/path/to/project
 - Project settings, model choice, permissions, sandbox, marketplace/plugin enablement, and MCP configuration are not modified.
 - Skill dependencies are surfaced as `npx skills add` commands for manual review. The installer does not execute npm/npx.
 - All created/updated files share the same transaction backup and rollback preflight, including files under `.claude/`.
+
+## Project attachment tools
+
+Two separate tools exist; they were once both named `attach.py`:
+
+- `installer/attach.py` attaches selected kit skills and a Claude instruction bridge (`AGENTS.md`/`CLAUDE.md`) from a machine profile. Validation: `python3 tests/machine/test_attach.py`.
+- `installer/project_attach.py` projects staged pack skills, agents, rules and a conflict-checked `.claude/settings.json` merge into a project (`plan`, `apply --yes`, `status`). Packs must already be staged in `.ai/vendor/packs/` by `manage.py`. Validation: `python3 tests/machine/test_project_attach.py`.
