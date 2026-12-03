@@ -118,6 +118,7 @@ Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`,
 ```bash
 npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
+npx skills add Sohrabnazari/ai --skill performance-engineering -y -a claude-code
 ```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
@@ -139,6 +140,11 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/frontend/worktrees.md` | One checkout per ticket. |
 | `packs/review-loop/software-engineering-plan.md` | The ten engineering steps, the completion contract, and the review rounds, copied to `tickets/software-engineering-plan.md` when the project has no plan yet. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
+
+## Performance engineering
+
+- [Performance engineering and HTTP load testing](docs/performance-engineering-and-load-testing.md)
+- Installable skill: `npx skills add Sohrabnazari/ai --skill performance-engineering -y -a claude-code`
 
 ## AI Native Software Engineering platform
 
