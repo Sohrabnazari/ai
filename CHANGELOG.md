@@ -1,3 +1,9 @@
+## Unreleased — AI-generated content provenance and human verification
+
+- Added a provider-neutral policy and implementation guide covering text watermarks, C2PA Content Credentials, artifact provenance, independent human review and context-specific disclosure.
+- Corrected the supplied video's pre-rollout timeline against current Anthropic and European Commission documentation; distinguished provider marking duties from deployer disclosure duties under EU AI Act Article 50.
+- Reuses existing Brain, Agent Intelligence, Engineering OS and AI Coding Hub ownership. No detector, new skill, runtime service, schema migration or local Brain installation is claimed.
+
 ## Unreleased — AI OS action tags
 
 - Added `registry/action-tags.json` and its schema: action tags (web-frontend, web-design, backend, fullstack, ai-agents, video-editing, short-form-social, personal-brand, learning, ai-os-core) mapped to existing packs and skills, with explicit gaps and an evidence-gated language support list.
