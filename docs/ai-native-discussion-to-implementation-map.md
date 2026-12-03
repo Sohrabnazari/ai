@@ -640,3 +640,8 @@ These are expected benefits. They are not measured performance or reliability re
 
 **Implementation boundary:** this contribution adds reusable documentation and a skill only. It does not install the stack into an application, execute Docker, create databases, or claim runtime compatibility without a target-project smoke test.
 
+
+
+## Video-derived Claude Code workflow techniques
+
+The 32-technique Claude Code video is mapped to the existing platform owners in [Claude Code: 32 workflow techniques mapped to AI-native engineering](claude-code-32-techniques-engineering-mapping.md). This is a source-specific crosswalk and adoption specification, not a new workflow engine or provider runtime. Reuse the existing context compiler, Engineering OS task/evidence contracts, worktree manager, provider routing, hooks, browser tooling and human approval policy. Only pursue the documented follow-up phases when current product-version checks and repository/PR audits show a real gap.
