@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Task ledger: one JSON file that records milestone status and the task and step in progress.
+
+The ledger is the source of truth for progress views (status line, board artifact, side pane).
+Status is derived from registry/platform-roadmap.json with the rule the Platform Progress Board uses:
+  done        recorded state is complete or merged, or its evidence branch is the head of a merged pull request
+  blocked     not done, and a dependency is not done
+  in_progress recorded state is in_progress or draft_pr, or a task was started with `start`
+  todo        everything else
+
+    task_ledger.py sync [--from-github | --merged-prs FILE]  rebuild milestone rows, keep current task and log
+    task_ledger.py start ID [--step TEXT]                  mark a milestone as the current task
+    task_ledger.py step TEXT                               record a step on the current task
+    task_ledger.py done ID                                 mark a milestone done (recorded as a local override)
+    task_ledger.py clear                                   clear the current task
+    task_ledger.py status [--json]                         counts and the current task
+    task_ledger.py statusline                              one line for the Claude Code status line
+    task_ledger.py hook                                    read a Claude Code hook payload on stdin and log it
+
+The ledger default is .ai/tasks.json. It never stores prompts or tool output: hook events record only
+the event name, tool name and a timestamp. Nothing here touches the network.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_ROADMAP = ROOT / "registry" / "platform-roadmap.json"
+DEFAULT_LEDGER = Path(os.environ.get("TASK_LEDGER", ".ai/tasks.json"))
+LOG_LIMIT = 200
+STATUSES = ("todo", "blocked", "in_progress", "done")
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def derive(roadmap: dict, overrides: dict[str, str] | None = None, started: set[str] | None = None,
+           merged_heads: set[str] | None = None) -> list[dict]:
+    overrides = overrides or {}
+    merged_heads = merged_heads or set()
+    started = started or set()
+    items = {}
+    for track in roadmap["tracks"]:
+        for item in track["items"]:
+            items[item["id"]] = (track, item)
+
+    def is_done(item_id: str) -> bool:
+        item = items[item_id][1]
+        return (overrides.get(item_id) == "done" or item["state"] in ("complete", "merged")
+                or item.get("evidence") in merged_heads)
+
+    rows = []
+    for item_id, (track, item) in items.items():
+        unmet = [d for d in item.get("depends_on", []) if d in items and not is_done(d)]
+        if is_done(item_id):
+            status = "done"
+        elif unmet:
+            status = "blocked"
+        elif item_id in started or item["state"] in ("in_progress", "draft_pr"):
+            status = "in_progress"
+        else:
+            status = "todo"
+        rows.append({
+            "id": item_id, "track": track["id"], "track_name": track["name"], "title": item["title"],
+            "recorded_state": item["state"], "status": status, "blocked_by": ",".join(unmet),
+            "phase": item.get("phase", ""), "evidence": item.get("evidence", ""),
+        })
+    return rows
+
+
+def load(path: Path) -> dict:
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return {"schema_version": 1, "milestones": [], "current": None, "overrides": {}, "log": []}
+
+
+def save(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tasks-", suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        json.dump(data, handle, indent=2)
+        handle.write("\n")
+    os.replace(tmp, path)
+
+
+def log(data: dict, kind: str, **fields) -> None:
+    data["log"].append({"at": now(), "kind": kind, **fields})
+    del data["log"][:-LOG_LIMIT]
+
+
+def fetch_merged_prs() -> list[dict]:
+    """Merged pull requests from GitHub through the gh CLI. Returns [] when gh is missing or fails."""
+    import subprocess
+    try:
+        out = subprocess.run(["gh", "pr", "list", "--state", "merged", "--limit", "500",
+                              "--json", "number,title,headRefName,mergedAt,createdAt"],
+                             capture_output=True, text=True, timeout=60, check=True).stdout
+        return json.loads(out)
+    except Exception:
+        return []
+
+
+def sync(data: dict, roadmap_path: Path, merged_prs: list[dict] | None = None) -> None:
+    roadmap = json.loads(roadmap_path.read_text(encoding="utf-8"))
+    current = (data.get("current") or {}).get("id")
+    if merged_prs is not None:
+        data["merged_prs"] = [{"number": p["number"], "title": p["title"], "head": p["headRefName"],
+                               "merged_at": p["mergedAt"], "created_at": p.get("createdAt", "")}
+                              for p in sorted(merged_prs, key=lambda p: p["mergedAt"])]
+    heads = {p["head"] for p in data.get("merged_prs", [])}
+    data["milestones"] = derive(roadmap, data.get("overrides", {}), {current} if current else set(), heads)
+    prs = {p["head"]: p["number"] for p in data.get("merged_prs", [])}
+    for row in data["milestones"]:
+        row["pr"] = prs.get(row["evidence"])
+    data["synced_at"] = now()
+    data["roadmap_updated_at"] = roadmap.get("updated_at", "")
+
+
+def counts(data: dict) -> dict:
+    out = {status: 0 for status in STATUSES}
+    for row in data["milestones"]:
+        out[row["status"]] += 1
+    out["total"] = len(data["milestones"])
+    # Same weighting as the board: done = 1, in progress = 0.5, the rest 0.
+    out["progress"] = round(100 * (out["done"] + 0.5 * out["in_progress"]) / out["total"]) if out["total"] else 0
+    return out
+
+
+def find(data: dict, item_id: str) -> dict:
+    for row in data["milestones"]:
+        if row["id"] == item_id:
+            return row
+    raise SystemExit(f"unknown milestone: {item_id}")
+
+
+def statusline(data: dict) -> str:
+    c = counts(data)
+    current = data.get("current")
+    head = f"{c['progress']}% ({c['done']}/{c['total']})"
+    if not current:
+        return head
+    steps = current.get("steps", [])
+    last = steps[-1]["text"] if steps else "no step yet"
+    return f"{current['id']} {last[:40]} | step {len(steps)} | {head}"
+
+
+def record_hook(data: dict, payload: dict) -> None:
+    # Metadata only: never the prompt, tool input or tool output.
+    event = payload.get("hook_event_name") or payload.get("event") or "unknown"
+    entry = {"event": event}
+    if payload.get("tool_name"):
+        entry["tool"] = payload["tool_name"]
+    if payload.get("agent_type"):
+        entry["agent"] = payload["agent_type"]
+    log(data, "hook", **entry)
+    current = data.get("current")
+    if current and event in ("SubagentStart", "SubagentStop"):
+        current.setdefault("steps", []).append({"at": now(), "text": f"{event}: {entry.get('agent', 'agent')}"})
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("action", choices=["sync", "start", "step", "done", "clear", "status", "statusline", "hook"])
+    p.add_argument("arg", nargs="?", help="milestone ID for start and done; step text for step")
+    p.add_argument("--step")
+    p.add_argument("--roadmap", default=str(DEFAULT_ROADMAP))
+    p.add_argument("--ledger", default=str(DEFAULT_LEDGER))
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--merged-prs", help="JSON file from `gh pr list --state merged --json number,title,headRefName,mergedAt,createdAt`")
+    p.add_argument("--from-github", action="store_true", help="read merged pull requests through the gh CLI")
+    a = p.parse_args(argv)
+    path = Path(a.ledger)
+    data = load(path)
+
+    if a.action == "hook":
+        try:
+            payload = json.loads(sys.stdin.read() or "{}")
+        except json.JSONDecodeError:
+            return 0  # fail open: a hook must never break the session
+        if path.is_file():
+            record_hook(data, payload if isinstance(payload, dict) else {})
+            save(path, data)
+        return 0
+
+    merged = None
+    if a.merged_prs:
+        merged = json.loads(Path(a.merged_prs).read_text(encoding="utf-8"))
+    elif a.from_github:
+        merged = fetch_merged_prs()
+    if a.action == "sync" or not data["milestones"]:
+        sync(data, Path(a.roadmap), merged)
+        if a.action == "sync":
+            log(data, "sync", total=len(data["milestones"]))
+            save(path, data)
+            print(json.dumps(counts(data)))
+            return 0
+
+    if a.action == "start":
+        row = find(data, a.arg or "")
+        if row["status"] == "blocked":
+            raise SystemExit(f"{row['id']} is blocked by {row['blocked_by']}")
+        data["current"] = {"id": row["id"], "title": row["title"], "started_at": now(), "steps": []}
+        if a.step:
+            data["current"]["steps"].append({"at": now(), "text": a.step})
+        log(data, "start", id=row["id"])
+        sync(data, Path(a.roadmap))
+    elif a.action == "step":
+        if not data.get("current"):
+            raise SystemExit("no current task; run start first")
+        data["current"]["steps"].append({"at": now(), "text": a.arg or ""})
+        log(data, "step", id=data["current"]["id"])
+    elif a.action == "done":
+        find(data, a.arg or "")
+        data["overrides"][a.arg] = "done"
+        if (data.get("current") or {}).get("id") == a.arg:
+            data["current"] = None
+        log(data, "done", id=a.arg)
+        sync(data, Path(a.roadmap))
+    elif a.action == "clear":
+        data["current"] = None
+        log(data, "clear")
+    elif a.action == "status":
+        out = {"counts": counts(data), "current": data.get("current")}
+        print(json.dumps(out, indent=2) if a.json else json.dumps(out["counts"]))
+        return 0
+    elif a.action == "statusline":
+        print(statusline(data))
+        return 0
+    save(path, data)
+    print(statusline(data))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "statusLine": {
+    "type": "command",
+    "command": "python3 ${CLAUDE_PROJECT_DIR}/tools/ai/task_ledger.py statusline --ledger ${CLAUDE_PROJECT_DIR}/.ai/tasks.json"
+  },
+  "hooks": {
+    "SubagentStart": [
+      {"hooks": [{"type": "command", "command": "python3 ${CLAUDE_PROJECT_DIR}/tools/ai/task_ledger.py hook --ledger ${CLAUDE_PROJECT_DIR}/.ai/tasks.json"}]}
+    ],
+    "SubagentStop": [
+      {"hooks": [{"type": "command", "command": "python3 ${CLAUDE_PROJECT_DIR}/tools/ai/task_ledger.py hook --ledger ${CLAUDE_PROJECT_DIR}/.ai/tasks.json"}]}
+    ]
+  }
+}

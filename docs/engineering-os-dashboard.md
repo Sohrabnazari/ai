@@ -2,6 +2,8 @@
 
 Status: product/UI specification only. No dashboard application or live metrics are included in this template repository.
 
+A working offline slice of the ledger exists: see [task-ledger.md](task-ledger.md).
+
 ## 1. Product rule
 
 The dashboard is a read/write interface to Engineering OS APIs. It is not an independent task database, spreadsheet or agent-controlled progress tracker.
