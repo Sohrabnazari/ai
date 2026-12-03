@@ -70,6 +70,7 @@ Use the root README for setup and project overview, architecture docs for cross-
 
 - [Architecture and folder structure](architecture.md)
 - [Quality gates and review checklist](quality-gates.md)
+- [TypeScript contracts and React Query hook patterns](typescript-react-query-hook-contracts.md)
 - [Implementation phases and progress](implementation-plan.md)
 
 ## Adoption
