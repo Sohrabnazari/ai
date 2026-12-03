@@ -5,7 +5,7 @@ description: Plan and coordinate agent-assisted video/audio productions with opt
 
 # Media production workflow
 
-Read the installed pack README, architecture, integration contract, provider assessment, and roadmap first. Read the [FFmpeg frame extraction guide](../../packs/media-production/frame-extraction.md) when extracting frames.
+Read the installed pack README, architecture, integration contract, provider assessment, and roadmap first. When extracting frames, read `packs/media-production/frame-extraction.md` from the installed media-production pack.
 
 ## Invariants
 - Engineering OS owns task state, approvals, and evidence. The project repository owns assets and final media.
