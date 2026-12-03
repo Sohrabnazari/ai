@@ -49,6 +49,8 @@ Action tags and packs already shipped (`registry/action-tags.json`, `docs/ai-os-
 | Source | Practice | Benefit | Coverage | Owner |
 | --- | --- | --- | --- | --- |
 | Matt Pocock skills walkthrough (youtube.com/watch?v=BsJGo1wFTvQ) | Interview to the decision frontier, glossary, context-bounded tickets, independent review, reviewer-first PRs, skill lifecycle | Less rework and context overload | covered by the design-first playbook; templates are item 2 | design-first playbook |
+| Sandcastle walkthrough: AFK agents in sandboxes | Sandboxed plan, implement, review, merge pipeline over labelled issues | Parallel throughput without bypass-all permissions | partly covered; recipe added | [afk-agents-and-software-factory.md](afk-agents-and-software-factory.md), skill `agent-software-factory` |
+| Software factory with Claude Code | Spec, build, parallel reviewers, approver with risk-based escalation, markdown job state | Quality gates and human review only where risky | partly covered; recipe added | same |
 
 Add rows here as videos are processed (section 2). A row that is `missing` becomes a PR for a skill, template or test, not a new document.
 
