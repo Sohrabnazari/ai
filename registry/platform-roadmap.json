@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/platform-roadmap.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-12-03",
   "repository": "Sohrabnazari/ai",
   "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately. Phase 12 P8 adds local-private provider account entitlement discovery; real account identities and snapshots are excluded from this public repository.",
   "tracks": [
@@ -24,7 +24,7 @@
         {
           "id": "F2",
           "title": "Shared engineering core",
-          "state": "draft_pr",
+          "state": "merged",
           "evidence": "PR #1",
           "depends_on": [
             "F1"
@@ -33,7 +33,7 @@
         {
           "id": "F3",
           "title": "Provider integrations",
-          "state": "draft_pr",
+          "state": "merged",
           "evidence": "PR #2",
           "depends_on": [
             "F2"
@@ -42,7 +42,7 @@
         {
           "id": "F4",
           "title": "Capability pack contracts",
-          "state": "draft_pr",
+          "state": "merged",
           "evidence": "PR #3",
           "depends_on": [
             "F3"
@@ -51,8 +51,8 @@
         {
           "id": "F5",
           "title": "Safe dependency-aware installer",
-          "state": "draft_pr",
-          "evidence": "PR #4",
+          "state": "merged",
+          "evidence": "PRs #4, #76, #78, #79",
           "depends_on": [
             "F4"
           ]
@@ -60,7 +60,7 @@
         {
           "id": "F6",
           "title": "Installer regression and rollback safety",
-          "state": "draft_pr",
+          "state": "merged",
           "evidence": "PR #5",
           "depends_on": [
             "F5"
@@ -69,7 +69,7 @@
         {
           "id": "F7",
           "title": "Remote AI Hub architecture",
-          "state": "draft_pr",
+          "state": "merged",
           "evidence": "PR #6",
           "depends_on": [
             "F6"
@@ -251,8 +251,8 @@
         {
           "id": "W1",
           "title": "Research source catalog and governance",
-          "state": "in_progress",
-          "evidence": "feat/agent-intelligence-compatibility-phase-10-2026-11-29"
+          "state": "merged",
+          "evidence": "PRs #32, #48"
         },
         {
           "id": "W2",
@@ -450,12 +450,12 @@
         {
           "id": "P5",
           "title": "Safe project attachment and native configuration projection",
-          "state": "in_progress",
+          "state": "merged",
           "depends_on": [
             "P1",
             "P4"
           ],
-          "evidence": "parallel draft variants: PR #76, #78, #79"
+          "evidence": "PRs #76, #78, #79"
         },
         {
           "id": "P6",
@@ -480,14 +480,14 @@
         {
           "id": "P8",
           "title": "Provider account entitlement, premium-tier discovery, and capability-aware eligibility",
-          "state": "draft_pr",
+          "state": "merged",
           "depends_on": [
             "P6",
             "P7",
             "P2",
             "P4"
           ],
-          "evidence": "PR #112"
+          "evidence": "PRs #93, #97, #112, #115, #122, #125, #128"
         },
         {
           "id": "P9",
@@ -508,20 +508,20 @@
         {
           "id": "M1",
           "title": "Privacy-safe cross-provider account inventory schema",
-          "state": "in_progress",
-          "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
+          "state": "merged",
+          "evidence": "PR #98"
         },
         {
           "id": "M2",
           "title": "Plan-tier and subscription-state evidence model",
-          "state": "in_progress",
-          "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
+          "state": "merged",
+          "evidence": "PRs #107, #112"
         },
         {
           "id": "M3",
           "title": "Explicit model and feature entitlement evidence",
-          "state": "in_progress",
-          "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
+          "state": "merged",
+          "evidence": "PRs #97, #107, #112"
         },
         {
           "id": "M4",
@@ -531,20 +531,20 @@
         {
           "id": "M5",
           "title": "Fail-closed account and dispatch eligibility",
-          "state": "in_progress",
-          "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
+          "state": "merged",
+          "evidence": "PRs #105, #114, #118, #134, #154, #165"
         },
         {
           "id": "M6",
           "title": "Local inventory, CLI discovery, and guided plan-tier capture",
-          "state": "draft_pr",
-          "evidence": "PR #107"
+          "state": "merged",
+          "evidence": "PRs #107, #114"
         },
         {
           "id": "Q6",
           "title": "Local-private inventory init, validation, and reporting CLI",
-          "state": "in_progress",
-          "evidence": "feat/phase-13-account-entitlement-discovery-routing-2026-11-29"
+          "state": "merged",
+          "evidence": "PRs #115, #178"
         }
       ]
     },
@@ -976,8 +976,8 @@
         {
           "id": "R10",
           "title": "Account inventory, verified social plan entitlements, and account-aware growth planning",
-          "state": "in_progress",
-          "evidence": "feat/phase-10-v10-1-private-social-capture-rebased-2026-11-29 (stacked on PR #116)",
+          "state": "merged",
+          "evidence": "PRs #98, #116, #127, #118",
           "depends_on": [
             "R9"
           ]
@@ -1052,8 +1052,8 @@
         {
           "id": "J1",
           "title": "Architecture Learning Lab capability pack",
-          "state": "draft_pr",
-          "evidence": "PR #11",
+          "state": "merged",
+          "evidence": "PRs #71, #173",
           "depends_on": [
             "F7"
           ]
@@ -1061,7 +1061,7 @@
         {
           "id": "J2",
           "title": "Production Engineering team capability pack",
-          "state": "draft_pr",
+          "state": "merged",
           "evidence": "PR #12",
           "depends_on": [
             "F7"
@@ -1076,7 +1076,7 @@
         {
           "id": "D1",
           "title": "Dify fit assessment and integration contracts",
-          "state": "draft_pr",
+          "state": "merged",
           "evidence": "PR #39"
         },
         {
@@ -1269,12 +1269,13 @@
         {
           "id": "V7",
           "title": "Career profile and international job opportunity schema",
-          "state": "planned",
+          "state": "merged",
           "phase": "10.3",
           "depends_on": [
             "V2",
             "V3"
-          ]
+          ],
+          "evidence": "PR #44, #54"
         },
         {
           "id": "V8",
@@ -1297,12 +1298,13 @@
         {
           "id": "V10",
           "title": "Contact, relationship, and interaction schema",
-          "state": "planned",
+          "state": "merged",
           "phase": "10.4",
           "depends_on": [
             "V2",
             "V3"
-          ]
+          ],
+          "evidence": "PR #54"
         },
         {
           "id": "V11",
@@ -1325,12 +1327,13 @@
         {
           "id": "V13",
           "title": "Interest, community, event, and activity schema",
-          "state": "planned",
+          "state": "merged",
           "phase": "10.5",
           "depends_on": [
             "V2",
             "V3"
-          ]
+          ],
+          "evidence": "PR #54"
         },
         {
           "id": "V14",
@@ -1643,10 +1646,10 @@
     }
   ],
   "state_counts": {
-    "merged": 1,
-    "draft_pr": 16,
-    "in_progress": 80,
-    "planned": 77,
+    "merged": 23,
+    "draft_pr": 5,
+    "in_progress": 72,
+    "planned": 74,
     "complete": 3
   }
 }

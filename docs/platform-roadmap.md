@@ -4,17 +4,17 @@ Status: consolidated roadmap. Phase states distinguish merged work, open draft P
 
 ## Current repository delivery status
 
-The reusable template foundation is on main. Six follow-on phases exist as open stacked draft PRs. The integration branch carries the cross-system architecture, data model, and machine-readable roadmap. Phase 9 adds B3/E3/H0 contract and experiment protocols; this Phase 10 branch adds Agent Intelligence research governance and registry foundations.
+All pull requests are merged: the template foundation, the six follow-on phases (F2-F7, pull requests #1-#6), and the later Brain, Engineering OS, Hub contract, routing, entitlement, visibility and career work. The roadmap's recorded states lagged those merges until the 2026-12-03 correction below; milestones whose deliverables are on main are now `merged`. Runtime milestones (the Hub, live provider and account runs, dashboards, real-account work) remain open because this repository holds contracts, schemas, validators and offline tools, not the running services.
 
 | Workstream | Items | State | Evidence / next gate |
 |---|---:|---|---|
 | Template foundation | 1 | Merged | Phase 1 on main |
-| Shared core | 1 | Draft PR | #1 |
-| Provider integrations | 1 | Draft PR | #2, depends on #1 |
-| Capability packs | 1 | Draft PR | #3, depends on #2 |
-| Safe installer | 1 | Draft PR | #4, depends on #3 |
-| Installer regression/release | 1 | Draft PR | #5, depends on #4 |
-| Remote hub architecture | 1 | Draft PR | #6, depends on #5 |
+| Shared core | 1 | Merged | #1 |
+| Provider integrations | 1 | Merged | #2 |
+| Capability packs | 1 | Merged | #3 |
+| Safe installer | 1 | Merged | #4, plus #76, #78, #79 |
+| Installer regression/release | 1 | Merged | #5 |
+| Remote hub architecture | 1 | Merged | #6 |
 | Global Brain | 8 | 3 in progress, 5 planned | B1–B3 active; B4–B8 planned |
 | Engineering OS | 9 | 3 in progress, 6 planned | E1–E3 active; E4–E9 planned |
 | Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 planned |
@@ -100,19 +100,20 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 ## Progress data and chart
 
-The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **39 milestones** across five delivery tracks, not effort or code-completion percentages:
+The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **177 milestones** across 25 tracks (updated 2026-12-03):
 
-- 1 merged foundation milestone.
-- 6 open draft-PR milestones (F2–F7).
-- 8 active milestones across Phase 9 and Phase 10 implementation branches (B1–B3, E1–E3, H0, W1).
-- 24 planned milestones.
+- 23 merged (deliverable on main).
+- 3 complete.
+- 5 in an open draft pull request (none are open; these still await a state review).
+- 72 in progress (contract or code partly on main, or a gate still open).
+- 74 planned.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
-  x-axis ["Merged", "Draft PR", "In progress", "Planned"]
-  y-axis "Milestones" 0 --> 24
-  bar [1, 6, 8, 24]
+  x-axis ["Merged", "Complete", "Draft PR", "In progress", "Planned"]
+  y-axis "Milestones" 0 --> 80
+  bar [23, 3, 5, 72, 74]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.
