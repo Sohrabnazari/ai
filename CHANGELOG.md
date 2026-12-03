@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Media Production Pipeline
+
+- Extended the existing media-production capability with a Node.js + FFmpeg + Docker execution specification.
+- Documented container reproducibility, non-root execution, codec verification, safe process invocation, input isolation, resource limits, cancellation, ffprobe validation, and independent test evidence.
+- Updated the media-production skill, integration contract, pack manifest, and README to make the execution profile discoverable and installable.
+- The new material is documentation and implementation guidance only; no Docker image, Node adapter, FFmpeg runtime, or live media-processing integration is claimed as implemented or tested.
+
 ## Unreleased — Phase 11 Media Production Pipeline
 
 - Added a provider-neutral media-production capability pack and agent skill for optional OpenMontage, HyperFrames, and VoiceStudio workflows.
@@ -8,7 +15,6 @@
 - Added a six-phase roadmap and an Ahriman 60-second cinematic pilot brief.
 - Updated the platform roadmap to 45 milestones and added Phase 11 progress data/charts.
 - No upstream applications, adapters, API keys, model weights, or rendered media are claimed as installed or tested.
-
 
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
 
