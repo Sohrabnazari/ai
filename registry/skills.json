@@ -20,5 +20,7 @@
   "media-production": "skills/media-production",
   "claude-ultra-efficiency": "skills/claude-ultra-efficiency",
   "claude-parallel-max": "skills/claude-parallel-max",
+  "technology-stack-discovery": "skills/technology-stack-discovery",
+  "laravel-database-performance": "skills/laravel-database-performance",
   "performance-engineering": "skills/performance-engineering"
 }

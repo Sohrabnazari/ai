@@ -68,8 +68,11 @@ Use the root README for setup and project overview, architecture docs for cross-
 
 ## Related references
 
+- [Technology and language capability catalog](technology-capability-catalog.md): project discovery, evidence states, and technology-selection rules.
+
 - [Architecture and folder structure](architecture.md)
 - [Quality gates and review checklist](quality-gates.md)
+- [TypeScript contracts and React Query hook patterns](typescript-react-query-hook-contracts.md)
 - [Implementation phases and progress](implementation-plan.md)
 
 ## Adoption

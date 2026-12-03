@@ -27,6 +27,113 @@ Discovery records relative paths, repository identity, default branch, worktree 
 
 Project registry entries link a repository to its Project Brain location. Project Brain documents remain owned by that project (or its explicitly configured shared-docs location); this public repository stores only reusable templates and examples.
 
+## Physical workspace layout and Obsidian
+
+The physical workspace must keep knowledge ownership separate from executable project repositories. This is a layout convention over the existing Global Brain / Project Brain scopes, not a new platform plane.
+
+### Recommended sibling roots
+
+```text
+Workstation/
+├── Brain/                         # Global/private knowledge vault
+│   ├── Inbox/
+│   ├── Memory/
+│   ├── Knowledge/
+│   ├── Engineering/
+│   ├── Projects/                  # Optional project index/reference notes only
+│   ├── Resources/
+│   └── Archive/
+│
+├── Code/                          # Executable Git repositories/worktrees
+│   ├── project-a/
+│   │   ├── .ai/                   # Generated project AI configuration, if installed
+│   │   └── docs/                  # Project-owned architecture, ADRs and runbooks
+│   └── project-b/
+│
+└── Planning/                      # Workspace-level plans and coordination
+```
+
+The names are illustrative. Preserve existing workstation paths and repository conventions rather than moving data to match this example.
+
+### Source-of-truth rules
+
+- Keep `Brain/` and `Code/` as sibling roots. Never place application source code, Git worktrees, build output, or dependencies under `Brain/code/{project}`.
+- The Global Brain vault owns approved reusable knowledge and private/global notes.
+- Each project repository owns its Project Brain source files: project instructions, architecture, ADRs, domain glossary, local conventions, runbooks and verified project learnings. Reuse the repository's existing documentation structure. If none exists, choose a small project-owned documentation location after inspecting that repository.
+- An optional `Brain/Projects/{project}` note may act as a project index: stable project ID, repository reference, Project Brain location, and links to important records. It is a navigation/reference record, not a second canonical copy of project documentation.
+- If a project explicitly uses a shared documentation repository or external Project Brain location, record that mapping in the project registry. Do not infer it from folder names.
+- Do not duplicate project ADRs or architecture documents into the Global Brain merely to make them visible in Obsidian. Promote reusable learnings through the existing reviewed project-to-global process.
+
+### Obsidian's role
+
+Obsidian is an optional human authoring, navigation and graph-visualization surface. It is not the scope authority, permission system, ingestion service, vector database, or required runtime dependency.
+
+- Use the Global Brain directory as the Global Brain Obsidian vault.
+- A project repository's Project Brain may be opened as a separate Obsidian vault when useful; retain the repository as its canonical owner.
+- Do not assume Obsidian's graph automatically spans separate vaults. Cross-vault and cross-repository relationships must be represented by stable project/source IDs and consumed by the shared ingestion/retrieval layer.
+- Avoid symlinking whole project repositories into the Global Brain vault as a shortcut. Any approved external-root indexing must use explicit root allowlists and scope-aware ingestion.
+- Markdown links and frontmatter support navigation and metadata, but neither grants access nor changes canonical ownership.
+
+### Folder names and metadata
+
+Folder names are for human navigation only. Numeric prefixes such as `00-`, `10-` and `20-` are optional sorting conventions; they have no effect on Obsidian graph semantics, RAG retrieval, authorization, or agent behavior. Do not require them and do not renumber a vault for technical reasons.
+
+Classify each record using the existing independent dimensions:
+
+- **Type:** what the record is (knowledge, decision, project context, source record, etc.).
+- **Scope:** who may access it (`global`, `project`, or `private`).
+- **Owner:** the project or private owner required by that scope.
+- **Trust/review state:** whether source material or a derived claim is raw, unreviewed, verified, rejected or superseded.
+- **Provenance:** canonical source reference, revision/hash where available, and capture/transformation metadata.
+
+A folder path may help an ingestion adapter suggest classification, but it must never override explicit metadata or authorize retrieval.
+
+### RAG and knowledge-graph ingestion
+
+Treat the Global Brain and configured Project Brain roots as distinct canonical source sets. The retrieval service may combine authorized records; it must not flatten their ownership boundaries.
+
+1. Discover roots from explicit workspace configuration and the existing workspace registry; do not hardcode machine-specific absolute paths in shared files.
+2. Inventory paths and repository identities read-only before indexing. Respect allowlists, symlink boundaries, file exclusions and project mappings.
+3. Resolve and authorize scope before reading, deduplicating, searching, ranking or summarizing content.
+4. Preserve canonical source references, project IDs, source revisions/digests and trust state in ingestion records.
+5. Build lexical/vector/graph indexes as derived, rebuildable projections. Keep the original Markdown/Git source canonical.
+6. For an active project query, combine approved Global Brain knowledge with that project's own records. Other project and private records remain excluded unless an explicit grant authorizes them.
+7. Keep graph relationships source-grounded and scope-aware. A graph edge or semantic similarity score never grants cross-project access.
+8. Route ambiguous project ownership to an unassigned review queue; never infer ownership from semantic similarity alone.
+
+### Benefits
+
+- Prevents source code, dependencies and generated files from polluting the knowledge vault.
+- Preserves one canonical owner for every project decision and implementation record.
+- Lets Obsidian remain a lightweight knowledge interface while multiple agents consume the same authorized sources.
+- Enables reusable engineering knowledge to be linked across projects without copying restricted project context.
+- Makes RAG results more reliable through explicit scope, ownership, provenance and trust metadata.
+- Keeps local development usable when Obsidian, the Brain service, vector search or cloud providers are unavailable.
+
+### Future-agent implementation sequence
+
+1. Inspect the actual workspace, existing repositories, Obsidian vaults, project registry, symlinks, Git worktrees and current documentation conventions. Do not move or rename files during discovery.
+2. Produce a read-only inventory mapping each root and source to its current canonical owner and proposed scope.
+3. Compare the inventory with existing project registry entries and B1–B8/SBC contracts; report conflicts and ambiguous ownership.
+4. Propose a migration plan with exact source/destination paths, link impact, backups and rollback. Require owner approval before moving or rewriting user data.
+5. Implement only the missing workspace mapping or ingestion adapter behavior, reusing existing contracts and services.
+6. Validate scope isolation, provenance, idempotency, symlink boundaries, rebuildability and Obsidian link integrity with synthetic fixtures and a bounded non-sensitive pilot.
+7. Measure retrieval quality against the existing lexical/vector baseline before enabling graph expansion or adding storage infrastructure.
+
+### Acceptance criteria
+
+- [ ] Global Brain and Code roots are siblings and no application source/worktree is stored under the Brain root.
+- [ ] Each project has exactly one declared canonical Project Brain owner/location.
+- [ ] Optional Global Brain project index notes contain references, not copied canonical project documents.
+- [ ] Folder names and numeric prefixes have no authorization or retrieval semantics.
+- [ ] Obsidian is optional; core retrieval and agent workflows work without an Obsidian runtime.
+- [ ] Indexing uses explicit root allowlists and preserves project identity, scope, trust and provenance.
+- [ ] Authorization is enforced before candidate lookup and ranking; cross-project access requires an explicit grant.
+- [ ] Derived indexes can be rebuilt from authorized canonical sources.
+- [ ] Migration is dry-run-first, preserves user changes and includes rollback instructions.
+
+**Status:** this addition is an implementation-oriented clarification to existing workspace, Brain taxonomy, ingestion and retrieval contracts. It does not implement a filesystem migration, Obsidian plugin, ingestion worker, vector/graph database, or live RAG service.
+
 ## Agent roles and provider routing
 
 The logical roles are stable across providers:
