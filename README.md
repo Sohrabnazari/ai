@@ -167,6 +167,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [GraphRAG Brain retrieval architecture](docs/graphrag-brain-retrieval.md)
 - [AI-native GraphRAG architecture](docs/ai-native-graphrag-architecture.md)
 - [Cost-aware multi-provider agent routing](docs/cost-aware-multi-provider-agent-routing.md)
+- [Fast decision models for AI-native engineering](docs/fast-decision-model-engineering.md)
 - [Subscription-first AI-native operations runbook](docs/subscription-first-ai-native-operations-runbook.md)
 - [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
 - [Local-first companion and developer-workstation non-interference](docs/ai-native-local-first-companion-and-observability.md)
