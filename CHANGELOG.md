@@ -4,6 +4,11 @@
 - Reused the merged Jev/AvalAI decision contracts, Agent Intelligence skill resolver, Phase 11 routing, entitlement/usage/capacity gates and existing evaluation ownership; no competing router, registry or orchestrator was introduced.
 - Defined offline labeled evaluation, confidence calibration, abstention, shadow mode, policy gates, privacy controls, deterministic fallback and staged rollout for future agents.
 - Documentation and navigation only. No provider adapter, API credential, skill, language pack, local Brain/AI installation or live model integration was changed.
+## Unreleased — Claude Code experimental Code Mode adoption
+- Extended the existing event-driven MCP automation guide with the distinction between Claude Code's client-side experimental Code Mode and server-side MCP Code Mode.
+- Documented current compatibility requirements, opt-in activation boundaries, permission/hook/sandbox limitations, output and telemetry risks, and a controlled baseline-vs-Code-Mode evaluation protocol.
+- Reused the existing Engineering OS, AI Coding Hub, MCP compatibility, hook, worker isolation, benchmark and evidence contracts; no new orchestrator, registry, skill, language profile, runtime or automatic activation was added.
+- Documentation only. No local Claude Code feature was enabled, no settings or credentials were changed, and no token-saving or runtime result is claimed.
 
 ## Unreleased — AI OS action tags
 
@@ -186,3 +191,9 @@
 - Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
 - Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
 - Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
+
+## 2026-12-03 — Video interview: environment quality and progressive trust
+
+- Extended the existing design-first engineering playbook with explicit agent-environment readiness requirements, codebase maintainability as an agent-performance multiplier, a scoped progressive-trust ladder, and bounded long-term codebase stewardship.
+- Reused the existing design interview, project setup metadata, verification manifest, worktree ownership, independent review, approval and governed-retrospective contracts; no new orchestrator, task database, permission system or environment registry was introduced.
+- Documentation only. Browser/runtime capabilities, trust-stage automation and maintenance agents are not implemented or runtime-verified by this change.
