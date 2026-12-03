@@ -11,7 +11,8 @@ Use this skill when a project uses or is evaluating Hono, Bun, gRPC/Protobuf or 
 
 Read the canonical implementation blueprint before making architecture or dependency decisions:
 
-- `docs/hono-bun-microservices-engineering.md`
+- `references/engineering-blueprint.md` (bundled with this skill; canonical implementation specification)
+- `docs/hono-bun-microservices-engineering.md` (repository entry point)
 - `packs/production-engineering/guides/backend-architecture-fundamentals.md`
 - `packs/production-engineering/guides/express-to-hono-reservation-case-study.md`
 - `packs/production-engineering/agents/backend-developer.md`
