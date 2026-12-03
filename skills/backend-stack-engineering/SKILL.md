@@ -13,6 +13,7 @@ Use this skill for backend architecture, runtime/framework selection, database/c
 2. Inspect existing backend/frontend boundaries, language, runtime, package manager, framework, database, cache, logging, monitoring and Docker configuration.
 3. Read the production-engineering pack's `guides/backend-architecture-fundamentals.md`.
 4. Read `packs/production-engineering/guides/typescript-service-stack.md` (or the installed `.ai/vendor/packs/production-engineering/guides/typescript-service-stack.md`) for Bun/Hono/Next.js/PostgreSQL/Redis/Drizzle/Winston/Sentry/Docker reference decisions.
+5. For projects considering Effect, read `packs/production-engineering/guides/effect-typescript-contract-first-stack.md`. Treat it as an optional profile; do not combine Effect with the existing Hono/NestJS stack or migrate a working service without an approved ADR.
 5. Check official documentation for the exact installed versions before using runtime-sensitive APIs. Treat examples as templates, not proof of compatibility.
 6. Select specialist skills using the composition rules below; do not load every related skill for every task.
 
@@ -24,6 +25,7 @@ This skill is the primary workflow for TypeScript/JavaScript backend work. It co
 |---|---|---|
 | Any backend stack discovery | `technology-stack-discovery` | Repository evidence, versions and adoption states |
 | Bun + Hono service or microservice boundaries, gRPC/ConnectRPC, PostgreSQL migrations, Redis rate limiting, TLS or health/metrics | `hono-bun-microservices` | Detailed Hono/Bun microservices implementation and verification |
+| Effect-based TypeScript services, typed failure/dependency channels, shared API/RPC/MCP/CLI contracts, or Effect AI operations | Read the Effect-TS contract-first service architecture guide | Optional architecture profile; verify exact Effect version/runtime APIs and obtain an ADR before adoption |
 | Authentication, sessions, OAuth/OIDC, JWT, RBAC/ABAC or service identity | `authentication-authorization-engineering` | Authentication and authorization security model |
 | One task spans multiple languages/frameworks (for example TypeScript + PHP or Go + RabbitMQ) | `polyglot-application-engineering` | Selective language and cross-system implementation playbooks |
 | React/Next.js frontend implementation | `react-frontend-engineering` or the relevant frontend skill | Frontend-specific implementation |
