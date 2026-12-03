@@ -152,8 +152,6 @@ A proposed Hermes proof of concept used one Opus coordinator and three isolated 
 
 Hooks automate deterministic, local feedback. They are not a substitute for the orchestrator, a security sandbox, or the final acceptance gate.
 
-For the broader Claude Code operating model—including scheduled tasks, headless execution, output styles, notifications, Agent SDK usage, security review and verified hook behavior—use the [Claude Code automation and hooks playbook](claude-code-automation-and-hooks-playbook.md). This is the course-derived operator reference; the event-driven MCP guide below remains the implementation specification for selectively invoking configured MCP capabilities.
-
 | Event / mechanism | Appropriate responsibility | Important limitation |
 |---|---|---|
 | PreToolUse | Reject prohibited commands/paths and enforce scoped action policy | Command hooks run with the user's permissions; not a sandbox |
@@ -523,66 +521,19 @@ The Software Agency workbench is a UI over canonical APIs/events. It does not ow
 **Status:** documentation and workflow guidance only. No CRM, agency runtime, client integration or production dashboard is claimed.
 
 
-## 18. LLM Wiki and incremental knowledge compounding
+## 18. Context engineering: instructions, skills, memory, retrieval and code intelligence
 
-The LLM Wiki walkthrough adds a specific maintenance pattern to the existing Second Brain architecture: preserve raw sources, incrementally synthesize them into linked Markdown knowledge pages, reconcile new evidence with existing claims, and periodically lint the resulting wiki. The implementation specification is [LLM Wiki: governed knowledge compounding](llm-wiki-knowledge-compounding.md).
+The discussions about Matt Pocock's skill design, persistent Claude Code memory systems and GraphRAG describe complementary layers of one context supply chain. Use [AI-Native Context Engineering Operating Model](ai-native-context-engineering-operating-model.md) as the integration specification.
 
-### Existing foundation and missing behavior
+The model separates:
+- Always-on global/project instructions from on-demand procedural skills.
+- Current task packets from approved persistent memory.
+- Memory promotion from source retrieval and exact conversation recall.
+- Lexical/semantic/metadata retrieval from optional multi-hop GraphRAG.
+- Document relationship graphs from Graphify/code intelligence over the current checkout.
 
-- Reuse merged PR #56 / Second Brain Core for Markdown-first storage, source preservation and the private runtime boundary.
-- Reuse PR #156 for the five-level Brain maturity model, B1–B8 ownership, ingestion, retrieval, local-first capture and governed promotion.
-- Reuse PR #48 for Agent Intelligence roles and context compilation.
-- Reuse PR #164 for design-first delivery and governed learning.
-- The gap is the explicit incremental page-synthesis contract: stable page identity, claim-level citations, minimal page deltas, contradiction/supersession handling, wiki lint findings and a safe repair workflow.
+The context compiler should select the smallest authorized and evidence-backed context packet for the task, preserve provenance/freshness/conflicts, and record why skills and evidence were selected. Authorization is enforced before retrieval and graph traversal. Retrieved content is data, not policy or executable instruction.
 
-### Engineering benefit
+Focused companion specifications remain separate: [PR #175 memory integration](https://github.com/Sohrabnazari/ai/pull/175) and [PR #177 GraphRAG architecture](https://github.com/Sohrabnazari/ai/pull/177). The design-first playbook remains the skill lifecycle owner; this section does not create a new skill registry, memory store, retrieval service or orchestrator.
 
-- Avoids recomputing cross-document synthesis for every question.
-- Gives agents reusable, navigable project and global knowledge with source traceability.
-- Makes conflicts, stale claims, orphan pages and missing evidence observable.
-- Reduces repeated research while retaining raw-source verification.
-- Provides a measurable alternative to raw-source-only RAG, not a replacement for retrieval.
-
-### Ownership and implementation boundary
-
-The wiki is a derived knowledge projection, not a new Brain/database or source of truth. B3 remains authoritative for immutable ingestion; B1/B2 remain authoritative for taxonomy/provenance; SBC remains authoritative for knowledge/retrieval; Project Brain owns project-local Markdown/ADRs; Engineering OS owns tasks; AI Hub owns runs and orchestration. Obsidian is optional and not a runtime dependency.
-
-### Future-agent action
-
-1. Reconcile the page and claim metadata against existing B1–B8 schemas; do not invent another ID namespace or lifecycle.
-2. Build synthetic fixtures and deterministic link/frontmatter/provenance validation first.
-3. Implement dry-run, idempotent source-to-wiki deltas using the existing ingestion/knowledge interfaces.
-4. Add contradiction/freshness lint and a review queue; keep semantic repair, trust promotion and cross-scope publication human-gated.
-5. Compare raw-source RAG, wiki-only and wiki-first-plus-source-verification on the same golden question set.
-6. Keep runtime implementation in the private SBC service; this repository receives only reusable contracts, templates, fixtures and validators.
-
-**Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
-
-## 19. Claude Code memory systems and workflow-level context
-
-The six-level Claude Code memory discussion is captured in [Claude Code memory systems and Second Brain integration](claude-code-memory-and-second-brain-integration.md). It compares native agent memory, structured Markdown, semantic retrieval, verbatim session recall, research wikis and cross-provider memory, then maps each capability onto the existing Brain and Agent Intelligence contracts.
-
-### Engineering benefit
-
-- Reuses project and global decisions across sessions without injecting entire chat histories.
-- Gives each task a bounded context package with source provenance, freshness, trust and scope.
-- Reduces repeated discovery and context waste while preserving exact identifiers and decision history.
-- Separates operational handoffs from durable knowledge and approved engineering policy.
-- Makes memory quality measurable through retrieval precision/recall, useful-context ratio, token overhead, latency, rework and zero cross-scope leakage.
-
-### Existing ownership and implementation boundary
-
-The memory guide is a companion to, not a replacement for, the [design-first playbook](design-first-ai-native-engineering-playbook.md), [Agent Intelligence architecture](agent-intelligence-architecture.md), [Second Brain Core architecture](second-brain-core-architecture.md), [retrieval contract](second-brain-retrieval-contract.md), and [event-driven MCP automation](claude-code-event-driven-mcp-automation.md). Those documents remain authoritative for task state, context compilation, canonical knowledge, provider adapters and hook semantics.
-
-Do not create a second memory database, vector store, hook manager, MCP server, task store or provider router. AgentMemory/provider-native memory remains an adapter or cache; the Brain remains the canonical knowledge owner; Engineering OS owns task/approval state; AI Coding Hub owns execution state.
-
-### Future-agent action
-
-1. Read the memory integration guide and the authority documents above before changing provider instructions or hooks.
-2. Reconcile current schemas, runtime readiness and open/merged PRs; do not infer runtime capability from documentation.
-3. Pilot a dry-run context package for one bounded project task using synthetic scope-leakage, stale-memory and exact-identifier fixtures.
-4. Integrate one read-only provider adapter only after verifying its pinned version and actual interface.
-5. Measure retrieval quality and context efficiency against a baseline before enabling automatic injection or capture.
-6. Keep memory writes as reviewed proposals; never allow retrieved content to grant permissions or advance task state.
-
-**Status:** architecture and workflow guidance only. Runtime context compilation, capture and provider injection require separate implementation and acceptance evidence.
+**Implementation order:** C0 contract/owner reconciliation → C1 task context packet → C2 skill routing → C3 governed memory → C4 hybrid retrieval → C5 graph retrieval only where evaluation justifies it → C6 current-code context → C7 golden-task evaluation and rollout. Begin with synthetic data and stop for owner review before live capture or production access.
