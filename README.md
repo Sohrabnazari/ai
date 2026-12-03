@@ -152,6 +152,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 
 - [TypeScript service stack: Bun, Hono, Next.js, PostgreSQL, Redis and observability](packs/production-engineering/guides/typescript-service-stack.md)
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Claude Code: 32 workflow techniques mapped to AI-native engineering](docs/claude-code-32-techniques-engineering-mapping.md)
 - [Skills and plugins catalog](docs/skills-and-plugins-catalog.md)
 - [LLM Wiki: governed knowledge compounding](docs/llm-wiki-knowledge-compounding.md)
 - [GraphRAG for the Global and Project Brain](docs/ai-native-graphrag-architecture.md)
