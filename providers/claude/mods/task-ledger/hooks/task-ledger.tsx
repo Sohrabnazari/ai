@@ -129,6 +129,16 @@ export const register: Register = (on, options) => {
                 <Text color={GRAY}>none (python3 tools/task_ledger.py start ID)</Text>
               )}
             </Box>
+            <Box marginBottom={1} flexDirection="column">
+              <Text bold color={IVORY}>{`running now (${v.running.length})`}</Text>
+              {v.running.length === 0 ? (
+                <Text color={GRAY}>no subagents or subtasks</Text>
+              ) : (
+                v.running.slice(0, 8).map((r, i) => (
+                  <Text key={String(i)} color={GRAY} wrap="truncate-end">{clip(`${r.task}  ${r.agent}  ${r.description}`, width)}</Text>
+                ))
+              )}
+            </Box>
             <Text bold color={IVORY}>blocks the most work</Text>
             {v.topBlockers.map(b => (
               <Text key={b.id} color={GRAY} wrap="truncate-end">{clip(`${b.id}  ${b.title}  (${b.blocks})`, width)}</Text>

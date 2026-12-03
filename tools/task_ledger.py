@@ -18,7 +18,9 @@ Status is derived from registry/platform-roadmap.json with the rule the Platform
     task_ledger.py hook [--capture FILE]                   read a Claude Code hook payload on stdin and log it;
                                                            --capture also appends the event name and the payload's
                                                            key names (never values) to FILE
-    task_ledger.py export --out DIR                        write milestones.json and merged_prs.json for the progress board
+    task_ledger.py subtask start TASK AGENT TEXT           record a subtask or subagent working on a task
+    task_ledger.py subtask done ID [--failed]              close a subtask
+    task_ledger.py export --out DIR                        write milestones.json, merged_prs.json and subtasks.json for the progress board
 
 The ledger default is .ai/tasks.json. It never stores prompts or tool output: hook events record only
 the event name, tool name and a timestamp. Nothing here touches the network.
@@ -37,6 +39,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ROADMAP = ROOT / "registry" / "platform-roadmap.json"
 DEFAULT_LEDGER = Path(os.environ.get("TASK_LEDGER", ".ai/tasks.json"))
 LOG_LIMIT = 200
+SUBTASK_LIMIT = 500
+UNASSIGNED = "unassigned"
 STATUSES = ("todo", "blocked", "in_progress", "done")
 
 
@@ -81,7 +85,7 @@ def derive(roadmap: dict, overrides: dict[str, str] | None = None, started: set[
 def load(path: Path) -> dict:
     if path.is_file():
         return json.loads(path.read_text(encoding="utf-8"))
-    return {"schema_version": 1, "milestones": [], "current": None, "overrides": {}, "log": []}
+    return {"schema_version": 1, "milestones": [], "current": None, "overrides": {}, "log": [], "subtasks": []}
 
 
 def save(path: Path, data: dict) -> None:
@@ -147,11 +151,54 @@ def statusline(data: dict) -> str:
     c = counts(data)
     current = data.get("current")
     head = f"{c['progress']}% ({c['done']}/{c['total']})"
+    agents = running_subagents(data)
+    if agents:
+        head = f"{agents} agent{'s' if agents != 1 else ''} | {head}"
     if not current:
         return head
     steps = current.get("steps", [])
     last = steps[-1]["text"] if steps else "no step yet"
     return f"{current['id']} {last[:40]} | step {len(steps)} | {head}"
+
+
+def _subtasks(data: dict) -> list[dict]:
+    return data.setdefault("subtasks", [])
+
+
+def _task_id(data: dict) -> str:
+    return (data.get("current") or {}).get("id") or UNASSIGNED
+
+
+def open_subtask(data: dict, *, sub_id: str, task_id: str, kind: str, agent: str, description: str) -> dict:
+    """Add a running subtask. The description is cut to 80 characters; an existing running id is not duplicated."""
+    rows = _subtasks(data)
+    for row in rows:
+        if row["id"] == sub_id and row["status"] == "running":
+            return row
+    row = {"id": sub_id, "task_id": task_id, "kind": kind, "agent": agent, "description": description[:80],
+           "status": "running", "started_at": now(), "ended_at": None}
+    rows.append(row)
+    del rows[:-SUBTASK_LIMIT]
+    return row
+
+
+def close_subtask(data: dict, sub_id: str, *, failed: bool = False, create: dict | None = None) -> dict | None:
+    """Close the newest running subtask with this id. Closes an unknown id only when `create` fields are given."""
+    for row in reversed(_subtasks(data)):
+        if row["id"] == sub_id and row["status"] == "running":
+            row["status"] = "failed" if failed else "done"
+            row["ended_at"] = now()
+            return row
+    if create:
+        row = open_subtask(data, sub_id=sub_id, **create)
+        row["status"] = "failed" if failed else "done"
+        row["ended_at"] = row["started_at"]
+        return row
+    return None
+
+
+def running_subagents(data: dict) -> int:
+    return sum(1 for r in _subtasks(data) if r["status"] == "running" and r["kind"] == "subagent")
 
 
 BOARD_KEYS = ("id", "track", "track_name", "title", "recorded_state", "status", "blocked_by", "phase", "pr")
@@ -169,7 +216,19 @@ def export_board(data: dict, out: Path) -> None:
     prs = [{"number": p["number"], "title": p["title"], "merged_at": p["merged_at"],
             "merged_day": p["merged_at"][:10], "created_day": p["created_at"][:10]} for p in data.get("merged_prs", [])]
     (out / "merged_prs.json").write_text(json.dumps({"rows": prs, "meta": meta}), encoding="utf-8")
-    print(f"wrote {len(rows)} milestones and {len(prs)} merged pull requests to {out}")
+    titles = {m["id"]: (m["title"], m["track_name"]) for m in data["milestones"]}
+    subs = []
+    for r in _subtasks(data):
+        title, track = titles.get(r["task_id"], ("Not assigned to a milestone", "Unassigned"))
+        minutes = None
+        if r["ended_at"]:
+            minutes = round((datetime.fromisoformat(r["ended_at"].replace("Z", "+00:00"))
+                             - datetime.fromisoformat(r["started_at"].replace("Z", "+00:00"))).total_seconds() / 60, 1)
+        subs.append({"id": r["id"], "task_id": r["task_id"], "task_title": title, "track_name": track, "kind": r["kind"],
+                     "agent": r["agent"], "description": r["description"], "status": r["status"],
+                     "started_at": r["started_at"], "ended_at": r["ended_at"], "minutes": minutes})
+    (out / "subtasks.json").write_text(json.dumps({"rows": subs, "meta": meta}), encoding="utf-8")
+    print(f"wrote {len(rows)} milestones, {len(prs)} merged pull requests and {len(subs)} subtasks to {out}")
 
 
 def record_hook(data: dict, payload: dict) -> None:
@@ -189,12 +248,28 @@ def record_hook(data: dict, payload: dict) -> None:
         current.setdefault("steps", []).append({"at": now(), "text": f"{event}: {entry.get('agent', 'agent')}"})
     elif current and event in ("TaskCreated", "TaskCompleted") and "subject" in entry:
         current.setdefault("steps", []).append({"at": now(), "text": f"{event}: {entry['subject']}"})
+    agent_id = payload.get("agent_id") if isinstance(payload.get("agent_id"), str) else None
+    task_id = _task_id(data)
+    if event == "SubagentStart" and agent_id:
+        open_subtask(data, sub_id=agent_id, task_id=task_id, kind="subagent", agent=entry.get("agent", "agent"),
+                     description=entry.get("agent", "agent"))
+    elif event == "SubagentStop" and agent_id:
+        close_subtask(data, agent_id, create={"task_id": task_id, "kind": "subagent", "agent": entry.get("agent", "agent"),
+                                              "description": entry.get("agent", "agent")})
+    elif event == "TaskCreated" and isinstance(payload.get("task_id"), str):
+        open_subtask(data, sub_id=f"task:{payload['task_id']}", task_id=task_id, kind="task", agent="task",
+                     description=entry.get("subject", "task"))
+    elif event == "TaskCompleted" and isinstance(payload.get("task_id"), str):
+        close_subtask(data, f"task:{payload['task_id']}", create={"task_id": task_id, "kind": "task", "agent": "task",
+                                                                   "description": entry.get("subject", "task")})
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("action", choices=["sync", "start", "step", "done", "clear", "status", "statusline", "hook", "export"])
-    p.add_argument("arg", nargs="?", help="milestone ID for start and done; step text for step")
+    p.add_argument("action", choices=["sync", "start", "step", "done", "clear", "status", "statusline", "hook", "export", "subtask"])
+    p.add_argument("arg", nargs="?", help="milestone ID for start and done; step text for step; start or done for subtask")
+    p.add_argument("rest", nargs="*", help="subtask start: TASK AGENT TEXT; subtask done: ID")
+    p.add_argument("--failed", action="store_true", help="subtask done: mark the subtask failed")
     p.add_argument("--step")
     p.add_argument("--roadmap", default=str(DEFAULT_ROADMAP))
     p.add_argument("--ledger", default=str(DEFAULT_LEDGER))
@@ -264,6 +339,22 @@ def main(argv: list[str] | None = None) -> int:
         out = {"counts": counts(data), "current": data.get("current")}
         print(json.dumps(out, indent=2) if a.json else json.dumps(out["counts"]))
         return 0
+    elif a.action == "subtask":
+        if a.arg == "start" and len(a.rest) >= 3:
+            task, agent, text = a.rest[0], a.rest[1], " ".join(a.rest[2:])
+            if task != UNASSIGNED:
+                find(data, task)
+            row = open_subtask(data, sub_id=f"manual:{len(_subtasks(data)) + 1}", task_id=task, kind="subagent", agent=agent, description=text)
+            log(data, "subtask_start", id=row["id"], task=task)
+            print(f"{row['id']} running on {task}")
+        elif a.arg == "done" and len(a.rest) == 1:
+            row = close_subtask(data, a.rest[0], failed=a.failed)
+            if not row:
+                raise SystemExit(f"no running subtask: {a.rest[0]}")
+            log(data, "subtask_done", id=row["id"])
+            print(f"{row['id']} {row['status']}")
+        else:
+            raise SystemExit("usage: subtask start TASK AGENT TEXT | subtask done ID [--failed]")
     elif a.action == "export":
         if not a.out:
             raise SystemExit("export needs --out DIR")

@@ -37,7 +37,17 @@ python3 tools/task_ledger.py statusline                 # U1 write validator | s
 | Side pane | The `task-ledger` mod (`providers/claude/mods/task-ledger/`): `/ledger` opens a read-only pane with progress, the current task and its last steps, and the milestones that block the most work. `/ledger refresh` and the pane's refresh button re-read the file; `/ledger close` closes it. |
 | Chat | `/task start ID [step text]`, `/task step TEXT`, `/task done ID`, `/task clear`, `/task status` (`providers/claude/commands/task.md`). The command runs one allowed Bash command on `tools/ai/task_ledger.py` and reports the line it prints. It has `disable-model-invocation`, so only you can start it. |
 | Hook log | `SubagentStart`, `SubagentStop`, `TaskCreated` and `TaskCompleted` hooks append metadata only: event, agent type, and for task events the subject cut to 80 characters. Prompts, task descriptions, tool input and tool output are never stored. The hook does nothing when no ledger exists and never fails the session. |
-| Board artifact | `task_ledger.py export --out DIR` writes `milestones.json` and `merged_prs.json` in the board's row format. See "Refreshing the board". |
+| Board artifact | `task_ledger.py export --out DIR` writes `milestones.json`, `merged_prs.json` and `subtasks.json` in the board's row format. See "Refreshing the board". |
+
+## Subtasks and subagents
+
+The ledger's `subtasks` list records what each subagent or subtask is doing and for which task. A row has `id`, `task_id` (a milestone ID, or `unassigned`), `kind` (`subagent` or `task`), `agent`, `description` (80 characters at most), `status` (`running`, `done`, `failed`), `started_at` and `ended_at`.
+
+- **Automatic:** `SubagentStart` opens a row on the current task (`/task start ID`); with no current task it goes to `unassigned`. `SubagentStop` closes it by `agent_id`; a stop with no matching start still leaves a closed row. `TaskCreated` and `TaskCompleted` do the same for task events, with the subject cut to 80 characters. Prompts and task descriptions are never stored.
+- **Manual:** `task_ledger.py subtask start TASK AGENT TEXT`, `subtask done ID [--failed]`, or `/task sub start ...` and `/task sub done ID`.
+- **Views:** the status line shows running subagents (`2 agents | 58% (102/177)`); the pane lists what is running now; `export` writes `subtasks.json` with each row joined to its task title and track (`Unassigned` when not linked). The list keeps the newest 500 rows.
+
+Rows exist only where the hooks are installed. The board shows a snapshot, refreshed on request.
 
 ## Hook payload fields (checked against the Claude Code documentation)
 

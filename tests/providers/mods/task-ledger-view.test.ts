@@ -25,6 +25,18 @@ test('current task carries its steps', () => {
   assert.deepEqual(v.current, { id: 'B', title: 'b', steps: ['plan'] })
 })
 
+test('running subtasks are listed with their task', () => {
+  const v = buildView({
+    milestones: rows,
+    subtasks: [
+      { id: 'a', task_id: 'B', kind: 'subagent', agent: 'Explore', description: 'map', status: 'running' },
+      { id: 'b', task_id: 'B', kind: 'subagent', agent: 'Plan', description: 'plan', status: 'done' },
+    ],
+  })
+  assert.deepEqual(v.running, [{ task: 'B', agent: 'Explore', description: 'map' }])
+  assert.deepEqual(buildView({ milestones: rows }).running, [])
+})
+
 test('an empty or broken ledger does not throw', () => {
   assert.equal(buildView({}).total, 0)
   assert.equal(parseLedger('not json'), undefined)
