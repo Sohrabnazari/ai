@@ -109,6 +109,12 @@ Load only the skill needed for the requested work. Examples:
 | API contract integration | Existing API/OpenAPI documentation and project API conventions |
 | Accessibility or frontend security review | Relevant quality gates and authoritative standards |
 | Load, stress, spike, soak, capacity, or latency benchmarking | `performance-engineering` and the performance-testing guide |
+| SSE, EventSource, browser real-time subscriptions, or cross-tab delivery | `realtime-frontend-engineering` and the SSE guide |
+| Backend service architecture and cross-language integration | `backend-stack-engineering` and `polyglot-application-engineering` |
+| NestJS modules, auth, persistence, or background queues | `technology-stack-discovery`, `backend-stack-engineering`, and the relevant NestJS/BullMQ skill |
+| Bun/Hono service architecture | `hono-bun-microservices` plus the backend engineering guidance |
+| Laravel/PHP database performance | `laravel-database-performance` plus the backend engineering guidance |
+| Authentication, sessions, RBAC, or authorization boundaries | `authentication-authorization-engineering` plus the target framework guidance |
 
 A catalog entry is not a reason to load every related skill. Skill selection should be based on task intent, project evidence, and declared skill triggers.
 
