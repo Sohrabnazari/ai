@@ -42,6 +42,7 @@ class Case:
     expect_stderr: str = ""
     fake_biome: int | None = None  # exit code of a stand-in `biome` placed on PATH
     make_file: str | None = None  # file to create in the working directory first
+    staged: str | None = None  # contents of a file staged in a temporary git repository
 
 
 def bash(command: str) -> dict:
@@ -105,6 +106,12 @@ CASES = [
     Case("secret-scan.sh", "allows ordinary output", out("total 4\nREADME.md"), 0),
     Case("secret-scan.sh", "allows a short sk- string", out("sk-learn is a library"), 0),
     Case("secret-scan.sh", "fails open on malformed JSON", "not json", 0),
+    # commit-secret-scan.sh: blocks `git commit` when staged additions hold a credential-shaped string.
+    Case("commit-secret-scan.sh", "blocks a commit that stages an AWS key", bash("git commit -m x"), 2, "Blocked commit", staged="k = AKIAIOSFODNN7EXAMPLE\n"),
+    Case("commit-secret-scan.sh", "blocks a commit with flags before the verb", bash("git -C . commit -am x"), 2, staged="t = ghp_" + "a" * 36 + "\n"),
+    Case("commit-secret-scan.sh", "allows a clean commit", bash("git commit -m x"), 0, staged="hello\n"),
+    Case("commit-secret-scan.sh", "ignores non-commit commands even with a secret staged", bash("git status"), 0, staged="k = AKIAIOSFODNN7EXAMPLE\n"),
+    Case("commit-secret-scan.sh", "fails open on malformed JSON", "not json", 0),
     # Documented behavior, not a recommendation: unreadable input is allowed (the hook fails open).
     Case("block-destructive.sh", "fails open on malformed JSON", "not json", 0),
     Case("block-destructive.sh", "fails open on empty input", "", 0),
@@ -139,7 +146,7 @@ def registered_scripts() -> list[str]:
     return names
 
 
-def run_hook(script: str, payload: object, fake_biome: int | None = None, make_file: str | None = None):
+def run_hook(script: str, payload: object, fake_biome: int | None = None, make_file: str | None = None, staged: str | None = None):
     """Run one hook script with a minimal environment. Returns (exit code, stdout, stderr)."""
     path = HOOK_DIR / script
     data = payload if isinstance(payload, str) else json.dumps(payload)
@@ -152,6 +159,10 @@ def run_hook(script: str, payload: object, fake_biome: int | None = None, make_f
             stand_in.chmod(stand_in.stat().st_mode | stat.S_IXUSR)
         if make_file:
             Path(work, make_file).write_text("export const a = 1\n")
+        if staged is not None:
+            subprocess.run(["git", "init", "-q", work], check=True, env={"PATH": "/usr/bin:/bin", "HOME": work})
+            Path(work, "staged.txt").write_text(staged)
+            subprocess.run(["git", "add", "staged.txt"], cwd=work, check=True, env={"PATH": "/usr/bin:/bin", "HOME": work})
         env = {"PATH": f"{bin_dir}:/usr/bin:/bin", "HOME": work, "LANG": "C"}
         result = subprocess.run(
             ["bash", str(path)], input=data, capture_output=True, text=True,
@@ -163,7 +174,7 @@ def run_hook(script: str, payload: object, fake_biome: int | None = None, make_f
 def check_case(case: Case) -> str | None:
     """Return None on success, or a one-line description of the failure."""
     try:
-        code, _, err = run_hook(case.hook, case.payload, case.fake_biome, case.make_file)
+        code, _, err = run_hook(case.hook, case.payload, case.fake_biome, case.make_file, case.staged)
     except subprocess.TimeoutExpired:
         return "timed out"
     if code != case.expect_exit:

@@ -129,7 +129,7 @@ PY
 
 plant_hooks() {
   mkdir -p "$TARGET/.claude/hooks"
-  for hook in block-destructive post-edit-check protect-paths secret-scan; do
+  for hook in block-destructive post-edit-check protect-paths secret-scan commit-secret-scan; do
     cp -f "$ROOT/providers/claude/settings/hooks/$hook.sh" "$TARGET/.claude/hooks/$hook.sh"
     chmod +x "$TARGET/.claude/hooks/$hook.sh"
   done
