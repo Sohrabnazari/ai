@@ -1,200 +1,157 @@
 # Application Platform Engineering — Implementation Plan
 
-Status: proposed implementation specification. This document is intended for future AI-agent execution. It does not implement backend services, a microservice runtime, or an installable application-platform pack.
+**Status:** capability catalog and specialist skill coverage are implemented in the repository; the application-composition skill is being added by the current PR. A reusable application runtime, complete service contracts, backend/full-stack generator and production microservices template are **not implemented**.
+
+This plan is the agent-facing specification for completing the remaining work. It must be reconciled against `main`, existing skills, pack manifests and project-template schemas before every implementation phase.
 
 ## 1. Problem and motivation
 
-The application idea inventory spans authentication, commerce, content, communication, booking, marketplaces, collaboration, media, business operations, utilities, security, testing and deployment. It contains duplicates and mixes product ideas, reusable business capabilities, technical patterns and infrastructure choices.
+The supplied application inventory mixes product archetypes, reusable business capabilities, repeated features, security techniques, testing tools and infrastructure. The repository now has a substantial set of specialist skills and a normalized capability catalog. The remaining gap is not another language catalog or another backend skill: it is the reliable composition of product requirements, domain capabilities, specialist skills, verified stack profiles and project templates into one approved implementation plan.
 
-Implementing each idea independently creates duplicated authentication, payments, notifications, data models, APIs and deployment logic. Treating every feature as a microservice creates unnecessary distributed-system complexity.
-
-The desired result is a reusable, language-aware application engineering capability that AI agents can compose through the existing project-template engine.
+The desired system should let an AI agent translate a product request into a small set of reusable capabilities, select only relevant skills, define safe module/service boundaries, and produce an evidence-gated implementation plan.
 
 ## 2. Repository and ownership boundary
 
 - Reusable catalog, contracts, schemas, skills, pack definitions and generic examples belong in `Sohrabnazari/ai`.
-- Global Brain may curate approved reusable knowledge and installable skills.
+- Global Brain may curate approved reusable knowledge and installable skills. The source repository already contains its registered skill files; a local Brain/AI clone must be synchronized separately.
 - Project Brain owns product-specific domain language, ADRs, stack decisions, environment and implementation plans.
 - Application source, migrations, real provider credentials, runtime data and deployment configuration belong in the target application repository or its dedicated infrastructure repository.
 - AI Coding Hub, Engineering OS and worker runtime remain separately owned platform components.
-- Extend `registry/project-templates.json`, `schemas/project-template.schema.json`, `installer/project.py` and `installer/manage.py` only when their existing contracts need a tested extension. Do not create a parallel generator or installer.
+- Extend existing project-template, pack and installer contracts only when needed. Do not create a parallel generator, registry, installer, orchestrator or task database.
 
-## 3. Proposed deliverables
+## 3. Existing implementation inventory
 
-| Deliverable | Proposed location | Purpose |
+| Capability | Current state | Canonical owner |
 |---|---|---|
-| Capability catalog | `docs/application-capability-catalog.md` | Canonical normalized domain/service and archetype inventory |
-| Technology matrix | `docs/application-technology-support-matrix.md` | Evidence-based language, framework, infrastructure and testing support |
-| Implementation plan | This document | Phases, gates, dependencies and acceptance criteria |
-| Application engineering pack | `packs/application-engineering/` | Future reusable roles, workflows, policies, contracts and templates |
-| Application architecture skill | `skills/application-platform-architecture/` | Future agent procedure for discovery, capability selection and design |
-| Capability manifest schema | `schemas/application-capability.schema.json` | Machine-readable service/capability contract |
-| Capability registry | `registry/application-capabilities.json` | Stable IDs, maturity, dependencies and references |
-| Stack profile schema/registry | New schema and registry, subject to design review | Runtime/framework compatibility and verification evidence |
-| Template composition | Existing project template catalog/schema | Compose backend/fullstack/distributed templates from verified packs |
-| Conformance fixtures | `tests/application-platform/` | Cross-language behavior and security regression suite |
+| Application archetypes and domain capability taxonomy | Documented | `docs/application-capability-catalog.md` |
+| Application stack maturity policy | Documented | `docs/application-technology-support-matrix.md` |
+| Technology discovery and evidence model | Skill available | `technology-stack-discovery` |
+| Polyglot implementation playbooks (Go, PHP, JS/TS, RabbitMQ, concurrency, distributed systems, Docker/DevOps, ProcessMaker) | Skill available | `polyglot-application-engineering` |
+| Node/TypeScript backend stack | Skill/reference available | `backend-stack-engineering`, Production Engineering |
+| Hono/Bun microservices guidance | Skill available | `hono-bun-microservices` |
+| NestJS background jobs | Skill available | `nestjs-bullmq-background-processing` |
+| Authentication/authorization | Skill and blueprint available | `authentication-authorization-engineering` |
+| Subscription lifecycle | Skill available | `subscription-orchestration` |
+| React/Next.js/Nx | Skill and profile template available | `react-frontend-engineering` |
+| Browser SSE | Skill available | `realtime-frontend-engineering` |
+| Performance/load testing | Skill available | `performance-engineering` |
+| Media processing | Skill and pack guidance available | `media-production` |
+| Engineering roles, workflows, security and release policies | Pack available | `packs/production-engineering/` |
+| Product-to-capability composition | New skill in current PR | `application-platform-architecture` |
 
-These are proposed paths. Inspect current conventions and registries again before implementation; do not create a second registry if a suitable canonical one has since been added.
+A skill or guide is not an implemented service, generated project, runtime installation or production deployment.
 
-## 4. Pack and skill responsibilities
+## 4. Remaining deliverables
 
-### Application Engineering pack
+| Deliverable | Proposed location | Purpose | State |
+|---|---|---|---|
+| Product-to-capability architecture skill | `skills/application-platform-architecture/` | Compose archetypes, capabilities, boundaries, skill routing and plans | Current PR |
+| Capability catalog | Existing `docs/application-capability-catalog.md` | Canonical domain taxonomy | Documented |
+| Technology support matrix | Existing `docs/application-technology-support-matrix.md` | Evidence-based stack support | Refreshed in current PR |
+| Capability manifest schema | `schemas/application-capability.schema.json` | Machine-readable service/capability contract | Planned |
+| Capability registry | New registry only if existing registry cannot represent capability composition | Stable IDs, maturity, dependencies and references | Planned; design review required |
+| Shared API/event contracts | `contracts/application-platform/` or existing canonical contract location | Language-neutral API/event definitions and behavioral fixtures | Planned |
+| Application Engineering pack | `packs/application-engineering/` only if existing Production Engineering pack cannot own the workflows | Reusable domain/architecture workflows and templates | Planned; avoid duplicating roles |
+| Backend/full-stack templates | Existing project-template catalog/schema and installer | Generate verified starter projects | Planned |
+| Distributed-systems reference | Existing Architecture Learning Lab / Production Engineering ownership | Outbox, retries, idempotency, broker, saga and failure testing | Partially documented; no runtime template |
+| Cross-language conformance suite | Existing test conventions, location to be decided after schema review | Verify equivalent behavior across supported adapters | Planned |
 
-The future pack should provide reusable agent roles and workflows, not application source code:
+## 5. Implementation phases and gates
 
-- Product/domain analyst: turns product ideas into domain capabilities and invariants.
-- Application architect: defines bounded contexts, module boundaries, API/event contracts and deployment topology.
-- Backend engineer: implements approved service/module contracts in the selected stack.
-- Database engineer: owns schema, migrations, indexes, transactions and data lifecycle.
-- Integration engineer: implements external adapters, webhooks, queues and idempotency.
-- Security engineer: threat model, identity, tenant isolation, secrets and abuse controls.
-- QA/contract engineer: shared scenarios, API/event conformance, integration and E2E evidence.
-- SRE/DevOps engineer: deployment profile, observability, backup, recovery and operational readiness.
-- Independent reviewer and verifier: inspect changes and execute approved checks in a separate context.
+| Phase | Scope | Current state | Exit evidence |
+|---|---|---|---|
+| A0 — Repository reconciliation | Inspect README, instructions, registries, packs, skills, templates, PRs and issues | Completed for current PR scope | No duplicate skill/catalog/installer; canonical owners recorded |
+| A1 — Normalize catalog | Deduplicate ideas into archetypes, capabilities and cross-cutting concerns | Documented | Reviewed catalog and ownership map |
+| A2 — Capability contract | Define capability schema and validate dependency graph | Planned | Schema validation, stable IDs, valid dependencies, examples |
+| A3 — Stack and skill coverage | Map languages/frameworks to existing skills and evidence states | Specialist guidance implemented; runnable template support partial | Current matrix, clean install/build/test evidence for each claimed template |
+| A4 — Domain contracts | Define identity, tenant, billing, commerce, content, notification, booking and communication contracts | Partial guidance only | Versioned OpenAPI/event contracts, invariants, fixtures and security/failure scenarios |
+| A5 — Agent composition | Add product-to-capability architecture skill and connect specialist skills | Skill in current PR; no dedicated pack | Skill registry validation, routing examples, no duplicate role/router, successful skill install test |
+| A6 — Template composition | Compose verified backend/full-stack templates through existing generator | Planned | Dry-run/apply/uninstall tests, safe ownership, clean generated-project checks |
+| A7 — Distributed systems profile | Add gateway, service ownership, outbox, broker, saga, resilience and observability examples | Documentation partially exists; runtime absent | Failure injection, duplicate/delayed message tests, contract compatibility and recovery evidence |
+| A8 — Language expansion | Add language adapters only for real demand | Go/PHP/legacy guidance documented; Python/Java/C# candidates | Same contract suite passes for each additional implementation |
+| A9 — Release and maintenance | Version profiles/packs, compatibility, upgrade/rollback and deprecation | Existing repository release conventions; application profiles not yet versioned | Reproducible release, migration tests, compatibility policy and support evidence |
 
-Workflows should cover product discovery, capability mapping, architecture decision, API/event contract design, implementation planning, TDD, integration, security review, resilience testing and release readiness.
+Phases are gated. Do not start A6 before A2/A4/A5 have approved contracts and verified stack profiles. Do not start a production microservices template before a modular reference application and distributed failure tests exist.
 
-### Application Platform Architecture skill
+## 6. Recommended reference architecture
 
-The future skill should instruct an agent to:
+Start with a modular monolith and only the modules required by the selected archetype. Possible modules include Identity, Tenants, Billing, Catalog, Orders, Inventory, Content, Notifications, Scheduling, Community, Search and Audit.
 
-1. Normalize an idea list and identify duplicates.
-2. Separate product archetypes, domain capabilities, technical concerns and infrastructure choices.
-3. Inspect the target repository, existing templates, stack and project instructions.
-4. Retrieve only relevant capability and language profiles.
-5. Recommend modular-monolith-first boundaries and justify any service extraction.
-6. Define API/event contracts, data ownership, tenancy, authz and failure behavior.
-7. Produce a phased implementation plan with file ownership, dependencies and acceptance criteria.
-8. Stop for human approval before consequential architecture, security, data or payment decisions.
-9. Implement only after the approved plan and target scope are explicit.
-10. Require independent review and machine-verifiable evidence before marking work complete.
+Each module owns its domain rules and persistence boundary. Use explicit interfaces and application events internally where useful. Extract a module into a service only when independent scaling, release, ownership, isolation or reliability requirements justify the distributed-system cost.
 
-## 5. Capability manifest contract
+For distributed deployment, require explicit service-owned data, versioned contracts, transactional outbox/inbox where needed, idempotent consumers, bounded retries, dead-letter handling, timeouts, observability and compensation for cross-service workflows.
 
-Each capability should eventually declare:
+## 7. Initial language and framework strategy
 
-- Stable ID, display name, version, owner/bounded context and maturity state.
-- Business purpose, non-goals, primary use cases and domain invariants.
-- API contract references and event schema references.
-- Data ownership, persistence requirements and consistency model.
-- Required capabilities and optional integrations.
-- Authentication, authorization, tenant and privacy requirements.
-- Supported language/framework profile IDs with evidence state.
-- Local development, test, build and deployment requirements.
-- Observability, SLO candidates, recovery and rollback guidance.
-- Contract fixtures, test suites and independent verification steps.
+- **Frontend:** React/TypeScript with existing Next.js/Nx adapters. Preserve the target's package manager and UI/accessibility/RTL conventions.
+- **Node backend:** use the Fastify Architecture Learning Lab as a verified reference; select NestJS or Hono/Bun only when project constraints justify them and runtime/library compatibility is checked.
+- **PHP:** use polyglot Laravel/Yii2/Phalcon guidance and the Laravel database skill. Do not claim a reusable Laravel starter until it passes the shared API/security/data contract suite.
+- **Go:** use the polyglot playbook for Go and concurrency. Add a runnable starter only when a real project requires it.
+- **Python:** keep as repository-tooling support until a FastAPI/Django profile and conformance example are built.
+- **Java/Kotlin and C#/.NET:** candidates, not current template support.
+- **Legacy AngularJS:** maintenance guidance only; not modern Angular support.
 
-Maturity states should distinguish `proposed`, `documented`, `prototype`, `verified`, `deprecated`. A capability is not production-ready merely because it has a manifest or sample code.
+The shared contracts must remain language-neutral. Each adapter must use idiomatic libraries, explicit supported versions, secure defaults, reproducible commands and independent validation.
 
-## 6. Implementation phases
+## 8. Skill installation and selection
 
-| Phase | Scope | Exit evidence |
-|---|---|---|
-| A0 — Reconcile | Reinspect current repo, branches, PRs, templates, pack/skill schemas and relevant docs | No duplicate work; owner and target paths recorded |
-| A1 — Normalize catalog | Deduplicate ideas into archetypes, bounded contexts and cross-cutting concerns | Reviewed catalog, explicit non-services, dependency map |
-| A2 — Contract design | Define capability and stack-profile schemas plus sample fixtures | Schema validation, stable IDs, valid dependency graph |
-| A3 — Initial stack profiles | Establish TypeScript/Node and PHP/Laravel evidence-based profiles; reuse React frontend pack | Fresh-project examples, build/test/security evidence for each declared profile |
-| A4 — Reusable service contracts | Define Identity, Tenant, Billing, Commerce, Content, Notifications, Booking and Communication contracts | OpenAPI/event schemas, domain scenarios, security and failure cases |
-| A5 — Pack and skill | Add roles, workflows, policies, templates and the architecture skill using existing registries | Pack/skill validators, safe installer mappings, documentation and provider compatibility checks |
-| A6 — Template composition | Activate backend and fullstack templates only when their dependencies pass; keep microservices template gated | Dry-run/apply/uninstall tests, generated project metadata, no overwrite of project-owned files |
-| A7 — Distributed systems profile | Add gateway, service ownership, outbox, broker, saga, resilience and observability examples | Failure injection, duplicate/delayed message tests, contract compatibility and recovery evidence |
-| A8 — Language expansion | Evaluate Python/FastAPI, Go, Java/Spring and C#/ASP.NET only against real demand | Same contract suite passes for each added implementation |
-| A9 — Release and maintenance | Version profiles/packs, compatibility policy, upgrade/rollback and deprecation | Reproducible release, changelog, migration tests and verified support matrix |
+The repository already vendors and registers specialist skills. Do not copy every skill into every project or install every optional stack. The current PR adds the missing product-to-capability composition skill.
 
-The phases are gated. Do not start A7 before a modular monolith and service contracts exist. Do not add a language profile without a runnable example and conformance evidence.
+Baseline for a new application architecture task:
+- `application-platform-architecture`
+- `technology-stack-discovery`
+- `polyglot-application-engineering`
+- `review-loop`
 
-## 7. Initial service decomposition candidate
+Load optional skills only when the target stack or task requires them: backend stack, Hono/Bun, NestJS/BullMQ, Laravel database performance, authentication/authorization, subscriptions, React/Next/Nx, real-time SSE, performance, or media production.
 
-Use a modular monolith for the first end-to-end reference application. Suggested modules:
+Run the skill installer from the target project/Brain directory. Do not run it inside the generic source repository merely to reinstall skills already present under `skills/` and registered in `registry/skills.json`. Local Brain/AI synchronization is a separate filesystem operation and must be verified on that machine.
 
-- Identity and Access
-- Tenants and Workspaces
-- Catalog and Content
-- Orders and Booking
-- Payments and Billing
-- Inventory and Resources
-- Notifications and Messaging
-- Search and Discovery
-- Administration and Audit
+## 9. Agent responsibilities and parallel execution
 
-This is a teaching/reference decomposition, not a requirement that every application contains all modules. Keep module-owned tables private and expose explicit application contracts. Extract only modules that meet documented microservice criteria.
+Reuse existing Production Engineering and Agent Intelligence roles:
 
-For distributed deployment, add an API gateway only where routing, auth enforcement, rate limits or client aggregation justify it. Each service owns its datastore. Use an outbox for reliable event publication, idempotent consumers, bounded retries, dead-letter handling and explicit saga/compensation for cross-service business workflows. Do not use distributed transactions as the default.
+- Product/domain analyst: actors, journeys, invariants and MVP scope.
+- Architect: bounded contexts, deployment topology, contracts and ADRs.
+- Repository analyst: actual stack evidence and skill selection.
+- Backend/frontend/database/integration implementers: approved module ownership.
+- Security reviewer: identity, tenancy, payments, secrets and threat model.
+- QA/contract engineer: fixtures, API/event conformance, integration and E2E evidence.
+- DevOps/SRE: deployment, observability, backup, recovery and runbooks.
+- Independent reviewer/verifier: inspect diffs and execute approved checks.
 
-## 8. Language and framework strategy
+Parallelize only after contracts are locked. Assign exact `owner_files`, dependencies, commands and evidence outputs. Use isolated worktrees and a named integration owner; do not let parallel workers edit the same registry, schema or template catalog.
 
-The first release should be deliberately narrow:
+## 10. Acceptance criteria
 
-- TypeScript/Node.js: proven Fastify reference; evaluate Hono or NestJS as alternative profiles after a shared contract suite exists.
-- PHP/Laravel: documented track today; promote only after a runnable Laravel service passes the same API/domain/security checks.
-- React/Next.js: compose the existing frontend pack for presentation; do not duplicate frontend agents.
-- Python/FastAPI, Go, Java/Spring and C#/ASP.NET: later candidates, not currently verified templates.
+- [ ] Product ideas are normalized and mapped to an archetype, capability or cross-cutting concern.
+- [ ] Each capability has a bounded-context owner, use cases, data boundary and non-goals.
+- [ ] The agent selects existing specialist skills and does not create duplicates.
+- [ ] Stack support claims distinguish guidance, skill availability, runnable examples and target runtime verification.
+- [ ] Capability schema and registry (if needed) validate IDs, dependencies, maturity and references.
+- [ ] API/event contracts define errors, pagination, versioning, IDs, money, time, idempotency and authorization semantics.
+- [ ] Tenant-isolation and authorization negative tests exist where applicable.
+- [ ] Payment tests use provider simulators/sandboxes; no credentials or raw card data are committed.
+- [ ] Outbox, retries, duplicate delivery, dead-letter and recovery are tested before distributed release.
+- [ ] Template dry-run/apply/uninstall preserves project-owned files.
+- [ ] Every available template passes clean install, build, lint, type-check, unit, integration and contract tests as applicable.
+- [ ] Independent review and human approval gates are respected.
+- [ ] Documentation accurately distinguishes proposed, documented, prototype, verified and deployed states.
 
-Keep the service contracts language-neutral. Each implementation has its own dependency policy, framework idioms, secure defaults, test commands and CI workflow.
-
-## 9. Non-functional requirements
-
-- Security: threat model, least privilege, secret management, tenant isolation, secure auth/session lifecycle, dependency scanning and audit.
-- Reliability: timeouts, bounded retries, idempotency, graceful degradation, backups and tested restore.
-- Data: ownership, migrations, retention, export/deletion and consistency semantics.
-- Observability: structured logs, correlation IDs, metrics, traces, health/readiness and actionable runbooks.
-- Performance: establish baseline and realistic load tests before claiming scalability.
-- Accessibility and UX: required for user-facing templates, with RTL/i18n support where the product requires it.
-- Cost: include database, broker, media bandwidth/storage, observability and per-tenant usage costs in architecture decisions.
-
-## 10. Parallel agent execution
-
-Use existing Engineering OS task ownership and isolated worktrees. Parallel work is allowed only after contracts are locked:
-
-- Contract/schema owner: capability and stack profile schemas.
-- Backend profile owner: one language adapter at a time.
-- Security owner: auth, tenancy, payments and threat-model review.
-- QA owner: shared fixtures, contract tests and failure scenarios.
-- Documentation owner: generated setup guides and matrix updates.
-- Integration coordinator: resolves dependency order and owns the final integration.
-
-Assign exact `owner_files`, dependencies, test commands and acceptance evidence. Do not allow two writers to modify the same registry, schema or template catalog concurrently.
-
-## 11. Validation and acceptance criteria
-
-The initial implementation is acceptable only when:
-
-- [ ] All submitted ideas are deduplicated and mapped to an archetype, capability or cross-cutting concern.
-- [ ] Each capability has a clear owner, contract, data boundary and security requirements.
-- [ ] Stack support claims match actual runnable examples and test evidence.
-- [ ] The initial TypeScript/Node profile passes clean install, typecheck, lint, unit, integration and contract tests.
-- [ ] The PHP/Laravel profile is not marked available until equivalent checks exist.
-- [ ] Cross-language fixtures define money, time, errors, IDs, idempotency and authorization behavior.
-- [ ] Tenant-isolation and authorization negative tests are included where tenancy applies.
-- [ ] Payment tests use provider simulators/sandbox adapters; no real card data or credentials are committed.
-- [ ] Outbox, retries, duplicate delivery, dead-letter and recovery are tested before distributed profile release.
-- [ ] Project-template dry-run/apply and rollback preserve existing project-owned files.
-- [ ] Provider compatibility is evidenced per pack/template; model capability is not confused with runtime integration support.
-- [ ] An independent reviewer verifies the diff and test evidence.
-- [ ] Documentation clearly separates proposed, documented, prototype, verified and production states.
-
-## 12. Risks and mitigations
+## 11. Risks and rollback
 
 | Risk | Mitigation |
 |---|---|
-| Overengineering into microservices | Modular monolith first; require measurable extraction drivers |
-| Too many languages/frameworks | Tiered support; add only with runnable conformance evidence |
-| Duplicated service implementations | Canonical capability contracts and explicit ownership |
-| Cross-tenant data leakage | Trusted tenant context, scoped repositories, adversarial isolation tests |
-| Payment/security liability | Hosted/tokenized provider flows, signed webhooks, human-reviewed threat model |
-| Event delivery loss/duplication | Transactional outbox, idempotent consumers, retries and DLQ |
-| Template overwrites local configuration | Existing safe installer, dry-run, ownership tracking, backups and rollback |
-| Unsupported support claims | Evidence labels and release gates; no inferred compatibility |
+| Duplicate skills/catalogs/registries | Reuse the canonical owners listed in this plan |
+| Premature microservices | Modular monolith first; require measurable extraction drivers |
+| Unsupported language claims | Evidence labels and contract-tested examples |
+| Tenant/payment/security incidents | Threat model, isolation tests, hosted/tokenized payment, signed webhooks and human review |
+| Event loss/duplication | Outbox, idempotent consumers, bounded retries, DLQ and replay |
+| Installer overwrites | Existing safe installer, dry-run, ownership tracking, backup and rollback |
+| Local Brain drift | Record exact source commit; synchronize on the local machine and verify installed skill paths/version |
 
-## 13. Rollback and failure handling
+Never automatically retry non-idempotent payment, booking, publishing or messaging operations without an idempotency and reconciliation contract.
 
-- Keep all new pack files staged through the existing installer ownership model.
-- Do not overwrite target-owned provider files or project context.
-- Version schemas and registries; retain migration notes for breaking changes.
-- If a generated template fails validation, stop before writing and preserve the previous project state.
-- If a capability integration fails, disable the adapter or route while preserving core domain data and a documented recovery path.
-- Never automatically retry non-idempotent payment, booking, publishing or messaging operations without an explicit idempotency/reconciliation contract.
+## 12. Status reporting
 
-## 14. Status reporting
-
-Report separate counts for catalog coverage, documented capabilities, runnable examples, contract-tested implementations, provider-tested templates and production deployments. Do not turn roadmap percentages into implementation claims. A documentation-only PR must be reported as documentation-only.
+Report separately: catalog coverage, registered skills, documented capabilities, runnable examples, contract-tested implementations, available templates, target runtime verification and production deployments. A merged skill is not a deployed service; a PR is not a merge; a local installation is not proven until the target filesystem is inspected.
