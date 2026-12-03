@@ -14,6 +14,23 @@ Use this skill for backend architecture, runtime/framework selection, database/c
 3. Read the production-engineering pack's `guides/backend-architecture-fundamentals.md`.
 4. Read `packs/production-engineering/guides/typescript-service-stack.md` (or the installed `.ai/vendor/packs/production-engineering/guides/typescript-service-stack.md`) for Bun/Hono/Next.js/PostgreSQL/Redis/Drizzle/Winston/Sentry/Docker reference decisions.
 5. Check official documentation for the exact installed versions before using runtime-sensitive APIs. Treat examples as templates, not proof of compatibility.
+6. Select specialist skills using the composition rules below; do not load every related skill for every task.
+
+## Skill composition and ownership
+
+This skill is the primary workflow for TypeScript/JavaScript backend work. It coordinates specialist guidance; it does not replace it.
+
+| Task evidence / scope | Load | Ownership |
+|---|---|---|
+| Any backend stack discovery | `technology-stack-discovery` | Repository evidence, versions and adoption states |
+| Bun + Hono service or microservice boundaries, gRPC/ConnectRPC, PostgreSQL migrations, Redis rate limiting, TLS or health/metrics | `hono-bun-microservices` | Detailed Hono/Bun microservices implementation and verification |
+| Authentication, sessions, OAuth/OIDC, JWT, RBAC/ABAC or service identity | `authentication-authorization-engineering` | Authentication and authorization security model |
+| One task spans multiple languages/frameworks (for example TypeScript + PHP or Go + RabbitMQ) | `polyglot-application-engineering` | Selective language and cross-system implementation playbooks |
+| React/Next.js frontend implementation | `react-frontend-engineering` or the relevant frontend skill | Frontend-specific implementation |
+| Load/stress/performance investigation | `performance-engineering` | Performance measurement and analysis |
+| Implementation lifecycle, review and release checks | Existing supervised development/review/release skills and Production Engineering roles | Task governance and independent evidence |
+
+Do not load `polyglot-application-engineering` merely because the project uses several libraries. It is for cross-language/framework work. Do not load the Hono microservices specialist for a simple Hono route change unless its distributed-service concerns are in scope. Keep the skill set small and record why each selected skill applies.
 
 ## Decision rules
 

@@ -49,11 +49,35 @@ The ledger's `subtasks` list records what each subagent or subtask is doing and 
 
 Rows exist only where the hooks are installed. The board shows a snapshot, refreshed on request.
 
+## Real-time view for every agent
+
+`tools/ledger_server.py` serves the ledger live on loopback:
+
+```bash
+python3 tools/ledger_server.py --ledger .ai/tasks.json --port 8765 --token "$LEDGER_TOKEN"
+```
+
+Open `http://127.0.0.1:8765/` in any browser pane (the Claude desktop browser, T3 Code's browser, Cursor's Simple Browser). The page updates by server-sent events within about half a second of any ledger change, and shows progress, the current task and its steps, what is running now, recently finished work and the top of the critical path. `GET /state` returns the same data as JSON.
+
+Anything that can run a command or send an HTTP request can report. Both paths take one validated, agent-neutral event (`agent`, `kind` one of `subagent_start`, `subagent_stop`, `task_start`, `task_done`, `step`, `id`, `text` of at most 80 characters) and store nothing else:
+
+```bash
+python3 tools/ai/task_ledger.py event --agent cursor --kind subagent_start --id "$ID" --text "map schemas"
+curl -s -X POST http://127.0.0.1:8765/event -H 'Content-Type: application/json' -H "X-Ledger-Token: $LEDGER_TOKEN" \
+  -d '{"agent":"codex","kind":"subagent_stop","id":"'"$ID"'"}'
+```
+
+Claude Code needs nothing more: its registered hooks write the ledger, and the server notices the file change. Writers are serialised with a lock file, so hooks and the server can run at the same time.
+
+Safety: the server refuses to bind anything but loopback, rejects requests whose `Host` or `Origin` is not loopback, caps bodies at 16 KiB, requires `application/json`, and with `--token` requires the `X-Ledger-Token` header on `POST /event`. A page on claude.ai cannot open a connection to `localhost`, so the hosted Platform Progress Board stays a snapshot (refresh it as described below); this live page is the real-time view.
+
+Wiring other agents. Codex, Cursor and Gemini each have their own hook or wrapper mechanism. Point a start or stop event at one of the two commands above. The event names those tools send were not verified here, so check each tool's own hook documentation before relying on a recipe; the `event` command itself is tested.
+
 ## Foundation gates and the critical path
 
 Some prerequisites are not roadmap milestones. `registry/foundation-gates.json` declares them; today it holds **H0**, the foundation and runtime validation gate, with its three work packages (issues #15, #16, #17). A roadmap item that lists a gate id in `depends_on` (H1 lists H0) stays blocked until every work package issue of that gate is closed. `sync --from-github` reads the issue states through `gh`; when an issue cannot be read, the gate counts as not accepted.
 
-`critical_path` ranks every unfinished gate and milestone by how much work it holds up: `direct` is the number of unfinished milestones that list it in `depends_on`, and `total` counts every unfinished milestone that reaches it through any chain. `export` writes it as `critical_path.json`. On the current roadmap the H0 gate holds up 25 milestones and the chain H1 to H6 holds up 23, 21, 20, 16, 9 and 5, ahead of everything else. These runtime milestones cannot be finished in this repository; the view shows where work has to start.
+`critical_path` ranks every unfinished gate and milestone by how much work it holds up. `total` counts the different unfinished milestones that reach it through any chain, as a set, so a milestone reached by two paths counts once and finished work is left out. `direct` counts only milestones that list it in `depends_on`. `unblocks_now` counts dependents whose only unfinished blocker is this node. `depth` is the longest chain of unfinished milestones below it; it is a longest chain, not a critical path, because milestones have no durations. Each row also carries `synced_at`, the time of the ledger sync, so the board can show how fresh it is. `export` writes it as `critical_path.json`. On the current roadmap the H0 gate holds up 25 milestones and the chain H1 to H6 holds up 23, 21, 20, 16, 9 and 5, ahead of everything else. These runtime milestones cannot be finished in this repository; the view shows where work has to start.
 
 ## Hook payload fields (checked against the Claude Code documentation)
 
