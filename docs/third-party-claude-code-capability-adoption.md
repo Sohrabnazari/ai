@@ -36,7 +36,7 @@ The repository already provides the following capabilities. Future agents must e
 | Review and verification | `skills/review-loop`, supervised review skills, hooks and evidence contracts | External review capabilities remain advisory until independently verified |
 | Permissions and publication | Existing safe-operation rules and human approval gates | No automatic push, merge, release, deployment or permission broadening |
 
-The current skill registry contains 21 entries. That count is an inventory, not proof that all entries are installed or evaluated in every runtime.
+The skill registry is the canonical inventory; read `registry/skills.json` for its current contents rather than copying a fixed skill count into this policy. Registration is not proof that a skill is installed, compatible or evaluated in every runtime.
 
 ## 3. Adoption principles
 
