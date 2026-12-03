@@ -1,3 +1,9 @@
+# Changelog
+
+## 2026-12-03
+
+- Added a reusable NestJS + BullMQ background-processing skill and a durable batch-processing specification, including DI, idempotency, atomic financial updates, retries, reporting and verification requirements.
+
 ## Unreleased — Design interview policy alignment
 
 - Reconciled the design-first interview guidance: batch independent questions at the current decision frontier, but ask sequentially when answers are dependent or a high-impact trade-off needs focused discussion.
