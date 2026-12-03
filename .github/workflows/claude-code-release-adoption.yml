@@ -28,10 +28,15 @@ jobs:
   release-adoption:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Check out the commit (no marketplace actions; the repository allows local actions only)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git remote add origin "${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY}.git"
+          auth="$(printf 'x-access-token:%s' "${TOKEN}" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q --detach FETCH_HEAD
       - name: Compile release and account validators and tests
         run: python3 -m py_compile tools/validate_claude_code_release.py tools/claude_release_account.py installer/account.py tests/machine/test_claude_code_release.py tests/machine/test_claude_release_account.py tests/machine/test_claude_account_entitlements.py
       - name: Validate release catalog
