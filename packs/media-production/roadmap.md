@@ -49,3 +49,17 @@ xychart-beta
 - Keep integrations optional and independently disableable.
 - If OpenMontage supports the required renderer/voice path, prefer the supported path over a parallel adapter.
 - Stop if license, consent, or asset rights cannot be established.
+
+
+## Creative motion-design workflow extension
+
+The transcript-driven editing and code-first motion-design workflow is specified in [creative-motion-design-workflow.md](creative-motion-design-workflow.md). It extends X3's future renderer work without creating another platform phase, orchestrator, skill registry, or media runtime.
+
+- MMD-1: pack guide and skill routing — documentation change in the current review branch.
+- MMD-2: extend production brief/evidence only if a pilot proves missing fields — planned.
+- MMD-3: project-scoped HTML/CSS/JS/SVG scene starter using the selected existing renderer — planned.
+- MMD-4: revision-bound timestamped review notes — planned.
+- MMD-5: supervised pilot with rights-cleared, non-sensitive assets — planned.
+- MMD-6: golden-task evaluation and reviewed skill calibration — planned.
+
+No renderer, transcription provider, review editor, or external skill is installed by this extension. Keep X3–X6 runtime status unchanged until corresponding evidence exists.
