@@ -12,6 +12,8 @@ They are intended to be copied or referenced when this toolkit is added to a new
 | [H0-02 Isolated worker and Git workspace lifecycle](./h0-02-worker-isolation-and-workspaces.md) | [#16](https://github.com/Sohrabnazari/ai/issues/16) | Define worker isolation, adversarial tests, task worktrees, cancellation and recovery | Evidence-backed worker boundary and recoverable workspace lifecycle |
 | [H0-03 Deployment, identity and secrets](./h0-03-deployment-identity-and-secrets.md) | [#17](https://github.com/Sohrabnazari/ai/issues/17) | Define a repeatable deployment decision and provisioning process | An approved deployment profile and tested operational runbooks |
 
+Current status and next actions for each issue: [H0 remaining work](../h0-remaining-work.md).
+
 ## How to use these plans in a new project
 
 1. Install the relevant toolkit packs using the repository installer. Read [Architecture](../../ARCHITECTURE.md) first; this repository is a distribution source, not the target project's runtime.
