@@ -1,20 +1,100 @@
 # Changelog
 
-## Unreleased — Media Production Pipeline
+## Unreleased — Node.js + FFmpeg Docker execution profile
 
-- Extended the existing media-production capability with a Node.js + FFmpeg + Docker execution specification.
+- Extended the existing media-production capability with a reusable Node.js + FFmpeg + Docker execution specification.
 - Documented container reproducibility, non-root execution, codec verification, safe process invocation, input isolation, resource limits, cancellation, ffprobe validation, and independent test evidence.
 - Updated the media-production skill, integration contract, pack manifest, and README to make the execution profile discoverable and installable.
-- The new material is documentation and implementation guidance only; no Docker image, Node adapter, FFmpeg runtime, or live media-processing integration is claimed as implemented or tested.
+- This is documentation and implementation guidance only; no Docker image, Node adapter, FFmpeg runtime, or live media-processing integration is claimed as implemented or tested.
 
-## Unreleased — Phase 11 Media Production Pipeline
+## Unreleased — Design interview policy alignment
 
-- Added a provider-neutral media-production capability pack and agent skill for optional OpenMontage, HyperFrames, and VoiceStudio workflows.
-- Added production-brief and run-evidence schemas, templates, fixtures, and validation.
-- Added tool responsibility, license, consent, approval, architecture, and integration-boundary documentation.
-- Added a six-phase roadmap and an Ahriman 60-second cinematic pilot brief.
-- Updated the platform roadmap to 45 milestones and added Phase 11 progress data/charts.
-- No upstream applications, adapters, API keys, model weights, or rendered media are claimed as installed or tested.
+- Reconciled the design-first interview guidance: batch independent questions at the current decision frontier, but ask sequentially when answers are dependent or a high-impact trade-off needs focused discussion.
+- Clarified numbered response handling, recommendation acceptance, assumption visibility, and frontier recomputation so agents do not treat ambiguous replies as approval.
+- Added explicit reuse guidance for the existing `supervised-feature-development`, `review-loop`, and frontend-specific workflow skills; no new skill or registry was introduced.
+- Documentation-only; no runtime behavior or test result is claimed.
+
+# Changelog
+
+## Unreleased — GraphRAG for AI-native engineering context
+
+- Extended the canonical GraphRAG guide with an engineering ontology and source mapping for requirements, ADRs, repository structure, tasks, pull requests, tests, releases and incidents.
+- Added agent-lifecycle use cases for discovery, design, planning, implementation, verification, review and incident analysis, plus a provenance-bearing context-compiler contract.
+- Clarified the distinct ownership of Graphify code graphs, Brain GraphRAG and the LLM Wiki; added a bounded, golden-query-gated implementation order.
+- Updated the discussion-to-implementation map and README navigation; removed the redundant duplicate GraphRAG architecture document. Documentation only; no runtime or measured engineering benefit is claimed.
+
+## Unreleased — Claude parallel max: sub-agent fan-out and agent teams
+
+- Added the `claude-parallel-max` pack and skill: a three-lane policy (read-only Haiku fan-out up to the sub-agent limit, writer workers at the existing cap, opt-in agent teams of 3 to 5).
+- Added read-only Haiku `fanout-explorer` and `fanout-reviewer` agents, projected create-if-missing.
+- Added `team-task-gate.py` for the `TaskCreated` and `TaskCompleted` hooks: a ticket ID in every task subject, and the scope guard before completion. Example settings only; the installer does not change `.claude/settings.json`.
+- Writer concurrency is unchanged; Phase 13 remains the capacity authority. Whether the forced sub-agent model applies to teammates is not documented and is not verified.
+
+## Unreleased — Phase 12 P9 tier-aware entitlement dispatch evaluator
+
+- Added a deterministic local evaluator that combines P8 account authentication, active subscription, plan provenance, exact runtime model aliases and P7 authoritative usage evidence.
+- Added `eligible`, `needs_human`, `paused`, and `blocked` decisions with explicit reason codes; stale/unknown evidence fails closed.
+- Kept API and external-provider fallback disabled; Fable requires a separate usage signal and cannot reuse Claude Code quota.
+- Made the P9 output explicitly decision-only: `dispatch_authorized=false`, `capacity_check_required=true`, and Phase 13 is named as the capacity authority. P9 does not set concurrency or scale up.
+- Added a strict decision schema, synthetic decision fixture, regression tests and CI steps. Hub runtime dispatch and live account verification remain pending.
+
+## Unreleased — Phase 12 P9 Fable 5.2 feature-usage gate
+
+- Added separate, timestamped Fable feature-usage evidence; ordinary Claude `/usage` cannot stand in for the Fable weekly allowance.
+- Added Claude Code v2.1.321 minimum-version and exact `claude-fable-5-2` alias enforcement plus tier-specific gates: Max/Ultra/Team Premium use a separate weekly allowance; Pro/Team Standard require enabled usage credits and explicit spend approval after the promotion window.
+- Added freshness, source-confidence, near-limit, exhausted-limit, and billing-mode decisions with regression coverage.
+- Hardened account snapshots with capture provenance and private template writes; P9 remains a decision evaluator only and does not dispatch sessions.
+
+
+## Unreleased — P9 advisor/worker model constraints
+
+- Ported strict advisor-to-Opus and worker-to-Haiku requirements into the canonical P9 evaluator policy.
+- Added optional role-aware decisions and regression coverage for mismatches, unknown roles, and disabled downgrade behavior.
+- Kept P9 free of concurrency fields and dispatch authorization; Phase 13 remains the capacity authority.
+
+
+## Unreleased — Phase 12 P8 account entitlement and premium-tier discovery
+
+- Added a provider-neutral account entitlement snapshot schema and subscription-first routing policy.
+- Added fail-closed eligibility checks for account state, authentication freshness, plan evidence, exact model capability, and authoritative usage freshness.
+- Added account selection rules: one eligible subscription may be recommended; multiple eligible subscriptions require operator choice; API candidates are approval-gated and never selected automatically.
+- Explicitly prohibited plan-tier-as-capability inference, quota pooling, identity switching, automatic rotation, automatic upgrades, and silent API fallback.
+- Added an Anthropic/Claude plan catalog and operator-guided local evidence helper for /status, /usage, /model, and Settings > Billing. No provider login, private API call, or credential read is performed.
+- Added synthetic Max/Ultra/unknown fixtures, privacy/freshness/selection regression tests, and a dedicated CI workflow that also re-runs inherited P7 recovery tests.
+- P8 remains a draft contract slice: local-private inventory storage, provider-specific discovery adapters, and live Hub routing remain future runtime work.
+
+## Unreleased — Phase 12 P7 usage-aware recovery
+
+- Added versioned checkpoint, authoritative subscription-usage gate, and append-only recovery-event schemas.
+- Added a policy registry that bounds concurrency to two sessions and retries to two, prohibits API/external-provider fallback, and requires human approval for resume.
+- Added synthetic checkpoint/usage/event fixtures, a standard-library consistency validator, and regression tests for unknown usage, estimated quota, invalid transitions, approval gates, and privacy exclusions.
+- Reused the Phase 11 usage-event contract and Phase 12 P6 runtime capability ledger; no duplicate usage ledger or live scheduler is introduced.
+- P7 contract work is in progress; runtime checkpoint storage and live pause/resume evidence remain pending.
+
+## Unreleased — Phase 12 P6 Claude Code runtime compatibility evidence
+
+- Added a versioned capability evidence schema and an explicitly unverified example for sessions, subagents, worktrees, cancellation, and structured output.
+- Added a private local evidence ledger that captures only CLI version/host metadata and SHA-256 evidence digests; raw prompts, output, credentials, and private paths are never stored.
+- Added a runbook with bounded operator-run test scenarios and exact CLI references.
+- Reused PR #61's existing Haiku JSON preflight rather than duplicating its bounded edit test.
+- Added standard-library regression tests and CI validation. Live authenticated runtime checks remain pending; P6 is in progress, not complete.
+
+## Unreleased — Phase 12 Portable Claude Max machine kit
+
+- Added a cross-platform prerequisite bootstrap planner for Linux package managers, Homebrew, and WinGet.
+- Added read-only, install-method-specific Claude Code upgrade guidance; updates are never run automatically.
+- Added read-only detection and dry-run planning plus an explicit apply command restricted to fixed package-manager argument vectors (no shell execution).
+- Kept Linux native Claude Code installation as an operator-run step; no remote install script is executed by the bootstrap.
+- Added cross-platform plan and execution-safety regression tests.
+- Updated Phase 12 P4 state to in progress; real-machine smoke tests remain pending.
+
+- Added a strict, versioned machine-profile schema and a Claude Code / Max profile that inherits model selection from local Claude Code settings.
+- Added machine detection and doctor commands for Git and Claude Code prerequisites without inspecting authentication state.
+- Added credential-safe profile export/import with SHA-256 verification, strict archive-member checks, overwrite protection and timestamped backups.
+- Added regression tests for profile validation, secret rejection, archive integrity, unsafe archive entries and overwrite behavior.
+- Kept project pack installation, provider-native settings and the remote AI Hub runtime within their existing ownership boundaries.
+- No subscription credential transfer, API entitlement, quota pooling, cross-platform dependency bootstrap or live orchestration runtime is claimed.
+
 
 ## Unreleased — Phase 10 Agent Intelligence & Compatibility
 
@@ -23,7 +103,7 @@
 - Added research provenance, license-review, quarantine, and human-promotion governance.
 - Added JSON Schema contracts for research sources, agent profiles, and compiled context packages.
 - Added a standard-library validator and synthetic research-source fixture.
-- Added an eight-milestone Phase 10 roadmap track and progress charts; W1 is in progress and W2–W8 remain planned.
+- Added an eight-milestone Phase 10 roadmap track and progress charts; A1 is in progress and A2–A8 remain planned.
 - Reconciled Phase 9 roadmap registry states for B3, E3, and H0 with the Phase 9 documentation.
 - No live context compiler, AgentMemory schema migration, provider adapter runtime, prompt ingestion service, or evaluation engine is claimed.
 
@@ -72,3 +152,18 @@
 - Documented pack boundaries, dependencies, supported providers, and installation expectations.
 - Added a standard-library validator for the registered pack catalog, dependencies, cycles, provider/skill references, and pack file mappings.
 - Kept production-engineering unregistered until it has reusable content and a tested installation path.
+
+
+## Unreleased — Phase 12 P8 account entitlement discovery
+
+- Added a provider-neutral, privacy-safe account entitlement snapshot schema and a synthetic fixture.
+- Added a tier-aware eligibility policy that prefers already connected eligible accounts but requires fresh authentication and runtime model/tool capability evidence.
+- Explicitly disabled quota pooling, account identity switching, automatic account rotation, automatic plan upgrades, and unapproved API fallback.
+- Added a standard-library contract validator, safety regression tests, and a dedicated GitHub Actions workflow.
+- Real account inventory and provider entitlement adapters remain local-runtime work; no live account was queried and no real account details are committed.
+
+- Added the first provider-specific Claude account profile, published-plan entitlement catalog, local doctor/template/validate/recommend commands, and synthetic Free/Max/Ultra/unknown fixtures. Verified Ultra behavior is gated by explicit verification; plan tier never raises the two-session concurrency cap.
+- Added explicit active/trial/expired/suspended subscription status and fresh authentication evidence; stale authentication, expired/suspended plans, unknown status, stale usage, and unverified model access fail closed.
+- Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
+- Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
+- Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
