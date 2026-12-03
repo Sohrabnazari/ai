@@ -26,5 +26,6 @@
   "nestjs-bullmq-background-processing": "skills/nestjs-bullmq-background-processing",
   "polyglot-application-engineering": "skills/polyglot-application-engineering",
   "hono-bun-microservices": "skills/hono-bun-microservices",
-  "performance-engineering": "skills/performance-engineering"
+  "performance-engineering": "skills/performance-engineering",
+  "realtime-frontend-engineering": "skills/realtime-frontend-engineering"
 }
