@@ -20,6 +20,7 @@ providers/gemini/                 Gemini settings and GEMINI.md
 providers/grok/                   Grok workflow and the rules pointer
 packs/frontend/                   frontend pack
 packs/review-loop/                review-loop pack; declares a dependency on frontend
+packs/production-engineering/      reusable engineering roles, workflows, and backend guidance
 skills/                           skills for npx skills add; not copied into every pack
 installer/                        copy-into.sh and the ownership notes
 registry/                         pack, provider, and skill index
