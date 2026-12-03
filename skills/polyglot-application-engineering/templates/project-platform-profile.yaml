@@ -23,7 +23,10 @@ stack:
 
 architecture:
   styles: []
+  quality_attributes: []
+  architecture_decisions: []
   service_boundaries: []
+  failure_modes: []
   concurrency_model: unknown
   distributed_systems: unknown
   deployment_model: unknown
