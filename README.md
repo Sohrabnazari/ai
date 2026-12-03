@@ -327,3 +327,17 @@ The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and
 
 - [AI-Native Engineering: Integrated Implementation Sequence](docs/ai-native-engineering-integrated-implementation-sequence.md) — unified adoption order for control plane, agents, routing, memory, retrieval, hooks and verification.
 - [Anthropic Agentic Engineering Practices](docs/anthropic-agentic-engineering-practices.md) — source crosswalk and implementation contract for skills, agent patterns, adoption, modernization and bounded automation.
+
+## Hono + Bun microservices engineering
+
+The `hono-bun-microservices` skill guides future agents through Hono/Bun compatibility, service RPC contracts, PostgreSQL ownership and migrations, Redis-backed rate limiting, TLS/mTLS, Docker Alpine, health checks and observability. It extends the existing Production Engineering backend architecture rather than creating a duplicate pack.
+
+- [Hono + Bun microservices engineering blueprint](docs/hono-bun-microservices-engineering.md)
+- [Install the skill](https://github.com/Sohrabnazari/ai/tree/main/skills/hono-bun-microservices)
+
+```bash
+npx skills add Sohrabnazari/ai --skill hono-bun-microservices -y -a claude-code
+```
+
+This is reusable guidance only. It does not install dependencies, create services, or claim Bun/gRPC runtime compatibility; future agents must execute the compatibility and verification steps in the blueprint.
+
