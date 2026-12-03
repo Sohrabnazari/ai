@@ -45,7 +45,7 @@ Do not duplicate the Production Engineering pack, add a product-named directory,
 | Package manager | Bun; commit `bun.lock` and use frozen installs | Confirm lockfile format and Bun version in the target repo |
 | Service RPC | gRPC with protobuf, or Connect-compatible RPC | Prove server/client interoperability and deadlines on the selected runtime |
 | PostgreSQL client | A maintained PostgreSQL driver behind a repository adapter | Validate Bun compatibility, pool lifecycle, transactions and shutdown |
-| Migrations | `node-pg-migrate` (package name) | Verify CLI execution under Bun; use the actual `node-pg-migrate` command |
+| Migrations | `node-pg-migrate` (package name) | Its published guide lists Node.js 22.12+ as a prerequisite while documenting Bun as an install option. Prefer a pinned Node.js migration job for Bun applications until the exact Bun migration runtime passes CI integration tests |
 | Redis | A maintained Redis client behind a cache/limiter adapter | Validate reconnect, timeout, TLS and shutdown behavior |
 | Container orchestration | Docker Compose for local integration | Health-gated startup, persistent volumes and internal-only data ports |
 | Metrics | Prometheus scrape endpoint; OpenTelemetry for traces | Low-cardinality labels, trace propagation and exporter compatibility |
@@ -53,9 +53,9 @@ Do not duplicate the Production Engineering pack, add a product-named directory,
 ### Important runtime and API distinctions
 
 1. **Hono RPC is not gRPC.** Hono's RPC/type-safe client pattern shares TypeScript route types across compatible application boundaries. It is not a general cross-language distributed RPC protocol. Use it for a suitable TypeScript client/server contract; use gRPC/Protobuf or a compatible RPC protocol when independent services need a network contract.
-2. **Do not assume `@grpc/grpc-js` works correctly on Bun.** Its Node.js HTTP/2/runtime dependencies must be proven with a small compatibility spike. If unsupported or unreliable, run the gRPC transport on a supported Node.js service adapter or choose a Bun-compatible transport. Do not silently change runtime assumptions.
+2. **Bun gRPC compatibility is improving and must be version-scoped.** Bun 1.4 release notes report `@grpc/grpc-js` and ConnectRPC compatibility improvements, including servers behind Envoy and clients behind AWS ALB. Bun's Node.js compatibility reference lists HTTP/2 client and server support, but does not certify every gRPC feature. Prove the exact client/server, TLS/mTLS, HTTP/2, deadlines, streaming, load-balancer and Alpine deployment combination. If a required feature fails, isolate only that transport in a supported Node.js process or choose a compatible transport; do not migrate the entire application runtime by default. See [Bun 1.4 release notes](https://bun.com/blog/bun-v1.4) and [Bun Node.js compatibility](https://bun.com/docs/runtime/nodejs-compat).
 3. **Do not use the obsolete `bun.lockb` example.** Newer Bun versions use `bun.lock`; inspect the target repo and pin the toolchain rather than copying an old lockfile convention.
-4. **Use `node-pg-migrate`, not an assumed `pg-migrate` package/CLI.** Validate the package, CLI and migration execution in CI and the target container.
+4. **Use `node-pg-migrate`, not an assumed `pg-migrate` package/CLI.** Its [getting-started guide](https://salsita.github.io/node-pg-migrate/getting-started) lists Node.js 22.12+ as a prerequisite and documents Bun as an installation option. These are different claims: default to a pinned Node.js migration job for Bun-hosted services until running the CLI under the selected Bun version is proven in CI. Select exactly one migration authority per schema; do not combine Drizzle Kit and node-pg-migrate migrations for the same tables.
 5. Package choices are candidates, not pre-approved dependencies. Check current official documentation, maintenance, security advisories, license, runtime support and project conventions before adding packages.
 
 ## 4. Service boundaries and request flow
