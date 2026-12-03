@@ -118,6 +118,8 @@ Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`,
 ```bash
 npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
+npx skills add Sohrabnazari/ai --skill technology-stack-discovery -y -a claude-code
+npx skills add Sohrabnazari/ai --skill performance-engineering -y -a claude-code
 ```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
@@ -145,6 +147,10 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Technology and language capability catalog](docs/frontend-engineering/technology-capability-catalog.md)
+- [Technology stack discovery skill](skills/technology-stack-discovery/SKILL.md)
+- [Performance engineering and load-testing capability](docs/performance-engineering/load-testing-capability.md)
+- [Performance engineering skill](skills/performance-engineering/SKILL.md)
 - [LLM Wiki: governed knowledge compounding](docs/llm-wiki-knowledge-compounding.md)
 - [GraphRAG for the Global and Project Brain](docs/ai-native-graphrag-architecture.md)
 - [Claude Code event-driven MCP automation](docs/claude-code-event-driven-mcp-automation.md)
@@ -170,20 +176,11 @@ The integrated roadmap tracks 39 milestones: 1 merged, 6 represented by open sta
 
 The remote AI hub is a separate runtime product. It consumes pinned versions of this kit; keep its server code, secrets, databases, and worker images out of this repository. See [remote hub architecture](docs/remote-ai-hub-architecture.md), [implementation plan](docs/remote-ai-hub-implementation-plan.md), and [provider execution matrix](docs/provider-execution-matrix.md).
 
-
 ## Phase 9 — Brain ingestion, concurrency, and Hub preflight
 
 The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
 
 The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
-
-
-## Phase 9 — Brain ingestion, concurrency, and Hub preflight
-
-The next implementation slice adds immutable, scope-aware Brain ingestion contracts (B3), Engineering OS ownership leases and conflict rules (E3), and a reproducible H0 provider/worker experiment protocol. These are contracts and validators, not running services. See [B3 ingestion](docs/brain-ingestion-contract.md), [E3 ownership](docs/engineering-ownership-contract.md), and [H0 validation](docs/h0-validation-plan.md).
-
-The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by open stacked draft PRs, 7 active on implementation branches, and 17 planned. Phase 9 moves B3, E3, and H0 into active contract implementation; it does not count unexecuted provider experiments as completed.
-
 
 ## Phase 10 — Agent Intelligence & Compatibility
 
@@ -195,7 +192,6 @@ Phase 10 adds a provider-independent agent registry, instruction/pattern governa
 - [Research source registry](registry/agent-research-sources.json)
 
 Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source catalog, governance policy, schemas, and CI validator. A2–A8 remain planned. Contract/documentation progress is tracked separately from runtime/evaluation evidence.
-
 
 ## Phase 11 — Claude Subscription Orchestration & Efficiency
 
@@ -209,7 +205,6 @@ The Claude-only execution profile routes tasks across runtime-verified Haiku, So
 Phase 11 contains 7 milestones (C1–C7). This branch represents all 7 contract areas; runtime evidence remains 0/7 until the Claude Code adapter, orchestrator, and usage source are implemented and tested. See the [Phase 11 roadmap and chart](docs/platform-roadmap.md#phase-11--claude-subscription-orchestration--efficiency).
 
 The integrated roadmap tracks 46 milestones across Phases 1–11: 31 platform milestones, 8 Phase 10 Agent Intelligence milestones, and 7 Phase 11 Claude orchestration milestones. Contract delivery and runtime evidence are reported separately.
-
 
 ## Phase 12 — Portable Claude Max machine kit
 
@@ -228,9 +223,6 @@ python3 installer/machine.py import ./claude-max-portable.tar.gz
 
 The profile is portable configuration only. It does not transfer Claude authentication, OAuth/session files, API keys, shell variables, MCP secrets, SSH keys, project source, or private Brain data. Use the existing installer/manage.py to attach capability packs to a target project after reviewing its dry-run plan.
 
-Phase 12 tracks 7 milestones: P1–P7 are in progress; none is accepted complete. P5 has competing draft implementations in PRs #76/#78/#79; P6 has competing evidence implementations in PRs #77/#80. This branch stacks on P6 variant #77 and adds P7 recovery contracts; consolidate the competing P5/P6 drafts before merge.
-
-
 ### Phase 12 P4 — cross-platform bootstrap
 
 Inspect the machine and review the generated plan before applying package-manager actions:
@@ -246,30 +238,27 @@ The bootstrap supports Linux package managers (apt, dnf, apk, pacman, zypper), H
 
 P4 is now **in progress**; Phase 12 has 4/7 milestones in progress and 3/7 planned. Package-manager success on a real macOS/Windows/Linux host remains a separate smoke-test requirement.
 
-
 ### Phase 12 P6 — Claude Code runtime compatibility
 
 The capability matrix separates CLI documentation/flag support from real runtime evidence. It records the exact CLI version and host, then tracks sessions, subagents, worktrees, cancellation, and schema-validated structured output.
 
-\`\`\`bash
+```bash
 python3 tools/claude_cli_compatibility.py init
 python3 tools/claude_cli_compatibility.py report ~/.local/share/ai-dev-kit/runtime-evidence/claude-code-capabilities.json
-\`\`\`
+```
 
 See [P6 test scenarios and evidence rules](docs/phase-12-runtime-compatibility.md). Existing [PR #61 Haiku preflight](https://github.com/Sohrabnazari/ai/pull/61) is reused for its bounded JSON smoke test; this matrix adds the remaining capability evidence. The committed example is intentionally unverified (0/5).
-
 
 ### Phase 12 P7 — Usage-aware orchestration and recovery
 
 P7 adds versioned run checkpoints, an authoritative subscription-usage gate, and an append-only recovery event contract. It reuses Phase 11 usage events and P6 runtime capability evidence; it does not add a runtime scheduler or store credentials/session IDs.
 
-~~~bash
+```bash
 python3 tools/claude_recovery_contracts.py
 python3 tests/machine/test_claude_recovery_contracts.py
-~~~
+```
 
-Phase 12 now has 7/7 milestones in progress and 0/7 accepted complete. P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
-
+Phase 12 P7 contract artifacts are present; live pause/resume and runtime recovery remain unverified.
 
 ## Phase 12 P8 — Account entitlement discovery
 
@@ -283,16 +272,16 @@ The Claude Code 2.1.321 baseline uses the MCP TypeScript SDK 2.0 client runtime 
 
 Validate the registry against the current MCP template:
 
-~~~bash
+```bash
 python3 tools/validate_claude_mcp_compatibility.py
 python3 tests/machine/test_claude_mcp_compatibility.py
-~~~
+```
 
 No live server protocol negotiation is claimed. Keep server versions pinned before team-wide rollout, keep secrets out of shared configuration, and do not enable global legacy negotiation.
 
 ## AI Native Engineering Control Plane
 
-The integrated implementation guide connects the existing Global Brain, Project Brains, Engineering OS, AI Coding Hub, workers, provider adapters and Claude Code capabilities without creating duplicate state owners. It also maps the five Second Brain maturity levels and the Idea-to-MVP delivery lifecycle.
+The integrated implementation guide connects the existing Global Brain, Project Brains, Engineering OS, AI Coding Hub, workers, provider adapters and Claude Code capabilities without creating duplicate state owners.
 
 - [AI Native Engineering Control Plane](docs/ai-native-engineering-control-plane.md)
 - [Read-only modernization and upgrade plan](docs/ai-native-engineering-modernization-plan.md)
@@ -301,31 +290,28 @@ The integrated implementation guide connects the existing Global Brain, Project 
 
 Validate the integration contracts:
 
-~~~bash
+```bash
 python3 tools/validate_ai_native_control_plane.py
 python3 tests/platform/test_ai_native_control_plane.py
-~~~
-
+```
 
 ## Design-first AI Native engineering
 
-The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects the recent AI-native engineering discussions to existing architecture owners and implementation steps, including the Software Agency workspace, stage-gated delivery and agent-team requirements.
+The design-first playbook turns the engineering principles into a repeatable workflow. The discussion map connects recent AI-native engineering discussions to existing architecture owners and implementation steps.
 
-- [Design-first AI Native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
 - [Technology and language capability catalog](docs/frontend-engineering/technology-capability-catalog.md)
 - [Technology stack discovery skill](skills/technology-stack-discovery/SKILL.md)
+- [Performance engineering and load-testing capability](docs/performance-engineering/load-testing-capability.md)
+- [Performance engineering skill](skills/performance-engineering/SKILL.md)
 - [Autonomous Research for AI-Native Software Engineering](docs/auto-research-engineering.md)
 - [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md)
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
 - [Unified multi-agent conversation orchestration](docs/unified-multi-agent-conversation-orchestration.md)
 - [Agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
 - [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
-- [AI-native agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
-
-
-The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md) guide connects Dify workflows, AIDA-derived specialist roles, Personal Visibility agency packs, runtime evaluation and event-driven hooks into one implementation sequence. It reuses existing platform authorities and does not introduce another orchestrator or task store.
 
 ## Integrated implementation guide
 
-- [AI-Native Engineering: Integrated Implementation Sequence](docs/ai-native-engineering-integrated-implementation-sequence.md) — unified adoption order for control plane, agents, routing, memory, retrieval, hooks and verification.
-- [Anthropic Agentic Engineering Practices](docs/anthropic-agentic-engineering-practices.md) — source crosswalk and implementation contract for skills, agent patterns, adoption, modernization and bounded automation.
+- [AI-Native Engineering: Integrated Implementation Sequence](docs/ai-native-engineering-integrated-implementation-sequence.md)
+- [Anthropic Agentic Engineering Practices](docs/anthropic-agentic-engineering-practices.md)
