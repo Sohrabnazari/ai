@@ -32,7 +32,9 @@ Normative sources: [agent-intelligence-architecture.md](agent-intelligence-archi
 - Eligible sources are ordered by priority (highest first), then `source_id`. Output does not depend on input order.
 - `package` has the same fields as `context-package.schema.json`. `package_id` is `ctx-` plus 16 hex characters derived from the task, scopes, budget and included content hashes.
 - `package_sha256` is the SHA-256 of canonical JSON over `{package, content_sha256}`. Any change to an included item, its content or its omissions changes the hash.
-- Token estimate is `token_estimate` when given, otherwise about four characters per token.
+- Token cost is the larger of the source's `token_estimate` (when given) and about four characters per token. A source cannot claim zero tokens.
+- `source_id` must match `[A-Za-z0-9._:/-]{1,128}`.
+- For `secret` and `quarantined` sources the omission report carries only `redacted-` plus the first 16 hex characters of the SHA-256 of the id. The raw id never appears in the output.
 - `created_at` is required, so the same inputs always give the same output.
 
 `check_compile_result` re-checks the invariants on a result: budget not exceeded, every item authorized by the package scopes, no source both included and omitted, content hash keys equal to the included items, and the package hash matches.
@@ -45,12 +47,12 @@ A catalog lists its capability vocabulary and its workflows. Each workflow has a
 
 `check_workflow_catalog(catalog, compat=None)` returns a list of errors. An empty list means valid. It checks:
 
-- Neutral fields (workflow purpose, step description) do not name a provider (claude, codex, cursor, gemini, grok, opencode, anthropic, openai) and do not carry a command shape (backticks, `$ `, slash commands, `--flags`, `npm`, `git `, and similar).
+- Neutral fields do not name a provider or model family. Matching is by substring after removing spaces, `_` and `-`, so `ClaudeCode`, `claude_code` and `Opus` all match. Terms: claude, claudecode, codex, cursor, gemini, grok, opencode, chatgpt, copilot, aider, opus, sonnet, haiku, gpt, anthropic, openai. The check covers workflow ids and purposes, step ids and descriptions, output names and capability ids. Neutral prose fields also reject command shapes (backticks, `$ `, slash commands, `--flags`, `npm`, `git `, and similar). The matcher fails closed, so an innocent word that contains a term is rejected too.
 - Capability ids are dotted and contain no provider name.
 - Every capability a workflow or step uses is declared by the catalog, and a step's capabilities are a subset of its workflow's.
 - Step ids are unique and every `depends_on` refers to an existing, different step.
 - The dependency graph is acyclic (`topological_order` raises on a cycle).
-- With a W6 registry, every declared catalog capability resolves to at least one provider entry. Resolution means an entry records the capability at all, whatever its support state. Support is decided by `lookup` (see W6).
+- With a W6 registry, every declared catalog capability must resolve to at least one provider entry. `resolution="supported"` (default) requires a record marked supported with documented or observed evidence and a reference. `resolution="recorded"` accepts any record and is for vocabulary checks only. Support for one provider and version is decided by `lookup` (see W6).
 
 ## W6: provider compatibility and version registry
 
@@ -61,12 +63,14 @@ Each registry entry is a provider, a CLI version range (comma-separated comparat
 - `evidence_level`: `documented`, `observed` or `unverified`.
 - `evidence_ref`: a repository path or official source, or null.
 
+Version ranges for one provider must not overlap (`check_compat_registry` reports overlapping pairs). Adjacent ranges such as `>=1.0.0,<2.0.0` and `>=2.0.0,<3.0.0` are allowed.
+
 Rules:
 
 - `make_capability` refuses `supported` unless the evidence level is `documented` or `observed` and `evidence_ref` is non-empty.
 - `check_compat_registry` enforces the same rule on raw registry data, and refuses providers outside claude, codex, cursor, gemini and grok.
-- `lookup(registry, provider, version, capability)` returns `supported: true` only when the provider is known, exactly one entry covers the version, the capability is recorded, its evidence is not `unverified`, and it is marked `supported`. Unknown providers, uncovered or ambiguous versions, unrecorded capabilities and unverified evidence all return unsupported, with a reason.
-- A malformed version string raises `ValueError`. It is not silently treated as supported.
+- `lookup(registry, provider, version, capability)` returns `supported: true` only when the provider is known, exactly one entry covers the version, the capability is recorded, its evidence level is `documented` or `observed`, its evidence reference is a non-empty string, and it is marked `supported`. Anything else returns unsupported with a reason. Evidence level `unverified`, `verified`, null, or a missing reference all count as unsupported.
+- Versions must be plain ASCII `X.Y.Z`. Pre-release, build-suffixed, whitespace-padded or non-ASCII-digit versions return unsupported from `lookup`. `parse_version` raises `ValueError` on them.
 
 ## Invariants
 
@@ -82,6 +86,8 @@ Rules:
 ## Example data and evidence
 
 The example registry records one documented capability per provider: `instructions.project`, taken from the compatibility matrix in [provider-compatibility.md](provider-compatibility.md). Every other capability is `unverified` and `unsupported`. Version ranges are `>=0.0.0` placeholders. No real CLI version has been observed or pinned here, so no capability is claimed beyond what the repository documents.
+
+Honest outcome for the example workflow catalog: none of its six capabilities (repository.read, repository.write, command.run_allowlisted, agent.delegate, memory.propose, handover.write) has documented or observed evidence for any provider. Each has two or more recorded entries, but zero supported entries. The catalog therefore passes only with `resolution="recorded"`, and fails with the default `"supported"`. The tests assert this outcome. Making these capabilities resolve as supported needs real evidence (for example an observed CLI run) recorded in the registry first. This change was not faked.
 
 ## Not included
 

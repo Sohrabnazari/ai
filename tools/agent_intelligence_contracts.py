@@ -39,8 +39,12 @@ _CAPABILITY = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
 _OUTPUT = re.compile(r"^[a-z][a-z0-9_-]{1,63}$")
 _SHA256 = re.compile(r"^[a-f0-9]{64}$")
 
-# Neutral fields must not name a provider or carry a provider-specific command.
-_PROVIDER_WORD = re.compile(r"\b(claude|codex|cursor|gemini|grok|opencode|anthropic|openai)\b", re.IGNORECASE)
+_SOURCE_ID = re.compile(r"^[A-Za-z0-9._:/-]{1,128}$")
+
+# Neutral fields must not name a provider or model family, in any spelling, or carry a provider command.
+# Matching is by substring after removing separators, so "Claude_Code" and "ClaudeCode" both match. Fail closed.
+_PROVIDER_TERMS = ("claude", "claudecode", "codex", "cursor", "gemini", "grok", "opencode", "chatgpt",
+                   "copilot", "aider", "opus", "sonnet", "haiku", "gpt", "anthropic", "openai")
 _COMMAND_SHAPE = re.compile(
     r"`|\$\s|(^|\s)/[a-z][\w-]*|(^|\s)--?[a-z][\w-]*|\b(npm|npx|pip|python3?|git|curl|bash)\s",
     re.IGNORECASE,
@@ -79,7 +83,15 @@ def estimate_tokens(text: str) -> int:
 
 
 def _tokens(candidate: dict) -> int:
-    return candidate["token_estimate"] if "token_estimate" in candidate else estimate_tokens(candidate["content"])
+    """A source may not claim fewer tokens than its content length implies."""
+    return max(candidate.get("token_estimate", 0), estimate_tokens(candidate["content"]))
+
+
+def _omission(candidate: dict, reason: str) -> dict:
+    """Secret and quarantined ids are reported only as a hash, so the report cannot leak them."""
+    if reason in ("secret", "quarantined"):
+        return {"source_id": "redacted-" + sha256_text(candidate["source_id"])[:16], "reason": reason}
+    return {"source_id": candidate["source_id"], "reason": reason}
 
 
 def _check_task(task: dict) -> None:
@@ -99,9 +111,11 @@ def _check_task(task: dict) -> None:
 def _check_candidate(candidate: dict) -> None:
     if not isinstance(candidate, dict):
         raise ValueError("candidate must be an object")
-    for key in ("source_id", "revision"):
-        if not _nonempty_str(candidate.get(key)):
-            raise ValueError(f"candidate.{key} is required")
+    if not _nonempty_str(candidate.get("revision")):
+        raise ValueError("candidate.revision is required")
+    source_id = candidate.get("source_id")
+    if not isinstance(source_id, str) or not _SOURCE_ID.match(source_id):
+        raise ValueError(f"source_id must match [A-Za-z0-9._:/-]{{1,128}}: {source_id!r}")
     if candidate.get("scope") not in SCOPES:
         raise ValueError(f"unknown candidate scope: {candidate.get('scope')!r}")
     if candidate.get("sensitivity") not in SENSITIVITIES:
@@ -165,7 +179,7 @@ def compile_context(task: dict, candidates: list[dict], *, budget_tokens: int, c
         seen_ids.add(source_id)
         reason = _exclusion_reason(candidate, allowed, project)
         if reason:
-            omissions.append({"source_id": source_id, "reason": reason})
+            omissions.append(_omission(candidate, reason))
         else:
             eligible.append(candidate)
 
@@ -271,13 +285,19 @@ def check_compile_result(result: dict) -> list[str]:
 
 # --- W5: provider-neutral workflow catalog ----------------------------------------------------
 
-def _neutral_text_errors(label: str, text: Any) -> list[str]:
+def names_provider(text: str) -> bool:
+    """True when the text contains a provider or model-family term after separators are removed."""
+    normalized = re.sub(r"[\s_-]", "", text.lower())
+    return any(term in normalized for term in _PROVIDER_TERMS)
+
+
+def _neutral_text_errors(label: str, text: Any, *, command_check: bool = True) -> list[str]:
     if not _nonempty_str(text):
         return [f"{label} must be non-empty text"]
     errors = []
-    if _PROVIDER_WORD.search(text):
+    if names_provider(text):
         errors.append(f"{label} names a provider: {text!r}")
-    if _COMMAND_SHAPE.search(text):
+    if command_check and _COMMAND_SHAPE.search(text):
         errors.append(f"{label} carries a provider-specific command shape: {text!r}")
     return errors
 
@@ -285,7 +305,7 @@ def _neutral_text_errors(label: str, text: Any) -> list[str]:
 def _capability_errors(label: str, capability: Any) -> list[str]:
     if not isinstance(capability, str) or not _CAPABILITY.match(capability):
         return [f"{label} is not a dotted capability id: {capability!r}"]
-    if any(part in PROVIDERS for part in capability.split(".")):
+    if names_provider(capability):
         return [f"{label} names a provider: {capability!r}"]
     return []
 
@@ -314,26 +334,45 @@ def topological_order(steps: list[dict]) -> list[str]:
     return order
 
 
-def resolve_capability(registry: dict, capability: str) -> list[dict]:
-    """Registry entries that record the capability at all, whatever its support state."""
+def _is_evidenced(record: dict) -> bool:
+    return (record.get("support") == "supported" and record.get("evidence_level") in ("documented", "observed")
+            and _nonempty_str(record.get("evidence_ref")))
+
+
+RESOLUTIONS = ("supported", "recorded")
+
+
+def resolve_capability(registry: dict, capability: str, resolution: str = "supported") -> list[dict]:
+    """Provider entries that resolve a capability.
+
+    resolution="supported" (default): only records marked supported with documented or observed evidence.
+    resolution="recorded": any record, whatever its support state. Use it for vocabulary checks only.
+    """
+    if resolution not in RESOLUTIONS:
+        raise ValueError(f"resolution must be one of {RESOLUTIONS}")
     found = []
     for entry in registry.get("providers", []):
         for record in entry.get("capabilities", []):
-            if record.get("capability") == capability:
+            if record.get("capability") != capability:
+                continue
+            if resolution == "recorded" or _is_evidenced(record):
                 found.append({"provider": entry.get("provider"), "version_range": entry.get("version_range")})
     return found
 
 
-def check_workflow_catalog(catalog: dict, compat: dict | None = None) -> list[str]:
+def check_workflow_catalog(catalog: dict, compat: dict | None = None, resolution: str = "supported") -> list[str]:
     """Return error strings for a workflow catalog. Empty list means valid.
 
-    With a compatibility registry, every declared capability must resolve to at least one provider entry.
+    With a compatibility registry, every declared capability must resolve to at least one provider entry
+    under the given resolution (see resolve_capability). The default demands supported, evidenced entries.
     """
     errors: list[str] = []
     if not isinstance(catalog, dict) or catalog.get("schema_version") != SCHEMA_VERSION:
         return ["unsupported or missing schema_version"]
     if not _nonempty_str(catalog.get("catalog_id")) or not _SEMVER.match(str(catalog.get("version", ""))):
         errors.append("catalog_id and semantic version are required")
+    elif names_provider(catalog["catalog_id"]):
+        errors.append("catalog_id names a provider")
     capabilities = catalog.get("capabilities")
     if not isinstance(capabilities, list) or not capabilities:
         return errors + ["capabilities must be a non-empty list"]
@@ -344,8 +383,8 @@ def check_workflow_catalog(catalog: dict, compat: dict | None = None) -> list[st
     declared = set(capabilities)
     if compat is not None:
         for capability in capabilities:
-            if not resolve_capability(compat, capability):
-                errors.append(f"capability does not resolve to any provider entry: {capability}")
+            if not resolve_capability(compat, capability, resolution):
+                errors.append(f"capability does not resolve ({resolution}) to any provider entry: {capability}")
 
     workflows = catalog.get("workflows")
     if not isinstance(workflows, list) or not workflows:
@@ -365,6 +404,7 @@ def check_workflow_catalog(catalog: dict, compat: dict | None = None) -> list[st
         if not _SEMVER.match(str(workflow.get("version", ""))):
             errors.append(f"{label} version must be semantic")
         errors += _neutral_text_errors(f"{label} purpose", workflow.get("purpose"))
+        errors += _neutral_text_errors(f"{label} id", wid, command_check=False)
         required = workflow.get("required_capabilities", [])
         for capability in required:
             errors += _capability_errors(f"{label} capability", capability)
@@ -384,6 +424,7 @@ def check_workflow_catalog(catalog: dict, compat: dict | None = None) -> list[st
             if step.get("action") not in WORKFLOW_ACTIONS:
                 errors.append(f"{slabel} has an unknown action")
             errors += _neutral_text_errors(f"{slabel} description", step.get("description"))
+            errors += _neutral_text_errors(f"{slabel} id", step.get("id"), command_check=False)
             for capability in step.get("required_capabilities", []):
                 errors += _capability_errors(f"{slabel} capability", capability)
                 if capability not in required:
@@ -391,6 +432,8 @@ def check_workflow_catalog(catalog: dict, compat: dict | None = None) -> list[st
             for output in step.get("outputs", []):
                 if not isinstance(output, str) or not _OUTPUT.match(output):
                     errors.append(f"{slabel} output name is invalid: {output!r}")
+                elif names_provider(output):
+                    errors.append(f"{slabel} output names a provider: {output!r}")
         try:
             topological_order(steps)
         except (ValueError, KeyError, TypeError) as error:
@@ -398,22 +441,23 @@ def check_workflow_catalog(catalog: dict, compat: dict | None = None) -> list[st
     return errors
 
 
-def require_valid_catalog(catalog: dict, compat: dict | None = None) -> dict[str, list[str]]:
+def require_valid_catalog(catalog: dict, compat: dict | None = None, resolution: str = "supported") -> dict[str, list[str]]:
     """Like check_workflow_catalog, but raises ValueError and returns the dependency order per workflow."""
-    _require_valid(check_workflow_catalog(catalog, compat), "workflow catalog invalid")
+    _require_valid(check_workflow_catalog(catalog, compat, resolution), "workflow catalog invalid")
     return {w["id"]: topological_order(w["steps"]) for w in catalog["workflows"]}
 
 
 # --- W6: provider compatibility and version registry ------------------------------------------
 
-_RANGE_TERM = re.compile(r"^(>=|<=|==|>|<)?(\d+)\.(\d+)\.(\d+)$")
+_RANGE_TERM = re.compile(r"^(>=|<=|==|>|<)?([0-9]+)\.([0-9]+)\.([0-9]+)$")
 _OPERATORS = {">=": operator.ge, "<=": operator.le, "==": operator.eq, ">": operator.gt, "<": operator.lt}
 
 
 def parse_version(text: str) -> tuple[int, int, int]:
+    """Plain ASCII X.Y.Z only. Whitespace, pre-release or build suffixes and non-ASCII digits are rejected."""
     if not isinstance(text, str):
         raise ValueError("version must be a string")
-    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", text.strip())
+    match = re.fullmatch(r"([0-9]+)\.([0-9]+)\.([0-9]+)", text)
     if not match:
         raise ValueError(f"version must be X.Y.Z: {text!r}")
     return int(match.group(1)), int(match.group(2)), int(match.group(3))
@@ -435,6 +479,25 @@ def parse_range(text: str) -> list[tuple[str, tuple[int, int, int]]]:
 def version_in_range(version: str, range_text: str) -> bool:
     current = parse_version(version)
     return all(_OPERATORS[op](current, bound) for op, bound in parse_range(range_text))
+
+
+def ranges_overlap(first: str, second: str) -> bool:
+    """True when some version satisfies both ranges. Intersect the comparators and test the bounds."""
+    lower = upper = None  # (value, inclusive)
+    for op, bound in parse_range(first) + parse_range(second):
+        if op in (">=", ">", "=="):
+            candidate = (bound, op != ">")
+            if lower is None or candidate[0] > lower[0] or (candidate[0] == lower[0] and not candidate[1]):
+                lower = candidate
+        if op in ("<=", "<", "=="):
+            candidate = (bound, op != "<")
+            if upper is None or candidate[0] < upper[0] or (candidate[0] == upper[0] and not candidate[1]):
+                upper = candidate
+    if lower is None or upper is None:
+        return True
+    if lower[0] != upper[0]:
+        return lower[0] < upper[0]
+    return lower[1] and upper[1]
 
 
 def make_capability(capability: str, *, support: str, evidence_level: str, evidence_ref: str | None = None) -> dict:
@@ -461,6 +524,16 @@ def check_compat_registry(registry: dict) -> list[str]:
     providers = registry.get("providers")
     if not isinstance(providers, list) or not providers:
         return ["providers must be a non-empty list"]
+    for i, first in enumerate(providers):
+        for second in providers[i + 1:]:
+            if first.get("provider") != second.get("provider"):
+                continue
+            try:
+                if ranges_overlap(first["version_range"], second["version_range"]):
+                    errors.append(f"{first.get('provider')}: overlapping version ranges "
+                                  f"{first['version_range']!r} and {second['version_range']!r}")
+            except (ValueError, KeyError, TypeError):
+                pass  # malformed ranges are reported by the per-entry check below
     for entry in providers:
         provider = entry.get("provider")
         if provider not in PROVIDERS:
@@ -503,7 +576,11 @@ def lookup(registry: dict, provider: str, version: str, capability: str) -> dict
     if provider not in PROVIDERS:
         result["reason"] = "unknown provider"
         return result
-    parse_version(version)
+    try:
+        parse_version(version)
+    except ValueError:
+        result["reason"] = "version is not plain X.Y.Z (pre-release or malformed); treated as unsupported"
+        return result
     matches = [e for e in registry.get("providers", [])
                if e.get("provider") == provider and version_in_range(version, e["version_range"])]
     if not matches:
@@ -518,11 +595,14 @@ def lookup(registry: dict, provider: str, version: str, capability: str) -> dict
         return result
     result["evidence_level"] = record.get("evidence_level")
     result["evidence_ref"] = record.get("evidence_ref")
-    if record.get("evidence_level") == "unverified":
-        result["reason"] = "unverified capability treated as unsupported"
+    if record.get("evidence_level") not in ("documented", "observed"):
+        result["reason"] = "unverified or unknown evidence treated as unsupported"
         return result
     if record.get("support") != "supported":
         result["reason"] = "recorded as unsupported"
+        return result
+    if not _nonempty_str(record.get("evidence_ref")):
+        result["reason"] = "supported claim without an evidence reference refused"
         return result
     result["supported"] = True
     result["reason"] = "supported with evidence"

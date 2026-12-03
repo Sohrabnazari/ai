@@ -99,7 +99,7 @@ class ContextCompilerTests(unittest.TestCase):
     def test_secret_source_is_never_included_even_in_scope(self):
         result = compile_([source("key-file", sensitivity="secret")])
         self.assertEqual(result["package"]["items"], [])
-        self.assertEqual(result["package"]["omissions"], [{"source_id": "key-file", "reason": "secret"}])
+        self.assertEqual(result["package"]["omissions"], [{"source_id": "redacted-" + aic.sha256_text("key-file")[:16], "reason": "secret"}])
 
     def test_secret_content_never_appears_in_serialized_output(self):
         secret = "TOP-SECRET-VALUE-123"
@@ -109,7 +109,7 @@ class ContextCompilerTests(unittest.TestCase):
 
     def test_quarantined_source_is_dropped(self):
         result = compile_([source("raw-dump", trust="quarantined")])
-        self.assertEqual(result["package"]["omissions"], [{"source_id": "raw-dump", "reason": "quarantined"}])
+        self.assertEqual(result["package"]["omissions"], [{"source_id": "redacted-" + aic.sha256_text("raw-dump")[:16], "reason": "quarantined"}])
 
     def test_budget_is_respected_and_priority_wins(self):
         small = source("low", priority=1, content="x" * 40, token_estimate=10)
@@ -196,9 +196,10 @@ class ContextCompilerTests(unittest.TestCase):
 
     def test_secret_source_cannot_be_both_omitted_and_included(self):
         result = compile_([source("key-file", sensitivity="secret")])
-        result["package"]["items"].append({"source_id": "key-file", "scope": "project", "trust": "reviewed",
+        omitted_id = result["package"]["omissions"][0]["source_id"]
+        result["package"]["items"].append({"source_id": omitted_id, "scope": "project", "trust": "reviewed",
                                            "revision": "r", "reason": "forged"})
-        result["content_sha256"]["key-file"] = "0" * 64
+        result["content_sha256"][omitted_id] = "0" * 64
         errors = aic.check_compile_result(result)
         self.assertTrue(any("both included and omitted" in e for e in errors))
 
@@ -217,7 +218,10 @@ class ContextCompilerTests(unittest.TestCase):
 
 class WorkflowCatalogTests(unittest.TestCase):
     def test_example_catalog_is_valid_against_example_registry(self):
-        self.assertEqual(aic.check_workflow_catalog(CATALOG, COMPAT), [])
+        # The example registry records no supported, evidenced workflow capability except instructions.project,
+        # so the honest check is the recorded (vocabulary) resolution.
+        self.assertEqual(aic.check_workflow_catalog(CATALOG, COMPAT, resolution="recorded"), [])
+        self.assertTrue(aic.check_workflow_catalog(CATALOG, COMPAT))
 
     def test_example_catalog_validates_against_schema(self):
         if jsonschema is None:
@@ -225,10 +229,15 @@ class WorkflowCatalogTests(unittest.TestCase):
         jsonschema.validate(CATALOG, schema("workflow-catalog"))
         jsonschema.validate(COMPAT, schema("provider-compatibility-registry"))
 
-    def test_same_intent_is_consumed_by_at_least_two_providers(self):
-        for name in ("repository.read", "command.run_allowlisted", "memory.propose"):
-            providers = {e["provider"] for e in aic.resolve_capability(COMPAT, name)}
-            self.assertGreaterEqual(len(providers), 2, name)
+    def test_example_registry_supports_only_instructions_for_two_or_more_providers(self):
+        # Honest outcome: no workflow capability has documented evidence in the example registry.
+        # Recorded entries exist for two or more providers, but none is supported.
+        for name in CATALOG["capabilities"]:
+            self.assertEqual(aic.resolve_capability(COMPAT, name), [], name)
+            recorded = {e["provider"] for e in aic.resolve_capability(COMPAT, name, "recorded")}
+            self.assertGreaterEqual(len(recorded), 2, name)
+        supported = {e["provider"] for e in aic.resolve_capability(COMPAT, "instructions.project")}
+        self.assertEqual(supported, {"claude", "codex", "cursor", "gemini", "grok"})
 
     def test_dependency_cycle_is_rejected(self):
         steps = [step("a", deps=["c"]), step("b", deps=["a"]), step("c", deps=["b"])]
@@ -273,9 +282,10 @@ class WorkflowCatalogTests(unittest.TestCase):
         errors = aic.check_workflow_catalog(catalog([workflow([step("a")])], caps=("repository.read", "git.push")), COMPAT)
         self.assertTrue(any("git.push" in e and "does not resolve" in e for e in errors))
 
-    def test_capability_resolves_even_when_only_unverified(self):
+    def test_unverified_only_capability_resolves_as_recorded_but_not_as_supported(self):
         reg = registry(provider("claude", capabilities=[cap("repository.read", "unsupported", "unverified", None)]))
-        self.assertEqual(aic.check_workflow_catalog(catalog([workflow([step("a")])]), reg), [])
+        self.assertEqual(aic.check_workflow_catalog(catalog([workflow([step("a")])]), reg, resolution="recorded"), [])
+        self.assertTrue(aic.check_workflow_catalog(catalog([workflow([step("a")])]), reg))
         self.assertFalse(aic.lookup(reg, "claude", "1.5.0", "repository.read")["supported"])
 
     def test_step_capability_must_be_declared_by_its_workflow(self):
@@ -294,7 +304,7 @@ class WorkflowCatalogTests(unittest.TestCase):
     def test_require_valid_catalog_raises_and_returns_orders(self):
         with self.assertRaises(ValueError):
             aic.require_valid_catalog(catalog([workflow([step("a", deps=["a"])])]))
-        orders = aic.require_valid_catalog(CATALOG, COMPAT)
+        orders = aic.require_valid_catalog(CATALOG, COMPAT, resolution="recorded")
         self.assertEqual(orders["plan-task"], ["intake", "map", "plan"])
 
 
@@ -382,6 +392,100 @@ class CompatibilityRegistryTests(unittest.TestCase):
         bad["providers"][0]["capabilities"][0]["evidence_ref"] = None
         with self.assertRaises(jsonschema.ValidationError):
             jsonschema.validate(bad, schema("provider-compatibility-registry"))
+
+
+class ReviewRegressionTests(unittest.TestCase):
+    """Regression tests for the independent review of be8761f."""
+
+    # Defect 1: lookup must refuse supported without a documented/observed level and a reference.
+    def test_lookup_refuses_supported_without_reference(self):
+        reg = registry(provider("claude", "1.0.0", [cap("repository.read", "supported", "documented", None)]))
+        result = aic.lookup(reg, "claude", "1.0.0", "repository.read")
+        self.assertFalse(result["supported"])
+        self.assertIn("evidence", result["reason"])
+
+    def test_lookup_refuses_supported_with_missing_or_unknown_evidence_level(self):
+        for level in (None, "verified"):
+            reg = registry(provider("claude", "1.0.0", [cap("repository.read", "supported", level, "docs/x.md")]))
+            self.assertFalse(aic.lookup(reg, "claude", "1.0.0", "repository.read")["supported"], level)
+
+    # Defect 2: provider spellings in neutral fields, ids and outputs fail closed.
+    def test_neutral_descriptions_reject_provider_spellings(self):
+        for text in ("Use ClaudeCode to plan.", "Run claude_code now.", "Ask Opus to map files.",
+                     "Hand off to Sonnet.", "Use an AIDER session."):
+            bad = workflow([step("a", description=text)])
+            errors = aic.check_workflow_catalog(catalog([bad]))
+            self.assertTrue(any("names a provider" in e for e in errors), text)
+
+    def test_provider_spelling_in_workflow_id_is_rejected(self):
+        bad = dict(workflow([step("a")]), id="codex-review")
+        self.assertTrue(any("names a provider" in e for e in aic.check_workflow_catalog(catalog([bad]))))
+
+    def test_provider_spelling_in_step_id_and_output_is_rejected(self):
+        bad_step = dict(step("a"), id="gemini-map")
+        self.assertTrue(any("names a provider" in e for e in aic.check_workflow_catalog(catalog([workflow([bad_step])]))))
+        bad_out = dict(step("a"), outputs=["grok_notes"])
+        self.assertTrue(any("names a provider" in e for e in aic.check_workflow_catalog(catalog([workflow([bad_out])]))))
+
+    # Defect 3: a source cannot claim zero tokens.
+    def test_token_claim_cannot_undercount_the_budget(self):
+        result = compile_([source("a", content="x" * 400, token_estimate=0)], budget=100)
+        self.assertEqual(result["package"]["budget"]["used"], 100)
+        result = compile_([source("b", content="x" * 400, token_estimate=0)], budget=50)
+        self.assertEqual(result["package"]["omissions"], [{"source_id": "b", "reason": "budget"}])
+
+    # Defect 4: secret and quarantined ids are not echoed; ids follow a safe opaque pattern.
+    def test_secret_source_id_is_reported_only_as_a_hash(self):
+        raw = "tenant-acme-keyfile"
+        result = compile_([source(raw, sensitivity="secret")])
+        self.assertNotIn(raw, json.dumps(result))
+        omission = result["package"]["omissions"][0]
+        self.assertEqual(omission["reason"], "secret")
+        self.assertEqual(omission["source_id"], "redacted-" + aic.sha256_text(raw)[:16])
+
+    def test_quarantined_source_id_is_reported_only_as_a_hash(self):
+        raw = "raw-dump-from-web"
+        result = compile_([source(raw, trust="quarantined")])
+        self.assertNotIn(raw, json.dumps(result))
+
+    def test_source_id_outside_safe_pattern_is_rejected(self):
+        for bad in ("bad id!", "a" * 129, "x;rm", ""):
+            with self.assertRaises(ValueError, msg=bad):
+                compile_([source(bad)])
+
+    # Defect 5: capability resolution must be able to demand supported evidence.
+    def test_unverified_only_capability_fails_supported_resolution(self):
+        reg = registry(provider("claude", "1.0.0", [cap("repository.read", "unsupported", "unverified", None)]))
+        self.assertTrue(aic.check_workflow_catalog(catalog([workflow([step("a")])]), reg))
+        self.assertEqual(aic.check_workflow_catalog(catalog([workflow([step("a")])]), reg, resolution="recorded"), [])
+
+    def test_two_supported_providers_resolve_with_documented_evidence(self):
+        reg = registry(provider("claude", "1.0.0", [cap("repository.read", "supported", "documented", "docs/a.md")]),
+                       provider("codex", "1.0.0", [cap("repository.read", "supported", "observed", "docs/b.md")]))
+        supported = {e["provider"] for e in aic.resolve_capability(reg, "repository.read")}
+        self.assertEqual(supported, {"claude", "codex"})
+
+    # Minor: plain X.Y.Z only; pre-release lookups are unsupported, not raised.
+    def test_parse_version_rejects_whitespace_and_non_ascii_digits(self):
+        for bad in (" 1.0.0", "1.0.0 ", "١.0.0", "1.0.0-rc1"):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                aic.parse_version(bad)
+
+    def test_pre_release_lookup_is_unsupported(self):
+        reg = registry(provider("claude", ">=1.0.0", [cap("instructions.project")]))
+        result = aic.lookup(reg, "claude", "1.0.0-rc1", "instructions.project")
+        self.assertFalse(result["supported"])
+
+    # Minor: overlapping ranges for one provider are flagged; adjacent ranges are not.
+    def test_overlapping_ranges_for_one_provider_are_flagged(self):
+        reg = registry(provider("codex", ">=1.0.0,<2.0.0", [cap("instructions.project")]),
+                       provider("codex", ">=1.5.0,<3.0.0", [cap("instructions.project")]))
+        self.assertTrue(any("overlap" in e for e in aic.check_compat_registry(reg)))
+
+    def test_adjacent_ranges_are_not_overlapping(self):
+        reg = registry(provider("codex", ">=1.0.0,<2.0.0", [cap("instructions.project")]),
+                       provider("codex", ">=2.0.0,<3.0.0", [cap("instructions.project")]))
+        self.assertEqual(aic.check_compat_registry(reg), [])
 
 
 if __name__ == "__main__":
