@@ -28,5 +28,6 @@
   "hono-bun-microservices": "skills/hono-bun-microservices",
   "performance-engineering": "skills/performance-engineering",
   "realtime-frontend-engineering": "skills/realtime-frontend-engineering",
-  "backend-stack-engineering": "skills/backend-stack-engineering"
+  "backend-stack-engineering": "skills/backend-stack-engineering",
+  "application-platform-architecture": "skills/application-platform-architecture"
 }
