@@ -68,6 +68,8 @@ Use the root README for setup and project overview, architecture docs for cross-
 
 ## Related references
 
+- [Technology profiles and framework adapters](technology-profile-and-stack-adapters.md)
+- [Technology and skill coverage map](../technology-capability-map.md)
 - [Architecture and folder structure](architecture.md)
 - [Quality gates and review checklist](quality-gates.md)
 - [Implementation phases and progress](implementation-plan.md)
