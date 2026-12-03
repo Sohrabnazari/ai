@@ -1,10 +1,9 @@
-## Unreleased — Evidence-based frontend technology profiles
+## Unreleased — Hono + Bun microservices engineering skill
 
-- Extended the existing `react-frontend-engineering` skill with optional Next.js and Nx workspace adapters, project technology discovery, evidence labels, and version-aware implementation guidance.
-- Added a reusable project technology-profile template for target repositories; project-specific manifests, versions, routes, business workflows and private data remain outside this generic repository.
-- Added a cross-language technology and skill coverage map, distinguishing existing installable skills, documentation-only work, prior-work evidence and unspecialized areas such as NestJS and Laravel/PHP.
-- Updated the frontend engineering rollout record to reflect that its original six phases were completed and merged in PR #33; downstream adoption remains project-specific.
-- Documentation and skill guidance only. No application code, dependencies, provider runtime, or downstream project was changed.
+- Added a reusable implementation blueprint for Hono, TypeScript, Bun, service RPC, PostgreSQL ownership and migrations, Redis-backed rate limiting, TLS/mTLS, Docker Alpine, health checks and observability.
+- Added the installable `hono-bun-microservices` skill and registered it for future agent discovery.
+- Explicitly corrected unsafe/inaccurate sample assumptions: Hono RPC is not gRPC, Bun/gRPC compatibility requires a spike, migrations run as a one-shot release job, payment money uses exact decimal storage, and Redis limits must be atomic.
+- Documentation and skill instructions only; no application runtime, dependency, infrastructure or deployment implementation is included.
 
 ## Unreleased — Design interview policy alignment
 
@@ -14,14 +13,6 @@
 - Documentation-only; no runtime behavior or test result is claimed.
 
 # Changelog
-
-## Unreleased — Polyglot application engineering skill
-
-- Added a reusable implementation skill and selective reference matrix for systems engineering/design, Go, PHP frameworks (Laravel, Yii2, Phalcon), React/Next.js, legacy AngularJS, RabbitMQ, concurrency, distributed systems, Docker, DevOps and ProcessMaker.
-- Added a project platform profile template and linked the implementation playbooks to the existing technology-stack discovery catalog.
-- Kept technology discovery/evidence classification separate from implementation guidance; reused existing Agent Intelligence roles, React skill, architecture-learning lab and Engineering OS workflow.
-- Added skill-registry validation to CI. Documentation and skill guidance only; no application runtime, broker, container, plugin or deployment is claimed.
-
 
 ## Unreleased — GraphRAG for AI-native engineering context
 
