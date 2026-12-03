@@ -195,6 +195,20 @@ When asked to implement work involving one of these technologies, the agent must
 
 The agent must not claim a technology is supported, installed, adopted, tested, or production-ready unless the corresponding evidence exists.
 
+## Backend frameworks and asynchronous processing
+
+Backend technologies are task-selected capabilities, not a mandate to standardize every project on one framework.
+
+| Area | Examples | Agent guidance |
+|---|---|---|
+| TypeScript / Node.js backend frameworks | NestJS, Express, Fastify, Hono | Detect the actual framework and runtime; preserve project module and dependency-injection conventions |
+| Application architecture | Modular monolith, layered architecture, ports/adapters, use cases | Keep transport, application policy, domain invariants and infrastructure separate where the complexity justifies it |
+| Background processing | BullMQ, Redis, worker processes, scheduled jobs | Define durable job contracts, idempotency, retry classification, bounded concurrency, observability and recovery |
+| Data and persistence | PostgreSQL, MySQL, Redis, ORM/query builders | Keep authoritative business state in the database; use atomic transactions for invariants |
+| API and integration | REST/OpenAPI, GraphQL, WebSocket, gRPC | Define contracts, validation, authorization, timeouts and compatibility evidence |
+
+For NestJS + BullMQ work, load `nestjs-bullmq-background-processing` and read [the batch-processing specification](../backend-engineering/nestjs-bullmq-batch-processing.md). This is focused guidance for Nest-managed queue producers/processors, injected application services, durable batch state, retry safety and financial correctness. It does not imply that NestJS or BullMQ is installed in a target project.
+
 ## Future extension
 
 A future machine-readable registry may normalize technology identifiers, aliases, categories, framework/runtime compatibility, skill references, and validation profiles. Add it only when an actual consumer needs structured selection. Do not introduce a second dependency inventory: the target repository's manifests and lockfiles remain authoritative.
