@@ -21,72 +21,63 @@ A package in `package.json` proves declaration only. It does not prove that the 
 
 ## Technology inventory
 
-### Languages and runtimes
+**Audit snapshot:** 2026-12-03, based on the current repository contents on `main`. This is template capability evidence, not proof that a technology is installed in a particular application or that every documented workflow has passed a live runtime test.
 
-| Technology | Evidence from the discussions and supplied material | Reusable support |
+| Area | Technologies to recognize | Current reusable support | Coverage boundary |
+|---|---|---|---|
+| Languages and runtimes | JavaScript, TypeScript, Node.js, Bun, PHP, Go, Python | `technology-stack-discovery`, `polyglot-application-engineering`, `react-frontend-engineering`, `backend-stack-engineering` | Go/PHP/JS/TS have cross-stack playbooks. Python is used in template tooling and appears in load-test tooling; no general Python application skill is claimed. |
+| Frontend | React, Next.js, Nx, AngularJS, modern Angular, Vue, Svelte, React Native/Expo | `react-frontend-engineering`, technology profile/catalog, polyglot guidance for legacy AngularJS | React/Next/Nx have the strongest dedicated guidance. AngularJS is legacy-specific; modern Angular and other frameworks are recognized, not equivalent specialist coverage. |
+| Node.js backend | NestJS, Hono, Express, Bun | NestJS production-engineering guide, `hono-bun-microservices`, `backend-stack-engineering`, `nestjs-bullmq-background-processing` | NestJS has a detailed guide and official skill discovery path; Hono/Bun has a dedicated skill. Do not treat framework discovery as proof of runtime compatibility. |
+| PHP backend | PHP, Laravel, Yii2, Phalcon | `polyglot-application-engineering`, `laravel-database-performance`, authentication/authorization skill, production-engineering backend guidance | Cross-stack PHP/framework guidance exists. Laravel database performance is specialized; a complete Laravel application profile is still a potential future specialization. |
+| Systems engineering | System design, concurrency, distributed systems, modular monoliths, microservices, API contracts | `polyglot-application-engineering`, Architecture Learning Lab, Production Engineering roles and guides | Reuse existing architecture and specialist roles. Do not create a microservice or permanent agent per technology by default. |
+| Messaging and jobs | RabbitMQ/AMQP, BullMQ, Redis-backed jobs | `polyglot-application-engineering`, `nestjs-bullmq-background-processing`, backend profiles | RabbitMQ has cross-stack operational guidance; BullMQ has a dedicated NestJS skill. Broker semantics and idempotency must be tested. |
+| Data stores | PostgreSQL, MySQL, Redis | `backend-stack-engineering`, NestJS guide, Hono/Bun blueprint, Laravel database performance | Technology recognition and stack profiles exist; no universal database-specific skill is required for every project. |
+| Frontend libraries | TanStack Query, Axios, Zod, Ant Design, MUI, Mantine, Tailwind, styled-components, DnD Kit, i18next, Storybook | `react-frontend-engineering` and the technology capability catalog | Reuse the owning framework skill and project profile; do not create one skill per library. |
+| Real-time communication | SSE, EventSource, BroadcastChannel, SharedWorker, WebSockets | `realtime-frontend-engineering` | SSE/EventSource and cross-tab design have dedicated guidance. WebSocket is recognized in the catalog; use a separate transport-specific skill only when justified. |
+| Testing and quality | Jest, React Testing Library, Playwright, Selenium, Storybook, static analysis, accessibility | React skill, Production Engineering quality gates, review-loop pack | Use the target repository's configured test commands. Tool presence is not proof of configured or passing tests. |
+| Performance testing | k6, wrk, Autocannon; load, stress, spike, soak and capacity testing | `performance-engineering` and its load-testing guide | Reusable cross-language playbook exists. It does not install tools, authorize production traffic, or guarantee throughput. |
+| Delivery and operations | Docker, Compose, Linux, CI/CD, DevOps, observability, rollback | Production Engineering pack and `polyglot-application-engineering` | Reuse existing operational roles and delivery contracts; no infrastructure is installed merely because the catalog lists it. |
+| Media engineering | Node.js, FFmpeg/ffprobe, Docker, H.264 and image/frame outputs such as PNG; CUDA/PowerShell host considerations | `media-production` skill/pack and Node.js + FFmpeg execution/frame-extraction guidance | FFmpeg workflows are documented. CUDA and PowerShell are environment-specific options, not mandatory dependencies or standalone skills. Verify codecs, image support, driver/runtime and licensing on the actual host. |
+| Workflow platforms | ProcessMaker | `polyglot-application-engineering` | Generic version-sensitive integration guidance exists; a dedicated plugin skill requires a concrete ProcessMaker generation, edition and verified extension SDK. |
+
+The full technology vocabulary and evidence model remain in [the canonical technology capability catalog](frontend-engineering/technology-capability-catalog.md). This map explains which reusable engineering skills own implementation guidance after discovery.
+
+## Existing reusable capabilities and specialization gaps
+
+### Canonical skill and pack ownership
+
+| Existing capability | Owns | Reuse rule |
 |---|---|---|
-| JavaScript | Current frontend stack and earlier frontend work | React frontend skill and frontend workflow |
-| TypeScript | Current frontend stack, Nx workspace and backend design discussions | React frontend skill; Hono/Bun skill in pending PR |
-| Node.js | Runtime constraint and tooling in the supplied frontend manifest; prior backend work | Generic frontend and Production Engineering guidance |
-| Bun | Backend architecture discussion and Hono/Bun blueprint | Hono/Bun skill in [PR #202](https://github.com/Sohrabnazari/ai/pull/202), draft and not merged |
-| PHP | Earlier freelance/backend work | Generic backend roles; no dedicated PHP skill |
-| Python | Repository validation and automation scripts | Internal template tooling; not a user-project framework profile |
+| `technology-stack-discovery` | Repository inspection, technology evidence classification, version discovery and skill selection | Run before technology selection, framework upgrades or cross-stack implementation planning. |
+| `polyglot-application-engineering` | Go, PHP, JavaScript/TypeScript, AngularJS, Laravel/Yii2/Phalcon, RabbitMQ, systems design, concurrency, distributed systems, Docker/DevOps and ProcessMaker guidance | Load only the relevant reference sections after stack discovery; do not turn it into a mandate to adopt every technology. |
+| `react-frontend-engineering` | React/TypeScript architecture, Next.js/Nx adapters, state/data access, accessibility, performance and frontend verification | Canonical frontend implementation skill; extend it rather than creating duplicate React/Next/Nx skills. |
+| `backend-stack-engineering` | Bun/Node.js, Hono, PostgreSQL, Drizzle, Redis, Docker and backend/frontend boundaries | Use for the documented TypeScript backend profile; verify exact runtime compatibility. |
+| NestJS production-engineering guide | NestJS modular backend architecture, PostgreSQL, migrations, Redis, auth, gRPC, observability, Docker and testing | Detailed implementation guide; not a claim that every optional dependency is installed. |
+| `nestjs-bullmq-background-processing` | NestJS queues, BullMQ, Redis, retries, idempotency and batch processing | Load only when the target uses or has approved BullMQ. |
+| `laravel-database-performance` | Laravel/Eloquent schema, migrations, indexes and query-plan-based optimization | Specialized database capability; it is not a complete Laravel application architecture skill. |
+| `authentication-authorization-engineering` | Authentication, sessions, OAuth/OIDC, tokens and authorization models | Cross-stack security guidance; adapt to the target framework and identity boundary. |
+| `realtime-frontend-engineering` | SSE/EventSource, React connection ownership, BroadcastChannel and SharedWorker decisions | Load for server-pushed frontend updates and cross-tab distribution. |
+| `performance-engineering` | Workload design, k6/wrk/Autocannon, result validity and backend bottleneck analysis | Use for measurable performance work; require authorization and bounded load. |
+| `media-production` | Media workflow, tool selection, Node.js/FFmpeg execution profile and media verification | Use for media production; external tools remain optional and require preflight. |
+| Production Engineering pack | Backend, DevOps, SRE, QA, security, architecture, release and operations roles/guides | Reuse the existing specialist roles; do not create one permanent agent per language. |
+| `agent-skills-catalog` pack | Skill/plugin inventory and read-only install planning | Use its planner and approval workflow; a printed install plan does not install anything. |
 
-### Frontend frameworks and architecture
+The cross-stack capability additions in PR #220 supersede the earlier narrower polyglot proposal in PR #217, which was closed unmerged. PR #201 and subsequent stack/skill additions supply the discovery and specialist layers. The current skill registry is `registry/skills.json`; do not create a parallel registry.
 
-| Technology | Evidence | Reusable support |
-|---|---|---|
-| React | Current and previous frontend work | `react-frontend-engineering` is registered and available |
-| Next.js | Supplied frontend manifest and recent application work | Next.js adapter guidance added to the React skill by this proposal |
-| Nx | Supplied monorepo manifest and workspace workflows | Nx adapter guidance added to the React skill by this proposal |
-| Redux Toolkit | Described in earlier DariaTech work; not present in the supplied Core Banking package manifest | Generic React guidance; do not assume it in the current application |
-| Tailwind CSS | Described in earlier DariaTech work; not present in the supplied Core Banking package manifest | Generic styling guidance; do not assume it in the current application |
-| NestJS | Earlier architecture and project-idea discussions | Generic Production Engineering backend roles; no dedicated skill yet |
-| Hono | Backend design discussions | Hono/Bun skill and blueprint in draft PR #202 |
+### Intentional specialization gaps
 
-### Frontend libraries and tooling
+The template can recognize more technologies than it has deep, dedicated implementation skills for. Keep these distinctions explicit:
 
-| Area | Technologies identified | Agent guidance |
-|---|---|---|
-| Server state and HTTP | TanStack Query, Axios, REST APIs | Inspect query keys, cache invalidation, API boundaries and error handling |
-| Client state | React Context, reducers, use-immer | Keep state near consumers; avoid introducing another store without need |
-| UI and styling | Ant Design, styled-components, Stylis RTL, normalize.css | Reuse the target design system; inspect React/framework compatibility |
-| Forms and validation | Zod, antd-zod, Ant Design Forms | Inspect current form and schema conventions; do not invent a new form library |
-| Localization | i18next, react-i18next, Persian/English, Jalali date handling, RTL | Preserve locale keys, date semantics, formatting and RTL behavior |
-| Interaction | DnD Kit, drag-and-drop sortable tables | Verify keyboard and accessibility behavior as well as pointer interactions |
-| Data visualization and media | Recharts, Lottie React, Sharp | Use only where the feature requires them |
-| Testing | Jest, React Testing Library, Playwright, Storybook, Chromatic; Selenium in earlier work | Use configured project scripts and test critical user behavior |
-| Build and quality | Nx, SWC, Babel, ESLint, Prettier, Husky, lint-staged, Commitlint | Discover actual versions, targets, package manager and CI commands |
-| Security and API documentation | JOSE, CryptoJS, secure storage libraries, Redoc | Dependency presence is not a security review; verify usage and server-side enforcement |
+- **Laravel full-stack/application engineering:** cross-stack PHP guidance and a Laravel database-performance skill exist. A complete Laravel profile (routing, Eloquent, queues, authorization, events, API conventions, testing, deployment and upgrades) remains a candidate only when a concrete Laravel target and version baseline are available.
+- **Go application engineering:** Go language, concurrency and distributed-systems guidance exists in the polyglot skill. A deeper Go service profile is optional future work, justified by a real Go repository or recurring task evidence.
+- **AngularJS:** legacy AngularJS 1.x maintenance guidance is present in the polyglot capability. Do not confuse it with modern Angular. A migration/maintenance playbook is optional if a real AngularJS target requires it.
+- **ProcessMaker:** version-sensitive integration guidance exists; a dedicated plugin skill is deferred until product generation, edition, SDK, extension lifecycle and licensing are verified.
+- **Python application engineering:** Python is used by repository tooling and recognized in test/load-testing ecosystems. No general Python application framework skill is claimed.
+- **Java, Kotlin, Scala, Rust, C#, Ruby, Swift and other ecosystems:** recognize them when project evidence is found, but do not claim specialist implementation coverage unless a maintained skill/profile and validation evidence exist.
+- **Database-specific specialization:** PostgreSQL, MySQL and Redis are recognized in backend profiles. Add a dedicated database skill only for a demonstrated workload or operational gap.
+- **Other frontend frameworks and libraries:** Vue, modern Angular, Svelte, React Native/Expo and individual libraries are catalogued for discovery; this is not equivalent to a maintained framework-specific skill.
 
-### Backend, data and operations
-
-| Technology | Evidence | Reusable support |
-|---|---|---|
-| Laravel | Earlier PHP backend work | Generic backend role only; no dedicated Laravel skill |
-| PostgreSQL | Microservices architecture discussions | Hono/Bun blueprint in draft PR #202 |
-| Redis | Microservices, rate limiting and cache discussions | Hono/Bun blueprint in draft PR #202 |
-| gRPC / Protobuf | Service-to-service communication discussions | Hono/Bun blueprint in draft PR #202; runtime compatibility must be proven |
-| Docker / Docker Compose | Earlier engineering work and backend architecture | Generic Production Engineering guidance; Hono-specific guidance in PR #202 |
-| Prometheus / OpenTelemetry | Proposed backend observability design | Documented in Hono/Bun blueprint in PR #202; not runtime-verified |
-| REST APIs | Current frontend integration and backend work | Generic API integration guidance and frontend skill |
-
-## Existing reusable capabilities
-
-| Capability | Current state | What it should own |
-|---|---|---|
-| `frontend-workflow` | Available | Ticket-based frontend execution, worktrees, agent workflow and validation |
-| `react-frontend-engineering` | Available; extended by the associated frontend technology-profile PR | React/TypeScript engineering, optional Next.js/Nx adapters, project stack discovery and quality guidance |
-| `production-engineering` | Existing generic capability pack | Backend/frontend specialist roles, lifecycle, security, testing, release and operations |
-| `hono-bun-microservices` | Draft PR #202 | Hono/Bun-specific service architecture, RPC, PostgreSQL, Redis, TLS, containers and observability |
-| `review-loop` | Available | Independent review, evidence and completion gates |
-
-## Known specialization gaps
-
-1. **NestJS:** no dedicated skill was found. Use the existing backend roles and generic architecture guidance until a concrete NestJS repository justifies a framework adapter.
-2. **Laravel/PHP:** no dedicated skill was found. Use the existing backend roles; create a Laravel-specific skill only when a real target project and its Laravel/PHP versions, Composer setup, ORM, queue, authorization and testing conventions have been inspected.
-3. **Next.js/Nx:** the React skill is the correct existing owner. Add framework/workspace adapters rather than creating duplicate React, Next.js and Nx skills.
-4. **Individual libraries:** do not create a separate skill for every UI, query, validation or test library. Record them in the project profile and load the relevant guidance from the owning framework skill.
+A gap is not a reason to install a new dependency or create a skill automatically. Use the existing Production Engineering roles and version-matched official documentation until a repeatable, evidence-backed specialization need exists.
 
 ## Agent routing rules
 
@@ -109,13 +100,27 @@ A package in `package.json` proves declaration only. It does not prove that the 
 
 ## Future implementation sequence
 
-1. Review and merge the existing React standards extension PR after owner review.
-2. Review and merge the existing Hono/Bun skill PR #202 separately; its branch is already open as a draft.
-3. Pilot the technology-profile template in one non-production or bounded project task and compare its accuracy with manual repository discovery.
-4. Add NestJS or Laravel adapters only when a concrete target repository, version baseline, representative workflows and tests are available.
-5. Promote repeated, verified project learnings into generic skills only after removing project-specific code, private data and business details.
+Prioritize capability validation and reuse before expanding the skill count.
 
-**Implementation boundary:** this map and the associated React changes are documentation and skill-instruction changes. They do not add framework runtimes, dependencies, code generators, project-specific configurations or application implementations.
+1. **Validate distribution:** in a disposable fixture, verify the registered skill catalog and Skills CLI installation paths for the intended agents (Claude Code, Codex, Cursor, Gemini CLI and Grok). Record exact CLI version, generated paths, symlink/copy behavior, update behavior and uninstall/rollback. Do not install into a user's real Brain or project without explicit approval.
+2. **Pilot technology discovery:** run the discovery skill against one bounded, non-production repository. Compare its inventory against manifests, source imports, CI and a human-reviewed stack profile. Track false positives, missed technologies and context overhead.
+3. **Validate skill routing:** test a representative React/Next/Nx task, NestJS/BullMQ task, Hono/Bun task, PHP/Laravel task, Go task, SSE task and performance task. Confirm that only the relevant skill is loaded and that the correct tests/commands are selected.
+4. **Consider Laravel specialization:** only if a real Laravel repository demonstrates gaps beyond the current PHP/polyglot and database-performance guidance. Inspect Laravel/PHP versions, Composer, database, queues, auth, API style, tests and deployment before designing it.
+5. **Consider Go specialization:** only if a real Go service or repeated Go implementation tasks justify a profile beyond the current language/concurrency guidance.
+6. **Consider AngularJS or ProcessMaker specialization:** only with a real target, exact version/edition, extension points and executable test environment.
+7. **Consider Python/other-language profiles:** only when recurring application engineering work and maintainable verification fixtures exist. Do not build a speculative catalog of every language.
+8. **Promote learnings:** convert repeated, independently verified project patterns into generic skills after removing application-specific code, business rules, endpoints, credentials and private data.
+
+### Installation policy
+
+- The repository's `skills/` directory and `registry/skills.json` are the canonical reusable sources. They are already present in the template; do not copy them into a second in-repository skills tree.
+- The Skills CLI installs selected skills for an agent in a target project or supported user scope. Use the [agent skills catalog](../packs/agent-skills-catalog/README.md) and its read-only planner first.
+- Install only skills relevant to the target stack and task. Do not install every language/framework skill by default.
+- Pack installation via `python3 installer/manage.py` is separate from Skills CLI installation. Do not confuse a skill with a pack or duplicate the same content in both.
+- The install planner does not execute commands. Review each proposed command, permissions/hooks and destination; require owner approval before applying it.
+- A skill being present in this public repository does not mean it is installed in the user's local `Brain/AI`, IDE, or global agent profile.
+
+**Implementation boundary:** this sequence describes future validation and optional specialization work. It does not claim that cross-agent installation, live language-server support, IDE integration or application runtime testing has been completed.
 
 ## Additional frontend platform coverage
 

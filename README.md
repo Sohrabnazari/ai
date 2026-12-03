@@ -121,6 +121,8 @@ npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
 npx skills add Sohrabnazari/ai --skill backend-stack-engineering -y -a claude-code
 npx skills add Sohrabnazari/ai --skill technology-stack-discovery -y -a claude-code
 npx skills add Sohrabnazari/ai --skill performance-engineering -y -a claude-code
+npx skills add Sohrabnazari/ai --skill hono-bun-microservices -y -a claude-code
+npx skills add Sohrabnazari/ai --skill authentication-authorization-engineering -y -a claude-code
 ```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
@@ -321,6 +323,7 @@ The design-first playbook turns the engineering principles into a repeatable wor
 - [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md)
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
 - [Unified multi-agent conversation orchestration](docs/unified-multi-agent-conversation-orchestration.md)
+- [T3 Code multi-provider orchestration boundary](docs/t3-code-multi-provider-orchestration-boundary.md)
 - [Agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
 - [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
 - [AI-native agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
