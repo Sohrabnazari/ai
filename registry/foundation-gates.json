@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "source": "docs/h0-remaining-work.md and docs/hub-h0-decision-record.md",
+  "note": "A gate is a prerequisite that is not a roadmap milestone. A roadmap item that lists a gate id in depends_on stays blocked until every work package issue of that gate is closed. Issue state is read from GitHub when the ledger syncs with --from-github; when it cannot be read the gate counts as not accepted.",
+  "gates": [
+    {
+      "id": "H0",
+      "title": "Foundation and runtime validation",
+      "work_packages": [
+        {"id": "H0-01", "title": "Validate provider CLI execution contracts", "issue": 15},
+        {"id": "H0-02", "title": "Prove isolated worker and persistent Git workspace lifecycle", "issue": 16},
+        {"id": "H0-03", "title": "Decide Remote AI Hub deployment, identity, and secrets model", "issue": 17}
+      ]
+    }
+  ]
+}
