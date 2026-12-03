@@ -255,6 +255,11 @@
       "source": "roadmaps/reservation-express-to-hono.json",
       "destination": ".ai/vendor/packs/production-engineering/roadmaps/reservation-express-to-hono.json",
       "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "guides/typescript-service-stack.md",
+      "destination": ".ai/vendor/packs/production-engineering/guides/typescript-service-stack.md",
+      "strategy": "replace-if-unmodified"
     }
   ]
 }
