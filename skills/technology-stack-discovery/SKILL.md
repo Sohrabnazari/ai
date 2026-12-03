@@ -18,6 +18,8 @@ Use this skill to understand the target project's actual technology stack and se
 
 - Inspect before changing. Never infer adoption from a suggested technology list.
 - Separate detected, declared, used, configured, tested, runtime-verified, candidate, and unknown states.
+- Separate catalog presence, agent/tool runtime availability, project adoption, and demonstrated task performance. Never infer human or agent proficiency, years of experience, or production use from a title, degree, course, résumé/profile keyword list, or technology catalog.
+- Treat profile screenshots and skill lists as discovery inputs only. Preserve only visible evidence; never guess hidden or omitted skills.
 - Record exact versions only when observed.
 - Distinguish direct dependencies from transitive dependencies and project-local dependencies from globally installed tools.
 - Preserve the project's package manager, framework, architecture, and established conventions unless a concrete need justifies change.
