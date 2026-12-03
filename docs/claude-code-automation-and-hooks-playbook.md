@@ -113,14 +113,14 @@ The article's numbers (an "18+" event count, "35 times" more tokens for MCP) hav
 | Stop hooks | Static echo reminders, plus the scope-guard hook in `packs/review-loop/hooks.claude.json`. |
 | Supervised profile | `providers/claude/profiles/supervised/` has a PreToolUse, a SessionStart, a PostToolUse hook and `hooks/audit-event.py`. |
 | Hook registration | `providers/claude/settings/hooks.fragment.json`, merged by the legacy installer. The safe projector allows only static echo Stop hooks. |
-| Not present | A secrets-protection hook for `Read`, `Write` and `Edit`. A SessionStart `compact` hook. Notification hooks. A hook self-test. Any document on `/loop`, scheduled verification or headless CI recipes. Any use of PreCompact, PostCompact, FileChanged or WorktreeCreate. |
+| Not present | A SessionStart `compact` hook. Notification hooks. A hook self-test. Any document on `/loop`, scheduled verification or headless CI recipes. Any use of PreCompact, PostCompact, FileChanged or WorktreeCreate. |
 
 ## Proposed additions
 
 Each item is sized to be one pull request and carries its own acceptance check. Order is by value and risk.
 
 1. **Hook self-test and debugging guide** (low risk). Done: `tools/hook_selftest.py` and `docs/hook-debugging.md`. Add `tools/hook_selftest.py` that feeds sample JSON payloads to each hook script and asserts exit codes and JSON output, plus `docs/hook-debugging.md` from the checklist above. Acceptance: allowed and blocked cases pass for `block-destructive.sh` and `post-edit-check.sh`, run in CI.
-2. **Secrets-protection PreToolUse hook** (medium). Extend beyond Bash: a script for `Read|Write|Edit|Bash` that denies sensitive paths and commands through `permissionDecision: "deny"`, logs every decision, and has safety levels. Register it in `hooks.fragment.json`. Pair it with `permissions.deny` for the static paths, since the hook adds pattern matching and an audit trail. Acceptance: a read of a `.env` file is denied, a read of a normal file is allowed, both are logged.
+2. **Secrets-protection PreToolUse hook** (medium; partly done: `protect-paths.sh` denies credential paths and `secret-scan.sh` warns on credential-shaped output; the decision log and safety levels are not built). Extend beyond Bash: a script for `Read|Write|Edit|Bash` that denies sensitive paths and commands through `permissionDecision: "deny"`, logs every decision, and has safety levels. Register it in `hooks.fragment.json`. Pair it with `permissions.deny` for the static paths, since the hook adds pattern matching and an audit trail. Acceptance: a read of a `.env` file is denied, a read of a normal file is allowed, both are logged.
 3. **SessionStart `compact` re-injection** (medium). A hook with matcher `compact` (and `startup`) that returns a condensed `identity-core.md` as `additionalContext`, plus a template for it in the pack. Acceptance: after a manual compaction the injected text is present, checked in a disposable project.
 4. **Notification hooks, opt-in** (low). A provider fragment, not installed by default, with per-OS commands for `permission_prompt` and `idle_prompt`. Acceptance: documented and tested on the one OS available.
 5. **Scheduling and headless recipes** (low). Add the verified `/loop`, `CronCreate` and routine patterns, and CI recipes for `claude -p` with `--allowedTools`, `--permission-prompts none` and `--output-format json`, including the `--bare` warning. Acceptance: docs only, every flag traced to the official page.
@@ -146,3 +146,14 @@ Do not add: a code review or `/security-review` integration until the official b
 - `--max-turns` and an effort flag for `-p`.
 - Whether CLAUDE.md moves out of the system prompt under a custom output style.
 - The end of the hooks reference (SessionEnd, PreCompact, PostCompact, ElicitationResult sections) was not read.
+
+## Ideas taken from aitmpl mods
+
+Only the useful part of each mod was taken. No mod was installed.
+
+| Source mod | Taken | Left out |
+|---|---|---|
+| `protected-paths-guard` | `protect-paths.sh` for credential files | Lockfile and CI file protection: this repo edits workflows legitimately. Set `PROTECTED_PATHS` per project. |
+| `secret-redactor` | `secret-scan.sh` credential patterns, as a warning | Redaction before the model reads output. That needs the mod's `tool.call` hook, which only Claude Code mods provide. |
+| `human-gate` | Not taken. `block-destructive.sh` already holds the destructive and protected-branch cases. | Money, outbound and SQL categories. |
+| `universal-audit-log`, `turn-inspector`, `agent-flow`, `stack-viewer`, `ratchet` | Not taken yet. | Backlog: audit-log schema, stack report, size ratchet. |
