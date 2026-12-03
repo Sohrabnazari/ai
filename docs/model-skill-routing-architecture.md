@@ -63,6 +63,7 @@ Initial reusable engineering domains:
 - Performance: bundle analysis, rendering, caching, runtime profiling and Core Web Vitals.
 - Infrastructure: Linux, Docker, Nginx, CI/CD, deployment and observability.
 - System architecture and security: distributed systems, threat modeling, financial/transactional integrity and cross-service design.
+- Polyglot application implementation: Go, PHP/Laravel/Yii2/Phalcon, JavaScript/TypeScript, AngularJS, systems engineering/design, RabbitMQ, concurrency, distributed systems, Docker, DevOps and ProcessMaker; select the implementation playbook only after repository evidence is established.
 - Polyglot application implementation: Go, PHP/Laravel/Yii2/Phalcon, JavaScript/TypeScript, AngularJS, RabbitMQ, concurrency, Docker, DevOps and ProcessMaker; select the implementation playbook only after repository evidence is established.
 
 A project profile may add technologies, proficiency/maturity, repository evidence and local conventions. The generic registry must not claim a technology is installed or used by a project without inspecting that project. Skill availability and provider compatibility are runtime facts, not assumptions.
