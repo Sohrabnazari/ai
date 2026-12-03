@@ -24,7 +24,8 @@ jobs:
         run: |
           git init -q .
           git remote add origin "${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY}.git"
-          git -c "http.extraheader=AUTHORIZATION: bearer ${TOKEN}" fetch -q --depth 1 origin "${GITHUB_SHA}"
+          auth="$(printf 'x-access-token:%s' "${TOKEN}" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_SHA}"
           git checkout -q --detach FETCH_HEAD
       - name: Show interpreter versions
         run: |
@@ -40,6 +41,10 @@ jobs:
         run: python3 tests/machine/test_account_entitlement_discovery.py
       - name: Test account entitlement inventory and fail-closed routing
         run: python3 tests/machine/test_account_entitlements.py
+      - name: Test safe project attachment and native-config preservation
+        run: python3 tests/machine/test_attach.py
+      - name: Test project-local Claude pack attachment
+        run: python3 tests/machine/test_project_attach.py
       - name: Validate unverified Claude CLI compatibility fixture
         run: python3 tools/claude_cli_compatibility.py validate registry/claude-cli-compatibility.example.json
       - name: Validate provider manifests

@@ -175,15 +175,15 @@ def evaluate(snapshot, model_alias, now, plan_catalog, policy, role=None):
         return decide(snapshot, model_alias, "blocked", "fable_5_2_exact_alias_required", tier=tier)
 
     if model_alias == "claude-fable-5-2":
+        entitlement = facts.get("fable_entitlement", "unknown")
+        evidence = snapshot.get("feature_usage_evidence", {}).get("fable")
+        if not isinstance(evidence, dict):
+            return decide(snapshot, model_alias, "needs_human", "feature_specific_usage_evidence_missing", tier=tier)
         cli_version = snapshot.get("cli_version")
         if not cli_version:
             return decide(snapshot, model_alias, "needs_human", "cli_version_evidence_missing", tier=tier)
         if tuple(int(part) for part in cli_version.split(".")) < (2, 1, 321):
             return decide(snapshot, model_alias, "blocked", "minimum_cli_version_not_met", tier=tier)
-        entitlement = facts.get("fable_entitlement", "unknown")
-        evidence = snapshot.get("feature_usage_evidence", {}).get("fable")
-        if not isinstance(evidence, dict):
-            return decide(snapshot, model_alias, "needs_human", "feature_specific_usage_evidence_missing", tier=tier)
         if evidence.get("confidence") != "authoritative":
             return decide(snapshot, model_alias, "needs_human", "feature_specific_usage_not_authoritative", tier=tier)
         if evidence.get("source") not in {"claude_code_usage", "claude_settings_usage", "team_admin"} or evidence.get("capture_mode") not in {"provider_native", "admin_console"}:

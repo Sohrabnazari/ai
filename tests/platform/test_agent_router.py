@@ -30,7 +30,7 @@ if sys.argv[1:] == ["--version"]:
 selected = sys.argv[sys.argv.index("--model") + 1]
 if selected != {model!r}:
     raise SystemExit(5)
-pathlib.Path("RESULT.txt").write_text("CLAUDE_AGENT_PREFLIGHT_OK\\\\n", encoding="utf-8")
+pathlib.Path("RESULT.txt").write_text("CLAUDE_AGENT_PREFLIGHT_OK\\n", encoding="utf-8")
 print(json.dumps({{"session_id": "private-session-id"}}))
 """, encoding="utf-8")
         executable.chmod(0o755)

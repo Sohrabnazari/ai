@@ -117,7 +117,8 @@ def validate_snapshot(snapshot):
                 "invalid capability confidence")
         if capability.get("verified_at"):
             parse_time(capability["verified_at"], "capability.verified_at")
-    usage = snapshot.get("usage", {})
+    # usage is optional in the contract; an absent block is treated as unknown (fail-closed).
+    usage = snapshot.get("usage", {"state": "unknown", "source": "unknown", "confidence": "unknown"})
     require(set(usage) <= {"state", "source", "confidence", "remaining_units", "reset_at", "verified_at"},
             "unexpected usage fields")
     if "remaining_units" in usage:

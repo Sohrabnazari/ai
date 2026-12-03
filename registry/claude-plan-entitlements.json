@@ -25,7 +25,7 @@
     "Team API credits are $20 per Standard seat and $100 per Premium seat, pooled up to $500 per month; these are separate from Claude Code usage.",
     "Enterprise seat-based usage is billed at API rates and is not an included subscription allowance.",
     "Plan limits can change; live account usage remains authoritative.",
-    "The published Team plan sources do not specify a Fable entitlement for Standard or Premium seats; keep it unknown rather than infer from individual Max/Ultra plans.",
+    "Team Fable is listed for Premium seats at up to 50% of weekly limits; Standard-seat Fable is not included in the published comparison and needs usage credits after the launch week.",
     "Legacy Max 20x is now named Ultra; preserve the operator-observed plan label but normalize the entitlement tier to ultra using the official rename notice.",
     "Official Fable launch-offer terms: Pro and Team Standard received a one-week inclusion through 2026-11-16 23:59 PT, up to 50% of weekly usage, plus one reset for accounts meeting the 2026-11-09 10:00 PT paid-billing cutoff; after the week, Fable requires usage credits enabled.",
     "Official Fable launch-offer terms: Max, Ultra, Team Premium, and premium seats on legacy seat-based Enterprise receive one to three resets based on subscription duration; resets expire 2027-03-08 23:59 PT. Standard legacy Enterprise seats, self-serve Enterprise, usage-based Enterprise, and HIPAA-ready Enterprise are excluded.",
@@ -69,7 +69,7 @@
       "claude_code_included": true,
       "usage_window": "five_hour_and_weekly",
       "weekly_relative_allowance": "weekly_limit_per_member_across_all_models_unspecified",
-      "fable_entitlement": "not_documented",
+      "fable_entitlement": "not_included",
       "workload_band": "organization_bounded",
       "session_relative_allowance": "1.25x_pro_per_session",
       "monthly_api_credit_usd": "20_per_seat_subject_to_500_usd_team_pool_cap",
@@ -79,11 +79,12 @@
       "claude_code_included": true,
       "usage_window": "five_hour_and_weekly",
       "weekly_relative_allowance": "weekly_limit_per_member_across_all_models_unspecified",
-      "fable_entitlement": "not_documented",
+      "fable_entitlement": "included_with_separate_weekly_limit",
       "workload_band": "organization_balanced",
       "session_relative_allowance": "6.25x_pro_per_session",
       "monthly_api_credit_usd": "100_per_seat_subject_to_500_usd_team_pool_cap",
-      "per_session_relative_allowance": "6.25x_pro_baseline"
+      "per_session_relative_allowance": "6.25x_pro_baseline",
+      "fable_limit": "up_to_50_percent_of_weekly_limit"
     },
     "enterprise_seat": {
       "claude_code_included": true,
