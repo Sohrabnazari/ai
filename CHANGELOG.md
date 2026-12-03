@@ -1,3 +1,12 @@
+## Unreleased — Polyglot application platform capabilities
+
+- Added the provider-neutral application-platform-engineering skill for evidence-based stack discovery and cross-domain engineering work.
+- Catalogued Go, PHP (Laravel, Yii2, Phalcon), JavaScript/TypeScript (React, Next.js, AngularJS), RabbitMQ, concurrency, distributed systems, Docker, DevOps and ProcessMaker.
+- Added a project platform profile template that records stack evidence, versions, commands and unknowns without secrets.
+- Expanded skill-routing domain vocabulary and added CI validation for registered skill paths and frontmatter.
+- Reused the existing React frontend, architecture-learning, Agent Intelligence and Engineering OS owners; no second orchestrator or task store was introduced.
+- Documentation and distributable skill/template only. No runtime, broker, container, ProcessMaker plugin or project application integration is claimed.
+
 ## Unreleased — Design interview policy alignment
 
 - Reconciled the design-first interview guidance: batch independent questions at the current decision frontier, but ask sequentially when answers are dependent or a high-impact trade-off needs focused discussion.
