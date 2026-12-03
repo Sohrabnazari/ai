@@ -50,7 +50,7 @@ The utility is deliberately offline and standard-library only. It does not inspe
 Create a private local inventory:
 
 ~~~bash
-python3 tools/account_entitlements.py init --output ~/.config/ai-dev-kit/account-entitlements.json
+python3 tools/account_entitlement_inventory.py init --output ~/.config/ai-dev-kit/account-entitlements.json
 chmod 600 ~/.config/ai-dev-kit/account-entitlements.json
 ~~~
 
@@ -59,8 +59,8 @@ Populate it from the provider account UI or a supported official account source.
 Validate and report:
 
 ~~~bash
-python3 tools/account_entitlements.py validate ~/.config/ai-dev-kit/account-entitlements.json
-python3 tools/account_entitlements.py report ~/.config/ai-dev-kit/account-entitlements.json
+python3 tools/account_entitlement_inventory.py validate ~/.config/ai-dev-kit/account-entitlements.json
+python3 tools/account_entitlement_inventory.py report ~/.config/ai-dev-kit/account-entitlements.json
 ~~~
 
 The report separates account eligibility from dispatch eligibility and lists reasons for denial. The checked-in example is intentionally empty. The checked-in test fixture is synthetic and is not evidence of any real account or subscription.

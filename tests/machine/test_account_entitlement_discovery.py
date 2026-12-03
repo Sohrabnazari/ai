@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import account_entitlement_discovery as discovery
-import account_entitlements as inventory_tools
+import account_entitlement_inventory as inventory_tools
 
 
 class AccountEntitlementDiscoveryTests(unittest.TestCase):
