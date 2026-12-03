@@ -34,6 +34,11 @@
       "strategy": "replace-if-unmodified"
     },
     {
+      "source": "frame-extraction.md",
+      "destination": ".ai/vendor/packs/media-production/frame-extraction.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
       "source": "provider-assessment.md",
       "destination": ".ai/vendor/packs/media-production/provider-assessment.md",
       "strategy": "replace-if-unmodified"

@@ -4,6 +4,8 @@ This is a reusable, evidence-led development plan for an engineer whose stronges
 
 Mobile engineering is out of scope.
 
+For a reusable evidence-based inventory of languages, frameworks, architecture, quality, security, operations, and AI-native engineering, use the [engineering capability evidence model](engineering-capability-evidence-model.md). Keep completed personal assessments in the private Career Brain.
+
 ## Target role sequence
 
 1. **Senior Frontend Engineer** — independently deliver complex user-facing features, own frontend quality, performance, accessibility, testing, and production troubleshooting.
