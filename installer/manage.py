@@ -43,6 +43,33 @@ def catalog():
         result[pack_id] = (folder, manifest)
     return result
 
+def action_tags():
+    catalog_file = read(ROOT / "registry/action-tags.json")
+    return {tag["id"]: tag for tag in catalog_file["tags"]}
+
+def expand_tags(requested):
+    """Replace @tag entries with the packs of that action tag, keeping order and removing duplicates."""
+    tags = None
+    packs, recommended_skills = [], []
+    for item in requested:
+        if not item.startswith("@"):
+            expanded = [item]
+        else:
+            tags = tags or action_tags()
+            tag = tags.get(item[1:])
+            if tag is None:
+                raise Error("Unknown action tag: " + item + " (run: manage.py tags)")
+            if not tag["packs"]:
+                raise Error("Action tag has no installable packs yet: " + item)
+            expanded = tag["packs"]
+            recommended_skills.extend(tag["skills"])
+            if tag["gaps"]:
+                print("Note: @" + tag["id"] + " is " + tag["status"] + "; not covered yet: " + "; ".join(tag["gaps"]))
+        for pack in expanded:
+            if pack not in packs:
+                packs.append(pack)
+    return packs, list(dict.fromkeys(recommended_skills))
+
 def resolve(requested, packs):
     order, visiting, visited = [], set(), set()
     def visit(pack_id):
@@ -415,19 +442,27 @@ def main():
         command.add_argument("packs", nargs="+")
         command.add_argument("--provider", choices=("claude",), required=(name == "attach"))
         command.add_argument("--apply", action="store_true")
+    sub.add_parser("tags")
     status = sub.add_parser("status")
     status.add_argument("target", type=Path)
     rollback_command = sub.add_parser("rollback")
     rollback_command.add_argument("target", type=Path)
     args = parser.parse_args()
+    if args.command == "tags":
+        for tag in action_tags().values():
+            print(tag["id"].ljust(20) + tag["status"].ljust(10) + ", ".join(tag["packs"]))
+        return
     target = args.target.resolve()
     if not target.is_dir() or target == ROOT:
         raise Error("Target must be an existing directory, not the template repository")
     if args.command in ("plan", "install", "attach"):
+        args.packs, recommended = expand_tags(args.packs)
         resolved, operations, conflicts, old_lock, skill_commands, notes = plan(
             target, args.packs, getattr(args, "provider", None)
         )
         show(resolved, operations, conflicts, skill_commands, notes)
+        if recommended:
+            print("Recommended skills for the selected tags: " + ", ".join(recommended))
         if args.command == "plan":
             return
         if not args.apply:

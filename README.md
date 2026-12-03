@@ -83,6 +83,10 @@ After `review-loop`, fill `tickets/PROJECT.md` from that checkout:
 - The default branch is the branch `origin/HEAD` points at.
 - A linked worktree opens the agent in that directory. A normal clone uses `claude --worktree <branch>`.
 
+## Install by action tag
+
+Pick what you are doing and install the matching packs: `python3 installer/manage.py plan /path/to/project @fullstack @ai-os-core` (list tags with `manage.py tags`). Tags cover web frontend and design, backend, fullstack, AI agents, video editing, short-form social, personal brand and learning, with honest gaps. See [docs/ai-os-action-tags.md](docs/ai-os-action-tags.md).
+
 ## Workflow
 
 Brainstorm, write the plan, implement, test-driven development, review, one worktree per ticket, then finish the branch.

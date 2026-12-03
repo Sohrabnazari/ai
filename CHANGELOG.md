@@ -1,3 +1,9 @@
+## Unreleased — AI OS action tags
+
+- Added `registry/action-tags.json` and its schema: action tags (web-frontend, web-design, backend, fullstack, ai-agents, video-editing, short-form-social, personal-brand, learning, ai-os-core) mapped to existing packs and skills, with explicit gaps and an evidence-gated language support list.
+- `installer/manage.py` accepts `@tag` in `plan`, `install` and `attach` and has a `tags` command; the safe-install guarantees are unchanged.
+- Added `docs/ai-os-action-tags.md` (benefits, audit, roadmap, agent implementation guide), `tests/platform/validate_action_tags.py` and `tests/installer/test_action_tags.py`, and wired both into `validate.yml`.
+
 ## Unreleased — Application platform architecture skill
 
 - Added `application-platform-architecture`, an installable product-to-capability composition skill that reuses the existing capability catalog, technology discovery, polyglot playbooks and specialist skills.
