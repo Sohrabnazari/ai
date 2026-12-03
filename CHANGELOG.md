@@ -7,6 +7,14 @@
 
 # Changelog
 
+## Unreleased — Polyglot application engineering skill
+
+- Added a reusable implementation skill and selective reference matrix for Go, PHP frameworks (Laravel, Yii2, Phalcon), React/Next.js, legacy AngularJS, RabbitMQ, concurrency, distributed systems, Docker, DevOps and ProcessMaker.
+- Added a project platform profile template and linked the implementation playbooks to the existing technology-stack discovery catalog.
+- Kept technology discovery/evidence classification separate from implementation guidance; reused existing Agent Intelligence roles, React skill, architecture-learning lab and Engineering OS workflow.
+- Added skill-registry validation to CI. Documentation and skill guidance only; no application runtime, broker, container, plugin or deployment is claimed.
+
+
 ## Unreleased — GraphRAG for AI-native engineering context
 
 - Extended the canonical GraphRAG guide with an engineering ontology and source mapping for requirements, ADRs, repository structure, tasks, pull requests, tests, releases and incidents.
