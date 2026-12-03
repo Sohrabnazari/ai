@@ -179,3 +179,9 @@
 - Corrected Opus availability to follow the exact aliases observed through `/model`, including Pro accounts when the runtime reports Opus; plan tier is not used as a model-access proxy.
 - Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
 - Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
+
+## 2026-12-03 — Video interview: environment quality and progressive trust
+
+- Extended the existing design-first engineering playbook with explicit agent-environment readiness requirements, codebase maintainability as an agent-performance multiplier, a scoped progressive-trust ladder, and bounded long-term codebase stewardship.
+- Reused the existing design interview, project setup metadata, verification manifest, worktree ownership, independent review, approval and governed-retrospective contracts; no new orchestrator, task database, permission system or environment registry was introduced.
+- Documentation only. Browser/runtime capabilities, trust-stage automation and maintenance agents are not implemented or runtime-verified by this change.
