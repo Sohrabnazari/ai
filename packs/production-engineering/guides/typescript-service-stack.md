@@ -414,7 +414,7 @@ volumes:
   postgres_data:
 ~~~
 
-The Redis password shown in this compact development example is passed as a server argument; for production, prefer a mounted Redis ACL/config secret and a managed secret store rather than exposing credentials in process arguments. PostgreSQL URL credentials containing reserved characters must be URL-encoded. Compose interpolation values must be supplied through a protected local `.env` file or the deployment secret mechanism; never commit real values. For cache-only Redis, remove append-only persistence and do not add a volume. For durable queues or sessions, define and test persistence, backup and recovery.
+The Redis password shown in this compact development example is passed as a server argument; for production, prefer a mounted Redis ACL/config secret and a managed secret store rather than exposing credentials in process arguments. PostgreSQL URL credentials containing reserved characters must be URL-encoded. The Compose service image tags shown are readable major-version aliases; pin exact tested patch tags and image digests for production. Compose interpolation values must be supplied through a protected local `.env` file or the deployment secret mechanism; never commit real values. For cache-only Redis, remove append-only persistence and do not add a volume. For durable queues or sessions, define and test persistence, backup and recovery.
 
 The Compose example deliberately does not publish PostgreSQL or Redis ports to the host. Add local-only port mappings through a development override when needed. The API and web containers communicate using service DNS names; a browser cannot resolve `http://api:3000`. Use an external API origin or a Next.js server-side proxy for browser requests.
 
