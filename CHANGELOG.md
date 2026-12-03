@@ -1,9 +1,9 @@
-## Unreleased — Hono + Bun microservices engineering skill
+## Unreleased — Performance engineering and HTTP load testing
 
-- Added a reusable implementation blueprint for Hono, TypeScript, Bun, service RPC, PostgreSQL ownership and migrations, Redis-backed rate limiting, TLS/mTLS, Docker Alpine, health checks and observability.
-- Added the installable `hono-bun-microservices` skill and registered it for future agent discovery.
-- Explicitly corrected unsafe/inaccurate sample assumptions: Hono RPC is not gRPC, Bun/gRPC compatibility requires a spike, migrations run as a one-shot release job, payment money uses exact decimal storage, and Redis limits must be atomic.
-- Documentation and skill instructions only; no application runtime, dependency, infrastructure or deployment implementation is included.
+- Added a framework-neutral performance engineering guide covering wrk, k6 and Autocannon, workload design, result validity, Docker/WSL2, Nginx, PHP-FPM, OPcache, Laravel and AI-agent verification.
+- Added the installable `performance-engineering` skill and registered it in `registry/skills.json`.
+- Documented the RealEstateHub benchmark evidence and corrected invalid conclusions: failed HTTP responses are not successful RPS; concurrency is not fixed arrival rate; worker/kernel tuning requires measurement.
+- Documentation and skill only. No benchmark runner, application configuration, runtime integration or performance improvement is implemented or claimed.
 
 ## Unreleased — Design interview policy alignment
 

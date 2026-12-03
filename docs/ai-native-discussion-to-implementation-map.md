@@ -593,54 +593,12 @@ These are expected benefits, not measured outcomes. A single bounded project pil
 
 **Implementation boundary:** documentation and contracts only. No graph extraction worker, graph database, query API, agent runtime or productivity gain is claimed.
 
-## 20. NestJS + BullMQ background processing and durable batch operations
 
-### Discussion and reusable capability
 
-The account-blocking example uses a NestJS multipart endpoint to accept a common operation amount and an Excel list of account identifiers, then delegates per-account work to BullMQ workers backed by Redis. Expected business outcomes include blocked, insufficient funds and missing account; infrastructure failures must remain distinguishable and retryable only when safe.
+## Performance engineering and backend load testing
 
-### Existing owners to reuse
+The RealEstateHub load-testing discussion is captured in [Performance engineering and HTTP load testing](performance-engineering-and-load-testing.md) and the installable `performance-engineering` skill. Reuse the existing Production Engineering pack, observability policy, task contracts and independent review workflow; do not create a second benchmark runtime or monitoring stack.
 
-- `packs/production-engineering/guides/backend-architecture-fundamentals.md` owns framework-neutral layering, use cases, dependency injection and transaction concepts.
-- `packs/production-engineering/agents/backend-developer.md` owns backend implementation responsibilities and completion evidence.
-- Existing Agent Intelligence and Engineering OS contracts own skill selection, task scope, ownership, approvals and verification evidence.
-- The target application's database remains authoritative for business state. Redis/BullMQ does not become a second task ledger or financial record store.
-- Cross-stack technology discovery remains a separate capability; do not create a duplicate technology registry here.
+The guide standardizes workload design across wrk (closed-loop concurrency), Autocannon (concurrency/pipelining) and k6 (arrival-rate workloads), and requires response validation, successful 2xx RPS, latency percentiles, error/drop accounting, generator headroom and server saturation evidence. It also records the Laravel/Docker/Nginx/PHP-FPM/WSL2 lessons, including invalid high-RPS error benchmarks and unsafe blind worker/kernel tuning.
 
-No existing BullMQ-specific skill or NestJS background-processing implementation was found in the audited main-branch skill registry or repository search. Existing backend fundamentals and the Hono/Bun microservices skill are adjacent guidance, not substitutes for NestJS's DI and processor integration.
-
-### Engineering benefits
-
-- Keeps HTTP request latency independent from long-running batch work.
-- Separates API intake, queue transport, business use cases and persistence.
-- Uses Nest dependency injection consistently in API and worker processes.
-- Makes partial batch completion explicit and reportable.
-- Prevents duplicate financial effects after queue redelivery or worker crashes.
-- Protects balance invariants under concurrent requests.
-- Gives agents a repeatable test and operational checklist for asynchronous workloads.
-
-These are design benefits; no performance or production reliability improvement is claimed without a target-project pilot and measurements.
-
-### Future-agent implementation sequence
-
-1. Discover the target's NestJS, `@nestjs/bullmq`, BullMQ, Redis, database and ORM versions; inspect current module, transaction and deployment patterns.
-2. Confirm the business meaning of available/blocked balance, currency and precision, account identity, operator authorization, approval and audit requirements.
-3. Define batch/item states, stable operation IDs, uniqueness constraints, durable reports and retry classification.
-4. Implement DTO/file validation and spreadsheet parsing; persist accepted batch/items before queueing.
-5. Use Nest's BullMQ integration (`BullModule`, `@InjectQueue`, `@Processor`, `WorkerHost`) when compatible; inject the application use case rather than manually constructing it.
-6. Make account changes atomic with ledger/audit writes and database-enforced idempotency. Use integer minor units or a decimal type for money.
-7. Add bounded concurrency, retry/backoff, recovery/reconciliation, status/report APIs and privacy-safe observability.
-8. Verify malformed uploads, duplicate rows/jobs, insufficient balances, transaction rollback, concurrent operations, worker crashes, Redis/database outages and report authorization.
-9. Obtain independent code/security review and human approval before any real financial operation or production rollout.
-
-### Acceptance evidence
-
-- Every accepted row has one durable terminal or retry-pending state.
-- Insufficient-funds outcomes do not mutate balances and are not retried.
-- Duplicate delivery cannot apply a second financial effect.
-- Concurrent processing cannot violate account balance invariants.
-- Batch reports survive Redis cleanup and process restarts.
-- Actual commands, versions, exit codes, test reports, review findings and residual risks are recorded.
-
-**Implementation boundary:** the generic repository contains reusable skill and specification material only. Do not add application code, real account data, credentials, production configuration or banking-specific project folders here. Runtime implementation belongs in the target application repository and remains not started by this documentation change.
-
+**Future-agent action:** audit the target project and existing observability before creating scripts; implement only missing benchmark templates/adapters, start with synthetic or isolated targets, and require approval for production stress tests. This contribution is documentation and skill only; it does not claim an implemented load-test runner or measured application improvement.
