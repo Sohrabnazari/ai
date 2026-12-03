@@ -315,7 +315,8 @@
             "W2",
             "W3",
             "W4",
-            "W6"
+            "W6",
+            "W9"
           ]
         },
         {
@@ -375,6 +376,16 @@
           "title": "Agent/workflow templates and evaluation contract",
           "state": "in_progress",
           "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+        },
+        {
+          "id": "W9",
+          "title": "Technology and skill capability resolution",
+          "state": "planned",
+          "depends_on": [
+            "W2",
+            "W6",
+            "B7"
+          ]
         }
       ]
     },
@@ -1665,7 +1676,7 @@
   "state_counts": {
     "merged": 40,
     "in_progress": 72,
-    "planned": 57,
+    "planned": 58,
     "complete": 3,
     "draft_pr": 5
   }
