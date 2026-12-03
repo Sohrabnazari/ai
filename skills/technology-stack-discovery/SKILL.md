@@ -57,7 +57,7 @@ npx @nestjs/skills@latest add --agent all
 
 This changes project skill directories. Do not run it without owner approval. Review compatibility, license, provider support, and file changes first. Keep this generic skill as the provider-neutral discovery/decision layer; do not copy or fork the official framework recipes.
 
-For a new project, inspect the installed Nest CLI's `nest new --help` and select its `--skills` option deliberately. Do not assume defaults across CLI versions.
+For a new project, inspect the installed Nest CLI's `nest new --help` and select its `--skills` option deliberately. Do not assume defaults across CLI versions. Current CLI versions may also scaffold NestJS Observe without linking it; it sends nothing until explicitly linked. Use `--no-observe` when the project intentionally excludes that integration.
 
 ### Backend stack decision rules
 
