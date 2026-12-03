@@ -401,3 +401,225 @@ Do not implement the whole AI OS in one change. Reconcile each phase against cur
 | Unified cross-domain AI OS runtime | Roadmap; not implemented by this documentation |
 
 This document is an implementation specification, not evidence that the planned resolver, custom action installation, agent/skill/bot generator, provider-native bot deployment, tool integrations, media editor, social publisher or universal runtime already exists.
+
+
+## 12. Make every action discoverable and callable by AI
+
+The action catalog must not stop at helping a human install packs. Every action needs a machine-readable execution contract so a compatible AI host can discover it, understand when to use it, request a plan, invoke it, follow progress, inspect outputs and run verification.
+
+An action is therefore both:
+- a capability declaration describing what can be done and what is required; and
+- an invocation contract describing how an AI or human can safely request and verify that work.
+
+A Markdown prompt alone is not an executable capability. A provider-specific bot alone is not a portable capability. Canonical action and workflow definitions must remain independent of any one model, provider, bot UI or project type.
+
+### 12.1 Canonical action execution contract
+
+Extend the existing action definition and registry schema (do not create a second registry) with fields for:
+
+- **Identity:** canonical action ID, human-readable name, aliases, namespace owner, version, lifecycle state and provenance.
+- **Intent:** purpose, examples, anti-goals, when to use it and when not to use it.
+- **Inputs:** JSON-Schema-compatible input contract, required/optional fields, file or URL references, project/workspace context and sensitive-data classification.
+- **Outputs:** typed deliverables, artifact locations, metadata, evidence and expected completion state.
+- **Composition:** required capabilities, compatible packs/skills/agents/workflows, dependency constraints and optional alternatives.
+- **Execution:** required tools/adapters, environment preflight, local/cloud execution preference, supported run modes (interactive, synchronous or asynchronous), resource limits, timeout and retry policy.
+- **Permissions:** read/write scopes, allowed filesystem roots, network destinations, account scopes, secret references by name only, and explicit denied operations.
+- **Approval:** which plan or exact payload needs approval, who may approve it, and which actions are never autonomous.
+- **Verification:** executable checks, expected evidence schema, independent review requirements and failure conditions.
+- **Lifecycle:** install, configure, run, inspect, cancel, verify, update, export and (where supported) deploy operations.
+- **Compatibility:** minimum core/installer version, provider/host compatibility, tool versions and migration/rollback rules.
+
+The registry should distinguish documented, resolvable, installable, runnable, verified and deployable states. A tag must not be marked runnable merely because its skill or prompt exists.
+
+### 12.2 One domain service, multiple AI interfaces
+
+Expose the same action and workflow services through the interfaces useful to the host. Do not reimplement business logic in every adapter.
+
+| Interface | Responsibility | Example consumer |
+|---|---|---|
+| CLI | Local discovery, plan, install, run, status and verification | Claude Code, Codex, terminal agents, human |
+| MCP server | Discoverable typed tools/resources for AI hosts | ChatGPT Apps, Claude, compatible Grok/IDE clients |
+| HTTP API | Authenticated application and orchestration interface | Brain UI, web workbench, approved provider adapters |
+| Provider projection | Native instructions, skills, routines, bot/team configuration or importable template | Grok Bot, ChatGPT Dot/Workspace Agent, Claude, Gemini |
+| Local/remote worker adapter | Executes tools in a bounded project/workspace environment | FFmpeg, browser, test runner, build tools, design tools |
+
+All interfaces must call the same application/domain services and respect the same authorization, action-plan, audit and evidence rules. MCP tool descriptions are discoverability metadata, not a security boundary. The runtime must enforce identity, project scope, filesystem/network permissions, quotas, approvals and audit logging independently of model instructions.
+
+A small generic tool surface is preferable to one MCP tool per action. Illustrative tool contracts:
+
+| Tool | Purpose |
+|---|---|
+| brain.action.discover | Search actions by ID, alias, natural-language intent or artifact type |
+| brain.action.resolve | Resolve a request against project/workspace evidence and return missing inputs or compatible capabilities |
+| brain.action.plan | Produce a read-only, deterministic execution/install plan |
+| brain.capability.install | Apply an approved install plan through the existing installer |
+| brain.artifact.generate | Generate a versioned skill, agent, bot, workflow, pack or adapter from an approved brief |
+| brain.action.run | Start an approved run against a specific project/workspace and plan hash |
+| brain.run.status | Return progress, pending decisions, logs summary and current state |
+| brain.run.cancel | Request cancellation and report whether it completed |
+| brain.action.verify | Run or collect the action's required verification and produce evidence |
+| brain.provider.export | Generate a provider-specific projection and compatibility report |
+| brain.provider.deploy | Deploy only when a supported target API exists and the user explicitly authorizes it |
+
+Names above are proposed tool identifiers, not implemented tools. Tool schemas must be versioned and validated. Long-running tasks such as rendering a video or building a large application return a durable run ID; they must not hold an AI tool call open indefinitely or report success before the worker and verifier finish.
+
+### 12.3 The AI invocation protocol
+
+A provider or agent should follow this sequence for every action:
+
+1. **Discover:** find the canonical action and read its actual instruction, schema, version and compatibility state. Do not infer behavior from the tag name alone.
+2. **Resolve:** inspect the target project/workspace, available files, installed capabilities, provider, tools and permissions. Ask only for essential missing inputs.
+3. **Plan:** return the proposed workflow, dependencies, files/assets to be touched, costs, external effects, verification steps and approval gates. Planning is read-only.
+4. **Approve:** obtain explicit approval for installation, generated artifacts that will be persisted/shared, paid tools, external writes, publication, destructive changes and production deployment.
+5. **Prepare:** install or generate only the minimal missing capabilities, using the existing installer and ownership/rollback rules. Run environment preflight and fail with actionable diagnostics if a required tool is unavailable.
+6. **Execute:** create or reuse the authoritative Engineering OS task/run, follow the workflow DAG, keep file/asset ownership explicit and parallelize only independent stages.
+7. **Observe:** expose progress, outputs, blockers, retries and pending approvals. Support cancellation and safe recovery.
+8. **Verify:** run action-specific automated checks and an independent reviewer where required. Preserve exact commands, tool versions, exit codes, artifact hashes and review findings.
+9. **Deliver:** return the actual output files/links, source files where applicable, evidence, known limitations and remaining work.
+10. **Promote:** propose reusable improvements with provenance. Do not silently rewrite global skills, action definitions or project instructions from a single run.
+
+The final run state must be explicit, for example: planned, awaiting_approval, queued, running, blocked, failed, cancelled, completed_unverified or verified. A successful model response is not a successful workflow run.
+
+### 12.4 Project and workspace portability
+
+“Any project” must include more than Git repositories. The action runtime should support project adapters for:
+
+- Git repositories and monorepos.
+- Ordinary folders/workspaces containing design, video, audio, documents or research assets.
+- Cloud workspaces and connected SaaS projects where a supported integration exists.
+- Hybrid projects that combine source code, design files, media assets, business documents and external services.
+
+A project adapter supplies a stable project ID, root/scope, available artifact types, access policy, storage adapter, tool availability and verification capabilities. Do not require a Git directory for media/design/content work. Do not assume a cloud agent can access a local path, or that a local worker can access a provider's cloud computer.
+
+Use project-local configuration and lock state to record installed action IDs, versions, sources, resolved dependencies and host projections. Task-level actions remain temporary unless the user approves adding them to the persistent project profile. The installer must preserve existing files and use the repository's existing ownership, backup and rollback guarantees.
+
+### 12.5 Provider adapters: portable source, honest target capability
+
+A canonical action/bot definition should be portable, but its execution is host-dependent. Each provider adapter must publish a capability report instead of claiming universal feature parity.
+
+Use explicit adapter levels:
+
+1. **Instruction export:** produces a host-readable instruction file or setup prompt. It does not execute tools by itself.
+2. **Skill/package install:** installs compatible procedural files in a host's skill or project-instruction mechanism.
+3. **Tool-connected execution:** exposes the Brain action service through a supported API, MCP app, connector or tool integration.
+4. **Native bot projection:** creates or prepares a provider-specific bot/agent configuration, skills, routines and knowledge bundle.
+5. **Managed deployment:** creates or updates the target bot and verifies it through a supported target API or a confirmed user-side workflow.
+
+The adapter must report which level is supported, what is manual, which features are missing, what permissions are required and what test proves success. Provider names are not capability evidence. A model API and a provider's persistent bot product are different targets.
+
+#### Provider notes and implementation implications
+
+- **Grok Bot:** official documentation describes durable Bots, focused roles, skills/routines, a primary Bot that coordinates other Bots, shared files/computer and template sharing/import. A template is a copyable configuration, not the creator's computer, credentials or conversation history. The documented sharing flow includes user-side publishing/import steps; do not claim automatic account deployment unless an official supported API is verified. The xAI model API is a separate execution target from the Grok Bot product. References: [Create and manage Bots](https://docs.grok.com/grok-bot/bots), [Skills and routines](https://docs.grok.com/grok-bot/skills-routines), [MCP support](https://docs.grok.com/reference/mcp).
+- **ChatGPT Dot:** a Dot is a persistent/proactive ChatGPT agent with a cloud computer, connected apps, task progress, scheduled work and optional connected local computer access. With local computer access enabled, it can use local skills and create Work/Codex tasks. Treat it as a host that can consume project instructions, local skills and supported connected apps; do not assume there is a public API to create arbitrary Dots or install an arbitrary bot definition into one. Availability and controls depend on plan, region and workspace. Reference: [Getting started with your dot](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot).
+- **ChatGPT Apps / MCP:** the reusable integration path is a remote, authenticated MCP server or an Apps SDK app exposing Brain's typed action tools. ChatGPT's custom MCP support and write permissions vary by plan/workspace; custom app publication may require an administrator. A local MCP server is not directly reachable from ChatGPT without a supported secure tunnel or hosted endpoint. Test tool discovery, authentication, read/write permissions and confirmation behavior in the actual target workspace. References: [Connecting custom MCP servers](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers), [Apps SDK](https://help.openai.com/en/articles/12515353-building-with-the-apps-sdk).
+- **ChatGPT custom GPTs:** do not make this the universal deployment assumption. Creation and publishing availability is changing and depends on account/workspace policy; prefer the reusable MCP/app and Dot/Workspace Agent paths where available. If a target still supports a GPT projection, generate it as an optional export and verify it in the target UI.
+- **Claude Code / Codex / IDE agents:** export compatible skills and project instructions, and connect the Brain action tools through supported MCP/CLI interfaces. Keep the canonical action contract outside provider-specific files so one provider's instruction format does not become the source of truth.
+- **Other hosts:** add adapters only after documenting the host's supported instruction, skill, tool, memory, scheduling, file, computer and approval capabilities. An unsupported target gets a portable instruction bundle and a clear manual setup guide, not a false “installed” status.
+
+Provider capabilities and product availability are time-sensitive. The adapter matrix must carry a checked date, official documentation links, minimum product/runtime version and a smoke-test result. Re-check these facts before each implementation or release.
+
+### 12.6 AIDA-style specialist bot teams as workflow composition
+
+The supplied [AIDA bot team example](https://aida-bot-team.vercel.app/) demonstrates a useful composition pattern: multiple narrow Bots have explicit responsibilities and anti-jobs, work from shared project references, wait for the correct handoff and show drafts for approval. Examples on the site separate carousel design, asset research, video editing, LinkedIn visuals and PDF formatting. This is a better model for a complex production workflow than a single unbounded “do everything” prompt.
+
+However, do not make every workflow step a separate persistent provider Bot. Choose the lightest reusable unit:
+
+- **Skill:** a repeatable procedure that one agent can execute.
+- **Agent:** a role with its own tools, permissions, anti-jobs and output contract.
+- **Workflow step:** a bounded stage in a DAG; it may be executed by an existing agent.
+- **Persistent Bot:** a long-lived provider-native teammate when it needs durable context, independent responsibility, routines or direct user interaction.
+- **Tool adapter:** deterministic access to an editor, renderer, browser, API or local program.
+
+The coordinator should create a separate Bot only when the role benefits from independent context, lifecycle or provider-hosted autonomy. Otherwise, invoke the role as a task-scoped agent/skill. This avoids an expensive, fragmented roster and duplicated memories.
+
+### 12.7 Example: sohrab.creator.explainer-video
+
+The action is a complete, reusable production workflow. Its first version should produce reviewed assets and a delivery package; publishing is a separate action with its own explicit approval.
+
+**User-facing description**
+
+> Makes short explainer videos, reels and carousels end to end: research, script, voiceover, coded motion graphics, edit, QA and delivery. For creators who want polished short-form content without editing them themselves.
+
+**Suggested workflow DAG**
+
+| Stage | Responsibility | Inputs | Outputs / handoff |
+|---|---|---|---|
+| 1. Brief intake | Producer/coordinator | Goal, audience, language, platform, duration, CTA, brand profile | Approved production brief and acceptance checklist |
+| 2. Research | Research agent | Topic, sources, audience questions | Fact-checked research notes, citations, claim confidence and source ledger |
+| 3. Script | Scriptwriter/editor | Approved research | Hook, narration, captions, CTA and alternate cuts |
+| 4. Storyboard | Storyboard/design agent | Approved script, brand kit | Scene list, visual references, timing and shot plan |
+| 5. Asset sourcing | Asset researcher | Storyboard, licensed libraries and supplied assets | Asset manifest with source, license/permission, attribution and usage constraints |
+| 6. Voice/audio | Voice/audio specialist | Approved script, permitted voice and pronunciation guide | Voiceover, music/SFX plan and audio evidence |
+| 7. Motion graphics | Motion designer/developer | Storyboard, brand tokens, voice track | Editable HTML/Remotion/other project source and rendered scene assets |
+| 8. Edit/render | Editor | Approved assets, source timeline and audio | Master render plus platform-specific variants |
+| 9. QA | Independent media verifier | Render, brief, platform spec | Probe results, frame samples, subtitle/safe-area/audio checks and defect list |
+| 10. Editorial review | Human + reviewer agent | QA-passed preview and sources | Approved final or requested revision |
+| 11. Delivery | Producer | Approved output and source files | Video files, project/source, subtitles, thumbnail, caption, citations/licences, QA report and manifest |
+
+The coordinator owns the DAG and task handoffs. The researcher must not rewrite an approved script; the asset researcher must not silently substitute unlicensed material; the editor must not publish; the QA reviewer must not approve its own implementation without an independent check. Each role receives only the context and write access it needs.
+
+**Toolchain is capability-driven, not mandatory:** FFmpeg/ffprobe for media inspection, trimming, compositing and validation; Remotion or HTML/CSS/Canvas for coded motion graphics; Playwright/Chromium for deterministic slide rendering; optional speech-to-text, text-to-speech, image/video generation, Figma and licensed asset search adapters. Preflight detects what is installed and what is available remotely. If a required tool is missing, the plan must offer an install/setup step or a documented alternative; it must not pretend to have rendered a file.
+
+**Required deliverables:** final MP4 variants; editable project/source; SRT/VTT subtitles; thumbnail/cover; approved script/storyboard; caption and platform metadata; source/asset/license ledger; QA evidence; file hashes and delivery manifest. Carousels can be a sibling output workflow sharing the research, script, brand and QA stages rather than forcing every output into a video timeline.
+
+**Human approval gates:** approve the brief/angle, script, any asset or voice requiring rights confirmation, final preview, and any separate publish/schedule operation. A publish action must bind approval to the exact content hash, account, destination, caption, schedule and media file. Any edit after approval invalidates that approval.
+
+### 12.8 Installation and invocation examples
+
+The current action-tag installer work uses @tag aliases that expand to existing packs/skills. Preserve that implementation and extend its registry/schema rather than adding a second installer. For example, the action-tag PR series introduces commands in this form:
+
+    python3 installer/manage.py tags
+    python3 installer/manage.py plan /path/to/project @ai-os-core @short-form-social @video-editing
+    python3 installer/manage.py install /path/to/project @short-form-social --apply
+
+These commands are implemented on the separate action-tag feature PR branch, not yet part of main at the time of this document update. The exact catalog and available tags must be read from the checked-out revision. The media/design packs may be added by their own dependent PRs.
+
+The future AI-facing interaction should be natural language and should resolve to the same canonical action contract:
+
+    User: Add frontend development to this project.
+    AI: Inspect the project, resolve the frontend action, show the pack/skill plan and conflicts.
+    User: Approve the install.
+    AI: Install through the existing installer, configure the project, and run setup verification.
+
+    User: Build an explainer reel from this brief.
+    AI: Resolve sohrab.creator.explainer-video, inspect assets/tools, and show the workflow plan.
+    User: Approve the brief and continue.
+    AI: Run the research/script/production DAG, request the defined approvals, render, QA and deliver evidence.
+
+The AI must be able to read the action's full instructions and schema at invocation time. Do not rely on the model remembering a prior conversation or a Bot's private memory as the only source of truth.
+
+### 12.9 Acceptance tests for AI-callable and cross-provider actions
+
+- A generic AI client can discover an action, fetch its full instruction/schema and determine whether it is installable/runnable on the current host.
+- The same action request resolves to the same canonical action ID and compatible workflow across CLI, MCP and HTTP adapters.
+- Natural-language aliases and explicit action IDs resolve consistently; unknown custom IDs produce a useful create/import path rather than a hard-coded domain rejection.
+- Plan is read-only; run requires a valid approved plan and scoped project identity.
+- Every run returns a durable run ID, progress/status, output references and evidence; long-running work supports cancellation, bounded retry and recovery.
+- Runtime authorization rejects out-of-scope paths, unapproved network destinations, missing permissions and unauthorized external writes even if the AI prompt asks otherwise.
+- Provider adapters report instruction-only, skill-install, tool-connected, native-bot and managed-deployment levels separately.
+- A generated Grok Bot template is tested by importing it into a real eligible Grok Bot account and checking its instructions/skills/routines; the import is not counted as successful from a generated Markdown file alone.
+- A ChatGPT Dot integration is tested with the actual connected app/local skill and account permissions; a generic MCP server being online does not prove a Dot can access it.
+- Provider export tests verify secret stripping, private path removal, unsupported-feature reporting, version metadata and reproducibility from the canonical definition.
+- The explainer-video golden task verifies every expected output exists, is readable, matches the approved brief/platform profile and has corresponding QA evidence. A failed stage blocks final delivery.
+- No publish/schedule operation runs without an approval bound to the exact payload and destination.
+
+### 12.10 Roadmap additions and repository reconciliation
+
+Add these implementation milestones to A2–A8 rather than creating a parallel orchestration project:
+
+- **A2:** include invocation, permission, run-state, input/output and evidence contracts in the existing action/artifact schemas.
+- **A3:** implement read-only resolve/plan plus the generic discover/resolve/plan/status API/MCP contracts. Reuse the Engineering OS task/run owner for durable execution state.
+- **A5:** connect approved action plans to the existing safe installer and project/workspace adapters.
+- **A7:** implement provider projections at the adapter levels above, starting with export/skill installation and then supported tool-connected/native-bot targets.
+- **A8:** add host conformance tests, provider smoke tests and cross-provider golden tasks. Track each provider's checked date and evidence.
+
+Do not create a second task database, scheduler, memory system, queue, installer, provider router or capability catalog. The current action-tag feature work is being developed separately:
+
+- [PR #262 — action-tag registry and installer expansion](https://github.com/Sohrabnazari/ai/pull/262)
+- [PR #263 — Python capability evidence](https://github.com/Sohrabnazari/ai/pull/263)
+- [PR #264 — design-system capability pack](https://github.com/Sohrabnazari/ai/pull/264)
+- [PR #265 — media-shorts and video-editing packs](https://github.com/Sohrabnazari/ai/pull/265)
+
+At the time of this update these PRs are open and not merged. #263–#265 depend on the action-tag foundation in #262. Reconcile their actual merged state and resulting schemas before implementing A2/A3/A5. The dotted canonical IDs in this proposal and the current @web-frontend / @short-form-social-style install aliases must be connected by explicit registry aliases; do not create competing tag registries.
+
+The existing [Agent Intelligence workflow contracts](https://github.com/Sohrabnazari/ai/tree/main/packs/agent-intelligence) and [Engineering OS task lifecycle](https://github.com/Sohrabnazari/ai/tree/main/core) remain the owners for agent contracts and execution state. The action resolver composes them; it does not replace them.
