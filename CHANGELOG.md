@@ -1,3 +1,10 @@
+## Unreleased — Effect-TS contract-first TypeScript architecture
+
+- Added an optional implementation guide based on the supplied video subtitles, covering explicit typed success/error/dependency channels, shared contracts for HTTP API/RPC/MCP/CLI, reusable database and application services, structured provider-independent AI operations, frontend error handling, and durable long-running work.
+- Registered the guide in the Production Engineering pack and linked it from the root README, pack README, backend-stack skill, and discussion-to-implementation map.
+- Added adoption gates: preserve existing stacks by default, require an ADR and a measured vertical slice, verify exact Effect/runtime versions, and reuse canonical platform authentication, task, provider-routing, and orchestration owners.
+- Documentation and pack guidance only. Effect was not installed; no application, runtime, MCP server, worker, or deployment was implemented or tested.
+
 ## Unreleased — Application platform architecture skill
 
 - Added `application-platform-architecture`, an installable product-to-capability composition skill that reuses the existing capability catalog, technology discovery, polyglot playbooks and specialist skills.
