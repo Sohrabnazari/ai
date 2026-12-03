@@ -1,3 +1,10 @@
+## Unreleased — Fast decision-model engineering guide
+
+- Added a source-derived guide translating the video's 19 decision-model examples into bounded software-engineering use cases.
+- Reused the merged Jev/AvalAI decision contracts, Agent Intelligence skill resolver, Phase 11 routing, entitlement/usage/capacity gates and existing evaluation ownership; no competing router, registry or orchestrator was introduced.
+- Defined offline labeled evaluation, confidence calibration, abstention, shadow mode, policy gates, privacy controls, deterministic fallback and staged rollout for future agents.
+- Documentation and navigation only. No provider adapter, API credential, skill, language pack, local Brain/AI installation or live model integration was changed.
+
 ## Unreleased — AI OS action tags
 
 - Added `registry/action-tags.json` and its schema: action tags (web-frontend, web-design, backend, fullstack, ai-agents, video-editing, short-form-social, personal-brand, learning, ai-os-core) mapped to existing packs and skills, with explicit gaps and an evidence-gated language support list.
