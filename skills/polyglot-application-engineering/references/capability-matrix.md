@@ -14,6 +14,7 @@ Use only the sections relevant to the discovered project stack. The canonical te
 | AngularJS | AngularJS dependency, module bootstrap, controllers, directives, services and tests | Scope/digest lifecycle, dependency injection, watchers, directives, async behavior and safe legacy boundaries | Existing unit/E2E scripts and focused regression tests |
 | RabbitMQ | Broker config, Compose/deployment files, exchanges, queues, bindings, producers and consumers | Acknowledgements, confirms, prefetch, redelivery, idempotency, retry/DLX, ordering, outbox and queue observability | Disposable-broker integration tests for duplicate, retry and poison-message scenarios |
 | Concurrency | Goroutines/channels, async/event-loop code, workers, locks and shared state | Ownership, races, cancellation, backpressure, bounded pools, deadlocks, timeouts and shutdown | Runtime-supported race detector and deterministic concurrency tests |
+| Systems engineering / design | Requirements, quality attributes, constraints, ADRs, C4 views, data ownership and operational context | Explicit trade-offs, bounded contexts, consistency, capacity, security, failure modes and maintainability | Reviewed ADRs, architecture diagrams, acceptance scenarios and risk/operability review |
 | Distributed systems | Service topology, API/message contracts, data ownership, deployment and runbooks | Partial failure, consistency, transactions, retries, timeouts, idempotency, sagas and observability | Contract/integration tests, fault injection and recovery exercises |
 | Docker | Dockerfiles, Compose, image references, build and deployment config | Image provenance/pinning, non-root user, minimal layers, secrets, health checks, signals and resource limits | Existing image build, lint, scan and Compose smoke-test commands |
 | DevOps | CI workflows, deployment scripts, infrastructure config, monitoring and runbooks | Artifact provenance, environment promotion, secrets, access, observability, rollback and approvals | Existing CI checks, deployment dry-runs and documented smoke tests |
@@ -32,6 +33,14 @@ Inspect PHP version, required extensions, Composer constraints and the installed
 ### React, Next.js and AngularJS
 
 Reuse the dedicated React engineering skill for React-specific implementation. Verify Next.js version and routing/rendering mode. Treat AngularJS as a legacy 1.x framework, not modern Angular: inspect scopes, digest cycles, directives, services and test seams before changing it. A migration requires an explicit plan and approval.
+
+## Systems engineering and design
+
+Before selecting an architecture, establish functional requirements, quality attributes, constraints, stakeholders, data sensitivity and operational ownership. Turn vague qualities such as availability or performance into observable scenarios with a workload, threshold and failure context.
+
+Define bounded contexts, data ownership, consistency needs, integration contracts and deployment constraints. Compare a small number of viable options, including a modular monolith where appropriate, and explain complexity, failure modes, operational cost and migration risk. Use C4 context/container/component views and ADRs when they materially clarify decisions.
+
+For each important flow, describe normal behavior, timeouts, retries, partial failure, recovery, security boundaries and observability. Convert the design into acceptance criteria and verification scenarios before implementation. Do not introduce microservices or infrastructure solely to demonstrate a pattern.
 
 ## RabbitMQ and messaging
 
