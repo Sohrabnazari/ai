@@ -593,3 +593,8 @@ These are expected benefits, not measured outcomes. A single bounded project pil
 
 **Implementation boundary:** documentation and contracts only. No graph extraction worker, graph database, query API, agent runtime or productivity gain is claimed.
 
+
+
+## Developer capability profile and stack coverage
+
+The December 3, 2026 developer-profile discussion is captured in [Developer Capability Profile and Stack Coverage](developer-capability-profile-and-stack-coverage.md). It maps the frontend-specialist/full-stack engineering profile to reusable technology capabilities, audits existing skills and packs, and defines a staged coverage audit for React/Next.js/Nx, Node/NestJS/Hono, PHP/Laravel, data stores, testing and production engineering. This is a profile-derived implementation handoff, not a new skill registry or a claim of runtime support. Future agents must inspect the target repository and all current skills/PRs before adding capabilities; reuse Agent Intelligence, the existing skill/pack registries and review-loop contracts.
