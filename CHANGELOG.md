@@ -1,9 +1,11 @@
-## Unreleased — Developer capability profile and skill mapping
+# Changelog
 
-- Added a reusable engineering-profile handoff mapping frontend specialization, backend delivery, data, testing, production engineering, architecture and AI-native practices to existing template capabilities.
-- Explicitly stacked the profile on PR #201's technology catalog/discovery skill rather than duplicating its language/framework vocabulary or evidence model.
-- Documented backend TypeScript and PHP/Laravel skill-coverage questions, role-to-skill guidance, implementation phases, acceptance criteria and independent verification requirements.
-- Documentation only; no new runtime, specialist skill implementation, proficiency certification or production capability is claimed.
+## Unreleased — Node.js + FFmpeg Docker execution profile
+
+- Extended the existing media-production capability with a reusable Node.js + FFmpeg + Docker execution specification.
+- Documented container reproducibility, non-root execution, codec verification, safe process invocation, input isolation, resource limits, cancellation, ffprobe validation, and independent test evidence.
+- Updated the media-production skill, integration contract, pack manifest, and README to make the execution profile discoverable and installable.
+- This is documentation and implementation guidance only; no Docker image, Node adapter, FFmpeg runtime, or live media-processing integration is claimed as implemented or tested.
 
 ## Unreleased — Design interview policy alignment
 

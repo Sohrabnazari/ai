@@ -1,11 +1,11 @@
 ---
 name: media-production
-description: Plan and coordinate agent-assisted video/audio productions with optional OpenMontage, HyperFrames, FFmpeg, and VoiceStudio integrations.
+description: Plan and coordinate agent-assisted video/audio productions with optional OpenMontage, HyperFrames, VoiceStudio, and Node.js/FFmpeg execution.
 ---
 
 # Media production workflow
 
-Read the installed pack README, architecture, integration contract, provider assessment, and roadmap first. When extracting frames, read `packs/media-production/frame-extraction.md` from the installed media-production pack.
+Read the installed pack README, architecture, integration contract, provider assessment, roadmap, and the Node.js + FFmpeg Docker execution profile before choosing or implementing a media pipeline.
 
 ## Invariants
 - Engineering OS owns task state, approvals, and evidence. The project repository owns assets and final media.
@@ -14,7 +14,8 @@ Read the installed pack README, architecture, integration contract, provider ass
 - Voice cloning requires explicit permission from the voice owner.
 - Keep secrets and private media out of the template repository.
 - Obtain approval before paid generation, uploads, publishing, or destructive cleanup.
-- Preserve source media. Never apply enhancement, upscaling, or other transformations unless the user explicitly requests them.
+- Treat untrusted media as hostile input. Use isolated, resource-limited execution with network egress disabled.
+- Never execute shell commands assembled from media paths, metadata, or user input.
 
 ## Plan
 1. Create a production brief from the pack schema.
@@ -28,12 +29,14 @@ Read the installed pack README, architecture, integration contract, provider ass
 ## Execute
 - OpenMontage is the pipeline candidate; inspect current pipeline manifests and tool registry.
 - HyperFrames is an optional frame-accurate HTML/CSS/JS renderer.
-- FFmpeg is a low-level media utility for probing, decoding, extracting, converting, and rendering; it is not an orchestrator.
-- For simple frame extraction, use the pack's minimal no-filter guide. Do not add scale, sharpening, blending, LUT, denoise, interpolation, or color filters unless explicitly requested.
-- Treat CUDA as an optional decode optimization. Verify the selected decoder and retain a CPU fallback; do not assume every CUDA hardware-frame transfer format is supported.
 - VoiceStudio is an optional local voice/dubbing utility; verify model terms and language quality.
+- For low-level media inspection, frame extraction or transcoding, use the documented Node.js + FFmpeg Docker profile. Node orchestrates a fixed FFmpeg executable through argument arrays; do not introduce a second pipeline manager.
+- Inspect the target project's Node version, package manager, Docker conventions and codec requirements before implementation.
+- Pin and record the base image digest and FFmpeg/ffprobe versions for reproducible execution.
+- Validate input paths and parameters, enforce workspace boundaries, resource limits, timeouts and cancellation.
+- Verify outputs with ffprobe and hashes; a zero exit code with no valid outputs is not success.
 - Persist checkpoints and artifacts in the target project's media workspace.
 - Support cancellation/resume and preserve source assets.
 
 ## Verify and hand over
-Write run evidence using the pack schema: tool versions, smoke tests, output hashes, media probe, visual/audio/caption/rights reviews, cost, and human interventions. A production is not complete until required checks pass and the user approves the final artifact. Publishing is a separate approval.
+Write run evidence using the pack schema: tool versions, image digest where applicable, smoke tests, output hashes, media probe, visual/audio/caption/rights reviews, cost, and human interventions. A production is not complete until required checks pass and the user approves the final artifact. Publishing is a separate approval.
