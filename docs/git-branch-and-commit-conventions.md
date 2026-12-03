@@ -207,3 +207,7 @@ Implement in small, reviewable steps:
 - [Commitlint plugin model](https://commitlint.js.org/reference/plugins.html)
 - [Commitlint rules](https://commitlint.js.org/reference/rules.html)
 - [GitHub repository rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
+
+## Release tags
+
+Never move an existing tag or rewrite published history. If a fix must reach a release branch, make a new commit and a new tag, and state what the old tag now misses. Source: the aitmpl release-manager agent; see [aitmpl-component-review.md](aitmpl-component-review.md).

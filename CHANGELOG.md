@@ -1,9 +1,9 @@
-## Unreleased — Reusable application capability catalog
+## Unreleased — Hono + Bun microservices engineering skill
 
-- Added a normalized catalog for identity, billing, commerce, content, communications, booking, marketplaces, collaboration, media, business operations and cross-cutting platform capabilities.
-- Added evidence-based language/framework support guidance and a phased implementation specification for future application-engineering packs and backend/fullstack/distributed templates.
-- Clarified modular-monolith-first design, service extraction criteria, language-neutral contracts, multi-tenancy, payment/authentication safety and verification gates.
-- Documentation-only: no services, application runtime, installable pack, or new template availability is claimed.
+- Added a reusable implementation blueprint for Hono, TypeScript, Bun, service RPC, PostgreSQL ownership and migrations, Redis-backed rate limiting, TLS/mTLS, Docker Alpine, health checks and observability.
+- Added the installable `hono-bun-microservices` skill and registered it for future agent discovery.
+- Explicitly corrected unsafe/inaccurate sample assumptions: Hono RPC is not gRPC, Bun/gRPC compatibility requires a spike, migrations run as a one-shot release job, payment money uses exact decimal storage, and Redis limits must be atomic.
+- Documentation and skill instructions only; no application runtime, dependency, infrastructure or deployment implementation is included.
 
 ## Unreleased — Design interview policy alignment
 

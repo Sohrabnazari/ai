@@ -400,3 +400,18 @@ The agent must not claim a technology is supported, installed, adopted, tested, 
 ## Future extension
 
 A future machine-readable registry may normalize technology identifiers, aliases, categories, framework/runtime compatibility, skill references, and validation profiles. Add it only when an actual consumer needs structured selection. Do not introduce a second dependency inventory: the target repository's manifests and lockfiles remain authoritative.
+
+
+## Implementation playbooks
+
+This catalog remains the canonical source for technology discovery, evidence states and project-adoption decisions. For approved implementation work across the catalogued languages and platforms, use the separate [Polyglot Application Engineering skill](../../skills/polyglot-application-engineering/SKILL.md).
+
+The skill adds actionable, selectively loaded guidance for Go, PHP/Laravel/Yii2/Phalcon, React/Next.js/AngularJS, RabbitMQ, concurrency, distributed systems, Docker, DevOps and ProcessMaker. Its bundled capability matrix provides discovery evidence, engineering concerns, version-sensitive cautions and candidate verification approaches.
+
+Use the two layers together:
+
+1. Technology Stack Discovery identifies what the target repository actually declares, uses, configures and verifies.
+2. Polyglot Application Engineering provides the implementation guidance for the relevant, approved task.
+3. The target repository remains authoritative for versions, scripts, architecture and production adoption.
+
+This separation avoids duplicating the evidence model and prevents a catalog entry from being mistaken for an installed or verified capability.
