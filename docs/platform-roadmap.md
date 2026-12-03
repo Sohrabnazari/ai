@@ -15,7 +15,7 @@ All pull requests are merged: the template foundation, the six follow-on phases 
 | Safe installer | 1 | Merged | #4, plus #76, #78, #79 |
 | Installer regression/release | 1 | Merged | #5 |
 | Remote hub architecture | 1 | Merged | #6 |
-| Global Brain | 8 | 3 in progress, 5 planned | B1–B3 active; B4–B8 planned |
+| Global Brain | 8 | 4 merged, 3 in progress, 1 planned | B1–B3 active; B5–B8 offline contracts merged (#227) |
 | Engineering OS | 9 | 4 merged, 3 in progress, 2 planned | E1–E3 active; E4–E7 offline contracts merged (#225); E8–E9 planned |
 | Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 planned |
 
@@ -102,18 +102,18 @@ The detailed H0–H6 implementation plan remains in [remote-ai-hub-implementatio
 
 The machine-readable source is [registry/platform-roadmap.json](../registry/platform-roadmap.json). Current counts cover **177 milestones** across 25 tracks (updated 2026-12-03):
 
-- 28 merged (deliverable on main).
+- 40 merged (deliverable on main).
 - 3 complete.
 - 5 in an open draft pull request (none are open; these still await a state review).
 - 72 in progress (contract or code partly on main, or a gate still open).
-- 69 planned.
+- 57 planned.
 
 ~~~mermaid
 xychart-beta
   title "Roadmap milestones by delivery state"
   x-axis ["Merged", "Complete", "Draft PR", "In progress", "Planned"]
   y-axis "Milestones" 0 --> 80
-  bar [28, 3, 5, 72, 69]
+  bar [40, 3, 5, 72, 57]
 ~~~
 
 This chart counts roadmap items only. It does not claim equal effort per milestone or that an open draft PR is merged/release-ready. Update the JSON registry when a milestone's state changes; update the table/chart in the same change.

@@ -56,6 +56,12 @@ jobs:
         run: python3 -m unittest tests/packs/test_skills_catalog.py -v
       - name: Test the task ledger pane view model
         run: node --test tests/providers/mods/task-ledger-view.test.ts
+      - name: Test Global Brain contracts
+        run: python3 -m unittest tests/platform/test_brain_contracts.py -v
+      - name: Test agent intelligence contracts
+        run: python3 -m unittest tests/platform/test_agent_intelligence_contracts.py -v
+      - name: Test routing and efficiency contracts
+        run: python3 -m unittest tests/platform/test_routing_efficiency_contracts.py -v
       - name: Test platform policy, approval, verification, plan and progress contracts
         run: python3 -m unittest tests/platform/test_platform_contracts.py -v
       - name: Test the task ledger
