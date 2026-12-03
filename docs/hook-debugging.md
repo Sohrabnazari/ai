@@ -46,7 +46,7 @@ To add a case, append a `Case(...)` to `CASES` in `tools/hook_selftest.py`. Ever
 ## Known behavior of the bundled hooks
 
 - Both bundled hooks **fail open**. Unreadable or empty input exits 0 and the action is allowed. This is covered by self-test cases so a change to it is deliberate.
-- `block-destructive.sh` covers `Bash` only. It does not see `Read`, `Edit` or `Write`.
+- `block-destructive.sh` covers `Bash` only. `protect-paths.sh` covers `Read`, `Edit`, `Write` and `MultiEdit` for credential files. It matches file names, so a `Bash` `cat .env` is still allowed; `secret-scan.sh` only warns after the output exists, and does not redact.
 - It was observed to allow a few risky commands. The self-test prints them as informational lines: split flags (`rm -r -f`), a force flag combined with another flag (`git push -fu`), and piping a download into a shell. Treat these as candidates for a stricter rule, not as supported behavior.
 
 ## Checklist for a new hook
