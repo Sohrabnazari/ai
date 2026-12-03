@@ -25,18 +25,18 @@ Keep programming languages distinct from frameworks, runtimes, libraries, platfo
 | Domain | Capability families | Examples to assess when relevant |
 |---|---|---|
 | Programming languages | Languages and query/scripting languages | TypeScript, JavaScript, PHP, SQL, Bash, Python |
-| Frontend engineering | UI frameworks, rendering, state, design systems, browser platform | React, Next.js, HTML/CSS, TanStack Query, forms, Nx, Storybook |
-| Backend engineering | Runtimes, web frameworks, API design, service boundaries | Node.js, Bun, NestJS, Hono, Express, Laravel, REST, OpenAPI, gRPC |
-| Data engineering | Databases, caching, migrations, transactions, messaging | PostgreSQL, Redis, SQL modeling, node-pg-migrate, queues, RabbitMQ |
+| Frontend engineering | UI frameworks, rendering, state, design systems, browser platform | React, Next.js, HTML/CSS, Tailwind CSS, Ant Design, MUI, Mantine, TanStack Query, Zod, Nx, Storybook, accessibility |
+| Backend engineering | Runtimes, web frameworks, API design, service boundaries | Node.js, Bun, NestJS, Hono, Express, Laravel, Cloudflare Workers, REST, OpenAPI, WebSockets, SSE, gRPC/Protobuf |
+| Data engineering | Databases, caching, migrations, transactions, messaging | PostgreSQL, Redis, SQL modeling, node-pg-migrate, queues, RabbitMQ, Kafka (when justified) |
 | Software architecture | Modularity, dependency management, integration and distributed design | Modular monoliths, monorepos, Clean Architecture, DDD-lite, microservices, event-driven design |
 | Quality engineering | Test strategy, automation, static analysis, release gates | Jest, Vitest, React Testing Library, Playwright, contract/integration tests, CI |
-| Security engineering | Application, identity, infrastructure, and supply-chain controls | Authentication, authorization/RBAC, OWASP, threat modeling, TLS/mTLS, secrets, dependency review |
-| Platform / DevOps / SRE | Runtime operations, deployment, infrastructure, reliability | Linux, Docker, Nginx, CI/CD, cloud platforms, Kubernetes, Terraform, health checks, rollback |
+| Security engineering | Application, identity, infrastructure, and supply-chain controls | Authentication, authorization/RBAC, OAuth2/OIDC, OWASP, threat modeling, TLS/mTLS, secrets, dependency review |
+| Platform / DevOps / SRE | Runtime operations, deployment, infrastructure, reliability | Linux, Docker, Nginx, CI/CD, AWS, GCP, Kubernetes, Terraform, health checks, rollback |
 | Observability | Diagnostics and production feedback | Structured logs, metrics, tracing, OpenTelemetry, Prometheus, alerting, incident response |
-| AI-native engineering | Agent workflows and controlled AI execution | Skills, agent contracts, context engineering, model routing, worktrees, evaluations, tool policy, evidence gates |
+| Developer productivity | Automation and engineering workflow tooling | Git/CLI automation, shell scripting, codemods, cron/schedulers, n8n, repository tooling |\n| AI-native engineering | Agent workflows and controlled AI execution | Skills, agent contracts, context engineering, model routing, worktrees, evaluations, tool policy, evidence gates |
 | Technical leadership | Technical direction and team enablement | Architecture reviews, ADRs, mentoring, code review, technical planning, risk and incident ownership |
 
-This is a catalog, not a required stack. Add a capability only when it is relevant to the target role, project, or delivery. Do not infer Go, Java, C#, Kubernetes, Kafka, or other adjacent technologies from general software-engineering experience.
+This is a catalog, not a required stack. Add a capability only when it is relevant to the target role, project, or delivery. Cloudflare Workers, AWS/GCP, Kubernetes, Terraform, Kafka, and similar technologies are optional capability areas, not prerequisites. Do not infer proficiency from general software-engineering experience.
 
 ## 3. Evidence and proficiency are separate
 
