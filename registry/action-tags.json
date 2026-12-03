@@ -60,7 +60,8 @@
         "nestjs-bullmq-background-processing",
         "hono-bun-microservices",
         "laravel-database-performance",
-        "polyglot-application-engineering"
+        "polyglot-application-engineering",
+        "python-engineering"
       ],
       "gaps": []
     },
@@ -79,7 +80,8 @@
         "backend-stack-engineering",
         "authentication-authorization-engineering",
         "application-platform-architecture",
-        "polyglot-application-engineering"
+        "polyglot-application-engineering",
+        "python-engineering"
       ],
       "gaps": []
     },
@@ -192,8 +194,10 @@
     },
     {
       "id": "python",
-      "status": "planned",
-      "evidence": []
+      "status": "supported",
+      "evidence": [
+        "skills/python-engineering"
+      ]
     },
     {
       "id": "rust",
