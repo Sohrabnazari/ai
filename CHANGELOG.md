@@ -1,9 +1,9 @@
-## Unreleased — Obsidian and Brain workspace boundaries
+## Unreleased — Reusable application capability catalog
 
-- Clarified sibling Brain/Code workspace roots and kept Project Brain source files with their owning repositories.
-- Documented Obsidian as an optional authoring/navigation surface, not an authorization or runtime dependency.
-- Clarified that numeric folder prefixes are cosmetic only; scope, ownership, trust and provenance come from explicit metadata and registry mappings.
-- Added a dry-run-first future-agent sequence for scope-aware ingestion, RAG indexing and safe migration. Documentation only; no local workspace or runtime was modified.
+- Added a normalized catalog for identity, billing, commerce, content, communications, booking, marketplaces, collaboration, media, business operations and cross-cutting platform capabilities.
+- Added evidence-based language/framework support guidance and a phased implementation specification for future application-engineering packs and backend/fullstack/distributed templates.
+- Clarified modular-monolith-first design, service extraction criteria, language-neutral contracts, multi-tenancy, payment/authentication safety and verification gates.
+- Documentation-only: no services, application runtime, installable pack, or new template availability is claimed.
 
 ## Unreleased — Design interview policy alignment
 
