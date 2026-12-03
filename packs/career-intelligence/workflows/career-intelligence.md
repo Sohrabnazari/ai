@@ -35,6 +35,8 @@ The public repository includes only generic contracts and synthetic fixtures. It
 
 Use [the engineering career growth pathway](../../../docs/engineering-career-growth-path.md) when the user wants a structured progression across software engineering, frontend leadership, and frontend-led full-stack roles. Copy [the blank growth-plan template](../templates/engineering-career-growth-plan.template.md) into the private Career Brain before filling it with personal facts.
 
+Use [the evidence-based engineering capability model](../../../docs/engineering-capability-evidence-model.md) and copy [the blank capability assessment](../templates/engineering-capability-assessment.template.md) into the private Career Brain when the user wants a structured inventory of programming languages, frameworks, architecture, quality, security, operations, or AI-native engineering capabilities. Keep personal, project, and agent capability records separate. Record proficiency separately from evidence maturity, attach provenance, and use not-assessed when evidence is missing.
+
 - Keep frontend as the deepest specialization when that matches the user's evidence and target roles.
 - Add backend depth through a primary framework and shipped project evidence; treat additional frameworks as complementary, not equal parallel tracks.
 - Explicitly record excluded role families and user-confirmed constraints.

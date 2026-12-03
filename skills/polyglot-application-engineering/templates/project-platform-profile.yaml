@@ -1,0 +1,59 @@
+schema_version: "1.0"
+
+# Copy into a target project only when useful and approved.
+# Populate from repository/runtime evidence. Never record secrets or private exports.
+
+project:
+  id: null
+  name: null
+  repository: null
+  default_branch: null
+
+stack:
+  languages: []
+  runtimes: []
+  frameworks: []
+  package_managers: []
+  datastores: []
+  messaging: []
+  containers: []
+  workflow_platforms: []
+  ci_cd: []
+  observability: []
+
+architecture:
+  styles: []
+  quality_attributes: []
+  architecture_decisions: []
+  service_boundaries: []
+  failure_modes: []
+  concurrency_model: unknown
+  distributed_systems: unknown
+  deployment_model: unknown
+
+toolchain:
+  build_commands: []
+  test_commands: []
+  lint_commands: []
+  typecheck_commands: []
+  static_analysis_commands: []
+  security_commands: []
+
+capability_evidence:
+  # Use catalogued, detected, configured, verified, unsupported or unknown.
+  # Include exact source paths, versions and runtime evidence for each item.
+  items: []
+
+evidence:
+  inspected_at: null
+  source_paths: []
+  runtime_checks: []
+  confidence: unknown
+  unresolved_questions: []
+
+policy:
+  approved_write_paths: []
+  prohibited_paths: []
+  production_changes_require_human_approval: true
+  dependency_or_runtime_install_requires_approval: true
+  secrets_must_not_be_recorded: true

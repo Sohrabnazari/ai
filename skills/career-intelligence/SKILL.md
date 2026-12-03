@@ -42,6 +42,16 @@ Use this skill when the user is managing their professional profile, evaluating 
 - Convert each gap into a deliverable with tests, evidence, and a review date.
 - Do not upgrade a skill to production-level proficiency based only on tutorials or an unshipped prototype.
 
+### Engineering capability assessment
+
+- Read docs/engineering-capability-evidence-model.md before assessing a developer's technical profile.
+- Use the blank packs/career-intelligence/templates/engineering-capability-assessment.template.md in the private Career Brain; never fill or commit a personal copy in this public repository.
+- Separate programming languages from runtimes, frameworks, libraries, databases, tools, engineering practices, and human languages.
+- Keep person, project, and agent capability records separate.
+- Assess proficiency independently from evidence maturity. Label user statements as self-reported until corroborated; package manifests prove technology presence, not proficiency.
+- Use not_assessed for missing or contradictory evidence. Do not invent numerical ratings or upgrade proficiency from tutorials, titles, or AI-generated summaries.
+- Compare capabilities only with a user-confirmed target role or a real project requirement. Prioritize a small number of proof-oriented gaps with acceptance criteria, tests, independent review, and evidence refs.
+
 ### Job evaluation
 
 - Preserve the original job description and canonical URL.
