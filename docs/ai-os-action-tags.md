@@ -122,6 +122,51 @@ The `capability-builder` skill tells an AI agent how to do all of this end to en
 
 The only built-in limits are three human approval points (publishing, spending money, messaging people or using their accounts) and no secrets in generated files. The builder writes structure; a person or an agent supplies the substance.
 
-### What an AIDA-style bot team adds
+### AIDA-style Bot teams: what the example actually demonstrates
 
-A public catalogue of 25 specialist Grok bots for one creator's content workflow shows the shape worth copying: each bot has a single job, explicit anti-jobs, wake and stay-quiet rules, shared reference files, output rules such as "show the draft and stop", and no posting or scheduling without an explicit yes. A chief-of-staff and a CMO bot hand work to the others one at a time. That is a workflow composed of bots, not one big bot: build each bot with `new bot`, tag the set, and let a coordinating bot or the kit's orchestration hand work between them. The catalogue shows no export feature, and it covers Grok only; the portable definition and provider exports here are the part it lacks.
+The public [AIDA Bot Team catalogue](https://aida-bot-team.vercel.app/) lists 25 specialist Grok Bots across coordination, ideas/research, writing, design/production, publishing and interaction. It exposes 24 Grok Bot template links; one listed Bot has no template link. The page says users must separately connect accounts, tools and reference files. Treat it as a concrete role/instruction catalogue, not a downloadable multi-agent runtime or proof that all integrations are automatically provisioned.
+
+The useful design patterns are:
+
+- **Coordinator and functional owner:** a chief-of-staff Bot monitors usage and coordination; a CMO owns the content workflow and assigns work. The coordinator does not become a second content creator.
+- **One job and anti-jobs per specialist:** idea research, scriptwriting, carousel design, asset discovery, video editing and publishing are separate responsibilities. Each Bot says what it must not do.
+- **Wake and quiet conditions:** specialists are invoked only by a matching request, approved upstream artifact or explicitly enabled routine. They remain quiet outside their remit.
+- **Shared references:** brand voice, content rules and project files are named as inputs. Their actual filesystem/app access is provisioned separately.
+- **Minimal sequential handoffs:** the CMO delegates to one specialist at a time and sends a short brief rather than forwarding the entire conversation.
+- **Approval gates:** idea → writing approval → script approval → asset/edit approval → final review → separate publishing approval. Silence is never approval.
+- **Usage-aware coordination:** the chief-of-staff monitors excessive usage and unnecessary routines. Heavy tasks can be routed to another authorized execution environment.
+
+The public page describes an AIDA-specific setup, including a custom `SendToAgent` handoff instruction. Do not assume that mechanism is a public, portable API. Verify the actual delegation tool exposed by each target host.
+
+Grok's official product documentation separately describes durable personal Bots, a primary Bot that coordinates other Bots, reusable skills and routines, and Team Bots. A Grok Team Bot is a shared Bot with team roles, apps, secrets and files; it is not the same thing as a roster of separate specialist Bots. Grok also recommends creating a focused Bot when a job has a long-lived owner, while keeping the roster small. Sources: [Grok Bots](https://docs.grok.com/grok-bot/bots), [Team Bots](https://docs.grok.com/grok-bot/team-bots), and [Skills and routines](https://docs.grok.com/grok-bot/skills-routines-and-automations).
+
+### Do not run everywhere by default
+
+An action tag is a capability selector, not a global activation switch.
+
+- User/org tags are definitions that can be installed into a specifically selected project or workspace.
+- Project tags and installed files affect only that project/workspace.
+- Installing a tag makes its packs, skills and bot definitions available; it does not launch agents, create provider accounts, connect tools or start routines.
+- Manual invocation for a named task and target is the default.
+- Schedules, event triggers, autonomous/background execution and provider routines remain disabled until explicitly requested, configured, tested and enabled by the owner.
+- If an AI host cannot execute a capability itself, it can still generate the instructions, provider configuration, runbook and deployment plan, or delegate to another authorized agent/runtime that can. It must report the actual limitation and deployment state.
+
+The lifecycle must distinguish: generated → structurally validated → provider-format verified → imported/created in the provider → connected to required tools/accounts → test-run → approved for production → optional routine enabled. A file export is not a deployed Bot; a deployed Bot is not proof of a successful workflow run.
+
+### Team composition contract (future capability)
+
+The current builder creates individual skills, agents and Bots. It does not yet create or orchestrate a multi-Bot team. A future team manifest should define:
+
+- A coordinator, its one responsibility, anti-jobs and escalation path.
+- Specialist members with one job each, allowed tools, project-scoped read/write permissions and expected outputs.
+- An ordered workflow or dependency DAG; sequential delegation by default and parallel execution only for independent tasks.
+- Typed handoff envelopes containing a task brief, source/artifact references, expected output, provenance, status, open questions and approval state.
+- Shared knowledge references and freshness rules without copying private data into public templates.
+- Maximum workers/concurrency, retry limits, idempotency keys, usage/cost budgets, timeouts and stop conditions.
+- Wake/quiet conditions and activation mode; manual by default, scheduled/event modes opt-in.
+- Independent verification and human gates for external writes, publishing, messaging, spending, account use, destructive operations and production deployment.
+- Host capability requirements and explicit unsupported-feature reporting.
+
+For `sohrab.creator.explainer-video`, a coordinator can hand approved artifacts to research, script/storyboard, asset-rights, voice/audio, motion-graphics/editing and independent QA specialists. The user can choose to run it once through a local agent harness, generate a Grok Bot setup, or prepare a ChatGPT/Claude/Codex-compatible setup. These are distinct deployment targets over the same portable action and workflow definition.
+
+Do not generate 25 persistent Bots automatically. Start with one Bot or task-scoped agent and add durable specialist Bots only when separate context, tools, lifecycle or approval boundaries justify them. This keeps cost and maintenance proportional to the actual workflow.

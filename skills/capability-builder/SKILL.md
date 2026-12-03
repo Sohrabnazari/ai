@@ -57,3 +57,35 @@ Run the capability on one small real task and on each golden case. Show the user
 ## Limits
 
 Anything is allowed except what harms people or breaks the law. Three things always need a human: publishing or posting, spending money, and messaging people or using their accounts. Never put secrets or personal data in generated files.
+
+## 8. Build only the execution surface the user asked for
+
+Installing a tag is scoped to the target the user names. Never install a capability into every repository, workspace or provider by default. The normal flow is: inspect target → show plan → get approval to apply → install into that target → report what is available. Installation does not start a Bot, agent, routine or background worker.
+
+Manual invocation is the default. Run an action only when the user or an authorized agent invokes it for a specific task and target. Scheduled, event-triggered and background runs stay disabled unless the owner explicitly asks to enable them, the host supports them, and a safe test has passed.
+
+Distinguish these states in every handoff: generated, structurally checked, provider-format checked, imported/created in the provider, connected to required apps/tools, test-run, approved for production, and routine enabled. Do not call a generated Markdown/TOML export a deployed Bot. If provider deployment needs a UI step or account permission that the agent cannot perform, give the user exact steps and leave the state pending.
+
+## 9. Decide whether this is one Bot or a team
+
+Use one skill or task-scoped agent when the work is a repeatable procedure or a single bounded responsibility. Create a persistent Bot only when it needs an independent long-lived job, context or provider lifecycle. Create a coordinated team only when distinct responsibilities have real handoffs, different tools/permissions, or approval boundaries. Do not create a large roster just because a task has many steps.
+
+AIDA's public Grok Bot catalogue is a useful pattern: a chief-of-staff/CMO coordination layer, narrow specialists, explicit anti-jobs, wake and quiet conditions, shared reference files, one-at-a-time delegation, draft-first handoffs and a separate publishing gate. The catalogue lists 25 Bots across idea/research, writing, design/production, publishing and interaction. It is a role/workflow design example, not evidence that the same runtime or integrations exist in every provider.
+
+For a team, define (the current builder does not yet scaffold this manifest):
+
+- A coordinator with one job: intake, assign, track handoffs, manage budget and report. It must not redo specialist work unless explicitly assigned.
+- Members with one job each, explicit anti-jobs, wake/quiet rules, tools, read/write scope and expected artifacts.
+- A workflow DAG or ordered stages. Sequential delegation is the default; parallel work needs independent inputs and isolated outputs.
+- Minimal handoff envelopes: task/brief, source references, required output, provenance, status, open questions and approval state. Do not forward the entire conversation by default.
+- Shared project references with scoped access; no credentials or private data in public bot definitions.
+- Retry/idempotency rules, concurrency and usage budgets, stop conditions, escalation and partial-completion reporting.
+- Independent QA and human approval gates for publishing, messaging, spending, account use, destructive operations and production deployment.
+
+Use the canonical team definition to generate provider-specific members only where the provider actually supports them. If a host supports only one agent, let that agent execute the same workflow using task-scoped skills/subagents or report the unsupported delegation feature. Never pretend that provider exports create a working team automatically.
+
+## 10. Explainer-video team example
+
+For `sohrab.creator.explainer-video`, a reasonable first composition is a coordinator plus researcher, script/storyboard specialist, asset-rights researcher, voice/audio producer, motion-graphics/editor and independent media reviewer. The coordinator should pass approved artifacts between stages, not broadcast the full brief to everyone. Require approval after the script/storyboard and before publishing. Delivery includes final variants, editable source, subtitles, thumbnail, source/license ledger and QA report. Publishing is a separate action.
+
+The user may ask Brain to run this once using available agents, generate a Grok Bot team, or prepare a ChatGPT/Claude/Codex-compatible setup. These are different deployment modes. Ask for the target only if it cannot be inferred; otherwise generate the portable definition and show the target-specific plan.
