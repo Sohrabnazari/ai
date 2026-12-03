@@ -80,7 +80,8 @@
         "backend-stack-engineering",
         "authentication-authorization-engineering",
         "application-platform-architecture",
-        "polyglot-application-engineering"
+        "polyglot-application-engineering",
+        "loop-harness"
       ],
       "gaps": []
     },
@@ -98,7 +99,8 @@
       "skills": [
         "multi-agent-evaluation",
         "langgraph-orchestration",
-        "dify-workflow-design"
+        "dify-workflow-design",
+        "loop-harness"
       ],
       "gaps": []
     },
