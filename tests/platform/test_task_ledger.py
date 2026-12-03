@@ -104,6 +104,78 @@ class CliTests(unittest.TestCase):
         self.assertNotIn("SECRET", capture.read_text())
         self.assertNotIn("Explore", capture.read_text())
 
+    def hook(self, **payload):
+        return run("hook", "--ledger", self.ledger, stdin=json.dumps(payload))
+
+    def subtasks(self):
+        return json.loads(Path(self.ledger).read_text())["subtasks"]
+
+    def test_subagent_attaches_to_current_task_and_closes(self):
+        run("sync", *self.base)
+        run("start", "B", *self.base)
+        self.hook(hook_event_name="SubagentStart", agent_id="a-1", agent_type="Explore", prompt="SECRET")
+        row = self.subtasks()[0]
+        self.assertEqual((row["task_id"], row["agent"], row["status"], row["kind"]), ("B", "Explore", "running", "subagent"))
+        self.assertIn("1 agent |", run("statusline", "--ledger", self.ledger).stdout)
+        self.hook(hook_event_name="SubagentStop", agent_id="a-1", agent_type="Explore")
+        row = self.subtasks()[0]
+        self.assertEqual(row["status"], "done")
+        self.assertTrue(row["ended_at"])
+        self.assertFalse(run("statusline", "--ledger", self.ledger).stdout.startswith("1 agent"))
+        self.assertNotIn("SECRET", Path(self.ledger).read_text())
+
+    def test_subagent_without_current_task_is_unassigned(self):
+        run("sync", *self.base)
+        self.hook(hook_event_name="SubagentStart", agent_id="a-2", agent_type="Plan")
+        self.assertEqual(self.subtasks()[0]["task_id"], "unassigned")
+
+    def test_stop_without_start_and_duplicate_start(self):
+        run("sync", *self.base)
+        self.hook(hook_event_name="SubagentStop", agent_id="a-3", agent_type="Explore")
+        self.assertEqual((self.subtasks()[0]["status"], len(self.subtasks())), ("done", 1))
+        self.hook(hook_event_name="SubagentStart", agent_id="a-4", agent_type="Explore")
+        self.hook(hook_event_name="SubagentStart", agent_id="a-4", agent_type="Explore")
+        self.assertEqual(len([r for r in self.subtasks() if r["id"] == "a-4"]), 1)
+
+    def test_task_events_become_task_subtasks_with_clipped_subject(self):
+        run("sync", *self.base)
+        run("start", "B", *self.base)
+        self.hook(hook_event_name="TaskCreated", task_id="t9", task_subject="x" * 200, task_description="SECRET DETAIL")
+        row = self.subtasks()[0]
+        self.assertEqual((row["id"], row["kind"], len(row["description"])), ("task:t9", "task", 80))
+        self.hook(hook_event_name="TaskCompleted", task_id="t9", task_subject="x")
+        self.assertEqual(self.subtasks()[0]["status"], "done")
+        self.assertNotIn("SECRET DETAIL", Path(self.ledger).read_text())
+
+    def test_manual_subtask_verbs(self):
+        run("sync", *self.base)
+        r = run("subtask", "start", "B", "Explore", "map", "the", "schemas", *self.base)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.subtasks()[0]["description"], "map the schemas")
+        sub_id = self.subtasks()[0]["id"]
+        self.assertEqual(run("subtask", "done", sub_id, "--failed", *self.base).returncode, 0)
+        self.assertEqual(self.subtasks()[0]["status"], "failed")
+        self.assertNotEqual(run("subtask", "done", "nope", *self.base).returncode, 0)
+        self.assertNotEqual(run("subtask", "start", "ZZ", "Explore", "x", *self.base).returncode, 0)
+        self.assertNotEqual(run("subtask", "start", "B", *self.base).returncode, 0)
+
+    def test_export_joins_task_title_and_track(self):
+        run("sync", *self.base)
+        run("subtask", "start", "B", "Explore", "map", *self.base)
+        run("subtask", "start", "unassigned", "Plan", "loose", *self.base)
+        out = Path(self.dir.name, "out2")
+        self.assertEqual(run("export", "--out", str(out), "--ledger", self.ledger).returncode, 0)
+        rows = {r["agent"]: r for r in json.loads((out / "subtasks.json").read_text())["rows"]}
+        self.assertEqual((rows["Explore"]["task_title"], rows["Explore"]["track_name"]), ("b", "Track"))
+        self.assertEqual(rows["Plan"]["track_name"], "Unassigned")
+        self.assertIsNone(rows["Plan"]["minutes"])
+
+    def test_sync_keeps_subtasks(self):
+        run("sync", *self.base)
+        run("subtask", "start", "B", "Explore", "map", *self.base)
+        run("sync", *self.base)
+        self.assertEqual(len(self.subtasks()), 1)
+
     def test_hook_fails_open(self):
         self.assertEqual(run("hook", "--ledger", self.ledger, stdin="not json").returncode, 0)
         self.assertEqual(run("hook", "--ledger", self.ledger, stdin='{"hook_event_name":"Stop"}').returncode, 0)
