@@ -52,7 +52,7 @@ def fixture(name: str,schema_name: str)->dict[str,Any]:
     return value
 
 def main()->None:
-    policy=fixture("claude-routing-policy.json","model-routing-policy.schema.json")
+    policy=fixture("claude-routing-policy.json","claude-routing-policy.schema.json")
     runtime=fixture("claude-runtime-capabilities.json","claude-runtime-capabilities.schema.json")
     event=fixture("agent-usage-event.json","agent-usage-event.schema.json")
     if policy["provider"]!="claude-code" or policy["execution_mode"]!="subscription": fail("policy must be Claude subscription-only")
@@ -71,7 +71,7 @@ def main()->None:
     if event["measurement_source"]=="claude_code_session" and event.get("measurement_confidence")=="authoritative": fail("session token telemetry cannot claim authoritative account quota")
     for mutate,reason in [(lambda x:x["authentication"].update(api_key_fallback=True),"API-key fallback"),(lambda x:x["safety"].update(max_concurrent_workers=3),"worker concurrency")]:
         bad=json.loads(json.dumps(policy)); mutate(bad)
-        try: validate(bad,load(SCHEMAS/"model-routing-policy.schema.json"))
+        try: validate(bad,load(SCHEMAS/"claude-routing-policy.schema.json"))
         except ValueError: continue
         fail(f"{reason} regression was not rejected")
     print("Validated Phase 11 routing policy, runtime snapshot, usage event, billing boundary, and safety regressions.")

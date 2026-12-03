@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/provider-routing-policy.schema.json",
+  "title": "Model and provider routing policy",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "policy_id",
+    "default_provider_id",
+    "default_auth_mode",
+    "max_external_api_spend_usd",
+    "paid_fallback_requires_approval",
+    "providers",
+    "task_classes",
+    "eligibility_gates",
+    "ranking_signals"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "policy_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "default_provider_id": {
+      "type": "string"
+    },
+    "default_auth_mode": {
+      "enum": [
+        "native_subscription",
+        "oauth",
+        "api_key",
+        "cloud_iam",
+        "gateway"
+      ]
+    },
+    "max_external_api_spend_usd": {
+      "type": "number",
+      "minimum": 0
+    },
+    "paid_fallback_requires_approval": {
+      "type": "boolean"
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "provider_id",
+          "enabled",
+          "auth_mode",
+          "billing_mode",
+          "model_selection"
+        ],
+        "properties": {
+          "provider_id": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "auth_mode": {
+            "enum": [
+              "native_subscription",
+              "oauth",
+              "api_key",
+              "cloud_iam",
+              "gateway"
+            ]
+          },
+          "billing_mode": {
+            "enum": [
+              "subscription",
+              "api_metered",
+              "unknown"
+            ]
+          },
+          "model_selection": {
+            "enum": [
+              "runtime_discovery",
+              "explicit_allowlist"
+            ]
+          },
+          "allowed_task_classes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "task_classes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "eligibility_gates": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "ranking_signals": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "fallback": {
+      "type": "object",
+      "properties": {
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "allow_provider_switch": {
+          "type": "boolean"
+        },
+        "require_checkpoint": {
+          "type": "boolean"
+        },
+        "require_user_approval_for_paid_provider": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

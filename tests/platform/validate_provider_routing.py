@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMAS = {
     "adapter": ROOT / "schemas" / "provider-adapter.schema.json",
-    "routing": ROOT / "schemas" / "model-routing-policy.schema.json",
+    "routing": ROOT / "schemas" / "provider-routing-policy.schema.json",
     "usage": ROOT / "schemas" / "provider-usage-event.schema.json",
     "handoff": ROOT / "schemas" / "provider-handoff.schema.json",
 }
