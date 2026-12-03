@@ -1,157 +1,105 @@
 # Engineering technology and skill coverage map
 
-**Purpose:** map languages, frameworks and engineering tools from the recent work history and discussions to reusable capabilities in this repository. This is a discovery and routing reference, not a claim that every listed technology has a dedicated skill or has been runtime-verified.
+**Purpose:** current routing index for reusable engineering skills and technology guidance in this repository. It distinguishes documentation, runnable examples, installable skills, and production-ready templates. This is not a claim that every technology is installed or runtime-verified in a target application.
 
-## Evidence levels
+## Evidence model
 
-Use explicit evidence labels in project profiles:
+Use the following independent evidence states:
 
-| Label | Meaning |
+| State | Meaning |
 |---|---|
-| `declared` | Present in a project manifest, lockfile or tool configuration |
-| `observed-in-source` | Imports, source code or configuration demonstrate actual use |
-| `runtime-verified` | An executable check confirms the capability in the target environment |
-| `work-history-described` | Described as used in earlier work, but not inspected in the current repository |
-| `design-discussed` | Appeared in an architecture discussion or proposed design |
+| `detected` | Relevant file, runtime, or configuration was found |
+| `declared` | Dependency/tool appears in a manifest or configuration |
+| `used` | Source code imports or invokes it |
+| `configured` | Build, test, lint, CI, or runtime configuration uses it |
+| `tested` | A relevant check actually ran successfully |
+| `runtime-verified` | Behavior was exercised in the target environment |
 | `documented` | Reusable guidance exists in this repository |
-| `pending-pr` | A branch/PR contains the capability but it is not merged |
-| `not-yet-specialized` | Generic guidance exists, but no dedicated framework skill exists |
+| `candidate` | Plausible option, not adopted or verified |
+| `unknown` | Evidence is insufficient |
 
-A package in `package.json` proves declaration only. It does not prove that the package is imported, configured correctly, secure, compatible with the runtime, or covered by tests. A prior work-history item does not prove that a technology is present in a new project.
+A skill being registered proves that reusable instructions are available. It does not prove that the target project has the technology installed, that an agent can execute it, or that a generated application is production-ready.
 
-## Technology inventory
+## Canonical skill ownership
 
-### Languages and runtimes
-
-| Technology | Evidence from the discussions and supplied material | Reusable support |
+| Skill | Owns | Use when |
 |---|---|---|
-| JavaScript | Current frontend stack and earlier frontend work | React frontend skill and frontend workflow |
-| TypeScript | Current frontend stack, Nx workspace and backend design discussions | React frontend skill; Hono/Bun skill in pending PR |
-| Node.js | Runtime constraint and tooling in the supplied frontend manifest; prior backend work | Generic frontend and Production Engineering guidance |
-| Bun | Backend architecture discussion and Hono/Bun blueprint | Hono/Bun skill in [PR #202](https://github.com/Sohrabnazari/ai/pull/202), draft and not merged |
-| PHP | Earlier freelance/backend work | Generic backend roles; no dedicated PHP skill |
-| Python | Repository validation and automation scripts | Internal template tooling; not a user-project framework profile |
+| `application-platform-architecture` | Product archetype selection, capability composition, bounded contexts, deployment boundaries and implementation planning | New product, broad idea inventory, reusable backend/BaaS, architecture planning |
+| `technology-stack-discovery` | Repository stack inspection and evidence classification | Before technology selection, migrations, onboarding or compatibility review |
+| `polyglot-application-engineering` | Go, PHP, JavaScript/TypeScript, legacy frameworks, RabbitMQ, concurrency, distributed systems, Docker and DevOps playbooks | Cross-stack implementation or systems work |
+| `backend-stack-engineering` | TypeScript service stack and backend implementation routing | Relevant TypeScript/Node backend work |
+| `hono-bun-microservices` | Hono/Bun service architecture, RPC, PostgreSQL, Redis, TLS, containers and observability | Hono/Bun stack is detected or approved |
+| `authentication-authorization-engineering` | Identity, OAuth/OIDC, JWT/opaque tokens, sessions, refresh lifecycle and authorization models | Authentication, authorization or service identity work |
+| `nestjs-bullmq-background-processing` | NestJS/BullMQ producers, workers, job contracts and failure handling | NestJS background jobs or batch processing |
+| `laravel-database-performance` | Laravel database performance and query guidance | Laravel database profiling/optimization |
+| `subscription-orchestration` | Subscription lifecycle and entitlements | SaaS billing/subscription workflows |
+| `react-frontend-engineering` | React/TypeScript frontend, optional Next.js/Nx adapters and frontend quality | React/Next.js UI or frontend architecture |
+| `realtime-frontend-engineering` | Browser SSE/EventSource and frontend connection ownership | SSE-driven browser updates |
+| `performance-engineering` | Workload design, load testing and evidence-based performance analysis | Capacity, latency, throughput or load testing |
+| `media-production` | Media workflow, FFmpeg and media evidence | Media inspection/processing |
+| `architecture-learning-lab` | Architecture education and comparable reference implementations | Learn/compare architecture styles or safely refactor legacy examples |
+| `review-loop` | Independent review, verification evidence and completion gates | Any implementation requiring review and proof |
 
-### Frontend frameworks and architecture
+Production Engineering remains the owner of reusable backend, QA, security, DevOps, SRE, architecture and release roles. Do not create one permanent agent or one skill per language or library.
 
-| Technology | Evidence | Reusable support |
+## Language and framework coverage
+
+| Language / framework | Repository support | What this does not prove |
 |---|---|---|
-| React | Current and previous frontend work | `react-frontend-engineering` is registered and available |
-| Next.js | Supplied frontend manifest and recent application work | Next.js adapter guidance added to the React skill by this proposal |
-| Nx | Supplied monorepo manifest and workspace workflows | Nx adapter guidance added to the React skill by this proposal |
-| Redux Toolkit | Described in earlier DariaTech work; not present in the supplied Core Banking package manifest | Generic React guidance; do not assume it in the current application |
-| Tailwind CSS | Described in earlier DariaTech work; not present in the supplied Core Banking package manifest | Generic styling guidance; do not assume it in the current application |
-| NestJS | Earlier architecture and project-idea discussions | Generic Production Engineering backend roles; no dedicated skill yet |
-| Hono | Backend design discussions | Hono/Bun skill and blueprint in draft PR #202 |
+| JavaScript / TypeScript / Node.js | React frontend skill; backend-stack guidance; Fastify/TypeScript Architecture Learning Lab reference; NestJS and Hono/Bun specialist guidance | No single universal backend starter or every-runtime compatibility |
+| Bun / Hono | Registered `hono-bun-microservices` skill and Production Engineering reference | Not proof that every Node package, gRPC library or Alpine image works under Bun |
+| NestJS | NestJS backend guidance and `nestjs-bullmq-background-processing` skill | Not a generated, tested NestJS project template |
+| React / Next.js / Nx | Registered React skill with Next.js/Nx adapters and technology-profile template | Not proof that a particular target repository uses the same versions or plugins |
+| PHP / Laravel / Yii2 / Phalcon | Polyglot playbooks; Laravel database performance skill | Not a production-ready PHP/Laravel starter or proof of compatibility across framework generations |
+| Go | Polyglot engineering playbook | Not a Go service generator or verified deployment profile |
+| AngularJS 1.x | Legacy maintenance guidance in polyglot capability | Not modern Angular support; migrations require explicit approval |
+| Python | Repository automation/validation scripts | Not a general-purpose FastAPI/Django application profile |
+| Java/Kotlin, C#/.NET, Rust, Ruby, Elixir | Candidate vocabulary only unless a target project supplies evidence | No dedicated reusable implementation profile is claimed |
 
-### Frontend libraries and tooling
+For detailed libraries, package managers, build tools, testing tools and frontend technologies, use [the technology capability catalog](frontend-engineering/technology-capability-catalog.md). For application-service support and maturity, use [the application technology support matrix](application-technology-support-matrix.md).
 
-| Area | Technologies identified | Agent guidance |
+## Infrastructure, integration and engineering disciplines
+
+| Area | Reusable guidance | Limit |
 |---|---|---|
-| Server state and HTTP | TanStack Query, Axios, REST APIs | Inspect query keys, cache invalidation, API boundaries and error handling |
-| Client state | React Context, reducers, use-immer | Keep state near consumers; avoid introducing another store without need |
-| UI and styling | Ant Design, styled-components, Stylis RTL, normalize.css | Reuse the target design system; inspect React/framework compatibility |
-| Forms and validation | Zod, antd-zod, Ant Design Forms | Inspect current form and schema conventions; do not invent a new form library |
-| Localization | i18next, react-i18next, Persian/English, Jalali date handling, RTL | Preserve locale keys, date semantics, formatting and RTL behavior |
-| Interaction | DnD Kit, drag-and-drop sortable tables | Verify keyboard and accessibility behavior as well as pointer interactions |
-| Data visualization and media | Recharts, Lottie React, Sharp | Use only where the feature requires them |
-| Testing | Jest, React Testing Library, Playwright, Storybook, Chromatic; Selenium in earlier work | Use configured project scripts and test critical user behavior |
-| Build and quality | Nx, SWC, Babel, ESLint, Prettier, Husky, lint-staged, Commitlint | Discover actual versions, targets, package manager and CI commands |
-| Security and API documentation | JOSE, CryptoJS, secure storage libraries, Redoc | Dependency presence is not a security review; verify usage and server-side enforcement |
+| PostgreSQL / migrations | Architecture Lab reference, Hono/Bun and backend stack guidance | No universal database adapter or service starter |
+| Redis | Cache/session/rate-limit/queue guidance in backend skills | Redis is optional; it is not the source of truth for durable business records |
+| RabbitMQ / AMQP | Polyglot capability matrix: acknowledgements, retries, DLX, idempotency, outbox/inbox | No broker runtime deployed by the skill |
+| gRPC / Protobuf | Hono/Bun and backend stack guidance | Verify target runtime/library compatibility and contracts |
+| Docker / Compose / DevOps | Production Engineering and polyglot playbooks | Guidance is not proof of a production image/deployment |
+| CI/CD / observability | Production Engineering policies; Prometheus/OpenTelemetry guidance in stack references | Must be verified in the target repository and environment |
+| Identity/security | Authentication and authorization skill; shared security policies | No authentication service or security certification is implied |
+| Billing/subscriptions | Subscription orchestration skill and capability catalog | No payment gateway or billing runtime is implemented by the skill |
+| Real-time | SSE/EventSource frontend skill; relevant backend stack references | No universal WebSocket/chat platform or durable event bus is provided |
+| Performance | Performance engineering skill and load-testing guide | Tools are not installed and benchmarks are not run automatically |
+| Media | Media Production skill and Node/FFmpeg/Docker execution specification | No FFmpeg runtime is installed by the documentation |
 
-### Backend, data and operations
+## Application-domain capability coverage
 
-| Technology | Evidence | Reusable support |
-|---|---|---|
-| Laravel | Earlier PHP backend work | Generic backend role only; no dedicated Laravel skill |
-| PostgreSQL | Microservices architecture discussions | Hono/Bun blueprint in draft PR #202 |
-| Redis | Microservices, rate limiting and cache discussions | Hono/Bun blueprint in draft PR #202 |
-| gRPC / Protobuf | Service-to-service communication discussions | Hono/Bun blueprint in draft PR #202; runtime compatibility must be proven |
-| Docker / Docker Compose | Earlier engineering work and backend architecture | Generic Production Engineering guidance; Hono-specific guidance in PR #202 |
-| Prometheus / OpenTelemetry | Proposed backend observability design | Documented in Hono/Bun blueprint in PR #202; not runtime-verified |
-| REST APIs | Current frontend integration and backend work | Generic API integration guidance and frontend skill |
+The [application capability catalog](application-capability-catalog.md) is the canonical domain taxonomy. It documents reusable modules for identity, tenancy, billing, commerce, content, communication, real-time collaboration, booking, community, discovery, media, productivity, marketplaces, workforce, finance, integration and platform operations.
 
-## Existing reusable capabilities
+These are **documented capability boundaries**, not implemented services. The repository does not yet provide a complete reusable runtime for authentication, payments, CMS, chat, booking, e-commerce, forum, marketplace or other listed application archetypes.
 
-| Capability | Current state | What it should own |
-|---|---|---|
-| `frontend-workflow` | Available | Ticket-based frontend execution, worktrees, agent workflow and validation |
-| `react-frontend-engineering` | Available; extended by the associated frontend technology-profile PR | React/TypeScript engineering, optional Next.js/Nx adapters, project stack discovery and quality guidance |
-| `production-engineering` | Existing generic capability pack | Backend/frontend specialist roles, lifecycle, security, testing, release and operations |
-| `hono-bun-microservices` | Draft PR #202 | Hono/Bun-specific service architecture, RPC, PostgreSQL, Redis, TLS, containers and observability |
-| `review-loop` | Available | Independent review, evidence and completion gates |
+## Agent routing procedure
 
-## Known specialization gaps
+1. Load `application-platform-architecture` for product-to-capability composition and architecture planning.
+2. Load `technology-stack-discovery` to inspect the actual target repository.
+3. Select only relevant specialist skills from the ownership table above.
+4. Verify exact versions, package manager, runtime, tests, CI and deployment configuration.
+5. If no specialist skill exists, use Production Engineering roles and official version-matched documentation; record the gap rather than inventing framework behavior.
+6. Keep project-specific profiles, ADRs, endpoints, source and secrets in the owning application repository or its registered Project Brain.
+7. Require human approval for consequential architecture, data, payment/security, permissions and deployment decisions.
+8. Require independent review and actual test evidence before claiming completion.
 
-1. **NestJS:** no dedicated skill was found. Use the existing backend roles and generic architecture guidance until a concrete NestJS repository justifies a framework adapter.
-2. **Laravel/PHP:** no dedicated skill was found. Use the existing backend roles; create a Laravel-specific skill only when a real target project and its Laravel/PHP versions, Composer setup, ORM, queue, authorization and testing conventions have been inspected.
-3. **Next.js/Nx:** the React skill is the correct existing owner. Add framework/workspace adapters rather than creating duplicate React, Next.js and Nx skills.
-4. **Individual libraries:** do not create a separate skill for every UI, query, validation or test library. Record them in the project profile and load the relevant guidance from the owning framework skill.
+## Benefits for AI-native engineering
 
-## Agent routing rules
+- Product ideas are translated into reusable capabilities instead of duplicated applications.
+- Skill routing follows repository evidence and explicit ownership rather than broad keyword matching.
+- Agents reuse specialist playbooks while avoiding overlapping registries, skills and permanent agent roles.
+- Language/framework support is reported honestly: documented guidance is distinct from runnable templates and runtime verification.
+- Architecture plans become executable through bounded phases, file ownership, dependencies, acceptance criteria and rollback.
+- Human oversight and independent verification remain part of the lifecycle.
 
-1. Inspect the target repository before choosing a skill. Read its project instructions, manifests, lockfiles, source, CI and architecture docs.
-2. Create/update a project technology profile when the task spans architecture, onboarding, a cross-cutting migration or multiple agents. Use the template bundled with `react-frontend-engineering` or the target project's existing project-profile template.
-3. Match the base language/framework skill first, then add only relevant toolchain guidance. A React + Next.js + Nx project uses the React skill with Next/Nx adapters; it does not need three competing frontend skills.
-4. If a technology has only been discussed or proposed, mark it `design-discussed` or `planned`; do not treat it as installed or verified.
-5. If no specialized skill exists, use the generic Production Engineering role, inspect official documentation for the installed version, and state the missing coverage. Do not fabricate framework conventions.
-6. Keep generated profiles, exact dependency versions, internal endpoints, project names, business rules and private source details inside the owning project repository or its explicitly registered Project Brain.
+## Maintenance rule
 
-## Benefits for AI-native software engineering
-
-- **More accurate skill routing:** agents select guidance from the real stack instead of guessing from job titles or old conversations.
-- **Lower hallucination risk:** declared, observed and runtime-verified capabilities are separate evidence states.
-- **Version-aware implementation:** agents inspect installed framework versions and use matching documentation before applying version-sensitive APIs.
-- **Consistent quality gates:** tests, lint, type-check, build and E2E commands come from the target repository rather than generic assumptions.
-- **Safer parallel work:** Nx project boundaries and explicit file ownership help agents avoid overlapping changes.
-- **Reusable knowledge without project leakage:** generic standards stay in this repository while project-specific profiles remain with their owning projects.
-- **Better maintenance:** framework adapters extend existing skills instead of creating one overlapping skill per library.
-
-## Future implementation sequence
-
-1. Review and merge the existing React standards extension PR after owner review.
-2. Review and merge the existing Hono/Bun skill PR #202 separately; its branch is already open as a draft.
-3. Pilot the technology-profile template in one non-production or bounded project task and compare its accuracy with manual repository discovery.
-4. Add NestJS or Laravel adapters only when a concrete target repository, version baseline, representative workflows and tests are available.
-5. Promote repeated, verified project learnings into generic skills only after removing project-specific code, private data and business details.
-
-**Implementation boundary:** this map and the associated React changes are documentation and skill-instruction changes. They do not add framework runtimes, dependencies, code generators, project-specific configurations or application implementations.
-
-## Additional frontend platform coverage
-
-The following library families should be recognized by the reusable React/Next.js/Nx guidance. They are examples from a supplied enterprise frontend dependency inventory, not mandatory defaults for every project and not proof of source usage or runtime correctness.
-
-| Concern | Technologies to recognize | Agent implementation guidance |
-|---|---|---|
-| React and Next.js integration | React, React DOM, Next.js, @ant-design/nextjs-registry, React-version compatibility patches | Inspect installed React/Next.js majors, rendering mode, hydration behavior and framework integration before changing providers or registries. |
-| Nx workspace plugins | Nx, @nx/next, @nx/react, @nx/js, @nx/web, @nx/jest, @nx/playwright, @nx/storybook, @nx/eslint | Inspect the complete Nx plugin version matrix, workspace graph, executors and targets. Mixed plugin majors/minors are a compatibility signal to investigate, not automatic proof of a defect. |
-| Component system and styling | Ant Design, styled-components, Stylis, stylis-plugin-rtl, normalize.css, Ant Design theme configuration | Preserve the existing design system, SSR integration, theme tokens and RTL behavior. Avoid adding a second component or styling system for isolated features. |
-| Server-state and HTTP | TanStack Query, Axios, React Query Devtools | Keep API transport, query keys, invalidation, cancellation, retries, pagination and error mapping consistent. Do not create parallel caches or API clients without a clear boundary. |
-| Client state | React Context, reducers, use-immer | Use Context for scoped dependency/state sharing and immutable updates where justified. Do not assume Redux or introduce another global store by default. |
-| Forms and runtime validation | Ant Design Forms, Zod, antd-zod | Keep schema validation aligned with form behavior, API contracts and domain invariants. Test invalid, boundary and edit-mode states. |
-| Drag and drop | @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/modifiers, @dnd-kit/utilities, @dnd-kit/accessibility | Validate keyboard interaction, screen-reader announcements, collision behavior, touch/pointer behavior and stable ordering; pointer-only drag tests are insufficient. |
-| Localization, dates and formatting | i18next, react-i18next, Day.js, Jalali Day.js plugin, react-number-format | Preserve locale keys, Persian/English behavior, Jalali calendar semantics, timezone boundaries and currency/number formatting at UI and API boundaries. |
-| Visualization and media | Recharts, Lottie React, Sharp | Keep chart data transformations testable; use Sharp in the appropriate server/build environment and verify supported image formats and deployment constraints. |
-| Security-sensitive utilities | JOSE, CryptoJS, react-secure-storage | Inspect actual cryptographic and token flows. Prefer maintained, platform-appropriate primitives; never treat client-side storage or encryption as a substitute for server-side authorization and key management. |
-| Request context | request-ip | Use only in the correct server-side boundary; configure trusted proxies explicitly and do not treat arbitrary forwarded headers as authenticated identity. |
-| API documentation | Redoc | Treat generated API documentation as a view of the authoritative OpenAPI contract; validate that the contract matches actual backend behavior. |
-| Component development and visual review | Storybook, Storybook test runner, Chromatic | Use stories for meaningful component states and visual regression where configured. A Storybook dependency alone does not prove stories or Chromatic CI are active. |
-| Automated testing | Jest, jest-environment-jsdom, React Testing Library, Playwright, Selenium (earlier work) | Select the test runner already configured by the target project. Keep unit/component, integration and E2E evidence distinct. |
-| Compiler and transpilation | SWC, Babel, TypeScript | Inspect the actual compiler pipeline and plugins before changing transforms. Avoid overlapping transpilation stages without a demonstrated requirement. |
-| Code quality and Git hooks | ESLint, TypeScript ESLint, eslint-plugin-react, eslint-plugin-react-hooks, eslint-plugin-jsx-a11y, Prettier, Husky, lint-staged, Commitlint | Reuse the repository's configured lint/format/commit hooks and validate the real scripts; do not invent commands from tool names. |
-| Build/runtime assets | Node.js, Sharp, tslib, core-js | Verify Node engines, native module compatibility, polyfill requirements and production build behavior. Do not assume every transitive dependency needs direct configuration. |
-
-### Manifest-to-implementation evidence rule
-
-When a project provides a dependency manifest, agents should record each package under declared first. Promote it to observed-in-source only after locating real imports/configuration and to runtime-verified only after executing an appropriate check. The project profile should also capture:
-
-- the declared package manager and lockfile authority;
-- runtime and compiler constraints;
-- framework and Nx plugin compatibility;
-- actual scripts for development, build, lint, unit tests, E2E and Storybook;
-- whether browser-only, server-only, build-time and shared packages are placed in the correct execution boundary;
-- accessibility and RTL behavior demonstrated by source/tests, not inferred from dependency names.
-
-For example, if a manifest declares a newer Next.js/React combination alongside framework integration packages, inspect official compatibility guidance and actual SSR/hydration behavior. If Nx plugins span different version lines, verify the supported matrix and run configured workspace checks before proposing alignment. Do not mass-upgrade dependencies merely to make version numbers look uniform.
-
-This additional coverage belongs in the existing react-frontend-engineering skill and its technology profile. It does not justify one skill per package, a duplicate technology registry, or copying an application's manifest into the generic template.
+Update this map whenever a skill or capability is added, renamed, deprecated or materially expanded. Reconcile merged PRs against `main`; never leave a merged PR labelled pending or describe a registered skill as an unavailable capability. Keep detailed technology inventories in their canonical catalog and link to them rather than copying them here.
