@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_version": "1.0.0",
+  "registry_id": "routing-efficiency-example-v1",
+  "status": "synthetic_example",
+  "status_note": "Synthetic example for offline contract tests. Operator must verify provider capabilities, entitlements, billing and the allowance figure from a supported source before any use.",
+  "tiers": ["lightweight", "standard", "advanced"],
+  "classification": {
+    "kinds": {
+      "exploration": "lightweight",
+      "documentation": "lightweight",
+      "mechanical_refactor": "lightweight",
+      "ui_component": "standard",
+      "integration": "standard",
+      "multi_module": "standard",
+      "review": "standard",
+      "architecture": "advanced"
+    },
+    "size_bump_steps": {"xs": 0, "s": 0, "m": 0, "l": 1},
+    "context_bump_threshold_tokens": 100000
+  },
+  "providers": [
+    {
+      "id": "claude-code",
+      "billing_mode": "subscription",
+      "entitlement": "verified",
+      "capability_verified": true,
+      "models": [
+        {"alias": "haiku", "tier": "lightweight", "cost_rank": 1, "context_limit_tokens": 200000, "write_capable": true, "verified": true},
+        {"alias": "sonnet", "tier": "standard", "cost_rank": 2, "context_limit_tokens": 200000, "write_capable": true, "verified": true},
+        {"alias": "opus", "tier": "advanced", "cost_rank": 3, "context_limit_tokens": 200000, "write_capable": true, "verified": true}
+      ]
+    },
+    {
+      "id": "alt-api-example",
+      "billing_mode": "api_metered",
+      "entitlement": "unknown",
+      "capability_verified": false,
+      "models": [
+        {"alias": "alt-small", "tier": "lightweight", "cost_rank": 0, "context_limit_tokens": 128000, "write_capable": true, "verified": true},
+        {"alias": "alt-large", "tier": "advanced", "cost_rank": 4, "context_limit_tokens": 256000, "write_capable": true, "verified": false}
+      ]
+    }
+  ],
+  "allowance": {
+    "window_id": "example-weekly-window",
+    "provider": "claude-code",
+    "billing_mode": "subscription",
+    "window_start": "2026-12-01T00:00:00Z",
+    "window_end": "2026-12-08T00:00:00Z",
+    "total_allowance": 5000000,
+    "unit": "weighted_tokens",
+    "observed_at": "2026-12-03T09:00:00Z",
+    "source": "operator_attestation",
+    "confidence": "operator_attested",
+    "weights": {"input_tokens": 1, "output_tokens": 1, "cache_read_tokens": 1, "cache_write_tokens": 1},
+    "warn_utilization": 0.75,
+    "block_utilization": 0.9,
+    "max_observation_age_hours": 24
+  },
+  "cache_policy": {
+    "ttl_seconds": 300,
+    "compact_at_tokens": 120000,
+    "clear_at_tokens": 180000,
+    "source": "operator_assumption_unverified"
+  },
+  "concurrency": {"hard_max": 3, "default_source": "registry/claude-routing-policy.json safety.max_concurrent_workers"}
+}

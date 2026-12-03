@@ -1,0 +1,24 @@
+{
+  "id": "learning-verify-before-merge",
+  "version": 1,
+  "supersedes": null,
+  "scope": "global",
+  "project_id": "project-alpha",
+  "state": "promoted",
+  "proposer": "agent-learner",
+  "title": "Run schema validation before merging contract changes",
+  "content": "Run schema validation before merging any contract change.",
+  "content_hash": "644e006cc8897a768930fdd9fd0b90bff10ad7568d68c6d1c6e85994ee27f288",
+  "source_refs": [
+    {
+      "id": "brain-taxonomy-trust-lifecycle",
+      "digest": "ffca24b9a8cc462f2725881339cfa99a686ceffd5115266bdf806c0eabda25c4"
+    }
+  ],
+  "sensitivity": "public",
+  "redaction_checked": true,
+  "reviewer": "human-reviewer-1",
+  "review_reason": "Generic engineering rule with a traceable source; no project data.",
+  "decided_at": "2026-12-03T11:00:00Z",
+  "created_at": "2026-12-03T10:30:00Z"
+}

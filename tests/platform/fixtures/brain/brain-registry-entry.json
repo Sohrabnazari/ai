@@ -1,0 +1,16 @@
+{
+  "kind": "skill",
+  "name": "contract-review",
+  "version": "1.2.0",
+  "content_hash": "644e006cc8897a768930fdd9fd0b90bff10ad7568d68c6d1c6e85994ee27f288",
+  "supersedes": "1.1.0",
+  "dependencies": [
+    {
+      "kind": "template",
+      "name": "review-checklist",
+      "version": "2.0.0"
+    }
+  ],
+  "registered_by": "human-maintainer-1",
+  "registered_at": "2026-12-03T12:00:00Z"
+}

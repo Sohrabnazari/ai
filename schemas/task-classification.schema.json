@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/task-classification.schema.json",
+  "title": "Task classification and provider/model route decision (R19)",
+  "description": "Output of tools/routing_efficiency_contracts.py route_task. A blocked decision is valid output and carries rejected candidates with reasons.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "decision", "classification", "provider_id", "model", "billing_mode", "matched_rules", "rejected_candidates", "eligible_count", "explanation"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "decision": { "enum": ["routed", "blocked"] },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "size", "risk", "needs_write", "context_size", "tier"],
+      "properties": {
+        "kind": { "enum": ["exploration", "documentation", "mechanical_refactor", "ui_component", "integration", "multi_module", "review", "architecture"] },
+        "size": { "enum": ["xs", "s", "m", "l"] },
+        "risk": { "enum": ["low", "medium", "high", "critical"] },
+        "needs_write": { "type": "boolean" },
+        "context_size": { "type": "integer", "minimum": 0 },
+        "tier": { "enum": ["lightweight", "standard", "advanced"] }
+      }
+    },
+    "provider_id": { "type": ["string", "null"], "minLength": 1 },
+    "model": { "type": ["string", "null"], "minLength": 1 },
+    "billing_mode": { "type": ["string", "null"] },
+    "matched_rules": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "rejected_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["provider_id", "model", "reason"],
+        "properties": {
+          "provider_id": { "type": "string", "minLength": 1 },
+          "model": { "type": "string", "minLength": 1 },
+          "reason": { "enum": ["billing_unknown", "api_billing_not_allowed", "entitlement_unknown", "entitlement_denied", "capability_unverified", "tier_below_required", "context_too_small", "write_not_supported"] }
+        }
+      }
+    },
+    "eligible_count": { "type": "integer", "minimum": 0 },
+    "explanation": { "type": "string", "minLength": 1 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "decision": { "const": "routed" } } },
+      "then": { "properties": { "provider_id": { "type": "string" }, "model": { "type": "string" }, "billing_mode": { "type": "string" } } }
+    },
+    {
+      "if": { "properties": { "decision": { "const": "blocked" } } },
+      "then": { "properties": { "provider_id": { "type": "null" }, "model": { "type": "null" }, "billing_mode": { "type": "null" }, "eligible_count": { "const": 0 } } }
+    }
+  ]
+}

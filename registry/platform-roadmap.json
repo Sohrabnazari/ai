@@ -108,22 +108,26 @@
         {
           "id": "B5",
           "title": "Project Brain contract and isolation",
-          "state": "planned"
+          "state": "merged",
+          "evidence": "PR #227"
         },
         {
           "id": "B6",
           "title": "Reviewed knowledge harvesting and promotion",
-          "state": "planned"
+          "state": "merged",
+          "evidence": "PR #227"
         },
         {
           "id": "B7",
           "title": "Versioned skill, agent, and template registries",
-          "state": "planned"
+          "state": "merged",
+          "evidence": "PR #227"
         },
         {
           "id": "B8",
           "title": "Backup, export, retention, and deletion lifecycle",
-          "state": "planned"
+          "state": "merged",
+          "evidence": "PR #227"
         }
       ]
     },
@@ -277,28 +281,31 @@
         {
           "id": "W4",
           "title": "Scope-safe context compiler contract",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "B2",
             "B4"
-          ]
+          ],
+          "evidence": "PR #227"
         },
         {
           "id": "W5",
           "title": "Provider-neutral workflow catalog",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "F2",
             "F3"
-          ]
+          ],
+          "evidence": "PR #227"
         },
         {
           "id": "W6",
           "title": "Provider compatibility and version registry",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "F3"
-          ]
+          ],
+          "evidence": "PR #227"
         },
         {
           "id": "W7",
@@ -629,40 +636,44 @@
         {
           "id": "C12",
           "title": "Usage ingestion and subscription allowance reconciliation",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "C11"
-          ]
+          ],
+          "evidence": "PR #227"
         },
         {
           "id": "C13",
           "title": "Explainable Claude model routing",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "C11",
             "A2",
             "G6",
             "I6"
-          ]
+          ],
+          "evidence": "PR #227"
         },
         {
           "id": "C14",
           "title": "Context and prompt-cache optimization",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "C11",
             "A4"
-          ]
+          ],
+          "evidence": "PR #227"
         },
         {
           "id": "C15",
           "title": "Claude subagent orchestration and worktree concurrency",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "C11",
             "E3",
             "H0"
-          ]
+          ],
+          "evidence": "PR #227"
         },
         {
           "id": "C16",
@@ -712,13 +723,14 @@
         {
           "id": "R19",
           "title": "Task classification and intelligent provider/model routing",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "R18",
             "A2",
             "G6",
             "I6"
-          ]
+          ],
+          "evidence": "PR #227"
         },
         {
           "id": "R20",
@@ -1651,9 +1663,9 @@
     }
   ],
   "state_counts": {
-    "merged": 28,
+    "merged": 40,
     "in_progress": 72,
-    "planned": 69,
+    "planned": 57,
     "complete": 3,
     "draft_pr": 5
   }

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Project Brain descriptor and read grants (B5)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "scope", "project_id", "owner", "grants", "created_at"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"},
+    "scope": {"const": "project"},
+    "project_id": {"type": "string", "minLength": 1},
+    "owner": {"type": "string", "minLength": 1},
+    "grants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["grantee_project_id", "access", "granted_by", "granted_at"],
+        "properties": {
+          "grantee_project_id": {"type": "string", "minLength": 1},
+          "access": {"const": "read"},
+          "granted_by": {"type": "string", "minLength": 1},
+          "granted_at": {"type": "string"}
+        }
+      }
+    },
+    "created_at": {"type": "string"}
+  }
+}

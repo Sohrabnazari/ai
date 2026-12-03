@@ -1,0 +1,12 @@
+{
+  "id": "brain-retention-default",
+  "version": 1,
+  "classes": [
+    {"record_class": "source_record", "retention_days": 1825},
+    {"record_class": "raw_import", "retention_days": 365},
+    {"record_class": "project_learning", "retention_days": 1095},
+    {"record_class": "promoted_knowledge", "retention_days": null},
+    {"record_class": "audit_event", "retention_days": null},
+    {"record_class": "registry_entry", "retention_days": null}
+  ]
+}

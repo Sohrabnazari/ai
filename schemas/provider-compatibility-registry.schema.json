@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/provider-compatibility-registry.schema.json",
+  "title": "Provider compatibility and version registry (W6)",
+  "description": "Records, per provider and CLI version range, which neutral capabilities are supported and on what evidence. unverified means unsupported for lookup. A capability can be supported only with documented or observed evidence and a non-empty evidence_ref; the semantic rule is also enforced by check_compat_registry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "registry_id", "providers"],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "registry_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,63}$"
+    },
+    "principle": {
+      "type": "string"
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["provider", "version_range", "capabilities"],
+        "properties": {
+          "provider": {
+            "enum": ["claude", "codex", "cursor", "gemini", "grok"]
+          },
+          "version_range": {
+            "type": "string",
+            "pattern": "^\\s*(>=|<=|==|>|<)?[0-9]+\\.[0-9]+\\.[0-9]+(\\s*,\\s*(>=|<=|==|>|<)?[0-9]+\\.[0-9]+\\.[0-9]+)*\\s*$",
+            "description": "Comma-separated comparators on X.Y.Z versions, for example '>=1.0.0,<2.0.0'."
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["capability", "support", "evidence_level", "evidence_ref"],
+              "properties": {
+                "capability": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+                },
+                "support": {
+                  "enum": ["supported", "unsupported"]
+                },
+                "evidence_level": {
+                  "enum": ["documented", "observed", "unverified"]
+                },
+                "evidence_ref": {
+                  "type": ["string", "null"],
+                  "minLength": 1,
+                  "description": "Repository path or official source that backs the claim. Required for supported."
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "support": {
+                        "const": "supported"
+                      }
+                    },
+                    "required": ["support"]
+                  },
+                  "then": {
+                    "properties": {
+                      "evidence_level": {
+                        "enum": ["documented", "observed"]
+                      },
+                      "evidence_ref": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

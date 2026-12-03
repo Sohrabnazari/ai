@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Brain retention policy by record class (B8)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "classes"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"},
+    "version": {"type": "integer", "minimum": 1},
+    "classes": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["record_class", "retention_days"],
+        "properties": {
+          "record_class": {"enum": ["source_record", "raw_import", "project_learning", "promoted_knowledge",
+                                    "audit_event", "registry_entry"]},
+          "retention_days": {"type": ["integer", "null"], "minimum": 1}
+        }
+      }
+    }
+  }
+}
