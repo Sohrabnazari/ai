@@ -118,7 +118,7 @@ Telemetry in the Claude example: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`,
 ```bash
 npx skills add Sohrabnazari/ai --skill frontend-workflow -y -a claude-code
 npx skills add Sohrabnazari/ai --skill review-loop -y -a claude-code
-npx skills add Sohrabnazari/ai --skill performance-engineering -y -a claude-code
+npx skills add Sohrabnazari/ai --skill realtime-frontend-engineering -y -a claude-code
 ```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
@@ -141,15 +141,11 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/review-loop/software-engineering-plan.md` | The ten engineering steps, the completion contract, and the review rounds, copied to `tickets/software-engineering-plan.md` when the project has no plan yet. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
 
-## Performance engineering
-
-- [Performance engineering and HTTP load testing](docs/performance-engineering-and-load-testing.md)
-- Installable skill: `npx skills add Sohrabnazari/ai --skill performance-engineering -y -a claude-code`
-
 ## AI Native Software Engineering platform
 
 The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
+- [Real-time frontend SSE and EventSource engineering](docs/frontend-engineering/realtime-sse.md)
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
 - [LLM Wiki: governed knowledge compounding](docs/llm-wiki-knowledge-compounding.md)
 - [GraphRAG for the Global and Project Brain](docs/ai-native-graphrag-architecture.md)
