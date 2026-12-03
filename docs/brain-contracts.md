@@ -22,12 +22,15 @@ Normative inputs: `docs/platform-roadmap.md` rows B5-B8, `docs/brain-taxonomy.md
 - Records in `project` scope are readable and writable only by the owning project. Another project gets read access only through an explicit grant made by the owner. Grants are read-only.
 - A record whose `project_id` differs from the brain's project is refused, even for the owning project.
 - `private` records are never reachable from a project brain.
-- `global` records cannot be written from a project brain. They are readable only when promoted and hash-verified.
+- `global` records cannot be written from a project brain. They are readable only when promoted, with sensitivity `public` or `internal`, and hash-verified.
+- Identities (owners, grantees, requesters, proposers, reviewers, executors) are normalised (NFKC, trimmed, casefolded) before comparison. Blank, missing or non-string identities are refused, and a blank or missing requester is denied even when a grant exists.
 - Authorization is decided on `scope` and owner fields before any content is used. Folder names, path prefixes and tags never grant access.
 
 ### B6 promotion
 - Candidates enter only with a proposer, a source project, at least one source reference (`id` plus sha256 `digest`), and `public` or `internal` sensitivity. Private and restricted content is refused at proposal.
-- Review is by a human (`reviewer_is_agent` is refused) who is not the proposer. Self-review is refused.
+- Review is by a human (`reviewer_is_agent` is refused) who is not the proposer. Self-review is refused, including name variants that normalise to the proposer's identity.
+- `reject`, `review`, `promote` and `supersede` all verify the content hash first, so tampered content cannot be rejected, promoted or superseded.
+- `supersede` requires the successor version to be greater than the superseded version, and verifies both records.
 - Promotion requires state `reviewed`, a human reviewer distinct from the proposer, `redaction_checked: true`, at least one source reference, and a content hash that verifies. It changes `scope` from `project` to `global`. The source record is not moved or edited.
 - `content_hash` is sha256 of the content. Any alteration after recording is detected and blocks review, rejection, promotion and revision.
 - Promoted content is immutable. `revise` produces a new candidate with `version + 1` and a `supersedes` link. `supersede` marks an older promoted record as superseded only when a promoted successor names it.
@@ -35,17 +38,18 @@ Normative inputs: `docs/platform-roadmap.md` rows B5-B8, `docs/brain-taxonomy.md
 ### B7 registries
 - `kind` is one of skill, agent or template. `name` is lowercase kebab-case. `version` is strict `MAJOR.MINOR.PATCH`.
 - The registry stores a content hash, not content. Content lives in the template repository.
-- Registering identical content under an existing version is a no-op. Different content under an existing `(kind, name, version)` is refused. Versions never overwrite silently.
+- Registering an identical record under an existing version is a no-op. Different content under an existing `(kind, name, version)` is refused. Same content with different metadata (dependency pins, supersedes link, registrant or timestamp) is also refused as a conflict, so a retry must repeat the exact record. Versions never overwrite silently.
+- Names, versions and digests are matched with full-string matching, so a trailing newline cannot create a shadow version.
 - `supersedes` must name an older registered version of the same kind and name.
 - Every dependency pin must already be registered at the time the dependent entry is added. The graph is therefore acyclic by construction.
 - `latest` returns the highest semantic version for a kind and name.
 
 ### B8 lifecycle
-- Retention is evaluated per record class. A policy must cover every record class; an incomplete or unknown policy fails closed. `retention_days: null` means indefinite retention.
+- Retention is evaluated per record class. A policy must cover every record class; an incomplete or unknown policy fails closed. `retention_days: null` means indefinite retention. `audit_event` and `promoted_knowledge` must always be null; a policy that sets a number for them is invalid. Timestamps must be timezone-aware ISO 8601; naive or malformed values raise `LifecycleError`.
 - Legal hold overrides expiry. While a hold is active, evaluation returns `hold`, deletion requests are refused, and execution is refused even if the hold was placed after the request.
-- An export manifest lists each item's id, record class, sha256 and byte count, and carries a `manifest_hash` over its body. Verification reports missing content, hash mismatches, unlisted content and a tampered manifest body. Content is never embedded in the manifest.
+- An export manifest lists each item's id, record class, sha256 and byte count, carries an `item_count`, and carries a `manifest_hash` over its body including `item_count`. Verification reports missing content, hash mismatches, unlisted content, duplicate row ids, an `item_count` that does not match the rows, and a tampered manifest body. Content is never embedded in the manifest.
 - A deletion request requires an audit entry whose action, target, timestamp and actor match the request. Execution requires a matching `deletion_executed` audit entry. The contract does not persist the audit entry; the caller must append it to the append-only log.
-- Execution returns a tombstone that records the target id, record class, deletion time, sha256 of the former content, request id and audit entry id. The tombstone holds no content.
+- Execution requires a non-blank `executor`, which is recorded in the tombstone with the target id, record class, deletion time, sha256 of the former content, request id and audit entry id. The tombstone holds no content.
 
 ## Decisions where the roadmap was silent
 
@@ -53,6 +57,8 @@ These are minimal choices. They can be tightened later without changing the mile
 
 - Source references are required at proposal time, and promotion checks them again. The docs state that promotion requires a source reference but do not say when it must be present; requiring it earlier is the stricter reading.
 - Reviewers are single humans. No quorum, delegation or review SLA is modeled.
+- Sensitivity levels are not enumerated in the brain docs; they only require a sensitivity field. This contract uses `public` and `internal` as the only promotable and globally readable levels; `private` and `restricted` are never promoted or read globally. The names are this contract's own vocabulary and should be reconciled with the policy owner.
+- Identity normalisation (NFKC, trim, casefold) is a conservative choice: it treats case and width variants of one name as the same identity. Real account identifiers still need an authenticated source; the contract does not verify identities.
 - The promotion digest covers only `content`. `scope` and `state` are protected by the transition functions and by storage access control, not by the hash.
 - Retention classes are the six classes named in this contract. The example periods (source records 5 years, raw imports 1 year, project learnings 3 years, promoted knowledge and audit events indefinite) are placeholders for the policy owner, not recommendations.
 - The export manifest and tombstone have no JSON Schema in this slice. The deliverable list named four schemas; these two shapes are documented here and checked in code.
