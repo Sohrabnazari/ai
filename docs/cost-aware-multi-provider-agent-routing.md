@@ -280,3 +280,77 @@ Treat Claude Code settings as one runtime projection of the canonical policy, no
 - [ ] Runtime completion is not claimed until tests, provider smoke tests and a supervised pilot produce evidence.
 
 **Current status:** design guidance only. This document does not implement provider adapters, access subscription APIs, verify current prices/entitlements, run model benchmarks, change Claude settings, or authorize paid execution.
+
+## 14. IDE subscription efficiency: measure equivalent work, not message counts
+
+This section defines a reproducible comparison for IDE-centric workflows such as VS Code and PhpStorm. It does not assert current Copilot, Cursor, Claude or other plan prices, message allowances, premium-request multipliers, context limits or model availability. Those values change and must be verified from current first-party product documentation and the authenticated runtime.
+
+### 14.1 Normalize the workload
+
+A fair comparison must hold the engineering task constant rather than compare raw chat counts. Record a workload profile for each evaluation:
+
+- IDE and exact extension/plugin version (for example, VS Code or PhpStorm).
+- Provider product, plan tier, billing mode and exact selected model/runtime identifier.
+- Repository snapshot/commit, language and framework mix, package manager and test commands.
+- Task class, risk, acceptance criteria and permitted tools/actions.
+- Context packet: selected files, symbol/repository retrieval, instructions, history policy, exclusions and measured input tokens where exposed.
+- Work shape: single-file edit, multi-file change, codebase question, test repair, refactor or review.
+- Active work duration and number of distinct tasks; do not equate idle IDE time with model usage.
+
+Lines of code are not a context-size metric. A 10,000-line selection may tokenize very differently depending on language, comments, generated content and repetition. Record the actual selected/context token count when the product exposes it; otherwise mark it unavailable rather than estimate it from LOC.
+
+### 14.2 Capture the product capability matrix
+
+For each IDE/provider combination, probe and record evidence for:
+
+| Capability | Evidence to capture |
+|---|---|
+| IDE availability | Officially supported IDE, extension/plugin version and installation status |
+| Chat and agent modes | Available modes, tool permissions, edit/apply behavior and limitations |
+| Multi-file context | How files are selected, indexed, retrieved and excluded; maximum observed context under the tested workflow |
+| Language support | Actual project languages, framework-aware features, LSP/compiler integration and known gaps |
+| Terminal and test loop | Whether the agent can run commands, inspect output and iterate; approval behavior |
+| Repository awareness | Symbol search, workspace indexing, monorepo/package graph support and freshness behavior |
+| Context controls | Ignore files, include/exclude rules, context visibility and history compaction behavior |
+| Quota and throttling | Native usage unit, window, reset evidence, warning behavior and observed cooldowns |
+| Reliability | Tool errors, interrupted runs, context truncation, latency and recovery behavior |
+
+A feature listed on a marketing page is a candidate capability, not runtime evidence. Keep the states documented, configured, observed, tested and verified separate.
+
+### 14.3 Compare at the same context and task size
+
+1. Select a representative golden task and freeze the repository commit, prompt, context files, tool permissions and acceptance rubric.
+2. Run each candidate with the same relevant context. If a product cannot expose or reproduce the same context, record the difference and do not claim a strict same-token comparison.
+3. Repeat enough times to expose variance; record sample count and failed/interrupted attempts.
+4. Use an independent reviewer and deterministic project checks to decide whether the result is accepted.
+5. Capture input/output/cache tokens when available, native quota units consumed, latency, retries, human correction time and accepted outcome.
+6. Repeat across short and long context, single-file and multi-file tasks, and each relevant language/framework family.
+7. Keep subscription usage separate from API-metered token cost. Do not convert a premium request, chat turn or provider-native quota unit into tokens unless the provider publishes a defensible conversion.
+
+### 14.4 Report the decision metrics
+
+Report at least:
+
+- accepted tasks and accepted changes per active engineering hour;
+- accepted tasks per dollar of fixed subscription cost, using an explicitly stated allocation method;
+- native quota consumption per accepted task, separately for each provider and window;
+- API cost per accepted task for metered execution;
+- rework, retries, escaped defects and human correction time;
+- p50/p95 latency, interruption rate and time-to-accepted-change;
+- context/token coverage and the proportion of runs where usage details were unavailable.
+
+Do not publish a single cross-provider messages-per-dollar score unless the native units, workload, context and acceptance outcomes are demonstrably comparable. Prefer a range with sample count and uncertainty over a false-precision point estimate.
+
+### 14.5 Agent implementation contract
+
+A future implementation agent must:
+
+1. Reuse P8 entitlement, P7/Q5 usage, P6/P13 runtime-capability, P9 dispatch and existing Hub UsageEvent/AuditEvent contracts.
+2. Inspect current IDE/provider adapters and open PRs before adding integration code; do not create another provider registry, quota ledger or dashboard backend.
+3. Add synthetic fixtures for documented-only, configured, runtime-observed, verified, stale, unknown and throttled states.
+4. Keep private account identity, session data, raw usage exports and repository source out of this public template.
+5. Implement read-only inventory and shadow measurement before any automated routing.
+6. Test missing/stale quota evidence, unavailable context metrics, context mismatch, throttling, cancellation and provider errors.
+7. Require explicit approval before paid API fallback, account changes, quota-sensitive concurrency changes or external side effects.
+
+**Status:** reusable measurement guidance only. No current vendor quota, price, IDE integration, model context, account entitlement or live benchmark is verified by this document.

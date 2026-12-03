@@ -260,6 +260,16 @@
       "source": "guides/typescript-service-stack.md",
       "destination": ".ai/vendor/packs/production-engineering/guides/typescript-service-stack.md",
       "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "guides/nestjs-backend-engineering.md",
+      "destination": ".ai/vendor/packs/production-engineering/guides/nestjs-backend-engineering.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/backend-stack-profile.md",
+      "destination": ".ai/vendor/packs/production-engineering/templates/backend-stack-profile.md",
+      "strategy": "replace-if-unmodified"
     }
   ]
 }
