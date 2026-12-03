@@ -196,7 +196,7 @@ At the 2026-12-03 research snapshot, the official Node.js Prometheus client is p
 
 Every request should carry a correlation/request ID. Distributed traces should use standard trace context rather than treating a random request ID as a trace. Never put high-cardinality identifiers or sensitive values in metric labels.
 
-NestJS Observe is another first-party observability option. Evaluate it before enabling it; do not automatically install Observe, Sentry, Winston, Prometheus, and multiple tracing agents together.
+NestJS Observe is another first-party observability option. Current Nest CLI versions may scaffold it during `nest new`, but it remains unlinked and sends nothing until explicitly linked; use `--no-observe` when intentionally excluding it. Evaluate it before enabling it; do not automatically combine Observe, Sentry, Winston, Prometheus, and multiple tracing agents.
 
 ## 10. Health checks and graceful shutdown
 

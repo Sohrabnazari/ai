@@ -21,5 +21,6 @@
   "claude-ultra-efficiency": "skills/claude-ultra-efficiency",
   "claude-parallel-max": "skills/claude-parallel-max",
   "technology-stack-discovery": "skills/technology-stack-discovery",
+  "laravel-database-performance": "skills/laravel-database-performance",
   "authentication-authorization-engineering": "skills/authentication-authorization-engineering"
 }

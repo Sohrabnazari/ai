@@ -19,6 +19,7 @@ The reference guide is in `docs/frontend-engineering/` in this repository:
 - `README.md`: principles and decision rules.
 - `architecture.md`: feature-oriented structure and dependency boundaries.
 - `quality-gates.md`: state, performance, testing, accessibility, and review checklist.
+- `typescript-react-query-hook-contracts.md`: generic hook signatures, typed dependencies, query lifecycle preservation, effect safety, and hook tests.
 - `implementation-plan.md`: rollout phases and measurable progress.
 
 ## Non-negotiable decision rules
@@ -29,6 +30,9 @@ The reference guide is in `docs/frontend-engineering/` in this repository:
 - Keep state at the lowest common owner of all consumers. Prefer local state and state isolation before memoization.
 - Distinguish server state from client state. Use the repository's established query/cache layer (for example TanStack Query) for remote data; use React state/reducers or a client store for UI and client-owned state. Context is a dependency-sharing mechanism, not a universal state manager.
 - Do not add `React.memo`, `useMemo`, or `useCallback` by default. Profile first or identify a concrete expensive boundary and verify the optimization.
+- Do not expose `any` in public hook contracts for injected dependencies; reuse or derive the owning context/store type.
+- Keep generic hook result types, options, and callable signatures explicit and inferable. Avoid duplicate aliases for the same signature.
+- Keep effects idempotent, include all reactive dependencies, and test observable side effects.
 - Test user-visible behavior and meaningful logic. Do not require a dedicated test for every trivial wrapper or static label.
 - Document non-obvious contracts, business rules, public APIs, and complex features. Do not require a README for every page.
 - Preserve accessibility, security, error, loading, and empty-state behavior while refactoring.
