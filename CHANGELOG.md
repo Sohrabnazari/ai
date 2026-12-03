@@ -1,3 +1,10 @@
+## Unreleased — Developer capability profile and stack coverage
+
+- Added a reusable, project-adaptable developer capability profile covering frontend, backend, data, testing, operations, architecture and AI-native engineering.
+- Audited and linked existing frontend, architecture, Agent Intelligence, review-loop and skill/pack foundations; documented technology-specific coverage questions for backend TypeScript, PHP/Laravel, databases and production engineering.
+- Added a phased implementation handoff requiring a complete skill/PR audit, target-repository detection, no-duplication checks, independent review and evidence-backed validation.
+- Documentation only. No new runtime, skill implementation, proficiency certification or production capability is claimed.
+
 ## Unreleased — Design interview policy alignment
 
 - Reconciled the design-first interview guidance: batch independent questions at the current decision frontier, but ask sequentially when answers are dependent or a high-impact trade-off needs focused discussion.
