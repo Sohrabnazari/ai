@@ -146,6 +146,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
 - [LLM Wiki: governed knowledge compounding](docs/llm-wiki-knowledge-compounding.md)
+- [GraphRAG for the Global and Project Brain](docs/ai-native-graphrag-architecture.md)
 - [Claude Code event-driven MCP automation](docs/claude-code-event-driven-mcp-automation.md)
 - [AI-native discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
 - [Claude Code memory systems and Second Brain integration](docs/claude-code-memory-and-second-brain-integration.md)
@@ -154,6 +155,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Cost-aware multi-provider agent routing](docs/cost-aware-multi-provider-agent-routing.md)
 - [Subscription-first AI-native operations runbook](docs/subscription-first-ai-native-operations-runbook.md)
 - [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
+- [Local-first companion and developer-workstation non-interference](docs/ai-native-local-first-companion-and-observability.md)
 - [Herdr multi-agent terminal workspace](docs/herdr-multi-agent-terminal-workspace.md)
 - [Integrated platform blueprint](docs/platform-integration-blueprint.md)
 - [End-to-end roadmap and delivery chart](docs/platform-roadmap.md)
@@ -312,9 +314,15 @@ The design-first playbook turns the engineering principles into a repeatable wor
 - [Autonomous Research for AI-Native Software Engineering](docs/auto-research-engineering.md)
 - [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md)
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
+- [Unified multi-agent conversation orchestration](docs/unified-multi-agent-conversation-orchestration.md)
 - [Agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
 - [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
 - [AI-native agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
 
 
 The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md) guide connects Dify workflows, AIDA-derived specialist roles, Personal Visibility agency packs, runtime evaluation and event-driven hooks into one implementation sequence. It reuses existing platform authorities and does not introduce another orchestrator or task store.
+
+## Integrated implementation guide
+
+- [AI-Native Engineering: Integrated Implementation Sequence](docs/ai-native-engineering-integrated-implementation-sequence.md) — unified adoption order for control plane, agents, routing, memory, retrieval, hooks and verification.
+- [Anthropic Agentic Engineering Practices](docs/anthropic-agentic-engineering-practices.md) — source crosswalk and implementation contract for skills, agent patterns, adoption, modernization and bounded automation.
