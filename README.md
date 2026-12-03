@@ -343,3 +343,13 @@ The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and
 
 - [AI-Native Engineering: Integrated Implementation Sequence](docs/ai-native-engineering-integrated-implementation-sequence.md) — unified adoption order for control plane, agents, routing, memory, retrieval, hooks and verification.
 - [Anthropic Agentic Engineering Practices](docs/anthropic-agentic-engineering-practices.md) — source crosswalk and implementation contract for skills, agent patterns, adoption, modernization and bounded automation.
+
+
+## Authentication and authorization engineering
+
+Reusable, provider-independent guidance for secure login, OAuth 2.0/OIDC, JWT/session lifecycle, refresh-token rotation, Redis auth state, scopes, RBAC, ACL, ABAC, ReBAC, and HTTP authorization semantics across PHP, Laravel, NestJS, Hono/Bun, Next.js 15, and microservices.
+
+- [Authentication and authorization engineering blueprint](docs/authentication-authorization-engineering.md)
+- Install: `npx skills add Sohrabnazari/ai --skill authentication-authorization-engineering -y -a claude-code`
+
+This is a reusable skill/reference, not an implemented authentication service or proof of runtime compatibility.

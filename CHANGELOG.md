@@ -1,3 +1,10 @@
+## Unreleased — Authentication and authorization engineering skill
+
+- Added a reusable, installable authentication/authorization skill and bundled blueprint for first-party login, OAuth 2.0/OIDC, JWT and opaque tokens, refresh-token rotation, Redis/session state, scopes, RBAC, ACL, ABAC, ReBAC, HTTP semantics, and service identity.
+- Added framework guidance for pure PHP, Laravel, NestJS, Hono/Bun, Next.js 15, and microservices, with explicit runtime-verification requirements.
+- Added threat-model, implementation-phase, negative-test, acceptance, rollback, and independent-review contracts for future agents.
+- Documentation/skill only; no application auth runtime, cryptographic implementation, Redis integration, or deployment is claimed.
+
 ## Unreleased — Design interview policy alignment
 
 - Reconciled the design-first interview guidance: batch independent questions at the current decision frontier, but ask sequentially when answers are dependent or a high-impact trade-off needs focused discussion.
