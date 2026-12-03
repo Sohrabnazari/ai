@@ -298,6 +298,8 @@ python3 tests/machine/test_claude_mcp_compatibility.py
 
 No live server protocol negotiation is claimed. Keep server versions pinned before team-wide rollout, keep secrets out of shared configuration, and do not enable global legacy negotiation.
 
+The follow-up [MCP server skills and extensions adoption specification](docs/mcp-server-skills-and-extensions-adoption.md) defines safe use of server-provided skills, long-running Tasks, MRTR elicitation, provenance, permission boundaries, and staged rollout. It extends the existing architecture; it does not add another skill registry or task store.
+
 ## AI Native Engineering Control Plane
 
 The integrated implementation guide connects the existing Global Brain, Project Brains, Engineering OS, AI Coding Hub, workers, provider adapters and Claude Code capabilities without creating duplicate state owners. It also maps the five Second Brain maturity levels and the Idea-to-MVP delivery lifecycle.
