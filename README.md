@@ -312,3 +312,8 @@ The design-first playbook turns the engineering principles into a repeatable wor
 
 
 The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md) guide connects Dify workflows, AIDA-derived specialist roles, Personal Visibility agency packs, runtime evaluation and event-driven hooks into one implementation sequence. It reuses existing platform authorities and does not introduce another orchestrator or task store.
+
+## Integrated implementation guide
+
+- [AI-Native Engineering: Integrated Implementation Sequence](docs/ai-native-engineering-integrated-implementation-sequence.md) — unified adoption order for control plane, agents, routing, memory, retrieval, hooks and verification.
+- [Anthropic Agentic Engineering Practices](docs/anthropic-agentic-engineering-practices.md) — source crosswalk and implementation contract for skills, agent patterns, adoption, modernization and bounded automation.

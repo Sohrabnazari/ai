@@ -311,6 +311,22 @@ The system is successful when it improves accepted outcomes and engineering qual
 These are pointers to existing work, not a claim that every PR is merged or every runtime is operational. Check current GitHub state before implementation.
 
 
+## 13. Remote execution and operator access
+
+The remote-development discussions describe several different mechanisms. They must remain separate adapters and access paths, not become a new orchestration layer:
+
+| Mode | Correct responsibility | Required guardrail |
+|---|---|---|
+| Local task worker | Execute bounded work in a task-specific local worktree | Existing task ownership, worker policy and independent verification |
+| Provider-hosted session (Cloud / Remote Control / Dispatch / Channels) | Optional provider-native remote session capability | Verify exact version, account entitlement, repository/data access, permissions, cancellation, artifacts and billing; never infer availability from a plan label |
+| Self-hosted Remote AI Hub worker | Run isolated work on an approved remote host | Preserve control-plane/worker separation, host identity, least privilege, scoped egress, budgets, audit and recovery |
+| SSH/Tmux/Herdr | Human operator access to persistent terminal sessions | Company-managed hosts only; terminal status is observational, not task acceptance or approval |
+
+Reuse [Remote AI Hub architecture](remote-ai-hub-architecture.md), [Remote AI Hub implementation plan](remote-ai-hub-implementation-plan.md) and [Herdr operator guide](herdr-multi-agent-terminal-workspace.md). A future agent must verify current provider-native feature support and account eligibility from authoritative product/runtime evidence before enabling it. Do not create another session manager, scheduler, task store or permission layer.
+
+Benefits include safer remote collaboration, persistent supervised sessions, clearer source/data residency, and consistent verification regardless of where a worker runs. Measure remote pilots by accepted-task quality, recovery success, isolation violations, audit completeness, cost and lead time—not by the number of remote sessions.
+
+
 ## 11. Supervised local implementation worker
 
 The local-AI hardware and delegation discussions converge on one optional execution profile: a high-capability lead agent (Claude in the proposed setup) owns design and review, while a local model performs approved, bounded implementation tasks.
@@ -556,103 +572,51 @@ The wiki is a derived knowledge projection, not a new Brain/database or source o
 
 **Status:** this PR adds architecture and implementation guidance only. It does not claim a live wiki, ingestion worker, semantic linter, Obsidian integration or measured retrieval improvement.
 
-## 19. GraphRAG: relationship-aware retrieval inside the existing Brain
 
-The GraphRAG discussions add a retrieval strategy for questions that require connecting entities, decisions, events or claims across multiple authorized sources. GraphRAG complements lexical and vector retrieval; it does not replace ordinary RAG, the LLM Wiki, or the canonical Brain source records.
+## 19. Integrated implementation sequence for the current platform
 
-Use [GraphRAG for the Global and Project Brain](ai-native-graphrag-architecture.md) as the canonical implementation specification. The earlier [GraphRAG retrieval guide](graphrag-brain-retrieval.md) is useful conceptual background and a source-transcript walkthrough. Keep the two guides aligned; do not create a third GraphRAG design or treat either guide as evidence of a deployed runtime.
+The discussions and merged PRs from 2026-12-02 now have a cross-cutting implementation sequence in [AI-Native Engineering: Integrated Implementation Sequence](ai-native-engineering-integrated-implementation-sequence.md).
 
-### Existing foundation and missing integration
+Use that guide when an implementation agent needs to connect the platform's design-first workflow, Engineering OS/Hub ownership, isolated workers, provider routing, governed memory, LLM Wiki, GraphRAG, Claude Code hooks, MCP and Dify into one adoption order.
 
-- Reuse the Brain taxonomy and B1/B2 trust/provenance contracts for scope, identity, source revision and trust.
-- Reuse B3 immutable ingestion for original source capture and deletion/revocation events.
-- Reuse Second Brain Core and its API/context contracts for storage, retrieval and context assembly.
-- Reuse Agent Intelligence for query classification and bounded context compilation.
-- Reuse PostgreSQL as the initial relational/metadata authority and pgvector only where measured retrieval quality justifies it.
-- Reuse Graphify for source-code structure only. Graphify code graphs and document GraphRAG are different projections with different extraction, freshness and query contracts.
-- The remaining integration work is to connect query intent, authorized candidate selection, graph traversal, evidence expansion, source-grounded synthesis and invalidation to the existing Brain APIs.
+It adds no new platform owner or phase counter. Its implementation sequence is:
 
-### Engineering benefit
+1. Audit current main, branches, PRs and runtime evidence.
+2. Confirm canonical ownership and contracts.
+3. Establish design briefs, role contracts and task boundaries.
+4. Validate worker/worktree and bootstrap safety.
+5. Implement a small Brain memory/retrieval vertical slice.
+6. Add wiki synthesis and GraphRAG only where a measured query need justifies it.
+7. Introduce provider routing in shadow mode using entitlement, compatibility, usage and budget evidence.
+8. Add self-tested hooks and one bounded MCP/Dify workflow.
+9. Run a supervised end-to-end pilot and expand only on measured evidence.
 
-- Enables multi-hop questions that lexical or vector similarity alone may not answer reliably.
-- Makes relationships, temporal facts, conflicting claims and cross-document evidence explicit.
-- Improves traceability by requiring claims to resolve to authorized source revisions and evidence spans.
-- Allows retrieval cost and quality to be compared by query class rather than enabling an expensive graph path for every request.
-- Keeps the graph rebuildable: mistakes in extraction or entity resolution do not become new canonical facts.
+### Current implementation evidence and caveats
 
-### Architecture and safety invariants
+- PRs #156, #164, #170, #172, #174–#180 are merged as repository artifacts. Their merge does not prove all described services, providers or integrations are deployed.
+- PRs #176 and #177 both contain GraphRAG architecture material. Reconcile their overlapping contracts before implementation; do not create two graph systems.
+- The hook self-test tool and debugging guide are merged, but script-level tests do not prove runtime hook registration. The bundled hooks' documented fail-open behavior and known destructive-command gaps must be addressed before treating hooks as security controls.
+- Provider prices, subscription entitlements, usage windows and model availability require fresh, source-backed evidence. Historical operator inputs are not live provider truth.
+- The guide's recommended first vertical slice is repository-only, read-only or synthetic, with shadow routing, isolated worker execution, independent verification and human approval.
 
-1. Original Brain sources remain canonical and immutable; graph nodes, edges, embeddings and community summaries are derived, versioned and rebuildable.
-2. Authorization and scope filtering occur before source discovery and again at graph traversal, summary, cache and answer boundaries.
-3. Every extracted relationship is a source-grounded assertion with source revision and evidence locator; model confidence or valid JSON is not proof of truth.
-4. Preserve ambiguous entity matches, contradictory claims and temporal validity. Do not auto-merge identities or let the newest timestamp silently win.
-5. Use query routing: lexical for exact identifiers, vector for semantic passage retrieval, relational/metadata for structured filters, and GraphRAG only for relationship/corpus-level questions.
-6. Community summaries are discovery aids; rehydrate source evidence before answering. Abstain when evidence is missing, conflicting or outside the caller's scope.
-7. PostgreSQL-first projection remains the initial storage direction. A dedicated graph database or new vector store requires a measured benchmark and an explicit architecture decision.
-8. Indexing is incremental, idempotent and invalidated on source update/deletion, trust changes and permission revocation. Do not rebuild the whole graph after every edit.
-9. GraphRAG must not add another Brain, task store, event ledger, provider router, scheduler or agent runtime.
 
-### Future-agent implementation order
+## 20. Anthropic guides: skills, agent patterns, adoption and modernization
 
-| Phase | Work | Acceptance evidence |
-|---|---|---|
-| G0 | Reconcile B1–B8, source ingestion, Brain API, context compiler and Graphify boundaries | Ownership map and threat model approved |
-| G1 | Define versioned ontology, assertion, entity and evidence-span schemas | Schema validation and synthetic fixtures |
-| G2 | Implement source-grounded extraction and scoped entity normalization | Provenance, ambiguity and contradiction tests |
-| G3 | Build a rebuildable relational graph projection | Idempotency, update/delete and revocation tests |
-| G4 | Add bounded hybrid query planning and evidence fusion | Golden-query results against lexical/vector/hybrid baselines |
-| G5 | Add optional community detection and evidence-grounded summaries | Summary provenance and authorization tests |
-| G6 | Integrate with existing Brain context assembly and agent routing | No duplicate context store; source references retained |
-| G7 | Shadow evaluation and controlled rollout | Quality, latency, cost, freshness and leakage gates pass |
+The new Anthropic guide set adds implementation detail to the existing architecture; it does not justify another platform layer. The full source-to-repository crosswalk, gap analysis, implementation sequence and acceptance contract are in [Anthropic Agentic Engineering Practices](anthropic-agentic-engineering-practices.md).
 
-Evaluate the same sanitized golden queries against lexical-only, vector-only, hybrid lexical/vector and hybrid GraphRAG. Report quality by query class and corpus size, plus extraction/indexing cost, query latency, freshness lag, abstention quality and authorization failures. Do not claim accuracy or cost improvements until measured.
+| Guide | Reusable lesson | Existing owner | Future-agent action |
+|---|---|---|---|
+| [Scaling Agentic Coding Across Your Organization](https://claude.com/resources/guides/scaling-agentic-coding-across-your-organization) | Pilot with repeatable workflows, shared instructions, champions, onboarding and outcome metrics | core/instructions, installer, packs, Agent Intelligence | Pilot one repository and a small workflow set; measure accepted outcomes before expanding |
+| [The Complete Guide to Building Skills for Claude](https://claude.com/resources/guides/the-complete-guide-to-building-skills-for-claude) | Use-case-first skills, progressive disclosure, MCP-enhanced workflows, activation testing and iteration | registry/skills.json, skills/, Agent Intelligence, model-skill routing and R30 evaluation | Add positive, paraphrased, negative, functional, security and portability cases to the existing evaluation system |
+| [Building Effective AI Agents](https://claude.com/resources/guides/building-effective-ai-agents) | Choose single-agent, sequential, parallel, hierarchical or evaluator-optimizer patterns according to task complexity | Agent Intelligence, workflow catalog, Engineering OS task DAG and AI Coding Hub | Start with one agent plus skills; delegate only when independent work or specialization justifies overhead |
+| [The Code Modernization Playbook](https://claude.com/resources/guides/the-code-modernization-playbook) | Assess legacy behavior, baseline, prove equivalence, migrate in waves and retain rollback | ai-native-engineering-modernization-plan, upgrade runbooks, test-impact and project task contracts | Add application-code modernization as a workflow distinct from AI-toolchain upgrades |
 
-**Status:** documentation and integration guidance only. The implementation specifications exist in merged PRs #176 and #177; no extraction worker, graph runtime, database migration, production query route or retrieval benchmark is claimed by this map update.
+### Additional cross-cutting implications
 
-### Query and evidence flow
+- Skills are procedures; MCP is connectivity; hooks are lifecycle triggers; the Hub/Engineering OS own state and policy.
+- Long-running and always-on work must reuse existing task/run/checkpoint/recovery contracts, with idempotency, budgets, cancellation and human escalation.
+- Memory improvements must reuse Second Brain provenance, scope, trust and promotion. Do not persist raw transcripts as unreviewed durable facts.
+- CI test-impact selection must use repository dependency evidence and risk rules; AI classification is advisory and full-suite comparisons are needed to measure missed regressions.
+- Model names, product plans, API prices and concurrency must be verified independently. Marketing tiers or model labels do not establish runtime entitlement.
 
-```mermaid
-flowchart TD
-  Q[User query] --> A[Authorize caller and project scope]
-  A --> C[Classify query intent]
-  C -->|Exact identifier| L[Lexical retrieval]
-  C -->|Semantic passage| V[Vector retrieval]
-  C -->|Structured filters| R[Relational and metadata retrieval]
-  C -->|Multi-hop relationships| G[GraphRAG traversal]
-  L --> E[Collect source evidence]
-  V --> E
-  R --> E
-  G --> E
-  E --> Z[Re-check scope, source revision and evidence spans]
-  Z --> S[Grounded answer synthesis]
-  S -->|Evidence sufficient| O[Answer with citations]
-  S -->|Missing or conflicting| H[Abstain or request clarification]
-  B3[Immutable B3 source records] --> P[Derived, versioned graph projection]
-  P --> G
-  B3 --> L
-  B3 --> V
-  B3 --> R
-```
-
-### Progress and acceptance reporting
-
-The architecture and implementation sequence are documented; runtime acceptance remains separate:
-
-| Measure | Current evidence |
-|---|---:|
-| GraphRAG implementation phases specified | 8/8 |
-| Runtime phases accepted | 0/8 |
-| Live extraction/indexing worker | Not implemented or verified |
-| Production GraphRAG query route | Not implemented or verified |
-| Golden-query benchmark | Not run |
-| Dedicated graph database selected | No |
-
-```mermaid
-xychart-beta
-  title "GraphRAG runtime phase acceptance"
-  x-axis ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7"]
-  y-axis "Accepted phases" 0 --> 1
-  bar [0, 0, 0, 0, 0, 0, 0, 0]
-```
-
-Do not convert documentation coverage into runtime completion or measured quality improvement.
+**Status:** documentation crosswalk only. These recommendations are not evidence that the associated Hub services, runtime evaluation, always-on agents or modernization workers are deployed.

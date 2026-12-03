@@ -1,9 +1,18 @@
-## Unreleased — GraphRAG discussion-to-implementation traceability
+## Unreleased — Anthropic agentic engineering practices crosswalk
 
-- Added a canonical GraphRAG entry to the AI-native discussion map, connecting the merged GraphRAG guides (#176/#177) to Brain taxonomy, immutable ingestion, Second Brain Core, Agent Intelligence and Graphify ownership.
-- Clarified GraphRAG vs Graphify code graphs, authorization-before-retrieval, evidence-span provenance, temporal/conflict handling, incremental invalidation and PostgreSQL-first projection.
-- Added a future-agent G0–G7 implementation sequence with synthetic tests and golden-query evaluation gates; no runtime or measured retrieval improvement is claimed.
-- Added the canonical GraphRAG architecture to README navigation.
+- Added a future-agent implementation specification mapping Anthropic's organizational scaling, Skills, agent architecture and code modernization guides to existing repository owners.
+- Defined skill progressive-disclosure and evaluation requirements, including positive/negative activation, functional, security, composability, context-footprint and runtime-compatibility tests.
+- Defined task-based selection among single-agent, sequential, parallel, supervisory and evaluator-optimizer patterns.
+- Added a small-repository adoption pilot, application-code modernization workflow, bounded always-on automation controls, CI test-impact guidance, metrics and acceptance criteria.
+- Reused existing Agent Intelligence, model/skill routing, Engineering OS, AI Coding Hub, Second Brain, event automation and modernization contracts; no duplicate runtime or state owner was added.
+- Documentation only; no runtime implementation, CI pass, live provider capability or productivity improvement is claimed.
+
+- Added a dated inventory of the focused draft PRs observed during the audit so future agents can distinguish pending proposals from merged capabilities and avoid duplicate implementation.
+## Unreleased — remote execution boundaries in AI-native engineering guide
+
+- Connected provider-hosted remote sessions, self-hosted Hub workers, local worktrees and SSH/Tmux/Herdr operator access without conflating their responsibilities.
+- Linked the integrated implementation guide to the existing Remote AI Hub and Herdr specifications; no remote-session manager or runtime was added.
+- Required host/data-residency, permission, isolation, recovery, audit and billing evidence before remote pilots.
 
 # Changelog
 
