@@ -166,6 +166,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [GraphRAG for the Global and Project Brain](docs/ai-native-graphrag-architecture.md)
 - [Claude Code event-driven MCP automation](docs/claude-code-event-driven-mcp-automation.md)
 - [AI-native discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
+- [Decision Models and Agentic Operating-System Patterns](docs/decision-models-and-agentic-os-patterns.md) — bounded decision-model use cases, ARMS ownership, evaluation-first rollout and future-agent priorities.
 - [Agent harness engineering](docs/agent-harness-engineering.md)
 - [Claude Code memory systems and Second Brain integration](docs/claude-code-memory-and-second-brain-integration.md)
 - [GraphRAG Brain retrieval architecture](docs/graphrag-brain-retrieval.md)
