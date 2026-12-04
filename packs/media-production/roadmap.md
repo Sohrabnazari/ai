@@ -94,6 +94,7 @@ No user workstation or Brain/AI installation, third-party skill install, MCP con
 ### P1 baseline smoke evidence — 2026-12-04
 
 - Reproducible test: tests/media/ffmpeg-smoke.mjs.
+- The existing tests/media/validate.py schema/fixture validator is now part of .github/workflows/validate.yml.
 - CI-only container: tests/media/Dockerfile.smoke, invoked by .github/workflows/media-ffmpeg-smoke.yml.
 - Local execution passed on Node.js 22.16.0, FFmpeg 7.1.5 and ffprobe 7.1.5.
 - Generated a 3-second synthetic 320×240, 30 fps video with AAC audio; ffprobe confirmed the streams and duration.

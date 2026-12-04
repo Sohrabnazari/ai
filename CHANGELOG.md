@@ -3,6 +3,7 @@
 - Added a dependency-free Node.js smoke harness that generates synthetic video/audio, probes media, extracts and verifies frames, rejects invalid media, and checks timeout termination.
 - Added a CI-only Docker image and workflow that run the smoke test as non-root with a read-only root filesystem, no network, dropped capabilities, and bounded CPU/memory/process/temp storage.
 - Recorded the local baseline against Node 22.16.0 and FFmpeg/ffprobe 7.1.5; the production adapter and digest-pinned production image remain unimplemented.
+- Wired the existing media schema/fixture validator into the main template validation workflow so media contracts are checked on every PR.
 - The smoke harness does not install or execute the third-party ffmpeg-skill package; its isolated package comparison remains a separate evaluation gate.
 
 ## Unreleased — Creative motion-design workflow for Media Production
