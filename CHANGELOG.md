@@ -1,3 +1,10 @@
+## Unreleased — subscription-limit cross-provider handoff priority
+
+- Prioritized the first useful runtime slice: an operator-approved, single-task Claude-to-Codex continuation using the existing provider-handoff contract, P7 pause/recovery rules, account inventory, and Engineering OS/Hub ownership boundaries.
+- Added an explicit subscription_limit handoff reason and a synthetic fixture/validator guard that preserves destination eligibility blockers; Codex remains disabled until its own subscription billing, authentication, capabilities, compatibility, and explicit enablement are verified.
+- Deferred dynamic provider scoring, multi-provider parallelism, quota/capacity optimization, and remote continuation until the checkpointed vertical slice is independently verified. Automatic account rotation, quota pooling, and silent API fallback remain prohibited.
+- Contract/documentation changes only. No live provider account, quota, runtime dispatch, or cross-provider handoff was executed.
+
 ## Unreleased — founder AI toolchain composition
 
 - Extended the existing T3 multi-provider orchestration guide with explicit boundaries for optional Linear issue intake, voice-to-text capture, GitHub source control, browser/terminal work surfaces and model inference endpoints.
