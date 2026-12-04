@@ -19,7 +19,11 @@ def validate_reference_docs(skill_id: str, skill_dir: Path) -> int:
     skill_dir = skill_dir.resolve()
     skill_file = skill_dir / "SKILL.md"
     references_dir = skill_dir / "references"
+    content = skill_file.read_text(encoding="utf-8")
+    linked_references = set(re.findall(r"references/([A-Za-z0-9._/-]+\\.md)", content))
     if not references_dir.exists():
+        if linked_references:
+            fail(f"referenced file does not exist: {skill_id}/references/{sorted(linked_references)[0]}")
         return 0
     if not references_dir.is_dir():
         fail(f"references path is not a directory: {skill_id}")
