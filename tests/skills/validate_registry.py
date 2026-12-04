@@ -20,7 +20,7 @@ def validate_reference_docs(skill_id: str, skill_dir: Path) -> int:
     skill_file = skill_dir / "SKILL.md"
     references_dir = skill_dir / "references"
     content = skill_file.read_text(encoding="utf-8")
-    linked_references = set(re.findall(r"references/([A-Za-z0-9._/-]+\\.md)", content))
+    linked_references = set(re.findall(r"references/([A-Za-z0-9._/-]+\.md)", content))
     if not references_dir.exists():
         if linked_references:
             fail(f"referenced file does not exist: {skill_id}/references/{sorted(linked_references)[0]}")
@@ -40,8 +40,6 @@ def validate_reference_docs(skill_id: str, skill_dir: Path) -> int:
         if len(relative.parts) != 1:
             fail(f"nested reference Markdown is not supported; keep references one level deep: {skill_id}/{relative}")
 
-    content = skill_file.read_text(encoding="utf-8")
-    linked_references = set(re.findall(r"references/([A-Za-z0-9._/-]+\.md)", content))
     for relative in sorted(linked_references):
         if "/" in relative:
             fail(f"nested reference link is not supported: {skill_id}/references/{relative}")
