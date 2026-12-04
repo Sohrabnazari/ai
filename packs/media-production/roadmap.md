@@ -72,7 +72,7 @@ This backlog is subordinate to X3–X6 and does not add another media-production
 | Priority | Candidate/work | Next action | Acceptance evidence | State |
 |---|---|---|---|---|
 | P0 | Existing Media Production workflow | Keep current pack, skill, FFmpeg/ffprobe guidance and MMD workflow as the single reusable entry point | Existing pack/skill validation remains green; no duplicate orchestrator or renderer | Current baseline |
-| P1 | ffmpeg-skill versus Node.js + FFmpeg Docker profile | Run a bounded, isolated comparison using a pinned release and synthetic media | Contract coverage, path confinement, protocol restrictions, timeout/cancellation, deterministic outputs, ffprobe verification, independent security review and resource/cost comparison | Planned; no installation |
+| P1 | ffmpeg-skill versus Node.js + FFmpeg Docker profile | Complete the isolated baseline and compare a pinned ffmpeg-skill release against it | Contract coverage, path confinement, protocol restrictions, timeout/cancellation, deterministic outputs, ffprobe verification, independent security review and resource/cost comparison | In progress — baseline smoke harness added; third-party package comparison pending |
 | P2 | Official Higgsfield Editorial Motion Graphics MCP | Use only as an opt-in hosted provider when the requested creative task requires it | Workspace owner approval, credit cap, data-flow/retention review, output-rights review and successful small sample | Optional; no connection |
 | P3 | ghost-editor | Revisit for talking-head reel production only after Linux compatibility or a supported host is demonstrated | Dependency/security review, data-sharing disclosure, sample reel and measured quality/resource use | Deferred |
 | P3 | claude-shorts | Revisit only if long-form segment extraction remains a proven gap | Comparative benchmark against canonical pipeline; no duplicate renderer or dependency set without measurable benefit | Deferred |
@@ -89,4 +89,15 @@ This backlog is subordinate to X3–X6 and does not add another media-production
 7. Ask an independent reviewer to inspect the exact pinned source, security boundary, test evidence and maintenance burden.
 8. Adopt one canonical implementation only if it materially reduces maintenance or improves safety/verification. Otherwise retain the current documented profile.
 
-No external tool installation, MCP connection, API key, paid generation, or local Brain/AI change is part of this documentation update.
+No user workstation or Brain/AI installation, third-party skill install, MCP connection, API key, or paid generation is part of this change. The repository CI workflow builds a disposable test image with FFmpeg for the synthetic smoke test only.
+
+### P1 baseline smoke evidence — 2026-12-04
+
+- Reproducible test: tests/media/ffmpeg-smoke.mjs.
+- CI-only container: tests/media/Dockerfile.smoke, invoked by .github/workflows/media-ffmpeg-smoke.yml.
+- Local execution passed on Node.js 22.16.0, FFmpeg 7.1.5 and ffprobe 7.1.5.
+- Generated a 3-second synthetic 320×240, 30 fps video with AAC audio; ffprobe confirmed the streams and duration.
+- Extracted exactly three JPEG frames; ffprobe confirmed 320×240 output and the test recorded a SHA-256 digest.
+- Confirmed paths containing spaces, non-shell argument execution, invalid-input rejection, and timeout termination.
+- Re-ran successfully as an unprivileged local user. Docker execution is delegated to the new GitHub Actions workflow; its result must pass before the container smoke is considered verified.
+- This is baseline evidence only. The third-party ffmpeg-skill package has not been installed or executed, and the production Node adapter/image remains unimplemented.

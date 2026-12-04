@@ -136,6 +136,15 @@ Build the image in CI and verify:
 
 Use FFmpeg's synthetic sources (for example, a generated test pattern and tone) instead of committing binary video fixtures. Keep integration tests bounded by duration, frame size and disk usage.
 
+### Repository smoke baseline
+
+The repository includes [tests/media/ffmpeg-smoke.mjs](../../tests/media/ffmpeg-smoke.mjs), a CI-only image definition at [tests/media/Dockerfile.smoke](../../tests/media/Dockerfile.smoke), and the [Media FFmpeg smoke workflow](../../.github/workflows/media-ffmpeg-smoke.yml). The harness creates a short synthetic video/audio file, probes it, extracts three frames, verifies dimensions and a SHA-256 hash, rejects invalid media, and checks timeout termination. It also exercises paths containing spaces and Node spawn with shell disabled.
+
+The CI workflow runs this harness as the non-root node user in a container with network disabled, a read-only root filesystem, a bounded writable /tmp, dropped capabilities, and CPU/memory/process limits. The smoke Dockerfile is deliberately a CI fixture using a floating Node 22 Trixie base; it is not the production image and does not satisfy the production digest-pinning requirement.
+
+This baseline does not implement the production Node adapter, prove arbitrary workspace path confinement, test the full codec matrix, or execute the third-party ffmpeg-skill package. The package comparison and independent security review remain separate gates.
+
+
 ### Independent verification
 
 The implementing agent must not be the sole verifier. A separate read-only reviewer should inspect the Dockerfile, process invocation, path validation, failure handling, test evidence and final diff. Report exact commands, exit codes and skipped checks. Image build success is not evidence of media correctness or container security.
@@ -169,6 +178,6 @@ Parallel tasks are allowed only when their file ownership is disjoint (for examp
 
 ## 10. Current state and non-goals
 
-This document is an implementation specification only. It does not add a working Docker image, Node.js adapter, FFmpeg runtime, API/MCP integration, GPU configuration, or production deployment. Those require implementation and runtime evidence in a target repository.
+This document remains an implementation specification. The repository now has a disposable CI smoke image and test harness, but it does not add a production Docker image, Node.js adapter, API/MCP integration, GPU configuration, or production deployment. Those require implementation and runtime evidence in a target repository.
 
 Out of scope: building a full video editor, replacing OpenMontage/HyperFrames, inventing a second job queue, automatic uploads/publishing, or storing project media in this public template repository.
