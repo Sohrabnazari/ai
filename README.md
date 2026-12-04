@@ -156,11 +156,12 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 
 - [AI-generated content provenance and human verification](docs/ai-content-provenance-and-human-verification.md)
 
-
 The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
 - [TypeScript service stack: Bun, Hono, Next.js, PostgreSQL, Redis and observability](packs/production-engineering/guides/typescript-service-stack.md)
+- [Effect-TS contract-first service architecture](packs/production-engineering/guides/effect-typescript-contract-first-stack.md) — optional typed-contract profile for API, RPC, MCP, CLI, AI and long-running operations; not a mandatory platform stack.
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Action-tagged cross-domain AI OS composition](docs/action-tag-driven-ai-os-composition.md) — extensible action tags, AI-callable execution contracts, specialist bot teams, portable provider adapters and cross-domain project/workspace workflows.
 - [Claude Code: 32 workflow techniques mapped to AI-native engineering](docs/claude-code-32-techniques-engineering-mapping.md)
 - [Skills and plugins catalog](docs/skills-and-plugins-catalog.md)
 - [LLM Wiki: governed knowledge compounding](docs/llm-wiki-knowledge-compounding.md)
