@@ -206,3 +206,11 @@
 - Extended the existing design-first engineering playbook with explicit agent-environment readiness requirements, codebase maintainability as an agent-performance multiplier, a scoped progressive-trust ladder, and bounded long-term codebase stewardship.
 - Reused the existing design interview, project setup metadata, verification manifest, worktree ownership, independent review, approval and governed-retrospective contracts; no new orchestrator, task database, permission system or environment registry was introduced.
 - Documentation only. Browser/runtime capabilities, trust-stage automation and maintenance agents are not implemented or runtime-verified by this change.
+
+
+## Unreleased — Ponytail v5.3.3 optional adoption assessment
+
+- Updated the existing third-party capability adoption policy with a current Ponytail v5.3.3 source review, fit/overlap decisions, hook and local telemetry behavior, privacy defaults, pilot sequence, benchmark caveats, and acceptance criteria.
+- Added optional install guidance that prefers skill-only evaluation and requires explicit approval before enabling lifecycle hooks or the band/task ledger.
+- Reused the canonical AGENTS, Engineering OS, Review Loop, provider routing and telemetry owners; no external prompt was vendored, no new skill registry entry was added, and no competing task/review system was introduced.
+- Documentation only. Ponytail was not installed, enabled, benchmarked locally, or adopted.
