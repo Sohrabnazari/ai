@@ -1,3 +1,11 @@
+## Unreleased — decision models and ARMS engineering adoption
+
+- Added a reusable guide mapping 19 typed-decision use cases and the Apps / Routines / Memory / Skills (ARMS) model onto existing platform owners.
+- Prioritized one bounded skill-selection pilot, deterministic baseline and offline evaluation before provider integration, shadow routing or production behavior.
+- Reused the existing Jev/AvalAI decision contract, routing, skill registry, Second Brain and routine ownership; no second router, scheduler, memory store or skill registry was introduced.
+- Added root README navigation and aligned the discussion-to-implementation map with the evaluation-first sequence.
+- Documentation only. No provider adapter, paid API call, skill installation, language profile, local Brain change or runtime behavior was added.
+
 ## Unreleased — founder AI toolchain composition
 
 - Extended the existing T3 multi-provider orchestration guide with explicit boundaries for optional Linear issue intake, voice-to-text capture, GitHub source control, browser/terminal work surfaces and model inference endpoints.
