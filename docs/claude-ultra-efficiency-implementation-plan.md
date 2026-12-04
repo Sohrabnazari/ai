@@ -89,3 +89,18 @@ The following requirements refine C13–C17; they do not create a second routing
 - Do not install Pillow/OpenCV into every project or add them to application dependency manifests.
 - Do not ask for hidden chain-of-thought, and do not treat an earlier answer as immutable when new evidence contradicts it.
 - Do not claim a capability is implemented because its documentation or schema exists.
+
+
+### Additional Opus 5.5 migration and harness requirements
+
+Refine the existing milestones as follows:
+
+| Existing phase | Additional requirement | Acceptance evidence |
+|---|---|---|
+| C13 — Intelligent Claude model routing | Add Opus 5.5 thinking-mode compatibility and `max_tokens` guidance for direct API integrations, separate from Claude Code subscription routing. | Migration tests reject unsupported disabled/manual thinking settings; API adapters parse block types correctly and do not assume the first block is text. |
+| C14 — Context and prompt-cache optimization | Keep progress-update blocks and API thinking blocks intact where a direct Messages API adapter exists; add provenance and untrusted-content handling for connected-app and pasted-source workflows. | API round-trip tests preserve block order/signatures; prompt-injection tests prove pasted/retrieved instructions cannot override policy or tool authorization. |
+| C15 — Agent orchestration and concurrency | Add progress-update observability, elapsed/budget signals, and multiapp pre-action discovery under least privilege. | UI distinguishes progress from completion; timeouts/cancellation remain external; tests show agents inspect authorized relevant records without crossing access boundaries. |
+| C16 — Benchmarking and performance analytics | Benchmark migration behavior, time-to-first-token, silent progress intervals, effort and time-signal effects. | Reports separate API adapter metrics from Claude Code CLI metrics and include quality/rework evidence. |
+| C17 — Operational rollout and continuous optimization | Gate API-only beta features separately from the subscription-only CLI profile. | No API billing fallback; feature compatibility evidence identifies exact runtime, model and beta header. |
+
+Do not treat API-specific response-block handling as an implemented Claude Code CLI feature. The current C11–C17 workstream remains subscription-only unless its scope is explicitly changed and approved.
