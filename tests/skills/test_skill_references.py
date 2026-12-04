@@ -1,10 +1,8 @@
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from validate_registry import validate_reference_docs
+from tests.skills.validate_registry import validate_reference_docs
 
 
 class SkillReferenceValidationTests(unittest.TestCase):
@@ -26,6 +24,16 @@ class SkillReferenceValidationTests(unittest.TestCase):
             self.assertEqual(validate_reference_docs("example-skill", skill_dir), 1)
 
     def test_rejects_missing_linked_reference(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            skill_dir = self.make_skill(
+                Path(temporary),
+                "# Skill\nRead references/missing.md.\n",
+            )
+            (skill_dir / "references").mkdir()
+            with self.assertRaisesRegex(SystemExit, "referenced file does not exist"):
+                validate_reference_docs("example-skill", skill_dir)
+
+    def test_rejects_linked_reference_when_directory_is_absent(self):
         with tempfile.TemporaryDirectory() as temporary:
             skill_dir = self.make_skill(
                 Path(temporary),
