@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate that the distributable skill registry matches skill sources."""
+"""Validate distributable skill registry and static entrypoint contracts."""
 
 from __future__ import annotations
 
@@ -10,10 +10,61 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "registry" / "skills.json"
 SKILLS_ROOT = ROOT / "skills"
+MAX_SKILL_NAME_LENGTH = 64
+MAX_DESCRIPTION_LENGTH = 1024
+LONG_REFERENCE_LINE_LIMIT = 100
+CONTENTS_HEADINGS = {"## contents", "## table of contents"}
 
 
 def fail(message: str) -> None:
     raise SystemExit(f"skill registry validation failed: {message}")
+
+
+def frontmatter_errors(skill_id: str, content: str) -> list[str]:
+    """Return entrypoint metadata violations without exiting the process."""
+    match = re.match(r"\A---\s*\n(.*?)\n---\s*(?:\n|$)", content, re.DOTALL)
+    if not match:
+        return ["missing YAML frontmatter"]
+
+    metadata = match.group(1)
+    name = re.search(r"^name:\s*([a-z0-9-]+)\s*$", metadata, re.MULTILINE)
+    description = re.search(r"^description:\s*(\S.*)$", metadata, re.MULTILINE)
+    errors: list[str] = []
+
+    if not name or name.group(1) != skill_id:
+        errors.append("frontmatter name does not match registry ID")
+    elif len(name.group(1)) > MAX_SKILL_NAME_LENGTH:
+        errors.append(f"frontmatter name exceeds {MAX_SKILL_NAME_LENGTH} characters")
+
+    if not description:
+        errors.append("frontmatter description is missing")
+    elif len(description.group(1)) > MAX_DESCRIPTION_LENGTH:
+        errors.append(f"frontmatter description exceeds {MAX_DESCRIPTION_LENGTH} characters")
+
+    return errors
+
+
+def long_reference_errors(skill_dir: Path) -> list[str]:
+    """Require a nearby contents heading for long reference documents."""
+    reference_root = skill_dir / "references"
+    if not reference_root.is_dir():
+        return []
+
+    errors: list[str] = []
+    for path in sorted(reference_root.rglob("*.md")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        if len(lines) <= LONG_REFERENCE_LINE_LIMIT:
+            continue
+        heading_found = any(
+            line.strip().lower() in CONTENTS_HEADINGS
+            for line in lines[:20]
+        )
+        if not heading_found:
+            errors.append(
+                f"{path.relative_to(skill_dir)} exceeds {LONG_REFERENCE_LINE_LIMIT} lines "
+                "without a contents heading in the first 20 lines"
+            )
+    return errors
 
 
 def main() -> None:
@@ -43,23 +94,20 @@ def main() -> None:
             fail(f"registered skill is missing SKILL.md: {relative_path}")
 
         content = skill_file.read_text(encoding="utf-8")
-        frontmatter = re.match(r"\A---\s*\n(.*?)\n---\s*(?:\n|$)", content, re.DOTALL)
-        if not frontmatter:
-            fail(f"missing YAML frontmatter: {relative_path}")
-        metadata = frontmatter.group(1)
-        name = re.search(r"^name:\s*([a-z0-9-]+)\s*$", metadata, re.MULTILINE)
-        description = re.search(r"^description:\s*(\S.*)$", metadata, re.MULTILINE)
-        if not name or name.group(1) != skill_id:
-            fail(f"frontmatter name does not match registry ID: {skill_id}")
-        if not description:
-            fail(f"frontmatter description is missing: {skill_id}")
+        for error in frontmatter_errors(skill_id, content):
+            fail(f"{relative_path}: {error}")
+        for error in long_reference_errors(skill_dir):
+            fail(f"{relative_path}: {error}")
 
     for skill_dir in SKILLS_ROOT.iterdir():
         if skill_dir.is_dir() and (skill_dir / "SKILL.md").is_file():
             if f"skills/{skill_dir.name}" not in registered_paths:
                 fail(f"skill directory is not registered: {skill_dir.name}")
 
-    print(f"Validated {len(registry)} registered skills and their SKILL.md frontmatter.")
+    print(
+        f"Validated {len(registry)} registered skills, entrypoint metadata, "
+        "and long-reference navigation."
+    )
 
 
 if __name__ == "__main__":
