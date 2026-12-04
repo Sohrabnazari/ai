@@ -57,7 +57,7 @@ The public starter corpus is synthetic. Real engineering tasks may be added only
 ## Current R30 evidence
 
 - Contract artifacts: suite schema, run schema, synthetic starter corpus, not-run run fixture, protocol, and CI validator.
-- Corpus coverage: 8 synthetic tasks across 6 domains, multiple difficulty levels, and low/medium/high risk.
+- Corpus coverage: 10 synthetic tasks across 6 domains, multiple difficulty levels, and low/medium/high risk (suite v1.1.0 adds responsive visual implementation FE-004 and chart data integrity/readability DV-001).
 - Executed benchmark runs: **0**.
 - Measured model quality, latency, usage, and cost: **none**.
 - Runtime evaluator / A63 integration: not implemented in this repository.
@@ -119,3 +119,13 @@ Do not infer model superiority from a single design prompt, a single generated s
 ### Frontend evaluation status
 
 This section defines an evaluation protocol only. It does not add UI benchmark cases to the current 8-task starter corpus, run browser tests, compare live model versions, or claim that any model is better at frontend design or chart generation. Add synthetic cases and schemas only when the evaluation owner can maintain deterministic fixtures and independent acceptance evidence.
+
+
+## Frontend golden cases — suite 1.1.0
+
+The starter corpus adds two synthetic cases that make the video-inspired visual-quality comparison executable as task contracts rather than subjective model claims:
+
+- **FE-004 — responsive visual implementation:** a responsive analytics overview using existing design tokens/components, three fixed viewports, accessible keyboard interaction, reduced-motion support, loading/empty/error states, and no new UI framework. Acceptance includes deterministic browser checks and dependency-diff review.
+- **DV-001 — chart data integrity and readability:** a six-month synthetic USD dataset with exact expected values, chronological order, explicit scale semantics, screen-reader-accessible values, responsive rendering, and fixture-to-rendered-value tests. It prohibits adding a charting dependency.
+
+Both cases remain synthetic and are added to the draft suite as version 1.1.0. They define expected checks; they do not imply those checks have already run or that a browser harness has been integrated. The suite remains draft until the evaluation owner reviews and approves the version. Do not count these cases as benchmark runs.
