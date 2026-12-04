@@ -1,6 +1,6 @@
 # Skill Inventory Baseline — 2026-12-04
 
-**Status:** SA0 inventory completed for the generic `Sohrabnazari/ai` repository; remediation not started  
+**Status:** SA0 inventory completed; follow-up navigation, validator, and Python/Java documentation changes are tracked on separate open PR branches  
 **Snapshot:** current `main` tree inspected on 2026-12-04  
 **Scope:** registered repository skills, their package files, registry validation, language/framework coverage and related evaluation contracts  
 **Out of scope:** local `/home/sadad/Workstation/Brain/AI` installation, user-level provider settings, and skills stored outside this repository
@@ -229,6 +229,7 @@ The baseline findings have been translated into small, reviewable changes. Statu
 |---|---|---|
 | SA0 — inventory and prioritization | Documented; PR open | [PR #303](https://github.com/Sohrabnazari/ai/pull/303) |
 | SA2 — contents lists for the two long references | Implemented on branch; PR open | [PR #306](https://github.com/Sohrabnazari/ai/pull/306); no body content rewritten |
+| Language-support documentation reconciliation | Implemented on branch; PR open | [PR #305](https://github.com/Sohrabnazari/ai/pull/305); corrects Python/Java capability references without adding duplicate skills |
 | SA1 — reference integrity and navigation validation | Implemented on stacked branch; targeted tests and full repository CI passed | [PR #310](https://github.com/Sohrabnazari/ai/pull/310), based on PR #306; head `d90424a` |
 | SA3 — representative model/skill evaluation cases | Planned | Extend the existing R30/A63 evaluation ownership; do not create a second benchmark runner |
 | SA4 — provider metadata and deterministic enforcement | Deferred | Add only after provider-specific schemas or a mandatory invariant are evidenced |
@@ -245,7 +246,7 @@ The baseline findings have been translated into small, reviewable changes. Statu
 
 ### Current limitations
 
-- PRs #303, #306 and #310 are not merged; their changes are not yet part of `main`.
+- PRs #303, #305, #306 and #310 are not merged; their changes are not yet part of `main`.
 - PR #310's full repository validation workflow completed successfully on head `d90424a` (run [47383362400](https://github.com/Sohrabnazari/ai/actions/runs/47383362400)); both the registry validator and new reference regression tests passed.
 - The local Brain directory remains unavailable in this session. No local skill, symlink, provider projection, package or runtime state has been verified.
 - No third-party skills, dependencies, hooks, provider settings, permissions or runtimes were installed or changed.
