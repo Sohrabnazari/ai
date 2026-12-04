@@ -3,6 +3,7 @@
 - Added a provider-neutral policy and implementation guide covering text watermarks, C2PA Content Credentials, artifact provenance, independent human review and context-specific disclosure.
 - Corrected the supplied video's pre-rollout timeline against current Anthropic and European Commission documentation; distinguished provider marking duties from deployer disclosure duties under EU AI Act Article 50.
 - Reuses existing Brain, Agent Intelligence, Engineering OS and AI Coding Hub ownership. No detector, new skill, runtime service, schema migration or local Brain installation is claimed.
+
 ## Unreleased — Claude Code experimental Code Mode adoption
 - Extended the existing event-driven MCP automation guide with the distinction between Claude Code's client-side experimental Code Mode and server-side MCP Code Mode.
 - Documented current compatibility requirements, opt-in activation boundaries, permission/hook/sandbox limitations, output and telemetry risks, and a controlled baseline-vs-Code-Mode evaluation protocol.
