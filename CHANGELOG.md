@@ -206,3 +206,5 @@
 - Added synthetic FE-004 responsive visual implementation and DV-001 chart data integrity/readability tasks to the R30 starter corpus, versioned as suite 1.1.0.
 - Updated the not-run fixture to reference suite 1.1.0 and FE-004 without implying any benchmark execution.
 - Kept browser, accessibility, responsive, chart-integrity and dependency checks as required evidence contracts; no runtime harness or executed result is claimed.
+
+- Added the existing R30 routing-evaluation corpus validator to the required repository validation workflow so future suite/fixture changes are checked in CI.
