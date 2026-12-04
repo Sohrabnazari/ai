@@ -199,3 +199,10 @@
 - Extended the existing design-first engineering playbook with explicit agent-environment readiness requirements, codebase maintainability as an agent-performance multiplier, a scoped progressive-trust ladder, and bounded long-term codebase stewardship.
 - Reused the existing design interview, project setup metadata, verification manifest, worktree ownership, independent review, approval and governed-retrospective contracts; no new orchestrator, task database, permission system or environment registry was introduced.
 - Documentation only. Browser/runtime capabilities, trust-stage automation and maintenance agents are not implemented or runtime-verified by this change.
+
+
+## Unreleased — R30 frontend golden cases
+
+- Added synthetic FE-004 responsive visual implementation and DV-001 chart data integrity/readability tasks to the R30 starter corpus, versioned as suite 1.1.0.
+- Updated the not-run fixture to reference suite 1.1.0 and FE-004 without implying any benchmark execution.
+- Kept browser, accessibility, responsive, chart-integrity and dependency checks as required evidence contracts; no runtime harness or executed result is claimed.
