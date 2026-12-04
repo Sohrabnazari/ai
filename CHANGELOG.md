@@ -1,3 +1,10 @@
+## Unreleased — Jev skill reranking and engineering-event triage
+
+- Extended the existing Jev/AvalAI decision design with an optional bounded skill-candidate reranking experiment and engineering-event triage use cases.
+- Preserved existing retrieval, authorization, deterministic routing, task ownership, review and approval authorities; Jev remains advisory and cannot execute or authorize actions.
+- Added output/fallback requirements and a labeled shadow-evaluation protocol; vendor speed, pricing and savings claims remain unverified and are not treated as budget or acceptance evidence.
+- Documentation only. No skill, provider credential, runtime adapter, automation or local Brain/AI installation was changed.
+
 ## Unreleased — founder AI toolchain composition
 
 - Extended the existing T3 multi-provider orchestration guide with explicit boundaries for optional Linear issue intake, voice-to-text capture, GitHub source control, browser/terminal work surfaces and model inference endpoints.
