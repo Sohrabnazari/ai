@@ -24,3 +24,39 @@ OpenMontage may already include a renderer and multiple voice providers. HyperFr
 - https://github.com/OpenMontageInc/OpenMontage/blob/main/docs/ARCHITECTURE.md
 
 This is a technical starting point, not legal advice or a guarantee that upstream licenses cover weights, fonts, footage, music, voices, or outputs.
+
+
+## Additional external-tool review — 2026-12-04
+
+This review evaluates the tools suggested for the existing Media Production capability. It does not create another orchestrator or install external applications/skills.
+
+| Candidate | Verified facts from upstream | Fit with this repository | Decision now | Future gate |
+|---|---|---|---|---|
+| [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | MIT; package version observed: 4.40.6; 41 local FFmpeg tools, Agent Skill and optional stdio MCP server; Python standard-library scripts; FFmpeg 6.1+; Node >=16 for npm CLI; supports Claude Code, Cursor and Codex. Its security policy documents local-only execution, protocol/playlist refusals, path scoping, and prior path-traversal fixes. | Strongest general-purpose candidate for deterministic local transforms and verification. It overlaps the existing Node.js + FFmpeg Docker execution profile and its skill explicitly owns the command path, so installing both as competing executors would create conflicting instructions. | **Evaluate, do not install yet.** | Compare it against the current Node adapter specification using synthetic fixtures. Inspect the exact pinned release, scripts, MCP permissions, path boundaries, timeout/cancellation, and container behavior. Adopt only one canonical execution path. |
+| [ghost-editor](https://github.com/kurbaitaev/ghost-editor) | MIT; specialized talking-head reel editor; upstream says tested on Apple Silicon Mac, Windows port not recently re-tested, Linux and Intel Mac untested. Install includes FFmpeg, Node, Whisper, OpenCV and other media assets; Gemini is used for B-roll checks and sends inspected frames to Google; ElevenLabs is optional for narrator. | Good specialized creative pipeline, but does not fit the user's Linux workstation as a reliable default. It is not a generic media executor and should not become a template dependency. | **Do not install.** | Reconsider only for a dedicated talking-head/reel workflow after Linux support is verified or a supported Mac/Windows environment is selected, and after reviewing all external media/AI data flows. |
+| [claude-shorts](https://github.com/AgriciDaniel/claude-shorts) | MIT; Claude Code skill; Python 3.10+, FFmpeg, Node.js 18+, faster-whisper, MediaPipe, OpenCV, PyTorch and Remotion; CUDA is recommended, CPU fallback exists. Setup script installs Python and Node dependencies. | Useful long-form-to-short-form workflow, but Claude-specific and overlaps the existing media-shorts planning skill, video-editing workflow, and the transcript-driven MMD workflow. It adds a second rendering pipeline and substantial dependencies. | **Do not install.** | If short extraction becomes a recurring requirement, benchmark one representative video against the selected canonical pipeline; reuse its scoring rubric or UX ideas rather than adding a second permanent renderer. |
+| [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | Correct repository owner is OpenMontageInc (the supplied OpenMontagelnc spelling uses a lowercase L). Current upstream license file is AGPL-3.0; the repository describes a large agent-first production platform with pipeline manifests, skills, tools, checkpoints, and multiple providers. | Already assessed and represented in the existing Media Production pack as the pipeline candidate. Its size and overlapping tool registry make vendoring or running a second pipeline unnecessary. AGPL obligations require review before modification, redistribution, or network-hosting a modified version. | **Do not reinstall or vendor. Reuse the existing evaluation and integration boundary.** | Keep the planned adapter behind a CLI/file boundary. Verify current upstream interfaces, license implications, and a real pipeline run before implementation. |
+| [Higgsfield Editorial Motion Graphics](https://higgsfield.ai/skills/editorial-motion-graphics) and [official MCP](https://higgsfield.ai/mcp) | Official hosted connector endpoint documented as https://mcp.higgsfield.ai/mcp. Workspace authorization is required; generations consume credits from the selected workspace and save outputs to Higgsfield Assets. | Useful as an optional hosted creative provider. OpenMontage already documents a Higgsfield API provider path, so a separate MCP connection should be used only when it provides a needed capability or direct interactive workflow. | **No local installation. No connection or paid generation without explicit approval.** | Prefer the official connector over unofficial community MCP servers. Before connecting, confirm workspace, permissions, credit budget, data sent, retention/terms, output ownership, and whether the existing provider path already covers the task. |
+
+### Prioritized decision
+
+1. **Now — keep the current platform stable:** retain the existing Media Production pack, media-production skill, FFmpeg/ffprobe guidance, and transcript-driven MMD workflow. No new runtime or dependency is required to complete the current documentation work.
+2. **Next — one bounded FFmpeg evaluation:** compare ffmpeg-skill with the existing Node.js + FFmpeg execution profile. Use synthetic media only, a pinned version, path-scoped fixtures, no network egress, and independent verification. Decide whether to adopt it, wrap it, or keep the current profile; do not install both by default.
+3. **Later — specialist reel workflow:** evaluate ghost-editor only if talking-head editing becomes a real recurring use case and Linux compatibility is demonstrated. Evaluate claude-shorts only if a concrete long-to-short extraction need is not covered by the canonical pipeline.
+4. **Later — hosted creative generation:** connect official Higgsfield MCP only for a user-approved task with explicit workspace and credit limits. Do not build or install an unofficial MCP server for it.
+5. **Not planned — second media platform:** do not vendor OpenMontage or introduce another media orchestrator. Continue the existing adapter plan only when the pilot requires it.
+
+### Installation boundary
+
+This GitHub-only authoring session cannot access the user's local /home/sadad/Workstation/Brain/AI filesystem or execute commands on that workstation. Therefore no local skill, npm package, Python environment, FFmpeg binary, MCP server, connector, API key, or video application was installed or changed. The recommendations above are research decisions and future gates, not installation evidence.
+
+### Upstream references
+
+- https://github.com/kajisho5/ffmpeg-skill
+- https://github.com/kajisho5/ffmpeg-skill/blob/main/SECURITY.md
+- https://github.com/kurbaitaev/ghost-editor
+- https://github.com/kurbaitaev/ghost-editor/blob/main/docs/INSTALL.md
+- https://github.com/AgriciDaniel/claude-shorts
+- https://github.com/OpenMontageInc/OpenMontage
+- https://higgsfield.ai/skills/editorial-motion-graphics
+- https://higgsfield.ai/enterprise-help-center/platform/integrations
