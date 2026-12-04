@@ -327,7 +327,56 @@ No programming language or framework is introduced by these desktop features. Us
 
 **No third-party skill, mod, connector or provider runtime is installed by this specification.** Any future adoption must verify the exact upstream source, revision, license, provider compatibility and permissions, then use the existing safe installer and capability evidence process.
 
-## 11. Implementation phases
+## 11. Priority and delivery sequence
+
+This video is an input to the existing platform roadmap, not a reason to start a parallel implementation. Priorities below distinguish immediate repository-level actions from later runtime work. "Now" means reuse and clarify existing contracts; it does not imply that this repository contains a deployable Hub runtime.
+
+### P0 — Do now: reuse existing foundations and prevent duplicate work
+
+- Keep Engineering OS as the canonical task/approval/evidence authority and the Hub as the conversation/run coordination owner.
+- Reuse existing parent/child agent-run linkage, task ledger, side-pane visibility and event/outbox contracts. Do not create a second session store or event vocabulary.
+- For current workflows, surface only already-available facts: active task/run, owner, worktree, latest event, blockers, approvals, verification result and artifact references. Mark missing or stale data as unavailable/stale rather than estimating.
+- Keep operator oversight read-only by default. Any cancel, retry, permission change, push, PR, merge or deployment action must use the existing action-bound approval flow.
+- Reuse current context compiler, skill registry and provider usage/capacity contracts. Do not add a new skill or language pack for this video.
+- Keep execution local and provider-native unless an existing, reviewed adapter explicitly supports another environment. Do not enable cloud projects or upload Brain/repository data based only on a desktop feature.
+- Treat generated documents and code outputs as existing task artifacts with source/run provenance. Do not build a new artifact service.
+
+**P0 completion evidence:** repository documentation points to one owner for each state; existing task/run views expose no duplicate state; unknown data remains explicitly unknown; current approval and verification gates are unchanged. This is a contract/reuse checkpoint, not a claim that a new UI or runtime has been implemented.
+
+### P1 — Next implementation after the owning Hub/runtime is ready
+
+1. **Read-only session overview:** extend the existing task ledger/side pane to group active runs by parent, show blockers and approvals, link to source conversations, and expose event freshness. Start with existing child-run semantics; add a separate nested-session entity only if a real provider/runtime requires independent interactive child conversations.
+2. **Context and usage diagnostics:** show provider-reported context/usage values with timestamp and billing mode; show estimates and unknowns distinctly. Use existing context and usage owners.
+3. **Artifact traceability:** ensure current artifacts link to task/run, producer, source inputs, verification and publication state using existing artifact contracts.
+4. **Side investigation:** if there is demonstrated demand, add a read-only, bounded investigation view that cannot mutate or interrupt its source run. Reuse child-run policy and budget controls.
+
+Each item needs a focused implementation issue/PR in the owning runtime repository, schema/contract tests, authorization tests, reconnect/replay tests where events are involved, and independent verification. Do not start P1 until the owning runtime and current prerequisites are identified and validated.
+
+### P2 — Move to future planning; do not implement in this change
+
+| Deferred capability | Why it is not needed now | Entry condition |
+|---|---|---|
+| Fully interactive nested-session UX and multi-level session trees | Existing bounded child runs and task visibility cover current engineering workflows; native session portability is not established | A supported runtime exposes durable child-session APIs and users need direct child-chat intervention |
+| Cross-session master agent that can initiate/control work | Read-only oversight is sufficient; write-capable orchestration increases authority and failure surface | P1 read model is reliable and action-bound approvals are proven |
+| Cloud project workspaces and remote continuation | Adds data residency, secret, retention, egress, cost and recovery risks | A reviewed cloud adapter, data classification, threat model, deletion/recovery tests and explicit opt-in exist |
+| AI-powered shared dashboards/artifacts | This is an application product/integration, not a prerequisite for agent engineering | A concrete internal consumer, authenticated data API, scoped query contract and security review exist |
+| General artifact editor for docs/slides/design/video | Provider-specific productivity feature; not required for verified code delivery | Repeated cross-project demand and a clear artifact storage/export owner exist |
+| Claude mods marketplace or generic UI extension framework | Adds executable supply-chain and permission surface | Trusted-source policy, sandbox, permission model, pinned versions and extension lifecycle tests exist |
+| Split-pane workspace, global shortcuts, usage ribbons and animated progress widgets | Convenience UI; does not improve correctness or verification by itself | Measured operator friction justifies the UI cost after P1 |
+| Prompt-cache-specific optimization or subscription quota widgets | Provider-specific billing/cache semantics vary and may not be observable | Verified provider telemetry and measurable cost/latency benefit are available |
+
+P2 items belong in future planning only. Do not create implementation branches, install extensions, add dependencies or claim support until their entry conditions are met.
+
+### Delivery gates
+
+- **Gate A — Contract readiness:** one canonical owner for task, conversation/run, event, context, usage, artifact and approval state.
+- **Gate B — Read-only reliability:** source-linked, permission-filtered status; stale/unavailable states; idempotent event replay; no write side effects.
+- **Gate C — Evidence:** contract, authorization, failure/reconnect and independent verification tests; measured operator benefit.
+- **Gate D — Optional expansion:** only then consider native nested sessions, cloud workspaces or AI-enabled artifacts with separate threat models and human approval.
+
+The sequence is intentionally conservative: improve visibility and traceability before adding more autonomous sessions, cloud execution or user-facing artifact products.
+
+## 12. Implementation phases
 
 ### Phase U1 — Contract and UX prototype
 
@@ -375,7 +424,7 @@ No programming language or framework is introduced by these desktop features. Us
 
 **Exit:** owner-approved rollout profile, documented capability matrix, reproducible evaluation and rollback plan.
 
-## 12. Acceptance criteria
+## 13. Acceptance criteria
 
 - [ ] One user-facing conversation can trigger and display multiple linked agent runs.
 - [ ] One orchestrator owns final synthesis; workers cannot redefine user intent or canonical task state.
@@ -394,7 +443,7 @@ No programming language or framework is introduced by these desktop features. Us
 - [ ] Single-agent versus multi-agent evaluation demonstrates a measurable benefit before automatic fan-out is enabled.
 - [ ] CI, contract tests, adapter tests, UI tests and a supervised pilot pass before runtime completion is claimed.
 
-## 13. Failure handling and rollback
+## 14. Failure handling and rollback
 
 - Provider unavailable or protocol mismatch: mark the child run blocked/failed, retain the parent conversation, and offer an eligible route only if policy permits.
 - Unknown billing/entitlement or budget: pause before dispatch; never guess or silently switch to paid execution.
@@ -404,7 +453,7 @@ No programming language or framework is introduced by these desktop features. Us
 - UI/API outage: preserve local pending events in the existing durable outbox and replay idempotently after reconnect.
 - Rollback: disable the new conversation delegation feature flag and provider routes; retain read-only conversation history and existing single-agent workflows. Do not delete run artifacts or rewrite task history.
 
-## 14. Explicit non-goals
+## 15. Explicit non-goals
 
 - Replacing Claude Code, Codex or other native coding-agent interfaces.
 - Building a new general-purpose agent framework or model gateway from scratch.
