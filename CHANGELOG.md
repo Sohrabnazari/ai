@@ -1,3 +1,10 @@
+## Unreleased — Prioritize Claude session capabilities
+
+- Added provider-neutral session topology and artifact-workflow guidance to the canonical conversation orchestration specification.
+- Prioritized immediate reuse of existing task/run, side-pane, event, context, usage, artifact and approval contracts; deferred new runtime and UI work behind explicit prerequisites.
+- Added P0/P1/P2 sequencing and entry gates for nested sessions, cloud workspaces, AI-enabled artifacts and desktop extensions.
+- Documentation only; no runtime, local Brain/AI files, skill, mod, connector or provider configuration changed.
+
 ## Unreleased — founder AI toolchain composition
 
 - Extended the existing T3 multi-provider orchestration guide with explicit boundaries for optional Linear issue intake, voice-to-text capture, GitHub source control, browser/terminal work surfaces and model inference endpoints.
