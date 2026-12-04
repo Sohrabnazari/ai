@@ -28,6 +28,7 @@ The goal is to increase engineering throughput without transferring product auth
 | Advisor as a design sparring partner | Ask challenging questions, identify contradictions and present trade-offs; do not merely approve the first proposal | Improves decisions before code makes them expensive |
 | Ubiquitous language | Define domain terms once and use the same terms in specs, code, tests, tasks and telemetry | Reduces semantic drift between people and agents |
 | Deep modules, simple interfaces | Prefer cohesive modules with small stable public contracts over many shallow wrappers | Limits coupling and makes delegated work safer |
+| Changeability over code volume | Judge AI-assisted output by how safely the system can be understood, tested and modified—not by lines or feature throughput alone | Prevents fast accumulation of expensive complexity |
 | Contract-first delegation | Agree on interfaces, examples, errors and invariants before splitting implementation | Allows parallel work without inventing incompatible assumptions |
 | Small feedback loops | Implement a thin vertical slice and run the fastest relevant checks continuously | Finds defects close to their cause |
 | Parallelism with isolation | Parallelize only independent tasks with disjoint write scopes and one worktree per implementation task | Improves throughput without shared-checkout corruption |
@@ -569,14 +570,74 @@ Future implementation agents must:
 - Require owner approval of the specification and test seams before implementation.
 - Keep runtime enforcement, hooks, schemas and provider adapters in separate, tested implementation slices.
 
+
+### 14.14 Treat code quality as the constraint on AI throughput
+
+The supplied conference-talk transcript makes a useful distinction: generating code may become faster, but maintaining and changing a codebase does not become free. Poorly structured output compounds complexity and eventually prevents both engineers and agents from making safe changes.
+
+The transcript does not include the speaker's name, talk title or source URL. Do not invent attribution when reusing this guidance.
+
+#### Engineering policy
+
+1. **Optimize for changeability, not code volume.** A codebase is healthy when engineers can make a change without needing to understand unrelated subsystems or creating regressions. Review complexity through coupling, hidden dependencies, duplicated domain rules, unclear ownership, cross-cutting changes and the difficulty of locating the correct behavior—not through line count alone.
+2. **Treat design degradation as engineering work.** Each change must preserve or improve the system's ability to evolve. If a requested change exposes a poor boundary, duplicated invariant or tangled dependency, the agent must report it and propose the smallest justified refactor. Do not turn every feature into a broad cleanup or architecture rewrite.
+3. **Let feedback latency bound implementation batch size.** The amount of code an agent writes before checking its work must be proportional to how quickly meaningful feedback can be obtained. Prefer a failing test or contract probe, the smallest implementation, a focused check, and then the next step. If feedback is slow or unreliable, reduce the batch size or improve the test seam; do not postpone all verification until a large change is complete.
+4. **Treat testability as an architectural property.** Design cohesive modules around clear responsibilities and stable interfaces so behavior can be verified at the boundary. A deep module hides implementation complexity behind a small, useful interface; it does not mean a giant file, a god object, or an oversized subsystem. Avoid shallow wrappers that add navigation and indirection without hiding meaningful complexity.
+5. **Delegate implementation behind reviewed contracts.** The human/advisor reviews module responsibility, public interfaces, invariants, error behavior and compatibility. An agent may implement inside an approved boundary. Treat the module as a gray box only when its risk is low, its contract is stable and boundary tests provide meaningful coverage.
+6. **Scale review depth to consequence.** Do not delegate implementation-only review for security, authentication/authorization, financial calculations, money movement, data migrations, concurrency, privacy boundaries or externally visible side effects. Inspect the implementation, tests and failure handling directly, even when the interface is stable.
+7. **Make module impact explicit in the specification.** For every non-trivial change, identify existing modules affected, new modules proposed, public interfaces changed, invariants preserved, test seams and cross-module dependencies. If these cannot be identified, the design is not ready for parallel implementation.
+
+#### Required implementation loop
+
+- Read the relevant module and its callers before editing; do not infer architecture from filenames alone.
+- Confirm the intended behavior and boundary with the design brief, glossary and acceptance examples.
+- Add or update the smallest useful failing test, contract fixture or reproducible probe.
+- Implement one coherent behavior at a time and run the fastest relevant feedback immediately.
+- Refactor only after behavior is protected; keep tests green and preserve the agreed interface.
+- Run broader affected checks and independent reviews at the task boundary.
+- Record actual commands, exit codes, test scope and any unavailable feedback mechanism.
+
+The feedback ladder remains risk- and repository-dependent: formatting/syntax, focused tests, static types and lint, contract/integration tests, browser or end-to-end checks, then full CI and independent review. A browser-capable frontend agent should use the project's supported browser tooling when visual or interaction behavior is part of acceptance. Tool availability must be discovered; never claim browser verification when no browser was used.
+
+#### Anti-patterns to reject
+
+- Repeatedly regenerating code from a specification while avoiding inspection of the resulting implementation.
+- Large implementation batches followed by a late type-check or test run.
+- Adding many tiny modules, wrappers or abstractions that increase navigation without creating useful boundaries.
+- Treating a passing test suite as permission to ignore coupling, duplicated domain concepts or unstable interfaces.
+- Treating a clean interface as sufficient review for high-consequence implementation.
+- Optimizing agent utilization, generated lines or ticket closure rate while defect escape, rework and change cost increase.
+
+#### Acceptance criteria for future agent workflows
+
+- Specifications and PRs identify module ownership and interface changes.
+- Agents stop and request a design decision when implementation requires changing an unapproved public contract or invariant.
+- Feedback is run at the smallest practical step and its evidence is recorded.
+- Deep-module guidance is applied based on cohesion and interface quality, not module size.
+- Review depth is selected from risk classification; critical paths receive implementation-level review.
+- Retrospectives track recurring structural defects and propose deterministic checks or standards changes through the existing governed process.
+
+#### Expected benefits and measurement
+
+Expected benefits are safer incremental changes, earlier defect detection, lower rework, more reliable delegation and reduced cognitive load. These are hypotheses until measured.
+
+For a pilot, compare a stable set of representative tasks using:
+- time from a code change to the next meaningful verification result (feedback latency);
+- escaped defects and regressions found after task acceptance;
+- rework caused by misunderstood interfaces or hidden dependencies;
+- cross-module/file touch count for comparable changes;
+- review findings related to coupling, duplication and unclear ownership;
+- accepted outcomes per unit of engineering effort, alongside quality and risk.
+
+Do not optimize any one metric in isolation. More files touched is not automatically worse, and fewer lines or faster completion is not automatically better. Establish a baseline before claiming improvement.
+
+#### Boundaries
+
+This guidance extends the existing design-first playbook, glossary, TDD, architecture-review and independent-verification workflow. It does not create a new skill, agent role, orchestrator, task database, code-quality scoring service or mandatory architecture style. Existing project conventions and domain-specific constraints remain authoritative.
 ### 14.13 Treat the agent's engineering environment as part of the product
-
 The codebase and the environment in which an agent operates are not passive inputs. They are part of the engineering system. A strong model working in an opaque, fragile, untestable repository will still produce unreliable changes; a well-structured codebase with fast, trustworthy feedback can raise the baseline quality of every agent.
-
 **Environment readiness requirements**
-
 Before delegating implementation or claiming end-to-end verification, establish whether the agent can:
-
 1. Discover the repository's actual architecture, conventions, dependencies, commands and ownership boundaries.
 2. Install or restore dependencies reproducibly using the project's declared package manager and lockfiles.
 3. Start the application and required local services with documented, bounded commands.
@@ -585,19 +646,12 @@ Before delegating implementation or claiming end-to-end verification, establish 
 6. Capture relevant screenshots, browser/console errors, network failures, application logs and test output.
 7. Reproduce failures and rerun the same scenario after a change.
 8. Distinguish unavailable integrations, mocked dependencies and real end-to-end behavior.
-
 For browser-facing applications, browser interaction and screenshot evidence should be available to the agent when the task requires UI verification. For applications with local or third-party dependencies, document the minimum service prerequisites and health checks. Use mocks or fixtures only where they preserve the behavior being tested; do not describe a mocked path as a verified real integration.
-
 Record these capabilities in the existing project setup and task artifacts (for example, the existing project metadata and verification manifest). Do not create a second environment registry. Missing capabilities must be reported as explicit verification limits, not worked around by silently widening permissions, exposing secrets or inventing successful results.
-
 **Codebase quality as an agent multiplier**
-
 Maintainability is an operational requirement, not cosmetic cleanup. Prefer clear module boundaries, cohesive responsibilities, explicit contracts, meaningful names, small public interfaces, deterministic tests and useful diagnostics. Changes should leave the repository at least as easy to understand and modify as before. If repeated agent changes make the code harder to change safely, stop feature throughput and create a bounded refactoring/quality task with regression coverage.
-
 **Progressive trust and delegation**
-
 Adopt agent capabilities incrementally. Trust is earned through observed performance on a specific task class and environment; it is never a blanket permission or a model-wide trust score.
-
 | Stage | Delegation | Required evidence before increasing scope |
 |---|---|---|
 | 0 — Observe | Read-only repository exploration and explanations | Accurate source references; no unauthorized writes |
@@ -607,17 +661,11 @@ Adopt agent capabilities incrementally. Trust is earned through observed perform
 | 4 — Parallel execution | Multiple agents on independent tickets | Stable contracts, disjoint write scopes, reliable integration and conflict handling |
 | 5 — Scoped integrations | Approved data sources and external tools, starting read-only where possible | Least-privilege access, privacy boundaries, audit evidence and action-specific approval |
 | 6 — Consequential delivery | Merge, release, deployment, destructive changes or external commitments | Explicit human approval for the exact action and payload; existing release controls remain authoritative |
-
 Start with boring work that is frequent, measurable and safe to correct. Teach the operator how to pause, cancel and inspect agent actions before increasing autonomy. Expand from one agent to multiple agents only when the single-agent workflow is predictable and task ownership can be isolated. Unknown, high-impact or difficult-to-verify work stays supervised.
-
 Trust must be scoped by project, provider/runtime version, tool, action class, data scope and risk level. It can be reduced or revoked when evidence degrades, the environment changes, or a new capability is introduced. Passing a task does not grant permission for unrelated tasks or external actions. This ladder does not override the existing human approval rules.
-
 **Long-term codebase stewardship**
-
 A future maintenance workflow may periodically identify stale documentation, missing regression tests, duplicated logic, unsafe dependency changes, growing coupling and recurring defects. It should produce small, evidence-backed proposals and prioritize work by user impact and maintenance risk. It must not launch broad autonomous rewrites or change its own quality criteria. The existing governed research/retrospective loop owns proposal, experiment, independent verification and human-approved adoption.
-
 **Acceptance criteria for adoption**
-
 - [ ] The target project has a reproducible setup and an explicit list of required services and health checks.
 - [ ] Agents can run the relevant application path and capture evidence, or clearly report why they cannot.
 - [ ] UI verification uses real browser/runtime interaction when required; mock-only evidence is labeled.
@@ -626,5 +674,4 @@ A future maintenance workflow may periodically identify stale documentation, mis
 - [ ] Parallel work starts only after isolated worktrees, ownership and integration behavior are verified.
 - [ ] Code-quality regressions can block further feature work and create a bounded remediation task.
 - [ ] Maintenance proposals remain advisory until independently verified and human-approved.
-
 **Source basis:** Matt Pocock interview transcript supplied by the project owner (2026-12-03), especially transcript lines 860–884 (codebase as the agent's environment), 993–1015 (browser/runtime access and feedback quality), 1102–1167 (progressive trust and starting small), 1206–1247 (low-risk, measurable initial tasks), and 1282–1307 (long-term codebase stewardship/software factories). The transcript's examples are treated as engineering principles, not as evidence that any specific runtime capability is already implemented.
