@@ -143,3 +143,35 @@ Direct agent synchronization is optional. Start with copy/paste feedback. If MCP
 WhisperFlow is a personal dictation product, not a project skill or template dependency. Do not add it to a project manifest or require team members to use it. Review its current privacy, retention, platform and pricing terms independently.
 
 For the engineering workflow, use [the outcome-first delivery and visual-feedback guide](docs/outcome-first-delivery-and-visual-feedback.md). No external candidate is installed by these instructions.
+
+
+## Optional engineering discipline plugin — Ponytail v5
+
+[Ponytail](https://github.com/DietrichGebert/ponytail) is an MIT-licensed external ruleset/plugin. The upstream package and Claude Code plugin currently report v5.3.3. It encourages the smallest complete change after inspecting the relevant code, reusing existing code/platform features/dependencies, and retaining tests, validation, security and accessibility.
+
+It is **optional**. Do not copy it into every project or let it override `core/instructions/AGENTS.md`, project instructions, the canonical task lifecycle or independent Review Loop verification.
+
+Prefer a skill-only trial if the prompt is all that is needed:
+
+```bash
+npx skills add DietrichGebert/ponytail --skill ponytail -y -a claude-code
+```
+
+For Claude Code's full plugin (commands, lifecycle hooks and optional band UI), installation requires explicit approval after reviewing the upstream source and generated configuration:
+
+```text
+/plugin marketplace add DietrichGebert/ponytail
+/plugin install ponytail@ponytail
+```
+
+**Privacy and compatibility checks before plugin installation:**
+
+- The plugin registers `SessionStart`, `SubagentStart` and `UserPromptSubmit` hooks and requires Node.js on PATH.
+- Its task-board ledger is enabled by default and stores per-task metrics under `~/.config/ponytail/band/`; disable it for the initial pilot.
+- Task-name transmission is enabled by default; disable it. Keep webhook URL/token empty.
+- Do not run the optional historical-session import until its access to Claude Code session JSONL files has been explicitly approved.
+- Pin the release, inspect all hooks/dependencies, install in user scope first, and test in a disposable repository/worktree.
+- Treat `/ponytail-review` as advisory; retain the repository's independent verifier, tests and human approval.
+- Do not use upstream benchmark percentages as guaranteed savings; reproduce a matched local evaluation.
+
+The generic adoption policy, source-review notes, pilot steps and acceptance criteria are in [third-party Claude Code capability adoption](docs/third-party-claude-code-capability-adoption.md#14-ponytail-v533-reassessment-2026-12-04). **Documented here only; Ponytail has not been installed or enabled.**
