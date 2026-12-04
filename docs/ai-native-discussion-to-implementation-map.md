@@ -645,6 +645,41 @@ These are expected benefits. They are not measured performance or reliability re
 
 
 
+## 21. Decision-model use cases and ARMS operating patterns
+
+The December 3 video transcripts describe (a) 19 examples of fast, typed decision-model use and (b) an Apps / Routines / Memory / Skills (ARMS) operating model. The implementation guide is [Decision Models and Agentic Operating-System Patterns](decision-models-and-agentic-os-patterns.md).
+
+### Existing foundation and remaining gap
+
+- Jev/AvalAI System One contracts, provider profile, schemas, fixtures and offline validator are already merged in PR #163. Do not create a second Jev adapter contract.
+- Cost-aware model/skill routing, subscription and API billing separation, usage telemetry and deterministic dispatch policy already have canonical documentation.
+- Second Brain Core, memory/context compilation, GraphRAG, skills registry, action tags, event-driven hooks, agent harness and local-first companion already own the ARMS building blocks.
+- The remaining gap was a source-derived use-case map and an implementation boundary explaining decision-model fit, deterministic/generative handoffs, evaluation, and how ARMS maps onto the current owners.
+- OpenAI Decisions API and AvalAI Decisions API are distinct from AvalAI native System One. Their request/response shapes must be implemented as separate transports; do not mutate the existing Jev System One schema.
+
+### Adoption decisions
+
+1. Treat decision models as typed judgment providers behind the existing deterministic router—not as agents, tool executors, authorization engines or a second model router.
+2. Prioritize low-risk engineering cases: bounded skill selection, model-route recommendation only after deterministic eligibility filtering, issue/PR triage, document/code-reference ranking and transcript action classification.
+3. Keep customer churn, social lead scoring, competitor scraping, image search and dynamic page composition application-specific until lawful data access, a named owner and evaluation evidence exist.
+4. Use held-out golden datasets, English/Persian coverage where relevant, confusion matrices, precision/recall, calibration, abstention, P50/P95 latency and cost per verified workflow before production rollout.
+5. Map Apps, Routines, Memory and Skills onto existing provider adapters/micro-apps, scheduler/runtime, Second Brain Core and skill registry. Do not add duplicate state stores or registries.
+6. Keep self-improving skills, passive routines and memory consolidation proposal-based, versioned and human-reviewed.
+7. Do not add a new language or third-party skill from these videos. Reuse the evidence-gated technology map and current skills; install selectively in the actual target Brain/project.
+8. Treat the OpenAI Decisions API as a separate provider integration candidate. Runtime integration and comparative benchmark remain unimplemented.
+
+### Prioritized future-agent sequence
+
+- P0: select one bounded skill-selection pilot and reproduce the current deterministic resolver baseline. No runtime or provider change.
+- P1: create a labeled, held-out evaluation set and compare decision-model recommendations offline. This is the first implementation task.
+- P2: add a provider transport only if evaluation demonstrates a measurable benefit; preserve separate provider schemas.
+- P3: run shadow decisions with no production side effects.
+- P4: request approval for one reversible, low-risk pilot with budgets, fallback and rollback.
+- P5: consider other engineering use cases individually; defer product-specific cases.
+- P6: consider ARMS UI projections and feedback automation only when canonical records and a demonstrated operator need exist.
+
+**Implementation boundary:** this guide and its navigation are documentation only. No provider adapter, scheduler, dashboard, local Brain installation or production behavior is implemented. The private local Brain/AI directory was not available during this repository-only pass.
+
 ## Video-derived Claude Code workflow techniques
 
 The 32-technique Claude Code video is mapped to the existing platform owners in [Claude Code: 32 workflow techniques mapped to AI-native engineering](claude-code-32-techniques-engineering-mapping.md). This is a source-specific crosswalk and adoption specification, not a new workflow engine or provider runtime. Reuse the existing context compiler, Engineering OS task/evidence contracts, worktree manager, provider routing, hooks, browser tooling and human approval policy. Only pursue the documented follow-up phases when current product-version checks and repository/PR audits show a real gap.
