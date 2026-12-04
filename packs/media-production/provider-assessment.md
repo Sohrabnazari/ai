@@ -68,6 +68,6 @@ A small, reproducible baseline was added before deciding whether to adopt the ex
 - tests/media/ffmpeg-smoke.mjs exercises Node spawn with shell disabled, synthetic media generation, ffprobe inspection, frame extraction, invalid-input rejection, and timeout termination.
 - tests/media/Dockerfile.smoke and .github/workflows/media-ffmpeg-smoke.yml run the test in a disposable, non-root container with no network, read-only root filesystem, bounded temporary storage, dropped capabilities, and resource limits.
 - Local host execution passed with Node.js 22.16.0 and FFmpeg/ffprobe 7.1.5. A second local run as an unprivileged user also passed. The test generated a 3-second 320×240/30 fps video with AAC audio, extracted three JPEG frames, verified frame dimensions and SHA-256, rejected invalid input, and terminated a timed-out process.
-- The Docker workflow result is pending until GitHub Actions completes. The CI smoke image is not the production image and is not digest-pinned.
+- GitHub Actions [Media FFmpeg smoke run 47383846643](https://github.com/Sohrabnazari/ai/actions/runs/47383846643) passed, including image build and restricted container execution. The CI smoke image is not the production image and is not digest-pinned.
 
 This does not prove that ffmpeg-skill is safe or compatible. Its exact package was not installed or executed; MCP permissions, package scripts, path traversal, protocol/playlist behavior, and independent source review remain part of the P1 comparison. No production Node adapter or runtime integration is implemented.
