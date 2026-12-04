@@ -1,3 +1,11 @@
+## Unreleased — decision models and ARMS engineering adoption
+
+- Added a reusable guide mapping 19 typed-decision use cases and the Apps / Routines / Memory / Skills (ARMS) model onto existing platform owners.
+- Prioritized one bounded skill-selection pilot, deterministic baseline and offline evaluation before provider integration, shadow routing or production behavior.
+- Reused the existing Jev/AvalAI decision contract, routing, skill registry, Second Brain and routine ownership; no second router, scheduler, memory store or skill registry was introduced.
+- Added root README navigation and aligned the discussion-to-implementation map with the evaluation-first sequence.
+- Documentation only. No provider adapter, paid API call, skill installation, language profile, local Brain change or runtime behavior was added.
+
 ## Unreleased — Claude Code experimental Code Mode adoption
 
 - Extended the existing event-driven MCP automation guide with the distinction between Claude Code's client-side experimental Code Mode and server-side MCP Code Mode.
