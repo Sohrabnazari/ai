@@ -275,7 +275,7 @@ The current skill catalog already provides the relevant general-purpose building
 
 No additional programming language is justified by these videos. Decision-model calls are provider/API integrations, not a new language. Reuse the current language evidence model in `docs/technology-capability-map.md`; a language or framework becomes supported only when its playbook, examples, tests, runtime evidence and support boundaries exist.
 
-The current catalog covers JavaScript/TypeScript/Node, Bun/Hono, NestJS, React/Next.js/Nx, PHP/Laravel/Yii2/Phalcon, Go and Python automation. Java/Kotlin, C#/.NET, Rust, Ruby and Elixir remain candidates unless a specific project supplies evidence. Do not promote candidates to supported status because a model API can call them.
+The current reusable skill set covers JavaScript/TypeScript/Node.js, Bun/Hono, NestJS, React/Next.js/Nx, PHP/Laravel/Yii2/Phalcon, Go guidance, Python application engineering (`python-engineering`) and Java/JVM engineering (`java-engineering`). Java skill availability does not imply Kotlin support. C#/.NET, Rust, Ruby and Elixir remain candidate vocabulary unless a maintained skill/profile and validation evidence exist. A model API being able to generate code in a language does not establish reusable engineering support.
 
 ### 8.2 New skill decision
 
