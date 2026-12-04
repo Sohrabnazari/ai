@@ -1,3 +1,9 @@
+## Unreleased — Prioritize Claude session capabilities
+
+- Split the video-derived session/artifact concepts into immediate reuse of existing task/run, side-pane, event, context, usage, artifact and approval contracts; next implementation gates; and explicitly deferred cloud, nested-session UX, AI-artifact and desktop convenience features.
+- Added entry conditions and delivery gates to prevent speculative runtime work, duplicate state stores, unreviewed cloud data movement and unnecessary extension/dependency installation.
+- Documentation only; no runtime, local Brain/AI files, skill, mod, connector or provider configuration changed.
+
 ## Unreleased — Claude session topology and artifact workflows
 
 - Extended the canonical unified multi-agent conversation specification with provider-neutral contracts for nested interactive sessions, bounded sub-agent runs, read-only side chats, master-session oversight, local/cloud execution boundaries, context observability, and versioned artifacts.
