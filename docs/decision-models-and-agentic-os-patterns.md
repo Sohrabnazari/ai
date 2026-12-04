@@ -233,30 +233,34 @@ A safe decision-enabled workflow should follow this sequence:
 
 The decision service must not own task lifecycle, run state, durable memory, skill registry or approval records. Reuse the canonical owners named in the control-plane architecture.
 
-## 7. Implementation plan for future agents
+## 7. Prioritized implementation plan
 
-This document is an implementation specification, not proof that the described runtime exists.
+This document is an implementation specification, not proof that the described runtime exists. **Do not begin with a new provider abstraction or ARMS UI.** The first useful engineering increment is an offline evaluation of one bounded decision task using the existing skill registry and resolver.
 
-| Phase | Deliverable | Acceptance criteria |
+### Delivery now: documentation and navigation
+
+- Preserve the existing Jev/AvalAI System One contract and current routing, skill, memory and routine owners.
+- Publish this guide through the repository README and discussion map.
+- Record the implementation order and stop conditions below.
+- Do not add a runtime adapter, paid API call, scheduler, UI, new skill or language profile in this documentation change.
+
+### Next implementation sequence
+
+| Priority | Deliverable | Acceptance criteria / stop condition |
 |---|---|---|
-| P0 — audit and baseline | Confirm current Jev contracts, OpenAI Decisions docs, provider profiles, router, skill registry, memory, routine and app ownership | No duplicate router, scheduler, task store, skill registry or memory database; all assumptions and provider facts have dated sources |
-| P1 — decision-provider abstraction | Define a provider-neutral typed decision interface while preserving separate Jev System One, AvalAI Decisions and OpenAI Decisions transports | Separate request/response schemas and fixtures; strict validation; no provider-specific payload leakage into domain policy |
-| P2 — golden evaluation | Build representative labeled datasets for a small number of high-value engineering tasks | English/Persian coverage where relevant; held-out set; metrics, thresholds, failure cases and reproducible report |
-| P3 — shadow routing | Add optional shadow evaluation to the existing router | No production behavior changes; decision logs are redacted; measured latency/cost/accuracy and disagreement report |
-| P4 — bounded pilot | Enable one low-risk, reversible use case behind explicit configuration and budget | Human-approved rollout, fallback/abstention, kill switch, alerting, rollback and independent review |
-| P5 — ARMS projections | Expose existing skills, routines, apps, artifacts and memory maps through the operator UI only where useful | UI reads canonical records; actions are permission-checked and audited; no duplicate source of truth |
-| P6 — feedback governance | Add reviewed skill/memory/routine improvement proposals based on observed corrections and repeated work | Versioned proposals, provenance, owner approval, regression tests and rollback |
+| P0 — choose and baseline one pilot | Select **bounded skill selection** as the first candidate; record the current deterministic resolver's behavior and representative task set | Existing registered skills only; baseline is reproducible; unknown/ambiguous tasks have a safe fallback; no provider call or dispatch change |
+| P1 — offline evaluation first | Build a labeled, held-out dataset for the selected task; compare the current resolver with a decision-model candidate using fixtures or an approved test endpoint | Include English/Persian examples where present in real task data; report confusion matrix, precision/recall or macro-F1, calibration, abstention, P50/P95 latency and cost; document privacy and data provenance; do not set a universal confidence threshold |
+| P2 — provider integration only if justified | If P1 shows a measurable gap, implement the smallest required provider transport behind the existing decision-engine boundary | Keep Jev System One, AvalAI Decisions and OpenAI Decisions as separate schemas/transports; strict schema validation, timeouts, budget caps, redaction and deterministic fallback; no generic abstraction without at least two real consumers |
+| P3 — shadow evaluation | Run the decision candidate beside the current resolver without changing outputs or dispatch | No production side effects; record redacted disagreement and quality evidence; kill switch and cost cap; compare against the held-out baseline |
+| P4 — one bounded pilot | Enable only the approved low-risk skill-selection case behind explicit configuration | Human-approved rollout; abstention and deterministic fallback; monitoring, rollback and independent review; decision output cannot install skills, grant permissions or dispatch work |
+| P5 — other engineering cases | Consider model-route recommendation, issue/PR triage, document/code-reference ranking and transcript action classification | Each requires a separate owner, dataset, risk assessment and evidence; model-route recommendation occurs only after deterministic eligibility/entitlement filtering |
+| P6 — ARMS projections and feedback governance | Expose existing apps/routines/memory/skills in UI only where needed; propose reviewed improvements from feedback | Canonical APIs remain source of truth; proposals are versioned, attributable, regression-tested and human-approved |
 
-### Priority order
+### Defer from the generic engineering template
 
-For this engineering template, start with:
-1. Skill selection from a bounded registered candidate set.
-2. Model-route recommendation after deterministic eligibility filtering.
-3. Issue/PR/email triage into review queues.
-4. Documentation and code-reference candidate ranking.
-5. Meeting/action-item classification where transcripts are already authorized.
+Customer churn, social buyer identification, competitor scraping, browser feed filtering, image understanding, dynamic page composition and meeting surveillance are application-specific or optional. Do not build them until a concrete product owner, lawful data access, representative evaluation data and a measurable business case exist.
 
-Defer customer churn, social buyer identification, competitor scraping, browser feed filtering, image understanding and dynamic page composition until an application has a concrete owner, lawful data access, representative evaluation data and a measurable business case. These are product features, not generic software-engineering template requirements.
+ARMS dashboard/UI work, passive autonomous routines, automatic memory consolidation and self-modifying skills are also deferred. The current platform already has owners for these capabilities; a new UI or automation layer is not a prerequisite for the first decision-model pilot.
 
 ## 8. Skills, language support and installation decision
 
