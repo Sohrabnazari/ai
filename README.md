@@ -85,7 +85,7 @@ After `review-loop`, fill `tickets/PROJECT.md` from that checkout:
 
 ## Install by action tag
 
-Pick what you are doing and install the matching packs: `python3 installer/manage.py plan /path/to/project @fullstack @ai-os-core` (list tags with `manage.py tags`). Tags cover web frontend and design, backend, fullstack, AI agents, video editing, short-form social, personal brand and learning, with honest gaps. See [docs/ai-os-action-tags.md](docs/ai-os-action-tags.md).
+Pick what you are doing and install the matching packs: `python3 installer/manage.py plan /path/to/project @fullstack @ai-os-core` (list tags with `manage.py tags`). Tags cover web frontend and design, backend, fullstack, AI agents, data/ML, DevOps, video editing, short-form social, personal brand and learning, with honest gaps. See [docs/ai-os-action-tags.md](docs/ai-os-action-tags.md).
 
 ## Workflow
 

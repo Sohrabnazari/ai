@@ -43,5 +43,7 @@
   "loop-harness": "skills/loop-harness",
   "ambition-driven-engineering": "skills/ambition-driven-engineering",
   "csharp-engineering": "skills/csharp-engineering",
-  "mobile-engineering": "skills/mobile-engineering"
+  "mobile-engineering": "skills/mobile-engineering",
+  "data-ml-engineering": "skills/data-ml-engineering",
+  "devops-engineering": "skills/devops-engineering"
 }
