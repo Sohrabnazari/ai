@@ -114,6 +114,19 @@ Track usage by provider, model, adapter/CLI version, authentication mode, task, 
 
 Never invent dollar costs for a subscription. If exact subscription usage is unavailable, report unknown rather than zero and rely on provider-native account controls. Default policy: Claude native subscription only, USD 0 external API spend, paid fallback disabled without approval, and per-task attempt/time/usage ceilings. Usage records are append-only and linked to immutable run attempts.
 
+## Subscription-limit handoff policy
+
+A source subscription limit is a **run pause trigger**, not permission to rotate accounts or silently dispatch another provider. Reuse the Phase 12 P7 usage gate and recovery journal:
+
+1. Pause the source run when an authoritative provider signal reports the limit reached. If usage is unknown, stale, estimated, or only operator-observed, keep the run in human review; never infer remaining quota from token counts or plan tier.
+2. Preserve the task's canonical Engineering OS state and checkpoint the worker workspace, including tracked and untracked changes, immutable Git references, patch digest, changed-file manifest, validation evidence, and exclusive ownership/fencing metadata.
+3. Prepare a handoff package from the existing provider-handoff contract. Transfer approved task requirements, acceptance criteria, decisions, blockers, relevant context/source references, and unfinished work—not private reasoning, raw transcripts, credentials, or raw session IDs.
+4. Require an explicit operator decision to use the destination provider. The destination must independently pass its native authentication, subscription-billing, model/capability, compatibility, workspace, and policy checks. A provider CLI being installed or authenticated does not prove subscription billing or available quota.
+5. Release the source write lease before granting the destination lease. The receiving worker verifies the checkpoint and existing diff before continuing. Only one provider may write to a task worktree at a time.
+6. Re-run the remaining acceptance checks and independent review. The receiving worker cannot mark the Engineering OS task complete or publish/merge/deploy it.
+
+For the first vertical slice, support **operator-approved, one-task handoff** only. Do not enable automatic provider switching, account rotation, quota pooling, API-key fallback, or dynamic provider scoring. Codex remains disabled in the initial registry until its native subscription path, capabilities, compatibility, and budget policy are independently verified and explicitly enabled. This preserves the Phase 12 P7 fail-closed rule while allowing a separately authorized provider handoff as a distinct run—not an automatic resume of the exhausted subscription.
+
 ## Cross-provider handoff
 
 Conversation history and private reasoning are not portable execution state. Transfer an explicit task checkpoint, not a transcript.

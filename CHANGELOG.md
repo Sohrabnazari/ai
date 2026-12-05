@@ -1,11 +1,16 @@
-## Unreleased — decision models and ARMS engineering adoption
+## Unreleased — subscription-limit cross-provider handoff priority
 
+- Prioritized the first useful runtime slice: an operator-approved, single-task Claude-to-Codex continuation using the existing provider-handoff contract, P7 pause/recovery rules, account inventory, and Engineering OS/Hub ownership boundaries.
+- Added an explicit subscription_limit handoff reason and a synthetic fixture/validator guard that preserves destination eligibility blockers; Codex remains disabled until its own subscription billing, authentication, capabilities, compatibility, and explicit enablement are verified.
+- Deferred dynamic provider scoring, multi-provider parallelism, quota/capacity optimization, and remote continuation until the checkpointed vertical slice is independently verified. Automatic account rotation, quota pooling, and silent API fallback remain prohibited.
+- Contract/documentation changes only. No live provider account, quota, runtime dispatch, or cross-provider handoff was executed.
+
+## Unreleased — decision models and ARMS engineering adoption
 - Added a reusable guide mapping 19 typed-decision use cases and the Apps / Routines / Memory / Skills (ARMS) model onto existing platform owners.
 - Prioritized one bounded skill-selection pilot, deterministic baseline and offline evaluation before provider integration, shadow routing or production behavior.
 - Reused the existing Jev/AvalAI decision contract, routing, skill registry, Second Brain and routine ownership; no second router, scheduler, memory store or skill registry was introduced.
 - Added root README navigation and aligned the discussion-to-implementation map with the evaluation-first sequence.
 - Documentation only. No provider adapter, paid API call, skill installation, language profile, local Brain change or runtime behavior was added.
-
 ## Unreleased — Prioritize Claude session capabilities
 - Added provider-neutral session topology and artifact-workflow guidance to the canonical conversation orchestration specification.
 - Prioritized immediate reuse of existing task/run, side-pane, event, context, usage, artifact and approval contracts; deferred new runtime and UI work behind explicit prerequisites.

@@ -6,6 +6,37 @@ Add provider-independent routing and handoff contracts. Start with Claude Code n
 
 Phase 11 extends Agent Intelligence (A25–A32) and Remote AI Hub (H0–H6); it does not replace or renumber them. This repository ships contracts, schemas, fixtures, documentation, and validators. Live execution remains in the separate AI Coding Hub.
 
+## Priority reset — first useful cross-provider handoff
+
+The first practical outcome is not a general autonomous multi-provider router. It is a **single-task, checkpointed Claude-to-Codex continuation** that preserves work and fails safely. This is a runtime deliverable for the separate AI Coding Hub; this repository supplies and validates its reusable contracts.
+
+### P0 — implement first
+
+1. **Reuse the existing authorities.** Engineering OS owns task state, approval, acceptance criteria, and evidence. AI Coding Hub owns run attempts, provider dispatch, usage, checkpoint storage, and the handoff journal. Reuse Phase 12 P7 recovery, Phase 11 provider routing, the canonical provider-handoff schema, and the existing private provider-account inventory. Do not add a task store, usage ledger, account registry, or second router.
+2. **Make source exhaustion safe.** An authoritative limit-reached signal pauses the source run. Unknown/stale/non-authoritative usage goes to human review. Token counts and API-equivalent estimates are never subscription quota.
+3. **Checkpoint before switching.** Stop new writes, wait for or cancel in-flight operations, preserve tracked and untracked changes, capture Git base/head and patch digest, changed files, validation evidence, context manifest, and an exclusive ownership fencing token. Keep raw prompts, raw model output, credentials, private paths, and raw session IDs out of the public repository.
+4. **Require an operator-approved destination.** Run the existing Claude/Codex authentication probes and provider preflight. Confirm the destination's billing mode is the intended subscription path—not API metering—and verify the exact CLI/model/capabilities and compatibility. A plan label or successful login alone is insufficient. If quota evidence is unavailable, show it as unknown and require an explicit operator decision; do not fabricate an availability signal.
+5. **Transfer one bounded task.** Create the handoff package with requirements, acceptance criteria, approved write scope, decisions, completed/remaining work, blockers, context references, checkpoint hashes, and verification evidence. Release the source lease before granting the destination lease.
+6. **Resume and verify.** The destination inspects the repository instructions, worktree, checkpoint, and diff before editing. It continues only the unfinished work, then runs the remaining checks and an independent review. Task completion remains owned by Engineering OS; push, PR publication, merge, and deployment remain separately approval-gated.
+
+### P0 acceptance gate
+
+- [ ] An authoritative source usage-limit event pauses a Claude run; unknown usage pauses for human review.
+- [ ] The checkpoint preserves tracked/untracked changes and can be integrity-checked before resume.
+- [ ] A handoff is rejected while another worker owns the write lease.
+- [ ] Codex is not dispatchable until its provider-specific preflight, subscription billing mode, capabilities, compatibility, and explicit enablement are verified.
+- [ ] The operator explicitly approves the destination run; no API billing or account rotation occurs.
+- [ ] Codex receives the complete task package and continues in the same isolated workspace without losing or overwriting work.
+- [ ] The receiving worker revalidates completed work, finishes outstanding acceptance criteria, and produces evidence for independent review.
+- [ ] Exhaustion, unknown quota, failed authentication, incompatible model, workspace drift, or failed recovery leaves the task safely paused/blocked with the checkpoint intact.
+
+### P1/P2 — defer until the vertical slice passes
+
+- **P1:** authoritative provider-specific usage adapters where officially supported; automated preflight refresh; bounded retry/resume automation; provider-neutral run diagnostics and handoff success metrics.
+- **P2:** dynamic multi-provider scoring, automatic selection among several eligible providers, parallel multi-provider execution, shared quota/capacity optimization, remote/cloud continuation, and adaptive policy optimization.
+
+These later capabilities must reuse the P0 handoff and existing ownership contracts. Do not implement them as prerequisites for the first useful Claude-to-Codex continuation. Automatic account rotation, quota pooling, and silent API fallback remain prohibited rather than deferred features.
+
 ## Eight delivery stages
 
 | Stage | Scope | Deliverables | Exit gate | State |
