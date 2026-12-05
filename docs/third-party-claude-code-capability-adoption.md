@@ -327,3 +327,96 @@ The future implementation agent must:
 10. Report exact installed versions, changed files, test commands/results, rollback path and remaining work.
 
 **Current implementation status:** documentation specification only. No plugin, skill, MCP server, hook or local Claude Code setting was installed or modified by this change.
+
+
+## 14. Ponytail v5.3.3 reassessment (2026-12-04)
+
+The upstream project now identifies its current package and Claude Code plugin as **5.3.3**. This supersedes the earlier generic “Ponytail” candidate note; it does not mean the plugin is installed or adopted.
+
+- Source: [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)
+- License: MIT (verified in the upstream `LICENSE` file).
+- Current package version observed: `@dietrichgebert/ponytail@5.3.3`; plugin manifest also reports `5.3.3`.
+- Core capability: a portable minimal-change engineering prompt, a codebase map, `/ponytail-review`, `/ponytail-audit`, technical-debt tracking, and optional usage/efficiency visibility.
+- It is a skill/plugin/ruleset, **not a model, orchestrator, task database, or renderer**.
+
+### Fit and adoption decision
+
+**Decision: approve a controlled, optional pilot; do not enable globally or standardize it yet.**
+
+Ponytail's strongest reusable idea is the decision ladder: first question whether work is needed, then reuse existing project code, standard-library/platform features and installed dependencies, and only then write the minimum complete implementation. Its guardrails explicitly preserve trust-boundary validation, data-loss handling, security, accessibility, error handling and tests for non-trivial logic.
+
+This aligns with the platform's design-first, inspect-before-change and no-overengineering principles. It is not a replacement for them:
+
+- `core/instructions/AGENTS.md` remains the canonical shared policy.
+- Existing project instructions and architecture take precedence over external prompts.
+- `/ponytail-review` is an additional advisory review, not the independent Review Loop verifier or human approval.
+- `/ponytail-audit` is an optional repository-wide audit, not a second backlog/task-state owner.
+- The optional band/board is local task telemetry, not the canonical AI Coding Hub usage ledger or model router.
+- Do not copy Ponytail's whole prompt into the generic repository or register a duplicate internal skill before a measured gap is demonstrated.
+
+### Source and hook review findings
+
+The upstream plugin manifest registers Claude Code lifecycle hooks for `SessionStart`, `SubagentStart` and `UserPromptSubmit`. The reviewed activation hook writes local mode-state files and injects the ruleset; it may invoke a bounded codebase-map subprocess. The map uses `git ls-files` where available and reads tracked source files locally to extract likely exported/function/class names. This is additional local repository read activity and must be included in the pilot's scope review.
+
+The plugin manifest also exposes a band/task-board configuration:
+
+- `ledger` defaults to enabled and writes per-task metrics to `~/.config/ponytail/band/`.
+- `sendNames` defaults to enabled.
+- `webhookUrl` is empty by default; a configured webhook can transmit task rows, and `webhookToken` is an optional sensitive setting.
+- The upstream manual band-import command reads historical Claude Code session JSONL files and derives task names/metrics for the local board. Do not run that import until its data scope is explicitly reviewed.
+
+**Pilot privacy defaults:** disable the ledger initially, disable task-name transmission, leave webhook URL/token unset, and do not run historical session import. If local metrics are later enabled, document the exact fields, directory, retention and deletion procedure. Never send prompts, private Brain content, credentials or source files to a webhook.
+
+This was a targeted source review of the current package metadata, Claude plugin manifest, lifecycle-hook registration, activation/codebase-map behavior, core skill and manual session-import implementation. It is **not** a complete security audit of every adapter, UI module, installer or transitive dependency. Complete that review at the exact pinned revision before installation.
+
+### Benchmark interpretation
+
+The upstream README reports a v5 benchmark using Claude Code/Opus 5.5 across 39 tasks with five runs per task, with claimed reductions in code, time, cost and output tokens and an increase in risky-logic test coverage. These are upstream-reported results, not independently reproduced results for this repository, its models, projects or subscription billing. Do not use the reported percentages for budget forecasts, capacity planning or acceptance. Re-run a representative local benchmark with matched tasks, model/runtime, context, tests and independent quality review.
+
+### Approved pilot sequence
+
+1. Capture the target machine's current plugin, skill and hook inventory; record Claude Code version and installation scope without reading credentials.
+2. Pin the reviewed upstream release/commit and inspect the complete install diff, all active hooks, scripts, UI modules, dependencies and data flows.
+3. Prefer a skill-only trial when only the minimal-change prompt is needed; it avoids enabling plugin lifecycle hooks and the band by default.
+4. If plugin commands/review features are needed, install only in the user scope after explicit approval. Start with ledger disabled, task names disabled and no webhook.
+5. Use a disposable repository/worktree and a small set of representative changes: trivial edit, existing-component reuse, non-trivial logic with tests, security-sensitive change, and a change requiring a justified abstraction.
+6. Compare baseline and Ponytail runs for accepted correctness, diff size, test quality, review findings, context/token use, latency, hook failures and developer workflow interference.
+7. Run existing repository tests and independent review. Verify disable/uninstall and that normal local testing still works.
+8. Keep or remove it based on evidence. Do not add a new skill registry entry, global instruction, shared hook or default dependency as part of this pilot.
+
+### Installation references (not executed)
+
+Claude Code plugin:
+
+```text
+/plugin marketplace add DietrichGebert/ponytail
+/plugin install ponytail@ponytail
+```
+
+Codex plugin (upstream documented commands):
+
+```bash
+codex plugin marketplace add DietrichGebert/ponytail
+codex plugin add ponytail@ponytail
+```
+
+Skill-only distribution, where supported by the target agent:
+
+```bash
+npx skills add DietrichGebert/ponytail --skill ponytail -y -a claude-code
+```
+
+Verify the current upstream installation guide before using any command. The package's Node.js lifecycle hooks require Node on PATH. Installation commands are not approval to run them.
+
+### Acceptance criteria and status
+
+- [x] Confirmed current upstream package/plugin version metadata: 5.3.3.
+- [x] Confirmed upstream MIT license.
+- [x] Reviewed the core skill, Claude hook declarations, activation/codebase-map path and manual session-import behavior.
+- [x] Identified local ledger defaults, task-name capture and optional webhook data flow.
+- [ ] Complete source/security audit of all hook scripts, UI modules, adapters, install/uninstall behavior and dependencies at a pinned revision.
+- [ ] Human approval for a target-machine installation and settings.
+- [ ] Isolated skill-only/plugin pilot with before/after evidence.
+- [ ] Independent review, uninstall/rollback test and decision to retain or reject.
+
+**Current state: discovered and source-reviewed; not installed, not runtime-tested, not verified, and not adopted.**

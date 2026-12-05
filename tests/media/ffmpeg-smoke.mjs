@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+import { createHash } from 'node:crypto';
+import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+
+const MAX_CAPTURE_BYTES = 256 * 1024;
+
+function run(binary, args, timeoutMs = 30_000) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(binary, args, {
+      shell: false,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    let killTimer;
+    const append = (current, chunk) => {
+      if (current.length >= MAX_CAPTURE_BYTES) return current;
+      return current + chunk.toString('utf8').slice(0, MAX_CAPTURE_BYTES - current.length);
+    };
+    child.stdout.on('data', (chunk) => { stdout = append(stdout, chunk); });
+    child.stderr.on('data', (chunk) => { stderr = append(stderr, chunk); });
+
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill('SIGTERM');
+      killTimer = setTimeout(() => child.kill('SIGKILL'), 1_000);
+    }, timeoutMs);
+
+    child.once('error', (error) => {
+      clearTimeout(timer);
+      clearTimeout(killTimer);
+      reject(error);
+    });
+    child.once('close', (code, signal) => {
+      clearTimeout(timer);
+      clearTimeout(killTimer);
+      resolve({ code, signal, stdout, stderr, timedOut });
+    });
+  });
+}
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+async function main() {
+  if (process.env.REQUIRE_NON_ROOT === '1') {
+    assert(typeof process.getuid === 'function' && process.getuid() !== 0, 'smoke process must run as non-root');
+  }
+  const root = await mkdtemp(path.join(os.tmpdir(), 'ai-media smoke path '));
+  const input = path.join(root, 'synthetic input.mp4');
+  const invalidInput = path.join(root, 'not a media file.mp4');
+  const framesDir = path.join(root, 'frames with spaces');
+  await mkdir(framesDir);
+
+  try {
+    const ffmpegVersion = await run('ffmpeg', ['-version']);
+    const ffprobeVersion = await run('ffprobe', ['-version']);
+    assert(ffmpegVersion.code === 0, `ffmpeg unavailable: ${ffmpegVersion.stderr}`);
+    assert(ffprobeVersion.code === 0, `ffprobe unavailable: ${ffprobeVersion.stderr}`);
+
+    const generated = await run('ffmpeg', [
+      '-hide_banner', '-nostdin', '-y',
+      '-f', 'lavfi', '-i', 'testsrc2=size=320x240:rate=30',
+      '-f', 'lavfi', '-i', 'sine=frequency=1000:sample_rate=48000',
+      '-t', '3', '-c:v', 'mpeg4', '-q:v', '5', '-c:a', 'aac', '-shortest', input,
+    ]);
+    assert(generated.code === 0, `synthetic media generation failed: ${generated.stderr}`);
+
+    const inputProbe = await run('ffprobe', [
+      '-v', 'error', '-show_streams', '-show_format', '-of', 'json', input,
+    ]);
+    assert(inputProbe.code === 0, `input probe failed: ${inputProbe.stderr}`);
+    const inputMetadata = JSON.parse(inputProbe.stdout);
+    const video = inputMetadata.streams.find((stream) => stream.codec_type === 'video');
+    const audio = inputMetadata.streams.find((stream) => stream.codec_type === 'audio');
+    assert(video?.width === 320 && video?.height === 240, 'unexpected synthetic video dimensions');
+    assert(Boolean(audio), 'synthetic audio stream missing');
+    assert(Math.abs(Number(inputMetadata.format.duration) - 3) < 0.1, 'unexpected synthetic duration');
+
+    const extracted = await run('ffmpeg', [
+      '-hide_banner', '-nostdin', '-y', '-protocol_whitelist', 'file',
+      '-i', input, '-vf', 'fps=1', '-start_number', '1',
+      path.join(framesDir, 'frame_%06d.jpg'),
+    ]);
+    assert(extracted.code === 0, `frame extraction failed: ${extracted.stderr}`);
+    const frames = (await readdir(framesDir)).filter((name) => /^frame_\d{6}\.jpg$/.test(name)).sort();
+    assert(frames.length === 3, `expected 3 frames, received ${frames.length}`);
+
+    const framePath = path.join(framesDir, frames[0]);
+    const frameProbe = await run('ffprobe', [
+      '-v', 'error', '-select_streams', 'v:0',
+      '-show_entries', 'stream=codec_name,width,height', '-of', 'json', framePath,
+    ]);
+    assert(frameProbe.code === 0, `frame probe failed: ${frameProbe.stderr}`);
+    const frameMetadata = JSON.parse(frameProbe.stdout).streams[0];
+    assert(frameMetadata.width === 320 && frameMetadata.height === 240, 'unexpected extracted frame dimensions');
+    const frameHash = createHash('sha256').update(await readFile(framePath)).digest('hex');
+    assert((await stat(framePath)).size > 0, 'first extracted frame is empty');
+
+    await writeFile(invalidInput, 'not a media container\n', 'utf8');
+    const invalidProbe = await run('ffprobe', ['-v', 'error', '-show_format', '-of', 'json', invalidInput]);
+    assert(invalidProbe.code !== 0, 'invalid media unexpectedly passed ffprobe');
+
+    const timeout = await run('ffmpeg', [
+      '-hide_banner', '-nostdin', '-loglevel', 'error', '-re', '-stream_loop', '-1',
+      '-i', input, '-f', 'null', '-',
+    ], 300);
+    assert(timeout.timedOut, 'timeout did not terminate the long-running FFmpeg process');
+
+    console.log(JSON.stringify({
+      status: 'passed',
+      runtime: {
+        node: process.version,
+        ffmpeg: ffmpegVersion.stdout.split('\n')[0],
+        ffprobe: ffprobeVersion.stdout.split('\n')[0],
+      },
+      syntheticInput: {
+        durationSeconds: Number(inputMetadata.format.duration),
+        video: { codec: video.codec_name, width: video.width, height: video.height, fps: video.avg_frame_rate },
+        audio: { codec: audio.codec_name, sampleRate: audio.sample_rate },
+      },
+      extraction: {
+        frames: frames.length,
+        firstFrame: frameMetadata,
+        firstFrameSha256: frameHash,
+        pathsWithSpaces: true,
+        protocolWhitelist: 'file',
+      },
+      negativeChecks: {
+        invalidInputRejected: invalidProbe.code !== 0,
+        timeoutTerminated: timeout.timedOut,
+      },
+      processBoundary: { shell: false, maxCapturedOutputBytes: MAX_CAPTURE_BYTES },
+    }, null, 2));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+}
+
+main().catch((error) => {
+  console.error(`FFmpeg smoke test failed: ${error.message}`);
+  process.exitCode = 1;
+});
