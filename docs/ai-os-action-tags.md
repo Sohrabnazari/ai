@@ -39,21 +39,21 @@ python3 installer/manage.py install /path/to/project @short-form-social --apply
 
 ## Language and skill support audit
 
-Supported with cited evidence: TypeScript/JavaScript, Go, PHP, Python via `python-engineering`, Java via `java-engineering`, data/ML guidance via `data-ml-engineering` and DevOps guidance via `devops-engineering` (plus Docker, RabbitMQ, concurrency and distributed-systems guidance in `polyglot-application-engineering`).
+Supported with cited evidence: TypeScript/JavaScript, Go, PHP, Python via `python-engineering`, Java via `java-engineering`, C# via `csharp-engineering`, Swift/Dart mobile via `mobile-engineering`, data/ML guidance via `data-ml-engineering` and DevOps guidance via `devops-engineering` (plus Docker, RabbitMQ, concurrency and distributed-systems guidance in `polyglot-application-engineering`).
 
-Planned, with no skill yet: C#, Swift/Dart (mobile). Rust and Kotlin are intentionally out of scope. They are listed in the catalog as `planned` so agents do not assume coverage.
+No language is currently `planned`. Rust and Kotlin (including Android-native) are intentionally out of scope and are not listed as supported.
 
 Not yet covered by any pack, grouped by the tag that needs them:
 
-- Mobile has no tag yet.
 - `data-ml` and `devops` have skills but no dedicated packs (templates, tooling, provider guidance); they stay `partial` until a pack closes those gaps.
+- Mobile has no dedicated tag; `mobile-engineering` is attached to `fullstack`.
 
 ## Roadmap, in order
 
 1. ~~`media-shorts` pack~~ done: closes `short-form-social`.
 2. ~~`video-editing` pack~~ done: closes `video-editing`.
 3. ~~`design-system` pack: tokens, accessibility and visual QA, handoff (closes `web-design`).~~ Done.
-4. Language skills (Python and Java done), then C# and mobile. Rust and Kotlin are out of scope.
+4. ~~Language skills: Python, Java, C# and mobile (Swift/Dart).~~ Done. Rust and Kotlin are out of scope.
 5. Dedicated `data-ml` and `devops` packs (skills done), then promote both tags to `available`.
 6. Promote the planned `backend`, `fullstack`, `monorepo` project templates in `registry/project-templates.json` to reference these tags.
 

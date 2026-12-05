@@ -103,6 +103,10 @@ jobs:
         run: python3 tests/platform/validate_contracts.py
       - name: Validate integrated platform roadmap
         run: python3 tests/platform/validate_roadmap.py
+      - name: Test Phase 13 workstream validator invariants
+        run: python3 -m unittest tests/platform/test_phase13_workstreams.py -v
+      - name: Validate Phase 13 workstream reconciliation
+        run: python3 tests/platform/validate_phase13_workstreams.py
       - name: Validate Agent Intelligence contracts and research registry
         run: python3 tests/platform/validate_agent_intelligence.py
       - name: Validate model and skill routing evaluation corpus
