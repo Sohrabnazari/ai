@@ -40,25 +40,25 @@
       "id": "backend",
       "name": "Backend Engineering",
       "version": "1.0.0",
-      "status": "planned",
+      "status": "available",
       "description": "Backend engineering profile for APIs, domain logic, data access, security, and integration testing.",
-      "packs": [],
+      "packs": ["production-engineering"],
       "roles": ["advisor", "coordinator", "backend-engineer", "database-engineer", "security-engineer", "reviewer", "verifier"],
       "workflows": ["api-design", "implementation", "migration-review", "integration-testing", "security-review"],
       "providers": ["claude", "codex", "cursor", "gemini", "grok"],
-      "notes": "Requires a backend capability pack and tested installation mappings before activation."
+      "tags": ["backend"]
     },
     {
       "id": "fullstack",
       "name": "Fullstack Engineering",
       "version": "1.0.0",
-      "status": "planned",
+      "status": "available",
       "description": "Composable frontend, backend, API-contract, database, and end-to-end engineering environment.",
-      "packs": [],
+      "packs": ["frontend", "review-loop", "production-engineering"],
       "roles": ["advisor", "coordinator", "frontend-engineer", "backend-engineer", "database-engineer", "qa-engineer", "security-engineer", "reviewer", "verifier"],
       "workflows": ["feature-development", "api-contract", "tdd", "integration-testing", "e2e-testing", "code-review"],
       "providers": ["claude", "codex", "cursor", "gemini", "grok"],
-      "notes": "Requires the backend pack and cross-pack contract tests."
+      "tags": ["fullstack"]
     },
     {
       "id": "monorepo",
@@ -70,7 +70,7 @@
       "roles": ["advisor", "coordinator", "workspace-architect", "frontend-engineer", "backend-engineer", "qa-engineer", "reviewer", "verifier"],
       "workflows": ["workspace-analysis", "dependency-boundary-review", "generator-development", "affected-testing", "release"],
       "providers": ["claude", "codex", "cursor", "gemini", "grok"],
-      "notes": "Requires monorepo detection, workspace-specific skills, and a validated capability pack."
+      "notes": "Planned: no action tag or pack covers monorepo detection, workspace skills or affected-testing yet."
     },
     {
       "id": "microservices",
@@ -82,7 +82,7 @@
       "roles": ["advisor", "coordinator", "software-architect", "backend-engineer", "database-engineer", "sre", "security-engineer", "reviewer"],
       "workflows": ["service-design", "contract-testing", "event-schema-review", "resilience-testing", "incident-response"],
       "providers": ["claude", "codex", "cursor", "gemini", "grok"],
-      "notes": "Requires distributed-systems capability content and integration fixtures."
+      "notes": "Planned: no pack covers contract testing, messaging, resilience or observability; only the backend tag's hono-bun-microservices skill exists."
     },
     {
       "id": "ai-native-production",
@@ -94,7 +94,7 @@
       "roles": ["advisor", "coordinator", "product-analyst", "software-architect", "frontend-engineer", "backend-engineer", "database-engineer", "qa-engineer", "security-engineer", "devops-engineer", "sre", "reviewer", "verifier", "release-operator"],
       "workflows": ["requirements-to-plan", "feature-development", "bug-fix", "code-review", "security-review", "release", "incident-response", "evaluation"],
       "providers": ["claude", "codex", "cursor", "gemini", "grok"],
-      "notes": "Requires all domain packs, policy fixtures, provider projections, and end-to-end evaluations."
+      "notes": "Planned: needs governance, CI/CD, observability and agent-evaluation packs and end-to-end evaluations that no action tag provides yet."
     }
   ]
 }
