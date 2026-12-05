@@ -1,0 +1,12 @@
+# CI-only smoke image. This is not the production image or a digest-pinned release artifact.
+FROM node:22-trixie-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY ffmpeg-smoke.mjs ./ffmpeg-smoke.mjs
+USER node
+
+ENTRYPOINT ["node", "/app/ffmpeg-smoke.mjs"]
