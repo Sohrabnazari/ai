@@ -1,5 +1,23 @@
 # Hono + Bun microservices engineering blueprint
 
+## Contents
+
+- [Purpose](#1-purpose)
+- [Existing repository ownership and reuse](#2-existing-repository-ownership-and-reuse)
+- [Technology and compatibility decisions](#3-technology-and-compatibility-decisions)
+- [Service boundaries and request flow](#4-service-boundaries-and-request-flow)
+- [Suggested project structure](#5-suggested-project-structure)
+- [PostgreSQL ownership and migrations](#6-postgresql-ownership-and-migrations)
+- [Redis usage and rate limiting](#7-redis-usage-and-rate-limiting)
+- [RPC security and TLS](#8-rpc-security-and-tls)
+- [Docker and Bun Alpine](#9-docker-and-bun-alpine)
+- [Health, metrics, logs and traces](#10-health-metrics-logs-and-traces)
+- [Authentication and payment safeguards](#11-authentication-and-payment-safeguards)
+- [Implementation phases for future agents](#12-implementation-phases-for-future-agents)
+- [Testing and acceptance criteria](#13-testing-and-acceptance-criteria)
+- [Known limitations and correction of earlier illustrative snippets](#14-known-limitations-and-correction-of-earlier-illustrative-snippets)
+- [Rollback and failure handling](#15-rollback-and-failure-handling)
+
 **Status:** Proposed reusable implementation specification  
 **Scope:** Generic backend engineering guidance for future project agents  
 **Runtime implementation:** Not included in this change  
