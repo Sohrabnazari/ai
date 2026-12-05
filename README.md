@@ -155,6 +155,8 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 
 ## AI Native Software Engineering platform
 
+- [AI-generated content provenance and human verification](docs/ai-content-provenance-and-human-verification.md)
+
 The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
 - [TypeScript service stack: Bun, Hono, Next.js, PostgreSQL, Redis and observability](packs/production-engineering/guides/typescript-service-stack.md)

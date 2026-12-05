@@ -1,13 +1,16 @@
-## Unreleased — isolated Media Production FFmpeg smoke baseline
+## Unreleased — AI-generated content provenance and human verification
 
+- Added a provider-neutral policy and implementation guide covering text watermarks, C2PA Content Credentials, artifact provenance, independent human review and context-specific disclosure.
+- Corrected the supplied video's pre-rollout timeline against current Anthropic and European Commission documentation; distinguished provider marking duties from deployer disclosure duties under EU AI Act Article 50.
+- Reuses existing Brain, Agent Intelligence, Engineering OS and AI Coding Hub ownership. No detector, new skill, runtime service, schema migration or local Brain installation is claimed.
+
+## Unreleased — isolated Media Production FFmpeg smoke baseline
 - Added a dependency-free Node.js smoke harness that generates synthetic video/audio, probes media, extracts and verifies frames, rejects invalid media, and checks timeout termination.
 - Added a CI-only Docker image and workflow that run the smoke test as non-root with a read-only root filesystem, no network, dropped capabilities, and bounded CPU/memory/process/temp storage.
 - Recorded the local baseline against Node 22.16.0 and FFmpeg/ffprobe 7.1.5; the production adapter and digest-pinned production image remain unimplemented.
 - Wired the existing media schema/fixture validator into the main template validation workflow so media contracts are checked on every PR.
 - The smoke harness does not install or execute the third-party ffmpeg-skill package; its isolated package comparison remains a separate evaluation gate.
-
 ## Unreleased — Creative motion-design workflow for Media Production
-
 - Added an implementation-ready transcript-to-edit-to-design-system-to-code-animation-to-human-review workflow to the existing Media Production pack.
 - Extended the existing media-production skill and pack manifest; no new skill, language profile, orchestrator, renderer, transcription integration, or external dependency was introduced.
 - Reused existing FFmpeg frame extraction, media evidence, Engineering OS approvals, provider routing, and Review Loop ownership.
