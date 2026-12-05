@@ -131,7 +131,7 @@ class ProjectTemplateTests(unittest.TestCase):
 
     def test_planned_template_cannot_be_installed(self):
         with tempfile.TemporaryDirectory() as directory:
-            result = self.run_cli("apply", directory, "backend")
+            result = self.run_cli("apply", directory, "monorepo")
             self.assertEqual(result.returncode, 2)
             self.assertIn("planned, not installable", result.stderr)
 
