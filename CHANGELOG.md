@@ -1,10 +1,16 @@
-## Unreleased — Prioritize Claude session capabilities
+## Unreleased — decision models and ARMS engineering adoption
 
+- Added a reusable guide mapping 19 typed-decision use cases and the Apps / Routines / Memory / Skills (ARMS) model onto existing platform owners.
+- Prioritized one bounded skill-selection pilot, deterministic baseline and offline evaluation before provider integration, shadow routing or production behavior.
+- Reused the existing Jev/AvalAI decision contract, routing, skill registry, Second Brain and routine ownership; no second router, scheduler, memory store or skill registry was introduced.
+- Added root README navigation and aligned the discussion-to-implementation map with the evaluation-first sequence.
+- Documentation only. No provider adapter, paid API call, skill installation, language profile, local Brain change or runtime behavior was added.
+
+## Unreleased — Prioritize Claude session capabilities
 - Added provider-neutral session topology and artifact-workflow guidance to the canonical conversation orchestration specification.
 - Prioritized immediate reuse of existing task/run, side-pane, event, context, usage, artifact and approval contracts; deferred new runtime and UI work behind explicit prerequisites.
 - Added P0/P1/P2 sequencing and entry gates for nested sessions, cloud workspaces, AI-enabled artifacts and desktop extensions.
 - Documentation only; no runtime, local Brain/AI files, skill, mod, connector or provider configuration changed.
-
 ## Unreleased — Jev skill reranking and engineering-event triage
 - Extended the existing Jev/AvalAI decision design with an optional bounded skill-candidate reranking experiment and engineering-event triage use cases.
 - Preserved existing retrieval, authorization, deterministic routing, task ownership, review and approval authorities; Jev remains advisory and cannot execute or authorize actions.
