@@ -40,3 +40,19 @@ Read the installed pack README, architecture, integration contract, provider ass
 
 ## Verify and hand over
 Write run evidence using the pack schema: tool versions, image digest where applicable, smoke tests, output hashes, media probe, visual/audio/caption/rights reviews, cost, and human interventions. A production is not complete until required checks pass and the user approves the final artifact. Publishing is a separate approval.
+
+
+## Transcript-driven editing and creative motion design
+
+For spoken-word videos, explainers, product demos, and technical education, also read the installed pack's creative motion-design workflow.
+
+- Use an approved transcription provider and preserve source-time timestamps and provenance.
+- Propose an editorial decision list; do not silently cut ambiguous content or alter meaning.
+- Extract a project-scoped design system from approved references and obtain style approval.
+- Map transcript meaning to a storyboard/beat map before creating HTML/CSS/JavaScript/TypeScript/SVG compositions.
+- Reuse the selected existing renderer and FFmpeg profile; do not introduce a second pipeline or assume a provider-specific /animate skill.
+- Bind timestamped feedback to an exact artifact revision, implement bounded approved changes, and verify each accepted note.
+- Keep project-specific style preferences in the project workspace. Promote generic skill improvements only through a reviewed PR and golden-task evaluation.
+- Preserve editable source, media provenance, rights/consent evidence, technical render checks, and independent human review.
+
+The guide is a specification. It does not imply that transcription providers, HyperFrames, an editing UI, or any model/runtime are installed or production-verified.

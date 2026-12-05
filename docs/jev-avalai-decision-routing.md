@@ -88,6 +88,68 @@ AvalAI documentation snapshot dated 2026-10-23 maps jev-latest to Jev 1.14.0 and
 
 The same documentation snapshot lists $0.042 per million input tokens and $0.00 cached/output token rates. This is not a zero-cost request: input is billable, cache hits are not guaranteed, and current prices must be rechecked. Do not hardcode prices as runtime truth.
 
+## Optional extension: fast skill reranking and engineering-event triage
+
+The video demonstrates three patterns that transfer to this repository: a constrained decision model for routing, a fast choice over a bounded skill menu, and high-volume classification. Only the engineering-relevant parts belong in this generic template. Marketing claims about speed, price, or savings are not accepted as engineering evidence.
+
+### A. Skill selection as a two-stage retrieval problem
+
+The existing model/skill router remains canonical. Jev may be evaluated as an optional final reranker; it must not replace retrieval, authorization, compatibility filtering, or skill lifecycle management.
+
+1. Authorize the Global Brain, Project Brain, and repository scopes before retrieval.
+2. Use metadata and/or semantic retrieval to produce a small candidate set (initial experiment: 5–15 skill IDs), rather than sending the entire skill library to Jev.
+3. Filter candidates by project technology evidence, provider/runtime compatibility, trust, version, policy, and task scope.
+4. Ask a constrained Choice question over the remaining candidate IDs plus `none` (and, where appropriate, `clarify`). Include short, sanitized candidate descriptions and a versioned rubric.
+5. Treat the answer only as a recommendation. The deterministic selector rechecks eligibility and context budget, loads the skill, and records the exact skill ID/version/hash and load result.
+6. If the answer is invalid, unavailable, low-confidence under the calibrated policy, or outside the candidate set, fall back to the existing deterministic ranker or ask for human clarification. Do not silently load a non-candidate skill.
+
+Do not ask Jev to read or semantically understand all skill files. Candidate generation remains a retrieval responsibility; Jev only makes a bounded choice from authorized candidates. Never expose private skill content or project data to an external decision provider without the existing scope, redaction, provider, and approval checks.
+
+### B. High-volume engineering triage
+
+Good candidate workloads are repeated, bounded decisions over events with a stable label set:
+
+| Input stream | Example decision | Allowed downstream effect |
+|---|---|---|
+| Incoming engineering tickets | Frontend / backend / infrastructure / security / needs-clarification | Suggest queue and specialist; task owner remains authoritative |
+| Pull-request metadata and changed-file summaries | Routine / cross-cutting / security-sensitive / needs-human-review | Recommend reviewer set; never approve or merge |
+| CI failures and test logs | Test / lint / type / build / environment / flaky / unknown | Route diagnostic work; preserve raw evidence and command exit codes |
+| Dependency and vulnerability alerts | Severity band / affected component / likely exploitability band | Prioritize investigation; security policy and human review govern remediation |
+| Production alerts and incidents | Incident category and severity band | Suggest incident channel/owner; incident commander and runbook remain authoritative |
+| Large documentation or code inventories | Known category / unknown / duplicate candidate | Queue for deterministic or human verification |
+
+A classifier may label or prioritize work; it must not close tickets, suppress alerts, change severity records, modify code, execute commands, approve PRs, or page/notify people unless a separately authorized deterministic workflow explicitly permits that action.
+
+### C. Output and fallback contract
+
+- Prefer Choice for a finite, versioned label set; Score only for a clearly defined ordered rubric; Noul only for a single proposition with a calibrated interpretation.
+- Always include an explicit `unknown`, `other`, or `needs-human-review` path where the domain requires it.
+- Preserve the original event, source ID, timestamp, repository/project scope, and classifier/rubric version. Store the decision and provenance separately from the source record.
+- Treat provider timeout, quota exhaustion, malformed output, missing answers, stale evidence, and unknown labels as unavailable/unknown—not as a negative classification.
+- Use deterministic rules for hard constraints and high-consequence decisions. Jev must not create permissions or perform actions.
+- Bound batch size, payload size, concurrency, timeout, retries, and spend. Do not retry quota exhaustion or non-idempotent downstream effects.
+- Keep a deterministic or human-reviewed fallback. Do not make a Jev outage a blocker for ordinary coding-agent work.
+
+### D. Evaluation before enablement
+
+Compare the existing deterministic/LLM baseline with Jev-assisted decisions on the same sanitized, labeled cases. Include a no-decision baseline and report results by category and risk band.
+
+Minimum measures:
+- macro-F1 and per-class precision/recall for classification;
+- top-1 and top-k accuracy, abstention/unknown rate, and calibration for skill selection;
+- false-negative rate for security/incident triage, with stricter predeclared limits;
+- p50/p90 latency, timeout/error rate, throughput, and usage completeness;
+- cost per correctly classified item and cost per accepted engineering task, with measured API charges distinguished from subscription usage and estimates;
+- downstream rework, missed routing, duplicate skill loads, and human override rate.
+
+Use a held-out evaluation set, at least five valid repetitions for stochastic comparisons, pinned model alias/catalog snapshot, rubric, candidate set, prompt, and skill registry version. Run in shadow mode first: record the proposed decision without changing the live route. Promote only after a human-reviewed report meets pre-registered quality and safety thresholds. A lower token price or faster response is not sufficient if quality, calibration, or missed-critical-event rates regress.
+
+### E. Video claims that must not become repository assumptions
+
+The transcript's quoted speed multipliers, cost multipliers, free-output pricing, and reported savings are time-sensitive vendor claims or single-demo results. They are not verified here and must not be copied into default budgets, ROI claims, or acceptance criteria. Recheck official provider documentation and current billing terms before any API pilot. The model's constrained output shape is useful for bounded classification, not a reason to use it for open-ended architecture, code generation, implementation, or independent review.
+
+Status: proposed optional evaluation path. No new runtime, skill, provider credential, dependency, or automatic triage action is implemented by this documentation change.
+
 ## Six-phase delivery plan
 
 | Phase | Scope | Exit evidence | State |
