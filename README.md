@@ -130,6 +130,7 @@ npx skills add Sohrabnazari/ai --skill hono-bun-microservices -y -a claude-code
 npx skills add Sohrabnazari/ai --skill authentication-authorization-engineering -y -a claude-code
 npx skills add Sohrabnazari/ai --skill capability-builder -y -a claude-code
 npx skills add Sohrabnazari/ai --skill english-coach -y -a claude-code
+npx skills add Sohrabnazari/ai --skill ambition-driven-engineering -y -a claude-code
 ```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
@@ -159,6 +160,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [TypeScript service stack: Bun, Hono, Next.js, PostgreSQL, Redis and observability](packs/production-engineering/guides/typescript-service-stack.md)
 - [Effect-TS contract-first service architecture](packs/production-engineering/guides/effect-typescript-contract-first-stack.md) — optional typed-contract profile for API, RPC, MCP, CLI, AI and long-running operations; not a mandatory platform stack.
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Ambition-driven agent execution](docs/ambition-driven-agent-execution.md) — outcome-first altitude, professional depth, cross-disciplinary range, and independent verification.
 - [Action-tagged cross-domain AI OS composition](docs/action-tag-driven-ai-os-composition.md) — extensible action tags, AI-callable execution contracts, specialist bot teams, portable provider adapters and cross-domain project/workspace workflows.
 - [Claude Code: 32 workflow techniques mapped to AI-native engineering](docs/claude-code-32-techniques-engineering-mapping.md)
 - [Skills and plugins catalog](docs/skills-and-plugins-catalog.md)
