@@ -1,9 +1,14 @@
-## Unreleased — AI-generated content provenance and human verification
+## Unreleased — Jev skill reranking and engineering-event triage
 
+- Extended the existing Jev/AvalAI decision design with an optional bounded skill-candidate reranking experiment and engineering-event triage use cases.
+- Preserved existing retrieval, authorization, deterministic routing, task ownership, review and approval authorities; Jev remains advisory and cannot execute or authorize actions.
+- Added output/fallback requirements and a labeled shadow-evaluation protocol; vendor speed, pricing and savings claims remain unverified and are not treated as budget or acceptance evidence.
+- Documentation only. No skill, provider credential, runtime adapter, automation or local Brain/AI installation was changed.
+
+## Unreleased — AI-generated content provenance and human verification
 - Added a provider-neutral policy and implementation guide covering text watermarks, C2PA Content Credentials, artifact provenance, independent human review and context-specific disclosure.
 - Corrected the supplied video's pre-rollout timeline against current Anthropic and European Commission documentation; distinguished provider marking duties from deployer disclosure duties under EU AI Act Article 50.
 - Reuses existing Brain, Agent Intelligence, Engineering OS and AI Coding Hub ownership. No detector, new skill, runtime service, schema migration or local Brain installation is claimed.
-
 ## Unreleased — isolated Media Production FFmpeg smoke baseline
 - Added a dependency-free Node.js smoke harness that generates synthetic video/audio, probes media, extracts and verifies frames, rejects invalid media, and checks timeout termination.
 - Added a CI-only Docker image and workflow that run the smoke test as non-root with a read-only root filesystem, no network, dropped capabilities, and bounded CPU/memory/process/temp storage.
