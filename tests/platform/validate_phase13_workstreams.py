@@ -15,6 +15,36 @@ def require(condition, message):
         raise SystemExit(f"Phase 13 reconciliation validation failed: {message}")
 
 
+def check_audit_snapshot(audit):
+    """The audit snapshot is a dated, frozen record; check it is self-consistent, not current."""
+    require(bool(audit.get("observed_at")), "audit snapshot must record observed_at")
+    for key in ("branches", "pull_requests", "open_pull_requests", "closed_pull_requests", "merged_pull_requests"):
+        require(isinstance(audit.get(key), int) and audit[key] >= 0, f"audit snapshot {key} must be a non-negative integer")
+    require(audit["open_pull_requests"] + audit["closed_pull_requests"] + audit["merged_pull_requests"]
+            == audit["pull_requests"], "audit snapshot PR states do not sum to the PR total")
+
+
+def check_roadmap_snapshot(snap):
+    """The recorded roadmap snapshot must agree with itself; the live roadmap is checked separately."""
+    require(sum(snap["state_counts"].values()) == snap["total_milestones"],
+            "roadmap snapshot state counts do not sum to its total_milestones")
+
+
+def check_live_roadmap(roadmap):
+    """Invariants that stay true as the live roadmap grows (no frozen counts)."""
+    tracks = roadmap["tracks"]
+    require(tracks, "roadmap has no tracks")
+    track_ids = [track["id"] for track in tracks]
+    require(len(track_ids) == len(set(track_ids)), "duplicate roadmap track ids")
+    actual = {}
+    for track in tracks:
+        require(track["items"], f"roadmap track {track['id']} has no items")
+        for item in track["items"]:
+            actual[item["state"]] = actual.get(item["state"], 0) + 1
+    require(roadmap["state_counts"] == actual,
+            f"roadmap state_counts {roadmap['state_counts']} do not match item states {actual}")
+
+
 def main():
     data = load("registry/phase-13-workstreams.json")
     schema = load("schemas/phase-13-workstreams.schema.json")
@@ -73,30 +103,11 @@ def main():
     require(capacity["global_milestone_counted"] is False,
             "nested AC work items must not inflate global milestone counts")
 
-    audit = data["audit_snapshot"]
-    require(audit["branches"] == 160 and audit["pull_requests"] == 126,
-            "audit snapshot counts changed; refresh the documented snapshot")
-    require(audit["open_pull_requests"] == 104 and audit["closed_pull_requests"] == 22,
-            "audit PR state counts changed; refresh the documented snapshot")
-    require(audit["open_pull_requests"] + audit["closed_pull_requests"] == audit["pull_requests"],
-            "PR state counts do not sum to total")
-    require(audit["merged_pull_requests"] == 0, "unexpected merged PR count in audit snapshot")
-
-    roadmap_tracks = roadmap["tracks"]
-    milestone_count = sum(len(track["items"]) for track in roadmap_tracks)
-    require(len(roadmap_tracks) == 9, "top-level roadmap track count changed")
-    require(milestone_count == 59, "canonical global milestone count changed")
-    expected_states = {"merged": 1, "draft_pr": 6, "in_progress": 28, "planned": 24}
-    require(roadmap["state_counts"] == expected_states, "roadmap state counts do not match reconciled Q4 status")
-    require(data["roadmap_snapshot"]["top_level_tracks"] == 9
-            and data["roadmap_snapshot"]["total_milestones"] == 59,
-            "reconciliation snapshot must match the canonical roadmap track/milestone count")
-    require(data["roadmap_snapshot"]["state_counts"] == expected_states,
-            "reconciliation registry and platform roadmap state counts differ")
-    p13 = next((track for track in roadmap_tracks if track["id"] == "provider-account-entitlements"), None)
-    require(p13 is not None, "Phase 13 roadmap track missing")
-    u4 = next((item for item in p13["items"] if item["id"] == "Q4"), None)
-    require(u4 is not None and u4["state"] == "in_progress", "Q4 must be in progress after source-matrix PR #110")
+    check_audit_snapshot(data["audit_snapshot"])
+    check_roadmap_snapshot(data["roadmap_snapshot"])
+    check_live_roadmap(roadmap)
+    p13 = next((track for track in roadmap["tracks"] if track["id"] == "provider-account-entitlements"), None)
+    require(p13 is not None and p13["items"], "Phase 13 roadmap track missing or empty")
 
     safety = data["safety_boundary"]
     require(safety["real_account_records_committed"] == 0 and safety["credentials_committed"] == 0,
@@ -112,7 +123,8 @@ def main():
     print("Work packages: 6/6 artifact-present; 0/6 accepted complete")
     print("Q4 source review: 5/5 providers; automatic adapters: 0/5")
     print("Capacity AC1-AC7: 7/7 artifacts; 0 live probes")
-    print("Roadmap: 9 tracks, 59 milestones; state counts 1/6/28/24")
+    print(f"Live roadmap: {len(roadmap['tracks'])} tracks, "
+          f"{sum(len(t['items']) for t in roadmap['tracks'])} milestones; state_counts match item states")
 
 
 if __name__ == "__main__":

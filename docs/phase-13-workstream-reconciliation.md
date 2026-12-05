@@ -8,6 +8,8 @@ The canonical Phase 13 structure remains **six work packages (Q1–Q6)**. Capaci
 
 ## Repository audit snapshot
 
+> Historical note (2026-12-05): the snapshot below, and the 9-track / 59-milestone roadmap figures above, were observed on 2026-11-29 and are intentionally left unchanged. They are recorded in `registry/phase-13-workstreams.json` (`audit_snapshot`, `roadmap_snapshot`) and are no longer the live state: the live `registry/platform-roadmap.json` has since grown well beyond that and many PRs have merged. `tests/platform/validate_phase13_workstreams.py` checks the snapshots for internal consistency only, and checks the live roadmap through invariants (unique track ids, non-empty tracks, `state_counts` equal to the actual item states). The "27 in progress" figure in this document's snapshot paragraph differed from the registry's 28; the registry value is the recorded one.
+
 The latest full rescan after PR #129 was created enumerated **160 branches and 126 pull requests** (including this branch and PR):
 
 | Repository item | Count |
