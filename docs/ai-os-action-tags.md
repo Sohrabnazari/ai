@@ -37,20 +37,20 @@ python3 installer/manage.py install /path/to/project @short-form-social --apply
 
 ## Language and skill support audit
 
-Supported with cited evidence: TypeScript/JavaScript, Go, PHP, Python via `python-engineering`, Java via `java-engineering` (plus Docker, RabbitMQ, concurrency and distributed-systems guidance in `polyglot-application-engineering`).
+Supported with cited evidence: TypeScript/JavaScript, Go, PHP, Python via `python-engineering`, Java via `java-engineering`, C# via `csharp-engineering`, Swift/Dart mobile via `mobile-engineering` (plus Docker, RabbitMQ, concurrency and distributed-systems guidance in `polyglot-application-engineering`).
 
-Planned, with no skill yet: C#, Swift/Dart (mobile). Rust and Kotlin are intentionally out of scope. They are listed in the catalog as `planned` so agents do not assume coverage.
+No language is currently `planned`. Rust and Kotlin (including Android-native) are intentionally out of scope and are not listed as supported.
 
 Not yet covered by any pack, grouped by the tag that needs them:
 
-- Mobile, data/ML and DevOps/infrastructure have no tag yet.
+- Data/ML and DevOps/infrastructure have no tag yet.
 
 ## Roadmap, in order
 
 1. ~~`media-shorts` pack~~ done: closes `short-form-social`.
 2. ~~`video-editing` pack~~ done: closes `video-editing`.
 3. ~~`design-system` pack: tokens, accessibility and visual QA, handoff (closes `web-design`).~~ Done.
-4. Language skills (Python and Java done), then C# and mobile. Rust and Kotlin are out of scope.
+4. ~~Language skills: Python, Java, C# and mobile (Swift/Dart).~~ Done. Rust and Kotlin are out of scope.
 5. Promote the planned `backend`, `fullstack`, `monorepo` project templates in `registry/project-templates.json` to reference these tags.
 
 Each step is one pack plus its skill, a catalog update that removes the gap, and a passing `tests/platform/validate_action_tags.py`.
