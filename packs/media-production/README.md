@@ -28,9 +28,11 @@ The pack stages documentation and templates only. It does not install applicatio
 - [Architecture](architecture.md)
 - [Integration contract](integration-contract.md)
 - [Node.js + FFmpeg Docker execution profile](ffmpeg-nodejs-docker.md)
+- [Synthetic FFmpeg smoke harness](../../tests/media/ffmpeg-smoke.mjs) and [CI-only smoke image](../../tests/media/Dockerfile.smoke)
 - [Tool/license assessment](provider-assessment.md)
 - [Six-phase roadmap](roadmap.md)
 - [Ahriman pilot](pilot-brief.md)
+- [Creative motion-design and code-based video workflow](creative-motion-design-workflow.md)
 
 ## Safety
 - Verify licenses independently for application code, model weights, voices, fonts, footage, music, and generated assets.
@@ -41,4 +43,4 @@ The pack stages documentation and templates only. It does not install applicatio
 - Process untrusted media in isolated, resource-limited workers with network egress disabled.
 - A schema-valid fixture is not runtime evidence.
 
-Current PR status: research, contracts, skill, templates, and validation are included. No upstream application, runtime adapter, Docker image, or rendered media is claimed as installed or tested.
+Current PR status: research, contracts, skill, templates, and validation are included. A separate CI-only smoke image exercises the Node/FFmpeg CLI boundary with synthetic media; it is not the production image or adapter. No upstream application, third-party skill, MCP server, or rendered production media is claimed as installed or tested.
