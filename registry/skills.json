@@ -41,5 +41,7 @@
   "grounded-rag-answering": "skills/grounded-rag-answering",
   "agent-software-factory": "skills/agent-software-factory",
   "loop-harness": "skills/loop-harness",
-  "ambition-driven-engineering": "skills/ambition-driven-engineering"
+  "ambition-driven-engineering": "skills/ambition-driven-engineering",
+  "data-ml-engineering": "skills/data-ml-engineering",
+  "devops-engineering": "skills/devops-engineering"
 }
