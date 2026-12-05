@@ -1,10 +1,15 @@
-## Unreleased — Jev skill reranking and engineering-event triage
+## Unreleased — Prioritize Claude session capabilities
 
+- Added provider-neutral session topology and artifact-workflow guidance to the canonical conversation orchestration specification.
+- Prioritized immediate reuse of existing task/run, side-pane, event, context, usage, artifact and approval contracts; deferred new runtime and UI work behind explicit prerequisites.
+- Added P0/P1/P2 sequencing and entry gates for nested sessions, cloud workspaces, AI-enabled artifacts and desktop extensions.
+- Documentation only; no runtime, local Brain/AI files, skill, mod, connector or provider configuration changed.
+
+## Unreleased — Jev skill reranking and engineering-event triage
 - Extended the existing Jev/AvalAI decision design with an optional bounded skill-candidate reranking experiment and engineering-event triage use cases.
 - Preserved existing retrieval, authorization, deterministic routing, task ownership, review and approval authorities; Jev remains advisory and cannot execute or authorize actions.
 - Added output/fallback requirements and a labeled shadow-evaluation protocol; vendor speed, pricing and savings claims remain unverified and are not treated as budget or acceptance evidence.
 - Documentation only. No skill, provider credential, runtime adapter, automation or local Brain/AI installation was changed.
-
 ## Unreleased — AI-generated content provenance and human verification
 - Added a provider-neutral policy and implementation guide covering text watermarks, C2PA Content Credentials, artifact provenance, independent human review and context-specific disclosure.
 - Corrected the supplied video's pre-rollout timeline against current Anthropic and European Commission documentation; distinguished provider marking duties from deployer disclosure duties under EU AI Act Article 50.
