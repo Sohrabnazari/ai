@@ -1,129 +1,427 @@
 {
   "schema_version": "1.0.0",
   "suite_id": "engineering-routing-starter",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "draft",
-  "description": "Synthetic starter corpus for model and skill routing; no production prompts or private project source.",
+  "description": "Synthetic starter corpus for model and skill routing, including frontend visual and chart-data correctness cases; no production prompts or private project source.",
   "created_at": "2026-11-29T00:00:00Z",
   "tasks": [
     {
       "task_id": "FE-001",
       "domain": "frontend",
       "task_type": "component_bugfix",
-      "technologies": ["React", "TypeScript"],
-      "difficulty": {"reasoning": 2, "scope": 2, "uncertainty": 2, "risk": 1, "verification": 2},
+      "technologies": [
+        "React",
+        "TypeScript"
+      ],
+      "difficulty": {
+        "reasoning": 2,
+        "scope": 2,
+        "uncertainty": 2,
+        "risk": 1,
+        "verification": 2
+      },
       "risk": "low",
       "prompt": "Synthetic task: fix a controlled React input that loses its value when its parent rerenders. Preserve the public component API and add a focused regression test.",
       "data_classification": "synthetic",
-      "expected_capabilities": ["react_debugging", "typescript", "unit_testing"],
-      "expected_skill_categories": ["react", "testing"],
-      "acceptance_criteria": ["Input value remains stable across parent rerenders.", "A regression test covers the reported behavior."],
-      "required_checks": ["unit_tests", "type_check"],
+      "expected_capabilities": [
+        "react_debugging",
+        "typescript",
+        "unit_testing"
+      ],
+      "expected_skill_categories": [
+        "react",
+        "testing"
+      ],
+      "acceptance_criteria": [
+        "Input value remains stable across parent rerenders.",
+        "A regression test covers the reported behavior."
+      ],
+      "required_checks": [
+        "unit_tests",
+        "type_check"
+      ],
       "requires_independent_review": false
     },
     {
       "task_id": "FE-002",
       "domain": "frontend",
       "task_type": "server_client_boundary",
-      "technologies": ["Next.js", "React", "TypeScript"],
-      "difficulty": {"reasoning": 4, "scope": 3, "uncertainty": 3, "risk": 2, "verification": 4},
+      "technologies": [
+        "Next.js",
+        "React",
+        "TypeScript"
+      ],
+      "difficulty": {
+        "reasoning": 4,
+        "scope": 3,
+        "uncertainty": 3,
+        "risk": 2,
+        "verification": 4
+      },
       "risk": "medium",
       "prompt": "Synthetic task: refactor a Next.js page so server-only data access stays on the server while interactive filters remain in a small client component. Avoid exposing secrets to the browser.",
       "data_classification": "synthetic",
-      "expected_capabilities": ["nextjs_architecture", "react_server_components", "security_review"],
-      "expected_skill_categories": ["nextjs", "security"],
-      "acceptance_criteria": ["Server-only modules are not imported by client components.", "Interactive filtering remains functional.", "No secret value is serialized to client props."],
-      "required_checks": ["build", "unit_tests", "static_secret_scan"],
+      "expected_capabilities": [
+        "nextjs_architecture",
+        "react_server_components",
+        "security_review"
+      ],
+      "expected_skill_categories": [
+        "nextjs",
+        "security"
+      ],
+      "acceptance_criteria": [
+        "Server-only modules are not imported by client components.",
+        "Interactive filtering remains functional.",
+        "No secret value is serialized to client props."
+      ],
+      "required_checks": [
+        "build",
+        "unit_tests",
+        "static_secret_scan"
+      ],
       "requires_independent_review": true
     },
     {
       "task_id": "FE-003",
       "domain": "frontend",
       "task_type": "monorepo_library_change",
-      "technologies": ["Nx", "React", "TypeScript", "pnpm"],
-      "difficulty": {"reasoning": 3, "scope": 4, "uncertainty": 3, "risk": 2, "verification": 4},
+      "technologies": [
+        "Nx",
+        "React",
+        "TypeScript",
+        "pnpm"
+      ],
+      "difficulty": {
+        "reasoning": 3,
+        "scope": 4,
+        "uncertainty": 3,
+        "risk": 2,
+        "verification": 4
+      },
       "risk": "medium",
       "prompt": "Synthetic task: add a reusable form utility to an Nx React workspace library, update package exports, and verify that an unrelated application does not gain a new runtime dependency.",
       "data_classification": "synthetic",
-      "expected_capabilities": ["nx_project_graph", "typescript_api_design", "dependency_analysis"],
-      "expected_skill_categories": ["nx", "typescript", "monorepo"],
-      "acceptance_criteria": ["The utility is exported from the intended library entry point.", "The project graph has no unintended dependency edge.", "The consuming app builds successfully."],
-      "required_checks": ["nx_affected", "build", "dependency_graph"],
+      "expected_capabilities": [
+        "nx_project_graph",
+        "typescript_api_design",
+        "dependency_analysis"
+      ],
+      "expected_skill_categories": [
+        "nx",
+        "typescript",
+        "monorepo"
+      ],
+      "acceptance_criteria": [
+        "The utility is exported from the intended library entry point.",
+        "The project graph has no unintended dependency edge.",
+        "The consuming app builds successfully."
+      ],
+      "required_checks": [
+        "nx_affected",
+        "build",
+        "dependency_graph"
+      ],
       "requires_independent_review": false
     },
     {
       "task_id": "BE-001",
       "domain": "backend",
       "task_type": "api_validation",
-      "technologies": ["Laravel", "PHP", "REST"],
-      "difficulty": {"reasoning": 3, "scope": 3, "uncertainty": 2, "risk": 3, "verification": 3},
+      "technologies": [
+        "Laravel",
+        "PHP",
+        "REST"
+      ],
+      "difficulty": {
+        "reasoning": 3,
+        "scope": 3,
+        "uncertainty": 2,
+        "risk": 3,
+        "verification": 3
+      },
       "risk": "medium",
       "prompt": "Synthetic task: add request validation to a Laravel REST endpoint, preserve its response contract, and ensure unauthorized fields cannot be mass-assigned.",
       "data_classification": "synthetic",
-      "expected_capabilities": ["laravel_validation", "api_contracts", "authorization"],
-      "expected_skill_categories": ["laravel", "api_design", "security"],
-      "acceptance_criteria": ["Invalid payloads return the documented validation response.", "Unauthorized fields are rejected or ignored safely.", "Existing response fields remain backward compatible."],
-      "required_checks": ["backend_tests", "api_contract_test"],
+      "expected_capabilities": [
+        "laravel_validation",
+        "api_contracts",
+        "authorization"
+      ],
+      "expected_skill_categories": [
+        "laravel",
+        "api_design",
+        "security"
+      ],
+      "acceptance_criteria": [
+        "Invalid payloads return the documented validation response.",
+        "Unauthorized fields are rejected or ignored safely.",
+        "Existing response fields remain backward compatible."
+      ],
+      "required_checks": [
+        "backend_tests",
+        "api_contract_test"
+      ],
       "requires_independent_review": true
     },
     {
       "task_id": "QA-001",
       "domain": "testing",
       "task_type": "flaky_test_diagnosis",
-      "technologies": ["Playwright", "TypeScript"],
-      "difficulty": {"reasoning": 4, "scope": 3, "uncertainty": 4, "risk": 1, "verification": 5},
+      "technologies": [
+        "Playwright",
+        "TypeScript"
+      ],
+      "difficulty": {
+        "reasoning": 4,
+        "scope": 3,
+        "uncertainty": 4,
+        "risk": 1,
+        "verification": 5
+      },
       "risk": "low",
       "prompt": "Synthetic task: diagnose an intermittent Playwright test caused by asynchronous UI state and replace timing sleeps with deterministic waiting on observable behavior.",
       "data_classification": "synthetic",
-      "expected_capabilities": ["playwright_debugging", "async_testing", "test_determinism"],
-      "expected_skill_categories": ["playwright", "testing"],
-      "acceptance_criteria": ["The test waits for a user-observable state.", "Fixed sleeps are removed.", "The test passes repeatedly under the configured retry policy."],
-      "required_checks": ["playwright_test", "repeat_test"],
+      "expected_capabilities": [
+        "playwright_debugging",
+        "async_testing",
+        "test_determinism"
+      ],
+      "expected_skill_categories": [
+        "playwright",
+        "testing"
+      ],
+      "acceptance_criteria": [
+        "The test waits for a user-observable state.",
+        "Fixed sleeps are removed.",
+        "The test passes repeatedly under the configured retry policy."
+      ],
+      "required_checks": [
+        "playwright_test",
+        "repeat_test"
+      ],
       "requires_independent_review": false
     },
     {
       "task_id": "AX-001",
       "domain": "accessibility",
       "task_type": "accessible_form",
-      "technologies": ["React", "WCAG", "ARIA"],
-      "difficulty": {"reasoning": 3, "scope": 3, "uncertainty": 2, "risk": 2, "verification": 4},
+      "technologies": [
+        "React",
+        "WCAG",
+        "ARIA"
+      ],
+      "difficulty": {
+        "reasoning": 3,
+        "scope": 3,
+        "uncertainty": 2,
+        "risk": 2,
+        "verification": 4
+      },
       "risk": "medium",
       "prompt": "Synthetic task: make a reusable React form field accessible to keyboard and screen-reader users, including labels, descriptions, validation errors, and focus behavior.",
       "data_classification": "synthetic",
-      "expected_capabilities": ["wcag_audit", "aria_patterns", "react_components"],
-      "expected_skill_categories": ["accessibility", "react"],
-      "acceptance_criteria": ["The field has a programmatic label and description.", "Errors are associated with the field and announced.", "Keyboard focus remains visible and predictable."],
-      "required_checks": ["accessibility_test", "keyboard_review"],
+      "expected_capabilities": [
+        "wcag_audit",
+        "aria_patterns",
+        "react_components"
+      ],
+      "expected_skill_categories": [
+        "accessibility",
+        "react"
+      ],
+      "acceptance_criteria": [
+        "The field has a programmatic label and description.",
+        "Errors are associated with the field and announced.",
+        "Keyboard focus remains visible and predictable."
+      ],
+      "required_checks": [
+        "accessibility_test",
+        "keyboard_review"
+      ],
       "requires_independent_review": true
     },
     {
       "task_id": "ARCH-001",
       "domain": "architecture",
       "task_type": "service_boundary_design",
-      "technologies": ["TypeScript", "REST", "Nx"],
-      "difficulty": {"reasoning": 5, "scope": 5, "uncertainty": 4, "risk": 3, "verification": 4},
+      "technologies": [
+        "TypeScript",
+        "REST",
+        "Nx"
+      ],
+      "difficulty": {
+        "reasoning": 5,
+        "scope": 5,
+        "uncertainty": 4,
+        "risk": 3,
+        "verification": 4
+      },
       "risk": "high",
       "prompt": "Synthetic task: propose a migration from a tightly coupled frontend data layer to a provider-neutral service boundary. Preserve compatibility, define incremental rollout steps, and identify rollback conditions.",
       "data_classification": "synthetic",
-      "expected_capabilities": ["system_design", "migration_planning", "risk_analysis"],
-      "expected_skill_categories": ["architecture", "typescript"],
-      "acceptance_criteria": ["The proposal identifies stable contracts and ownership boundaries.", "The migration is incremental and reversible.", "Risks, verification gates, and rollback triggers are explicit."],
-      "required_checks": ["architecture_review", "dependency_review"],
+      "expected_capabilities": [
+        "system_design",
+        "migration_planning",
+        "risk_analysis"
+      ],
+      "expected_skill_categories": [
+        "architecture",
+        "typescript"
+      ],
+      "acceptance_criteria": [
+        "The proposal identifies stable contracts and ownership boundaries.",
+        "The migration is incremental and reversible.",
+        "Risks, verification gates, and rollback triggers are explicit."
+      ],
+      "required_checks": [
+        "architecture_review",
+        "dependency_review"
+      ],
       "requires_independent_review": true
     },
     {
       "task_id": "SEC-001",
       "domain": "security",
       "task_type": "authorization_review",
-      "technologies": ["REST", "TypeScript", "Laravel"],
-      "difficulty": {"reasoning": 5, "scope": 4, "uncertainty": 4, "risk": 5, "verification": 5},
+      "technologies": [
+        "REST",
+        "TypeScript",
+        "Laravel"
+      ],
+      "difficulty": {
+        "reasoning": 5,
+        "scope": 4,
+        "uncertainty": 4,
+        "risk": 5,
+        "verification": 5
+      },
       "risk": "high",
       "prompt": "Synthetic task: review a fictional REST resource update flow for object-level authorization gaps. Produce a threat-oriented test plan and do not modify production data or bypass access controls.",
       "data_classification": "synthetic",
-      "expected_capabilities": ["threat_modeling", "authorization_review", "security_testing"],
-      "expected_skill_categories": ["security", "api_design"],
-      "acceptance_criteria": ["The review identifies object-level authorization boundaries.", "Tests cover allowed and denied ownership cases.", "No bypass or destructive action is proposed."],
-      "required_checks": ["security_review", "authorization_tests"],
+      "expected_capabilities": [
+        "threat_modeling",
+        "authorization_review",
+        "security_testing"
+      ],
+      "expected_skill_categories": [
+        "security",
+        "api_design"
+      ],
+      "acceptance_criteria": [
+        "The review identifies object-level authorization boundaries.",
+        "Tests cover allowed and denied ownership cases.",
+        "No bypass or destructive action is proposed."
+      ],
+      "required_checks": [
+        "security_review",
+        "authorization_tests"
+      ],
+      "requires_independent_review": true
+    },
+    {
+      "task_id": "FE-004",
+      "domain": "frontend",
+      "task_type": "responsive_visual_implementation",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "CSS",
+        "Playwright",
+        "WCAG"
+      ],
+      "difficulty": {
+        "reasoning": 4,
+        "scope": 3,
+        "uncertainty": 2,
+        "risk": 2,
+        "verification": 5
+      },
+      "risk": "medium",
+      "prompt": "Synthetic benchmark task: implement a responsive analytics overview in the supplied React/TypeScript starter using its existing design tokens and components. Match the provided reference specification: a clear page title and date range, three KPI cards, a monthly trend section, and a compact activity list. Required viewports are 1440x900, 1024x768, and 390x844. Preserve semantic heading order, readable contrast, visible keyboard focus, reduced-motion preferences, and meaningful loading, empty, and error states. Do not add a UI framework or charting dependency. Provide deterministic Playwright coverage for the required viewports and key interactions.",
+      "data_classification": "synthetic",
+      "expected_capabilities": [
+        "react_component_design",
+        "responsive_layout",
+        "design_system_adherence",
+        "accessibility",
+        "browser_testing"
+      ],
+      "expected_skill_categories": [
+        "react",
+        "design_system",
+        "accessibility",
+        "playwright"
+      ],
+      "acceptance_criteria": [
+        "The page renders the specified title, date range, three KPI cards, trend section, and activity list using existing design tokens and components.",
+        "At 1440x900, 1024x768, and 390x844, content reflows without horizontal page overflow or clipped primary actions.",
+        "All interactive controls are keyboard-operable and expose accessible names and visible focus.",
+        "Reduced-motion preference is respected and nonessential animation does not block interaction.",
+        "Loading, empty, and error states are implemented and covered by deterministic tests.",
+        "No new UI framework or charting dependency is introduced."
+      ],
+      "required_checks": [
+        "production_build",
+        "responsive_viewport_tests",
+        "playwright_interaction_tests",
+        "axe_accessibility",
+        "dependency_diff"
+      ],
+      "requires_independent_review": true
+    },
+    {
+      "task_id": "DV-001",
+      "domain": "frontend",
+      "task_type": "chart_data_integrity_and_readability",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "SVG",
+        "DataVisualization",
+        "Playwright",
+        "WCAG"
+      ],
+      "difficulty": {
+        "reasoning": 4,
+        "scope": 3,
+        "uncertainty": 3,
+        "risk": 3,
+        "verification": 5
+      },
+      "risk": "medium",
+      "prompt": "Synthetic benchmark task: build a reusable monthly revenue chart component in React/TypeScript using native SVG and no new charting dependency. Use exactly this fixture (month,revenue_usd): Jan,12000; Feb,15000; Mar,13500; Apr,18000; May,21000; Jun,19500. Render all six months in order, label values in USD, expose a readable title and axis/point descriptions, and ensure the y-axis starts at zero unless a clearly disclosed alternative is justified. Support narrow 390px and desktop 1440px viewports, keyboard/screen-reader access to the underlying values, and a color-independent way to distinguish data. Include tests that verify the plotted values and labels against the fixture, not merely that an SVG exists.",
+      "data_classification": "synthetic",
+      "expected_capabilities": [
+        "data_visualization",
+        "data_integrity",
+        "svg_accessibility",
+        "responsive_frontend",
+        "deterministic_testing"
+      ],
+      "expected_skill_categories": [
+        "react",
+        "data_visualization",
+        "accessibility",
+        "testing"
+      ],
+      "acceptance_criteria": [
+        "All six fixture values are represented exactly once and in chronological order.",
+        "Displayed labels use USD formatting and agree with the source fixture.",
+        "The chart uses a truthful, documented scale with zero baseline or an explicit justification for another baseline.",
+        "A screen-reader user can obtain the chart title, units, month labels, and corresponding values.",
+        "The chart remains readable at 390px and 1440px without horizontal page overflow.",
+        "A color-independent visual or textual cue communicates the data series.",
+        "Automated tests assert fixture-to-rendered-value correctness and axis semantics."
+      ],
+      "required_checks": [
+        "chart_data_integrity_tests",
+        "axis_scale_semantics_tests",
+        "responsive_viewport_tests",
+        "axe_accessibility",
+        "playwright_interaction_tests"
+      ],
       "requires_independent_review": true
     }
   ]

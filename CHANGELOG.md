@@ -240,15 +240,28 @@
 - Hardened template creation: home-directory expansion, refusal to write inside this public repository, mode `0600`, and no overwrite of an existing local snapshot.
 - Wired Claude-specific recommendation tests into the dedicated P8 workflow, including auth freshness, Pro/Opus evidence, and private template creation.
 
-## 2026-12-03 — Video interview: environment quality and progressive trust
 
+## Unreleased — Model evaluation: frontend and visual quality
+
+- Extended the existing R30 model/skill routing evaluation protocol with task-specific evaluation dimensions for frontend visual design, responsive behavior, interaction correctness, accessibility, data visualization, performance, maintainability, and localization.
+- Added controlled model-comparison requirements covering exact runtime-reported model identity, pinned task/design-system/browser conditions, equivalent budgets, deterministic screenshots, objective tests, blinded rubric review, repeated runs, and uncertainty reporting.
+- Kept cost-per-accepted-implementation distinct from token price and separated measured API charges, subscription usage, and local compute cost.
+- Reused the existing R30/R32 evaluation and promotion owners; no new model router, leaderboard, runtime, skill, language pack, or provider integration was introduced.
+- Protocol documentation only: no live model comparison, frontend benchmark run, skill installation, or local Brain modification is claimed.
+## 2026-12-03 — Video interview: environment quality and progressive trust
 - Extended the existing design-first engineering playbook with explicit agent-environment readiness requirements, codebase maintainability as an agent-performance multiplier, a scoped progressive-trust ladder, and bounded long-term codebase stewardship.
 - Reused the existing design interview, project setup metadata, verification manifest, worktree ownership, independent review, approval and governed-retrospective contracts; no new orchestrator, task database, permission system or environment registry was introduced.
 - Documentation only. Browser/runtime capabilities, trust-stage automation and maintenance agents are not implemented or runtime-verified by this change.
 
 
-## Unreleased — Ponytail v5.3.3 optional adoption assessment
+## Unreleased — R30 frontend golden cases
 
+- Added synthetic FE-004 responsive visual implementation and DV-001 chart data integrity/readability tasks to the R30 starter corpus, versioned as suite 1.1.0.
+- Updated the not-run fixture to reference suite 1.1.0 and FE-004 without implying any benchmark execution.
+- Kept browser, accessibility, responsive, chart-integrity and dependency checks as required evidence contracts; no runtime harness or executed result is claimed.
+
+- Added the existing R30 routing-evaluation corpus validator to the required repository validation workflow so future suite/fixture changes are checked in CI.
+## Unreleased — Ponytail v5.3.3 optional adoption assessment
 - Updated the existing third-party capability adoption policy with a current Ponytail v5.3.3 source review, fit/overlap decisions, hook and local telemetry behavior, privacy defaults, pilot sequence, benchmark caveats, and acceptance criteria.
 - Added optional install guidance that prefers skill-only evaluation and requires explicit approval before enabling lifecycle hooks or the band/task ledger.
 - Reused the canonical AGENTS, Engineering OS, Review Loop, provider routing and telemetry owners; no external prompt was vendored, no new skill registry entry was added, and no competing task/review system was introduced.
