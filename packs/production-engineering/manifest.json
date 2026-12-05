@@ -262,6 +262,11 @@
       "strategy": "replace-if-unmodified"
     },
     {
+      "source": "guides/effect-typescript-contract-first-stack.md",
+      "destination": ".ai/vendor/packs/production-engineering/guides/effect-typescript-contract-first-stack.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
       "source": "guides/nestjs-backend-engineering.md",
       "destination": ".ai/vendor/packs/production-engineering/guides/nestjs-backend-engineering.md",
       "strategy": "replace-if-unmodified"

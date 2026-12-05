@@ -1,12 +1,65 @@
-## Unreleased — Claude Code experimental Code Mode adoption
+## Unreleased — subscription-limit cross-provider handoff priority
 
+- Prioritized the first useful runtime slice: an operator-approved, single-task Claude-to-Codex continuation using the existing provider-handoff contract, P7 pause/recovery rules, account inventory, and Engineering OS/Hub ownership boundaries.
+- Added an explicit subscription_limit handoff reason and a synthetic fixture/validator guard that preserves destination eligibility blockers; Codex remains disabled until its own subscription billing, authentication, capabilities, compatibility, and explicit enablement are verified.
+- Deferred dynamic provider scoring, multi-provider parallelism, quota/capacity optimization, and remote continuation until the checkpointed vertical slice is independently verified. Automatic account rotation, quota pooling, and silent API fallback remain prohibited.
+- Contract/documentation changes only. No live provider account, quota, runtime dispatch, or cross-provider handoff was executed.
+
+## Unreleased — decision models and ARMS engineering adoption
+- Added a reusable guide mapping 19 typed-decision use cases and the Apps / Routines / Memory / Skills (ARMS) model onto existing platform owners.
+- Prioritized one bounded skill-selection pilot, deterministic baseline and offline evaluation before provider integration, shadow routing or production behavior.
+- Reused the existing Jev/AvalAI decision contract, routing, skill registry, Second Brain and routine ownership; no second router, scheduler, memory store or skill registry was introduced.
+- Added root README navigation and aligned the discussion-to-implementation map with the evaluation-first sequence.
+- Documentation only. No provider adapter, paid API call, skill installation, language profile, local Brain change or runtime behavior was added.
+## Unreleased — Prioritize Claude session capabilities
+- Added provider-neutral session topology and artifact-workflow guidance to the canonical conversation orchestration specification.
+- Prioritized immediate reuse of existing task/run, side-pane, event, context, usage, artifact and approval contracts; deferred new runtime and UI work behind explicit prerequisites.
+- Added P0/P1/P2 sequencing and entry gates for nested sessions, cloud workspaces, AI-enabled artifacts and desktop extensions.
+- Documentation only; no runtime, local Brain/AI files, skill, mod, connector or provider configuration changed.
+## Unreleased — Jev skill reranking and engineering-event triage
+- Extended the existing Jev/AvalAI decision design with an optional bounded skill-candidate reranking experiment and engineering-event triage use cases.
+- Preserved existing retrieval, authorization, deterministic routing, task ownership, review and approval authorities; Jev remains advisory and cannot execute or authorize actions.
+- Added output/fallback requirements and a labeled shadow-evaluation protocol; vendor speed, pricing and savings claims remain unverified and are not treated as budget or acceptance evidence.
+- Documentation only. No skill, provider credential, runtime adapter, automation or local Brain/AI installation was changed.
+## Unreleased — AI-generated content provenance and human verification
+- Added a provider-neutral policy and implementation guide covering text watermarks, C2PA Content Credentials, artifact provenance, independent human review and context-specific disclosure.
+- Corrected the supplied video's pre-rollout timeline against current Anthropic and European Commission documentation; distinguished provider marking duties from deployer disclosure duties under EU AI Act Article 50.
+- Reuses existing Brain, Agent Intelligence, Engineering OS and AI Coding Hub ownership. No detector, new skill, runtime service, schema migration or local Brain installation is claimed.
+## Unreleased — isolated Media Production FFmpeg smoke baseline
+- Added a dependency-free Node.js smoke harness that generates synthetic video/audio, probes media, extracts and verifies frames, rejects invalid media, and checks timeout termination.
+- Added a CI-only Docker image and workflow that run the smoke test as non-root with a read-only root filesystem, no network, dropped capabilities, and bounded CPU/memory/process/temp storage.
+- Recorded the local baseline against Node 22.16.0 and FFmpeg/ffprobe 7.1.5; the production adapter and digest-pinned production image remain unimplemented.
+- Wired the existing media schema/fixture validator into the main template validation workflow so media contracts are checked on every PR.
+- The smoke harness does not install or execute the third-party ffmpeg-skill package; its isolated package comparison remains a separate evaluation gate.
+## Unreleased — Creative motion-design workflow for Media Production
+- Added an implementation-ready transcript-to-edit-to-design-system-to-code-animation-to-human-review workflow to the existing Media Production pack.
+- Extended the existing media-production skill and pack manifest; no new skill, language profile, orchestrator, renderer, transcription integration, or external dependency was introduced.
+- Reused existing FFmpeg frame extraction, media evidence, Engineering OS approvals, provider routing, and Review Loop ownership.
+- Documented timestamped revision-bound feedback, project-scoped design-system learning, skill promotion through reviewed PRs, and Persian/Arabic RTL verification.
+- Documentation and skill guidance only. No local Brain/AI installation, media runtime, third-party skill, or production render was executed.
+## Unreleased — founder AI toolchain composition
+
+- Extended the existing T3 multi-provider orchestration guide with explicit boundaries for optional Linear issue intake, voice-to-text capture, GitHub source control, browser/terminal work surfaces and model inference endpoints.
+- Defined future adapter requirements for task ownership, idempotent synchronization, transcript provenance/review, privacy, provider billing separation and verification.
+- Recorded the transcript's unresolved product name (“Rivana”) as unverified rather than inventing an integration.
+- Reused the existing skill registry and language/framework capability maps; no new skill or language profile was justified.
+- Documentation only. No desktop app, plugin, CLI, voice service, provider or local Brain/AI installation was changed.
+## Unreleased — Code quality as the AI-throughput constraint
+- Extended the existing design-first playbook with explicit guidance on changeability, software entropy, feedback-limited implementation batches, testability through cohesive modules, interface-first delegation, and risk-scaled implementation review.
+- Added future-agent acceptance criteria and measurement guidance for feedback latency, escaped defects, rework, cross-module impact and review findings.
+- Reused the existing glossary, TDD, module-design, review and Engineering OS/Hub contracts; no new skill, agent, orchestrator, runtime or quality-scoring service was introduced.
+- Documentation-only. The supplied subtitle transcript did not identify the speaker, talk title or source URL; no attribution has been invented, and no productivity improvement is claimed.
+## Unreleased — Effect-TS contract-first TypeScript architecture
+- Added an optional implementation guide based on the supplied video subtitles, covering explicit typed success/error/dependency channels, shared contracts for HTTP API/RPC/MCP/CLI, reusable database and application services, structured provider-independent AI operations, frontend error handling, and durable long-running work.
+- Registered the guide in the Production Engineering pack and linked it from the root README, pack README, backend-stack skill, and discussion-to-implementation map.
+- Added adoption gates: preserve existing stacks by default, require an ADR and a measured vertical slice, verify exact Effect/runtime versions, and reuse canonical platform authentication, task, provider-routing, and orchestration owners.
+- Documentation and pack guidance only. Effect was not installed; no application, runtime, MCP server, worker, or deployment was implemented or tested.
+## Unreleased — Claude Code experimental Code Mode adoption
 - Extended the existing event-driven MCP automation guide with the distinction between Claude Code's client-side experimental Code Mode and server-side MCP Code Mode.
 - Documented current compatibility requirements, opt-in activation boundaries, permission/hook/sandbox limitations, output and telemetry risks, and a controlled baseline-vs-Code-Mode evaluation protocol.
 - Reused the existing Engineering OS, AI Coding Hub, MCP compatibility, hook, worker isolation, benchmark and evidence contracts; no new orchestrator, registry, skill, language profile, runtime or automatic activation was added.
 - Documentation only. No local Claude Code feature was enabled, no settings or credentials were changed, and no token-saving or runtime result is claimed.
-
 ## Unreleased — AI OS action tags
-
 - Added `registry/action-tags.json` and its schema: action tags (web-frontend, web-design, backend, fullstack, ai-agents, video-editing, short-form-social, personal-brand, learning, ai-os-core) mapped to existing packs and skills, with explicit gaps and an evidence-gated language support list.
 - `installer/manage.py` accepts `@tag` in `plan`, `install` and `attach` and has a `tags` command; the safe-install guarantees are unchanged.
 - Added `docs/ai-os-action-tags.md` (benefits, audit, roadmap, agent implementation guide), `tests/platform/validate_action_tags.py` and `tests/installer/test_action_tags.py`, and wired both into `validate.yml`.
@@ -208,3 +261,8 @@
 - Kept browser, accessibility, responsive, chart-integrity and dependency checks as required evidence contracts; no runtime harness or executed result is claimed.
 
 - Added the existing R30 routing-evaluation corpus validator to the required repository validation workflow so future suite/fixture changes are checked in CI.
+## Unreleased — Ponytail v5.3.3 optional adoption assessment
+- Updated the existing third-party capability adoption policy with a current Ponytail v5.3.3 source review, fit/overlap decisions, hook and local telemetry behavior, privacy defaults, pilot sequence, benchmark caveats, and acceptance criteria.
+- Added optional install guidance that prefers skill-only evaluation and requires explicit approval before enabling lifecycle hooks or the band/task ledger.
+- Reused the canonical AGENTS, Engineering OS, Review Loop, provider routing and telemetry owners; no external prompt was vendored, no new skill registry entry was added, and no competing task/review system was introduced.
+- Documentation only. Ponytail was not installed, enabled, benchmarked locally, or adopted.

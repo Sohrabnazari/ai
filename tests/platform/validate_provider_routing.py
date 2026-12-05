@@ -92,6 +92,13 @@ def validate_usage(event: dict) -> None:
 
 
 def validate_handoff(package: dict) -> None:
+    handoff_schema = read_json(SCHEMAS["handoff"])
+    allowed_reasons = handoff_schema.get("properties", {}).get("reason", {}).get("enum", [])
+    if package.get("reason") not in allowed_reasons:
+        fail("handoff reason must be declared by the canonical handoff schema")
+    if package.get("reason") == "subscription_limit" and not package.get("task_state", {}).get("blockers"):
+        fail("subscription-limit handoff must preserve unresolved destination eligibility/approval blockers")
+
     checkpoint = package.get("checkpoint", {})
     if checkpoint.get("base_sha") == checkpoint.get("head_sha"):
         fail("handoff checkpoint must identify a concrete revision change")
