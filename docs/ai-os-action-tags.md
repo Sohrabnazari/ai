@@ -51,7 +51,7 @@ Not yet covered by any pack, grouped by the tag that needs them:
 2. ~~`video-editing` pack~~ done: closes `video-editing`.
 3. ~~`design-system` pack: tokens, accessibility and visual QA, handoff (closes `web-design`).~~ Done.
 4. Language skills (Python and Java done), then C# and mobile. Rust and Kotlin are out of scope.
-5. Promote the planned `backend`, `fullstack`, `monorepo` project templates in `registry/project-templates.json` to reference these tags.
+5. ~~Promote project templates to reference these tags.~~ Done for `backend` (tag `backend`) and `fullstack` (tag `fullstack`): both are `available` with real packs. `monorepo`, `microservices` and `ai-native-production` stay `planned` until a pack covers them. `tests/platform/validate_project_templates.py` checks pack and tag references.
 
 Each step is one pack plus its skill, a catalog update that removes the gap, and a passing `tests/platform/validate_action_tags.py`.
 

@@ -22,6 +22,7 @@
           "roles": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
           "workflows": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
           "providers": { "type": "array", "uniqueItems": true, "items": { "enum": ["claude", "codex", "cursor", "gemini", "grok"] } },
+          "tags": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" } },
           "extends": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
           "notes": { "type": "string" }
         },
