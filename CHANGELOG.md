@@ -5,6 +5,22 @@
 - Added output/fallback requirements and a labeled shadow-evaluation protocol; vendor speed, pricing and savings claims remain unverified and are not treated as budget or acceptance evidence.
 - Documentation only. No skill, provider credential, runtime adapter, automation or local Brain/AI installation was changed.
 
+## Unreleased — AI-generated content provenance and human verification
+- Added a provider-neutral policy and implementation guide covering text watermarks, C2PA Content Credentials, artifact provenance, independent human review and context-specific disclosure.
+- Corrected the supplied video's pre-rollout timeline against current Anthropic and European Commission documentation; distinguished provider marking duties from deployer disclosure duties under EU AI Act Article 50.
+- Reuses existing Brain, Agent Intelligence, Engineering OS and AI Coding Hub ownership. No detector, new skill, runtime service, schema migration or local Brain installation is claimed.
+## Unreleased — isolated Media Production FFmpeg smoke baseline
+- Added a dependency-free Node.js smoke harness that generates synthetic video/audio, probes media, extracts and verifies frames, rejects invalid media, and checks timeout termination.
+- Added a CI-only Docker image and workflow that run the smoke test as non-root with a read-only root filesystem, no network, dropped capabilities, and bounded CPU/memory/process/temp storage.
+- Recorded the local baseline against Node 22.16.0 and FFmpeg/ffprobe 7.1.5; the production adapter and digest-pinned production image remain unimplemented.
+- Wired the existing media schema/fixture validator into the main template validation workflow so media contracts are checked on every PR.
+- The smoke harness does not install or execute the third-party ffmpeg-skill package; its isolated package comparison remains a separate evaluation gate.
+## Unreleased — Creative motion-design workflow for Media Production
+- Added an implementation-ready transcript-to-edit-to-design-system-to-code-animation-to-human-review workflow to the existing Media Production pack.
+- Extended the existing media-production skill and pack manifest; no new skill, language profile, orchestrator, renderer, transcription integration, or external dependency was introduced.
+- Reused existing FFmpeg frame extraction, media evidence, Engineering OS approvals, provider routing, and Review Loop ownership.
+- Documented timestamped revision-bound feedback, project-scoped design-system learning, skill promotion through reviewed PRs, and Persian/Arabic RTL verification.
+- Documentation and skill guidance only. No local Brain/AI installation, media runtime, third-party skill, or production render was executed.
 ## Unreleased — founder AI toolchain composition
 
 - Extended the existing T3 multi-provider orchestration guide with explicit boundaries for optional Linear issue intake, voice-to-text capture, GitHub source control, browser/terminal work surfaces and model inference endpoints.
@@ -213,3 +229,11 @@
 - Extended the existing design-first engineering playbook with explicit agent-environment readiness requirements, codebase maintainability as an agent-performance multiplier, a scoped progressive-trust ladder, and bounded long-term codebase stewardship.
 - Reused the existing design interview, project setup metadata, verification manifest, worktree ownership, independent review, approval and governed-retrospective contracts; no new orchestrator, task database, permission system or environment registry was introduced.
 - Documentation only. Browser/runtime capabilities, trust-stage automation and maintenance agents are not implemented or runtime-verified by this change.
+
+
+## Unreleased — Ponytail v5.3.3 optional adoption assessment
+
+- Updated the existing third-party capability adoption policy with a current Ponytail v5.3.3 source review, fit/overlap decisions, hook and local telemetry behavior, privacy defaults, pilot sequence, benchmark caveats, and acceptance criteria.
+- Added optional install guidance that prefers skill-only evaluation and requires explicit approval before enabling lifecycle hooks or the band/task ledger.
+- Reused the canonical AGENTS, Engineering OS, Review Loop, provider routing and telemetry owners; no external prompt was vendored, no new skill registry entry was added, and no competing task/review system was introduced.
+- Documentation only. Ponytail was not installed, enabled, benchmarked locally, or adopted.

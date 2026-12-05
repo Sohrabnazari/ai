@@ -49,6 +49,8 @@ The goal is not maximum autonomy or agent count. It is more accepted engineering
 
 Links in this table are navigation hints. If a named path is absent on the selected base, find its canonical equivalent through the authority documents rather than creating a duplicate.
 
+| AI-generated content watermarking and disclosure | Provider-neutral artifact provenance, marking evidence, independent review and context-specific disclosure | [AI-generated content provenance and human verification](ai-content-provenance-and-human-verification.md), Brain provenance, Agent Intelligence, Engineering OS task/evidence contracts and AI Coding Hub run/artifact ownership | Separates origin signals from correctness, authorship, ownership and legal disclosure; makes AI-assisted work traceable without trusting a detector or creating another ledger | Audit the existing artifact/run/provenance schemas first; extend only confirmed gaps; preserve unknown marking status, mixed authorship, artifact revisions, human review and legal approval; do not add a generic detector or provider-specific runtime dependency |
+
 ## 3. Second Brain: useful memory without another source of truth
 
 The Second Brain should be a governed knowledge capability, not a free-form dump of prompts or an autonomous memory writer.
