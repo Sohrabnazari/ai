@@ -135,7 +135,7 @@ npx skills add Sohrabnazari/ai --skill ambition-driven-engineering -y -a claude-
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
 
-Additional task-specific skills, including real-time/SSE, NestJS, Hono/Bun, polyglot, authentication, and Laravel performance guidance, are listed in `install-later.md`. Superpowers is not installed. In Claude Code, user scope, then restart:
+Additional task-specific skills, including real-time/SSE, NestJS, Hono/Bun, polyglot, Python, Java, authentication, and Laravel performance guidance, are listed in `install-later.md`. Superpowers is not installed. In Claude Code, user scope, then restart:
 
 ```text
 /plugin install superpowers@claude-plugins-official

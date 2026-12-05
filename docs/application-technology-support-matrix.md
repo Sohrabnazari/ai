@@ -1,6 +1,6 @@
 # Application Technology Support Matrix
 
-**Status:** refreshed against the merged skill and documentation inventory on 2026-12-03. This matrix describes reusable repository guidance, not a guarantee that every target project can run every listed stack.
+**Status:** refreshed against the merged skill and documentation inventory on 2026-12-04. This matrix describes reusable repository guidance, not a guarantee that every target project can run every listed stack.
 
 ## Evidence and maturity
 
@@ -27,8 +27,9 @@ These states are independent. A skill may be available while its technology is n
 | PHP / Yii2 / Phalcon | Documented, version-sensitive legacy/framework playbooks | `polyglot-application-engineering` | Exact product/framework versions and extension APIs must be verified |
 | Go | Documented language and concurrency playbook | `polyglot-application-engineering` | No Go service starter or verified deployment profile |
 | AngularJS 1.x | Legacy maintenance guidance | `polyglot-application-engineering` | Not modern Angular support; migration is a separately approved project |
-| Python | Partial: internal scripts and standard-library repository tooling | Repository tooling only | No reusable FastAPI/Django service profile or template |
-| Java/Kotlin / Spring | Candidate | None dedicated | Requires a concrete project, version baseline, example and shared contract tests |
+| Python | Skill available: packaging, typing, FastAPI/Starlette, Django/DRF, Flask, async, persistence, jobs, testing, security and deployment guidance | `python-engineering` | No universal Python service starter; target interpreter, dependencies and runtime checks must be verified per repository |
+| Java / JVM / Spring Boot | Skill available: Maven/Gradle, Spring Boot, concurrency/virtual threads, JPA/Hibernate, testing, security and deployment guidance | `java-engineering` | No universal Java service starter; JDK/build/runtime compatibility must be verified per repository |
+| Kotlin | Candidate | None dedicated | Requires a concrete project, version baseline, example and shared contract tests |
 | C# / ASP.NET Core | Candidate | None dedicated | Requires a concrete project, version baseline, example and shared contract tests |
 | Rust / Ruby / Elixir and others | Candidate | None dedicated | Add only when a real project justifies maintenance and verification |
 

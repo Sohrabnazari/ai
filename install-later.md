@@ -22,6 +22,8 @@ The architecture skill composes product capabilities and produces the plan. Tech
 | Project/task evidence | Skill |
 |---|---|
 | Node.js/TypeScript backend stack | `backend-stack-engineering` |
+| Python services, APIs, workers, libraries or CLI tools | `python-engineering` |
+| Java/JVM services, Spring Boot, Maven or Gradle | `java-engineering` |
 | Hono + Bun services | `hono-bun-microservices` |
 | NestJS background jobs / BullMQ | `nestjs-bullmq-background-processing` |
 | Authentication, sessions, OAuth/OIDC, authorization | `authentication-authorization-engineering` |
@@ -71,6 +73,8 @@ npx skills add Sohrabnazari/ai --skill polyglot-application-engineering -y -a cl
 npx skills add Sohrabnazari/ai --skill hono-bun-microservices -y -a claude-code
 npx skills add Sohrabnazari/ai --skill nestjs-bullmq-background-processing -y -a claude-code
 npx skills add Sohrabnazari/ai --skill laravel-database-performance -y -a claude-code
+npx skills add Sohrabnazari/ai --skill python-engineering -y -a claude-code
+npx skills add Sohrabnazari/ai --skill java-engineering -y -a claude-code
 ```
 
 The same repository can be referenced by its full URL: `https://github.com/Sohrabnazari/ai`.
