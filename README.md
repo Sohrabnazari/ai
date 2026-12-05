@@ -130,11 +130,12 @@ npx skills add Sohrabnazari/ai --skill hono-bun-microservices -y -a claude-code
 npx skills add Sohrabnazari/ai --skill authentication-authorization-engineering -y -a claude-code
 npx skills add Sohrabnazari/ai --skill capability-builder -y -a claude-code
 npx skills add Sohrabnazari/ai --skill english-coach -y -a claude-code
+npx skills add Sohrabnazari/ai --skill ambition-driven-engineering -y -a claude-code
 ```
 
 `Sohrabnazari/ai` is the short form of https://github.com/Sohrabnazari/ai. Add `--copy` to copy files instead of symlinking them. The skill install does not plant agents or tickets. `copy-into.sh` does that.
 
-Additional task-specific skills, including real-time/SSE, NestJS, Hono/Bun, polyglot, authentication, and Laravel performance guidance, are listed in `install-later.md`. Superpowers is not installed. In Claude Code, user scope, then restart:
+Additional task-specific skills, including real-time/SSE, NestJS, Hono/Bun, polyglot, Python, Java, authentication, and Laravel performance guidance, are listed in `install-later.md`. Superpowers is not installed. In Claude Code, user scope, then restart:
 
 ```text
 /plugin install superpowers@claude-plugins-official
@@ -154,11 +155,14 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 
 ## AI Native Software Engineering platform
 
+- [AI-generated content provenance and human verification](docs/ai-content-provenance-and-human-verification.md)
+
 The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
 - [TypeScript service stack: Bun, Hono, Next.js, PostgreSQL, Redis and observability](packs/production-engineering/guides/typescript-service-stack.md)
 - [Effect-TS contract-first service architecture](packs/production-engineering/guides/effect-typescript-contract-first-stack.md) — optional typed-contract profile for API, RPC, MCP, CLI, AI and long-running operations; not a mandatory platform stack.
 - [Design-first AI-native engineering playbook](docs/design-first-ai-native-engineering-playbook.md)
+- [Ambition-driven agent execution](docs/ambition-driven-agent-execution.md) — outcome-first altitude, professional depth, cross-disciplinary range, and independent verification.
 - [Action-tagged cross-domain AI OS composition](docs/action-tag-driven-ai-os-composition.md) — extensible action tags, AI-callable execution contracts, specialist bot teams, portable provider adapters and cross-domain project/workspace workflows.
 - [Claude Code: 32 workflow techniques mapped to AI-native engineering](docs/claude-code-32-techniques-engineering-mapping.md)
 - [Skills and plugins catalog](docs/skills-and-plugins-catalog.md)
@@ -166,6 +170,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [GraphRAG for the Global and Project Brain](docs/ai-native-graphrag-architecture.md)
 - [Claude Code event-driven MCP automation](docs/claude-code-event-driven-mcp-automation.md)
 - [AI-native discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
+- [Decision Models and Agentic Operating-System Patterns](docs/decision-models-and-agentic-os-patterns.md) — bounded decision-model use cases, ARMS ownership, evaluation-first rollout and future-agent priorities.
 - [Agent harness engineering](docs/agent-harness-engineering.md)
 - [Claude Code memory systems and Second Brain integration](docs/claude-code-memory-and-second-brain-integration.md)
 - [GraphRAG Brain retrieval architecture](docs/graphrag-brain-retrieval.md)
@@ -220,6 +225,8 @@ Phase 10 contains 8 milestones (A1–A8). A1 is in progress with the source cata
 The Claude-only execution profile routes tasks across runtime-verified Haiku, Sonnet, and Opus capabilities using task complexity, risk, scope, uncertainty, autonomy, and existing skill matches. It adds evidence-based escalation, bounded concurrency, independent verification, usage telemetry, and policy evaluation. This phase does not use API billing or external model providers.
 
 - [Phase 11 architecture](docs/claude-subscription-orchestration-architecture.md)
+- [Claude Ultra engineering efficiency and Opus 5.5 guidance](docs/claude-ultra-efficiency-architecture.md)
+- [Claude Ultra efficiency implementation plan](docs/claude-ultra-efficiency-implementation-plan.md)
 - [Phase 11 implementation plan and progress](docs/claude-subscription-orchestration-plan.md)
 - [Routing policy](registry/claude-routing-policy.json)
 - [Runtime capability example](registry/claude-runtime-capabilities.example.json)

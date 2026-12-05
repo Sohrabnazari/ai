@@ -53,7 +53,7 @@ Production Engineering remains the owner of reusable backend, QA, security, DevO
 | PHP / Laravel / Yii2 / Phalcon | Polyglot playbooks; Laravel database performance skill | Not a production-ready PHP/Laravel starter or proof of compatibility across framework generations |
 | Go | Polyglot engineering playbook | Not a Go service generator or verified deployment profile |
 | AngularJS 1.x | Legacy maintenance guidance in polyglot capability | Not modern Angular support; migrations require explicit approval |
-| Python | Repository automation/validation scripts | Not a general-purpose FastAPI/Django application profile |
+| Python | Registered `python-engineering` skill with FastAPI/Starlette, Django/DRF, Flask, packaging, typing, async, persistence, jobs, testing, security and deployment guidance | Skill guidance is reusable; no universal Python service starter or target-runtime verification is implied |
 | Java (JVM) | Dedicated `java-engineering` skill with Maven/Gradle, Spring Boot, concurrency/virtual threads, JPA/Hibernate, testing, security and deployment guidance; also registered in backend/fullstack action tags | Guidance is reusable, but no universal Java starter or target-runtime verification is implied |
 | Kotlin, C#/.NET, Rust, Ruby, Elixir | Candidate vocabulary only unless a target project supplies evidence | No dedicated reusable implementation profile is claimed |
 
@@ -93,10 +93,10 @@ These are **documented capability boundaries**, not implemented services. The re
 8. Require independent review and actual test evidence before claiming completion.
 
 ## Benefits for AI-native engineering
-**Audit snapshot:** 2026-12-03, based on the current repository contents on `main`. This is template capability evidence, not proof that a technology is installed in a particular application or that every documented workflow has passed a live runtime test.
+**Audit snapshot:** 2026-12-04, based on the current repository contents on `main`. This is template capability evidence, not proof that a technology is installed in a particular application or that every documented workflow has passed a live runtime test.
 | Area | Technologies to recognize | Current reusable support | Coverage boundary |
 |---|---|---|---|
-| Languages and runtimes | JavaScript, TypeScript, Node.js, Bun, PHP, Go, Python | `technology-stack-discovery`, `polyglot-application-engineering`, `react-frontend-engineering`, `backend-stack-engineering` | Go/PHP/JS/TS have cross-stack playbooks. Python is used in template tooling and appears in load-test tooling; no general Python application skill is claimed. |
+| Languages and runtimes | JavaScript, TypeScript, Node.js, Bun, PHP, Go, Python, Java/JVM | `technology-stack-discovery`, `polyglot-application-engineering`, `python-engineering`, `java-engineering`, `react-frontend-engineering`, `backend-stack-engineering` | Python and Java have dedicated reusable skills; Go/PHP/JS/TS have cross-stack playbooks. Skill availability does not prove target runtime verification. |
 | Frontend | React, Next.js, Nx, AngularJS, modern Angular, Vue, Svelte, React Native/Expo | `react-frontend-engineering`, technology profile/catalog, polyglot guidance for legacy AngularJS | React/Next/Nx have the strongest dedicated guidance. AngularJS is legacy-specific; modern Angular and other frameworks are recognized, not equivalent specialist coverage. |
 | Node.js backend | NestJS, Hono, Express, Bun | NestJS production-engineering guide, `hono-bun-microservices`, `backend-stack-engineering`, `nestjs-bullmq-background-processing` | NestJS has a detailed guide and official skill discovery path; Hono/Bun has a dedicated skill. Do not treat framework discovery as proof of runtime compatibility. |
 | PHP backend | PHP, Laravel, Yii2, Phalcon | `polyglot-application-engineering`, `laravel-database-performance`, authentication/authorization skill, production-engineering backend guidance | Cross-stack PHP/framework guidance exists. Laravel database performance is specialized; a complete Laravel application profile is still a potential future specialization. |
@@ -116,6 +116,8 @@ The full technology vocabulary and evidence model remain in [the canonical techn
 | Existing capability | Owns | Reuse rule |
 | `technology-stack-discovery` | Repository inspection, technology evidence classification, version discovery and skill selection | Run before technology selection, framework upgrades or cross-stack implementation planning. |
 | `polyglot-application-engineering` | Go, PHP, JavaScript/TypeScript, AngularJS, Laravel/Yii2/Phalcon, RabbitMQ, systems design, concurrency, distributed systems, Docker/DevOps and ProcessMaker guidance | Load only the relevant reference sections after stack discovery; do not turn it into a mandate to adopt every technology. |
+| `python-engineering` | Python packaging, typing, FastAPI/Starlette, Django/DRF, Flask, async, persistence, jobs, testing, security and deployment | Load after technology discovery for approved Python changes; follow the target's interpreter, package manager and configured checks. |
+| `java-engineering` | JVM services, Maven/Gradle, Spring Boot, concurrency/virtual threads, JPA/Hibernate, testing, security and deployment | Load after technology discovery for approved Java changes; follow the configured JDK/build wrapper and target checks. |
 | `react-frontend-engineering` | React/TypeScript architecture, Next.js/Nx adapters, state/data access, accessibility, performance and frontend verification | Canonical frontend implementation skill; extend it rather than creating duplicate React/Next/Nx skills. |
 | `backend-stack-engineering` | Bun/Node.js, Hono, PostgreSQL, Drizzle, Redis, Docker and backend/frontend boundaries | Use for the documented TypeScript backend profile; verify exact runtime compatibility. |
 | NestJS production-engineering guide | NestJS modular backend architecture, PostgreSQL, migrations, Redis, auth, gRPC, observability, Docker and testing | Detailed implementation guide; not a claim that every optional dependency is installed. |
@@ -134,8 +136,8 @@ The template can recognize more technologies than it has deep, dedicated impleme
 - **Go application engineering:** Go language, concurrency and distributed-systems guidance exists in the polyglot skill. A deeper Go service profile is optional future work, justified by a real Go repository or recurring task evidence.
 - **AngularJS:** legacy AngularJS 1.x maintenance guidance is present in the polyglot capability. Do not confuse it with modern Angular. A migration/maintenance playbook is optional if a real AngularJS target requires it.
 - **ProcessMaker:** version-sensitive integration guidance exists; a dedicated plugin skill is deferred until product generation, edition, SDK, extension lifecycle and licensing are verified.
-- **Python application engineering:** Python is used by repository tooling and recognized in test/load-testing ecosystems. No general Python application framework skill is claimed.
-- **Java, Kotlin, Scala, Rust, C#, Ruby, Swift and other ecosystems:** recognize them when project evidence is found, but do not claim specialist implementation coverage unless a maintained skill/profile and validation evidence exist.
+- **Python application engineering:** a registered `python-engineering` skill and capability matrix now cover common service, library, CLI and data/ML-adjacent workflows. This is reusable guidance, not a universal starter or proof of target runtime compatibility.
+- **Java:** a registered `java-engineering` skill covers common JVM service workflows. Kotlin, Scala, Rust, C#/.NET, Ruby, Swift and other ecosystems remain candidate vocabulary unless a maintained skill/profile and validation evidence exist.
 - **Database-specific specialization:** PostgreSQL, MySQL and Redis are recognized in backend profiles. Add a dedicated database skill only for a demonstrated workload or operational gap.
 - **Other frontend frameworks and libraries:** Vue, modern Angular, Svelte, React Native/Expo and individual libraries are catalogued for discovery; this is not equivalent to a maintained framework-specific skill.
 A gap is not a reason to install a new dependency or create a skill automatically. Use the existing Production Engineering roles and version-matched official documentation until a repeatable, evidence-backed specialization need exists.
@@ -166,11 +168,11 @@ Prioritize capability validation and reuse before expanding the skill count.
 
 1. **Validate distribution:** in a disposable fixture, verify the registered skill catalog and Skills CLI installation paths for the intended agents (Claude Code, Codex, Cursor, Gemini CLI and Grok). Record exact CLI version, generated paths, symlink/copy behavior, update behavior and uninstall/rollback. Do not install into a user's real Brain or project without explicit approval.
 2. **Pilot technology discovery:** run the discovery skill against one bounded, non-production repository. Compare its inventory against manifests, source imports, CI and a human-reviewed stack profile. Track false positives, missed technologies and context overhead.
-3. **Validate skill routing:** test a representative React/Next/Nx task, NestJS/BullMQ task, Hono/Bun task, PHP/Laravel task, Go task, SSE task and performance task. Confirm that only the relevant skill is loaded and that the correct tests/commands are selected.
+3. **Validate skill routing:** test representative React/Next/Nx, NestJS/BullMQ, Hono/Bun, PHP/Laravel, Go, Python, Java, SSE and performance tasks. Confirm that only the relevant skill is loaded and that commands match each target's actual toolchain.
 4. **Consider Laravel specialization:** only if a real Laravel repository demonstrates gaps beyond the current PHP/polyglot and database-performance guidance. Inspect Laravel/PHP versions, Composer, database, queues, auth, API style, tests and deployment before designing it.
 5. **Consider Go specialization:** only if a real Go service or repeated Go implementation tasks justify a profile beyond the current language/concurrency guidance.
 6. **Consider AngularJS or ProcessMaker specialization:** only with a real target, exact version/edition, extension points and executable test environment.
-7. **Consider Python/other-language profiles:** only when recurring application engineering work and maintainable verification fixtures exist. Do not build a speculative catalog of every language.
+7. **Validate existing Python/Java profiles:** add representative routing/evaluation fixtures for the registered skills before considering deeper specialization. Consider other-language profiles only when recurring application work and maintainable verification fixtures justify them.
 8. **Promote learnings:** convert repeated, independently verified project patterns into generic skills after removing application-specific code, business rules, endpoints, credentials and private data.
 
 ### Installation policy

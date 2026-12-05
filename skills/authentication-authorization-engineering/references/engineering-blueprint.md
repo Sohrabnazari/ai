@@ -1,5 +1,20 @@
 # Authentication and authorization engineering blueprint
 
+## Contents
+
+- [Problem and desired outcome](#1-problem-and-desired-outcome)
+- [Terms and boundaries](#2-terms-and-boundaries)
+- [Architecture and trust boundaries](#3-architecture-and-trust-boundaries)
+- [Login and token lifecycle](#4-login-and-token-lifecycle)
+- [Authorization model and policy composition](#5-authorization-model-and-policy-composition)
+- [Redis and persistence ownership](#6-redis-and-persistence-ownership)
+- [HTTP response semantics](#7-http-response-semantics)
+- [Framework implementation adapters](#8-framework-implementation-adapters)
+- [Agent implementation phases](#9-agent-implementation-phases)
+- [Acceptance criteria](#10-acceptance-criteria)
+- [Risks and rollback](#11-risks-and-rollback)
+- [Reusable agent output](#12-reusable-agent-output)
+
 **Status:** reusable design and implementation specification for future project agents. It is not an implemented auth service, a production-ready code sample, or a claim that any framework/runtime integration has been tested.
 
 ## 1. Problem and desired outcome
