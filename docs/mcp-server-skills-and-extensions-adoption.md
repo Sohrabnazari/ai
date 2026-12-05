@@ -286,3 +286,198 @@ This specification does not authorize or implement:
 - A migration of all existing stdio servers to remote HTTP.
 - File Uploads, MCP Apps, or enterprise identity rollout without separate client/server support evidence.
 - Storage of private connector content, credentials, or live task handles in the public repository.
+
+## 14. Video-derived operating model: tools, skills, discovery, and workflow execution
+
+The supplied video transcripts explain the user-facing changes with a useful progression:
+
+1. **Direct APIs:** developers manually coordinate individual API calls and remember their order.
+2. **MCP tools:** a server exposes a structured set of callable capabilities through one connection.
+3. **Server-provided skills:** the server can also publish procedural playbooks that explain how to combine its tools for a real use case.
+4. **Tasks and elicitation:** long operations can be represented as asynchronous work, and the server can request missing input or confirmation through the client.
+5. **File transfer:** a compatible client can transfer file bytes to a server without placing the entire file in model conversation context.
+
+This is a conceptual model, not a requirement to replace every direct API or CLI integration with MCP. MCP standardizes capability discovery and invocation; it does not remove the need for domain APIs, authorization, workflow policy, or engineering verification.
+
+### 14.1 Keep the three server capability layers distinct
+
+| Layer | Example | What it contributes | What it must not imply |
+|---|---|---|---|
+| Tools | GitHub: read issue, create branch, open PR | Typed executable operations | A complete workflow or permission to call every operation |
+| Resources | Repository metadata, issue details, documentation | Readable context with source and access boundaries | That the model should load every resource |
+| Skills | Issue authoring, backlog triage, codebase exploration, release preparation | Repeatable, server-specific procedure and tool sequencing | An authorization grant or trusted policy override |
+
+A skill should tell the agent when a workflow applies, which tools/resources it expects, the order and decision points, required inputs, expected outputs, failure handling, and when to stop for human approval. The tool schema remains the executable contract. The server and platform enforce authorization independently.
+
+### 14.2 Tool discovery is separate from Skills over MCP
+
+Tool search/discovery and server-provided skills solve related but different context problems:
+
+- **Tool discovery/search** reduces the number of tool definitions exposed to the model at once. The client searches or discovers relevant tools and loads their schemas when needed.
+- **Skills over MCP** provides the procedural knowledge for completing a use case after a relevant server/workflow has been identified.
+- **Resources** provide the actual data needed by that workflow.
+
+Do not describe tool search as a skill, or assume that enabling remote skills automatically enables tool search. Record each as a separately detected client/server capability. Anthropic reported context reductions of up to 85% in multi-server setups for its tool-search behavior; treat this as a vendor-reported result, not a guaranteed saving for this platform. Measure actual prompt tokens, cache behavior, latency, and task quality before and after adoption.
+
+### 14.3 Example: GitHub issue-to-pull-request workflow
+
+The following is an illustrative workflow. The exact skill names, tool names, arguments, permissions, and server behavior must be discovered from the connected GitHub MCP server at runtime; do not hard-code names from a video.
+
+```mermaid
+flowchart TD
+    A[Engineering OS task and acceptance criteria] --> B[Discover approved GitHub server capabilities]
+    B --> C[Select relevant GitHub skill, if available]
+    C --> D[Load only required skill instructions and tool schemas]
+    D --> E[Read issue, repository rules, branch and PR state]
+    E --> F[Prepare bounded implementation plan]
+    F --> G{External or destructive action?}
+    G -- No --> H[Perform authorized read or bounded operation]
+    G -- Yes --> I[Show exact target, arguments and consequences]
+    I --> J{Human approval received?}
+    J -- No --> K[Cancel or leave unchanged]
+    J -- Yes --> H
+    H --> L[Collect task result and evidence]
+    L --> M[Independent code, test and policy verification]
+    M --> N[Human review and merge approval]
+```
+
+For software engineering, the GitHub skill can improve issue authoring, backlog analysis, repository exploration, and release preparation. It does not replace the implementation agent, isolated worktree, tests, independent review, or human merge decision.
+
+### 14.4 Background task lifecycle and user-visible status
+
+A server may choose to return a task handle for a supported tool call. The client must then expose the real task lifecycle instead of presenting the initial acknowledgement as a completed result.
+
+At the protocol level, the Tasks extension defines states including `working`, `input_required`, `completed`, and `failed`. Cancellation is a separate `tasks/cancel` operation; task expiry and retention are server-defined. Do not invent progress percentages or terminal states if the server does not provide them.
+
+Recommended user-facing presentation:
+
+| Observed state | Agent/operator behavior |
+|---|---|
+| Accepted / task handle received | Show that the server accepted the request; do not claim completion |
+| Working | Continue unrelated work where dependencies allow; poll at the server's suggested interval or use supported notifications |
+| Input required | Surface the exact outstanding request once; collect the required response or approval |
+| Completed | Retrieve and inspect the result; run the normal acceptance checks |
+| Failed | Preserve the error and partial-result information; classify retryability |
+| Cancellation requested | Show cancellation as pending until the server confirms the outcome |
+| Expired / unknown / unreachable | Reconcile with the server before retrying any operation with side effects |
+
+The platform must distinguish three independent states:
+
+- **Engineering task:** owned by Engineering OS; includes scope, dependencies, acceptance and approval.
+- **Hub run:** owned by AI Coding Hub; includes provider/session dispatch, retries, usage, correlation and audit.
+- **Remote MCP task:** owned by the MCP server; includes the external operation and task handle.
+
+A remote task can finish while the engineering task remains blocked, unverified, or rejected. A lost client response does not prove that the remote operation failed. Reconcile before resubmitting to avoid duplicate branches, comments, payments, deletions, or other side effects.
+
+### 14.5 Elicitation is a confirmation interface, not a safety boundary
+
+A confirmation form can require a user to enter a repository name before deletion, or ask for confirmation of a cost before provisioning a paid resource. This is useful friction, but it does not make the operation safe by itself.
+
+For every consequential action, the platform must independently verify:
+
+- The authenticated principal is authorized for the exact target.
+- The target identity is unambiguous (repository ID/owner, resource ID, environment, or equivalent—not only a display name).
+- The operation and material arguments shown to the user match the operation that will execute.
+- The confirmation is fresh, correlated to the pending request, single-use where appropriate, and expires safely.
+- Decline, cancel, timeout, malformed response, stale response, or target mismatch means no execution.
+- The server re-checks authorization and policy after receiving the response.
+- Secrets, passwords, API keys, payment credentials, and unrelated sensitive data are never requested through elicitation forms.
+
+For deletion, production changes, permission changes, financial actions, PR merge, and deployment, retain the platform's separate approval policy. A server prompt cannot downgrade a required human approval.
+
+### 14.6 File Uploads: keep bytes out of model context where supported
+
+File Uploads is an optional extension and a separate compatibility gate. The November 24, 2026 Anthropic announcement described the feature as rolling out soon; the MCP community's extension material described it as work in progress. Do not assume it is available because a client supports MCP 2026-07-28, Skills, Tasks, or Elicitation.
+
+When supported, use direct upload when the server needs the file as an artifact but the model does not need to read every byte. Examples include sending a PDF to a document workflow, transferring a large CSV to a remote analysis environment, or uploading a presentation archive to a storage service.
+
+Required controls:
+
+- Discover and negotiate the file extension and the server's upload/download capabilities per connection/request.
+- Enforce file size, type, content validation, malware scanning where appropriate, and destination allowlists.
+- Treat filenames, MIME types, metadata, and file contents as untrusted input.
+- Do not interpret "outside the context window" as "outside security review": files can contain prompt injection, secrets, personal data, or malicious payloads.
+- Minimize file access and retention; bind the upload to the intended user, task, server, and destination.
+- Record a safe content fingerprint and transfer result where policy permits; do not log file bytes or sensitive contents.
+- Keep an explicit fallback for clients/servers without the extension. Do not silently upload through chat if that would violate context, privacy, or size constraints.
+
+File transfer can reduce model-context consumption, but it does not remove the need for the model or a trusted tool to inspect relevant content when the task requires semantic understanding.
+
+### 14.7 CLI versus MCP: choose per operation, not by trend
+
+MCP becoming more capable does not make CLIs obsolete. Use the mechanism that best fits the operation and its execution boundary.
+
+| Decision factor | Prefer CLI / local command | Prefer MCP |
+|---|---|---|
+| Primary target | Current checkout, local filesystem, compiler, test runner, Git | External service, shared SaaS/self-hosted API, remote data or workflow |
+| Contract | Stable command/script already used by the project | Typed, discoverable tool schema with server-owned integration |
+| Workflow knowledge | Existing local skill/runbook is authoritative | Connector-specific skill adds verified value |
+| Execution | Local deterministic process with inspectable exit code/artifacts | Remote operation needs service-side auth, resources, tasks or elicitation |
+| Context | Command output can be filtered to concise evidence | Tool search/schema discovery avoids loading broad API surface |
+| Reliability | Local tool is available and repeatable | Server provides documented lifecycle, idempotency/reconciliation and support |
+| Security | Local filesystem/worktree scope and command policy are enforceable | Server scopes, identity, authorization and audit are enforceable |
+
+Recommended hybrid pattern:
+
+1. Use MCP to retrieve external issue/repository context and perform approved GitHub/Jira/knowledge-service actions.
+2. Use local CLI tools for repository inspection, code changes, formatting, linting, tests, builds, Git diff and evidence generation.
+3. Use server-provided skills for connector-specific multi-step procedures when their provenance and compatibility are verified.
+4. Use MCP Tasks only for remote work that benefits from server-side asynchronous execution.
+5. Use elicitation for missing input or explicit action-bound confirmation, while preserving the platform approval layer.
+6. Use file upload only when the extension is supported and the destination needs the bytes directly.
+7. Keep final acceptance, PR review, merge and deployment decisions in the existing Engineering OS and human-approval workflow.
+
+Do not migrate a working CLI integration solely to adopt MCP. Compare reliability, latency, context overhead, auditability, maintenance burden, failure recovery and end-to-end task quality on the same representative workload.
+
+### 14.8 Optional, project-local adoption
+
+MCP capabilities are opt-in integrations, not mandatory files that every application repository must receive.
+
+- Keep generic server definitions and safe examples in this repository's templates/installer.
+- Enable only the servers required by a project and only for the users/runtimes that need them.
+- Prefer user-local or ignored local configuration for personal endpoints, credentials, and machine-specific settings.
+- Commit a project-level configuration only when the team intentionally wants a shared, reviewed server definition and it contains no credentials or private endpoint secrets.
+- Never commit OAuth tokens, API keys, uploaded file data, task handles, personal account state, or private server-specific skill bodies.
+- Make unavailable optional capabilities degrade cleanly to the existing CLI/local-skill workflow.
+
+The installer must preserve existing project configuration and make opt-in changes reviewable, idempotent, and reversible.
+
+### 14.9 Additional implementation sequence
+
+Extend the earlier phases with the following bounded sequence:
+
+1. **Capability inventory:** record client version, server identity/version, transport, tool/resource/skill discovery, tool-search support, Tasks, elicitation/MRTR, file transfer, authentication and plan/organization eligibility. Mark unknown separately from unsupported.
+2. **Tool discovery pilot:** connect one approved server, measure the number and token size of exposed tool definitions, and verify that unrelated tools are not injected into task context.
+3. **Read-only server-skill pilot:** select one documented workflow; verify provenance, lazy loading, schema alignment and instruction-conflict handling.
+4. **CLI/MCP benchmark:** run the same representative task using the existing CLI/local skill and the MCP/remote-skill path; compare correctness, latency, context cost, failure recovery and operator effort.
+5. **Task lifecycle pilot:** use a harmless remote operation to test task polling, suggested intervals, expiry, cancellation, input-required handling, restart recovery and lost-response reconciliation.
+6. **Elicitation pilot:** test a harmless confirmation first; prove that decline, stale confirmation, changed target, and authorization failure cannot execute the action.
+7. **File-transfer pilot:** only after extension support is confirmed, test a synthetic non-sensitive file and verify destination binding, size/type limits, integrity, cleanup and no content leakage into model context.
+8. **Independent review:** have a separate security/reliability reviewer validate the evidence before enabling write-capable workflows.
+
+### 14.10 Additional acceptance criteria
+
+- Tool search/discovery and remote skills are recorded as separate capabilities.
+- Only relevant tool definitions and skill bodies are loaded for a task, with measured context evidence.
+- The platform can explain whether an operation used CLI, MCP tool, remote skill, or a combination.
+- The same workload has a documented CLI/MCP comparison; no blanket CLI migration is assumed.
+- Remote task status is displayed from server evidence, not inferred from elapsed time or model narration.
+- Cancellation is not reported as successful until confirmed by the server.
+- Task completion does not bypass engineering acceptance or independent verification.
+- Destructive confirmation is bound to the exact resource identity and operation, and server-side authorization is rechecked.
+- File Uploads is independently capability-gated and protected by file validation, privacy, retention and destination controls.
+- Project-level MCP configuration is optional, contains no secrets, and can be disabled without breaking local CLI workflows.
+
+### 14.11 Additional rollback conditions
+
+Disable the affected optional capability independently when:
+- Tool search returns incomplete or misleading schemas.
+- Remote skill provenance or version changes cannot be reviewed.
+- A task cannot be reconciled after a lost response.
+- Cancellation or expiry behavior is unclear for side-effecting work.
+- Elicitation is not correlated to the exact pending operation.
+- File transfer cannot enforce destination, size, type, retention or access policy.
+- MCP adds more context, latency, failure rate or maintenance cost than the existing CLI workflow without a compensating quality benefit.
+
+Fall back to the last verified local skill/CLI path where safe. Preserve the remote run/task reference for reconciliation; never blindly repeat a side-effecting operation.
+
