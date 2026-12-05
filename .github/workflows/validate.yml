@@ -89,6 +89,10 @@ jobs:
         run: python3 -m unittest tests/platform/test_routing_efficiency_contracts.py -v
       - name: Test platform policy, approval, verification, plan and progress contracts
         run: python3 -m unittest tests/platform/test_platform_contracts.py -v
+      - name: Validate and test the H1 contracts
+        run: |
+          python3 tools/h1_contracts.py
+          python3 -m unittest tests/platform/test_h1_contracts.py -v
       - name: Test the live ledger server
         run: python3 -m unittest tests/platform/test_ledger_server.py -v
       - name: Test the task ledger

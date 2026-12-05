@@ -2,6 +2,8 @@
 
 Status: proposed runtime contracts. These specifications belong to the separate AI Development Platform runtime; this repository stores the reusable contract and validation artifacts only.
 
+Machine-checked form (H1 contracts slice): `schemas/h1-identity.schema.json`, `schemas/h1-audit-event.schema.json`, and the endpoint catalog `registry/h1-control-plane-api.json` with `schemas/h1-control-plane-api.schema.json`. Run `python3 tools/h1_contracts.py`; it fails when this document and the catalog list different endpoints, so change both together. Role names (`owner`, `admin`, `maintainer`, `member`, `viewer`) are proposed here, not defined by the tables below.
+
 ## Source-of-truth ownership
 
 | Domain | Authoritative owner | Notes |

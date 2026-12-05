@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "H1 control-plane API catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "base_path",
+    "source_doc",
+    "status",
+    "operations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "base_path": {
+      "const": "/api/v1"
+    },
+    "source_doc": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "accepted"
+      ]
+    },
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation_id",
+          "method",
+          "path",
+          "path_params",
+          "auth",
+          "scope",
+          "permission",
+          "human_only",
+          "write",
+          "idempotency",
+          "audited",
+          "request_fields"
+        ],
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "method": {
+            "enum": [
+              "GET",
+              "POST",
+              "PATCH",
+              "DELETE"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^/"
+          },
+          "path_params": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "auth": {
+            "enum": [
+              "user_or_service",
+              "integration_signature"
+            ]
+          },
+          "scope": {
+            "enum": [
+              "organization",
+              "project",
+              "task",
+              "workflow_run",
+              "execution",
+              "approval"
+            ]
+          },
+          "permission": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.]*$"
+          },
+          "human_only": {
+            "type": "boolean"
+          },
+          "write": {
+            "type": "boolean"
+          },
+          "idempotency": {
+            "enum": [
+              "none",
+              "natural",
+              "key_required"
+            ]
+          },
+          "audited": {
+            "type": "boolean"
+          },
+          "request_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "managed_only": {
+            "type": "boolean"
+          },
+          "response_media_type": {
+            "const": "text/event-stream"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "H1 identity and project records",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/organization"
+    },
+    {
+      "$ref": "#/$defs/membership"
+    },
+    {
+      "$ref": "#/$defs/project"
+    },
+    {
+      "$ref": "#/$defs/repository"
+    },
+    {
+      "$ref": "#/$defs/integration_connection"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "organization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "name",
+        "policy_id",
+        "created_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "organization"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "policy_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "membership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "organization_id",
+        "user_id",
+        "role",
+        "created_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "membership"
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "role": {
+          "enum": [
+            "owner",
+            "admin",
+            "maintainer",
+            "member",
+            "viewer"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "organization_id",
+        "name",
+        "repository_url",
+        "default_branch",
+        "operating_mode",
+        "default_profile_id",
+        "policy_id",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "project"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "repository_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^https://"
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operating_mode": {
+          "enum": [
+            "monitoring",
+            "supervised",
+            "semi_autonomous",
+            "autonomous"
+          ]
+        },
+        "default_profile_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "active",
+            "archived"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "project_id",
+        "provider",
+        "remote_url",
+        "default_branch",
+        "trust_state",
+        "connected_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "repository"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remote_url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trust_state": {
+          "enum": [
+            "untrusted",
+            "trusted",
+            "revoked"
+          ]
+        },
+        "connected_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "integration_connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "organization_id",
+        "project_id",
+        "integration_type",
+        "provider_id",
+        "external_account_ref",
+        "credential_ref",
+        "status",
+        "capabilities",
+        "created_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "integration_connection"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "project_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "integration_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "external_account_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credential_ref": {
+          "type": "string",
+          "pattern": "^(vault|secret|env)://[A-Za-z0-9_./-]+$",
+          "description": "A reference to a secret held elsewhere, never the secret value."
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "active",
+            "revoked",
+            "error"
+          ]
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}
