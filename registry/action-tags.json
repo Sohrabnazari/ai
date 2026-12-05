@@ -62,7 +62,8 @@
         "laravel-database-performance",
         "polyglot-application-engineering",
         "python-engineering",
-        "java-engineering"
+        "java-engineering",
+        "csharp-engineering"
       ],
       "gaps": []
     },
@@ -84,6 +85,8 @@
         "polyglot-application-engineering",
         "python-engineering",
         "java-engineering",
+        "csharp-engineering",
+        "mobile-engineering",
         "loop-harness"
       ],
       "gaps": []
@@ -167,6 +170,42 @@
         "architecture-learning-lab"
       ],
       "gaps": []
+    },
+    {
+      "id": "data-ml",
+      "name": "Data pipelines, ML and MLOps",
+      "domain": "data",
+      "status": "partial",
+      "packs": [
+        "production-engineering",
+        "claude-ultra-efficiency"
+      ],
+      "skills": [
+        "data-ml-engineering",
+        "python-engineering"
+      ],
+      "gaps": [
+        "No dedicated data/ML pack: no orchestrator, notebook or model-registry templates beyond the skill guidance",
+        "No evaluation harness or data-quality templates"
+      ]
+    },
+    {
+      "id": "devops",
+      "name": "CI/CD, containers, infrastructure and operations",
+      "domain": "operations",
+      "status": "partial",
+      "packs": [
+        "production-engineering",
+        "claude-ultra-efficiency"
+      ],
+      "skills": [
+        "devops-engineering",
+        "polyglot-application-engineering"
+      ],
+      "gaps": [
+        "No dedicated DevOps pack: no pipeline, IaC or runbook templates beyond the skill guidance",
+        "No cloud-provider-specific guidance (AWS, GCP, Azure)"
+      ]
     }
   ],
   "languages": [
@@ -209,13 +248,17 @@
     },
     {
       "id": "csharp",
-      "status": "planned",
-      "evidence": []
+      "status": "supported",
+      "evidence": [
+        "skills/csharp-engineering"
+      ]
     },
     {
       "id": "swift-dart-mobile",
-      "status": "planned",
-      "evidence": []
+      "status": "supported",
+      "evidence": [
+        "skills/mobile-engineering"
+      ]
     }
   ]
 }

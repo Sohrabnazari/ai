@@ -34,24 +34,28 @@ python3 installer/manage.py install /path/to/project @short-form-social --apply
 | `short-form-social` | YouTube Shorts, Instagram Reels, TikTok | available | media-production, media-shorts, personal-visibility | none |
 | `personal-brand` | Personal brand, career, community | available | personal-visibility-os, personal-visibility, career-intelligence | none |
 | `learning` | Architecture study and learning journeys | available | architecture-learning-lab | none |
+| `data-ml` | Data pipelines, notebooks to production, model evaluation, MLOps, privacy | partial | production-engineering, claude-ultra-efficiency | no dedicated pack, no evaluation or data-quality templates |
+| `devops` | CI/CD, containers, IaC, observability, release and rollback, secrets | partial | production-engineering, claude-ultra-efficiency | no dedicated pack, no pipeline or IaC templates, no cloud-provider guidance |
 
 ## Language and skill support audit
 
-Supported with cited evidence: TypeScript/JavaScript, Go, PHP, Python via `python-engineering`, Java via `java-engineering` (plus Docker, RabbitMQ, concurrency and distributed-systems guidance in `polyglot-application-engineering`).
+Supported with cited evidence: TypeScript/JavaScript, Go, PHP, Python via `python-engineering`, Java via `java-engineering`, C# via `csharp-engineering`, Swift/Dart mobile via `mobile-engineering`, data/ML guidance via `data-ml-engineering` and DevOps guidance via `devops-engineering` (plus Docker, RabbitMQ, concurrency and distributed-systems guidance in `polyglot-application-engineering`).
 
-Planned, with no skill yet: C#, Swift/Dart (mobile). Rust and Kotlin are intentionally out of scope. They are listed in the catalog as `planned` so agents do not assume coverage.
+No language is currently `planned`. Rust and Kotlin (including Android-native) are intentionally out of scope and are not listed as supported.
 
 Not yet covered by any pack, grouped by the tag that needs them:
 
-- Mobile, data/ML and DevOps/infrastructure have no tag yet.
+- `data-ml` and `devops` have skills but no dedicated packs (templates, tooling, provider guidance); they stay `partial` until a pack closes those gaps.
+- Mobile has no dedicated tag; `mobile-engineering` is attached to `fullstack`.
 
 ## Roadmap, in order
 
 1. ~~`media-shorts` pack~~ done: closes `short-form-social`.
 2. ~~`video-editing` pack~~ done: closes `video-editing`.
 3. ~~`design-system` pack: tokens, accessibility and visual QA, handoff (closes `web-design`).~~ Done.
-4. Language skills (Python and Java done), then C# and mobile. Rust and Kotlin are out of scope.
-5. ~~Promote project templates to reference these tags.~~ Done for `backend` (tag `backend`) and `fullstack` (tag `fullstack`): both are `available` with real packs. `monorepo`, `microservices` and `ai-native-production` stay `planned` until a pack covers them. `tests/platform/validate_project_templates.py` checks pack and tag references.
+4. ~~Language skills: Python, Java, C# and mobile (Swift/Dart).~~ Done. Rust and Kotlin are out of scope.
+5. Dedicated `data-ml` and `devops` packs (skills done), then promote both tags to `available`.
+6. ~~Promote project templates to reference these tags.~~ Done for `backend` (tag `backend`) and `fullstack` (tag `fullstack`): both are `available` with real packs. `monorepo`, `microservices` and `ai-native-production` stay `planned` until a pack covers them. `tests/platform/validate_project_templates.py` checks pack and tag references.
 
 Each step is one pack plus its skill, a catalog update that removes the gap, and a passing `tests/platform/validate_action_tags.py`.
 
