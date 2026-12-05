@@ -46,6 +46,7 @@
         "capability_gap",
         "quality_escalation",
         "provider_unavailable",
+        "subscription_limit",
         "budget_policy",
         "user_requested",
         "recovery"

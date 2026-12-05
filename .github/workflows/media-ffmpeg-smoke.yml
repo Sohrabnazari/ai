@@ -1,0 +1,48 @@
+name: Media FFmpeg smoke
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/media-ffmpeg-smoke.yml"
+      - "tests/media/ffmpeg-smoke.mjs"
+      - "tests/media/Dockerfile.smoke"
+      - "packs/media-production/ffmpeg-nodejs-docker.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out the commit (no marketplace actions)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git remote add origin "${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY}.git"
+          auth="$(printf 'x-access-token:%s' "${TOKEN}" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Check Docker availability
+        run: docker version
+
+      - name: Build isolated smoke image
+        run: docker build --pull --file tests/media/Dockerfile.smoke --tag ai-media-ffmpeg-smoke:ci tests/media
+
+      - name: Run synthetic media checks without network or writable root filesystem
+        run: |
+          docker run --rm \
+            --network none \
+            --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid,size=64m,uid=1000,gid=1000 \
+            --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --pids-limit 64 \
+            --memory 512m \
+            --cpus 1 \
+            --env REQUIRE_NON_ROOT=1 \
+            ai-media-ffmpeg-smoke:ci

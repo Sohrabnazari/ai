@@ -55,6 +55,8 @@ jobs:
         run: python3 -m unittest tests/providers/test_hook_selftest.py -v
       - name: Validate capability pack manifests
         run: python3 tests/packs/validate.py
+      - name: Validate media production schemas and fixtures
+        run: python3 tests/media/validate.py
       - name: Validate distributable skill registry
         run: python3 tests/skills/validate_registry.py
       - name: Test skill registry validation rules

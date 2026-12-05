@@ -5,7 +5,7 @@
   "from_run_id": "run-fixture-001",
   "from_provider_id": "claude-code",
   "to_provider_id": "codex-cli",
-  "reason": "user_requested",
+  "reason": "subscription_limit",
   "status": "prepared",
   "checkpoint": {
     "base_sha": "0123456789abcdef0123456789abcdef01234567",
@@ -19,14 +19,17 @@
     "ownership_fencing_token": 1
   },
   "task_state": {
-    "summary": "Fixture only; no provider was executed.",
+    "summary": "Fixture only; no provider was executed. The source subscription reached its usage limit.",
     "acceptance_criteria": [
       "The handoff package preserves approved scope."
     ],
     "decisions": [
-      "Conversation history is not portable state."
+      "Conversation history is not portable state.",
+      "A destination provider must pass its own authentication, subscription-billing, capability, and operator-approval gates."
     ],
-    "blockers": [],
+    "blockers": [
+      "Codex CLI remains disabled in the initial provider policy; this fixture does not authorize dispatch."
+    ],
     "validation": [
       {
         "command": "python3 tests/platform/validate_provider_routing.py",
