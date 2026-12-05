@@ -509,3 +509,8 @@ Each step is its own pull request. Do not create a new task store, orchestrator 
 - How often does a task get marked done without passing verification (target: zero)?
 - What is the cost per verified task against the single-session baseline?
 - Which tasks stall, and are they poorly specified or too large?
+
+
+## Deferred implementation sequencing
+
+The Higgsfield Supercomputer transcript-derived follow-up is intentionally scheduled behind the current PR queue, H0 evidence, and the H1–H3 Remote AI Hub vertical slice. It reuses W9/B7/R28, E6/H4, the existing Agent Runtime, Brain and evaluation contracts; it does not create a second harness, router, memory store or scheduler. See [Deferred Agent Harness Composition and Execution Plan](deferred-agent-harness-composition-plan.md) for prerequisites, phased delivery, acceptance gates, ownership and rollback requirements.
