@@ -227,6 +227,20 @@ Do not automatically promote agent-generated skill edits. Proposed improvements 
 
 This is a future-agent work plan, not a claim that the work is already implemented.
 
+### Current status snapshot — 2026-12-04
+
+The first audit/remediation slice is in review; do not restart it or duplicate its work:
+
+| Work | Evidence | Current state |
+|---|---|---|
+| SA0 static inventory | [PR #303](https://github.com/Sohrabnazari/ai/pull/303): 43 skill entrypoints reconciled with 43 registry entries at audit time; identified two long references without contents lists | PR open; static baseline recorded |
+| SA0 navigation fixes | [PR #306](https://github.com/Sohrabnazari/ai/pull/306): adds contents lists to the two identified references | PR open; CI passed |
+| SA1 initial static enforcement | [PR #311](https://github.com/Sohrabnazari/ai/pull/311): enforces 64-character names, 1,024-character descriptions and contents headings for references over 100 lines; adds positive/negative tests | PR open; GitHub Actions validation passed; depends on PR #306 |
+| Provider compatibility | Existing provider manifests and compatibility documentation cover five providers | Static configuration checks exist; live provider runtime compatibility remains unverified |
+| Skill quality evaluation | Existing Model/Skill Routing Evaluation remains canonical | No new skill quality benchmark run is claimed |
+
+The PRs above are separate review units. Merge PR #306 before PR #311 because the latter's long-reference rule depends on the navigation fixes. PR #303 remains the inventory evidence and should not be recreated.
+
 ### SA0 — Inventory and baseline
 
 1. Read the skill registry, skill directories, provider projections, installer ownership rules and existing evaluation assets.
