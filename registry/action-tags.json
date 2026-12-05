@@ -62,7 +62,8 @@
         "laravel-database-performance",
         "polyglot-application-engineering",
         "python-engineering",
-        "java-engineering"
+        "java-engineering",
+        "csharp-engineering"
       ],
       "gaps": []
     },
@@ -84,6 +85,8 @@
         "polyglot-application-engineering",
         "python-engineering",
         "java-engineering",
+        "csharp-engineering",
+        "mobile-engineering",
         "loop-harness"
       ],
       "gaps": []
@@ -209,13 +212,17 @@
     },
     {
       "id": "csharp",
-      "status": "planned",
-      "evidence": []
+      "status": "supported",
+      "evidence": [
+        "skills/csharp-engineering"
+      ]
     },
     {
       "id": "swift-dart-mobile",
-      "status": "planned",
-      "evidence": []
+      "status": "supported",
+      "evidence": [
+        "skills/mobile-engineering"
+      ]
     }
   ]
 }
