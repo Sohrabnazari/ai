@@ -112,7 +112,7 @@ class FixtureTests(unittest.TestCase):
             self.assertEqual((FIX / name).read_text(encoding="utf-8"), dump(obj), name)
 
     def test_fixtures_validate(self):
-        self.assertEqual(je.validate_bundle(json.loads((FIX / "n5-job-evaluation.json").read_text())), [])
+        self.assertEqual(je.validate_bundle(json.loads((FIX / "n5-job-evaluation.json").read_text()), allowed_approvers={"synthetic-owner"}), [])
         self.assertEqual(crm.validate_crm_document(json.loads((FIX / "n6-application-crm.json").read_text())), [])
 
     @unittest.skipUnless(jsonschema, "jsonschema not installed")
@@ -639,6 +639,85 @@ class ReviewFixTests(unittest.TestCase):
         ev = copy.deepcopy(self.ev)
         ev["results"][0]["weight"] = float(ev["results"][0]["weight"])
         self.assertTrue(has(je.validate_evaluation(ev, PROFILE), "results do not match"))
+
+
+class ReviewFix2Tests(unittest.TestCase):
+    def setUp(self):
+        self.ev = build_evaluation()
+        self.prep = je.prepare_application(self.ev, PROFILE, ["skill-python"], "prep-1")
+
+    def test_bundle_requires_allowlist_for_approved_state(self):
+        doc = build_bundle()
+        self.assertTrue(has(je.validate_bundle(doc), "allowlist"))
+        self.assertTrue(has(je.validate_bundle(doc, allowed_approvers=set()), "allowlist"))
+        self.assertTrue(has(je.validate_bundle(doc, allowed_approvers={"someone-else"}), "allowlist"))
+        self.assertEqual(je.validate_bundle(doc, allowed_approvers=ALLOW), [])
+        draft = build_bundle()
+        draft["preparation"] = self.prep
+        self.assertEqual(je.validate_bundle(draft), [])
+
+    def test_seq_must_be_exact_int(self):
+        a = crm.transition(build_applications()[2], "withdrawn", H, "2026-01-06T00:00:00Z", "x")
+        for bad in (2.0, True, "2"):
+            forged = copy.deepcopy(a)
+            forged["history"][1]["seq"] = bad
+            self.assertTrue(has(crm.validate_application(forged), "seq"), repr(bad))
+        forged = copy.deepcopy(a)
+        forged["history"][0]["seq"] = True
+        self.assertTrue(has(crm.validate_application(forged), "seq"))
+
+    def test_approved_at_not_future_and_not_before_job_import(self):
+        def go(at, now=None):
+            return je.approve_preparation(self.prep, self.ev, PROFILE, "synthetic-owner", "human", at, ALLOW, now=now)
+        with self.assertRaises(je.EvaluationError):
+            go("2999-01-01T00:00:00Z")
+        with self.assertRaises(je.EvaluationError):
+            go("2026-01-02T00:00:00Z", now="2026-01-01T12:00:00Z")
+        with self.assertRaises(je.EvaluationError):
+            go("2025-12-31T00:00:00Z")
+        ok = go("2026-01-02T00:00:00Z", now="2026-01-02T00:00:00Z")
+        self.assertEqual(je.validate_preparation(ok, self.ev, PROFILE), [])
+        for at in ("2999-01-01T00:00:00Z", "2025-12-31T00:00:00Z"):
+            forged = copy.deepcopy(ok)
+            forged["approval"]["approved_at"] = at
+            self.assertTrue(has(je.validate_preparation(forged, self.ev, PROFILE), "approved_at"), at)
+        self.assertEqual(self.ev["job_captured_at"], "2026-01-01T00:00:00Z")
+
+    def test_guard_converts_only_input_errors(self):
+        g = je.guard(je.EvaluationError)
+        for exc in (KeyError, TypeError, AttributeError, ValueError, IndexError):
+            def f(exc=exc):
+                raise exc("x")
+            with self.assertRaises(je.EvaluationError):
+                g(f)()
+        for exc in (NameError, RuntimeError, ZeroDivisionError, AssertionError):
+            def h(exc=exc):
+                raise exc("x")
+            with self.assertRaises(exc):
+                g(h)()
+
+    def test_tool_ids_anywhere_in_document_or_bundle(self):
+        a = crm.new_record("app-1", "job_" + "a" * 16, "C", "R", "2026-01-01T00:00:00Z", {"type": "tool", "id": "ingest-job-7"})
+        b = crm.new_record("app-2", "job_" + "b" * 16, "C", "R", "2026-01-01T00:00:00Z", T)
+        b = crm.transition(b, "withdrawn", {"type": "human", "id": "ingest-job-7"}, TS, "x")
+        self.assertEqual(crm.validate_application(b), [])  # fine alone
+        doc = {"schema_version": "1.0", "synthetic": True, "live_evidence": False, "applications": [a, b]}
+        self.assertTrue(has(crm.validate_crm_document(doc), "tool identity"))
+        with self.assertRaises(crm.CrmError):
+            crm.transition(a, "withdrawn", {"type": "human", "id": "ingest-job-7"}, TS, "x")
+        with self.assertRaises(je.EvaluationError):
+            je.approve_preparation(self.prep, self.ev, PROFILE, "ingest-job-7", "human", TS, {"ingest-job-7"},
+                                   tool_ids={"ingest-job-7"})
+        approved = je.approve_preparation(self.prep, self.ev, PROFILE, "synthetic-owner", "human", TS, ALLOW)
+        self.assertTrue(has(je.validate_preparation(approved, self.ev, PROFILE, allowed_approvers=ALLOW, tool_ids={"synthetic-owner"}), "tool identity"))
+
+    def test_single_canonicalizer(self):
+        import hashlib
+        obj = {"b": [1, 2.5], "a": "é"}
+        self.assertEqual(je.canonical_hash(obj), hashlib.sha256(je.canon(obj).encode("utf-8")).hexdigest())
+        with self.assertRaises(ValueError):
+            je.canonical_hash({"x": float("nan")})
+        self.assertFalse(je.same({"x": float("nan")}, {"x": float("nan")}))
 
 
 if __name__ == "__main__":

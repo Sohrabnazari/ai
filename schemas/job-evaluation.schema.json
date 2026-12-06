@@ -54,10 +54,11 @@
     },
     "evaluation": {
       "type": "object", "additionalProperties": false,
-      "required": ["evaluation_id", "job_id", "job_content_sha256", "profile_sha256", "criteria", "results", "score", "suggestion", "decision", "review_state", "adapter_trust"],
+      "required": ["evaluation_id", "job_id", "job_captured_at", "job_content_sha256", "profile_sha256", "criteria", "results", "score", "suggestion", "decision", "review_state", "adapter_trust"],
       "properties": {
         "evaluation_id": {"$ref": "#/$defs/id"},
         "job_id": {"$ref": "#/$defs/jobId"},
+        "job_captured_at": {"type": "string"},
         "job_content_sha256": {"$ref": "#/$defs/sha"},
         "profile_sha256": {"$ref": "#/$defs/sha"},
         "criteria": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/criterion"}},

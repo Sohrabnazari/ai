@@ -94,7 +94,7 @@ def _valid_actor(actor: Any, path: str, errors: list, human_required: bool, forb
 
 
 # ------------------------------------------------------------ validation
-def validate_application(app: Any, path: str = "application", now: Any = None) -> list[str]:
+def validate_application(app: Any, path: str = "application", now: Any = None, extra_tool_ids: Any = ()) -> list[str]:
     errors: list[str] = []
     if not isinstance(app, dict):
         return [f"{path} must be an object"]
@@ -113,7 +113,7 @@ def validate_application(app: Any, path: str = "application", now: Any = None) -
         errors.append(f"{path}.history must be a non-empty list")
         return errors
     prev_state, prev_time, first_date, terminal_date = None, None, None, None
-    tool_ids = {e["actor"]["id"] for e in history if isinstance(e, dict) and isinstance(e.get("actor"), dict)
+    tool_ids = set(extra_tool_ids) | {e["actor"]["id"] for e in history if isinstance(e, dict) and isinstance(e.get("actor"), dict)
                 and e["actor"].get("type") == "tool" and isinstance(e["actor"].get("id"), str)}
     for n, ev in enumerate(history):
         p = f"{path}.history[{n}]"
@@ -121,7 +121,7 @@ def validate_application(app: Any, path: str = "application", now: Any = None) -
             errors.append(f"{p} must be an object")
             return errors
         je._strict(ev, EVENT_KEYS, EVENT_KEYS, p, errors)
-        if ev.get("seq") != n + 1 or isinstance(ev.get("seq"), bool):
+        if type(ev.get("seq")) is not int or ev["seq"] != n + 1:
             errors.append(f"{p}.seq must be {n + 1}")
         to = ev.get("to")
         if to not in STATES:
@@ -211,12 +211,23 @@ def _validate_interviews(app: dict, applied_date, terminal_date, path: str, now:
     return errors
 
 
-def validate_applications(apps: Any, now: Any = None) -> list[str]:
+def _tool_ids(apps: list) -> set:
+    out = set()
+    for a in apps:
+        for e in (a.get("history") if isinstance(a, dict) and isinstance(a.get("history"), list) else []):
+            actor = e.get("actor") if isinstance(e, dict) else None
+            if isinstance(actor, dict) and actor.get("type") == "tool" and isinstance(actor.get("id"), str):
+                out.add(actor["id"])
+    return out
+
+
+def validate_applications(apps: Any, now: Any = None, extra_tool_ids: Any = ()) -> list[str]:
     if not isinstance(apps, list):
         return ["applications must be a list"]
     errors: list[str] = []
+    all_tools = _tool_ids(apps) | set(extra_tool_ids)
     for n, a in enumerate(apps):
-        errors += validate_application(a, f"applications[{n}]", now)
+        errors += validate_application(a, f"applications[{n}]", now, all_tools)
     je._unique_ids([a.get("application_id") for a in apps if isinstance(a, dict)], "applications", errors)
     return errors
 
@@ -238,16 +249,16 @@ def _fail(errors: list[str]) -> None:
 
 
 @guard
-def transition(rec: dict, to: str, actor: dict, at: str, source: str) -> dict:
+def transition(rec: dict, to: str, actor: dict, at: str, source: str, tool_ids: Any = ()) -> dict:
     """Advance a record. Every change after creation needs a human actor; a tool actor is always refused."""
     if not isinstance(actor, dict) or actor.get("type") != "human" or not je._ne(actor.get("id")):
         raise CrmError("a human-recorded actor is required; the tool never sets application state itself")
-    _fail(validate_application(rec))
+    _fail(validate_application(rec, extra_tool_ids=tool_ids))
     out = json.loads(json.dumps(rec))
     out["history"].append({"seq": len(out["history"]) + 1, "from": out["state"], "to": to, "at": at,
                            "actor": {"type": "human", "id": actor["id"]}, "source": source})
     out["state"] = to
-    _fail(validate_application(out))
+    _fail(validate_application(out, extra_tool_ids=tool_ids))
     return out
 
 

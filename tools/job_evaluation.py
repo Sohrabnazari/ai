@@ -8,6 +8,7 @@ Validators return error lists and do not raise on malformed input.
 """
 from __future__ import annotations
 
+import datetime as dt
 import functools
 import hashlib
 import importlib.util
@@ -44,7 +45,7 @@ PROFILE_KEYS = {"profile_id", "claims"}
 CLAIM_KEYS = {"claim_id", "kind", "text", "employer", "start", "end", "evidence_ref", "verified"}
 CLAIM_REQUIRED = {"claim_id", "kind", "text", "evidence_ref", "verified"}
 JOB_KEYS = {"job_id", "content_sha256"}
-EVAL_KEYS = {"evaluation_id", "job_id", "job_content_sha256", "profile_sha256", "criteria", "results", "score",
+EVAL_KEYS = {"evaluation_id", "job_id", "job_captured_at", "job_content_sha256", "profile_sha256", "criteria", "results", "score",
              "suggestion", "decision", "review_state", "adapter_trust"}
 CRITERION_KEYS = {"criterion_id", "description", "weight", "keywords", "claim_kinds"}
 PREP_KEYS = {"preparation_id", "job_id", "job_content_sha256", "evaluation_sha256", "profile_sha256", "selected_claim_ids",
@@ -69,7 +70,7 @@ def guard(error_cls):
                 return fn(*args, **kwargs)
             except error_cls:
                 raise
-            except Exception as error:  # malformed input must surface as the module error
+            except (KeyError, TypeError, AttributeError, ValueError, IndexError) as error:  # malformed input only
                 raise error_cls(f"{fn.__name__}: malformed input ({type(error).__name__}: {error})") from error
         return wrapper
     return deco
@@ -91,17 +92,24 @@ def reserved_id(value: str) -> bool:
     return _norm_text(value) in RESERVED_IDS
 
 
-def human_id_errors(value: Any, path: str, forbidden: set | frozenset = frozenset()) -> list[str]:
-    """A human identity must be a plain id, not a reserved tool name and not an id a tool used in the same record."""
+def human_id_errors(value: Any, path: str, forbidden: Any = ()) -> list[str]:
+    """A human identity must be a plain id and must not equal any tool id the caller can see.
+
+    RESERVED_IDS is only a secondary hint against obvious tool names; it is NOT a security control. The control for
+    approvers is the explicit allowlist; for CRM actors it is the human-actor requirement plus the tool-id rule.
+    """
     if not _valid_id(value):
         return [f"{path} must match [a-z][a-z0-9_-]* (ASCII lowercase)"]
-    if reserved_id(value) or _norm_text(value) in {_norm_text(f) for f in forbidden if isinstance(f, str)}:
-        return [f"{path} '{value}' is a reserved or tool identity and cannot be a human"]
+    seen = {_norm_text(f) for f in (forbidden or ()) if isinstance(f, str)}
+    if _norm_text(value) in seen:
+        return [f"{path} '{value}' is a tool identity used elsewhere and cannot be a human"]
+    if reserved_id(value):
+        return [f"{path} '{value}' uses a reserved tool name (hint only; approvers are controlled by the allowlist)"]
     return []
 
 
 def canonical_hash(obj: Any) -> str:
-    return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+    return hashlib.sha256(canon(obj).encode("utf-8")).hexdigest()
 
 
 def _norm_text(text: str) -> str:
@@ -148,12 +156,15 @@ def _require(errors: list[str]) -> None:
         raise EvaluationError("; ".join(errors))
 
 
-def _ts_ok(value: Any) -> bool:
+def _ts(value: Any):
     try:
-        career_jobs.parse_ts(value)
-        return True
+        return career_jobs.parse_ts(value)
     except career_jobs.JobContractError:
-        return False
+        return None
+
+
+def _ts_ok(value: Any) -> bool:
+    return _ts(value) is not None
 
 
 # ------------------------------------------------------------ profile
@@ -267,7 +278,7 @@ def evaluate_job(job_record: dict, profile: dict, criteria: list[dict], evaluati
     results, score = _score_results(profile, criteria)
     return {
         "evaluation_id": evaluation_id, "job_id": job_record["opportunity"]["job_id"],
-        "job_content_sha256": job_record["content_sha256"], "profile_sha256": profile_hash(profile),
+        "job_captured_at": job_record["opportunity"]["captured_at"], "job_content_sha256": job_record["content_sha256"], "profile_sha256": profile_hash(profile),
         "criteria": json.loads(json.dumps(criteria)), "results": results, "score": score,
         "suggestion": _suggestion(score["percent"]), "decision": "not_decided", "review_state": "pending",
         "adapter_trust": "untrusted_suggestion",
@@ -286,6 +297,8 @@ def validate_evaluation(ev: Any, profile: Any) -> list[str]:
         errors.append("evaluation.evaluation_id is not a valid id")
     if not (isinstance(ev.get("job_id"), str) and JOB_ID_RE.fullmatch(ev["job_id"])):
         errors.append("evaluation.job_id must look like job_<16 hex>")
+    if not _ts_ok(ev.get("job_captured_at")):
+        errors.append("evaluation.job_captured_at must be a timezone-aware timestamp")
     for f in ("job_content_sha256", "profile_sha256"):
         if not (isinstance(ev.get(f), str) and SHA_RE.fullmatch(ev[f])):
             errors.append(f"evaluation.{f} must be a sha256 hex digest")
@@ -357,22 +370,37 @@ def prepare_application(evaluation: dict, profile: dict, selected_claim_ids: lis
     }
 
 
+def _approved_at_errors(approved_at: Any, evaluation: dict, now: Any, path: str) -> list[str]:
+    at = _ts(approved_at)
+    if at is None:
+        return [f"{path} must be a timezone-aware timestamp"]
+    limit = _ts(now) if now is not None else dt.datetime.now(dt.timezone.utc)
+    if limit is None:
+        return ["now must be a timezone-aware timestamp"]
+    errors = []
+    if at > limit:
+        errors.append(f"{path} is in the future")
+    captured = _ts(evaluation.get("job_captured_at"))
+    if captured is not None and at < captured:
+        errors.append(f"{path} is before the job was imported ({evaluation['job_captured_at']})")
+    return errors
+
+
 @guard(EvaluationError)
 def approve_preparation(prep: dict, evaluation: dict, profile: dict, approver: str, approver_type: str, approved_at: str,
-                        allowed_approvers: Any) -> dict:
+                        allowed_approvers: Any, tool_ids: Any = (), now: Any = None) -> dict:
     """Record a human approval bound to every hash the draft depends on. The approver must be on an explicit allowlist."""
     _require(validate_preparation(prep, evaluation, profile))
     if approver_type != "human":
         raise EvaluationError("only a human can approve a preparation")
     if not isinstance(allowed_approvers, (set, frozenset, list, tuple)) or not allowed_approvers:
         raise EvaluationError("an explicit non-empty allowlist of approvers is required")
-    _require(human_id_errors(approver, "approver"))
+    _require(human_id_errors(approver, "approver", tool_ids))
     if approver not in allowed_approvers:
         raise EvaluationError(f"approver '{approver}' is not on the approver allowlist")
     if prep["state"] != "draft":
         raise EvaluationError("only a draft can be approved")
-    if not _ts_ok(approved_at):
-        raise EvaluationError("approved_at must be a timezone-aware timestamp")
+    _require(_approved_at_errors(approved_at, evaluation, now, "approved_at"))
     out = json.loads(json.dumps(prep))
     out["approval"] = {"approver": approver, "approver_type": "human", "approved_at": approved_at,
                        "content_sha256": prep["content_sha256"], "job_content_sha256": prep["job_content_sha256"],
@@ -391,7 +419,8 @@ def mark_submitted(*_args, **_kwargs):
     raise EvaluationError("submission is a human action; this tool never submits or marks an application submitted")
 
 
-def validate_preparation(prep: Any, evaluation: Any, profile: Any, allowed_approvers: Any = None) -> list[str]:
+def validate_preparation(prep: Any, evaluation: Any, profile: Any, allowed_approvers: Any = None,
+                         tool_ids: Any = (), now: Any = None) -> list[str]:
     if not isinstance(prep, dict):
         return ["preparation must be an object"]
     errors = validate_evaluation(evaluation, profile)
@@ -436,21 +465,20 @@ def validate_preparation(prep: Any, evaluation: Any, profile: Any, allowed_appro
             _strict(a, APPROVAL_KEYS, APPROVAL_KEYS, "preparation.approval", errors)
             if a.get("approver_type") != "human":
                 errors.append("approval must be by a human")
-            errors += human_id_errors(a.get("approver"), "approval.approver")
+            errors += human_id_errors(a.get("approver"), "approval.approver", tool_ids)
             if allowed_approvers is not None and a.get("approver") not in allowed_approvers:
                 errors.append("approval.approver is not on the approver allowlist")
             for key in ("content_sha256", "job_content_sha256", "evaluation_sha256", "profile_sha256"):
                 if a.get(key) != prep[key]:
                     errors.append(f"approval is not bound to the current {key}; re-approve after changes")
-            if not _ts_ok(a.get("approved_at")):
-                errors.append("approval.approved_at must be a timezone-aware timestamp")
+            errors += _approved_at_errors(a.get("approved_at"), evaluation, now, "approval.approved_at")
     elif a is not None:
         errors.append("only an approved preparation carries an approval")
     return errors
 
 
 # ------------------------------------------------------------ bundle
-def validate_bundle(doc: Any) -> list[str]:
+def validate_bundle(doc: Any, allowed_approvers: Any = None, tool_ids: Any = (), now: Any = None) -> list[str]:
     errors: list[str] = []
     if not isinstance(doc, dict):
         return ["$ must be an object"]
@@ -471,5 +499,9 @@ def validate_bundle(doc: Any) -> list[str]:
         errors.append("job reference does not match the evaluation")
     errors += validate_evaluation(ev, doc.get("profile"))
     if doc.get("preparation") is not None:
-        errors += validate_preparation(doc["preparation"], ev, doc.get("profile"))
+        prep = doc["preparation"]
+        if isinstance(prep, dict) and prep.get("state") == "approved" and (
+                not isinstance(allowed_approvers, (set, frozenset, list, tuple)) or not allowed_approvers):
+            errors.append("an approved preparation needs an explicit non-empty approver allowlist to validate")
+        errors += validate_preparation(prep, ev, doc.get("profile"), allowed_approvers, tool_ids, now)
     return errors
