@@ -1,0 +1,29 @@
+{
+  "platform": "aihawk",
+  "rows": [
+    {
+      "capability": "discovery",
+      "evidence_ref": null,
+      "note": "live evidence not collected",
+      "status": "fixture_only"
+    },
+    {
+      "capability": "fit_scoring",
+      "evidence_ref": null,
+      "note": "live evidence not collected",
+      "status": "fixture_only"
+    },
+    {
+      "capability": "form_assistance",
+      "evidence_ref": null,
+      "note": "live evidence not collected",
+      "status": "fixture_only"
+    },
+    {
+      "capability": "receipt_capture",
+      "evidence_ref": null,
+      "note": "live evidence not collected",
+      "status": "fixture_only"
+    }
+  ]
+}

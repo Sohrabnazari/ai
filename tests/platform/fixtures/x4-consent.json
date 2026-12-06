@@ -1,0 +1,11 @@
+{
+  "consent_id": "consent-001",
+  "expires_at": "2027-01-01T00:00:00Z",
+  "granted_at": "2026-01-01T00:00:00Z",
+  "granted_by": "synthetic-owner",
+  "owner_confirmed": true,
+  "scopes": [
+    "tts_synthesis"
+  ],
+  "voice_name": "synthetic-voice-a"
+}

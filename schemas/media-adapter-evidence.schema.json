@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/media-adapter-evidence.schema.json",
+  "title": "Media adapter evidence (X3 render, X4 voice, X4 language evaluation)",
+  "description": "Offline adapter evidence. None of these records claims runtime media quality.",
+  "oneOf": [
+    {"$ref": "#/$defs/render"},
+    {"$ref": "#/$defs/voice"},
+    {"$ref": "#/$defs/language"}
+  ],
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "render": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "adapter_id", "adapter_kind", "composition_id", "composition_sha256", "pinned_versions", "claims", "output_sha256", "output_bytes", "pins_are_placeholders", "persian_rtl_captions", "live_evidence", "runtime_quality_claimed"],
+      "properties": {
+        "schema_version": {"const": "1.0.0"}, "adapter_id": {"type": "string"}, "adapter_kind": {"enum": ["fake", "live"]},
+        "composition_id": {"type": "string"}, "composition_sha256": {"$ref": "#/$defs/sha"},
+        "pinned_versions": {"type": "object", "required": ["hyperframes", "ffmpeg"]},
+        "claims": {"type": "object", "additionalProperties": false, "required": ["width", "height", "fps", "duration_seconds", "frame_count"], "properties": {"width": {"type": "integer"}, "height": {"type": "integer"}, "fps": {"type": "integer"}, "duration_seconds": {"type": "integer", "minimum": 10, "maximum": 15}, "frame_count": {"type": "integer"}}},
+        "output_sha256": {"$ref": "#/$defs/sha"}, "output_bytes": {"type": "integer"},
+        "pins_are_placeholders": {"type": "boolean"},
+        "persian_rtl_captions": {"enum": ["unverified", "verified"]},
+        "live_evidence": {"type": "string"}, "runtime_quality_claimed": {"const": false}
+      }
+    },
+    "voice": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "adapter_id", "adapter_kind", "request_sha256", "output_sha256", "voice_name", "scope", "language", "consent_id", "license_inventory", "live_evidence", "runtime_quality_claimed"],
+      "properties": {
+        "schema_version": {"const": "1.0.0"}, "adapter_id": {"type": "string"}, "adapter_kind": {"enum": ["fake", "live"]},
+        "request_sha256": {"$ref": "#/$defs/sha"}, "output_sha256": {"$ref": "#/$defs/sha"},
+        "voice_name": {"type": "string", "minLength": 1}, "scope": {"enum": ["tts_synthesis", "transcription", "dubbing", "voice_cloning"]},
+        "language": {"type": "string"}, "consent_id": {"type": "string", "minLength": 1},
+        "license_inventory": {"type": "object", "required": ["application", "models"]},
+        "live_evidence": {"type": "string"}, "runtime_quality_claimed": {"const": false}
+      }
+    },
+    "language": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "language", "rubric", "scores", "mean", "evaluator", "runtime_quality_claimed", "status", "live_evidence"],
+      "properties": {
+        "schema_version": {"const": "1.0.0"}, "language": {"type": "string"},
+        "rubric": {"type": "object", "required": ["rubric_id", "criteria", "scale_min", "scale_max", "pass_mean"]},
+        "scores": {"type": ["object", "null"]}, "mean": {"type": ["number", "null"]},
+        "evaluator": {"type": ["object", "null"]},
+        "runtime_quality_claimed": {"const": false},
+        "status": {"enum": ["not_collected", "fixture_only", "attested_pass", "attested_fail"]},
+        "live_evidence": {"type": "string"}
+      }
+    }
+  }
+}

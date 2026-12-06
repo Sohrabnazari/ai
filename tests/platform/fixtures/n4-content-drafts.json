@@ -1,0 +1,69 @@
+[
+  {
+    "approval": null,
+    "auto_publish": false,
+    "body": "Situation: s\nTask: t\nAction: a\nResult: r",
+    "content_sha256": "ac4f79d9561bf2b792b62073dbcf548adecb47db55b1d10f632c2862932a4ae9",
+    "draft_id": "d-story",
+    "evidence_refs": [
+      "ach_example"
+    ],
+    "kind": "story_bank_entry",
+    "parent_ref": null,
+    "publication": null,
+    "schema_version": "1.0.0",
+    "state": "draft",
+    "title": "Synthetic story"
+  },
+  {
+    "approval": null,
+    "auto_publish": false,
+    "body": "Synthetic topic\n\n- point one\n- point two",
+    "content_sha256": "9616b580a07f6efad79938b7ef3b6bbf6f3c7a5597330e71dd93bd70cebc6102",
+    "draft_id": "d-post",
+    "evidence_refs": [],
+    "kind": "post",
+    "parent_ref": null,
+    "publication": null,
+    "schema_version": "1.0.0",
+    "state": "draft",
+    "title": "Synthetic topic"
+  },
+  {
+    "approval": null,
+    "auto_publish": false,
+    "body": "thanks",
+    "content_sha256": "a6a2729cbf6bcadce577a31f7f76201d5ce63c57d6c53318000d67714bb354ef",
+    "draft_id": "d-reply",
+    "evidence_refs": [],
+    "kind": "reply",
+    "parent_ref": "https://example.test/post/1",
+    "publication": null,
+    "schema_version": "1.0.0",
+    "state": "draft",
+    "title": "reply"
+  },
+  {
+    "approval": {
+      "approved_at": "2026-01-05T00:00:00Z",
+      "approver": "synthetic-owner",
+      "approver_type": "human",
+      "content_sha256": "230d8358dc8e8890b4c58deeb62912ee2f20357ae92a5cc861b98e68fe31acb5"
+    },
+    "auto_publish": false,
+    "body": "body",
+    "content_sha256": "230d8358dc8e8890b4c58deeb62912ee2f20357ae92a5cc861b98e68fe31acb5",
+    "draft_id": "d-1",
+    "evidence_refs": [],
+    "kind": "post",
+    "parent_ref": null,
+    "publication": {
+      "manual": true,
+      "published_at": "2026-01-06T00:00:00Z",
+      "published_by": "synthetic-owner"
+    },
+    "schema_version": "1.0.0",
+    "state": "published",
+    "title": "t"
+  }
+]

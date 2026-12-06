@@ -1,0 +1,28 @@
+{
+  "adapter_id": "fake-voicestudio",
+  "adapter_kind": "fake",
+  "consent_id": "consent-001",
+  "language": "en",
+  "license_inventory": {
+    "application": {
+      "license": "AGPL-3.0",
+      "name": "VoiceStudio",
+      "source": "provider-assessment.md"
+    },
+    "models": [
+      {
+        "license": "CC-BY-NC (per upstream README as cited in provider-assessment.md)",
+        "name": "default OmniVoice weights",
+        "status": "recheck per model before use"
+      }
+    ],
+    "note": "Model and weight licenses are recorded separately from the application license."
+  },
+  "live_evidence": "live evidence not collected",
+  "output_sha256": "37583a06f02cc4828092cf7faf89f85fdaf37da798b738446541b317e0045a47",
+  "request_sha256": "9d9b06d9d94ff56e24e8340ff4a042fef9f576c64d38b85cf23924effe42dfea",
+  "runtime_quality_claimed": false,
+  "schema_version": "1.0.0",
+  "scope": "tts_synthesis",
+  "voice_name": "synthetic-voice-a"
+}

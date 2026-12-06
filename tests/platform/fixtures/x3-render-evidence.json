@@ -1,0 +1,24 @@
+{
+  "adapter_id": "fake-hyperframes",
+  "adapter_kind": "fake",
+  "claims": {
+    "duration_seconds": 10,
+    "fps": 24,
+    "frame_count": 240,
+    "height": 720,
+    "width": 1280
+  },
+  "composition_id": "smoke-001",
+  "composition_sha256": "18a1099d4a8613841098c7bd31da4d2b0b64c9782442614ddf18cb90fd88a008",
+  "live_evidence": "live evidence not collected",
+  "output_bytes": 7680,
+  "output_sha256": "4053b8f1c68173c5340de609ca7de6a9a6c21c1dae3e9fcbebd09c11c10d1fb4",
+  "persian_rtl_captions": "unverified",
+  "pinned_versions": {
+    "ffmpeg": "ASSUMPTION-pin-at-live-spike",
+    "hyperframes": "ASSUMPTION-pin-at-live-spike"
+  },
+  "pins_are_placeholders": true,
+  "runtime_quality_claimed": false,
+  "schema_version": "1.0.0"
+}
