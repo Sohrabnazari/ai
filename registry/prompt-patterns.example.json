@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "prompt-patterns",
+  "description": "Example data. Independently authored short rules. No approved entry is shipped: approval needs a named human and an existing fixture, and none is claimed here. The derived entry is an independent summary with license unknown, so it can stay proposed only; its artifact_sha256 is a placeholder.",
+  "patterns": [
+    {
+      "pattern_id": "evidence-before-completion",
+      "version": "0.1.0",
+      "kind": "instruction",
+      "title": "Name the check behind a completion claim",
+      "body": "Report a task as complete only after naming the check that produced the result. If no check ran, say that it was not run.",
+      "body_sha256": "f05bce52e8eaa4ecb7e6756648dbd9db6218699139acdccc901df75eb5c51674",
+      "provider_scope": "neutral",
+      "provenance": {
+        "origin": "independent",
+        "source_id": null,
+        "source_revision": null,
+        "artifact_path": null,
+        "artifact_sha256": null,
+        "captured_at": "2026-12-06",
+        "analyst": "repository-maintainer"
+      },
+      "license": {
+        "status": "independent",
+        "identifier": null,
+        "reuse": "adapt"
+      },
+      "review": {
+        "state": "proposed",
+        "owner": "repository-maintainer",
+        "reviewed_at": null,
+        "security_review": "not_done",
+        "fixture_ref": null,
+        "approved_by": null,
+        "approved_body_sha256": null
+      }
+    },
+    {
+      "pattern_id": "scope-before-edit",
+      "version": "0.1.0",
+      "kind": "prompt_pattern",
+      "title": "State the owned files before editing",
+      "body": "Before changing anything, list the files the task owns. Treat a change outside that list as a request for a new task, not as part of this one.",
+      "body_sha256": "011e0f7fb9b1cff823a5dc9fb641677715b0611c10152b325d1a3b41328dc32c",
+      "provider_scope": "neutral",
+      "provenance": {
+        "origin": "independent",
+        "source_id": null,
+        "source_revision": null,
+        "artifact_path": null,
+        "artifact_sha256": null,
+        "captured_at": "2026-12-06",
+        "analyst": "repository-maintainer"
+      },
+      "license": {
+        "status": "independent",
+        "identifier": null,
+        "reuse": "adapt"
+      },
+      "review": {
+        "state": "reviewed",
+        "owner": "repository-maintainer",
+        "reviewed_at": "2026-12-06",
+        "security_review": "passed",
+        "fixture_ref": null,
+        "approved_by": null,
+        "approved_body_sha256": null
+      }
+    },
+    {
+      "pattern_id": "compare-tool-vocabulary",
+      "version": "0.1.0",
+      "kind": "prompt_pattern",
+      "title": "Compare tool vocabulary across agent products",
+      "body": "When designing a shared tool contract, first tabulate the tool names each product uses and mark which are equivalent.",
+      "body_sha256": "fbe9774fb84bdf88cc8afa858ac05ed2bdfc9c45e111b21c987ed7f5fd644086",
+      "provider_scope": "neutral",
+      "provenance": {
+        "origin": "derived",
+        "source_id": "x1xhlol-system-prompts-and-models",
+        "source_revision": "unrecorded-example",
+        "artifact_path": null,
+        "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "captured_at": "2026-12-06",
+        "analyst": "repository-maintainer"
+      },
+      "license": {
+        "status": "unknown",
+        "identifier": null,
+        "reuse": "reference_only"
+      },
+      "review": {
+        "state": "proposed",
+        "owner": "repository-maintainer",
+        "reviewed_at": null,
+        "security_review": "not_done",
+        "fixture_ref": null,
+        "approved_by": null,
+        "approved_body_sha256": null
+      }
+    }
+  ]
+}

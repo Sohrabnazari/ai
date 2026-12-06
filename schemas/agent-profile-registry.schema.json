@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/agent-profile-registry.schema.json",
+  "title": "Versioned agent profile registry (W2)",
+  "description": "Binds agent definitions to a version, status and policy ceiling. Provider and model identity are not fields of a profile. Cross-file invariants (definition hash, ceiling versus definition permissions, one active version) are checked by tools/agent_profile_registry.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "registry_id", "profiles"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "registry_id": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/profile"}
+    }
+  },
+  "$defs": {
+    "decision": {"enum": ["deny", "approval", "allow"]},
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_id", "version", "status", "role", "definition_ref", "definition_sha256", "policy"],
+      "properties": {
+        "agent_id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{2,63}$"},
+        "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$"},
+        "status": {"enum": ["draft", "active", "deprecated"]},
+        "role": {"enum": ["coordinator", "architect", "analyst", "implementer", "test_engineer", "reviewer", "operations_monitor"]},
+        "definition_ref": {"type": "string", "minLength": 1},
+        "definition_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "supersedes": {"type": ["string", "null"], "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$"},
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["capability_ceiling"],
+          "properties": {
+            "capability_ceiling": {
+              "type": "object",
+              "propertyNames": {"enum": [
+                "project.read", "repository.read", "repository.write", "task.plan", "task.decompose", "agent.dispatch",
+                "workspace.create", "workspace.exec_allowlisted", "git.branch.create", "git.push", "pull_request.create",
+                "pull_request.merge", "release.create", "deployment.staging", "deployment.production",
+                "secrets.request_scoped", "mcp.invoke", "budget.increase", "policy.modify"
+              ]},
+              "additionalProperties": {"$ref": "#/$defs/decision"}
+            }
+          }
+        }
+      }
+    }
+  }
+}
