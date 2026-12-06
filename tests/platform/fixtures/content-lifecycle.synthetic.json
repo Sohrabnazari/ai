@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "record_id": "rec-linkedin-001",
+  "state": "approved",
+  "proposal": {
+    "schema_version": "1.0",
+    "synthetic": true,
+    "live_evidence": false,
+    "proposal_id": "prop-linkedin-001",
+    "channel": "linkedin",
+    "author": "synthetic-author",
+    "body": "Synthetic example post. Our fictional pilot reduced review time by 30 percent. The fictional survey covered 120 teams.",
+    "claims": [
+      {
+        "claim_id": "claim-1",
+        "text": "reduced review time by 30 percent",
+        "evidence_refs": [
+          "ev-one"
+        ]
+      },
+      {
+        "claim_id": "claim-2",
+        "text": "covered 120 teams",
+        "evidence_refs": [
+          "ev-two"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "ev-one",
+        "source": {
+          "kind": "url",
+          "url": "https://example.invalid/synthetic/report-one"
+        },
+        "retrieved_at": "2026-11-20T09:00:00Z",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      {
+        "evidence_id": "ev-two",
+        "source": {
+          "kind": "url",
+          "url": "https://example.invalid/synthetic/report-two"
+        },
+        "retrieved_at": "2026-11-25T09:00:00Z",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ],
+    "disclosures": {
+      "ai_assistance": "Drafted with AI assistance and edited by the author."
+    },
+    "approvals": [
+      {
+        "reviewer": "synthetic-reviewer",
+        "decision": "approved",
+        "approved_at": "2026-12-06T12:00:00+00:00",
+        "expires_at": "2026-12-13T12:00:00+00:00",
+        "content_hash": "4b734228e4e9e9a7553f783dd579fbad02cef4f2f8f58df32ec67370d3375d2f"
+      }
+    ]
+  },
+  "history": [
+    {
+      "from_state": "draft",
+      "to_state": "in_review",
+      "actor": "synthetic-author",
+      "at": "2026-12-06T11:00:00+00:00",
+      "content_hash": "4b734228e4e9e9a7553f783dd579fbad02cef4f2f8f58df32ec67370d3375d2f"
+    },
+    {
+      "from_state": "in_review",
+      "to_state": "approved",
+      "actor": "synthetic-reviewer",
+      "at": "2026-12-06T12:00:00+00:00",
+      "content_hash": "4b734228e4e9e9a7553f783dd579fbad02cef4f2f8f58df32ec67370d3375d2f"
+    }
+  ]
+}

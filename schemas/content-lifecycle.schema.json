@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/content-lifecycle.schema.json",
+  "title": "Content lifecycle record: draft, in_review, approved, ready_to_publish (V6)",
+  "description": "No state means published, sent or scheduled. The embedded proposal is deep-validated by tools/content_proposal.py; this schema checks the envelope and state vocabulary only.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "synthetic",
+    "live_evidence",
+    "record_id",
+    "state",
+    "proposal",
+    "history"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "state": {
+      "enum": [
+        "draft",
+        "in_review",
+        "approved",
+        "ready_to_publish"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9._-]{0,62}[a-z0-9])$"
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "live_evidence": {
+      "const": false
+    },
+    "record_id": {
+      "$ref": "#/$defs/id"
+    },
+    "state": {
+      "$ref": "#/$defs/state"
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "synthetic",
+        "live_evidence",
+        "proposal_id",
+        "channel",
+        "author",
+        "body",
+        "claims",
+        "evidence",
+        "disclosures"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "synthetic": {
+          "const": true
+        },
+        "live_evidence": {
+          "const": false
+        },
+        "proposal_id": {},
+        "channel": {
+          "enum": [
+            "linkedin",
+            "blog",
+            "newsletter"
+          ]
+        },
+        "author": {},
+        "title": {},
+        "body": {},
+        "claims": {},
+        "evidence": {},
+        "disclosures": {},
+        "approvals": {}
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from_state",
+          "to_state",
+          "actor",
+          "at",
+          "content_hash"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from_state": {
+            "$ref": "#/$defs/state"
+          },
+          "to_state": {
+            "$ref": "#/$defs/state"
+          },
+          "actor": {
+            "$ref": "#/$defs/id"
+          },
+          "at": {
+            "$ref": "#/$defs/timestamp"
+          },
+          "content_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}
