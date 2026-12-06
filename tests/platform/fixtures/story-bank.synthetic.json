@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "record_type": "story_bank",
+  "stories": [
+    {
+      "schema_version": "1.0.0",
+      "draft_id": "story-deploy",
+      "kind": "story_bank_entry",
+      "title": "Faster deployments",
+      "body": "Situation: Releases were slow across 12 services\nTask: Cut deployment time\nAction: Introduced a shared pipeline\nResult: Deployment time fell from 40 minutes to 8 minutes",
+      "content_sha256": "f3fe842a0b0dba0aec148f5b36c45ee36d44aafaedbb2fa714ca1ac83bc2ac32",
+      "parent_ref": null,
+      "evidence_refs": [],
+      "state": "approved",
+      "approval": {
+        "approver": "synthetic-owner",
+        "approver_type": "human",
+        "approved_at": "2026-11-25T10:00:00Z",
+        "content_sha256": "f3fe842a0b0dba0aec148f5b36c45ee36d44aafaedbb2fa714ca1ac83bc2ac32"
+      },
+      "publication": null,
+      "auto_publish": false
+    },
+    {
+      "schema_version": "1.0.0",
+      "draft_id": "story-mentor",
+      "kind": "story_bank_entry",
+      "title": "Mentoring",
+      "body": "Situation: Three new engineers joined the on-call rota\nTask: Get them ready for incidents\nAction: Ran weekly incident drills\nResult: All 3 handled an incident unaided",
+      "content_sha256": "6c124e6733a636f1e7615d1f1ee0cf6d78c0fef5eb136c58a64db335a9ac6070",
+      "parent_ref": null,
+      "evidence_refs": [],
+      "state": "approved",
+      "approval": {
+        "approver": "synthetic-owner",
+        "approver_type": "human",
+        "approved_at": "2026-11-25T10:00:00Z",
+        "content_sha256": "6c124e6733a636f1e7615d1f1ee0cf6d78c0fef5eb136c58a64db335a9ac6070"
+      },
+      "publication": null,
+      "auto_publish": false
+    }
+  ]
+}

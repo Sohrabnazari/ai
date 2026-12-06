@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "record_type": "verified_profile",
+  "profile_id": "profile-synthetic-01",
+  "verified": {
+    "verified_by": "synthetic-owner",
+    "verified_at": "2026-11-20T10:00:00Z"
+  },
+  "skills": [
+    {
+      "skill_id": "python",
+      "name": "Python"
+    },
+    {
+      "skill_id": "kubernetes",
+      "name": "Kubernetes"
+    },
+    {
+      "skill_id": "terraform",
+      "name": "Terraform"
+    }
+  ],
+  "roles": [
+    {
+      "role_id": "role-platform",
+      "title": "Platform Engineer",
+      "employer": "Example Systems",
+      "start": "2021-03",
+      "end": "present",
+      "bullets": [
+        {
+          "bullet_id": "b-deploy",
+          "text": "Reduced deployment time from 40 minutes to 8 minutes across 12 services"
+        },
+        {
+          "bullet_id": "b-mentor",
+          "text": "Mentored 3 junior engineers on incident response"
+        }
+      ]
+    },
+    {
+      "role_id": "role-backend",
+      "title": "Backend Developer",
+      "employer": "Sample Works",
+      "start": "2018-06",
+      "end": "2021-02",
+      "bullets": [
+        {
+          "bullet_id": "b-api",
+          "text": "Built internal APIs in Python used by 5 teams"
+        }
+      ]
+    }
+  ]
+}
