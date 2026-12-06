@@ -64,6 +64,9 @@ class CrmError(ValueError):
     pass
 
 
+guard = je.guard(CrmError)
+
+
 def _ts(value: Any):
     try:
         return career_jobs.parse_ts(value)
@@ -71,7 +74,7 @@ def _ts(value: Any):
         return None
 
 
-def _valid_actor(actor: Any, path: str, errors: list, human_required: bool) -> bool:
+def _valid_actor(actor: Any, path: str, errors: list, human_required: bool, forbidden: set = frozenset()) -> bool:
     if not isinstance(actor, dict):
         errors.append(f"{path} must be an object")
         return False
@@ -81,6 +84,9 @@ def _valid_actor(actor: Any, path: str, errors: list, human_required: bool) -> b
         return False
     if not je._ne(actor.get("id")):
         errors.append(f"{path}.id must be a non-empty string")
+        return False
+    if actor.get("type") == "human":
+        errors += je.human_id_errors(actor.get("id"), f"{path}.id", forbidden)
     if human_required and actor.get("type") != "human":
         errors.append(f"{path}: a human-recorded actor is required for this state change; the tool cannot set it")
         return False
@@ -88,7 +94,7 @@ def _valid_actor(actor: Any, path: str, errors: list, human_required: bool) -> b
 
 
 # ------------------------------------------------------------ validation
-def validate_application(app: Any, path: str = "application") -> list[str]:
+def validate_application(app: Any, path: str = "application", now: Any = None) -> list[str]:
     errors: list[str] = []
     if not isinstance(app, dict):
         return [f"{path} must be an object"]
@@ -106,7 +112,9 @@ def validate_application(app: Any, path: str = "application") -> list[str]:
     if not isinstance(history, list) or not history:
         errors.append(f"{path}.history must be a non-empty list")
         return errors
-    prev_state, prev_time, first_date = None, None, None
+    prev_state, prev_time, first_date, terminal_date = None, None, None, None
+    tool_ids = {e["actor"]["id"] for e in history if isinstance(e, dict) and isinstance(e.get("actor"), dict)
+                and e["actor"].get("type") == "tool" and isinstance(e["actor"].get("id"), str)}
     for n, ev in enumerate(history):
         p = f"{path}.history[{n}]"
         if not isinstance(ev, dict):
@@ -134,18 +142,27 @@ def validate_application(app: Any, path: str = "application") -> list[str]:
             prev_time = t
         if not je._ne(ev.get("source")):
             errors.append(f"{p}.source must be a non-empty string")
-        _valid_actor(ev.get("actor"), f"{p}.actor", errors, human_required=n > 0)
+        _valid_actor(ev.get("actor"), f"{p}.actor", errors, human_required=n > 0, forbidden=tool_ids)
         if to == "applied_by_human" and t is not None:
             first_date = t.astimezone(dt.timezone.utc).date()
+        if to in ("rejected", "withdrawn") and t is not None:
+            terminal_date = t.astimezone(dt.timezone.utc).date()
         prev_state = to
     if app.get("state") != prev_state:
         errors.append(f"{path}.state '{app.get('state')}' does not match the last history event '{prev_state}'")
-    errors += _validate_interviews(app, first_date, path)
+    errors += _validate_interviews(app, first_date, terminal_date, path, now)
     return errors
 
 
-def _validate_interviews(app: dict, applied_date, path: str) -> list[str]:
+def _validate_interviews(app: dict, applied_date, terminal_date, path: str, now: Any) -> list[str]:
     errors: list[str] = []
+    if now is None:
+        now_dt = dt.datetime.now(dt.timezone.utc)
+    else:
+        now_dt = _ts(now)
+        if now_dt is None:
+            return [f"{path}: now must be a timezone-aware timestamp"]
+    today = now_dt.astimezone(dt.timezone.utc).date()
     items = app.get("interviews")
     if not isinstance(items, list):
         return [f"{path}.interviews must be a list"]
@@ -171,6 +188,10 @@ def _validate_interviews(app: dict, applied_date, path: str) -> list[str]:
             errors.append(f"{p}.date must be a valid YYYY-MM-DD date")
         elif applied_date is not None and date < applied_date:
             errors.append(f"{p}.date is before the application was recorded as applied")
+        elif date is not None and date > today:
+            errors.append(f"{p}.date is in the future")
+        elif date is not None and terminal_date is not None and date > terminal_date:
+            errors.append(f"{p}.date is after the terminal state ({terminal_date.isoformat()}); no feedback after rejected or withdrawn")
         if fb.get("stage") not in FEEDBACK_STAGES:
             errors.append(f"{p}.stage must be one of {FEEDBACK_STAGES}")
         elif fb["stage"] not in reached:
@@ -190,22 +211,23 @@ def _validate_interviews(app: dict, applied_date, path: str) -> list[str]:
     return errors
 
 
-def validate_applications(apps: Any) -> list[str]:
+def validate_applications(apps: Any, now: Any = None) -> list[str]:
     if not isinstance(apps, list):
         return ["applications must be a list"]
     errors: list[str] = []
     for n, a in enumerate(apps):
-        errors += validate_application(a, f"applications[{n}]")
+        errors += validate_application(a, f"applications[{n}]", now)
     je._unique_ids([a.get("application_id") for a in apps if isinstance(a, dict)], "applications", errors)
     return errors
 
 
 # ------------------------------------------------------------ mutation (returns new records)
+@guard
 def new_record(application_id: str, job_id: str, company: str, role_title: str, at: str, actor: dict,
                source: str = "job_discovery") -> dict:
     rec = {"application_id": application_id, "job_id": job_id, "company": company, "role_title": role_title,
            "state": "prospect", "interviews": [],
-           "history": [{"seq": 1, "from": None, "to": "prospect", "at": at, "actor": dict(actor), "source": source}]}
+           "history": [{"seq": 1, "from": None, "to": "prospect", "at": at, "actor": dict(actor) if isinstance(actor, dict) else actor, "source": source}]}
     _fail(validate_application(rec))
     return rec
 
@@ -215,10 +237,12 @@ def _fail(errors: list[str]) -> None:
         raise CrmError("; ".join(errors))
 
 
+@guard
 def transition(rec: dict, to: str, actor: dict, at: str, source: str) -> dict:
     """Advance a record. Every change after creation needs a human actor; a tool actor is always refused."""
     if not isinstance(actor, dict) or actor.get("type") != "human" or not je._ne(actor.get("id")):
         raise CrmError("a human-recorded actor is required; the tool never sets application state itself")
+    _fail(validate_application(rec))
     out = json.loads(json.dumps(rec))
     out["history"].append({"seq": len(out["history"]) + 1, "from": out["state"], "to": to, "at": at,
                            "actor": {"type": "human", "id": actor["id"]}, "source": source})
@@ -231,11 +255,14 @@ def mark_submitted(*_args, **_kwargs):
     raise CrmError("this tool never submits or marks applications submitted; a human records applied_by_human")
 
 
-def add_feedback(rec: dict, feedback_id: str, date: str, stage: str, source_kind: str, source_ref: str, summary: str) -> dict:
+@guard
+def add_feedback(rec: dict, feedback_id: str, date: str, stage: str, source_kind: str, source_ref: str, summary: str,
+                 now: Any = None) -> dict:
+    _fail(validate_application(rec, now=now))
     out = json.loads(json.dumps(rec))
     out["interviews"].append({"feedback_id": feedback_id, "date": date, "stage": stage,
                               "source": {"kind": source_kind, "ref": source_ref}, "summary": summary})
-    _fail(validate_application(out))
+    _fail(validate_application(out, now=now))
     return out
 
 
@@ -244,8 +271,9 @@ def _reached(app: dict) -> set:
     return {e["to"] for e in app["history"]}
 
 
-def compute_analytics(apps: list[dict]) -> dict:
-    _fail(validate_applications(apps))
+@guard
+def compute_analytics(apps: list[dict], now: Any = None) -> dict:
+    _fail(validate_applications(apps, now))
     current = {s: 0 for s in STATES}
     ever = {s: 0 for s in STATES}
     for a in apps:
@@ -266,16 +294,16 @@ def compute_analytics(apps: list[dict]) -> dict:
             "interview_feedback_count": sum(len(a["interviews"]) for a in apps), "conversions": conversions}
 
 
-def verify_summary(apps: list[dict], summary: Any) -> list[str]:
+def verify_summary(apps: list[dict], summary: Any, now: Any = None) -> list[str]:
     """Return errors when a stored summary disagrees with the figures recomputed from raw records."""
     try:
-        expected = compute_analytics(apps)
+        expected = compute_analytics(apps, now)
     except CrmError as error:
         return [f"cannot verify summary, records invalid: {error}"]
-    return [] if summary == expected else ["summary disagrees with analytics recomputed from raw records (forged or stale totals)"]
+    return [] if je.same(summary, expected) else ["summary disagrees with analytics recomputed from raw records (forged or stale totals)"]
 
 
-def validate_crm_document(doc: Any) -> list[str]:
+def validate_crm_document(doc: Any, now: Any = None) -> list[str]:
     errors: list[str] = []
     if not isinstance(doc, dict):
         return ["$ must be an object"]
@@ -289,8 +317,8 @@ def validate_crm_document(doc: Any) -> list[str]:
     if doc.get("live_evidence") is not False:
         errors.append("document must declare live_evidence=false")
     visibility._scan_states(doc, "$", errors)
-    rec_errors = validate_applications(doc.get("applications"))
+    rec_errors = validate_applications(doc.get("applications"), now)
     errors += rec_errors
     if "summary" in doc and not rec_errors:
-        errors += verify_summary(doc["applications"], doc["summary"])
+        errors += verify_summary(doc["applications"], doc["summary"], now)
     return errors

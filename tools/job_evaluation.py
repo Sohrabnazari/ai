@@ -8,6 +8,7 @@ Validators return error lists and do not raise on malformed input.
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import importlib.util
 import json
@@ -46,13 +47,57 @@ JOB_KEYS = {"job_id", "content_sha256"}
 EVAL_KEYS = {"evaluation_id", "job_id", "job_content_sha256", "profile_sha256", "criteria", "results", "score",
              "suggestion", "decision", "review_state", "adapter_trust"}
 CRITERION_KEYS = {"criterion_id", "description", "weight", "keywords", "claim_kinds"}
-PREP_KEYS = {"preparation_id", "job_id", "evaluation_sha256", "profile_sha256", "selected_claim_ids",
+PREP_KEYS = {"preparation_id", "job_id", "job_content_sha256", "evaluation_sha256", "profile_sha256", "selected_claim_ids",
              "selected_claims", "body", "content_sha256", "state", "approval", "submission_state", "auto_submit"}
-APPROVAL_KEYS = {"approver", "approver_type", "approved_at", "content_sha256"}
+APPROVAL_KEYS = {"approver", "approver_type", "approved_at", "content_sha256", "job_content_sha256",
+                 "evaluation_sha256", "profile_sha256"}
+# Names of tools and automation. Never acceptable as a human identity, in addition to any per-record tool ids.
+RESERVED_IDS = frozenset({"tool", "agent", "bot", "system", "automation", "assistant", "model", "llm", "claude", "codex",
+                          "aihawk", "crm-tool", "fake-keyword-overlap", "scheduler", "cron", "script", "robot", "service"})
 
 
 class EvaluationError(ValueError):
     pass
+
+
+def guard(error_cls):
+    """Turn any unexpected exception from malformed input into the module error."""
+    def deco(fn):
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            try:
+                return fn(*args, **kwargs)
+            except error_cls:
+                raise
+            except Exception as error:  # malformed input must surface as the module error
+                raise error_cls(f"{fn.__name__}: malformed input ({type(error).__name__}: {error})") from error
+        return wrapper
+    return deco
+
+
+def canon(obj: Any) -> str:
+    """Canonical JSON text; distinguishes 3 from 3.0 and 1 from true."""
+    return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
+def same(a: Any, b: Any) -> bool:
+    try:
+        return canon(a) == canon(b)
+    except (TypeError, ValueError):
+        return False
+
+
+def reserved_id(value: str) -> bool:
+    return _norm_text(value) in RESERVED_IDS
+
+
+def human_id_errors(value: Any, path: str, forbidden: set | frozenset = frozenset()) -> list[str]:
+    """A human identity must be a plain id, not a reserved tool name and not an id a tool used in the same record."""
+    if not _valid_id(value):
+        return [f"{path} must match [a-z][a-z0-9_-]* (ASCII lowercase)"]
+    if reserved_id(value) or _norm_text(value) in {_norm_text(f) for f in forbidden if isinstance(f, str)}:
+        return [f"{path} '{value}' is a reserved or tool identity and cannot be a human"]
+    return []
 
 
 def canonical_hash(obj: Any) -> str:
@@ -210,6 +255,7 @@ def _suggestion(percent: float) -> str:
     return "pursue" if percent >= 70 else "consider" if percent >= 40 else "skip"
 
 
+@guard(EvaluationError)
 def evaluate_job(job_record: dict, profile: dict, criteria: list[dict], evaluation_id: str) -> dict:
     try:
         career_jobs.validate_import_record(job_record)
@@ -254,9 +300,9 @@ def validate_evaluation(ev: Any, profile: Any) -> list[str]:
     if cerr:
         return errors
     results, score = _score_results(profile, ev["criteria"])
-    if ev.get("results") != results:
+    if not same(ev.get("results"), results):
         errors.append("evaluation.results do not match recomputation from criteria and profile (forged or stale)")
-    if ev.get("score") != score:
+    if not same(ev.get("score"), score):
         errors.append("evaluation.score does not match recomputation (forged or stale)")
     if ev.get("suggestion") != _suggestion(score["percent"]):
         errors.append("evaluation.suggestion does not match recomputed score")
@@ -273,14 +319,17 @@ def render_body(job_id: str, claims: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def _prep_hash(job_id: str, ids: list[str], body: str) -> str:
-    return canonical_hash({"job_id": job_id, "claim_ids": ids, "body": body})
+def _prep_hash(job_id: str, job_content_sha256: str, evaluation_sha256: str, profile_sha256: str,
+               ids: list[str], body: str) -> str:
+    return canonical_hash({"job_id": job_id, "job_content_sha256": job_content_sha256, "evaluation_sha256": evaluation_sha256,
+                           "profile_sha256": profile_sha256, "claim_ids": ids, "body": body})
 
 
 def _copy_claim(c: dict) -> dict:
     return {k: c.get(k) for k in CLAIM_FIELDS}
 
 
+@guard(EvaluationError)
 def prepare_application(evaluation: dict, profile: dict, selected_claim_ids: list[str], preparation_id: str) -> dict:
     """Select and order existing profile claims. The caller supplies ids only; text, employers and dates come from the profile."""
     _require(validate_evaluation(evaluation, profile))
@@ -297,29 +346,42 @@ def prepare_application(evaluation: dict, profile: dict, selected_claim_ids: lis
             raise EvaluationError(f"claim id {cid!r} selected twice")
         ids.append(cid)
     body = render_body(evaluation["job_id"], [by_id[i] for i in ids])
+    ev_sha, prof_sha = canonical_hash(evaluation), profile_hash(profile)
     return {
-        "preparation_id": preparation_id, "job_id": evaluation["job_id"], "evaluation_sha256": canonical_hash(evaluation),
-        "profile_sha256": profile_hash(profile), "selected_claim_ids": ids,
+        "preparation_id": preparation_id, "job_id": evaluation["job_id"], "job_content_sha256": evaluation["job_content_sha256"],
+        "evaluation_sha256": ev_sha, "profile_sha256": prof_sha, "selected_claim_ids": ids,
         "selected_claims": [_copy_claim(by_id[i]) for i in ids],
-        "body": body, "content_sha256": _prep_hash(evaluation["job_id"], ids, body), "state": "draft", "approval": None,
+        "body": body, "content_sha256": _prep_hash(evaluation["job_id"], evaluation["job_content_sha256"], ev_sha, prof_sha, ids, body),
+        "state": "draft", "approval": None,
         "submission_state": "not_submitted", "auto_submit": False,
     }
 
 
-def approve_preparation(prep: dict, approver: str, approver_type: str, approved_at: str) -> dict:
-    if approver_type != "human" or not _ne(approver):
-        raise EvaluationError("only a named human can approve a preparation")
-    if prep.get("state") != "draft":
+@guard(EvaluationError)
+def approve_preparation(prep: dict, evaluation: dict, profile: dict, approver: str, approver_type: str, approved_at: str,
+                        allowed_approvers: Any) -> dict:
+    """Record a human approval bound to every hash the draft depends on. The approver must be on an explicit allowlist."""
+    _require(validate_preparation(prep, evaluation, profile))
+    if approver_type != "human":
+        raise EvaluationError("only a human can approve a preparation")
+    if not isinstance(allowed_approvers, (set, frozenset, list, tuple)) or not allowed_approvers:
+        raise EvaluationError("an explicit non-empty allowlist of approvers is required")
+    _require(human_id_errors(approver, "approver"))
+    if approver not in allowed_approvers:
+        raise EvaluationError(f"approver '{approver}' is not on the approver allowlist")
+    if prep["state"] != "draft":
         raise EvaluationError("only a draft can be approved")
     if not _ts_ok(approved_at):
         raise EvaluationError("approved_at must be a timezone-aware timestamp")
     out = json.loads(json.dumps(prep))
     out["approval"] = {"approver": approver, "approver_type": "human", "approved_at": approved_at,
-                       "content_sha256": prep["content_sha256"]}
+                       "content_sha256": prep["content_sha256"], "job_content_sha256": prep["job_content_sha256"],
+                       "evaluation_sha256": prep["evaluation_sha256"], "profile_sha256": prep["profile_sha256"]}
     out["state"] = "approved"
     return out
 
 
+@guard(EvaluationError)
 def edit_preparation(prep: dict, evaluation: dict, profile: dict, selected_claim_ids: list[str]) -> dict:
     """Re-select claims. The result is a fresh draft: approval is cleared and the content hash changes."""
     return prepare_application(evaluation, profile, selected_claim_ids, prep["preparation_id"])
@@ -329,7 +391,7 @@ def mark_submitted(*_args, **_kwargs):
     raise EvaluationError("submission is a human action; this tool never submits or marks an application submitted")
 
 
-def validate_preparation(prep: Any, evaluation: Any, profile: Any) -> list[str]:
+def validate_preparation(prep: Any, evaluation: Any, profile: Any, allowed_approvers: Any = None) -> list[str]:
     if not isinstance(prep, dict):
         return ["preparation must be an object"]
     errors = validate_evaluation(evaluation, profile)
@@ -344,6 +406,8 @@ def validate_preparation(prep: Any, evaluation: Any, profile: Any) -> list[str]:
         errors.append("preparation must carry submission_state 'not_submitted' and auto_submit false")
     if prep["job_id"] != evaluation["job_id"]:
         errors.append("preparation.job_id does not match the evaluation")
+    if prep["job_content_sha256"] != evaluation["job_content_sha256"]:
+        errors.append("preparation.job_content_sha256 does not match the evaluation")
     if prep["evaluation_sha256"] != canonical_hash(evaluation):
         errors.append("preparation.evaluation_sha256 does not match the evaluation")
     if prep["profile_sha256"] != profile_hash(profile):
@@ -357,11 +421,12 @@ def validate_preparation(prep: Any, evaluation: Any, profile: Any) -> list[str]:
     unknown = [i for i in ids if i not in by_id]
     if unknown:
         return errors + [f"preparation selects claims not in the verified profile: {unknown}"]
-    if prep["selected_claims"] != [_copy_claim(by_id[i]) for i in ids]:
+    if not same(prep["selected_claims"], [_copy_claim(by_id[i]) for i in ids]):
         errors.append("preparation.selected_claims differ from the profile claims (new or altered claim content)")
     if prep["body"] != render_body(prep["job_id"], [by_id[i] for i in ids]):
         errors.append("preparation.body is not the deterministic rendering of the selected profile claims (injected content)")
-    if prep["content_sha256"] != _prep_hash(prep["job_id"], ids, prep["body"]):
+    if prep["content_sha256"] != _prep_hash(prep["job_id"], prep["job_content_sha256"], prep["evaluation_sha256"],
+                                                prep["profile_sha256"], ids, prep["body"]):
         errors.append("preparation.content_sha256 does not match its content")
     a = prep["approval"]
     if prep["state"] == "approved":
@@ -369,10 +434,14 @@ def validate_preparation(prep: Any, evaluation: Any, profile: Any) -> list[str]:
             errors.append("approved preparation requires an approval object")
         else:
             _strict(a, APPROVAL_KEYS, APPROVAL_KEYS, "preparation.approval", errors)
-            if a.get("approver_type") != "human" or not _ne(a.get("approver")):
-                errors.append("approval must be by a named human")
-            if a.get("content_sha256") != prep["content_sha256"]:
-                errors.append("approval is not bound to the current content hash; re-approve after edits")
+            if a.get("approver_type") != "human":
+                errors.append("approval must be by a human")
+            errors += human_id_errors(a.get("approver"), "approval.approver")
+            if allowed_approvers is not None and a.get("approver") not in allowed_approvers:
+                errors.append("approval.approver is not on the approver allowlist")
+            for key in ("content_sha256", "job_content_sha256", "evaluation_sha256", "profile_sha256"):
+                if a.get(key) != prep[key]:
+                    errors.append(f"approval is not bound to the current {key}; re-approve after changes")
             if not _ts_ok(a.get("approved_at")):
                 errors.append("approval.approved_at must be a timezone-aware timestamp")
     elif a is not None:

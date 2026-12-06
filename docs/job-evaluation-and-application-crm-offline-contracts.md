@@ -9,14 +9,14 @@ Status: offline contracts, tools, synthetic fixtures and tests. Live evidence is
 | Fixture | `tests/platform/fixtures/n5-job-evaluation.json` | `tests/platform/fixtures/n6-application-crm.json` |
 | Tests | `tests/platform/test_n5_n6_contracts.py` | same file |
 
-Both tools reuse `career_jobs` (import record validation, timestamp parsing) and the draft-first forbidden-state scan from `personal_visibility_v4_v11_v14`. Validators return error lists and do not raise on malformed input; builders raise.
+Both tools reuse `career_jobs` (import record validation, timestamp parsing) and the draft-first forbidden-state scan from `personal_visibility_v4_v11_v14`. Validators return error lists and do not raise on malformed input; builders raise the module error (`EvaluationError` or `CrmError`) for any malformed input. Stored-versus-recomputed comparisons use canonical JSON text, so `3.0` does not equal `3` and `true` does not equal `1`.
 
 ## N5: evaluation and tailored application preparation
 
 - A **verified profile** is a list of claims (skill, employment, achievement, education), each with an evidence reference and `verified: true`. Unknown keys are rejected.
 - An **evaluation** scores explicit criteria (id, weight 1..10, keywords, allowed claim kinds) against the profile. Each result lists the claim ids that satisfy it; the score is reported as numerator, denominator and percent. It is an untrusted suggestion: `decision` stays `not_decided`, `review_state` stays `pending`. It is bound to the job content hash and the profile hash. Validation recomputes results, score and suggestion from criteria and profile, so a forged score is refused.
 - A **preparation** is built from claim ids only. Text, employers and dates are copied from the profile; the body is a deterministic rendering of the selected claims. The tool can reorder and omit claims, not add or alter them. Validation re-renders and compares, so an injected claim, changed employer or date, or edited body is refused even when the hash was recomputed to match.
-- Approval is a record by a named `human`, bound to the content hash (job, ordered claim ids, body). Re-selecting claims yields a new draft with no approval.
+- Approval is a record by a `human`, bound to one hash over job id, job content hash, evaluation hash, profile hash, ordered claim ids and body; the approval repeats the bound hashes and validation refuses any that no longer match. `approve_preparation` validates the draft first and needs an explicit non-empty approver allowlist. An approver id must match the id pattern and may not be a reserved tool name (`RESERVED_IDS`). Re-selecting claims yields a new draft with no approval.
 - `submission_state` is the constant `not_submitted`, `auto_submit` is false, and `mark_submitted` always raises.
 - Ids are ASCII lowercase (`[a-z][a-z0-9_-]*`) and compared exactly. Case-varied and unicode-lookalike ids are rejected rather than normalized; duplicates are also checked after NFKC and casefold. Keyword matching is ASCII-token based, so a lookalike letter in claim text does not match.
 
@@ -24,6 +24,8 @@ Both tools reuse `career_jobs` (import record validation, timestamp parsing) and
 
 - States: `prospect`, `applied_by_human`, `screening`, `interview`, `offer`, `rejected`, `withdrawn`, with a fixed transition table (`rejected` and `withdrawn` are terminal). State is derived from an append-only history and must equal the last event.
 - Every change after creation needs an actor of type `human` with an id and a source; a `tool` actor is refused by `transition` and by validation of stored records, so `applied_by_human` can only come from a human-recorded event. A record's first event (`prospect`) may be created by a tool.
+- A `human` actor id must match the id pattern, may not be a reserved tool name, and may not equal any tool actor id in the same record.
+- Feedback dates in the future (against `now`, default the system clock) are refused, as is feedback dated after a rejected or withdrawn event.
 - Interview feedback carries a valid date, a stage the application actually reached, a source kind and reference, and a summary. The date may not precede the applied event.
 - Analytics are computed from raw records only. Records cannot hold totals (unknown keys are rejected). A stored summary is accepted only if it equals the recomputation exactly; any difference is an error.
 - Conversion rates state numerator and denominator ("reached from-stage" among records that ever reached it, so rejected and withdrawn records stay in the denominator). A zero denominator gives `rate: null`, `status: not_applicable`, never 0 or 1.

@@ -65,7 +65,7 @@ def build_evaluation():
 def build_bundle():
     ev = build_evaluation()
     prep = je.prepare_application(ev, PROFILE, ["job-acme", "skill-python", "ach-latency"], "prep-1")
-    approved = je.approve_preparation(prep, "synthetic-owner", "human", "2026-01-02T00:00:00Z")
+    approved = je.approve_preparation(prep, ev, PROFILE, "synthetic-owner", "human", "2026-01-02T00:00:00Z", {"synthetic-owner"})
     return {"schema_version": "1.0", "synthetic": True, "live_evidence": False, "profile": copy.deepcopy(PROFILE),
             "job": {"job_id": ev["job_id"], "content_sha256": ev["job_content_sha256"]}, "evaluation": ev, "preparation": approved}
 
@@ -242,7 +242,8 @@ class PreparationTests(unittest.TestCase):
         forged["body"] += "\n- [skill] Rust expert"
         self.assertTrue(has(self.check(forged), "injected content"))
         # even with a consistent hash the rendering check still fails
-        forged["content_sha256"] = je._prep_hash(forged["job_id"], forged["selected_claim_ids"], forged["body"])
+        forged["content_sha256"] = je._prep_hash(forged["job_id"], forged["job_content_sha256"], forged["evaluation_sha256"],
+                                                forged["profile_sha256"], forged["selected_claim_ids"], forged["body"])
         self.assertTrue(has(self.check(forged), "injected content"))
 
     def test_new_claim_injected_into_selection(self):
@@ -261,10 +262,10 @@ class PreparationTests(unittest.TestCase):
     def test_approval_requires_human_and_binds_hash(self):
         for who in ("agent", "tool", "model"):
             with self.assertRaises(je.EvaluationError):
-                je.approve_preparation(self.prep, "x", who, "2026-01-02T00:00:00Z")
+                je.approve_preparation(self.prep, self.ev, PROFILE, "synthetic-owner", who, "2026-01-02T00:00:00Z", {"synthetic-owner"})
         with self.assertRaises(je.EvaluationError):
-            je.approve_preparation(self.prep, "", "human", "2026-01-02T00:00:00Z")
-        approved = je.approve_preparation(self.prep, "synthetic-owner", "human", "2026-01-02T00:00:00Z")
+            je.approve_preparation(self.prep, self.ev, PROFILE, "", "human", "2026-01-02T00:00:00Z", {""})
+        approved = je.approve_preparation(self.prep, self.ev, PROFILE, "synthetic-owner", "human", "2026-01-02T00:00:00Z", {"synthetic-owner"})
         self.assertEqual(self.check(approved), [])
         self.assertEqual(approved["approval"]["content_sha256"], approved["content_sha256"])
         # reorder after approval: the approval no longer matches
@@ -281,10 +282,11 @@ class PreparationTests(unittest.TestCase):
         forged = copy.deepcopy(self.prep)
         forged["state"] = "approved"
         self.assertTrue(has(self.check(forged), "requires an approval"))
-        forged["approval"] = {"approver": "x", "approver_type": "human", "approved_at": "2026-01-02T00:00:00Z", "content_sha256": "0" * 64}
+        forged["approval"] = {"approver": "synthetic-owner", "approver_type": "human", "approved_at": "2026-01-02T00:00:00Z", "content_sha256": "0" * 64,
+                              "job_content_sha256": "0" * 64, "evaluation_sha256": "0" * 64, "profile_sha256": "0" * 64}
         self.assertTrue(has(self.check(forged), "not bound"))
         forged["approval"]["approver_type"] = "agent"
-        self.assertTrue(has(self.check(forged), "named human"))
+        self.assertTrue(has(self.check(forged), "must be by a human"))
         draft_with_approval = copy.deepcopy(self.prep)
         draft_with_approval["approval"] = {"approver": "x"}
         self.assertTrue(has(self.check(draft_with_approval), "only an approved"))
@@ -512,6 +514,131 @@ class AnalyticsTests(unittest.TestCase):
         for junk in (None, 5, [], "x", {"applications": 3}, {"applications": [1, None]}):
             self.assertTrue(isinstance(crm.validate_crm_document(junk), list))
         self.assertTrue(crm.validate_crm_document({"applications": [{"history": [7]}]}))
+
+
+ALLOW = {"synthetic-owner"}
+TS = "2026-01-02T00:00:00Z"
+
+
+class ReviewFixTests(unittest.TestCase):
+    def setUp(self):
+        self.ev = build_evaluation()
+        self.prep = je.prepare_application(self.ev, PROFILE, ["skill-python"], "prep-1")
+        self.approved = je.approve_preparation(self.prep, self.ev, PROFILE, "synthetic-owner", "human", TS, ALLOW)
+
+    def check(self, prep, **kw):
+        return je.validate_preparation(prep, self.ev, PROFILE, **kw)
+
+    # 1: approval binds job content, evaluation and profile hashes
+    def test_approval_binds_all_hashes(self):
+        self.assertEqual(self.check(self.approved), [])
+        for key in ("job_content_sha256", "evaluation_sha256", "profile_sha256"):
+            self.assertEqual(self.approved["approval"][key], self.approved[key])
+            forged = copy.deepcopy(self.approved)
+            forged["approval"][key] = "0" * 64
+            self.assertTrue(has(self.check(forged), "approval"), key)
+        forged = copy.deepcopy(self.approved)
+        forged["job_content_sha256"] = "1" * 64
+        self.assertTrue(has(self.check(forged), "job_content_sha256"))
+        # the content hash itself covers all three, so changing one without re-approval is detected
+        a = je._prep_hash("job_" + "a" * 16, "1" * 64, "2" * 64, "3" * 64, ["x"], "b")
+        self.assertNotEqual(a, je._prep_hash("job_" + "a" * 16, "9" * 64, "2" * 64, "3" * 64, ["x"], "b"))
+        self.assertNotEqual(a, je._prep_hash("job_" + "a" * 16, "1" * 64, "9" * 64, "3" * 64, ["x"], "b"))
+        self.assertNotEqual(a, je._prep_hash("job_" + "a" * 16, "1" * 64, "2" * 64, "9" * 64, ["x"], "b"))
+
+    # 2 and 6: approver identity
+    def test_approver_allowlist_and_reserved_ids(self):
+        bad = [("crm-tool", {"crm-tool"}), ("agent", {"agent"}), ("claude", {"claude"}), ("Synthetic-Owner", {"Synthetic-Owner"}),
+               ("", {""}), ("other-person", ALLOW), ("synthetic-owner", set()), ("synthetic-owner", None)]
+        for who, allow in bad:
+            with self.assertRaises(je.EvaluationError, msg=repr(who)):
+                je.approve_preparation(self.prep, self.ev, PROFILE, who, "human", TS, allow)
+        forged = copy.deepcopy(self.approved)
+        forged["approval"]["approver"] = "crm-tool"
+        self.assertTrue(has(self.check(forged), "approver"))
+        forged["approval"]["approver"] = "Synthetic Owner"
+        self.assertTrue(has(self.check(forged), "approver"))
+        forged["approval"]["approver"] = "other-person"
+        self.assertTrue(has(self.check(forged, allowed_approvers=ALLOW), "allowlist"))
+
+    def test_crm_human_id_cannot_reuse_tool_or_reserved_id(self):
+        rec = crm.new_record("app-1", "job_" + "a" * 16, "C", "R", "2026-01-01T00:00:00Z", T)
+        for bad in ("crm-tool", "CRM-TOOL", "claude", "agent", "Not Valid"):
+            with self.assertRaises(crm.CrmError, msg=bad):
+                crm.transition(rec, "applied_by_human", {"type": "human", "id": bad}, TS, "x")
+        forged = crm.transition(rec, "applied_by_human", H, TS, "x")
+        forged["history"][1]["actor"]["id"] = "crm-tool"
+        self.assertTrue(crm.validate_application(forged))
+
+    # 3: malformed input raises the module error
+    def test_builders_raise_module_error_on_malformed_input(self):
+        ev, prof = self.ev, PROFILE
+        calls = [
+            (je.EvaluationError, lambda: je.evaluate_job([], prof, CRITERIA, "eval-1")),
+            (je.EvaluationError, lambda: je.evaluate_job(job_record(), None, CRITERIA, "eval-1")),
+            (je.EvaluationError, lambda: je.evaluate_job(job_record(), prof, None, "eval-1")),
+            (je.EvaluationError, lambda: je.prepare_application(None, prof, ["skill-python"], "p")),
+            (je.EvaluationError, lambda: je.prepare_application(ev, prof, None, "p")),
+            (je.EvaluationError, lambda: je.approve_preparation(None, ev, prof, "synthetic-owner", "human", TS, ALLOW)),
+            (je.EvaluationError, lambda: je.approve_preparation({"state": "draft"}, ev, prof, "synthetic-owner", "human", TS, ALLOW)),
+            (je.EvaluationError, lambda: je.approve_preparation(self.prep, ev, prof, None, "human", TS, ALLOW)),
+            (je.EvaluationError, lambda: je.approve_preparation(self.prep, ev, prof, "synthetic-owner", "human", None, ALLOW)),
+            (je.EvaluationError, lambda: je.edit_preparation({}, ev, prof, ["skill-python"])),
+            (je.EvaluationError, lambda: je.edit_preparation(None, ev, prof, ["skill-python"])),
+            (crm.CrmError, lambda: crm.transition(None, "withdrawn", H, TS, "x")),
+            (crm.CrmError, lambda: crm.transition({}, "withdrawn", H, TS, "x")),
+            (crm.CrmError, lambda: crm.add_feedback({}, "fb-1", "2026-01-19", "interview", "candidate_notes", "r", "s")),
+            (crm.CrmError, lambda: crm.add_feedback(None, "fb-1", "2026-01-19", "interview", "candidate_notes", "r", "s")),
+            (crm.CrmError, lambda: crm.new_record("app-1", "job_" + "a" * 16, "C", "R", "2026-01-01T00:00:00Z", None)),
+            (crm.CrmError, lambda: crm.new_record("app-1", "job_" + "a" * 16, "C", "R", None, T)),
+            (crm.CrmError, lambda: crm.compute_analytics(None)),
+            (crm.CrmError, lambda: crm.compute_analytics([None])),
+        ]
+        for n, (exc, call) in enumerate(calls):
+            with self.assertRaises(exc, msg=f"call {n}"):
+                call()
+
+    # 4: feedback dates
+    def test_feedback_date_after_now_refused(self):
+        a = build_applications()[0]
+        with self.assertRaises(crm.CrmError) as ctx:
+            crm.add_feedback(a, "fb-2", "2026-03-01", "interview", "candidate_notes", "r", "s", now="2026-02-01T00:00:00Z")
+        self.assertIn("future", str(ctx.exception))
+        crm.add_feedback(a, "fb-2", "2026-02-01", "interview", "candidate_notes", "r", "s", now="2026-02-01T00:00:00Z")
+        doc = copy.deepcopy(build_crm_doc())
+        doc["applications"][0]["interviews"][0]["date"] = "2999-01-01"
+        self.assertTrue(has(crm.validate_crm_document(doc), "future"))
+        doc = copy.deepcopy(build_crm_doc())
+        self.assertTrue(has(crm.validate_crm_document(doc, now="2026-01-10T00:00:00Z"), "future"))
+
+    def test_feedback_after_terminal_state_refused(self):
+        a = crm.transition(build_applications()[0], "rejected", H, "2026-01-20T00:00:00Z", "x")
+        with self.assertRaises(crm.CrmError) as ctx:
+            crm.add_feedback(a, "fb-2", "2026-01-25", "interview", "candidate_notes", "r", "s", now="2026-02-01T00:00:00Z")
+        self.assertIn("terminal", str(ctx.exception))
+        crm.add_feedback(a, "fb-2", "2026-01-20", "interview", "candidate_notes", "r", "s", now="2026-02-01T00:00:00Z")
+
+    # 5: canonical comparison
+    def test_summary_and_score_compare_canonically(self):
+        apps = build_applications()
+        good = crm.compute_analytics(apps)
+        for path, value in ((("interview_feedback_count",), True), (("application_count",), 3.0),
+                            (("ever_reached_counts", "interview"), 1.0), (("conversions", 0, "numerator"), 2.0)):
+            forged = copy.deepcopy(good)
+            node = forged
+            for k in path[:-1]:
+                node = node[k]
+            node[path[-1]] = value
+            self.assertTrue(crm.verify_summary(apps, forged), path)
+        ev = copy.deepcopy(self.ev)
+        ev["score"]["numerator"] = float(ev["score"]["numerator"])
+        self.assertTrue(has(je.validate_evaluation(ev, PROFILE), "score does not match"))
+        ev = copy.deepcopy(self.ev)
+        ev["results"][0]["met"] = 1
+        self.assertTrue(has(je.validate_evaluation(ev, PROFILE), "results do not match"))
+        ev = copy.deepcopy(self.ev)
+        ev["results"][0]["weight"] = float(ev["results"][0]["weight"])
+        self.assertTrue(has(je.validate_evaluation(ev, PROFILE), "results do not match"))
 
 
 if __name__ == "__main__":

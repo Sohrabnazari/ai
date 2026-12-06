@@ -86,12 +86,16 @@
       "approved_at": "2026-01-02T00:00:00Z",
       "approver": "synthetic-owner",
       "approver_type": "human",
-      "content_sha256": "5c467865a122c047d203ddd8765214b3847aa9602beb8a7731c409bbc66037f4"
+      "content_sha256": "49d325c8792ba1b6032c9c1a6b1d8c72dde676ccc6e138eac9bbc6b53e6d57a8",
+      "evaluation_sha256": "6d0fc4b22de21d3f2545c9d80293ecd19202027e292e70ab39e37cc449b067fe",
+      "job_content_sha256": "5201e586396363e1ceb169e686562ca9a7fa1147786a913072766b7ee284f7fc",
+      "profile_sha256": "7abb651e5d4f46a65495f97196eeb8eca7761fc64b47d3ba3fb6980420580e53"
     },
     "auto_submit": false,
     "body": "Application preparation for job_ddac77e135326c79\n\n- [employment] Platform engineer building data services (Acme Synthetic Ltd, 2020-01/2023-06)\n- [skill] Python\n- [achievement] Cut query latency by a measured 30 percent (Acme Synthetic Ltd, 2022-01/2022-12)",
-    "content_sha256": "5c467865a122c047d203ddd8765214b3847aa9602beb8a7731c409bbc66037f4",
+    "content_sha256": "49d325c8792ba1b6032c9c1a6b1d8c72dde676ccc6e138eac9bbc6b53e6d57a8",
     "evaluation_sha256": "6d0fc4b22de21d3f2545c9d80293ecd19202027e292e70ab39e37cc449b067fe",
+    "job_content_sha256": "5201e586396363e1ceb169e686562ca9a7fa1147786a913072766b7ee284f7fc",
     "job_id": "job_ddac77e135326c79",
     "preparation_id": "prep-1",
     "profile_sha256": "7abb651e5d4f46a65495f97196eeb8eca7761fc64b47d3ba3fb6980420580e53",
