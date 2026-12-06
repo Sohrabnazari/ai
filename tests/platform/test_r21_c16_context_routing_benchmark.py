@@ -244,7 +244,7 @@ class C16BenchmarkTests(unittest.TestCase):
         report = ebr.compare(RUNS, SUITE)
         self.assertEqual(report["comparison"]["verdict"], "win")
         self.assertEqual(report["comparison"]["claimed_token_saving_bp"], report["comparison"]["observed_token_saving_bp"])
-        self.assertEqual(ebr.check_report(report), [])
+        self.assertEqual(ebr.check_report(report, SUITE), [])
 
     def test_usage_aggregation_is_exact_integers(self):
         report = ebr.compare(RUNS, SUITE)
@@ -325,7 +325,7 @@ class C16BenchmarkTests(unittest.TestCase):
         self.assertIsNone(cmp_["claimed_token_saving_bp"])
         self.assertGreater(cmp_["observed_token_saving_bp"], 0)
         self.assertTrue(cmp_["gate_failures"])
-        self.assertEqual(ebr.check_report(report), [])
+        self.assertEqual(ebr.check_report(report, SUITE), [])
 
     def test_failed_verification_in_optimized_blocks_win(self):
         doc = runs_with(lambda d: d["runs"][6].update(verification="failed"))
@@ -334,7 +334,7 @@ class C16BenchmarkTests(unittest.TestCase):
         self.assertIsNone(report["comparison"]["claimed_token_saving_bp"])
 
     def test_regression_beyond_margin_blocks_win_even_above_threshold(self):
-        suite = suite_with(lambda s: s["quality_gate"].update(min_mean_quality_milli=0, min_task_quality_milli=0,
+        suite = suite_with(lambda s: s["quality_gate"].update(min_mean_quality_milli=500, min_task_quality_milli=500,
                                                               max_regression_milli=0))
         doc = runs_with(lambda d: d["runs"][6].update(checks_passed=["tests-pass"]))
         report = ebr.compare(doc, suite)
@@ -354,16 +354,16 @@ class C16BenchmarkTests(unittest.TestCase):
         report = ebr.compare(runs_with(lambda d: d["runs"][6].update(verification="failed")), SUITE)
         report["comparison"]["verdict"] = "win"
         report["comparison"]["claimed_token_saving_bp"] = report["comparison"]["observed_token_saving_bp"]
-        self.assertTrue(ebr.check_report(report))
+        self.assertTrue(ebr.check_report(report, SUITE))
 
     def test_check_report_rejects_inexact_total_and_hash_tamper(self):
         report = ebr.compare(RUNS, SUITE)
         forged = copy.deepcopy(report)
         forged["optimized"]["usage"]["total_tokens"] -= 1
-        self.assertTrue(ebr.check_report(forged))
+        self.assertTrue(ebr.check_report(forged, SUITE))
         forged = copy.deepcopy(report)
         forged["report_sha256"] = "0" * 64
-        self.assertTrue(ebr.check_report(forged))
+        self.assertTrue(ebr.check_report(forged, SUITE))
 
     def test_report_is_repeatable_and_order_independent(self):
         first = ebr.compare(RUNS, SUITE)
@@ -391,6 +391,10 @@ class C16BenchmarkTests(unittest.TestCase):
     def test_suite_validation_rejects_bad_suites(self):
         for mutate in (
             lambda s: s["quality_gate"].update(min_mean_quality_milli=1001),
+            lambda s: s["quality_gate"].update(min_mean_quality_milli=0, min_task_quality_milli=0, max_regression_milli=1000),
+            lambda s: s["quality_gate"].update(min_task_quality_milli=0),
+            lambda s: s["quality_gate"].update(max_regression_milli=201),
+            lambda s: s["tasks"].append("not-an-object"),
             lambda s: s["tasks"].append(copy.deepcopy(s["tasks"][0])),
             lambda s: s["tasks"][0]["checks"][0].update(weight=0),
             lambda s: s.update(synthetic=False),
@@ -422,6 +426,183 @@ class C16BenchmarkTests(unittest.TestCase):
             text = Path(module.__file__).read_text(encoding="utf-8")
             for banned in ("import socket", "import requests", "urllib", "http.client", "subprocess", "anthropic"):
                 self.assertNotIn(banned, text)
+
+
+def rehash(report):
+    body = {k: v for k, v in report.items() if k != "report_sha256"}
+    report["report_sha256"] = ebr.sha256_text(ebr.canonical(body))
+    return report
+
+
+class ReviewFixTests(unittest.TestCase):
+    def test_check_report_rejects_rehashed_forged_saving(self):
+        report = ebr.compare(RUNS, SUITE)
+        report["comparison"]["observed_token_saving_bp"] = 9900
+        report["comparison"]["claimed_token_saving_bp"] = 9900
+        rehash(report)
+        self.assertTrue(ebr.check_report(report, SUITE))
+
+    def test_check_report_rejects_rehashed_vacuous_gate_win(self):
+        def degrade(d):
+            for r in d["runs"]:
+                if r["arm"] == "optimized":
+                    r["checks_passed"] = []
+        report = ebr.compare(runs_with(degrade), SUITE)
+        self.assertEqual(report["comparison"]["verdict"], "quality_gate_failed")
+        report["quality_gate"] = {"min_mean_quality_milli": 0, "max_regression_milli": 1000, "min_task_quality_milli": 0}
+        report["comparison"].update(verdict="win", gate_failures=[],
+                                    claimed_token_saving_bp=report["comparison"]["observed_token_saving_bp"])
+        rehash(report)
+        errors = ebr.check_report(report, SUITE)
+        self.assertTrue(any("quality_gate" in e or "win" in e for e in errors))
+
+    def test_check_report_rejects_rehashed_inexact_totals_and_quality(self):
+        report = ebr.compare(RUNS, SUITE)
+        report["optimized"]["usage"]["total_tokens"] -= 1
+        self.assertTrue(ebr.check_report(rehash(report), SUITE))
+        report = ebr.compare(RUNS, SUITE)
+        report["optimized"]["mean_quality_milli"] = 0
+        self.assertTrue(ebr.check_report(rehash(report), SUITE))
+
+    def test_check_report_rejects_malformed_report_without_raising(self):
+        report = ebr.compare(RUNS, SUITE)
+        del report["runs"]
+        self.assertTrue(ebr.check_report(report, SUITE))
+        self.assertTrue(ebr.check_report({"schema_version": "1.0.0", "runs": 5}, SUITE))
+
+    def test_vacuous_gate_zero_one_thousand_zero_rejected(self):
+        gate = {"min_mean_quality_milli": 0, "max_regression_milli": 1000, "min_task_quality_milli": 0}
+        with self.assertRaises(ebr.BenchmarkError):
+            ebr.compare(RUNS, suite_with(lambda s: s.update(quality_gate=gate)))
+
+    def test_model_mismatch_is_not_attributable_and_not_a_win(self):
+        doc = runs_with(lambda d: d["runs"][6].update(model_alias="sonnet"))
+        report = ebr.compare(doc, SUITE)
+        self.assertEqual(report["comparison"]["verdict"], "not_attributable")
+        self.assertIsNone(report["comparison"]["claimed_token_saving_bp"])
+        self.assertFalse(report["comparison"]["model_equivalent"])
+        self.assertEqual(report["comparison"]["model_mismatch_tasks"], ["gt-bugfix-01"])
+        self.assertEqual(ebr.check_report(report, SUITE), [])
+        report["comparison"]["verdict"] = "win"
+        report["comparison"]["claimed_token_saving_bp"] = report["comparison"]["observed_token_saving_bp"]
+        self.assertTrue(ebr.check_report(rehash(report), SUITE))
+
+    def test_equal_models_are_equivalent(self):
+        self.assertTrue(ebr.compare(RUNS, SUITE)["comparison"]["model_equivalent"])
+
+    def test_to_efficiency_benchmark_validates_runs_doc(self):
+        for mutate in (lambda d: d.pop("configurations"), lambda d: d.pop("runs"),
+                       lambda d: d["configurations"]["baseline"].pop("routing")):
+            with self.assertRaises(ebr.BenchmarkError):
+                ebr.to_efficiency_benchmark(runs_with(mutate), SUITE, "2026-12-06T09:00:00Z")
+
+    def test_malformed_benchmark_input_raises_benchmark_error(self):
+        for mutate in (
+            lambda d: d["runs"][0].update(task_id=["x"]),
+            lambda d: d["runs"][0].update(checks_passed=[["a"]]),
+            lambda d: d["runs"][0].update(checks_passed="tests-pass"),
+            lambda d: d["runs"].append("x"),
+        ):
+            with self.assertRaises(ebr.BenchmarkError):
+                ebr.compare(runs_with(mutate), SUITE)
+        for bad_suite in ("x", None, 5):
+            with self.assertRaises(ebr.BenchmarkError):
+                ebr.compare(RUNS, bad_suite)
+        with self.assertRaises(ebr.BenchmarkError):
+            ebr.compare(RUNS, suite_with(lambda s: s["tasks"][0]["checks"].append(7)))
+        with self.assertRaises(ebr.BenchmarkError):
+            ebr.compare(["not", "a", "dict"], SUITE)
+
+    def test_main_catches_errors(self):
+        import contextlib
+        import io
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad.json"
+            path.write_text("{not json", encoding="utf-8")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(ebr.main([str(path)]), 1)
+                self.assertEqual(scr.main([str(path)]), 1)
+            path.write_text(json.dumps({"request": 5, "candidates": 5}), encoding="utf-8")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(scr.main([str(path)]), 1)
+
+    # ---- R21 ----
+
+    def test_check_rejects_deleted_secret_and_quarantined_omissions_even_if_rehashed(self):
+        result, candidates = route()
+        result["omissions"] = [o for o in result["omissions"] if o["reason"] not in ("secret", "quarantined")]
+        result["totals"] = scr._totals(len(candidates), result["included"], result["omissions"], 220)
+        result["context_sha256"] = scr.context_hash(result)
+        errors = scr.check_routing_result(result, candidates)
+        self.assertTrue(any("exactly once" in e for e in errors))
+
+    def test_check_rejects_wrong_candidate_count(self):
+        result, candidates = route()
+        self.assertTrue(any("candidates" in e for e in scr.check_routing_result(result, candidates[:-1])))
+
+    def test_check_rejects_altered_reason_even_if_rehashed(self):
+        result, candidates = route()
+        for o in result["omissions"]:
+            if o["reason"] == "out_of_scope":
+                o["reason"] = "budget"
+        result["totals"] = scr._totals(len(candidates), result["included"], result["omissions"], 220)
+        result["context_sha256"] = scr.context_hash(result)
+        self.assertTrue(scr.check_routing_result(result, candidates))
+
+    def test_check_rejects_source_both_included_and_omitted(self):
+        result, _ = route()
+        omission = dict(result["omissions"][0], source_id=result["included"][0]["source_id"], reason="budget")
+        result["omissions"].append(omission)
+        self.assertTrue(any("both included and omitted" in e for e in scr.check_routing_result(result)))
+
+    def test_check_enforces_redaction(self):
+        result, candidates = route()
+        raw = next(c["source_id"] for c in candidates if c["sensitivity"] == "secret")
+        for o in result["omissions"]:
+            if o["reason"] == "secret":
+                o["source_id"] = raw
+        result["context_sha256"] = scr.context_hash(result)
+        self.assertTrue(any("hashed id" in e for e in scr.check_routing_result(result)))
+        self.assertTrue(any("hashed id" in e for e in scr.check_routing_result(result, candidates)))
+
+    def test_malformed_router_input_raises_routing_error(self):
+        bad = copy.deepcopy(FIXTURE["candidates"])
+        bad[0]["description"] = 5
+        with self.assertRaises(scr.RoutingError):
+            route(bad)
+        with self.assertRaises(scr.RoutingError):
+            route(allowed_scopes=[["global"]])
+        with self.assertRaises(scr.RoutingError):
+            route(allowed_scopes="global")
+        with self.assertRaises(scr.RoutingError):
+            scr.route_context(request(), "nope")
+        with self.assertRaises(scr.RoutingError):
+            scr.route_context(request(), ["nope"])
+        with self.assertRaises(scr.RoutingError):
+            scr.route_context("nope", [])
+
+    def test_malformed_result_returns_errors_not_exceptions(self):
+        result, candidates = route()
+        for key, value in (("included", [5]), ("omissions", ["x"]), ("totals", 5), ("request", None),
+                           ("compile_result", [])):
+            broken = copy.deepcopy(result)
+            broken[key] = value
+            self.assertTrue(scr.check_routing_result(broken, candidates), key)
+        self.assertTrue(scr.check_routing_result(result, [5]))
+        self.assertTrue(scr.check_routing_result("x"))
+
+    def test_duplicate_does_not_waste_top_k_slot(self):
+        candidates = copy.deepcopy(FIXTURE["candidates"])
+        for c in candidates:
+            if c["source_id"] == "skill:alpha-deploy":
+                c["priority"] = 10
+        result, _ = route(candidates, top_k=4, budget_tokens=5000)
+        ids = [i["source_id"] for i in result["included"]]
+        self.assertIn("skill:alpha-deploy", ids)
+        self.assertEqual(len(ids), 4)
+        self.assertIn("file:alpha/review-guide-copy.md", omitted(result, "duplicate"))
+        self.assertEqual(scr.check_routing_result(result, candidates), [])
 
 
 if __name__ == "__main__":

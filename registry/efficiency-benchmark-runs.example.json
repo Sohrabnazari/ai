@@ -11,7 +11,7 @@
       "context_policy": "baseline"
     },
     "optimized": {
-      "routing": "tiered-claude",
+      "routing": "single-model",
       "max_concurrency": 2,
       "context_policy": "task-scoped-cache-aware"
     }
@@ -149,7 +149,7 @@
       "run_id": "o-bug-1",
       "arm": "optimized",
       "task_id": "gt-bugfix-01",
-      "model_alias": "sonnet",
+      "model_alias": "opus",
       "tokens": {
         "input": 21000,
         "output": 3800,
@@ -171,7 +171,7 @@
       "run_id": "o-bug-2",
       "arm": "optimized",
       "task_id": "gt-bugfix-01",
-      "model_alias": "sonnet",
+      "model_alias": "opus",
       "tokens": {
         "input": 20000,
         "output": 3700,
@@ -193,7 +193,7 @@
       "run_id": "o-ref-1",
       "arm": "optimized",
       "task_id": "gt-refactor-01",
-      "model_alias": "sonnet",
+      "model_alias": "opus",
       "tokens": {
         "input": 26000,
         "output": 4900,
@@ -214,7 +214,7 @@
       "run_id": "o-ref-2",
       "arm": "optimized",
       "task_id": "gt-refactor-01",
-      "model_alias": "sonnet",
+      "model_alias": "opus",
       "tokens": {
         "input": 25000,
         "output": 4800,
@@ -235,7 +235,7 @@
       "run_id": "o-rev-1",
       "arm": "optimized",
       "task_id": "gt-review-01",
-      "model_alias": "haiku",
+      "model_alias": "opus",
       "tokens": {
         "input": 14000,
         "output": 2400,
@@ -256,7 +256,7 @@
       "run_id": "o-rev-2",
       "arm": "optimized",
       "task_id": "gt-review-01",
-      "model_alias": "haiku",
+      "model_alias": "opus",
       "tokens": {
         "input": 15000,
         "output": 2300,

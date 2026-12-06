@@ -15,9 +15,9 @@
       "additionalProperties": false,
       "required": ["min_mean_quality_milli", "max_regression_milli", "min_task_quality_milli"],
       "properties": {
-        "min_mean_quality_milli": { "type": "integer", "minimum": 0, "maximum": 1000 },
-        "max_regression_milli": { "type": "integer", "minimum": 0, "maximum": 1000 },
-        "min_task_quality_milli": { "type": "integer", "minimum": 0, "maximum": 1000 }
+        "min_mean_quality_milli": { "type": "integer", "minimum": 500, "maximum": 1000 },
+        "max_regression_milli": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "min_task_quality_milli": { "type": "integer", "minimum": 500, "maximum": 1000 }
       }
     },
     "runs_per_task": { "type": "integer", "minimum": 1 },

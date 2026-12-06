@@ -4,7 +4,7 @@
   "title": "C16 benchmark comparison report and chart data",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "experiment_id", "suite_id", "suite_revision", "synthetic", "source", "task_ids", "runs_per_task", "quality_gate", "baseline", "optimized", "comparison", "chart_data", "limitations", "report_sha256"],
+  "required": ["schema_version", "experiment_id", "suite_id", "suite_revision", "synthetic", "source", "task_ids", "runs_per_task", "quality_gate", "baseline", "optimized", "comparison", "chart_data", "runs", "limitations", "report_sha256"],
   "properties": {
     "schema_version": { "const": "1.0.0" },
     "experiment_id": { "type": "string" },
@@ -20,11 +20,13 @@
     "comparison": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["observed_token_saving_bp", "claimed_token_saving_bp", "verdict", "gate_failures", "quality_delta_milli", "rework_delta", "duration_delta_ms"],
+      "required": ["observed_token_saving_bp", "claimed_token_saving_bp", "verdict", "gate_failures", "model_equivalent", "model_mismatch_tasks", "quality_delta_milli", "rework_delta", "duration_delta_ms"],
       "properties": {
         "observed_token_saving_bp": { "type": "integer" },
         "claimed_token_saving_bp": { "type": ["integer", "null"] },
-        "verdict": { "enum": ["win", "no_saving", "quality_gate_failed"] },
+        "verdict": { "enum": ["win", "no_saving", "quality_gate_failed", "not_attributable"] },
+        "model_equivalent": { "type": "boolean" },
+        "model_mismatch_tasks": { "type": "array", "items": { "type": "string" } },
         "gate_failures": { "type": "array", "items": { "type": "string" } },
         "quality_delta_milli": { "type": "integer" },
         "rework_delta": { "type": "integer" },
@@ -53,6 +55,7 @@
         }
       }
     },
+    "runs": { "type": "array", "minItems": 2, "items": { "type": "object", "required": ["run_id", "arm", "task_id", "model_alias", "tokens", "quality_milli"] } },
     "limitations": { "type": "array", "minItems": 1, "items": { "type": "string" } },
     "report_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
   },

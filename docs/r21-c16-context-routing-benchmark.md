@@ -55,6 +55,17 @@ Run: `python3 tools/efficiency_benchmark_runner.py [suite.json runs.json]`.
   `report_sha256`. `check_report` rejects forged wins and inexact totals. `to_efficiency_benchmark` converts the
   runs into the existing `schemas/efficiency-benchmark.schema.json` shape.
 
+## Checker rules and gate range
+
+- `check_routing_result` with candidates requires every candidate to be included or omitted exactly once,
+  secret and quarantined omissions to carry a hashed id, and the result to equal a re-run of the router.
+  Duplicates are dropped before `top_k`, so a copy never takes a slot.
+- `check_report(report, suite)` recomputes the whole report from the runs embedded in it and the suite, so a
+  re-hashed forged report fails.
+- Gate range: `min_mean_quality_milli` and `min_task_quality_milli` 500..1000, `max_regression_milli` 0..200.
+- Model equivalence: if `model_alias` differs between arms for any task the verdict is `not_attributable` and no
+  saving is claimed. The example fixture therefore uses the same model in both arms and varies the context policy.
+
 ## Not delivered
 
 - No live retrieval, embeddings or semantic ranking; retrieval is keyword overlap only.

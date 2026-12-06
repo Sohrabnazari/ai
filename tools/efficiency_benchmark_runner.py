@@ -29,7 +29,10 @@ SOURCES = ("recorded", "synthetic-fixture")
 TOKEN_FIELDS = ("input", "output", "cache_creation_input", "cache_read_input")
 STATUSES = ("succeeded", "failed", "cancelled")
 VERIFICATIONS = ("passed", "failed", "not-run")
-VERDICTS = ("win", "no_saving", "quality_gate_failed")
+VERDICTS = ("win", "no_saving", "quality_gate_failed", "not_attributable")
+# Allowed quality-gate range. A gate of 0 would pass any run, so the floors must be meaningful.
+MIN_QUALITY_FLOOR_MILLI = 500
+MAX_REGRESSION_CEILING_MILLI = 200
 MILLI = 1000
 BASIS = 10000
 
@@ -59,6 +62,7 @@ def _text(value, name: str) -> str:
 
 
 def validate_suite(suite: dict) -> None:
+    """Gate range: min_mean and min_task quality 500..1000 milli, max_regression 0..200 milli."""
     if not isinstance(suite, dict) or suite.get("schema_version") != SCHEMA_VERSION:
         raise BenchmarkError("suite schema_version must be 1.0.0")
     _text(suite.get("suite_id"), "suite_id")
@@ -68,17 +72,22 @@ def validate_suite(suite: dict) -> None:
     gate = suite.get("quality_gate")
     if not isinstance(gate, dict):
         raise BenchmarkError("suite.quality_gate is required")
-    threshold = _int(gate.get("min_mean_quality_milli"), "quality_gate.min_mean_quality_milli")
-    _int(gate.get("max_regression_milli"), "quality_gate.max_regression_milli")
-    _int(gate.get("min_task_quality_milli"), "quality_gate.min_task_quality_milli")
-    if threshold > MILLI:
-        raise BenchmarkError("quality threshold cannot exceed 1000")
+    for key in ("min_mean_quality_milli", "min_task_quality_milli"):
+        value = _int(gate.get(key), f"quality_gate.{key}")
+        if not MIN_QUALITY_FLOOR_MILLI <= value <= MILLI:
+            raise BenchmarkError(f"quality_gate.{key} must be {MIN_QUALITY_FLOOR_MILLI}..{MILLI}; "
+                                 "a vacuous gate is rejected")
+    regression = _int(gate.get("max_regression_milli"), "quality_gate.max_regression_milli")
+    if regression > MAX_REGRESSION_CEILING_MILLI:
+        raise BenchmarkError(f"quality_gate.max_regression_milli must be 0..{MAX_REGRESSION_CEILING_MILLI}")
     _int(suite.get("runs_per_task"), "runs_per_task", 1)
     tasks = suite.get("tasks")
     if not isinstance(tasks, list) or not tasks:
         raise BenchmarkError("suite.tasks must be a non-empty list")
     seen = set()
     for task in tasks:
+        if not isinstance(task, dict):
+            raise BenchmarkError("each suite task must be an object")
         task_id = _text(task.get("task_id"), "task_id")
         if task_id in seen:
             raise BenchmarkError(f"duplicate task_id: {task_id}")
@@ -89,6 +98,8 @@ def validate_suite(suite: dict) -> None:
             raise BenchmarkError(f"{task_id}.checks must be a non-empty list")
         check_ids = set()
         for check in checks:
+            if not isinstance(check, dict):
+                raise BenchmarkError(f"{task_id}: each check must be an object")
             check_id = _text(check.get("check_id"), f"{task_id}.check_id")
             if check_id in check_ids:
                 raise BenchmarkError(f"{task_id}: duplicate check_id {check_id}")
@@ -103,7 +114,7 @@ def _validate_run(run: dict, suite_tasks: dict) -> None:
     if run.get("arm") not in ARMS:
         raise BenchmarkError(f"{run_id}: arm must be one of {ARMS}")
     task_id = run.get("task_id")
-    if task_id not in suite_tasks:
+    if not isinstance(task_id, str) or task_id not in suite_tasks:
         raise BenchmarkError(f"{run_id}: task_id is not in the golden suite: {task_id!r}")
     _text(run.get("model_alias"), f"{run_id}.model_alias")
     tokens = run.get("tokens")
@@ -119,7 +130,7 @@ def _validate_run(run: dict, suite_tasks: dict) -> None:
     if run.get("verification") not in VERIFICATIONS:
         raise BenchmarkError(f"{run_id}: unknown verification")
     passed = run.get("checks_passed")
-    if not isinstance(passed, list) or len(set(passed)) != len(passed):
+    if not isinstance(passed, list) or not all(isinstance(p, str) for p in passed) or len(set(passed)) != len(passed):
         raise BenchmarkError(f"{run_id}: checks_passed must be a list without duplicates")
     unknown = set(passed) - {c["check_id"] for c in suite_tasks[task_id]["checks"]}
     if unknown:
@@ -244,8 +255,12 @@ def compare(runs_doc: dict, suite: dict) -> dict:
     optimized = _arm_summary(arms["optimized"], tasks)
     observed = saving_basis_points(baseline["usage"]["total_tokens"], optimized["usage"]["total_tokens"])
     failures = evaluate_gate(suite["quality_gate"], baseline, optimized)
+    mismatched = sorted(t for t in tasks if _models(arms["baseline"], t) != _models(arms["optimized"], t))
     if failures:
         verdict, claimed = "quality_gate_failed", None
+    elif mismatched:
+        # Different models on the same task: the saving cannot be attributed to the optimization alone.
+        verdict, claimed = "not_attributable", None
     elif observed > 0:
         verdict, claimed = "win", observed
     else:
@@ -267,11 +282,15 @@ def compare(runs_doc: dict, suite: dict) -> dict:
             "claimed_token_saving_bp": claimed,
             "verdict": verdict,
             "gate_failures": failures,
+            "model_equivalent": not mismatched,
+            "model_mismatch_tasks": mismatched,
             "quality_delta_milli": optimized["mean_quality_milli"] - baseline["mean_quality_milli"],
             "rework_delta": optimized["usage"]["rework_count"] - baseline["usage"]["rework_count"],
             "duration_delta_ms": optimized["usage"]["duration_ms"] - baseline["usage"]["duration_ms"],
         },
         "chart_data": chart_data(baseline, optimized),
+        "runs": [dict(r, quality_milli=score_run(r, tasks[r["task_id"]]))
+                 for r in sorted(runs_doc["runs"], key=lambda r: r["run_id"])],
         "limitations": [
             "Computed from recorded or synthetic fixture runs only; no live model call was made.",
             "Token totals count input, output, cache creation and cache read tokens equally; they are not prices.",
@@ -280,6 +299,10 @@ def compare(runs_doc: dict, suite: dict) -> dict:
     }
     report["report_sha256"] = sha256_text(canonical({k: v for k, v in report.items() if k != "report_sha256"}))
     return report
+
+
+def _models(runs: list[dict], task_id: str) -> list[str]:
+    return sorted({r["model_alias"] for r in runs if r["task_id"] == task_id})
 
 
 def chart_data(baseline: dict, optimized: dict) -> dict:
@@ -303,7 +326,13 @@ def chart_data(baseline: dict, optimized: dict) -> dict:
 def to_efficiency_benchmark(runs_doc: dict, suite: dict, created_at: str) -> dict:
     """Convert validated recorded runs to the existing schemas/efficiency-benchmark.schema.json shape."""
     validate_runs(runs_doc, suite)
-    configs = runs_doc["configurations"]
+    _text(created_at, "created_at")
+    configs = runs_doc.get("configurations")
+    if not isinstance(configs, dict) or set(configs) != set(ARMS):
+        raise BenchmarkError("runs.configurations must have exactly baseline and optimized")
+    for arm in ARMS:
+        if not isinstance(configs[arm], dict) or set(configs[arm]) != {"routing", "max_concurrency", "context_policy"}:
+            raise BenchmarkError(f"configurations.{arm} must have routing, max_concurrency and context_policy")
 
     def cohort(arm: str) -> dict:
         return {"configuration": configs[arm], "runs": [
@@ -319,37 +348,35 @@ def to_efficiency_benchmark(runs_doc: dict, suite: dict, created_at: str) -> dic
             "notes": ["Converted from recorded or fixture runs; no live model call."]}
 
 
-def check_report(report: dict) -> list[str]:
-    """Re-verify a report: hash, sample equality, integer totals and the win/gate rule."""
-    errors = []
+def check_report(report: dict, suite: dict) -> list[str]:
+    """Re-verify a report against the suite by recomputing it from the report's own runs.
+
+    Token totals, quality, observed and claimed saving, the gate (taken from the suite, not the report), the
+    model-equivalence rule, the verdict, the chart data and the hash are all recomputed and compared, so a
+    forged report that was re-hashed still fails."""
     if not isinstance(report, dict) or report.get("schema_version") != SCHEMA_VERSION:
         return ["unsupported or missing schema_version"]
+    errors = []
     body = {k: v for k, v in report.items() if k != "report_sha256"}
     if report.get("report_sha256") != sha256_text(canonical(body)):
         errors.append("report_sha256 does not match the report")
-    base, opt, cmp_ = report.get("baseline", {}), report.get("optimized", {}), report.get("comparison", {})
-    if sorted(base.get("tasks", {})) != sorted(opt.get("tasks", {})):
-        errors.append("baseline and optimized cover different task sets")
-    if base.get("sample_size") != opt.get("sample_size"):
-        errors.append("baseline and optimized sample sizes differ")
-    for name, arm in (("baseline", base), ("optimized", opt)):
-        usage = arm.get("usage", {})
-        values = list(usage.get("tokens", {}).values()) + [usage.get("total_tokens")]
-        if any(not isinstance(v, int) or isinstance(v, bool) for v in values):
-            errors.append(f"{name} usage contains a non-integer")
-        elif usage["total_tokens"] != sum(usage["tokens"].values()):
-            errors.append(f"{name} total_tokens is not the exact sum")
-    gate = report.get("quality_gate", {})
     try:
-        failures = evaluate_gate(gate, base, opt)
-        if bool(failures) != (cmp_.get("verdict") == "quality_gate_failed"):
-            errors.append("verdict disagrees with the quality gate")
-        if cmp_.get("verdict") == "win" and (failures or cmp_.get("claimed_token_saving_bp") is None):
-            errors.append("a saving is claimed as a win without passing the quality gate")
-        if cmp_.get("verdict") != "win" and cmp_.get("claimed_token_saving_bp") is not None:
-            errors.append("a saving is claimed without a win verdict")
-    except (KeyError, TypeError):
-        errors.append("report is malformed")
+        recorded = report["runs"]
+        if not isinstance(recorded, list):
+            raise BenchmarkError("report.runs must be a list")
+        runs_doc = {"schema_version": SCHEMA_VERSION, "experiment_id": report["experiment_id"],
+                    "source": report["source"], "suite_id": report["suite_id"],
+                    "suite_revision": report["suite_revision"],
+                    "runs": [{k: v for k, v in r.items() if k != "quality_milli"} for r in recorded]}
+        expected = compare(runs_doc, suite)
+    except (BenchmarkError, KeyError, TypeError, AttributeError) as exc:
+        return errors + [f"report cannot be recomputed from its runs and the suite: {exc}"]
+    for key in sorted(set(expected) | set(report)):
+        if key != "report_sha256" and expected.get(key) != report.get(key):
+            errors.append(f"{key} does not match the value recomputed from the runs and the suite")
+    verdict = report.get("comparison", {}).get("verdict") if isinstance(report.get("comparison"), dict) else None
+    if verdict == "win" and expected["comparison"]["verdict"] != "win":
+        errors.append("a win is claimed that the quality gate and equivalence rules do not support")
     return errors
 
 
@@ -359,15 +386,15 @@ def load_json(path: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
-    suite = load_json(Path(args[0]) if args else DEFAULT_SUITE)
-    runs = load_json(Path(args[1]) if len(args) > 1 else DEFAULT_RUNS)
     try:
+        suite = load_json(Path(args[0]) if args else DEFAULT_SUITE)
+        runs = load_json(Path(args[1]) if len(args) > 1 else DEFAULT_RUNS)
         report = compare(runs, suite)
-    except BenchmarkError as exc:
+    except (BenchmarkError, OSError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     print(json.dumps(report, indent=2, sort_keys=True))
-    errors = check_report(report)
+    errors = check_report(report, suite)
     for error in errors:
         print(f"ERROR: {error}", file=sys.stderr)
     return 1 if errors else 0
