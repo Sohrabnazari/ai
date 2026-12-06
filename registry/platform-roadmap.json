@@ -185,7 +185,8 @@
         {
           "id": "E9",
           "title": "Reviewed knowledge harvesting",
-          "state": "planned"
+          "state": "merged",
+          "evidence": "PR #324"
         }
       ]
     },
@@ -265,18 +266,20 @@
         {
           "id": "W2",
           "title": "Versioned provider-independent agent profiles",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "B7"
-          ]
+          ],
+          "evidence": "PR #323"
         },
         {
           "id": "W3",
           "title": "Instruction and prompt-pattern registry",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "B7"
-          ]
+          ],
+          "evidence": "PR #323"
         },
         {
           "id": "W4",
@@ -322,12 +325,13 @@
         {
           "id": "W8",
           "title": "Research ingestion and reviewed promotion pipeline",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "W1",
             "B3",
             "B6"
-          ]
+          ],
+          "evidence": "PR #324"
         },
         {
           "id": "K1",
@@ -689,7 +693,7 @@
         {
           "id": "C16",
           "title": "Controlled efficiency benchmarking and analytics",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "C12",
             "C13",
@@ -697,7 +701,8 @@
             "C15",
             "G7",
             "I7"
-          ]
+          ],
+          "evidence": "PR #325"
         },
         {
           "id": "C17",
@@ -756,13 +761,14 @@
         {
           "id": "R21",
           "title": "Skill retrieval and scope-safe context routing",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "R19",
             "A4",
             "G5",
             "I5"
-          ]
+          ],
+          "evidence": "PR #325"
         },
         {
           "id": "R22",
@@ -1269,11 +1275,12 @@
         {
           "id": "V4",
           "title": "Brand positioning and content-pillar model",
-          "state": "planned",
+          "state": "merged",
           "phase": "10.2",
           "depends_on": [
             "V2"
-          ]
+          ],
+          "evidence": "PR #326"
         },
         {
           "id": "V5",
