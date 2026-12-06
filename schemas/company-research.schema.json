@@ -195,7 +195,7 @@
               },
               "domain": {
                 "type": "string",
-                "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$"
+                "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
               }
             }
           }
@@ -211,6 +211,7 @@
         "live_evidence",
         "record_type",
         "rubric_id",
+        "owner",
         "criteria"
       ],
       "properties": {
@@ -227,6 +228,9 @@
           "const": "fit_rubric"
         },
         "rubric_id": {
+          "$ref": "#/$defs/id"
+        },
+        "owner": {
           "$ref": "#/$defs/id"
         },
         "criteria": {
@@ -272,6 +276,8 @@
         "rubric_id",
         "rubric_sha256",
         "decision_authority",
+        "decider",
+        "approval",
         "total",
         "evidence",
         "criteria"
@@ -306,6 +312,33 @@
         },
         "decision_authority": {
           "const": "human"
+        },
+        "decider": {
+          "$ref": "#/$defs/id"
+        },
+        "approval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "approved_by",
+            "approver_type",
+            "approved_at",
+            "content_hash"
+          ],
+          "properties": {
+            "approved_by": {
+              "$ref": "#/$defs/id"
+            },
+            "approver_type": {
+              "const": "human"
+            },
+            "approved_at": {
+              "$ref": "#/$defs/timestamp"
+            },
+            "content_hash": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
         },
         "total": {
           "type": "number",

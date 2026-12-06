@@ -8,8 +8,8 @@
     {
       "evidence_id": "ev-site",
       "source": {
-        "kind": "user_provided",
-        "description": "synthetic note 1"
+        "kind": "url",
+        "url": "https://acme-robotics.example/page-1"
       },
       "retrieved_at": "2026-12-01T09:00:00Z",
       "sha256": "0000000000000000000000000000000000000000000000000000000000000001"
@@ -17,8 +17,8 @@
     {
       "evidence_id": "ev-note",
       "source": {
-        "kind": "user_provided",
-        "description": "synthetic note 2"
+        "kind": "url",
+        "url": "https://acme-robotics.example/page-2"
       },
       "retrieved_at": "2026-12-01T09:00:00Z",
       "sha256": "0000000000000000000000000000000000000000000000000000000000000002"

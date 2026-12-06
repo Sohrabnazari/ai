@@ -52,6 +52,26 @@ freshness window (`tools/content_proposal.py`); strict keys and forbidden-state 
 - Interview prep: every item cites approved story bank entries, every talking point cites one of the
   item's stories, and figures in talking points must appear in the cited story.
 
+### Binding and identity rules (review fixes)
+
+- Company facts must cite url evidence whose host is the company's website domain (or a subdomain);
+  anything else is refused as unsupported, so third-party sources (news, registries) are not yet
+  accepted. A website fact is therefore required. A fit score's `company_id` is checked against the
+  research record when one is supplied.
+- Fit scores need a rubric `owner`, a named `decider` and a decider approval bound to the score's hash.
+  `rubric_sha256` only proves the score was computed against the rubric supplied at validation time;
+  it cannot prove that rubric is the owner's genuine one.
+- Dedup: same normalised name and domain still need equal legal forms (Ltd, Inc, AG, SA, Co ...) to
+  merge; a missing suffix versus a present one is also an ambiguity. TLDs must be alphabetic.
+- The ready approval binds application, job, profile and tailoring (hash, creation time, no future
+  timestamps) and its reviewer must differ from the owner. The attestation carries the application id
+  and must fall between the ready approval and the submission event. Validating an application that
+  is past draft needs `--tailoring` and `--profile` on the CLI.
+- Tool-like ids (`pipeline-tool`, `new_application`, anything containing tool/bot/system/agent ...)
+  are reserved and refused as human actor, reviewer, owner, decider or story approver.
+- Rewording must keep each figure paired, in order, with the same following word. Talking points may
+  only reuse words from their cited story, and spelled-out numbers are refused.
+
 ## What is NOT delivered
 
 - No live job boards, no scraping, no network access of any kind, no AIHawk run.

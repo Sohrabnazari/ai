@@ -270,6 +270,7 @@ class FitScoreTests(unittest.TestCase):
 
     def test_total_must_match(self):
         self.fit["total"] = 99.0
+        self.fit["approval"]["content_hash"] = cr.fit_content_hash(self.fit)
         self.assertTrue(has(cr.validate_fit_score(self.fit, self.rubric), "total must equal"))
 
     def test_positive_score_needs_evidence_and_valid_refs(self):
@@ -315,8 +316,8 @@ class ApplicationTests(unittest.TestCase):
         self.t0 = datetime(2026, 12, 2, 9, 0, tzinfo=timezone.utc)
 
     def ready_app(self):
-        app = ap.new_application("app-x-001", OWNER, "job-x-001", "acme-robotics", self.profile, self.t0)
-        approval = ap.approve_tailoring(self.tailoring, self.profile, OWNER, self.t0)
+        app = ap.new_application("app-x-001", OWNER, "job-acme-001", "acme-robotics", self.profile, self.t0)
+        approval = ap.approve_tailoring(self.tailoring, self.profile, "synthetic-reviewer", self.t0)
         return ap.transition(app, "ready", "human", OWNER, self.t0, profile=self.profile, tailoring=self.tailoring,
                              approval=approval)
 
@@ -326,7 +327,7 @@ class ApplicationTests(unittest.TestCase):
 
     def test_full_lifecycle(self):
         app = self.ready_app()
-        att = {"attested_by": OWNER, "attested_at": self.t0.isoformat(), "channel": "manual_email"}
+        att = {"attested_by": OWNER, "application_id": "app-x-001", "attested_at": self.t0.isoformat(), "channel": "manual_email"}
         app = ap.transition(app, "submitted_by_human", "human", OWNER, self.t0 + timedelta(hours=1), attestation=att)
         app = ap.transition(app, "interview", "human", OWNER, self.t0 + timedelta(days=3))
         app = ap.transition(app, "closed", "human", OWNER, self.t0 + timedelta(days=9), closed_reason="offer_declined")
@@ -335,13 +336,13 @@ class ApplicationTests(unittest.TestCase):
 
     def test_tool_cannot_set_submitted_state(self):
         app = self.ready_app()
-        att = {"attested_by": OWNER, "attested_at": self.t0.isoformat(), "channel": "manual_email"}
+        att = {"attested_by": OWNER, "application_id": "app-x-001", "attested_at": self.t0.isoformat(), "channel": "manual_email"}
         with self.assertRaises(ap.ApplicationError):
             ap.transition(app, "submitted_by_human", "tool", "pipeline-tool", self.t0, attestation=att)
         for state in ("interview", "ready"):
             with self.assertRaises(ap.ApplicationError):
                 ap.transition(self.ready_app() if state == "interview" else
-                              ap.new_application("app-y-001", OWNER, "job-x-001", "acme-robotics", self.profile, self.t0),
+                              ap.new_application("app-y-001", OWNER, "job-acme-001", "acme-robotics", self.profile, self.t0),
                               state, "tool", "pipeline-tool", self.t0)
 
     def test_hand_edited_tool_submission_rejected(self):
@@ -390,7 +391,7 @@ class ApplicationTests(unittest.TestCase):
         app["state"] = "ready"
         self.assertTrue(has(ap.validate_application(app), "not allowed"))
         with self.assertRaises(ap.ApplicationError):
-            ap.transition(ap.new_application("app-z-001", OWNER, "job-x-001", "acme-robotics", self.profile, self.t0),
+            ap.transition(ap.new_application("app-z-001", OWNER, "job-acme-001", "acme-robotics", self.profile, self.t0),
                           "interview", "human", OWNER, self.t0)
 
     def test_state_must_match_history_and_unknown_fields(self):
@@ -426,10 +427,10 @@ class ApplicationTests(unittest.TestCase):
         self.assertTrue(has(ap.validate_application(app), "application_id"))
 
     def test_ready_requires_approval_bound_to_content(self):
-        app = ap.new_application("app-q-001", OWNER, "job-x-001", "acme-robotics", self.profile, self.t0)
+        app = ap.new_application("app-q-001", OWNER, "job-acme-001", "acme-robotics", self.profile, self.t0)
         with self.assertRaises(ap.ApplicationError):
             ap.transition(app, "ready", "human", OWNER, self.t0)
-        stale = ap.approve_tailoring(self.tailoring, self.profile, OWNER, self.t0)
+        stale = ap.approve_tailoring(self.tailoring, self.profile, "synthetic-reviewer", self.t0)
         edited = copy.deepcopy(self.tailoring)
         edited["skills"] = ["python"]
         with self.assertRaises(ap.ApplicationError):
@@ -609,13 +610,15 @@ class SafetyTests(unittest.TestCase):
 
     def test_cli_runs_on_fixtures(self):
         self.assertEqual(cr.main([str(FIX / "company-research.synthetic.json"), "--now", "2026-12-06T12:00:00Z"]), 0)
-        self.assertEqual(ap.main([str(FIX / "application.synthetic.json"), "--now", "2026-12-06T12:00:00Z"]), 0)
+        self.assertEqual(ap.main([str(FIX / "application.synthetic.json"), "--now", "2026-12-06T12:00:00Z",
+                                  "--tailoring", str(FIX / "cv-tailoring.synthetic.json"),
+                                  "--profile", str(FIX / "verified-profile.synthetic.json")]), 0)
         self.assertEqual(ap.main([str(FIX / "cv-tailoring.synthetic.json"), "--profile",
                                   str(FIX / "verified-profile.synthetic.json")]), 0)
         self.assertEqual(ap.main([str(FIX / "interview-prep.synthetic.json"), "--story-bank",
                                   str(FIX / "story-bank.synthetic.json")]), 0)
         self.assertEqual(cr.main([str(FIX / "fit-score.synthetic.json"), "--rubric", str(FIX / "fit-rubric.synthetic.json"),
-                                  "--now", "2026-12-06T12:00:00Z"]), 0)
+                                  "--research", str(FIX / "company-research.synthetic.json"), "--now", "2026-12-06T12:00:00Z"]), 0)
 
 
 if __name__ == "__main__":

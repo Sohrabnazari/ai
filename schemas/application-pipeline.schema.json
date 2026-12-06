@@ -151,11 +151,15 @@
           "additionalProperties": false,
           "required": [
             "attested_by",
+            "application_id",
             "attested_at",
             "channel"
           ],
           "properties": {
             "attested_by": {
+              "$ref": "#/$defs/id"
+            },
+            "application_id": {
               "$ref": "#/$defs/id"
             },
             "attested_at": {
@@ -374,6 +378,7 @@
         "live_evidence",
         "record_type",
         "proposal_id",
+        "created_at",
         "profile_sha256",
         "job_ref",
         "skills",
@@ -394,6 +399,9 @@
         },
         "proposal_id": {
           "$ref": "#/$defs/id"
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
         },
         "profile_sha256": {
           "$ref": "#/$defs/sha256"

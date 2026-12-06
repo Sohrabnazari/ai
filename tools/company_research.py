@@ -20,14 +20,17 @@ import sys
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
+from functools import wraps
 from typing import Any
+from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.actor_ids import is_reserved_actor
 from tools.content_proposal import (  # noqa: E402
     _validate_evidence, evidence_problems, is_id, require_now, strict_ts,
 )
 from tools.personal_visibility_v4_v11_v14 import (  # noqa: E402
-    SAFETY, _common, _http_url, _keys, _nonempty, _obj,
+    CLOCK_SKEW, SAFETY, _common, _http_url, _keys, _nonempty, _obj,
 )
 
 SINGLE_FIELDS = ("legal_name", "website", "industry", "headcount_band", "headquarters", "funding_stage")
@@ -40,16 +43,18 @@ CONFUSABLES = str.maketrans({
     "і": "i", "ѕ": "s", "ј": "j", "ο": "o", "α": "a", "ρ": "p", "ι": "i",
     "ν": "v", "ı": "i",
 })
-DOMAIN_RE = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]", re.ASCII)
+DOMAIN_RE = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}", re.ASCII)
+LEGAL_FORM_CANON = {"incorporated": "inc", "corporation": "corp", "limited": "ltd"}
 
 RESEARCH_KEYS = {"record_type", "company_id", "facts", "evidence"}
 FACT_KEYS = {"field", "value", "evidence_refs"}
 OBS_KEYS = {"record_type", "observations"}
 OBS_ITEM_KEYS = {"source_id", "ref", "name", "domain"}
-RUBRIC_KEYS = {"record_type", "rubric_id", "criteria"}
+RUBRIC_KEYS = {"record_type", "rubric_id", "owner", "criteria"}
 RUBRIC_CRIT_KEYS = {"criterion_id", "weight", "description"}
 FIT_KEYS = {"record_type", "fit_id", "job_ref", "company_id", "rubric_id", "rubric_sha256", "criteria",
-            "evidence", "total", "decision_authority"}
+            "evidence", "total", "decision_authority", "decider", "approval"}
+FIT_APPROVAL_KEYS = {"approved_by", "approver_type", "approved_at", "content_hash"}
 FIT_CRIT_KEYS = {"criterion_id", "weight", "score", "rationale", "evidence_refs"}
 
 
@@ -62,12 +67,62 @@ def canonical_hash(doc: Any) -> str:
     return hashlib.sha256(blob.encode("ascii")).hexdigest()
 
 
+def _guard_list(fn):
+    """Validators return problems, never raw TypeError/AttributeError on malformed input."""
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except (TypeError, AttributeError, KeyError, IndexError) as error:
+            return [f"malformed document: {type(error).__name__}"]
+    return wrapper
+
+
+def _guard_raise(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except (TypeError, AttributeError, KeyError, IndexError) as error:
+            raise CompanyError(f"malformed input: {type(error).__name__}") from error
+    return wrapper
+
+
 def _hidden_chars(text: str) -> bool:
     return any(unicodedata.category(ch) in {"Cc", "Cf", "Co", "Cs"} for ch in text)
 
 
 # ------------------------------------------------------------ company research
 
+def _evidence_hosts(items: Any) -> dict[str, str]:
+    hosts: dict[str, str] = {}
+    for item in items if isinstance(items, list) else []:
+        source = item.get("source") if isinstance(item, dict) else None
+        if isinstance(source, dict) and source.get("kind") == "url" and isinstance(item.get("evidence_id"), str):
+            try:
+                host = urlparse(source.get("url") or "").hostname
+            except ValueError:
+                host = None
+            if host:
+                hosts[item["evidence_id"]] = host
+    return hosts
+
+
+def _company_domain(facts: list[Any]) -> str | None:
+    for fact in facts:
+        if isinstance(fact, dict) and fact.get("field") == "website" and isinstance(fact.get("value"), str):
+            try:
+                return urlparse(fact["value"]).hostname
+            except ValueError:
+                return None
+    return None
+
+
+def _host_matches(host: str | None, domain: str) -> bool:
+    return bool(host) and (host == domain or host.endswith("." + domain))
+
+
+@_guard_list
 def validate_company_research(doc: Any, now: datetime | None = None) -> list[str]:
     errors: list[str] = []
     doc = _common(doc, RESEARCH_KEYS, errors)
@@ -86,6 +141,8 @@ def validate_company_research(doc: Any, now: datetime | None = None) -> list[str
     seen: set[tuple[str, str]] = set()
     singles: set[str] = set()
     fields: set[str] = set()
+    hosts = _evidence_hosts(doc.get("evidence"))
+    domain = _company_domain(facts)
     for index, raw in enumerate(facts):
         path = f"facts[{index}]"
         fact = _obj(raw, path, errors)
@@ -120,6 +177,12 @@ def validate_company_research(doc: Any, now: datetime | None = None) -> list[str
                 errors.append(f"{path}.evidence_refs cites nonexistent evidence {ref!r}")
             else:
                 cited.add(ref)
+        if domain and not any(_host_matches(hosts.get(r), domain) for r in refs if isinstance(r, str)):
+            errors.append(f"{path}: unsupported fact, no cited evidence has a source url on the company domain {domain}")
+    if "website" not in fields:
+        errors.append("facts must include a website fact (it defines the company domain evidence must come from)")
+    elif domain is None:
+        errors.append("website fact has no usable host")
     if "legal_name" not in fields:
         errors.append("facts must include a legal_name fact")
     for eid in sorted(evidence_ids - cited):
@@ -141,6 +204,16 @@ def normalize_company_name(name: str) -> str:
     return " ".join(tokens)
 
 
+def legal_forms(name: str) -> tuple[str, ...]:
+    """Trailing legal-form tokens that normalize_company_name drops, canonicalised and sorted."""
+    text = re.sub(r"[^\w\s]|_", " ", unicodedata.normalize("NFKC", name).casefold())
+    tokens, forms = text.split(), []
+    while len(tokens) > 1 and tokens[-1] in LEGAL_SUFFIXES:
+        last = tokens.pop()
+        forms.append(LEGAL_FORM_CANON.get(last, last))
+    return tuple(sorted(forms))
+
+
 def _suspect(normalized: str) -> bool:
     """Latin letters mixed with letters of another script: a lookalike attempt, never auto-merged."""
     scripts = {unicodedata.name(ch, "?").split()[0] for ch in normalized if ch.isalpha()}
@@ -151,6 +224,7 @@ def _skeleton(normalized: str) -> str:
     return normalized.translate(CONFUSABLES)
 
 
+@_guard_list
 def validate_observations(doc: Any) -> list[str]:
     errors: list[str] = []
     doc = _common(doc, OBS_KEYS, errors)
@@ -192,10 +266,11 @@ def validate_observations(doc: Any) -> list[str]:
     return errors
 
 
+@_guard_raise
 def deduplicate_companies(doc: Any) -> dict[str, Any]:
     """Cluster observations across sources.
 
-    Two observations merge only when normalised name AND domain are both present and equal.
+    Two observations merge only when normalised name, legal form and domain are all present/equal.
     Every other similarity (name only, domain only, lookalike) is reported as an ambiguity and
     never merged. Output is deterministic and independent of input order.
     """
@@ -206,7 +281,8 @@ def deduplicate_companies(doc: Any) -> dict[str, Any]:
     for item in doc["observations"]:
         norm = normalize_company_name(item["name"])
         recs.append({"key": f"{item['source_id']}/{item['ref']}", "name": item["name"], "norm": norm,
-                     "domain": item.get("domain"), "suspect": _suspect(norm), "skeleton": _skeleton(norm)})
+                     "domain": item.get("domain"), "suspect": _suspect(norm), "skeleton": _skeleton(norm),
+                     "forms": legal_forms(item["name"])})
     recs.sort(key=lambda r: r["key"])
     parent = list(range(len(recs)))
 
@@ -225,7 +301,10 @@ def deduplicate_companies(doc: Any) -> dict[str, Any]:
                     pairs.append((i, j, "lookalike_name"))
             elif a["norm"] == b["norm"]:
                 if a["domain"] and a["domain"] == b["domain"]:
-                    parent[find(i)] = find(j)
+                    if a["forms"] == b["forms"]:
+                        parent[find(i)] = find(j)
+                    else:
+                        pairs.append((i, j, "different_legal_form"))
                 elif a["domain"] and b["domain"]:
                     pairs.append((i, j, "same_name_different_domain"))
                 else:
@@ -264,6 +343,7 @@ def rubric_hash(rubric: dict[str, Any]) -> str:
     return canonical_hash(rubric)
 
 
+@_guard_list
 def validate_rubric(doc: Any) -> list[str]:
     errors: list[str] = []
     doc = _common(doc, RUBRIC_KEYS, errors)
@@ -273,6 +353,8 @@ def validate_rubric(doc: Any) -> list[str]:
         errors.append("record_type must be 'fit_rubric'")
     if not is_id(doc.get("rubric_id")):
         errors.append("rubric_id must be a canonical lowercase ascii id")
+    if not is_id(doc.get("owner")) or is_reserved_actor(doc.get("owner")):
+        errors.append("owner must be a canonical, non-reserved human id (who owns this rubric)")
     crits = doc.get("criteria")
     if not isinstance(crits, list) or not crits:
         errors.append("criteria must be a non-empty list")
@@ -308,8 +390,17 @@ def weighted_total(criteria: list[dict[str, Any]]) -> float:
     return round(sum(c["weight"] * c["score"] for c in criteria) / 100, 1)
 
 
-def validate_fit_score(doc: Any, rubric: Any, now: datetime | None = None) -> list[str]:
-    """A fit score is explainable only against the exact rubric it names; it may not add, drop or reweight criteria."""
+def fit_content_hash(doc: dict[str, Any]) -> str:
+    return canonical_hash({k: v for k, v in doc.items() if k != "approval"})
+
+
+@_guard_list
+def validate_fit_score(doc: Any, rubric: Any, now: datetime | None = None, research: Any = None) -> list[str]:
+    """A fit score is explainable only against the exact rubric it names; it may not add, drop or reweight criteria.
+
+    rubric_sha256 only proves the score was made against the rubric supplied here; it cannot prove that
+    rubric is the owner's genuine one. If research is supplied, company_id must match its company_id.
+    """
     errors: list[str] = []
     rubric_errors = validate_rubric(rubric)
     if rubric_errors:
@@ -324,6 +415,26 @@ def validate_fit_score(doc: Any, rubric: Any, now: datetime | None = None) -> li
             errors.append(f"{key} must be a canonical lowercase ascii id")
     if doc.get("decision_authority") != "human":
         errors.append("decision_authority must be 'human': a score is a suggestion, never a decision")
+    decider = doc.get("decider")
+    if not is_id(decider) or is_reserved_actor(decider):
+        errors.append("decider must be a canonical, non-reserved human id")
+    if research is not None:
+        if not isinstance(research, dict) or research.get("company_id") != doc.get("company_id"):
+            errors.append("company_id does not match the company research record")
+    approval = _obj(doc.get("approval"), "approval", errors) if "approval" in doc else None
+    if approval is None:
+        errors.append("approval by the decider is required")
+    else:
+        _keys(approval, FIT_APPROVAL_KEYS, "approval", errors)
+        if approval.get("approver_type") != "human" or approval.get("approved_by") != decider:
+            errors.append("approval must be a human approval by the decider")
+        if approval.get("content_hash") != fit_content_hash(doc):
+            errors.append("approval content_hash does not match this fit score")
+        when = strict_ts(approval.get("approved_at"))
+        if when is None:
+            errors.append("approval.approved_at must be a strict timestamp")
+        elif now is not None and when - now > CLOCK_SKEW:
+            errors.append("approval.approved_at is in the future")
     if doc.get("rubric_id") != rubric["rubric_id"]:
         errors.append("rubric_id does not match the supplied rubric")
     if doc.get("rubric_sha256") != rubric_hash(rubric):
@@ -382,12 +493,20 @@ def validate_fit_score(doc: Any, rubric: Any, now: datetime | None = None) -> li
     return errors
 
 
+@_guard_raise
 def build_fit_score(rubric: dict[str, Any], assessments: dict[str, dict[str, Any]], evidence: list[dict[str, Any]],
-                    fit_id: str, job_ref: str, company_id: str) -> dict[str, Any]:
-    """Compose a fit score from a rubric. Assessments for unlisted criteria are refused, not ignored."""
+                    fit_id: str, job_ref: str, company_id: str, decider: str, now: datetime) -> dict[str, Any]:
+    """Compose a fit score from a rubric and record the named human decider's approval.
+
+    The tool cannot authenticate the decider; it refuses reserved tool ids. Assessments for unlisted
+    criteria are refused, not ignored.
+    """
+    require_now(now, CompanyError)
     errors = validate_rubric(rubric)
     if errors:
         raise CompanyError("rubric invalid: " + "; ".join(errors))
+    if not is_id(decider) or is_reserved_actor(decider):
+        raise CompanyError("decider must be a canonical, non-reserved human id")
     weights = {c["criterion_id"]: c["weight"] for c in rubric["criteria"]}
     extra = sorted(set(assessments) - set(weights))
     if extra:
@@ -400,7 +519,9 @@ def build_fit_score(rubric: dict[str, Any], assessments: dict[str, dict[str, Any
     doc = {"schema_version": "1.0", "synthetic": True, "live_evidence": False, "record_type": "fit_score",
            "fit_id": fit_id, "job_ref": job_ref, "company_id": company_id, "rubric_id": rubric["rubric_id"],
            "rubric_sha256": rubric_hash(rubric), "criteria": criteria, "evidence": evidence,
-           "decision_authority": "human", "total": weighted_total(criteria)}
+           "decision_authority": "human", "decider": decider, "total": weighted_total(criteria)}
+    doc["approval"] = {"approved_by": decider, "approver_type": "human", "approved_at": now.isoformat(),
+                       "content_hash": fit_content_hash(doc)}
     problems = validate_fit_score(doc, rubric)
     if problems:
         raise CompanyError("fit score invalid: " + "; ".join(problems))
@@ -411,6 +532,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path")
     parser.add_argument("--rubric", help="rubric JSON, required for fit_score documents")
+    parser.add_argument("--research", help="company research JSON; fit_score company_id must match it")
     parser.add_argument("--now", help="strict ISO timestamp (default: current UTC)")
     args = parser.parse_args(argv)
     now = strict_ts(args.now) if args.now else datetime.now(timezone.utc)
@@ -425,7 +547,8 @@ def main(argv: list[str] | None = None) -> int:
     elif kind == "fit_rubric":
         errors = validate_rubric(doc)
     elif kind == "fit_score" and args.rubric:
-        errors = validate_fit_score(doc, json.loads(Path(args.rubric).read_text(encoding="utf-8")), now)
+        errors = validate_fit_score(doc, json.loads(Path(args.rubric).read_text(encoding="utf-8")), now,
+                                    json.loads(Path(args.research).read_text(encoding="utf-8")) if args.research else None)
     else:
         errors = ["unknown record_type, or fit_score without --rubric"]
     for err in errors:

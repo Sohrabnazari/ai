@@ -7,7 +7,7 @@
   "job_ref": "job-acme-001",
   "company_id": "acme-robotics",
   "rubric_id": "rubric-platform-eng-v1",
-  "rubric_sha256": "9479f8a82bfd84f6ba79e757f9f24b03cb3c86168614677ba0a4a61cf9fee8fa",
+  "rubric_sha256": "548faf3832a9387c652179ec8e1a584f8202cd80478b73ac7dbe4a139251b55b",
   "criteria": [
     {
       "criterion_id": "core-skills",
@@ -39,13 +39,20 @@
     {
       "evidence_id": "ev-job",
       "source": {
-        "kind": "user_provided",
-        "description": "synthetic note 3"
+        "kind": "url",
+        "url": "https://acme-robotics.example/page-3"
       },
       "retrieved_at": "2026-12-01T09:00:00Z",
       "sha256": "0000000000000000000000000000000000000000000000000000000000000003"
     }
   ],
   "decision_authority": "human",
-  "total": 58.0
+  "decider": "synthetic-owner",
+  "total": 58.0,
+  "approval": {
+    "approved_by": "synthetic-owner",
+    "approver_type": "human",
+    "approved_at": "2026-12-05T09:00:00+00:00",
+    "content_hash": "be6124bc5925defea77d04d0041b642ec3b885b2806b96b1d2edac047bc0de13"
+  }
 }

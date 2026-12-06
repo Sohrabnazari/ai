@@ -4,6 +4,7 @@
   "live_evidence": false,
   "record_type": "fit_rubric",
   "rubric_id": "rubric-platform-eng-v1",
+  "owner": "synthetic-owner",
   "criteria": [
     {
       "criterion_id": "core-skills",

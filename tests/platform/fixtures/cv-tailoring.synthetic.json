@@ -4,6 +4,7 @@
   "live_evidence": false,
   "record_type": "cv_tailoring",
   "proposal_id": "tailor-acme-001",
+  "created_at": "2026-12-02T08:00:00Z",
   "profile_sha256": "3914cc549a14e5dd0686f44d8047fb7f54ca3b73fe372321e4df10eeb3fc48e1",
   "job_ref": "job-acme-001",
   "skills": [
@@ -19,7 +20,7 @@
         {
           "bullet_id": "b-deploy",
           "op": "reword",
-          "text": "Reduced deployment time across 12 services from 40 minutes to 8 minutes"
+          "text": "Reduced deployment time from 40 minutes to 8 minutes over 12 services"
         },
         {
           "bullet_id": "b-mentor",
