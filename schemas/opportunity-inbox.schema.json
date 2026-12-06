@@ -23,7 +23,8 @@
     },
     "freshness_window_days": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 3650
     },
     "sources": {
       "type": "array",

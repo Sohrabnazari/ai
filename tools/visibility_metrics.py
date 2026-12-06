@@ -87,7 +87,8 @@ def _scope(scope: Any) -> dict[str, Any]:
     if lo is not None and hi is not None and strict_ts(lo) > strict_ts(hi):
         raise MetricsError("scope from is after to")
     fams = scope.get("families")
-    if fams is not None and (not isinstance(fams, list) or not fams or set(fams) - set(RECORD_FAMILIES)):
+    if fams is not None and (not isinstance(fams, list) or not fams
+                             or not all(isinstance(f, str) and f in RECORD_FAMILIES for f in fams)):
         raise MetricsError("scope families must be a non-empty subset of the known families")
     return {"from": lo, "to": hi, "families": sorted(fams) if fams else None}
 
@@ -123,6 +124,14 @@ def compute_metrics(doc: Any, generated_at: datetime, scope: dict[str, Any] | No
             "metrics": metrics, "safety": dict(SAFETY)}
 
 
+def _canon(value: Any) -> str:
+    """Canonical JSON text, so True != 1 and 2.0 != 2 when comparing reports."""
+    try:
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    except (TypeError, ValueError) as exc:
+        raise MetricsError(f"report is not canonical JSON: {exc}") from exc
+
+
 def verify_report(report: Any, doc: Any) -> None:
     """Refuse a stored report whose totals, scope, formula or timestamps disagree with recomputation."""
     if not isinstance(report, dict):
@@ -140,8 +149,8 @@ def verify_report(report: Any, doc: Any) -> None:
         if not isinstance(m, dict) or set(m) - METRIC_KEYS:
             raise MetricsError("report metric has unknown keys or wrong shape")
     expected = compute_metrics(doc, stamp, report.get("scope"))
-    if report != expected:
-        diffs = [e["name"] for e, s in zip(expected["metrics"], stored_metrics) if e != s]
+    if _canon(report) != _canon(expected):
+        diffs = [e["name"] for e, s in zip(expected["metrics"], stored_metrics) if _canon(e) != _canon(s)]
         if len(stored_metrics) != len(expected["metrics"]):
             diffs.append("metric count")
         raise MetricsError(f"stored summary disagrees with recomputation from records: {diffs or ['envelope']}")

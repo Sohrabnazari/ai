@@ -16,7 +16,8 @@ import argparse
 import copy
 import json
 import sys
-from datetime import date, datetime, timedelta
+import re
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -38,8 +39,11 @@ class PlanningError(ValueError):
     pass
 
 
+DAY_RE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
+
+
 def _day(value: Any) -> date | None:
-    if not isinstance(value, str) or len(value) != 10 or not value.isascii():
+    if not isinstance(value, str) or DAY_RE.fullmatch(value) is None:
         return None
     try:
         return date.fromisoformat(value)
@@ -61,11 +65,22 @@ def approved_source(item: dict[str, Any], now: datetime | None = None) -> tuple[
     return True, ""
 
 
+def _source_floor(item: dict[str, Any]) -> date | None:
+    """Earliest date a journal entry may cite this source: the later of retrieval and approval."""
+    stamps = [strict_ts(item.get("source_retrieved_at")), strict_ts((item.get("human_approval") or {}).get("approved_at"))
+              if isinstance(item.get("human_approval"), dict) else None]
+    stamps = [t.astimezone(timezone.utc) for t in stamps if t is not None]
+    return max(stamps).date() if stamps else None
+
+
 def validate_plan(doc: Any, now: datetime | None = None) -> list[str]:
     errors: list[str] = []
     doc = _common(doc, DOC_KEYS, errors)
     if doc is None:
         return errors
+    if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
+        errors.append("a timezone-aware now is required to check approvals and journal dates")
+        now = None
     week = _day(doc.get("week_start"))
     if week is None:
         errors.append("week_start must be an ISO date")
@@ -142,7 +157,7 @@ def validate_plan(doc: Any, now: datetime | None = None) -> list[str]:
         errors.append("journal must be a list")
         journal = []
     entry_ids: set[str] = set()
-    plan_exact = {p.get("plan_item_id") for p in plan if isinstance(p, dict)}
+    plan_by_id = {p["plan_item_id"]: p for p in plan if isinstance(p, dict) and isinstance(p.get("plan_item_id"), str)}
     for i, raw in enumerate(journal):
         path = f"journal[{i}]"
         entry = _obj(raw, path, errors)
@@ -159,24 +174,33 @@ def validate_plan(doc: Any, now: datetime | None = None) -> list[str]:
         d = _day(entry.get("date"))
         if d is None:
             errors.append(f"{path}.date must be an ISO date")
-        elif now is not None and d > now.date() + timedelta(days=1):
-            errors.append(f"{path}.date is in the future")
+        elif now is not None and d > now.astimezone(timezone.utc).date():
+            errors.append(f"{path}.date is in the future (UTC)")
         if not _nonempty(entry.get("text")):
             errors.append(f"{path}.text required")
         src = _obj(entry.get("source"), f"{path}.source", errors)
         if src is not None:
             _keys(src, JOURNAL_SOURCE_KEYS, f"{path}.source", errors)
+            ref = src.get("ref")
+            found = None
             if src.get("kind") == "plan_item":
-                if src.get("ref") not in plan_exact:
+                plan_item = plan_by_id.get(ref) if isinstance(ref, str) else None
+                if plan_item is None:
                     errors.append(f"{path}.source.ref does not match any plan item exactly")
+                else:
+                    found = sources.get(plan_item.get("source_item_id")) if isinstance(plan_item.get("source_item_id"), str) else None
             elif src.get("kind") == "source_item":
-                found = sources.get(src.get("ref")) if isinstance(src.get("ref"), str) else None
+                found = sources.get(ref) if isinstance(ref, str) else None
                 if found is None:
                     errors.append(f"{path}.source.ref does not match any source item exactly")
                 elif not approved_source(found, now)[0]:
                     errors.append(f"{path}.source.ref names a source item that is not human-approved")
+                    found = None
             else:
                 errors.append(f"{path}.source.kind must be plan_item or source_item")
+            floor = _source_floor(found) if found is not None else None
+            if floor is not None and d is not None and d < floor:
+                errors.append(f"{path}.date is before its source was retrieved or approved ({floor.isoformat()})")
     return errors
 
 
@@ -203,7 +227,11 @@ def build_weekly_plan(doc: Any, now: datetime) -> dict[str, Any]:
 def add_plan_item(doc: Any, plan_item_id: str, source_item_id: str, day: str, activity: str, now: datetime) -> dict[str, Any]:
     """Return a copy with one new plan item; refused unless its source item is human-approved."""
     require_now(now, PlanningError)
+    if not isinstance(doc, dict):
+        raise PlanningError("plan document must be an object")
     result = copy.deepcopy(doc)
+    if not isinstance(result.get("plan_items", []), list):
+        raise PlanningError("plan_items must be a list")
     result.setdefault("plan_items", []).append(
         {"plan_item_id": plan_item_id, "source_item_id": source_item_id, "day": day, "activity": activity})
     errors = validate_plan(result, now)

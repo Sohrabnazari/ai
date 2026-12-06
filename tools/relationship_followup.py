@@ -60,7 +60,7 @@ def consent_current(rel: Any, now: datetime) -> tuple[bool, str]:
     recorded, expires = strict_ts(consent.get("recorded_at")), strict_ts(consent.get("expires_at"))
     if recorded is None or expires is None:
         return False, "consent needs strict recorded_at and expires_at"
-    if recorded - now > CLOCK_SKEW:
+    if recorded > now:
         return False, "consent recorded_at is in the future"
     if now >= expires:
         return False, "consent expired"
@@ -151,18 +151,22 @@ def validate_followups(doc: Any) -> list[str]:
     return errors
 
 
-def _valid_approval(ref: str, fu: dict[str, Any], now: datetime) -> tuple[dict[str, Any] | None, str]:
-    current = followup_hash(ref, fu)
+def _valid_approval(rel: dict[str, Any], fu: dict[str, Any], now: datetime) -> tuple[dict[str, Any] | None, str]:
+    """A rejection of the current hash is sticky: it blocks even after its own expiry."""
+    current = followup_hash(rel["contact_ref"], fu)
     matching = [a for a in fu.get("approvals", []) if a.get("content_hash") == current]
     if not matching:
         return None, "no approval bound to the current content hash" if fu.get("approvals") else "no approval recorded"
-    live = [a for a in matching if now < strict_ts(a["expires_at"])]
-    if any(a["decision"] == "rejected" for a in live):
+    if any(a["decision"] == "rejected" for a in matching):
         return None, "a reviewer rejected this exact content"
-    for a in sorted(live, key=lambda a: a["approved_at"]):
-        if a["decision"] == "approved" and strict_ts(a["approved_at"]) - now <= CLOCK_SKEW:
+    recorded = strict_ts(rel["consent"].get("recorded_at"))
+    for a in sorted((a for a in matching if now < strict_ts(a["expires_at"])), key=lambda a: a["approved_at"]):
+        start = strict_ts(a["approved_at"])
+        if recorded is not None and start < recorded:
+            continue
+        if start - now <= CLOCK_SKEW:
             return a, ""
-    return None, "approval expired or not yet valid"
+    return None, "approval expired, not yet valid or older than the consent record"
 
 
 def evaluate_followups(doc: Any, now: datetime) -> dict[str, Any]:
@@ -182,7 +186,7 @@ def evaluate_followups(doc: Any, now: datetime) -> dict[str, Any]:
             elif not ok:
                 entry.update(effective_state="blocked", blocked_reason=why)
             else:
-                approval, reason = _valid_approval(rel["contact_ref"], fu, now)
+                approval, reason = _valid_approval(rel, fu, now)
                 if approval is None:
                     entry.update(effective_state="draft_awaiting_approval", blocked_reason=reason)
                 else:
@@ -229,7 +233,7 @@ def approve_followup(doc: Any, contact_ref: str, followup_id: str, reviewer: str
     errors = validate_followups(doc)
     if errors:
         raise FollowupError("; ".join(errors))
-    if not timedelta(0) < ttl <= MAX_TTL:
+    if not isinstance(ttl, timedelta) or not timedelta(0) < ttl <= MAX_TTL:
         raise FollowupError("ttl must be positive and within 30 days")
     result = copy.deepcopy(doc)
     rel, fu = _find(result, contact_ref, followup_id)
@@ -240,6 +244,9 @@ def approve_followup(doc: Any, contact_ref: str, followup_id: str, reviewer: str
         raise FollowupError("a rejected follow-up cannot be approved")
     if not is_id(reviewer) or alias(reviewer) == alias(fu["author"]):
         raise FollowupError("reviewer must be a canonical id distinct from the author")
+    if any(a.get("decision") == "rejected" and a.get("content_hash") == followup_hash(contact_ref, fu)
+           for a in fu.get("approvals", [])):
+        raise FollowupError("a reviewer rejected this exact content")
     fu.setdefault("approvals", []).append({
         "reviewer": reviewer, "decision": "approved", "approved_at": now.isoformat(),
         "expires_at": (now + ttl).isoformat(), "content_hash": followup_hash(contact_ref, fu)})
@@ -259,7 +266,7 @@ def mark_ready(doc: Any, contact_ref: str, followup_id: str, now: datetime) -> d
         raise FollowupError(f"cannot mark ready: {why}")
     if fu["state"] == "rejected":
         raise FollowupError("a rejected follow-up cannot be marked ready")
-    approval, reason = _valid_approval(contact_ref, fu, now)
+    approval, reason = _valid_approval(rel, fu, now)
     if approval is None:
         raise FollowupError(f"cannot mark ready: {reason}")
     fu["state"] = "ready_for_human_send"

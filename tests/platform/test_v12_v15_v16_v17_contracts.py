@@ -454,5 +454,151 @@ class CliAndSafetyTests(unittest.TestCase):
                                              "--week-start", "2026-12-07", "--now", "2026-12-06T12:00:00Z"]), 0)
 
 
+class ReviewFixTests(unittest.TestCase):
+    def test_v12_rejection_is_sticky_after_expiry_and_sibling_approval(self):
+        doc = load("relationship-followup.synthetic.json")
+        approved = rf.approve_followup(doc, "synthetic-contact-001", "followup-001", "synthetic-reviewer", NOW)
+        fu = approved["relationships"][0]["followups"][0]
+        digest = rf.followup_hash("synthetic-contact-001", fu)
+        fu["approvals"].insert(0, {"reviewer": "other-reviewer", "decision": "rejected",
+                                   "approved_at": "2026-12-03T12:00:00+00:00", "expires_at": "2026-12-04T12:00:00+00:00",
+                                   "content_hash": digest})
+        out = {f["followup_id"]: f for f in rf.evaluate_followups(approved, NOW)["followups"]}
+        self.assertNotEqual(out["followup-001"]["effective_state"], "ready_for_human_send")
+        with self.assertRaises(rf.FollowupError):
+            rf.mark_ready(approved, "synthetic-contact-001", "followup-001", NOW)
+
+    def test_v12_approval_before_consent_and_future_consent(self):
+        doc = load("relationship-followup.synthetic.json")
+        fu = doc["relationships"][0]["followups"][0]
+        fu["approvals"] = [{"reviewer": "synthetic-reviewer", "decision": "approved", "approved_at": "2026-11-19T10:00:00+00:00",
+                            "expires_at": "2026-12-30T10:00:00+00:00",
+                            "content_hash": rf.followup_hash("synthetic-contact-001", fu)}]
+        out = {f["followup_id"]: f for f in rf.evaluate_followups(doc, NOW)["followups"]}
+        self.assertEqual(out["followup-001"]["effective_state"], "draft_awaiting_approval")
+        doc = load("relationship-followup.synthetic.json")
+        doc["relationships"][0]["consent"]["recorded_at"] = "2026-12-06T12:00:30Z"
+        out = {f["followup_id"]: f for f in rf.evaluate_followups(doc, NOW)["followups"]}
+        self.assertEqual(out["followup-001"]["effective_state"], "blocked")
+
+    def test_v12_non_timedelta_ttl(self):
+        doc = load("relationship-followup.synthetic.json")
+        for ttl in (5, "7", None, 1.5):
+            with self.assertRaises(rf.FollowupError):
+                rf.approve_followup(doc, "synthetic-contact-001", "followup-001", "synthetic-reviewer", NOW, ttl)
+
+    def test_v15_journal_not_before_source_dates(self):
+        for src in ({"kind": "source_item", "ref": "event-001"}, {"kind": "plan_item", "ref": "plan-001"}):
+            doc = load("weekly-plan.synthetic.json")
+            doc["journal"][0]["source"] = src
+            doc["journal"][0]["date"] = "2026-12-01"
+            self.assertTrue(wp.validate_plan(doc, NOW), msg=str(src))
+            doc["journal"][0]["date"] = "2026-12-02"
+            self.assertEqual(wp.validate_plan(doc, NOW), [])
+
+    def test_v15_requires_now_and_compares_utc_dates(self):
+        doc = load("weekly-plan.synthetic.json")
+        self.assertTrue(wp.validate_plan(doc))
+        self.assertTrue(wp.validate_plan(doc, datetime(2026, 12, 6)))
+        doc["journal"][0]["date"] = "2026-12-07"
+        self.assertTrue(wp.validate_plan(doc, datetime(2026, 12, 6, 23, 30, tzinfo=timezone.utc)))
+        east = datetime(2026, 12, 7, 8, 0, tzinfo=timezone(timedelta(hours=10)))
+        self.assertTrue(wp.validate_plan(doc, east))
+        doc["journal"][0]["date"] = "2026-12-06"
+        self.assertEqual(wp.validate_plan(doc, east), [])
+
+    def test_v15_week_start_must_be_plain_iso_date(self):
+        doc = load("weekly-plan.synthetic.json")
+        doc["week_start"] = "2026-W50-1"
+        self.assertTrue(wp.validate_plan(doc, NOW))
+
+    def test_v15_unhashable_refs_give_errors_not_exceptions(self):
+        for kind in ("source_item", "plan_item"):
+            doc = load("weekly-plan.synthetic.json")
+            doc["journal"][0]["source"] = {"kind": kind, "ref": []}
+            self.assertTrue(wp.validate_plan(doc, NOW))
+        doc = load("weekly-plan.synthetic.json")
+        doc["plan_items"][0]["source_item_id"] = []
+        self.assertTrue(wp.validate_plan(doc, NOW))
+        doc = load("weekly-plan.synthetic.json")
+        doc["plan_items"][0]["plan_item_id"] = []
+        self.assertTrue(wp.validate_plan(doc, NOW))
+        for bad in (None, [], "x"):
+            with self.assertRaises(wp.PlanningError):
+                wp.add_plan_item(bad, "plan-009", "event-001", "2026-12-09", "x", NOW)
+
+    def test_v16_scope_family_types_and_strict_value_types(self):
+        doc = load("visibility-metrics-records.synthetic.json")
+        for fams in ([[1]], [1], [{}], "content"):
+            with self.assertRaises(vm.MetricsError):
+                vm.compute_metrics(doc, NOW, {"families": fams})
+        doc["records"] = [r for r in doc["records"] if r["family"] != "event"]
+        doc["records"].append({"record_id": "rec-800", "family": "event", "date": "2026-12-01T00:00:00Z", "outcome": "achieved"})
+        for forge in (lambda m: m["numerator"].update(value=True), lambda m: m["denominator"].update(value=1.0),
+                      lambda m: m["numerator"].update(value=1.0)):
+            report = vm.compute_metrics(doc, NOW)
+            forge(next(m for m in report["metrics"] if m["name"].startswith("participation")))
+            with self.assertRaises(vm.MetricsError):
+                vm.verify_report(report, doc)
+
+    def test_v17_bad_urls_and_window_overflow(self):
+        inbox = load("opportunity-inbox.synthetic.json")
+        inbox["sources"][0]["items"][0]["source_url"] = "http://[::1"
+        self.assertTrue(inbox_mod.validate_inbox(inbox))
+        with self.assertRaises(inbox_mod.InboxError):
+            inbox_mod.build_inbox(inbox, NOW)
+        inbox = load("opportunity-inbox.synthetic.json")
+        for days in (10 ** 12, 10 ** 400):
+            inbox["freshness_window_days"] = days
+            self.assertTrue(inbox_mod.validate_inbox(inbox))
+            with self.assertRaises(inbox_mod.InboxError):
+                inbox_mod.build_inbox(inbox, NOW)
+
+    def _same_id(self, url_b, title_b="Synthetic Meetup"):
+        inbox = load("opportunity-inbox.synthetic.json")
+        inbox["sources"][1]["items"][0] = {"item_id": "event-001", "title": title_b, "source_url": url_b,
+                                           "source_retrieved_at": "2026-12-03T09:00:00Z"}
+        return inbox_mod.build_inbox(inbox, NOW)
+
+    def test_v17_url_normalisation(self):
+        built = self._same_id("https://example.invalid/e/1#other")
+        self.assertEqual(len(built["ambiguities"]), 1)
+        for same in ("https://example.invalid:443/e/1", "https://example.invalid//e//1", "HTTPS://Example.Invalid/e/1/"):
+            built = self._same_id(same)
+            self.assertEqual(built["ambiguities"], [], msg=same)
+        built = self._same_id("http://example.invalid/e/1")
+        self.assertEqual(len(built["ambiguities"]), 1)
+
+    def test_v17_fragment_only_difference_between_different_ids_is_not_ambiguous(self):
+        inbox = load("opportunity-inbox.synthetic.json")
+        inbox["sources"][2]["items"] = [
+            {"item_id": "frag-a", "title": "A", "source_url": "https://example.invalid/p#a", "source_retrieved_at": "2026-12-03T09:00:00Z"},
+            {"item_id": "frag-b", "title": "B", "source_url": "https://example.invalid/p#b", "source_retrieved_at": "2026-12-03T09:00:00Z"}]
+        built = inbox_mod.build_inbox(inbox, NOW)
+        self.assertEqual(built["ambiguities"], [])
+
+    def test_v17_output_independent_of_source_order(self):
+        inbox = load("opportunity-inbox.synthetic.json")
+        flipped = copy.deepcopy(inbox)
+        flipped["sources"].reverse()
+        for s in flipped["sources"]:
+            s["items"].reverse()
+        self.assertEqual(inbox_mod.build_inbox(inbox, NOW)["items"], inbox_mod.build_inbox(flipped, NOW)["items"])
+
+    def test_v17_stale_same_id_different_content_is_ambiguous(self):
+        inbox = load("opportunity-inbox.synthetic.json")
+        inbox["sources"][2]["items"].append({"item_id": "event-001", "title": "Old different", "source_url": "https://example.invalid/old",
+                                             "source_retrieved_at": "2026-10-01T09:00:00Z"})
+        built = inbox_mod.build_inbox(inbox, NOW)
+        self.assertNotIn("event-001", [i["item_id"] for i in built["items"]])
+        self.assertEqual([a["normalised_ids"] for a in built["ambiguities"]], [["event-001"]])
+
+    def test_v17_week_start_plain_iso_monday(self):
+        for week in ("2026-W50-1", "20261207", "2026-12-07 "):
+            with self.assertRaises(inbox_mod.InboxError):
+                inbox_mod.build_weekly_report(load("opportunity-inbox.synthetic.json"),
+                                              load("visibility-metrics-records.synthetic.json"), week, NOW)
+
+
 if __name__ == "__main__":
     unittest.main()
