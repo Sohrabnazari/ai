@@ -67,8 +67,8 @@ freshness window (`tools/content_proposal.py`); strict keys and forbidden-state 
   timestamps) and its reviewer must differ from the owner. The attestation carries the application id
   and must fall between the ready approval and the submission event. Validating an application that
   is past draft needs `--tailoring` and `--profile` on the CLI.
-- Tool-like ids (`pipeline-tool`, `new_application`, anything containing tool/bot/system/agent ...)
-  are reserved and refused as human actor, reviewer, owner, decider or story approver.
+- Reserved tool ids (tool, pipeline-tool, pipelinetool, service-account, svc-account, github-actions, ci-runner, bots, agents, tool2, new_application) are matched as whole ids after case and separator folding, and refused as human actor, reviewer, owner, decider or story approver. Ids that only contain such a word (travel-agent) are allowed. This is a denylist, not identity: an unlisted id can still be a tool.
+- The ready approval carries the application id and must not be later than the ready event.
 - Rewording must keep each figure paired, in order, with the same following word. Talking points may
   only reuse words from their cited story, and spelled-out numbers are refused.
 

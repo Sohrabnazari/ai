@@ -41,7 +41,7 @@ class Base(unittest.TestCase):
 
     def ready(self, tailoring=None, reviewer=REVIEWER, at=None):
         tailoring = tailoring or self.tailoring
-        approval = ap.approve_tailoring(tailoring, self.profile, reviewer, at or T0)
+        approval = ap.approve_tailoring(tailoring, self.profile, reviewer, at or T0, "app-x-001")
         return ap.transition(self.draft(), "ready", "human", OWNER, at or T0, profile=self.profile,
                              tailoring=tailoring, approval=approval)
 
@@ -60,7 +60,7 @@ class Item1Binding(Base):
             self.ready(t)
 
     def test_approval_in_future_refused(self):
-        approval = ap.approve_tailoring(self.tailoring, self.profile, REVIEWER, T0 + timedelta(days=5))
+        approval = ap.approve_tailoring(self.tailoring, self.profile, REVIEWER, T0 + timedelta(days=5), "app-x-001")
         with self.assertRaises(ap.ApplicationError):
             ap.transition(self.draft(), "ready", "human", OWNER, T0, profile=self.profile,
                           tailoring=self.tailoring, approval=approval)
@@ -115,7 +115,7 @@ class Item2Attestation(Base):
 
 class Item3Reserved(Base):
     def test_reserved_ids_refused_as_human(self):
-        for rid in ("pipeline-tool", "new_application", "pipeline.tool", "my-bot"):
+        for rid in ("pipeline-tool", "new_application", "pipeline.tool", "bots"):
             with self.subTest(rid=rid):
                 app = copy.deepcopy(self.app)
                 app["state_history"][1]["actor"] = rid
@@ -128,9 +128,9 @@ class Item3Reserved(Base):
         with self.assertRaises(ap.ApplicationError):
             ap.transition(self.draft(), "ready", "human", "pipeline-tool", T0, profile=self.profile,
                           tailoring=self.tailoring,
-                          approval=ap.approve_tailoring(self.tailoring, self.profile, REVIEWER, T0))
+                          approval=ap.approve_tailoring(self.tailoring, self.profile, REVIEWER, T0, "app-x-001"))
         with self.assertRaises(ap.ApplicationError):
-            ap.approve_tailoring(self.tailoring, self.profile, "pipeline-tool", T0)
+            ap.approve_tailoring(self.tailoring, self.profile, "pipeline-tool", T0, "app-x-001")
 
     def test_reviewer_must_differ_from_owner(self):
         with self.assertRaises(ap.ApplicationError):
@@ -337,6 +337,63 @@ class Item10Dedup(Base):
     def test_tld_must_be_alphabetic(self):
         for domain in ("acme.ex4", "acme.123"):
             self.assertTrue(cr.validate_observations(self.obs(("Acme", domain))))
+
+
+class Round3(Base):
+    def test_prep_reversed_figure_pair_refused(self):
+        prep = load("interview-prep.synthetic.json")
+        bank = load("story-bank.synthetic.json")
+        prep["items"][0]["talking_points"][0]["text"] = "Deployment time fell from 8 minutes to 40 minutes"
+        self.assertTrue(has(ap.validate_interview_prep(prep, bank), "figure"))
+        prep["items"][0]["talking_points"][0]["text"] = "Deployment time fell to 8 minutes"
+        self.assertEqual(ap.validate_interview_prep(prep, bank), [])
+
+    def test_approval_after_ready_event_refused(self):
+        app = self.ready()
+        app["ready_approval"]["approved_at"] = (T0 + timedelta(hours=2)).isoformat()
+        self.assertTrue(has(ap.validate_application(app), "after the ready"))
+        fixture = copy.deepcopy(self.app)
+        fixture["ready_approval"]["approved_at"] = "2026-12-03T00:00:00Z"
+        self.assertTrue(has(ap.validate_application(fixture), "after the ready"))
+        approval = ap.approve_tailoring(self.tailoring, self.profile, REVIEWER, T0 + timedelta(hours=1), "app-x-001")
+        with self.assertRaises(ap.ApplicationError):
+            ap.transition(self.draft(), "ready", "human", OWNER, T0, profile=self.profile, tailoring=self.tailoring,
+                          approval=approval)
+
+    def test_reserved_denylist_is_whole_id_only(self):
+        from tools.actor_ids import is_reserved_actor
+        for rid in ("tool", "pipelinetool", "service-account", "svc-account", "github-actions", "ci-runner", "bots",
+                    "agents", "tool2", "pipeline-tool", "new_application"):
+            self.assertTrue(is_reserved_actor(rid), rid)
+        for rid in ("travel-agent", "javascript-dev", "agent-smith", "scripted-owner", "synthetic-reviewer", "toolsmith"):
+            self.assertFalse(is_reserved_actor(rid), rid)
+
+    def test_ready_approval_carries_application_id(self):
+        app = self.ready()
+        self.assertEqual(app["ready_approval"]["application_id"], "app-x-001")
+        app["ready_approval"]["application_id"] = "app-other-001"
+        self.assertTrue(has(ap.validate_application(app), "application_id"))
+        del app["ready_approval"]["application_id"]
+        self.assertTrue(ap.validate_application(app))
+        other = ap.approve_tailoring(self.tailoring, self.profile, REVIEWER, T0, "app-other-001")
+        with self.assertRaises(ap.ApplicationError):
+            ap.transition(self.draft(), "ready", "human", OWNER, T0, profile=self.profile, tailoring=self.tailoring,
+                          approval=other)
+
+    def test_genuine_bugs_surface_as_module_error(self):
+        from unittest import mock
+        with mock.patch.object(ap, "profile_hash", side_effect=KeyError("boom")):
+            with self.assertRaises(ap.ApplicationError) as ctx:
+                ap.validate_cv_tailoring(self.tailoring, self.profile)
+            self.assertIn("KeyError", str(ctx.exception))
+        with mock.patch.object(cr, "weighted_total", side_effect=IndexError("boom")):
+            with self.assertRaises(cr.CompanyError) as ctx:
+                cr.validate_fit_score(self.fit, self.rubric)
+            self.assertIn("IndexError", str(ctx.exception))
+        with mock.patch.object(ap, "profile_hash", side_effect=IndexError("boom")):
+            with self.assertRaises(ap.ApplicationError) as ctx:
+                ap.new_application("app-x-001", OWNER, "job-acme-001", "acme-robotics", self.profile, T0)
+            self.assertIn("IndexError", str(ctx.exception))
 
 
 if __name__ == "__main__":

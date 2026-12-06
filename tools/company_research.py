@@ -73,8 +73,10 @@ def _guard_list(fn):
     def wrapper(*args, **kwargs):
         try:
             return fn(*args, **kwargs)
-        except (TypeError, AttributeError, KeyError, IndexError) as error:
+        except (TypeError, AttributeError) as error:
             return [f"malformed document: {type(error).__name__}"]
+        except (KeyError, IndexError) as error:
+            raise CompanyError(f"internal error {type(error).__name__}: {error}") from error
     return wrapper
 
 
@@ -84,7 +86,7 @@ def _guard_raise(fn):
         try:
             return fn(*args, **kwargs)
         except (TypeError, AttributeError, KeyError, IndexError) as error:
-            raise CompanyError(f"malformed input: {type(error).__name__}") from error
+            raise CompanyError(f"malformed input or internal error {type(error).__name__}: {error}") from error
     return wrapper
 
 

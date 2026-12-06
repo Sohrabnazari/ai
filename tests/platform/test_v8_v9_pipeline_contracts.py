@@ -317,7 +317,7 @@ class ApplicationTests(unittest.TestCase):
 
     def ready_app(self):
         app = ap.new_application("app-x-001", OWNER, "job-acme-001", "acme-robotics", self.profile, self.t0)
-        approval = ap.approve_tailoring(self.tailoring, self.profile, "synthetic-reviewer", self.t0)
+        approval = ap.approve_tailoring(self.tailoring, self.profile, "synthetic-reviewer", self.t0, "app-x-001")
         return ap.transition(app, "ready", "human", OWNER, self.t0, profile=self.profile, tailoring=self.tailoring,
                              approval=approval)
 
@@ -430,7 +430,7 @@ class ApplicationTests(unittest.TestCase):
         app = ap.new_application("app-q-001", OWNER, "job-acme-001", "acme-robotics", self.profile, self.t0)
         with self.assertRaises(ap.ApplicationError):
             ap.transition(app, "ready", "human", OWNER, self.t0)
-        stale = ap.approve_tailoring(self.tailoring, self.profile, "synthetic-reviewer", self.t0)
+        stale = ap.approve_tailoring(self.tailoring, self.profile, "synthetic-reviewer", self.t0, "app-x-001")
         edited = copy.deepcopy(self.tailoring)
         edited["skills"] = ["python"]
         with self.assertRaises(ap.ApplicationError):

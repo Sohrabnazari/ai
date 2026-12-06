@@ -127,12 +127,16 @@
           "additionalProperties": false,
           "required": [
             "reviewer",
+            "application_id",
             "approver_type",
             "approved_at",
             "content_hash"
           ],
           "properties": {
             "reviewer": {
+              "$ref": "#/$defs/id"
+            },
+            "application_id": {
               "$ref": "#/$defs/id"
             },
             "approver_type": {

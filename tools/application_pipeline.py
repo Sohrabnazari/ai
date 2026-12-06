@@ -49,7 +49,7 @@ GLUE = {"a", "an", "the", "and", "of", "in", "on", "to", "for", "with", "by", "a
 APP_KEYS = {"record_type", "application_id", "owner", "job_ref", "company_id", "profile_sha256", "state",
             "state_history", "ready_approval", "human_attestation", "closed_reason"}
 HISTORY_KEYS = {"state", "at", "actor_type", "actor"}
-READY_KEYS = {"reviewer", "approver_type", "approved_at", "content_hash"}
+READY_KEYS = {"reviewer", "application_id", "approver_type", "approved_at", "content_hash"}
 ATTEST_KEYS = {"attested_by", "application_id", "attested_at", "channel"}
 PROFILE_KEYS = {"record_type", "profile_id", "skills", "roles", "verified"}
 ROLE_KEYS = {"role_id", "title", "employer", "start", "end", "bullets"}
@@ -75,8 +75,10 @@ def _guard_list(fn):
     def wrapper(*args, **kwargs):
         try:
             return fn(*args, **kwargs)
-        except (TypeError, AttributeError, KeyError, IndexError) as error:
+        except (TypeError, AttributeError) as error:
             return [f"malformed document: {type(error).__name__}"]
+        except (KeyError, IndexError) as error:
+            raise ApplicationError(f"internal error {type(error).__name__}: {error}") from error
     return wrapper
 
 
@@ -86,7 +88,7 @@ def _guard_raise(fn):
         try:
             return fn(*args, **kwargs)
         except (TypeError, AttributeError, KeyError, IndexError) as error:
-            raise ApplicationError(f"malformed input: {type(error).__name__}") from error
+            raise ApplicationError(f"malformed input or internal error {type(error).__name__}: {error}") from error
     return wrapper
 
 
@@ -229,6 +231,11 @@ def _figure_pairs(tokens: list[str]) -> list[tuple[str, str]]:
     return pairs
 
 
+def _is_subsequence(needle: list, haystack: list) -> bool:
+    it = iter(haystack)
+    return all(any(item == other for other in it) for item in needle)
+
+
 def reword_problems(source: str, text: str) -> list[str]:
     """A rewording may reuse only words of its own source bullet (plus function words) and must keep its figures."""
     src, new = set(_tokens(source)), _tokens(text)
@@ -329,7 +336,8 @@ def validate_cv_tailoring(doc: Any, profile: Any) -> list[str]:
 
 
 @_guard_raise
-def approve_tailoring(tailoring: dict[str, Any], profile: dict[str, Any], reviewer: str, now: datetime) -> dict[str, Any]:
+def approve_tailoring(tailoring: dict[str, Any], profile: dict[str, Any], reviewer: str, now: datetime,
+                      application_id: str) -> dict[str, Any]:
     """Build the ready_approval for one exact tailoring proposal; any later edit changes the hash."""
     require_now(now, ApplicationError)
     errors = validate_cv_tailoring(tailoring, profile)
@@ -337,7 +345,9 @@ def approve_tailoring(tailoring: dict[str, Any], profile: dict[str, Any], review
         raise ApplicationError("tailoring invalid: " + "; ".join(errors))
     if not is_id(reviewer) or is_reserved_actor(reviewer):
         raise ApplicationError("reviewer must be a canonical, non-reserved human id (tool ids are reserved)")
-    return {"reviewer": reviewer, "approver_type": "human", "approved_at": now.isoformat(),
+    if not is_id(application_id):
+        raise ApplicationError("application_id must be a canonical lowercase ascii id")
+    return {"reviewer": reviewer, "application_id": application_id, "approver_type": "human", "approved_at": now.isoformat(),
             "content_hash": tailoring_hash(tailoring)}
 
 
@@ -427,11 +437,16 @@ def validate_application(doc: Any, now: datetime | None = None, tailoring: Any =
                 errors.append("ready_approval.reviewer is a reserved tool id")
             elif same_actor(reviewer, doc.get("owner")):
                 errors.append("ready_approval.reviewer must differ from the application owner")
+            if a.get("application_id") != doc.get("application_id"):
+                errors.append("ready_approval.application_id must equal this application's application_id")
             approved_at = strict_ts(a.get("approved_at"))
+            ready_at = strict_ts(entries.get("ready", {}).get("at"))
             if approved_at is None:
                 errors.append("ready_approval.approved_at must be a strict timestamp")
             elif now is not None and approved_at - now > CLOCK_SKEW:
                 errors.append("ready_approval.approved_at is in the future")
+            elif ready_at is not None and approved_at > ready_at:
+                errors.append("ready_approval.approved_at is after the ready event it should precede")
             if not (isinstance(a.get("content_hash"), str) and HASH_RE.fullmatch(a["content_hash"])):
                 errors.append("ready_approval.content_hash must be 64 lowercase hex characters")
     elif approval is not None:
@@ -637,6 +652,8 @@ def validate_interview_prep(doc: Any, story_bank: Any) -> list[str]:
                 errors.append(f"{ppath}.text must be clean non-empty text")
                 continue
             body_tokens = set(_tokens(bodies[ref]))
+            if not _is_subsequence(_figure_pairs(_tokens(text)), _figure_pairs(_tokens(bodies[ref]))):
+                errors.append(f"{ppath}: figures change order or attach to different words than in story {ref}")
             for tok in sorted(set(_tokens(text)) - body_tokens - GLUE):
                 if tok in NUMBER_WORDS:
                     errors.append(f"{ppath}: spelled number {tok!r} refused; use the figure as written in story {ref}")
