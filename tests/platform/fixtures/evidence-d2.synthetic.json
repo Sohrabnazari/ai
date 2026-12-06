@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "d2_dify_prototype",
+  "report_id": "d2-synthetic-1",
+  "generated_at": "2026-12-06T00:00:00Z",
+  "synthetic": true,
+  "marker": "live evidence: not collected",
+  "live_evidence": { "status": "not_collected" },
+  "dify_version": "1.0.0",
+  "dsl_version": "0.7.0",
+  "workflows": [
+    { "id": "route-engineering-task", "dsl_path": "packs/dify-workflows/workflows/route-engineering-task.dsl.json", "dsl_sha256": "b2a6f4bbf840d7435058d54056443a6f6371e918e8f208d0f46165b9616b383c", "import_status": "not_run" },
+    { "id": "review-pull-request", "dsl_path": "packs/dify-workflows/workflows/review-pull-request.dsl.json", "dsl_sha256": "e177c86faac814d7f3a32da91fd6c18f7643227e7e5598bf21aec2a9fd17c2ea", "import_status": "not_run" }
+  ]
+}

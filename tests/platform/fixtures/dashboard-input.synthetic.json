@@ -1,0 +1,16 @@
+{
+  "_marker": "SYNTHETIC fixture; not real project data",
+  "tasks": [
+    {"id": "T1", "project": "p1", "area": "api", "size": 2, "status": "done", "reported_percent": 100,
+     "evidence": [{"kind": "test_run", "result": "passed", "ref": "ci/1"}, {"kind": "review_report", "result": "approved", "ref": "r/1"}, {"kind": "approval", "result": "approved", "ref": "a/1"}]},
+    {"id": "T2", "project": "p1", "area": "api", "size": 1, "status": "implementation"},
+    {"id": "T3", "project": "p1", "area": "ui", "size": 1, "status": "failed"},
+    {"id": "T4", "project": "p1", "area": "ui", "size": 2, "status": "cancelled"},
+    {"id": "T5", "project": "p1", "area": "ui", "size": 1, "status": "blocked", "last_valid_status": "implementation"},
+    {"id": "T6", "project": "p2", "area": "api", "size": 1, "status": "done"}
+  ],
+  "scope_changes": [],
+  "executions": [{"project": "p1", "state": "active", "provider": "claude", "control_mode": "supervised"}],
+  "approvals": [{"project": "p1", "state": "pending", "risk": "high", "action_type": "git.push"}],
+  "usage_events": [{"provider_request_id": "r1", "cost_usd": 0.5}, {"provider_request_id": "r1", "cost_usd": 0.5}, {"provider_request_id": "r2", "cost_usd": 0.25}]
+}

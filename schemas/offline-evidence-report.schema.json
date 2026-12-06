@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/offline-evidence-report.schema.json",
+  "title": "Offline evidence report for M4, P6 and D2",
+  "type": "object",
+  "required": ["schema_version", "kind", "report_id", "generated_at", "synthetic", "live_evidence"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "kind": { "enum": ["m4_quota_source", "p6_session_evidence", "d2_dify_prototype"] },
+    "report_id": { "type": "string", "minLength": 1 },
+    "generated_at": { "type": "string", "minLength": 1 },
+    "synthetic": { "type": "boolean" },
+    "marker": { "type": "string" },
+    "live_evidence": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["not_collected", "collected"] },
+        "capture_ref": { "type": "string", "minLength": 1 },
+        "capture_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "captured_at": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "collected" } } },
+          "then": { "required": ["capture_ref", "capture_sha256", "captured_at"] },
+          "else": { "not": { "anyOf": [{ "required": ["capture_ref"] }, { "required": ["capture_sha256"] }] } } }
+      ]
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "live_evidence": { "properties": { "status": { "const": "collected" } } } } },
+      "then": { "properties": { "synthetic": { "const": false } } },
+      "else": { "properties": { "synthetic": { "const": true }, "marker": { "const": "live evidence: not collected" } }, "required": ["marker"] } },
+    { "if": { "properties": { "kind": { "const": "m4_quota_source" } } }, "then": { "required": ["sources"] } },
+    { "if": { "properties": { "kind": { "const": "p6_session_evidence" } } }, "then": { "required": ["cli_version", "session_checks"] } },
+    { "if": { "properties": { "kind": { "const": "d2_dify_prototype" } } }, "then": { "required": ["dify_version", "dsl_version", "workflows"] } }
+  ]
+}

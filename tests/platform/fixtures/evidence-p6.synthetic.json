@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "p6_session_evidence",
+  "report_id": "p6-synthetic-1",
+  "generated_at": "2026-12-06T00:00:00Z",
+  "synthetic": true,
+  "marker": "live evidence: not collected",
+  "live_evidence": { "status": "not_collected" },
+  "cli_version": "unknown",
+  "session_checks": [
+    { "capability": "sessions", "status": "not_run" },
+    { "capability": "subagents", "status": "not_run" },
+    { "capability": "worktrees", "status": "not_run" },
+    { "capability": "cancellation", "status": "not_run" },
+    { "capability": "structured_output", "status": "not_run" }
+  ]
+}
