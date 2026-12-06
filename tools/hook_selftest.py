@@ -43,6 +43,7 @@ class Case:
     fake_biome: int | None = None  # exit code of a stand-in `biome` placed on PATH
     make_file: str | None = None  # file to create in the working directory first
     staged: str | None = None  # contents of a file staged in a temporary git repository
+    env: tuple = ()  # extra (NAME, value) environment pairs for the hook
 
 
 def bash(command: str) -> dict:
@@ -80,6 +81,11 @@ CASES = [
     Case("block-destructive.sh", "blocks a forced refspec push", bash("git push origin +main"), 2),
     Case("block-destructive.sh", "blocks a push that targets main by refspec", bash("git push origin HEAD:main"), 2),
     Case("block-destructive.sh", "blocks a banned command inside a pipeline", bash("ls && sudo reboot"), 2),
+    Case("block-destructive.sh", "allows --no-verify unless the project turns the rule on", bash("git commit --no-verify -m x"), 0),
+    Case("block-destructive.sh", "blocks --no-verify when BLOCK_NO_VERIFY=1", bash("git commit --no-verify -m x"), 2, "--no-verify", env=(("BLOCK_NO_VERIFY", "1"),)),
+    Case("block-destructive.sh", "allows a subagent commit unless the project turns the rule on", {"agent_id": "a1", "tool_input": {"command": "git commit -m x"}}, 0),
+    Case("block-destructive.sh", "blocks a subagent commit when BLOCK_SUBAGENT_GIT_WRITES=1", {"agent_id": "a1", "tool_input": {"command": "git commit -m x"}}, 2, "subagent", env=(("BLOCK_SUBAGENT_GIT_WRITES", "1"),)),
+    Case("block-destructive.sh", "allows the lead session to commit when the subagent rule is on", bash("git commit -m x"), 0, env=(("BLOCK_SUBAGENT_GIT_WRITES", "1"),)),
     Case("block-destructive.sh", "allows ls", bash("ls -la"), 0),
     Case("block-destructive.sh", "allows git status", bash("git status"), 0),
     Case("block-destructive.sh", "allows a normal push", bash("git push origin feature/x"), 0),
@@ -146,7 +152,7 @@ def registered_scripts() -> list[str]:
     return names
 
 
-def run_hook(script: str, payload: object, fake_biome: int | None = None, make_file: str | None = None, staged: str | None = None):
+def run_hook(script: str, payload: object, fake_biome: int | None = None, make_file: str | None = None, staged: str | None = None, env_extra: tuple = ()):
     """Run one hook script with a minimal environment. Returns (exit code, stdout, stderr)."""
     path = HOOK_DIR / script
     data = payload if isinstance(payload, str) else json.dumps(payload)
@@ -163,7 +169,7 @@ def run_hook(script: str, payload: object, fake_biome: int | None = None, make_f
             subprocess.run(["git", "init", "-q", work], check=True, env={"PATH": "/usr/bin:/bin", "HOME": work})
             Path(work, "staged.txt").write_text(staged)
             subprocess.run(["git", "add", "staged.txt"], cwd=work, check=True, env={"PATH": "/usr/bin:/bin", "HOME": work})
-        env = {"PATH": f"{bin_dir}:/usr/bin:/bin", "HOME": work, "LANG": "C"}
+        env = {"PATH": f"{bin_dir}:/usr/bin:/bin", "HOME": work, "LANG": "C", **dict(env_extra)}
         result = subprocess.run(
             ["bash", str(path)], input=data, capture_output=True, text=True,
             cwd=work, env=env, timeout=TIMEOUT_SECONDS, check=False,
@@ -174,7 +180,7 @@ def run_hook(script: str, payload: object, fake_biome: int | None = None, make_f
 def check_case(case: Case) -> str | None:
     """Return None on success, or a one-line description of the failure."""
     try:
-        code, _, err = run_hook(case.hook, case.payload, case.fake_biome, case.make_file, case.staged)
+        code, _, err = run_hook(case.hook, case.payload, case.fake_biome, case.make_file, case.staged, case.env)
     except subprocess.TimeoutExpired:
         return "timed out"
     if code != case.expect_exit:

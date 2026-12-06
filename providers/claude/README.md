@@ -21,6 +21,17 @@ The opt-in [supervised profile](profiles/supervised/README.md) adds conservative
 
 Run `python3 tests/providers/validate_claude_supervised.py` from the repository root to validate static contracts. A live Claude Code smoke test is still required before claiming runtime compatibility.
 
+## Optional hook rules
+
+`providers/claude/settings/hooks/block-destructive.sh` always blocks destructive commands and pushes to protected branches (`PROTECTED_BRANCHES` changes the list). Two more rules are off until you set them in the hook environment, for example under `env` in `.claude/settings.json`:
+
+| Variable | Effect when `1` |
+|---|---|
+| `BLOCK_SUBAGENT_GIT_WRITES` | A subagent cannot run `git commit` or `git push`; only the lead session can. |
+| `BLOCK_NO_VERIFY` | `git ... --no-verify` is blocked, so git hooks cannot be skipped. |
+
+`python3 tools/hook_selftest.py` covers both.
+
 ## Verify
 
 Start Claude Code from the target project and confirm the shared AGENTS.md content is loaded. Inspect `/permissions`, `/agents`, and `/hooks`; review hooks before enabling project settings.

@@ -1,0 +1,18 @@
+{
+  "id": "worktree-hub",
+  "name": "Worktree hub",
+  "version": "0.1.0",
+  "description": "Optional guard for a bare hub with one folder per branch: stops an agent from editing when the folder name and its branch differ.",
+  "dependencies": {
+    "core": "0.3.0",
+    "packs": [],
+    "skills": []
+  },
+  "providers": ["claude", "codex", "cursor", "gemini", "grok"],
+  "install": "python3 installer/manage.py install /path worktree-hub --apply",
+  "files": [
+    { "source": "README.md", "destination": ".ai/vendor/packs/worktree-hub/README.md", "strategy": "replace-if-unmodified" },
+    { "source": "tools/worktree-branch-guard.mjs", "destination": ".ai/vendor/packs/worktree-hub/tools/worktree-branch-guard.mjs", "strategy": "replace-if-unmodified" }
+  ],
+  "projections": []
+}
