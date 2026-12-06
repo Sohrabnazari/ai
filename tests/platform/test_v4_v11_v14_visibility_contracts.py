@@ -198,5 +198,113 @@ class DiscoveryTests(unittest.TestCase):
         self.assertTrue(validate_discovery(self.doc))
 
 
+class ReviewFixTests(unittest.TestCase):
+    def brand(self):
+        return load("personal-visibility-brand-model.synthetic.json")
+
+    def rel(self):
+        return load("personal-visibility-relationships.synthetic.json")
+
+    def disc(self):
+        return load("personal-visibility-discovery.synthetic.json")
+
+    def test_publication_state_bypasses_rejected(self):
+        cases = [
+            ("publication_state", "published"), ("Status", "Sent"), ("state", " sent"),
+            ("published", True), ("scheduled_at", "2026-12-10T10:00:00Z"), ("sent_at", "2026-12-10T10:00:00Z"),
+            ("delivery_status", "delivered"), ("note_state", "SCHEDULED"),
+        ]
+        for key, value in cases:
+            for build, check in ((self.rel, validate_relationships), (self.disc, validate_discovery)):
+                doc = build()
+                target = doc["relationships"][0]["outreach_drafts"][0] if build == self.rel else doc["items"][0]
+                target[key] = value
+                self.assertTrue(check(doc), (key, value))
+        doc = self.rel()
+        doc["relationships"][0]["outreach_drafts"][0]["body"] = " Sent "
+        self.assertTrue(validate_relationships(doc))
+
+    def test_mark_ready_refuses_rejected_or_unapproved_draft(self):
+        rec = self.rel()["relationships"][0]
+        rec["outreach_drafts"][0]["state"] = "rejected"
+        with self.assertRaises(VisibilityError):
+            mark_outreach_ready(rec, "draft-001")
+        rec = self.rel()["relationships"][0]
+        rec["outreach_drafts"][0]["human_approval"]["state"] = "rejected"
+        with self.assertRaises(VisibilityError):
+            mark_outreach_ready(rec, "draft-001")
+        del rec["outreach_drafts"][0]["human_approval"]
+        with self.assertRaises(VisibilityError):
+            mark_outreach_ready(rec, "draft-001")
+
+    def test_ready_draft_with_rejected_approval_invalid(self):
+        doc = self.rel()
+        draft = doc["relationships"][0]["outreach_drafts"][0]
+        draft["state"] = "ready_for_human_send"
+        draft["human_approval"]["state"] = "rejected"
+        self.assertTrue(any("rejected human_approval" in e for e in validate_relationships(doc)))
+
+    def test_action_text_overrides_external_facing_false(self):
+        doc = self.brand()
+        step = doc["workflows"]["weekly"]["steps"][0]
+        step["action"] = "Email the summary to followers"
+        self.assertTrue(any("implies an external action" in e for e in validate_brand_model(doc)))
+
+    def test_extra_workflows_and_malformed_steps_validated(self):
+        doc = self.brand()
+        doc["workflows"]["extra"] = {"cadence": "daily", "steps": [{"step_id": "x", "role": "r", "action": "Post a comment", "output": "o", "external_facing": True}]}
+        self.assertTrue(any("workflows.extra" in e for e in validate_brand_model(doc)))
+        doc = self.brand()
+        doc["workflows"]["extra"] = {"cadence": "daily", "steps": ["oops", 5]}
+        self.assertTrue(validate_brand_model(doc))
+
+    def test_unknown_keys_rejected_everywhere(self):
+        doc = self.brand()
+        doc["pillars"][0]["extra"] = 1
+        self.assertTrue(any("unknown key" in e for e in validate_brand_model(doc)))
+        doc = self.brand()
+        doc["workflows"]["content"]["steps"][1]["human_approval"]["extra"] = 1
+        self.assertTrue(any("unknown key" in e for e in validate_brand_model(doc)))
+        doc = self.rel()
+        doc["relationships"][0]["source"]["extra"] = 1
+        self.assertTrue(any("unknown key" in e for e in validate_relationships(doc)))
+        doc = self.disc()
+        doc["items"][0]["extra"] = 1
+        self.assertTrue(any("unknown key" in e for e in validate_discovery(doc)))
+        doc = self.disc()
+        doc["extra"] = 1
+        self.assertTrue(any("unknown key" in e for e in validate_discovery(doc)))
+
+    def test_malformed_input_returns_errors_not_exceptions(self):
+        for fn in (validate_brand_model, validate_relationships, validate_discovery):
+            self.assertTrue(fn([]))
+            self.assertTrue(fn(None))
+        doc = self.brand()
+        doc["pillars"] = ["x", 3]
+        doc["workflows"]["content"]["steps"][0]["pillar_refs"] = "applied-engineering-notes"
+        self.assertTrue(validate_brand_model(doc))
+        doc = self.rel()
+        doc["relationships"] = [5, {"contact_ref": "a", "outreach_drafts": [7], "consent": [], "source": 3}]
+        self.assertTrue(validate_relationships(doc))
+        doc = self.disc()
+        doc["items"] = [None, {"item_id": ["a"], "kind": "community"}, {"item_id": {"a": 1}}]
+        self.assertTrue(validate_discovery(doc))
+        with self.assertRaises(VisibilityError):
+            evaluate_discovery(doc, NOW)
+
+    def test_future_retrieval_beyond_one_minute_excluded(self):
+        doc = self.disc()
+        doc["items"][2]["source_retrieved_at"] = "2026-12-06T12:02:00Z"
+        result = evaluate_discovery(doc, NOW)
+        self.assertNotIn("com-fresh", [i["item_id"] for i in result["recommended"]])
+        doc["items"][2]["source_retrieved_at"] = "2026-12-06T12:00:30Z"
+        self.assertIn("com-fresh", [i["item_id"] for i in evaluate_discovery(doc, NOW)["recommended"]])
+
+    def test_fixtures_pass_without_jsonschema(self):
+        self.assertEqual(validate_brand_model(self.brand()), [])
+        self.assertEqual(validate_relationships(self.rel()), [])
+        self.assertEqual(validate_discovery(self.disc()), [])
+
+
 if __name__ == "__main__":
     unittest.main()

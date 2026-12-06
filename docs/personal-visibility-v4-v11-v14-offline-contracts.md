@@ -25,6 +25,14 @@ python3 tools/personal_visibility_v4_v11_v14.py discovery tests/platform/fixture
 - Draft-first: states such as `published`, `sent`, `posted`, `scheduled` are rejected anywhere in a document. Tool output carries `safety` flags all false.
 - Every external-facing item (workflow step, outreach draft, discovered item) requires `human_approval`. This reuses the approval concept of `social-action-approval.schema.json` (exact-payload approval for real actions); this contract is the earlier, payload-free draft-stage gate and does not replace it.
 
+## Relation to the OS pack relationship schema
+
+`packs/personal-visibility-os/schemas/relationship.schema.json` uses a coarse `consent` enum: `unknown`, `user_provided`, `explicitly_consented`, `do_not_contact`. The V11 contract here is a finer, evidence-bearing state machine and is not a replacement. Mapping: `none` -> `unknown`; `requested` -> `unknown` (consent pending); `granted` -> `explicitly_consented` (requires `evidence_ref` and `recorded_at`); `declined` and `withdrawn` -> `do_not_contact`. The pack's `user_provided` (user supplied the contact) corresponds to `source.kind = user_provided` here and never counts as consent for outreach.
+
+## Validation behaviour
+
+Validators return error lists and do not raise on malformed input (`evaluate_discovery` and `mark_outreach_ready` raise `VisibilityError`). Unknown keys are rejected wherever the schemas set `additionalProperties: false`. Any key or string value naming a published, sent, scheduled, posted, submitted or delivered state is rejected after trimming and case folding. A workflow step whose action text mentions publish, post, send, message, email, comment, reply, submit or share is treated as external-facing whatever its flag says. Every workflow under `workflows` is validated, not only the four required ones. A `source_retrieved_at` more than one minute in the future is excluded from recommendations.
+
 ## Assumptions (docs were silent)
 
 - Freshness is measured from `source_retrieved_at` to the evaluation time, not from when the event was announced. The window is declared per document, with no default.
