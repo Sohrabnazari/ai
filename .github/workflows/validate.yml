@@ -102,6 +102,10 @@ jobs:
           python3 -m unittest tests/platform/test_n3_n4_x3_x4_adapters.py -v
           python3 -m unittest tests/platform/test_u2_m4_p6_d2_dashboard_evidence.py -v
           python3 tests/career/validate.py
+      - name: Test the wave 2 offline contracts
+        run: |
+          python3 -m unittest tests/platform/test_v5_v6_content_contracts.py -v
+          python3 -m unittest tests/platform/test_w9_w7_capability_eval.py -v
       - name: Test the live ledger server
         run: python3 -m unittest tests/platform/test_ledger_server.py -v
       - name: Test the task ledger

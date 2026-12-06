@@ -313,14 +313,15 @@
         {
           "id": "W7",
           "title": "Agent evaluation and regression harness",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "W2",
             "W3",
             "W4",
             "W6",
             "W9"
-          ]
+          ],
+          "evidence": "PR #331"
         },
         {
           "id": "W8",
@@ -384,12 +385,13 @@
         {
           "id": "W9",
           "title": "Technology and skill capability resolution",
-          "state": "planned",
+          "state": "merged",
           "depends_on": [
             "W2",
             "W6",
             "B7"
-          ]
+          ],
+          "evidence": "PR #331"
         }
       ]
     },
@@ -1285,21 +1287,23 @@
         {
           "id": "V5",
           "title": "Evidence-backed content proposal schema and editorial agents",
-          "state": "planned",
+          "state": "merged",
           "phase": "10.2",
           "depends_on": [
             "V3",
             "V4"
-          ]
+          ],
+          "evidence": "PR #330"
         },
         {
           "id": "V6",
           "title": "Content lifecycle and channel-specific publishing workflow",
-          "state": "planned",
+          "state": "merged",
           "phase": "10.2",
           "depends_on": [
             "V5"
-          ]
+          ],
+          "evidence": "PR #330"
         },
         {
           "id": "V7",
@@ -1681,9 +1685,9 @@
     }
   ],
   "state_counts": {
-    "merged": 47,
+    "merged": 51,
     "in_progress": 72,
-    "planned": 51,
+    "planned": 47,
     "complete": 3,
     "draft_pr": 5
   }
