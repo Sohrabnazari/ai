@@ -11,8 +11,8 @@ One Claude Ultra subscription, one Anthropic account, Claude Code execution, no 
 | C11 | Usage intelligence and baseline contracts | Architecture, event schema, benchmark schema, fixtures, validator, Claude-only policy pack | Schemas/fixtures validate; privacy and billing-mode invariants are explicit | Complete — repository contract only |
 | C12 | Usage ingestion and subscription reconciliation | Local session/hook collector, normalized event pipeline, billing-mode detection, allowance observation adapter | Events are append-only; no transcript content; subscription and API modes cannot be confused | Planned |
 | C13 | Intelligent Claude model routing | Task classifier, risk/complexity rubric, alias registry, routing audit, escalation policy | Every route is explainable; unsupported aliases fail closed; no cross-provider fallback | Planned |
-| C14 | Context and prompt-cache optimization | Project index integration, task-scoped retrieval, context package builder, session handoff, duplicate-work detection | Golden retrieval tasks show less redundant context without lower task quality; useful cache reuse retained | Planned |
-| C15 | Agent orchestration and concurrency | Native Claude Code subagent orchestration, dependency DAG, ownership checks, worktree lifecycle, retry/cancellation | Two-worker baseline validated first; three-worker mode enabled only with evidence; no overlapping write scopes | Planned |
+| C14 | Context and prompt-cache optimization | Context compiler and revision-bound task capsules; native read-only configuration audit; controlled RTK, Context Mode/Caveman and optional Serena/Headroom evaluations; compact handoffs | Golden tasks show less redundant context and lower total usage without quality regression; useful cache reuse and exact evidence retrieval retained | Planned — detailed adoption plan linked below |
+| C15 | Agent orchestration and concurrency | Native subagent scheduling, context-capsule dispatch, dependency DAG, ownership checks, isolated worktrees, bounded retries/cancellation and opt-in swarm evaluation | Two-writer baseline validated first; three-worker mode only after Phase 13 capacity evidence; swarm justified by measured accepted throughput; no overlapping write scopes | Planned — detailed adoption plan linked below |
 | C16 | Benchmarking and performance analytics | Golden task suite, baseline/optimized runner, quality scoring, usage aggregation, report/chart data | Repeatable runs compare equivalent tasks and include quality, rework, latency, and sample size | Planned |
 | C17 | Operational rollout and continuous optimization | Usage guardrails, alerts, runbooks, rollback, dashboard integration, monthly calibration | Subscription-only mode verified; budget/allowance controls tested; human approvals enforced | Planned |
 
@@ -34,6 +34,8 @@ One Claude Ultra subscription, one Anthropic account, Claude Code execution, no 
 - Claude-only capability pack with model-routing and context-efficiency policies.
 - Installable Claude Ultra efficiency skill.
 - Integrated roadmap and architecture references.
+
+Detailed tool evaluation, context-capsule design, parallel/swarm composition and benchmark gates are specified in [Context-Efficient Parallel Agent Execution — Adoption Plan](context-parallel-efficiency-adoption-plan.md). This extends C14/C15 and reuses the existing context, routing, orchestration and benchmark contracts.
 
 ## Runtime work intentionally not included
 
