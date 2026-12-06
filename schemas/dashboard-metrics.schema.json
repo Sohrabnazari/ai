@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/dashboard-metrics.schema.json",
+  "title": "Dashboard metrics document (U2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "formula_version", "scope", "agent_written_progress_ignored", "failed_or_cancelled_in_denominator", "metrics"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "generated_at": { "type": "string", "minLength": 1 },
+    "formula_version": { "type": "string", "minLength": 1 },
+    "scope": { "type": "object" },
+    "agent_written_progress_ignored": { "type": "array", "items": { "type": "string" } },
+    "failed_or_cancelled_in_denominator": { "type": "array", "items": { "type": "string" } },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "value", "timestamp", "scope", "formula_version", "denominator"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "value": {},
+          "timestamp": { "type": "string", "minLength": 1 },
+          "scope": { "type": "object" },
+          "formula_version": { "type": "string", "minLength": 1 },
+          "denominator": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value", "description"],
+            "properties": { "value": { "type": "number" }, "description": { "type": "string", "minLength": 1 } }
+          }
+        }
+      }
+    }
+  }
+}

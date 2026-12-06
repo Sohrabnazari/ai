@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "m4_quota_source",
+  "report_id": "m4-synthetic-1",
+  "generated_at": "2026-12-06T00:00:00Z",
+  "synthetic": true,
+  "marker": "live evidence: not collected",
+  "live_evidence": { "status": "not_collected" },
+  "sources": [
+    { "provider": "anthropic", "source_kind": "official_cli_status", "plan_label": "synthetic-plan", "quota": { "remaining": null, "unit": "messages", "reset_at": null } },
+    { "provider": "openai", "source_kind": "plan_label_only", "plan_label": "synthetic-plan", "quota": { "remaining": null, "unit": "messages", "reset_at": null } }
+  ]
+}
