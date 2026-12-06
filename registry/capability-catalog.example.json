@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "capability-catalog-example",
+  "description": "Example W9 catalog. Skill ids must exist in registry/skills.json. A technology listed here is only known to the catalog; it is never treated as adopted by a project without detected or declared stack evidence, and nothing here is installed.",
+  "technologies": [
+    {"id": "react", "description": "React UI library"},
+    {"id": "typescript", "description": "TypeScript language"},
+    {"id": "laravel", "description": "Laravel PHP framework"},
+    {"id": "dotnet", "description": ".NET runtime and SDK"},
+    {"id": "oauth2", "description": "OAuth 2.0 authorization"},
+    {"id": "fortran", "description": "Known technology with no skill in the registry"}
+  ],
+  "skills": [
+    {"skill_id": "react-frontend-engineering", "version": "1.0.0", "status": "active",
+     "technologies": {"react": ">=17.0.0 <20.0.0", "typescript": ">=4.5.0"}, "agent_roles": ["implementer", "reviewer"]},
+    {"skill_id": "laravel-database-performance", "version": "1.0.0", "status": "active",
+     "technologies": {"laravel": ">=9 <12"}, "agent_roles": ["implementer", "test_engineer"]},
+    {"skill_id": "csharp-engineering", "version": "1.0.0", "status": "active",
+     "technologies": {"dotnet": ">=6"}, "agent_roles": ["implementer"]},
+    {"skill_id": "authentication-authorization-engineering", "version": "1.0.0", "status": "deprecated",
+     "technologies": {"oauth2": ">=2.0"}, "agent_roles": ["architect", "reviewer"]}
+  ],
+  "validation_profiles": [
+    {"id": "react-typecheck-and-test", "technology": "react"},
+    {"id": "typescript-typecheck", "technology": "typescript"},
+    {"id": "laravel-query-plan-check", "technology": "laravel"},
+    {"id": "dotnet-build-and-test", "technology": "dotnet", "required_provider_capabilities": ["command.run_allowlisted"]},
+    {"id": "oauth2-flow-review", "technology": "oauth2"}
+  ]
+}

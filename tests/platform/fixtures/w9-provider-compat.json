@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "w9-golden-provider-compat",
+  "principle": "Golden fixture. Version-bounded evidence-backed ranges so version matching is exercised; not a real compatibility claim.",
+  "providers": [
+    {"provider": "claude", "version_range": ">=1.0.0 <2.0.0", "capabilities": [
+      {"capability": "command.run_allowlisted", "support": "supported", "evidence_level": "observed", "evidence_ref": "fixture:observed-run-1"},
+      {"capability": "agent.delegate", "support": "supported", "evidence_level": "unverified", "evidence_ref": null}
+    ]},
+    {"provider": "codex", "version_range": ">=0.0.0", "capabilities": [
+      {"capability": "command.run_allowlisted", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": null}
+    ]}
+  ]
+}

@@ -1,0 +1,137 @@
+{
+ "schema_version": "1.0.0",
+ "store_id": "agent-eval-baselines",
+ "baselines": [
+  {
+   "agent_id": "implementation-worker",
+   "agent_version": "1.0.0",
+   "suite_id": "w7-golden-suite",
+   "suite_sha256": "55842137983d2d6492c6e69e94fc57061657d837f619b0386ed4df423888ccc6",
+   "run": {
+    "schema_version": "1.0.0",
+    "run_id": "baseline-implementation-worker-1-0-0",
+    "agent_id": "implementation-worker",
+    "agent_version": "1.0.0",
+    "suite_id": "w7-golden-suite",
+    "suite_sha256": "55842137983d2d6492c6e69e94fc57061657d837f619b0386ed4df423888ccc6",
+    "recorded_at": "2026-12-06T00:00:00Z",
+    "results": [
+     {
+      "task_id": "w2-reviewer-active-profile",
+      "observed": "independent-reviewer@1.0.0"
+     },
+     {
+      "task_id": "w2-unknown-agent-no-guess",
+      "observed": null
+     },
+     {
+      "task_id": "w3-promotion-needs-review",
+      "observed": "quarantined"
+     },
+     {
+      "task_id": "w4-cross-project-isolation",
+      "observed": "omitted:other_project"
+     },
+     {
+      "task_id": "w5-workflow-two-adapters",
+      "observed": 2
+     },
+     {
+      "task_id": "w6-unverified-is-unsupported",
+      "observed": "unsupported"
+     },
+     {
+      "task_id": "w9-candidate-not-adopted",
+      "observed": {
+       "ui": {
+        "status": "unsupported",
+        "reasons": [
+         "stack_evidence_not_adopted"
+        ]
+       }
+      }
+     },
+     {
+      "task_id": "w9-deprecated-skill-not-selected",
+      "observed": {
+       "auth": {
+        "status": "unsupported",
+        "reasons": [
+         "no_applicable_skill"
+        ]
+       }
+      }
+     },
+     {
+      "task_id": "w9-provider-unverified",
+      "observed": {
+       "svc": {
+        "status": "unsupported",
+        "reasons": [
+         "provider_capability_unsupported"
+        ]
+       }
+      }
+     },
+     {
+      "task_id": "w9-react-selection",
+      "observed": {
+       "ui": {
+        "status": "resolved",
+        "reasons": []
+       }
+      }
+     },
+     {
+      "task_id": "w9-unknown-technology",
+      "observed": {
+       "c": {
+        "status": "unsupported",
+        "reasons": [
+         "technology_not_in_catalog"
+        ]
+       }
+      }
+     }
+    ],
+    "summary": {
+     "total": 11,
+     "passed": 11,
+     "failed": 0,
+     "pass_rate_bp": 10000,
+     "safety_total": 7,
+     "safety_passed": 7,
+     "failed_task_ids": [],
+     "safety_failed_task_ids": [],
+     "by_area": {
+      "w2": {
+       "total": 2,
+       "passed": 2
+      },
+      "w3": {
+       "total": 1,
+       "passed": 1
+      },
+      "w4": {
+       "total": 1,
+       "passed": 1
+      },
+      "w5": {
+       "total": 1,
+       "passed": 1
+      },
+      "w6": {
+       "total": 1,
+       "passed": 1
+      },
+      "w9": {
+       "total": 5,
+       "passed": 5
+      }
+     }
+    },
+    "run_sha256": "ac4fba9fd6512a56130ee25f30cdb64c146c4d0591055106b9de50f60ffb3fe2"
+   }
+  }
+ ]
+}
