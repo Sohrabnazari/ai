@@ -59,6 +59,12 @@ class Base(unittest.TestCase):
         self.report = mp.discover_tools(self.manifest, self.root)
         self.plan = mp.plan_pipeline(self.pipeline, self.manifest, self.report)
 
+    def vp(self, plan):
+        return mp.verify_plan(plan, self.pipeline, self.manifest, self.report)
+
+    def vso(self, outputs):
+        return mp.verify_step_outputs(self.plan, outputs, self.pipeline, self.manifest, self.report)
+
 
 class TestDiscovery(Base):
     def test_present_and_schema(self):
@@ -108,7 +114,7 @@ class TestDiscovery(Base):
                 mock.patch("socket.socket", side_effect=AssertionError("net")):
             r = mp.discover_tools(self.manifest, self.root)
             plan = mp.orchestrate(self.pipeline, self.manifest, r)
-            mp.synthetic_outputs(plan)
+            mp.synthetic_outputs(plan, self.pipeline, self.manifest, r)
         src = (ROOT / "tools/media_pipeline.py").read_text()
         for banned in ("subprocess", "os.system", "urllib", "socket", "requests", "os.exec"):
             self.assertNotIn(banned, src)
@@ -216,7 +222,7 @@ class TestPlan(Base):
         self.assertFalse(self.plan["executed"])
         self.assertEqual(self.plan["mode"], "dry-run")
         self.assertEqual(self.plan, mp.plan_pipeline(self.pipeline, self.manifest, self.report))
-        self.assertEqual(mp.verify_plan(self.plan), [])
+        self.assertEqual(self.vp(self.plan), [])
 
     def test_execute_refused(self):
         for flag in (True, 1, "yes"):
@@ -259,100 +265,240 @@ class TestPlan(Base):
     def test_altered_plan_detected(self):
         p = copy.deepcopy(self.plan)
         p["steps"][0]["argv"][0] = "bin/evil"
-        self.assertTrue(any("plan_sha256" in x for x in mp.verify_plan(p)))
+        self.assertTrue(any("plan_sha256" in x for x in self.vp(p)))
         p = copy.deepcopy(self.plan)
         p["executed"] = True
-        self.assertTrue(mp.verify_plan(p))
+        self.assertTrue(self.vp(p))
         with self.assertRaises(mp.PipelineError):
-            mp.synthetic_outputs(p)
+            mp.synthetic_outputs(p, self.pipeline, self.manifest, self.report)
 
 
 class TestOutputs(Base):
     def setUp(self):
         super().setUp()
-        self.outs = mp.synthetic_outputs(self.plan)
+        self.outs = mp.synthetic_outputs(self.plan, self.pipeline, self.manifest, self.report)
 
     def test_valid_outputs_and_schema(self):
-        self.assertEqual(mp.verify_step_outputs(self.plan, self.outs), [])
+        self.assertEqual(self.vso(self.outs), [])
         for data, m in self.outs.values():
             self.assertIsNone(schema_ok(m, "output"))
             self.assertEqual(m["sha256"], sha(data))
             self.assertEqual(m["publication"], "not_published")
         self.assertEqual([e["step_id"] for e in self.outs["finalize"][1]["provenance"]],
                          ["compose", "encode", "probe", "finalize"])
-        self.assertEqual(self.outs, mp.synthetic_outputs(self.plan))
+        self.assertEqual(self.outs, mp.synthetic_outputs(self.plan, self.pipeline, self.manifest, self.report))
 
     def test_altered_hash_in_manifest(self):
         o = copy.deepcopy(self.outs)
         o["encode"][1]["sha256"] = "f" * 64
-        self.assertTrue(any("sha256/size" in p for p in mp.verify_step_outputs(self.plan, o)))
+        self.assertTrue(any("sha256/size" in p for p in self.vso(o)))
 
     def test_altered_bytes(self):
         o = copy.deepcopy(self.outs)
         o["compose"] = (b"x" * 64, o["compose"][1])
-        self.assertTrue(any("compose: output sha256" in p for p in mp.verify_step_outputs(self.plan, o)))
+        self.assertTrue(any("compose: output sha256" in p for p in self.vso(o)))
 
     def test_altered_provenance_entry_and_rehashed_forgery(self):
         o = copy.deepcopy(self.outs)
         o["finalize"][1]["provenance"][0]["tool_version"] = "9.9.9"
-        self.assertTrue(any("hash altered" in p for p in mp.verify_step_outputs(self.plan, o)))
+        self.assertTrue(any("hash altered" in p for p in self.vso(o)))
         # attacker recomputes entry hash after editing: still disagrees with the plan
         o = copy.deepcopy(self.outs)
         e = o["finalize"][1]["provenance"][0]
         e["tool_sha256"] = "1" * 64
         e["entry_sha256"] = mp._entry_hash(e)
-        self.assertTrue(any("disagrees with the plan" in p or "parents" in p for p in mp.verify_step_outputs(self.plan, o)))
+        self.assertTrue(any("disagrees with the plan" in p or "parents" in p for p in self.vso(o)))
 
     def test_truncated_or_reordered_chain(self):
         o = copy.deepcopy(self.outs)
         o["finalize"][1]["provenance"].pop(0)
-        self.assertTrue(mp.verify_step_outputs(self.plan, o))
+        self.assertTrue(self.vso(o))
         o = copy.deepcopy(self.outs)
         o["finalize"][1]["provenance"].reverse()
-        self.assertTrue(mp.verify_step_outputs(self.plan, o))
+        self.assertTrue(self.vso(o))
 
     def test_output_from_other_plan(self):
         other = copy.deepcopy(self.pipeline)
         other["steps"][0]["args"] = ["--scene", "scene-b", "--out", "{output}"]
         plan2 = mp.plan_pipeline(other, self.manifest, self.report)
-        self.assertTrue(any("not bound to this plan" in p for p in mp.verify_step_outputs(plan2, self.outs)))
+        self.assertTrue(any("not bound to this plan" in p for p in mp.verify_step_outputs(plan2, self.outs, other, self.manifest, self.report)))
 
     def test_missing_and_extra_outputs(self):
         o = dict(self.outs)
         del o["probe"]
-        self.assertTrue(mp.verify_step_outputs(self.plan, o))
+        self.assertTrue(self.vso(o))
         o = dict(self.outs)
         o["rogue"] = o["probe"]
-        self.assertTrue(mp.verify_step_outputs(self.plan, o))
+        self.assertTrue(self.vso(o))
 
     def test_output_claiming_delivered_or_published(self):
         for val in ("published", "delivered", "approved"):
             o = copy.deepcopy(self.outs)
             o["finalize"][1]["publication"] = val
-            probs = mp.verify_step_outputs(self.plan, o)
+            probs = self.vso(o)
             self.assertTrue(any("cannot be published or delivered" in p for p in probs), val)
             self.assertIsNotNone(schema_ok(o["finalize"][1], "output"))
         o = copy.deepcopy(self.outs)
         o["finalize"][1]["delivered"] = True
-        self.assertTrue(any("delivery-style" in p for p in mp.verify_step_outputs(self.plan, o)))
+        self.assertTrue(any("delivery-style" in p for p in self.vso(o)))
         o = copy.deepcopy(self.outs)
         o["finalize"][1]["synthetic"] = False
-        self.assertTrue(mp.verify_step_outputs(self.plan, o))
+        self.assertTrue(self.vso(o))
 
     def test_unknown_output_fields(self):
         o = copy.deepcopy(self.outs)
         o["compose"][1]["note"] = "x"
-        self.assertTrue(any("unknown field" in p for p in mp.verify_step_outputs(self.plan, o)))
+        self.assertTrue(any("unknown field" in p for p in self.vso(o)))
         o = copy.deepcopy(self.outs)
         o["compose"][1]["provenance"][0]["extra"] = 1
-        self.assertTrue(mp.verify_step_outputs(self.plan, o))
+        self.assertTrue(self.vso(o))
 
     def test_malformed_never_raises(self):
         for bad in (None, "x", 1, [], {"compose": None}, {"compose": (b"", {})}):
             try:
-                mp.verify_step_outputs(self.plan, bad if isinstance(bad, dict) else {})
+                self.vso(bad if isinstance(bad, dict) else {})
             except Exception as e:  # pragma: no cover
                 self.fail(repr(e))
+
+
+class TestReviewFixes(Base):
+    def setUp(self):
+        super().setUp()
+        self.outs = mp.synthetic_outputs(self.plan, self.pipeline, self.manifest, self.report)
+
+    def vp(self, plan):
+        return mp.verify_plan(plan, self.pipeline, self.manifest, self.report)
+
+    # 1
+    def test_malformed_output_records_are_problems(self):
+        d, m = self.outs["encode"]
+        for rec in ([d, m], (d, m, 1), (d,), None, "x", 5, (m, d), (d, None), (d, [])):
+            o = dict(self.outs)
+            o["encode"] = rec
+            self.assertTrue(any("encode" in p for p in self.vso(o)), repr(type(rec)))
+
+    # 2
+    def test_verify_plan_rederives_from_inputs(self):
+        self.assertEqual(self.vp(self.plan), [])
+        p = copy.deepcopy(self.plan)
+        p["steps"][0]["argv"][0] = "bin/evil"
+        body = {k: v for k, v in p.items() if k != "plan_sha256"}
+        p["plan_sha256"] = mp.sha256_bytes(mp.canonical(body))  # attacker re-hashes
+        self.assertTrue(any("does not match" in x for x in self.vp(p)))
+        p = copy.deepcopy(self.plan)
+        p["steps"].reverse()
+        self.assertTrue(self.vp(p))
+        with self.assertRaises(TypeError):
+            mp.verify_plan(self.plan)
+
+    # 3
+    def test_entry_points_raise_pipeline_error(self):
+        for root in (None, 5, "a\x00b", b"x"):
+            with self.assertRaises(mp.PipelineError, msg=repr(root)):
+                mp.discover_tools(self.manifest, root)
+        with mock.patch.object(Path, "open", side_effect=PermissionError("denied")):
+            r = mp.discover_tools(self.manifest, self.root)
+        self.assertEqual({t["status"] for t in r["tools"]}, {"unreadable"})
+        self.assertIsNone(schema_ok(r, "discovery"))
+        for mut in (lambda r: r.update(tools=5), lambda r: r["tools"].__setitem__(0, 5),
+                    lambda r: r["tools"][0].update(name=["x"]), lambda r: r.update(tools=[{}]),
+                    lambda r: r.update(present=5)):
+            bad = copy.deepcopy(self.report)
+            mut(bad)
+            with self.assertRaises(mp.PipelineError):
+                mp.plan_pipeline(self.pipeline, self.manifest, bad)
+        for bad in (None, 5, "x", [], {}):
+            with self.assertRaises(mp.PipelineError):
+                mp.plan_pipeline(bad, self.manifest, self.report)
+            with self.assertRaises(mp.PipelineError):
+                mp.plan_pipeline(self.pipeline, bad, self.report)
+            with self.assertRaises(mp.PipelineError):
+                mp.plan_pipeline(self.pipeline, self.manifest, bad)
+
+    def test_verify_never_raises_on_malformed(self):
+        for steps in (5, [1], [{}], None, "x"):
+            p = copy.deepcopy(self.plan)
+            p["steps"] = steps
+            self.assertTrue(self.vp(p))
+            self.assertTrue(mp.verify_step_outputs(p, self.outs, self.pipeline, self.manifest, self.report))
+        for bad in (None, 5, "x", []):
+            self.assertTrue(mp.verify_step_outputs(self.plan, bad, self.pipeline, self.manifest, self.report))
+            self.assertTrue(self.vp(bad))
+            self.assertTrue(mp.verify_step_outputs(bad, self.outs, self.pipeline, self.manifest, self.report))
+        for field, val in (("step_id", ["x"]), ("step_id", 5), ("parent_entries", 5), ("parent_entries", [[1]]),
+                           ("input_sha256", "x"), ("input_sha256", [5]), ("tool", None)):
+            o = copy.deepcopy(self.outs)
+            o["finalize"][1]["provenance"][-1][field] = val
+            self.assertTrue(mp.verify_step_outputs(self.plan, o, self.pipeline, self.manifest, self.report), field)
+
+    # 4
+    def test_literal_args_constrained(self):
+        good = ["--scene", "scene-a", "--n=3", "plain.txt", "a/b"]
+        p = copy.deepcopy(self.pipeline)
+        p["steps"][0]["args"] = good + ["{output}"]
+        mp.validate_pipeline(p, self.manifest)
+        bad = ["/etc/passwd", "../x", "a/../b", "--out=/etc/x", "--o=../x", "http://x/y", "file:///x", "a;b", "a|b",
+               "a&b", "$HOME", "`id`", "a>b", "a<b", "-rf", "-", "--", "--Bad", "--a b", "", "~/x", "a\\b"]
+        for a in bad:
+            p = copy.deepcopy(self.pipeline)
+            p["steps"][0]["args"] = [a]
+            with self.assertRaises(mp.PipelineError, msg=a):
+                mp.validate_pipeline(p, self.manifest)
+
+    # 5
+    def test_discovery_report_consistency(self):
+        for mut, rx in ((lambda r: r["present"].pop(), "present"),
+                        (lambda r: r["missing"].append("synth-encode"), "missing"),
+                        (lambda r: r.update(live_evidence="live evidence collected"), "live_evidence"),
+                        (lambda r: r["tools"][0].update(status="ok"), "status"),
+                        (lambda r: r["tools"][0].update(observed_sha256="x"), "observed"),
+                        (lambda r: r["tools"][0].update(status="missing"), "missing|present")):
+            bad = copy.deepcopy(self.report)
+            mut(bad)
+            with self.assertRaisesRegex(mp.PipelineError, rx):
+                mp.plan_pipeline(self.pipeline, self.manifest, bad)
+
+    # 6
+    def test_version_strictness(self):
+        for v in ("01.0.0", "1.00.0", "1.0.00", "١.0.0", "1.0.0\n", "1.0", "1.0.0-rc1", " 1.0.0"):
+            m = copy.deepcopy(self.manifest)
+            m["tools"][0]["version"] = v
+            with self.assertRaises(mp.PipelineError, msg=repr(v)):
+                mp.validate_manifest(m)
+        m = copy.deepcopy(self.manifest)
+        m["tools"][0]["version"] = "0.10.200"
+        mp.validate_manifest(m)
+
+    # 7
+    def test_duplicate_provenance_entries_refused(self):
+        o = copy.deepcopy(self.outs)
+        prov = o["finalize"][1]["provenance"]
+        prov.insert(1, copy.deepcopy(prov[0]))
+        self.assertTrue(any("duplicate" in p for p in self.vso(o)))
+        o = copy.deepcopy(self.outs)
+        prov = o["finalize"][1]["provenance"]
+        prov.insert(0, copy.deepcopy(prov[0]))
+        self.assertTrue(self.vso(o))
+
+    # 8
+    def test_binary_ref_unique(self):
+        m = copy.deepcopy(self.manifest)
+        m["tools"][1]["binary_ref"] = m["tools"][0]["binary_ref"]
+        with self.assertRaisesRegex(mp.PipelineError, "binary_ref"):
+            mp.validate_manifest(m)
+
+    # 9
+    def test_provenance_inputs_match_dependency_outputs(self):
+        o = copy.deepcopy(self.outs)
+        e = o["finalize"][1]["provenance"][-1]
+        e["input_sha256"] = sorted(["1" * 64, "2" * 64])
+        e["entry_sha256"] = mp._entry_hash(e)
+        self.assertTrue(any("input" in p for p in self.vso(o)))
+        o = copy.deepcopy(self.outs)
+        e = o["encode"][1]["provenance"][0]  # compose entry claims a different output hash
+        e["output_sha256"] = "3" * 64
+        e["entry_sha256"] = mp._entry_hash(e)
+        self.assertTrue(self.vso(o))
 
 
 class TestScope(unittest.TestCase):

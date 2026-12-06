@@ -21,7 +21,7 @@
           "required": ["name", "version", "binary_ref", "binary_sha256", "capabilities"],
           "properties": {
             "name": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,31}$"},
-            "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+            "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
             "binary_ref": {"type": "string", "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"},
             "binary_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
             "capabilities": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$"}}
@@ -40,7 +40,7 @@
           "properties": {
             "step_id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,31}$"},
             "tool": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,31}$"},
-            "tool_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+            "tool_version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
             "tool_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
             "capability": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$"},
             "depends_on": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
@@ -62,7 +62,7 @@
             "name": {"type": "string"}, "version": {"type": "string"}, "binary_ref": {"type": "string"},
             "expected_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
             "observed_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
-            "status": {"enum": ["present", "missing", "hash_mismatch", "unsafe_ref"]},
+            "status": {"enum": ["present", "missing", "hash_mismatch", "unsafe_ref", "unreadable"]},
             "capabilities": {"type": "array", "items": {"type": "string"}}
           }}},
         "present": {"type": "array", "items": {"type": "string"}},

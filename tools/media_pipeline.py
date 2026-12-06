@@ -24,7 +24,10 @@ SCHEMA_VERSION = "1.0.0"
 NAME_RE = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
 CAP_RE = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 ID_RE = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
-VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+STATUSES = ("present", "missing", "hash_mismatch", "unsafe_ref", "unreadable")
+FLAG_RE = re.compile(r"^--[a-z][a-z0-9-]*(=(.*))?$", re.DOTALL)
+ARG_BAD_CHARS = re.compile(r"[;|&$`<>\\\s'\"*?]")
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 REF_RE = re.compile(r"^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$")
 OUT_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
@@ -77,7 +80,7 @@ def validate_manifest(m: dict) -> None:
         raise PipelineError("manifest schema_version/kind mismatch")
     if not isinstance(m["tools"], list) or not m["tools"]:
         raise PipelineError("manifest tools must be a non-empty list")
-    names, skels = set(), {}
+    names, skels, refs = set(), {}, set()
     for i, t in enumerate(m["tools"]):
         label = f"tool[{i}]"
         _exact_keys(t, {"name", "version", "binary_ref", "binary_sha256", "capabilities"}, set(), label)
@@ -92,6 +95,9 @@ def validate_manifest(m: dict) -> None:
             raise PipelineError(f"{label}.capabilities must be a non-empty list without duplicates")
         for c in caps:
             _str(c, f"{label}.capabilities[]", CAP_RE)
+        if ref in refs:
+            raise PipelineError(f"duplicate binary_ref {ref!r}; each tool needs its own binary")
+        refs.add(ref)
         if name in names:
             raise PipelineError(f"duplicate tool name {name!r}")
         sk = skeleton(name)
@@ -104,12 +110,15 @@ def validate_manifest(m: dict) -> None:
 def _hash_file(path: Path) -> str | None:
     h = hashlib.sha256()
     n = 0
-    with path.open("rb") as f:  # read-only; the file is never executed
-        while chunk := f.read(1 << 20):
-            n += len(chunk)
-            if n > MAX_READ:
-                return None
-            h.update(chunk)
+    try:
+        with path.open("rb") as f:  # read-only; the file is never executed
+            while chunk := f.read(1 << 20):
+                n += len(chunk)
+                if n > MAX_READ:
+                    return None
+                h.update(chunk)
+    except OSError:
+        return None
     return h.hexdigest()
 
 
@@ -119,8 +128,13 @@ def discover_tools(manifest: dict, root: Path) -> dict:
     Only declared binary_ref paths are read. Nothing is executed, nothing is searched on PATH, nothing is downloaded.
     """
     validate_manifest(manifest)
+    if not isinstance(root, (str, Path)) or "\x00" in str(root) or not str(root):
+        raise PipelineError("root must be a non-empty path without NUL")
     root = Path(root)
-    root_real = root.resolve()
+    try:
+        root_real = root.resolve()
+    except (OSError, RuntimeError) as e:
+        raise PipelineError(f"root cannot be resolved: {e}") from e
     entries = []
     for t in manifest["tools"]:
         p = root / t["binary_ref"]
@@ -135,7 +149,8 @@ def discover_tools(manifest: dict, root: Path) -> dict:
                 status = "unsafe_ref"
             else:
                 observed = _hash_file(p)
-                status = "present" if observed == t["binary_sha256"] else "hash_mismatch"
+                status = ("unreadable" if observed is None else
+                          "present" if observed == t["binary_sha256"] else "hash_mismatch")
         entries.append({"name": t["name"], "version": t["version"], "binary_ref": t["binary_ref"],
                         "expected_sha256": t["binary_sha256"], "observed_sha256": observed, "status": status,
                         "capabilities": list(t["capabilities"])})
@@ -154,10 +169,23 @@ def _verify_report(manifest: dict, report: dict) -> dict:
         raise PipelineError("discovery report must record executed=false and downloaded=false")
     if report["manifest_sha256"] != sha256_bytes(canonical(manifest)):
         raise PipelineError("discovery report is not for this manifest")
+    if not isinstance(report["tools"], list):
+        raise PipelineError("discovery report tools must be a list")
     by_name = {}
     for e in report["tools"]:
         _exact_keys(e, {"name", "version", "binary_ref", "expected_sha256", "observed_sha256", "status", "capabilities"},
                     set(), "discovery entry")
+        if not isinstance(e["name"], str) or e["name"] in by_name:
+            raise PipelineError("discovery entry name must be a unique string")
+        if not isinstance(e["status"], str) or e["status"] not in STATUSES:
+            raise PipelineError(f"discovery entry {e['name']!r} status is not an allowed value")
+        obs = e["observed_sha256"]
+        if obs is not None and not (isinstance(obs, str) and SHA_RE.fullmatch(obs)):
+            raise PipelineError(f"discovery entry {e['name']!r} observed_sha256 is malformed")
+        if e["status"] == "hash_mismatch" and (obs is None or obs == e["expected_sha256"]):
+            raise PipelineError(f"discovery entry {e['name']!r} hash_mismatch needs a different observed hash")
+        if e["status"] in ("missing", "unsafe_ref", "unreadable") and obs is not None:
+            raise PipelineError(f"discovery entry {e['name']!r} is {e['status']} but has an observed hash")
         by_name[e["name"]] = e
     for t in manifest["tools"]:
         e = by_name.get(t["name"])
@@ -168,10 +196,38 @@ def _verify_report(manifest: dict, report: dict) -> dict:
             raise PipelineError(f"discovery entry for {t['name']!r} claims present with a different hash")
     if len(by_name) != len(manifest["tools"]):
         raise PipelineError("discovery report lists tools the manifest does not declare")
+    if report["present"] != sorted(n for n, e in by_name.items() if e["status"] == "present"):
+        raise PipelineError("discovery report present list disagrees with tool statuses")
+    if report["missing"] != sorted(n for n, e in by_name.items() if e["status"] != "present"):
+        raise PipelineError("discovery report missing list disagrees with tool statuses")
+    if report["live_evidence"] != LIVE_EVIDENCE_MARKER:
+        raise PipelineError("discovery report live_evidence must carry the live-evidence marker")
     return by_name
 
 
 # ---------------------------------------------------------------- (b) pipeline DAG
+
+def _check_literal_arg(sid: str, a: str) -> None:
+    """Constrain the literal text of an argument (tokens already replaced by 'T'). Arguments are data, never run
+    here, but a later executor must not receive absolute paths, parent traversal, URLs, shell metacharacters or
+    short/odd flags from a pipeline definition. A long flag `--name` or `--name=value` is allowed; the value is
+    checked like any other literal."""
+    if not a:
+        raise PipelineError(f"step {sid!r} has an empty argument")
+    if ARG_BAD_CHARS.search(a):
+        raise PipelineError(f"step {sid!r} argument {a!r} has a shell metacharacter, quote or whitespace")
+    value = a
+    if a.startswith("-"):
+        if not FLAG_RE.fullmatch(a):
+            raise PipelineError(f"step {sid!r} argument {a!r} is not a plain long flag (--name or --name=value)")
+        value = a.partition("=")[2]
+    if "://" in value:
+        raise PipelineError(f"step {sid!r} argument {a!r} contains a URL")
+    if value.startswith(("/", "~")):
+        raise PipelineError(f"step {sid!r} argument {a!r} is an absolute or home path")
+    if ".." in value.split("/"):
+        raise PipelineError(f"step {sid!r} argument {a!r} has a .. segment")
+
 
 def validate_pipeline(p: dict, manifest: dict) -> list[str]:
     """Validate shape, declared tools/capabilities, references and acyclicity. Returns step ids in a deterministic
@@ -226,6 +282,7 @@ def validate_pipeline(p: dict, manifest: dict) -> list[str]:
             rest = TOKEN_RE.sub("", a)
             if "{" in rest or "}" in rest:
                 raise PipelineError(f"step {sid!r} has unbalanced braces in an argument")
+            _check_literal_arg(sid, TOKEN_RE.sub("T", a))
     indeg = {sid: len(s["depends_on"]) for sid, s in ids.items()}
     ready, order = sorted(k for k, v in indeg.items() if v == 0), []
     while ready:
@@ -287,7 +344,17 @@ def orchestrate(pipeline: dict, manifest: dict, report: dict, execute: bool = Fa
     return plan_pipeline(pipeline, manifest, report)
 
 
-def verify_plan(plan: dict) -> list[str]:
+def verify_plan(plan: dict, pipeline: dict, manifest: dict, report: dict) -> list[str]:
+    """Re-derive the plan from pipeline, manifest and discovery report and compare; also check the self-hash.
+    Returns problems; never raises."""
+    try:
+        derived = plan_pipeline(pipeline, manifest, report)
+    except PipelineError as e:
+        return [f"plan inputs are invalid: {e}"]
+    except Exception as e:  # defensive
+        return [f"plan inputs are malformed ({type(e).__name__})"]
+    if not isinstance(plan, dict):
+        return ["plan must be an object"]
     try:
         _exact_keys(plan, {"schema_version", "kind", "mode", "executed", "pipeline_id", "manifest_sha256",
                            "pipeline_sha256", "steps", "live_evidence", "plan_sha256"}, set(), "plan")
@@ -299,6 +366,8 @@ def verify_plan(plan: dict) -> list[str]:
     body = {k: v for k, v in plan.items() if k != "plan_sha256"}
     if sha256_bytes(canonical(body)) != plan["plan_sha256"]:
         problems.append("plan_sha256 does not match plan content")
+    if plan != derived:
+        problems.append("plan does not match the plan re-derived from the pipeline, manifest and discovery report")
     return problems
 
 
@@ -308,9 +377,9 @@ def _entry_hash(entry: dict) -> str:
     return sha256_bytes(canonical({k: v for k, v in entry.items() if k != "entry_sha256"}))
 
 
-def synthetic_outputs(plan: dict) -> dict:
+def synthetic_outputs(plan: dict, pipeline: dict, manifest: dict, report: dict) -> dict:
     """Deterministic fake step outputs: step_id -> (bytes, manifest). Synthetic bytes, no media claim."""
-    problems = verify_plan(plan)
+    problems = verify_plan(plan, pipeline, manifest, report)
     if problems:
         raise PipelineError("; ".join(problems))
     results, entries = {}, {}
@@ -344,39 +413,66 @@ OUTPUT_KEYS = {"schema_version", "kind", "step_id", "output_path", "sha256", "by
                "synthetic", "provenance"}
 ENTRY_KEYS = {"step_id", "tool", "tool_version", "tool_sha256", "argv_sha256", "input_sha256", "output_sha256",
               "parent_entries", "entry_sha256"}
+ENTRY_STR_KEYS = ("step_id", "tool", "tool_version", "tool_sha256", "argv_sha256", "output_sha256", "entry_sha256")
 
 
-def verify_step_outputs(plan: dict, outputs: dict) -> list[str]:
-    """Return problems (empty means pass). Never raises on malformed records."""
-    problems = verify_plan(plan)
+def _entry_types_ok(e) -> bool:
+    return (all(isinstance(e[k], str) for k in ENTRY_STR_KEYS)
+            and all(isinstance(e[k], list) and all(isinstance(x, str) for x in e[k])
+                    for k in ("input_sha256", "parent_entries")))
+
+
+def verify_step_outputs(plan: dict, outputs: dict, pipeline: dict, manifest: dict, report: dict) -> list[str]:
+    """Return problems (empty means pass). Never raises on malformed plan or outputs."""
+    problems = verify_plan(plan, pipeline, manifest, report)
     if problems:
         return problems
+    if not isinstance(outputs, dict):
+        return ["outputs must be an object keyed by step id"]
+    try:
+        return _check_outputs(plan, outputs)
+    except Exception as e:  # defensive: malformed records must surface as problems, never as exceptions
+        return [f"malformed outputs ({type(e).__name__})"]
+
+
+def _check_outputs(plan: dict, outputs: dict) -> list[str]:
     steps = {s["step_id"]: s for s in plan["steps"]}
+    problems = []
     if set(outputs) != set(steps):
         problems.append(f"outputs must cover exactly the planned steps; got {sorted(map(str, outputs))}")
-    for s in plan["steps"]:
-        sid = s["step_id"]
-        if sid not in outputs or not isinstance(outputs[sid], tuple) or len(outputs[sid]) != 2:
+    recs = {}
+    for sid in steps:
+        if sid not in outputs:
             continue
-        data, m = outputs[sid]
+        rec = outputs[sid]
+        if not (type(rec) is tuple and len(rec) == 2 and isinstance(rec[0], (bytes, bytearray)) and isinstance(rec[1], dict)):
+            problems.append(f"{sid}: output record must be a (bytes, manifest) tuple")
+            continue
         try:
-            _exact_keys(m, OUTPUT_KEYS, set(), f"{sid} output")
+            _exact_keys(rec[1], OUTPUT_KEYS, set(), f"{sid} output")
         except PipelineError as e:
             problems.append(str(e))
             continue
+        recs[sid] = rec
+    shas = {sid: m["sha256"] for sid, (_, m) in recs.items() if isinstance(m["sha256"], str)}
+    for s in plan["steps"]:
+        sid = s["step_id"]
+        if sid not in recs:
+            continue
+        data, m = recs[sid]
         if m["publication"] != "not_published":
             problems.append(f"{sid}: pipeline outputs cannot be published or delivered (publication={m['publication']!r})")
         if m["kind"] != "step-output" or m["synthetic"] is not True or m["step_id"] != sid:
             problems.append(f"{sid}: output kind/synthetic/step_id mismatch")
         if m["plan_sha256"] != plan["plan_sha256"] or m["output_path"] != s["output_path"]:
             problems.append(f"{sid}: output not bound to this plan")
-        if not isinstance(data, (bytes, bytearray)) or sha256_bytes(bytes(data)) != m["sha256"] or len(data) != m["bytes"]:
+        if sha256_bytes(bytes(data)) != m["sha256"] or len(data) != m["bytes"]:
             problems.append(f"{sid}: output sha256/size does not match bytes")
         prov = m["provenance"]
         if not isinstance(prov, list) or not prov:
             problems.append(f"{sid}: provenance chain missing")
             continue
-        seen, bad = set(), False
+        by_step, hashes, bad = {}, set(), False
         for e in prov:
             try:
                 _exact_keys(e, ENTRY_KEYS, set(), f"{sid} provenance entry")
@@ -384,35 +480,47 @@ def verify_step_outputs(plan: dict, outputs: dict) -> list[str]:
                 problems.append(str(err))
                 bad = True
                 break
-            if _entry_hash(e) != e["entry_sha256"]:
-                problems.append(f"{sid}: provenance entry {e['step_id']!r} hash altered")
-            ps = steps.get(e["step_id"])
-            if ps is None or (e["tool"], e["tool_version"], e["tool_sha256"]) != (ps["tool"], ps["tool_version"], ps["tool_sha256"]):
-                problems.append(f"{sid}: provenance entry {e['step_id']!r} disagrees with the plan")
-                continue
-            if e["argv_sha256"] != sha256_bytes(canonical(ps["argv"])):
-                problems.append(f"{sid}: provenance entry {e['step_id']!r} argv differs from plan")
-            if not isinstance(e["parent_entries"], list) or any(p not in seen for p in e["parent_entries"]) \
-                    or len(e["parent_entries"]) != len(ps["depends_on"]):
-                problems.append(f"{sid}: provenance entry {e['step_id']!r} parents are not earlier chain entries")
-            seen.add(e["entry_sha256"])
+            if not _entry_types_ok(e):
+                problems.append(f"{sid}: provenance entry has a field of the wrong type")
+                bad = True
+                break
+            if e["step_id"] in by_step or e["entry_sha256"] in hashes:
+                problems.append(f"{sid}: duplicate provenance entry for step {e['step_id']!r}")
+                bad = True
+                break
+            by_step[e["step_id"]] = e
+            hashes.add(e["entry_sha256"])
         if bad:
             continue
-        last = prov[-1]
-        if last["step_id"] != sid or last["output_sha256"] != m["sha256"]:
-            problems.append(f"{sid}: provenance does not end in this step's output")
         anc, stack = set(), list(s["depends_on"])
         while stack:
             d = stack.pop()
             if d not in anc:
                 anc.add(d)
                 stack.extend(steps[d]["depends_on"])
-        if {e["step_id"] for e in prov} != anc | {sid}:
+        if set(by_step) != anc | {sid} or len(prov) != len(anc) + 1:
             problems.append(f"{sid}: provenance steps differ from the plan's ancestry")
-        for d in s["depends_on"]:
-            dm = outputs.get(d)
-            if isinstance(dm, tuple) and len(dm) == 2 and isinstance(dm[1], dict) and dm[1].get("sha256") not in last["input_sha256"]:
-                problems.append(f"{sid}: input hash for dependency {d!r} not recorded in provenance")
-        if len(last["input_sha256"]) != len(s["depends_on"]):
-            problems.append(f"{sid}: input count differs from dependencies")
+            continue
+        if prov[-1]["step_id"] != sid or prov[-1]["output_sha256"] != m["sha256"]:
+            problems.append(f"{sid}: provenance does not end in this step's output")
+        for pos, e in enumerate(prov):
+            ps = steps[e["step_id"]]
+            who = f"{sid}: provenance entry {e['step_id']!r}"
+            if _entry_hash(e) != e["entry_sha256"]:
+                problems.append(f"{who} hash altered")
+            if (e["tool"], e["tool_version"], e["tool_sha256"]) != (ps["tool"], ps["tool_version"], ps["tool_sha256"]):
+                problems.append(f"{who} disagrees with the plan")
+            if e["argv_sha256"] != sha256_bytes(canonical(ps["argv"])):
+                problems.append(f"{who} argv differs from plan")
+            if any(d not in by_step or list(by_step).index(d) >= pos for d in ps["depends_on"]):
+                problems.append(f"{who} is not after its dependencies in the chain")
+            elif e["parent_entries"] != sorted(by_step[d]["entry_sha256"] for d in ps["depends_on"]):
+                problems.append(f"{who} parents do not match its dependencies' entries")
+            if all(d in shas for d in ps["depends_on"]):
+                if e["input_sha256"] != sorted(shas[d] for d in ps["depends_on"]):
+                    problems.append(f"{who} input hashes differ from the actual dependency outputs")
+            if e["step_id"] in shas and e["output_sha256"] != shas[e["step_id"]]:
+                problems.append(f"{who} output hash differs from that step's actual output")
     return problems
+
+
