@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/efficiency-benchmark-report.schema.json",
+  "title": "C16 benchmark comparison report and chart data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "experiment_id", "suite_id", "suite_revision", "synthetic", "source", "task_ids", "runs_per_task", "quality_gate", "baseline", "optimized", "comparison", "chart_data", "runs", "limitations", "report_sha256"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "experiment_id": { "type": "string" },
+    "suite_id": { "type": "string" },
+    "suite_revision": { "type": "string" },
+    "synthetic": { "const": true },
+    "source": { "enum": ["recorded", "synthetic-fixture"] },
+    "task_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "runs_per_task": { "type": "integer", "minimum": 1 },
+    "quality_gate": { "type": "object" },
+    "baseline": { "$ref": "#/$defs/arm" },
+    "optimized": { "$ref": "#/$defs/arm" },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observed_token_saving_bp", "claimed_token_saving_bp", "verdict", "gate_failures", "model_equivalent", "model_mismatch_tasks", "quality_delta_milli", "rework_delta", "duration_delta_ms"],
+      "properties": {
+        "observed_token_saving_bp": { "type": "integer" },
+        "claimed_token_saving_bp": { "type": ["integer", "null"] },
+        "verdict": { "enum": ["win", "no_saving", "quality_gate_failed", "not_attributable"] },
+        "model_equivalent": { "type": "boolean" },
+        "model_mismatch_tasks": { "type": "array", "items": { "type": "string" } },
+        "gate_failures": { "type": "array", "items": { "type": "string" } },
+        "quality_delta_milli": { "type": "integer" },
+        "rework_delta": { "type": "integer" },
+        "duration_delta_ms": { "type": "integer" }
+      }
+    },
+    "chart_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "series"],
+      "properties": {
+        "x": { "type": "array", "items": { "type": "string" } },
+        "series": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "unit", "baseline", "optimized"],
+            "properties": {
+              "id": { "type": "string" },
+              "unit": { "type": "string" },
+              "baseline": { "type": "array", "items": { "type": "integer" } },
+              "optimized": { "type": "array", "items": { "type": "integer" } }
+            }
+          }
+        }
+      }
+    },
+    "runs": { "type": "array", "minItems": 2, "items": { "type": "object", "required": ["run_id", "arm", "task_id", "model_alias", "tokens", "quality_milli"] } },
+    "limitations": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "report_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  },
+  "$defs": {
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runs", "tokens", "total_tokens", "duration_ms", "rework_count", "human_interventions"],
+      "properties": {
+        "runs": { "type": "integer", "minimum": 0 },
+        "tokens": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["input", "output", "cache_creation_input", "cache_read_input"],
+          "properties": {
+            "input": { "type": "integer", "minimum": 0 },
+            "output": { "type": "integer", "minimum": 0 },
+            "cache_creation_input": { "type": "integer", "minimum": 0 },
+            "cache_read_input": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "total_tokens": { "type": "integer", "minimum": 0 },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "rework_count": { "type": "integer", "minimum": 0 },
+        "human_interventions": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "arm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sample_size", "quality_sum_milli", "mean_quality_milli", "usage", "mean_duration_ms", "tasks"],
+      "properties": {
+        "sample_size": { "type": "integer", "minimum": 1 },
+        "quality_sum_milli": { "type": "integer", "minimum": 0 },
+        "mean_quality_milli": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "usage": { "$ref": "#/$defs/usage" },
+        "mean_duration_ms": { "type": "integer", "minimum": 0 },
+        "tasks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sample_size", "quality_sum_milli", "mean_quality_milli", "usage"],
+            "properties": {
+              "sample_size": { "type": "integer", "minimum": 1 },
+              "quality_sum_milli": { "type": "integer", "minimum": 0 },
+              "mean_quality_milli": { "type": "integer", "minimum": 0, "maximum": 1000 },
+              "usage": { "$ref": "#/$defs/usage" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

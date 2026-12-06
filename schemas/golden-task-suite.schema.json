@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/golden-task-suite.schema.json",
+  "title": "C16 golden task suite with weighted quality checks and a quality gate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "suite_id", "revision", "synthetic", "quality_gate", "runs_per_task", "tasks"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "suite_id": { "type": "string", "minLength": 1 },
+    "revision": { "type": "string", "minLength": 1 },
+    "synthetic": { "const": true },
+    "quality_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min_mean_quality_milli", "max_regression_milli", "min_task_quality_milli"],
+      "properties": {
+        "min_mean_quality_milli": { "type": "integer", "minimum": 500, "maximum": 1000 },
+        "max_regression_milli": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "min_task_quality_milli": { "type": "integer", "minimum": 500, "maximum": 1000 }
+      }
+    },
+    "runs_per_task": { "type": "integer", "minimum": 1 },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["task_id", "kind", "checks"],
+        "properties": {
+          "task_id": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "minLength": 1 },
+          "checks": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["check_id", "weight"],
+              "properties": {
+                "check_id": { "type": "string", "minLength": 1 },
+                "weight": { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

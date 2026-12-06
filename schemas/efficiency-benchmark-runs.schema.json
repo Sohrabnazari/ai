@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/efficiency-benchmark-runs.schema.json",
+  "title": "C16 recorded or fixture benchmark runs",
+  "description": "Recorded runs only. Convertible to schemas/efficiency-benchmark.schema.json by tools/efficiency_benchmark_runner.py to_efficiency_benchmark.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "experiment_id", "source", "suite_id", "suite_revision", "configurations", "runs"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "experiment_id": { "type": "string", "minLength": 1 },
+    "source": { "enum": ["recorded", "synthetic-fixture"] },
+    "suite_id": { "type": "string" },
+    "suite_revision": { "type": "string" },
+    "configurations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseline", "optimized"],
+      "properties": {
+        "baseline": { "$ref": "#/$defs/configuration" },
+        "optimized": { "$ref": "#/$defs/configuration" }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["run_id", "arm", "task_id", "model_alias", "tokens", "duration_ms", "status", "verification", "checks_passed", "rework_count", "human_interventions"],
+        "properties": {
+          "run_id": { "type": "string", "minLength": 1 },
+          "arm": { "enum": ["baseline", "optimized"] },
+          "task_id": { "type": "string", "minLength": 1 },
+          "model_alias": { "type": "string", "minLength": 1 },
+          "tokens": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["input", "output", "cache_creation_input", "cache_read_input"],
+            "properties": {
+              "input": { "type": "integer", "minimum": 0 },
+              "output": { "type": "integer", "minimum": 0 },
+              "cache_creation_input": { "type": "integer", "minimum": 0 },
+              "cache_read_input": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "duration_ms": { "type": "integer", "minimum": 0 },
+          "status": { "enum": ["succeeded", "failed", "cancelled"] },
+          "verification": { "enum": ["passed", "failed", "not-run"] },
+          "checks_passed": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+          "rework_count": { "type": "integer", "minimum": 0 },
+          "human_interventions": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["routing", "max_concurrency", "context_policy"],
+      "properties": {
+        "routing": { "enum": ["single-model", "tiered-claude"] },
+        "max_concurrency": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "context_policy": { "enum": ["baseline", "task-scoped-cache-aware"] }
+      }
+    }
+  }
+}

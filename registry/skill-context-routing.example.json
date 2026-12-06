@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0.0",
+  "synthetic": true,
+  "note": "Synthetic fixture. No real skill content, secrets or live data.",
+  "request": {
+    "task_ref": "TASK-R21-1",
+    "project_id": "alpha",
+    "agent_id": "independent-reviewer",
+    "query": "review the diff for regression and test coverage",
+    "allowed_scopes": [
+      "global",
+      "project"
+    ],
+    "budget_tokens": 220,
+    "top_k": 4,
+    "created_at": "2026-12-06T09:00:00Z"
+  },
+  "candidates": [
+    {
+      "source_id": "skill:code-review",
+      "kind": "skill",
+      "scope": "global",
+      "project_id": null,
+      "sensitivity": "internal",
+      "trust": "verified",
+      "revision": "rev-skillcod",
+      "keywords": [
+        "review",
+        "diff",
+        "regression"
+      ],
+      "description": "Review a code diff",
+      "content": "Review changed code for correctness regressions and missing tests. Review changed code for correctness regressions and missing tests. Review changed code for correctness regressions and missing tests. Review changed code for correctness regressions and missing tests. Review changed code for correctness regressions and missing tests. Review changed code for correctness regressions and missing tests. Review changed code for correctness regressions and missing tests. Review changed code for correctness regressions and missing tests. ",
+      "priority": 50
+    },
+    {
+      "source_id": "skill:test-writing",
+      "kind": "skill",
+      "scope": "global",
+      "project_id": null,
+      "sensitivity": "internal",
+      "trust": "reviewed",
+      "revision": "rev-skilltes",
+      "keywords": [
+        "test",
+        "unit",
+        "coverage"
+      ],
+      "description": "Unit test authoring",
+      "content": "Write focused unit tests with deterministic fixtures. Write focused unit tests with deterministic fixtures. Write focused unit tests with deterministic fixtures. Write focused unit tests with deterministic fixtures. Write focused unit tests with deterministic fixtures. Write focused unit tests with deterministic fixtures. ",
+      "priority": 40
+    },
+    {
+      "source_id": "skill:release-notes",
+      "kind": "skill",
+      "scope": "global",
+      "project_id": null,
+      "sensitivity": "public",
+      "trust": "reviewed",
+      "revision": "rev-skillrel",
+      "keywords": [
+        "release",
+        "changelog"
+      ],
+      "description": "",
+      "content": "Draft release notes from merged changes. Draft release notes from merged changes. Draft release notes from merged changes. Draft release notes from merged changes. Draft release notes from merged changes. ",
+      "priority": 30
+    },
+    {
+      "source_id": "skill:alpha-deploy",
+      "kind": "skill",
+      "scope": "project",
+      "project_id": "alpha",
+      "sensitivity": "internal",
+      "trust": "reviewed",
+      "revision": "rev-skillalp",
+      "keywords": [
+        "review",
+        "deploy",
+        "alpha"
+      ],
+      "description": "",
+      "content": "Alpha deployment checklist and review gates. Alpha deployment checklist and review gates. Alpha deployment checklist and review gates. Alpha deployment checklist and review gates. Alpha deployment checklist and review gates. ",
+      "priority": 60
+    },
+    {
+      "source_id": "skill:beta-deploy",
+      "kind": "skill",
+      "scope": "project",
+      "project_id": "beta",
+      "sensitivity": "internal",
+      "trust": "reviewed",
+      "revision": "rev-skillbet",
+      "keywords": [
+        "review",
+        "deploy",
+        "beta"
+      ],
+      "description": "",
+      "content": "Beta deployment checklist. Beta deployment checklist. Beta deployment checklist. Beta deployment checklist. Beta deployment checklist. ",
+      "priority": 60
+    },
+    {
+      "source_id": "skill:private-notes",
+      "kind": "skill",
+      "scope": "private",
+      "project_id": null,
+      "sensitivity": "confidential",
+      "trust": "reviewed",
+      "revision": "rev-skillpri",
+      "keywords": [
+        "review",
+        "notes"
+      ],
+      "description": "",
+      "content": "Personal review habits. Personal review habits. Personal review habits. Personal review habits. ",
+      "priority": 70
+    },
+    {
+      "source_id": "file:alpha/ci-token",
+      "kind": "file",
+      "scope": "project",
+      "project_id": "alpha",
+      "sensitivity": "secret",
+      "trust": "reviewed",
+      "revision": "rev-ci-token",
+      "keywords": [
+        "review",
+        "token"
+      ],
+      "description": "",
+      "content": "placeholder-not-a-real-value",
+      "priority": 90
+    },
+    {
+      "source_id": "file:alpha/draft-skill",
+      "kind": "file",
+      "scope": "project",
+      "project_id": "alpha",
+      "sensitivity": "internal",
+      "trust": "quarantined",
+      "revision": "rev-draft-sk",
+      "keywords": [
+        "review",
+        "draft"
+      ],
+      "description": "",
+      "content": "Unvetted imported skill text. Unvetted imported skill text. Unvetted imported skill text. ",
+      "priority": 20
+    },
+    {
+      "source_id": "file:alpha/review-guide.md",
+      "kind": "file",
+      "scope": "project",
+      "project_id": "alpha",
+      "sensitivity": "internal",
+      "trust": "verified",
+      "revision": "rev-review-g",
+      "keywords": [
+        "review",
+        "guide",
+        "diff"
+      ],
+      "description": "",
+      "content": "Project review guide: check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. ",
+      "priority": 45
+    },
+    {
+      "source_id": "file:alpha/review-guide-copy.md",
+      "kind": "file",
+      "scope": "project",
+      "project_id": "alpha",
+      "sensitivity": "internal",
+      "trust": "verified",
+      "revision": "rev-review-g",
+      "keywords": [
+        "review",
+        "guide"
+      ],
+      "description": "",
+      "content": "Project review guide: check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. check ownership and scope of every changed path. ",
+      "priority": 44
+    }
+  ]
+}

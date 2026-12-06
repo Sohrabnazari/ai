@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "suite_id": "golden-synthetic-v1",
+  "revision": "2026-12-06",
+  "synthetic": true,
+  "quality_gate": {
+    "min_mean_quality_milli": 800,
+    "max_regression_milli": 50,
+    "min_task_quality_milli": 600
+  },
+  "runs_per_task": 2,
+  "tasks": [
+    {
+      "task_id": "gt-bugfix-01",
+      "kind": "bugfix",
+      "checks": [
+        {
+          "check_id": "tests-pass",
+          "weight": 3
+        },
+        {
+          "check_id": "root-cause",
+          "weight": 2
+        },
+        {
+          "check_id": "scope-kept",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "task_id": "gt-refactor-01",
+      "kind": "refactor",
+      "checks": [
+        {
+          "check_id": "behaviour-same",
+          "weight": 3
+        },
+        {
+          "check_id": "no-extra-files",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "task_id": "gt-review-01",
+      "kind": "review",
+      "checks": [
+        {
+          "check_id": "finds-defect",
+          "weight": 4
+        },
+        {
+          "check_id": "no-false-claim",
+          "weight": 2
+        }
+      ]
+    }
+  ]
+}
