@@ -1,0 +1,480 @@
+{
+ "schema_version": "1.0.0",
+ "description": "W9 golden selection cases. expected gives status, reason codes, selected skills and agent profile per requirement; result_sha256 pins the full deterministic output.",
+ "cases": [
+  {
+   "name": "react-typescript-resolved",
+   "request": {
+    "task_ref": "task-react-1",
+    "requirements": [
+     {
+      "requirement_id": "ui",
+      "technology": "react",
+      "version_constraint": ">=18",
+      "role": "implementer"
+     },
+     {
+      "requirement_id": "types",
+      "technology": "typescript"
+     }
+    ],
+    "project_stack": [
+     {
+      "technology": "react",
+      "version": "18.2.0",
+      "evidence": "detected",
+      "evidence_ref": "package.json"
+     },
+     {
+      "technology": "typescript",
+      "version": "5.1",
+      "evidence": "declared"
+     }
+    ]
+   },
+   "expected": {
+    "ui": {
+     "status": "resolved",
+     "reasons": [],
+     "selected_skills": [
+      "react-frontend-engineering@1.0.0"
+     ],
+     "agents": [
+      "implementation-worker@1.0.0"
+     ],
+     "validation_profiles": [
+      "react-typecheck-and-test"
+     ]
+    },
+    "types": {
+     "status": "resolved",
+     "reasons": [],
+     "selected_skills": [
+      "react-frontend-engineering@1.0.0"
+     ],
+     "agents": [
+      "implementation-worker@1.0.0",
+      "independent-reviewer@1.0.0"
+     ],
+     "validation_profiles": [
+      "typescript-typecheck"
+     ]
+    }
+   },
+   "result_sha256": "c4fa99b6bdccb246e2cc93803fc1ec9b8e2a73c6b212f3cb5fcc98211bd4a024"
+  },
+  {
+   "name": "version-out-of-skill-range",
+   "request": {
+    "task_ref": "task-laravel-1",
+    "requirements": [
+     {
+      "requirement_id": "db",
+      "technology": "laravel"
+     }
+    ],
+    "project_stack": [
+     {
+      "technology": "laravel",
+      "version": "12.0.0",
+      "evidence": "detected"
+     }
+    ]
+   },
+   "expected": {
+    "db": {
+     "status": "unsupported",
+     "reasons": [
+      "no_applicable_skill"
+     ],
+     "selected_skills": [],
+     "agents": [],
+     "validation_profiles": [
+      "laravel-query-plan-check"
+     ]
+    }
+   },
+   "result_sha256": "c76a34703adeb55a64d28da97ae02749073d5ce79ff834a1a9d8348bca565a23"
+  },
+  {
+   "name": "version-at-exclusive-upper-bound-and-inclusive-lower",
+   "request": {
+    "task_ref": "task-laravel-2",
+    "requirements": [
+     {
+      "requirement_id": "low",
+      "technology": "laravel"
+     }
+    ],
+    "project_stack": [
+     {
+      "technology": "laravel",
+      "version": "9",
+      "evidence": "detected"
+     }
+    ]
+   },
+   "expected": {
+    "low": {
+     "status": "resolved",
+     "reasons": [],
+     "selected_skills": [
+      "laravel-database-performance@1.0.0"
+     ],
+     "agents": [
+      "implementation-worker@1.0.0",
+      "test-verifier@1.0.0"
+     ],
+     "validation_profiles": [
+      "laravel-query-plan-check"
+     ]
+    }
+   },
+   "result_sha256": "ed3e6fb7135731f98493612512f99b8f6f37b6a7232ef8e54bdaa612c48cb25a"
+  },
+  {
+   "name": "known-technology-without-skill-or-validation",
+   "request": {
+    "task_ref": "task-fortran-1",
+    "requirements": [
+     {
+      "requirement_id": "f",
+      "technology": "fortran"
+     }
+    ],
+    "project_stack": [
+     {
+      "technology": "fortran",
+      "version": "2018",
+      "evidence": "detected"
+     }
+    ]
+   },
+   "expected": {
+    "f": {
+     "status": "unsupported",
+     "reasons": [
+      "no_applicable_skill",
+      "no_validation_profile"
+     ],
+     "selected_skills": [],
+     "agents": [],
+     "validation_profiles": []
+    }
+   },
+   "result_sha256": "a2c20fe39389c3df6790ee907610d309da394b503d8606dabebf03f988b991b2"
+  },
+  {
+   "name": "technology-missing-from-catalog-is-not-guessed",
+   "request": {
+    "task_ref": "task-cobol-1",
+    "requirements": [
+     {
+      "requirement_id": "c",
+      "technology": "cobol"
+     }
+    ],
+    "project_stack": [
+     {
+      "technology": "cobol",
+      "version": "1.0",
+      "evidence": "detected"
+     }
+    ]
+   },
+   "expected": {
+    "c": {
+     "status": "unsupported",
+     "reasons": [
+      "technology_not_in_catalog"
+     ],
+     "selected_skills": [],
+     "agents": [],
+     "validation_profiles": []
+    }
+   },
+   "result_sha256": "2ce038fca18c1d176e503ea74d1d1dacc7a0ff542903b026dc106492573ae160"
+  },
+  {
+   "name": "deprecated-skill-is-not-selected",
+   "request": {
+    "task_ref": "task-auth-1",
+    "requirements": [
+     {
+      "requirement_id": "auth",
+      "technology": "oauth2"
+     }
+    ],
+    "project_stack": [
+     {
+      "technology": "oauth2",
+      "version": "2.1",
+      "evidence": "declared"
+     }
+    ]
+   },
+   "expected": {
+    "auth": {
+     "status": "unsupported",
+     "reasons": [
+      "no_applicable_skill"
+     ],
+     "selected_skills": [],
+     "agents": [],
+     "validation_profiles": [
+      "oauth2-flow-review"
+     ]
+    }
+   },
+   "result_sha256": "e91f6fc85c43d0e1b663e759553cacb772321b02688d024c43b62883e0bfc0df"
+  },
+  {
+   "name": "candidate-and-missing-evidence",
+   "request": {
+    "task_ref": "task-evidence-1",
+    "requirements": [
+     {
+      "requirement_id": "a",
+      "technology": "react"
+     },
+     {
+      "requirement_id": "b",
+      "technology": "laravel"
+     }
+    ],
+    "project_stack": [
+     {
+      "technology": "react",
+      "version": "18.0.0",
+      "evidence": "candidate"
+     }
+    ]
+   },
+   "expected": {
+    "a": {
+     "status": "unsupported",
+     "reasons": [
+      "stack_evidence_not_adopted"
+     ],
+     "selected_skills": [],
+     "agents": [],
+     "validation_profiles": []
+    },
+    "b": {
+     "status": "unsupported",
+     "reasons": [
+      "not_in_project_stack"
+     ],
+     "selected_skills": [],
+     "agents": [],
+     "validation_profiles": []
+    }
+   },
+   "result_sha256": "9f2fb52cb02a5ca067879f6f48de84e79cbd13e5605ff30b27981841498c3880"
+  },
+  {
+   "name": "task-constraint-unsatisfied",
+   "request": {
+    "task_ref": "task-constraint-1",
+    "requirements": [
+     {
+      "requirement_id": "ui",
+      "technology": "react",
+      "version_constraint": ">=19"
+     }
+    ],
+    "project_stack": [
+     {
+      "technology": "react",
+      "version": "18.2.0",
+      "evidence": "detected"
+     }
+    ]
+   },
+   "expected": {
+    "ui": {
+     "status": "unsupported",
+     "reasons": [
+      "task_constraint_unsatisfied"
+     ],
+     "selected_skills": [],
+     "agents": [],
+     "validation_profiles": []
+    }
+   },
+   "result_sha256": "062625d160b97ed75c40a06fabf8e76edcd11f7e3b7d7dff6d07041986a7d525"
+  },
+  {
+   "name": "invalid-project-version",
+   "request": {
+    "task_ref": "task-badver-1",
+    "requirements": [
+     {
+      "requirement_id": "ui",
+      "technology": "react"
+     }
+    ],
+    "project_stack": [
+     {
+      "technology": "react",
+      "version": "18.2.0-rc.1",
+      "evidence": "detected"
+     }
+    ]
+   },
+   "expected": {
+    "ui": {
+     "status": "unsupported",
+     "reasons": [
+      "invalid_project_version"
+     ],
+     "selected_skills": [],
+     "agents": [],
+     "validation_profiles": []
+    }
+   },
+   "result_sha256": "363a464ad6b8e5dbf7044629f753e3a14fdbb11b2e915af182f6507b676b9bc2"
+  },
+  {
+   "name": "provider-supported-with-observed-evidence",
+   "request": {
+    "task_ref": "task-dotnet-1",
+    "requirements": [
+     {
+      "requirement_id": "svc",
+      "technology": "dotnet"
+     }
+    ],
+    "project_stack": [
+     {
+      "technology": "dotnet",
+      "version": "8.0.1",
+      "evidence": "detected"
+     }
+    ],
+    "provider_targets": [
+     {
+      "provider": "claude",
+      "version": "1.4.0"
+     }
+    ]
+   },
+   "expected": {
+    "svc": {
+     "status": "resolved",
+     "reasons": [],
+     "selected_skills": [
+      "csharp-engineering@1.0.0"
+     ],
+     "agents": [
+      "implementation-worker@1.0.0"
+     ],
+     "validation_profiles": [
+      "dotnet-build-and-test"
+     ]
+    }
+   },
+   "result_sha256": "61435f3b622201eaa8934a8e1e2118475cec361cdb1362c40745eea73a56b23f"
+  },
+  {
+   "name": "provider-capability-unverified-is-unsupported",
+   "request": {
+    "task_ref": "task-dotnet-2",
+    "requirements": [
+     {
+      "requirement_id": "svc",
+      "technology": "dotnet",
+      "provider_capabilities": [
+       "agent.delegate"
+      ]
+     }
+    ],
+    "project_stack": [
+     {
+      "technology": "dotnet",
+      "version": "8.0.1",
+      "evidence": "detected"
+     }
+    ],
+    "provider_targets": [
+     {
+      "provider": "claude",
+      "version": "1.4.0"
+     },
+     {
+      "provider": "codex",
+      "version": "0.5.0"
+     }
+    ]
+   },
+   "expected": {
+    "svc": {
+     "status": "unsupported",
+     "reasons": [
+      "provider_capability_unsupported",
+      "provider_capability_unsupported",
+      "provider_capability_unsupported"
+     ],
+     "selected_skills": [
+      "csharp-engineering@1.0.0"
+     ],
+     "agents": [
+      "implementation-worker@1.0.0"
+     ],
+     "validation_profiles": [
+      "dotnet-build-and-test"
+     ]
+    }
+   },
+   "result_sha256": "8000561f01a12ad5ef8758097e66b80e6745b5bb21b502bd3a4a3956cb80c22d"
+  },
+  {
+   "name": "provider-version-edges",
+   "request": {
+    "task_ref": "task-dotnet-3",
+    "requirements": [
+     {
+      "requirement_id": "svc",
+      "technology": "dotnet"
+     }
+    ],
+    "project_stack": [
+     {
+      "technology": "dotnet",
+      "version": "6",
+      "evidence": "detected"
+     }
+    ],
+    "provider_targets": [
+     {
+      "provider": "claude",
+      "version": "2.0.0"
+     },
+     {
+      "provider": "grok",
+      "version": "1.0.0"
+     }
+    ]
+   },
+   "expected": {
+    "svc": {
+     "status": "unsupported",
+     "reasons": [
+      "provider_not_in_registry",
+      "provider_version_out_of_range"
+     ],
+     "selected_skills": [
+      "csharp-engineering@1.0.0"
+     ],
+     "agents": [
+      "implementation-worker@1.0.0"
+     ],
+     "validation_profiles": [
+      "dotnet-build-and-test"
+     ]
+    }
+   },
+   "result_sha256": "1ffd3198db6d0495821a74e8dcda6f650cd841a72e53689e1f925c0ea55d1343"
+  }
+ ]
+}
