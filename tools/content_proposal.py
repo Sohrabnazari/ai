@@ -26,11 +26,13 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.personal_visibility_v4_v11_v14 import (  # noqa: E402
-    CLOCK_SKEW, SAFETY, _common, _http_url, _keys, _nonempty, _obj, _ts,
+    CLOCK_SKEW, FORBIDDEN_WORDS, SAFETY, _common, _http_url, _keys, _nonempty, _obj,
 )
 
 CHANNELS = ("linkedin", "blog", "newsletter")
-ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]{1,63}")
+ID_RE = re.compile(r"[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])")
+TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})", re.ASCII)
+STATE_WORDS = FORBIDDEN_WORDS | {"publish"}
 HASH_RE = re.compile(r"[0-9a-f]{64}")
 DISCLOSURE_FIELDS = ("ai_assistance", "affiliation", "sponsorship", "sender_identity", "unsubscribe_footer_text")
 MAX_EVIDENCE_AGE = timedelta(days=90)
@@ -47,6 +49,30 @@ CONTENT_FIELDS = ("proposal_id", "channel", "author", "title", "body", "claims",
 
 class ProposalError(ValueError):
     pass
+
+
+def strict_ts(value: Any) -> datetime | None:
+    """Parse only full ISO form with Z or +hh:mm (no lowercase z, no compact forms)."""
+    if not isinstance(value, str) or TS_RE.fullmatch(value) is None:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value[:-1] + "+00:00" if value.endswith("Z") else value)
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else None
+
+
+def alias(value: str) -> str:
+    """Alias key for identity comparison: case-folded, separator runs collapsed, edges stripped."""
+    return re.sub(r"[._-]+", "-", value.strip().casefold()).strip("-")
+
+
+def require_now(now: Any, exc: type[Exception] | None = None) -> None:
+    exc = exc or ProposalError
+    if not isinstance(now, datetime):
+        raise exc("now must be a datetime")
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise exc("now must be timezone-aware")
 
 
 def is_id(value: Any) -> bool:
@@ -91,7 +117,7 @@ def _validate_evidence(items: Any, errors: list[str]) -> set[str]:
                     errors.append(f"{path}.source.description required when kind=user_provided")
             else:
                 errors.append(f"{path}.source.kind must be url or user_provided")
-        if not _ts(item.get("retrieved_at")):
+        if not strict_ts(item.get("retrieved_at")):
             errors.append(f"{path}.retrieved_at must be a timezone-aware ISO timestamp")
         digest = item.get("sha256")
         if not (isinstance(digest, str) and HASH_RE.fullmatch(digest)):
@@ -145,11 +171,11 @@ def _validate_approvals(raw: Any, author: Any, errors: list[str]) -> None:
         _keys(approval, APPROVAL_KEYS, path, errors)
         if not is_id(approval.get("reviewer")):
             errors.append(f"{path}.reviewer must be a canonical lowercase ascii id")
-        elif approval.get("reviewer") == author:
+        elif isinstance(author, str) and alias(approval["reviewer"]) == alias(author):
             errors.append(f"{path}.reviewer must not be the author (self-approval)")
         if approval.get("decision") not in {"approved", "rejected"}:
             errors.append(f"{path}.decision must be approved or rejected")
-        start, end = _ts(approval.get("approved_at")), _ts(approval.get("expires_at"))
+        start, end = strict_ts(approval.get("approved_at")), strict_ts(approval.get("expires_at"))
         if not start or not end:
             errors.append(f"{path} needs timezone-aware approved_at and expires_at")
         elif end <= start or end - start > MAX_APPROVAL_TTL:
@@ -157,6 +183,26 @@ def _validate_approvals(raw: Any, author: Any, errors: list[str]) -> None:
         digest = approval.get("content_hash")
         if not (isinstance(digest, str) and HASH_RE.fullmatch(digest)):
             errors.append(f"{path}.content_hash must be 64 lowercase hex characters")
+
+
+def _scan_state_fields(node: Any, path: str, errors: list[str], state_like: bool = False) -> None:
+    """Flag publication/sending words inside state-like free text.
+
+    State-like means: disclosures values, channel, and any value under a key
+    containing 'status'. Body and title text is deliberately not word-scanned.
+    """
+    if isinstance(node, dict):
+        for key, value in node.items():
+            skey = str(key)
+            like = state_like or skey == "disclosures" or skey == "channel" or "status" in skey.casefold()
+            _scan_state_fields(value, f"{path}.{skey}", errors, like)
+    elif isinstance(node, list):
+        for index, item in enumerate(node):
+            _scan_state_fields(item, f"{path}[{index}]", errors, state_like)
+    elif state_like and isinstance(node, str):
+        hit = set(re.split(r"[^a-z0-9]+", node.casefold())) & STATE_WORDS
+        if hit:
+            errors.append(f"{path}: contains publication/sending word(s) {sorted(hit)}; this tool is draft-first")
 
 
 def validate_proposal(doc: Any) -> list[str]:
@@ -182,6 +228,7 @@ def validate_proposal(doc: Any) -> list[str]:
         for key, value in disclosures.items():
             if not _nonempty(value):
                 errors.append(f"disclosures.{key} must be a non-empty string")
+    _scan_state_fields(doc, "$", errors)
     evidence_ids = _validate_evidence(doc.get("evidence"), errors)
     _validate_claims(doc.get("claims"), doc.get("body"), evidence_ids, errors)
     _validate_approvals(doc.get("approvals"), doc.get("author"), errors)
@@ -192,7 +239,7 @@ def evidence_problems(doc: dict[str, Any], now: datetime) -> list[str]:
     """Freshness problems for cited evidence (future-dated or older than 90 days)."""
     problems = []
     for item in doc.get("evidence", []):
-        retrieved = _ts(item.get("retrieved_at"))
+        retrieved = strict_ts(item.get("retrieved_at"))
         if retrieved is None:
             problems.append(f"evidence {item.get('evidence_id')} has no valid retrieved_at")
         elif retrieved - now > CLOCK_SKEW:
@@ -202,57 +249,87 @@ def evidence_problems(doc: dict[str, Any], now: datetime) -> list[str]:
     return problems
 
 
-def check_approval(doc: Any, now: datetime) -> tuple[dict[str, Any] | None, list[str]]:
-    """Return (valid approval for the current hash, []) or (None, reasons)."""
+def _live_rejection(doc: dict[str, Any], current: str, now: datetime) -> bool:
+    for entry in doc.get("approvals") or []:
+        if entry.get("content_hash") == current and entry.get("decision") == "rejected":
+            end = strict_ts(entry.get("expires_at"))
+            if end is not None and now < end:
+                return True
+    return False
+
+
+def valid_approvals(doc: Any, now: datetime) -> tuple[list[dict[str, Any]], list[str]]:
+    """All currently valid approvals for the current hash (earliest first), or ([], reasons).
+
+    Expired entries never mask a valid one; an unexpired rejection of the same
+    content blocks everything; an expired rejection is ignored.
+    """
+    require_now(now)
     errors = validate_proposal(doc)
     if errors:
-        return None, ["proposal invalid: " + "; ".join(errors)]
-    if now.tzinfo is None:
-        return None, ["now must be timezone-aware"]
-    reasons = evidence_problems(doc, now)
+        return [], ["proposal invalid: " + "; ".join(errors)]
+    blocking = evidence_problems(doc, now)
     current = content_hash(doc)
     approvals = doc.get("approvals") or []
     matching = [a for a in approvals if a.get("content_hash") == current]
+    if _live_rejection(doc, current, now):
+        blocking.append("a reviewer rejected this exact content")
+    soft: list[str] = []
+    valid = []
     if not approvals:
-        reasons.append("no approval recorded")
+        soft.append("no approval recorded")
     elif not matching:
-        reasons.append("approval is bound to a different content hash (proposal was edited)")
-    if any(a["decision"] == "rejected" for a in matching):
-        reasons.append("a reviewer rejected this exact content")
-    valid = None
+        soft.append("approval is bound to a different content hash (proposal was edited)")
     for approval in matching:
         if approval["decision"] != "approved":
             continue
-        start, end = _ts(approval["approved_at"]), _ts(approval["expires_at"])
+        start, end = strict_ts(approval["approved_at"]), strict_ts(approval["expires_at"])
         if start - now > CLOCK_SKEW:
-            reasons.append("approval approved_at is in the future")
+            soft.append("approval approved_at is in the future")
         elif now >= end:
-            reasons.append("approval expired")
+            soft.append("approval expired")
         else:
-            valid = approval
-    if reasons:
-        return None, reasons
-    return valid, [] if valid else ["no valid approval"]
+            valid.append(approval)
+    if blocking:
+        return [], blocking
+    if not valid:
+        return [], soft or ["no valid approval"]
+    valid.sort(key=lambda a: (strict_ts(a["approved_at"]), a["reviewer"]))
+    return valid, []
+
+
+def check_approval(doc: Any, now: datetime) -> tuple[dict[str, Any] | None, list[str]]:
+    """Return (earliest valid approval for the current hash, []) or (None, reasons)."""
+    valid, reasons = valid_approvals(doc, now)
+    return (valid[0], []) if valid else (None, reasons)
 
 
 def approve(doc: Any, reviewer: str, now: datetime, ttl: timedelta = DEFAULT_APPROVAL_TTL) -> dict[str, Any]:
     """Return a copy of the proposal with a human approval bound to its current hash."""
+    if not isinstance(doc, dict):
+        raise ProposalError("proposal must be an object")
+    require_now(now)
+    if not isinstance(ttl, timedelta):
+        raise ProposalError("ttl must be a timedelta")
     errors = validate_proposal(doc)
     if errors:
         raise ProposalError("proposal invalid: " + "; ".join(errors))
     if not is_id(reviewer):
         raise ProposalError("reviewer must be a canonical lowercase ascii id")
-    if reviewer == doc["author"]:
+    if alias(reviewer) == alias(doc["author"]):
         raise ProposalError("reviewer must be distinct from the author")
-    if now.tzinfo is None or not timedelta(0) < ttl <= MAX_APPROVAL_TTL:
-        raise ProposalError(f"now must be timezone-aware and ttl within {MAX_APPROVAL_TTL.days} days")
+    if not timedelta(0) < ttl <= MAX_APPROVAL_TTL:
+        raise ProposalError(f"ttl must be positive and within {MAX_APPROVAL_TTL.days} days")
     problems = evidence_problems(doc, now)
     if problems:
         raise ProposalError("; ".join(problems))
+    current = content_hash(doc)
+    if _live_rejection(doc, current, now):
+        raise ProposalError("an unexpired rejection exists for this exact content")
     result = copy.deepcopy(doc)
     result.setdefault("approvals", []).append({
         "reviewer": reviewer, "decision": "approved", "approved_at": now.isoformat(),
-        "expires_at": (now + ttl).isoformat(), "content_hash": content_hash(doc),
+        "expires_at": (now + ttl).isoformat(), "content_hash": current,
     })
     return result
 
@@ -262,9 +339,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("path")
     parser.add_argument("--now", help="ISO timestamp (default: current UTC)")
     args = parser.parse_args(argv)
-    now = _ts(args.now) if args.now else datetime.now(timezone.utc)
+    now = strict_ts(args.now) if args.now else datetime.now(timezone.utc)
     if now is None:
-        parser.error("--now must be a timezone-aware ISO timestamp")
+        parser.error("--now must be a strict timezone-aware ISO timestamp (Z or +hh:mm)")
     with open(args.path, encoding="utf-8") as handle:
         doc = json.load(handle)
     errors = validate_proposal(doc)

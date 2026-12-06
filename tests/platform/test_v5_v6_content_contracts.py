@@ -274,7 +274,8 @@ class ApprovalTests(unittest.TestCase):
     def test_naive_now_refused(self):
         with self.assertRaises(ProposalError):
             approve(self.doc, "synthetic-reviewer", datetime(2026, 12, 6, 12, 0))
-        self.assertIsNone(check_approval(self.doc, datetime(2026, 12, 6, 12, 0))[0])
+        with self.assertRaisesRegex(ProposalError, "timezone-aware"):
+            check_approval(self.doc, datetime(2026, 12, 6, 12, 0))
 
     def test_approve_does_not_mutate_input(self):
         before = copy.deepcopy(self.doc)
@@ -303,7 +304,7 @@ class LifecycleTests(unittest.TestCase):
 
     def test_happy_path(self):
         rec = to_approved()
-        rec = transition(rec, "ready_to_publish", "synthetic-author", NOW + timedelta(hours=1))
+        rec = transition(rec, "ready_to_publish", "synthetic-reviewer", NOW + timedelta(hours=1))
         self.assertEqual(rec["state"], "ready_to_publish")
         self.assertEqual([h["to_state"] for h in rec["history"]], ["in_review", "approved", "ready_to_publish"])
         self.assertEqual(validate_lifecycle(rec, NOW + timedelta(hours=1)), [])
@@ -524,6 +525,301 @@ class ChannelRuleTests(unittest.TestCase):
     def test_draft_may_violate_channel_rules(self):
         doc = self.proposal("blog")
         self.assertEqual(validate_lifecycle(fresh_record(doc), NOW), [])
+
+
+def rejection(base, **over):
+    entry = {**base, "reviewer": "other-reviewer", "decision": "rejected"}
+    entry.update(over)
+    return entry
+
+
+class EditProposalReviewTests(unittest.TestCase):
+    def test_non_dict_doc_raises_lifecycle_error(self):
+        prop = load("content-proposal.synthetic.json")
+        for bad in (None, [], "x", 3):
+            with self.assertRaises(LifecycleError, msg=repr(bad)):
+                edit_proposal(bad, prop, "synthetic-author", NOW)
+
+    def test_invalid_doc_raises_lifecycle_error(self):
+        rec = to_approved()
+        rec["state"] = "published"
+        with self.assertRaises(LifecycleError):
+            edit_proposal(rec, rec["proposal"], "synthetic-author", NOW)
+        with self.assertRaises(LifecycleError):
+            edit_proposal(to_approved(), None, "synthetic-author", NOW)
+
+    def test_approvals_block_change_drops_to_draft_with_history(self):
+        rec = to_approved()
+        for field, value in (("expires_at", (NOW + timedelta(days=9)).isoformat()), ("reviewer", "another-reviewer"),
+                             ("content_hash", "f" * 64)):
+            new = copy.deepcopy(rec["proposal"])
+            new["approvals"][0][field] = value
+            out = edit_proposal(rec, new, "synthetic-author", NOW)
+            self.assertEqual(out["state"], "draft", field)
+            self.assertEqual(out["history"][-1]["to_state"], "draft", field)
+            self.assertEqual(len(out["history"]), len(rec["history"]) + 1)
+
+    def test_approvals_removed_or_expired_drops_to_draft(self):
+        rec = to_approved()
+        new = copy.deepcopy(rec["proposal"])
+        new["approvals"] = []
+        self.assertEqual(edit_proposal(rec, new, "synthetic-author", NOW)["state"], "draft")
+        later = NOW + timedelta(days=8)
+        same = copy.deepcopy(rec["proposal"])
+        out = edit_proposal(rec, same, "synthetic-author", later)
+        self.assertEqual(out["state"], "draft")
+
+    def test_in_review_approvals_change_drops_to_draft(self):
+        rec = transition(fresh_record(), "in_review", "synthetic-author", NOW)
+        new = approve(rec["proposal"], "synthetic-reviewer", NOW)
+        self.assertEqual(edit_proposal(rec, new, "synthetic-author", NOW)["state"], "draft")
+
+
+class HistoryReviewTests(unittest.TestCase):
+    def setUp(self):
+        self.rec = load("content-lifecycle.synthetic.json")
+
+    def errs(self):
+        return validate_lifecycle(self.rec, NOW)
+
+    def test_baseline(self):
+        self.assertEqual(self.errs(), [])
+
+    def test_malformed_entry_hash(self):
+        for bad in ("xyz", "A" * 64, None, 5):
+            rec = load("content-lifecycle.synthetic.json")
+            rec["history"][0]["content_hash"] = bad
+            self.assertTrue(validate_lifecycle(rec, NOW), repr(bad))
+
+    def test_hash_must_carry_through_forward_transitions(self):
+        self.rec["history"][1]["content_hash"] = "0" * 64
+        self.assertTrue(any("differs from previous" in e for e in self.errs()))
+
+    def test_approved_actor_must_be_approving_reviewer(self):
+        self.rec["history"][1]["actor"] = "other-reviewer"
+        self.assertTrue(any("not an approving reviewer" in e for e in self.errs()))
+
+    def test_approved_actor_cannot_be_author_or_alias(self):
+        for actor in ("synthetic-author", "synthetic.author", "synthetic_author"):
+            rec = load("content-lifecycle.synthetic.json")
+            rec["history"][1]["actor"] = actor
+            self.assertTrue(any("author cannot approve" in e for e in validate_lifecycle(rec, NOW)), actor)
+
+    def test_timestamps_non_decreasing(self):
+        self.rec["history"][1]["at"] = "2026-12-06T10:00:00+00:00"
+        self.assertTrue(any("backwards" in e for e in self.errs()))
+
+    def test_timestamps_not_in_future(self):
+        errors = validate_lifecycle(self.rec, NOW - timedelta(minutes=30))
+        self.assertTrue(any("in the future" in e for e in errors))
+
+    def test_approved_entry_not_before_approval_time(self):
+        self.rec["history"][1]["at"] = "2026-12-06T11:30:00+00:00"
+        self.assertTrue(any("before the approval time" in e for e in self.errs()))
+
+    def test_state_without_approved_entry(self):
+        self.rec["history"] = self.rec["history"][:1]
+        self.rec["history"][0]["to_state"] = "in_review"
+        self.assertTrue(self.errs())
+
+    def test_non_string_states_do_not_raise(self):
+        for value in (["draft"], {"a": 1}, 3, None):
+            rec = load("content-lifecycle.synthetic.json")
+            rec["history"][0]["from_state"] = value
+            rec["history"][1]["to_state"] = value
+            errors = validate_lifecycle(rec, NOW)
+            self.assertTrue(errors and all(isinstance(e, str) for e in errors), repr(value))
+        for value in (["approved"], {"a": 1}):
+            rec = load("content-lifecycle.synthetic.json")
+            rec["state"] = value
+            self.assertTrue(validate_lifecycle(rec, NOW))
+        self.assertTrue(channel_problems({"channel": ["x"]}))
+        self.assertTrue(channel_problems(None))
+
+
+class ReadyActorTests(unittest.TestCase):
+    def test_ready_requires_approving_reviewer(self):
+        later = NOW + timedelta(hours=1)
+        for actor in ("synthetic-author", "synthetic.author", "someone-else", "Synthetic-Reviewer"):
+            with self.assertRaises(LifecycleError, msg=actor):
+                transition(to_approved(), "ready_to_publish", actor, later)
+        out = transition(to_approved(), "ready_to_publish", "synthetic-reviewer", later)
+        self.assertEqual(out["state"], "ready_to_publish")
+
+    def test_forged_ready_entry_by_author_rejected(self):
+        rec = transition(to_approved(), "ready_to_publish", "synthetic-reviewer", NOW)
+        rec["history"][-1]["actor"] = "synthetic-author"
+        self.assertTrue(validate_lifecycle(rec, NOW))
+
+
+class IdAliasReviewTests(unittest.TestCase):
+    def test_edge_separators_forbidden(self):
+        doc = load("content-proposal.synthetic.json")
+        for bad in ("synthetic-author-", "-synthetic", ".ab", "ab.", "ab_", "_ab", "a"):
+            d = copy.deepcopy(doc)
+            d["author"] = bad
+            self.assertTrue(any("author" in e for e in validate_proposal(d)), bad)
+
+    def test_alias_of_author_cannot_approve(self):
+        doc = load("content-proposal.synthetic.json")
+        for reviewer in ("synthetic_author", "synthetic.author", "synthetic--author", "synthetic-.author"):
+            with self.assertRaises(ProposalError, msg=reviewer):
+                approve(doc, reviewer, NOW)
+
+    def test_recorded_alias_approval_rejected(self):
+        approved = approve(load("content-proposal.synthetic.json"), "synthetic-reviewer", NOW)
+        approved["approvals"][0]["reviewer"] = "synthetic.author"
+        self.assertTrue(any("self-approval" in e for e in validate_proposal(approved)))
+
+
+class StateWordReviewTests(unittest.TestCase):
+    def test_words_in_state_like_fields_flagged(self):
+        for text in ("This was published yesterday", "Ready-to-publish", "already SENT", "scheduled for Monday"):
+            doc = load("content-proposal.synthetic.json")
+            doc["disclosures"]["ai_assistance"] = text
+            self.assertTrue(any("draft-first" in e for e in validate_proposal(doc)), text)
+        doc = load("content-proposal.synthetic.json")
+        doc["claims"][0]["review_status"] = "ready to publish"
+        self.assertTrue(any("draft-first" in e for e in validate_proposal(doc)))
+
+    def test_body_text_not_word_scanned(self):
+        doc = load("content-proposal.synthetic.json")
+        doc["body"] += " Last year we published a fictional report."
+        self.assertEqual(validate_proposal(doc), [])
+
+
+class ApprovalSelectionReviewTests(unittest.TestCase):
+    def setUp(self):
+        self.base = approve(load("content-proposal.synthetic.json"), "synthetic-reviewer", NOW)
+        self.entry = self.base["approvals"][0]
+
+    def test_expired_rejection_does_not_block(self):
+        self.base["approvals"].append(rejection(self.entry, approved_at=(NOW - timedelta(days=10)).isoformat(),
+                                                expires_at=(NOW - timedelta(days=3)).isoformat()))
+        self.assertIsNotNone(check_approval(self.base, NOW)[0])
+
+    def test_live_rejection_blocks_and_blocks_new_approve(self):
+        self.base["approvals"].append(rejection(self.entry))
+        self.assertIsNone(check_approval(self.base, NOW)[0])
+        with self.assertRaises(ProposalError):
+            approve(self.base, "third-reviewer", NOW)
+
+    def test_new_approve_allowed_after_rejection_expires(self):
+        rejected = copy.deepcopy(self.base)
+        rejected["approvals"] = [rejection(self.entry, expires_at=(NOW + timedelta(days=1)).isoformat())]
+        out = approve(rejected, "third-reviewer", NOW + timedelta(days=2))
+        self.assertEqual(out["approvals"][-1]["reviewer"], "third-reviewer")
+
+    def test_expired_approval_does_not_mask_valid_one(self):
+        expired = {**self.entry, "reviewer": "old-reviewer", "approved_at": (NOW - timedelta(days=10)).isoformat(),
+                   "expires_at": (NOW - timedelta(days=3)).isoformat()}
+        for order in ([expired, self.entry], [self.entry, expired]):
+            doc = copy.deepcopy(self.base)
+            doc["approvals"] = copy.deepcopy(order)
+            approval, reasons = check_approval(doc, NOW)
+            self.assertEqual((approval["reviewer"], reasons), ("synthetic-reviewer", []))
+
+    def test_earliest_valid_chosen_deterministically(self):
+        later = {**self.entry, "reviewer": "later-reviewer", "approved_at": (NOW + timedelta(minutes=10)).isoformat(),
+                 "expires_at": (NOW + timedelta(days=2)).isoformat()}
+        for order in ([later, self.entry], [self.entry, later]):
+            doc = copy.deepcopy(self.base)
+            doc["approvals"] = copy.deepcopy(order)
+            self.assertEqual(check_approval(doc, NOW + timedelta(hours=1))[0]["reviewer"], "synthetic-reviewer")
+
+    def test_transition_accepts_any_valid_approvals_reviewer(self):
+        rec = transition(fresh_record(), "in_review", "synthetic-author", NOW)
+        two = copy.deepcopy(self.base)
+        two["approvals"].append({**self.entry, "reviewer": "second-reviewer"})
+        rec["proposal"] = two
+        for reviewer in ("synthetic-reviewer", "second-reviewer"):
+            self.assertEqual(transition(rec, "approved", reviewer, NOW)["state"], "approved")
+        with self.assertRaises(LifecycleError):
+            transition(rec, "approved", "third-reviewer", NOW)
+
+
+class TypeReviewTests(unittest.TestCase):
+    def test_proposal_functions_reject_wrong_types(self):
+        doc = load("content-proposal.synthetic.json")
+        for bad_doc in (None, [], "x"):
+            with self.assertRaises(ProposalError):
+                approve(bad_doc, "synthetic-reviewer", NOW)
+        for bad_now in (None, "2026-12-06T12:00:00Z", 5):
+            with self.assertRaisesRegex(ProposalError, "datetime"):
+                approve(doc, "synthetic-reviewer", bad_now)
+            with self.assertRaisesRegex(ProposalError, "datetime"):
+                check_approval(doc, bad_now)
+        for bad_ttl in (3, "7", None, 7.0):
+            with self.assertRaisesRegex(ProposalError, "ttl"):
+                approve(doc, "synthetic-reviewer", NOW, ttl=bad_ttl)
+        with self.assertRaisesRegex(ProposalError, "timezone-aware"):
+            approve(doc, "synthetic-reviewer", datetime(2026, 12, 6))
+
+    def test_lifecycle_functions_reject_wrong_types(self):
+        rec = fresh_record()
+        prop = load("content-proposal.synthetic.json")
+        for bad_now in (None, "now", 5):
+            for call in (lambda n: transition(rec, "in_review", "synthetic-author", n),
+                         lambda n: edit_proposal(rec, prop, "synthetic-author", n),
+                         lambda n: validate_lifecycle(rec, n)):
+                with self.assertRaisesRegex(LifecycleError, "datetime"):
+                    call(bad_now)
+        naive = datetime(2026, 12, 6)
+        with self.assertRaisesRegex(LifecycleError, "timezone-aware"):
+            transition(rec, "in_review", "synthetic-author", naive)
+        for bad in (None, [], "x"):
+            with self.assertRaises(LifecycleError):
+                transition(bad, "in_review", "synthetic-author", NOW)
+            with self.assertRaises(LifecycleError):
+                edit_proposal(bad, prop, "synthetic-author", NOW)
+
+
+class StrictTimestampReviewTests(unittest.TestCase):
+    BAD = ("2026-11-20T09:00:00z", "20261120T090000Z", "2026-11-20T09:00:00", "2026-11-20 09:00:00Z",
+           "2026-11-20", "2026-11-20T09:00Z", "2026-11-20T09:00:00+0000", "2026-11-20T09:00:00Z\n",
+           "２026-11-20T09:00:00Z", "2026-11-20T09:00:00.1234567Z")
+
+    def test_tool_rejects_loose_forms(self):
+        for bad in self.BAD:
+            doc = load("content-proposal.synthetic.json")
+            doc["evidence"][0]["retrieved_at"] = bad
+            self.assertTrue(any("retrieved_at" in e for e in validate_proposal(doc)), repr(bad))
+
+    def test_tool_accepts_strict_forms(self):
+        for good in ("2026-11-20T09:00:00Z", "2026-11-20T09:00:00+02:00", "2026-11-20T09:00:00.123456-05:00"):
+            doc = load("content-proposal.synthetic.json")
+            doc["evidence"][0]["retrieved_at"] = good
+            self.assertEqual(validate_proposal(doc), [], good)
+
+    def test_history_at_strict(self):
+        rec = load("content-lifecycle.synthetic.json")
+        rec["history"][0]["at"] = "2026-12-06T11:00:00z"
+        self.assertTrue(validate_lifecycle(rec, NOW))
+
+    @unittest.skipIf(jsonschema is None, "jsonschema not installed")
+    def test_schema_agrees_with_tool(self):
+        validator = jsonschema.Draft202012Validator(schema("content-proposal.schema.json"))
+        for bad in [b for b in self.BAD if not b.endswith("\n") and not b.endswith("567Z")]:
+            doc = load("content-proposal.synthetic.json")
+            doc["evidence"][0]["retrieved_at"] = bad
+            self.assertFalse(validator.is_valid(doc), repr(bad))
+        doc = load("content-proposal.synthetic.json")
+        doc["evidence"][0]["retrieved_at"] = "2026-11-20T09:00:00.5+02:00"
+        self.assertTrue(validator.is_valid(doc))
+
+    @unittest.skipIf(jsonschema is None, "jsonschema not installed")
+    def test_lifecycle_schema_embedded_proposal_strict(self):
+        validator = jsonschema.Draft202012Validator(schema("content-lifecycle.schema.json"))
+        rec = load("content-lifecycle.synthetic.json")
+        rec["proposal"]["surprise"] = 1
+        self.assertFalse(validator.is_valid(rec))
+        for key in ("schema_version", "synthetic", "live_evidence"):
+            rec = load("content-lifecycle.synthetic.json")
+            del rec["proposal"][key]
+            self.assertFalse(validator.is_valid(rec), key)
+        rec = load("content-lifecycle.synthetic.json")
+        rec["history"][0]["at"] = "2026-12-06T11:00:00z"
+        self.assertFalse(validator.is_valid(rec))
 
 
 if __name__ == "__main__":

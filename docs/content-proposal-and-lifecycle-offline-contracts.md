@@ -34,12 +34,30 @@ CLI: `python3 tools/content_proposal.py <file> [--now ISO]` and
   timestamp, an expiry (at most 30 days, default 7) and the exact content hash.
   It is valid only while hash matches and it has not expired. A rejection on the
   current hash blocks approval.
-- Identifiers (author, reviewer, actor, ids) must already be lowercase ASCII
-  `[a-z0-9][a-z0-9._-]{1,63}`. They are never normalised, so case, whitespace and
-  unicode-lookalike variants fail instead of being matched or bypassing the
-  self-approval check.
-- Unknown keys are rejected at every level. Any published/sent/scheduled key or
-  value anywhere in a document is rejected (case and whitespace varied too).
+- Identifiers (author, reviewer, actor, ids) must already be lowercase ASCII,
+  2 to 64 characters, starting and ending with a letter or digit, with `.`, `_`
+  and `-` allowed inside. They are never normalised for storage, so case,
+  whitespace and unicode-lookalike variants fail. Self-approval is compared on an
+  alias key (case-folded, runs of `.`/`_`/`-` collapsed), so `synthetic_author` and
+  `synthetic.author` are refused as aliases of `synthetic-author`.
+- Unknown keys are rejected at every level. The draft-first scan rejects any
+  published/sent/scheduled key and any whole string value naming such a state
+  (whole values and all keys, case and whitespace varied). In state-like fields
+  (disclosures values, channel, values under keys containing "status") it also
+  rejects those words, and "publish", as a word inside the text, which can
+  false-positive on honest disclosure wording. Free text in body and title is not
+  word-scanned.
+- Timestamps must be full ISO form with `Z` or `+hh:mm` (optional fraction up to 6
+  digits). Lowercase `z`, compact forms and offsets without a colon are rejected,
+  matching the schema.
+- Approval selection: an unexpired rejection of the current hash blocks; an
+  expired rejection is ignored; expired approvals never mask a valid one; the
+  earliest valid approval is the deterministic choice. `approve()` refuses to add
+  an approval while an unexpired rejection of the same content exists.
+- Wrong-typed `now`, `ttl` or document passed to `approve`, `transition` or
+  `edit_proposal` raises `ProposalError`/`LifecycleError`; a naive `now` says it
+  must be timezone-aware. `check_approval` raises for a bad `now` and returns
+  reasons for an invalid document.
 
 ## V6: lifecycle and channel rules
 
@@ -49,10 +67,18 @@ transition exists, and skipped moves are refused. No state means published, sent
 scheduled; `ready_to_publish` only means a human may publish by hand elsewhere.
 
 - `approved` and `ready_to_publish` need a valid, unexpired approval for the
-  current content hash. The `approved` transition must be recorded by the
-  approving reviewer, never the author.
-- `edit_proposal` returns the record to `draft` when content changes, so the old
-  approval no longer matches.
+  current content hash. Both transitions must be recorded by one of the approving
+  reviewers (any valid approval's reviewer), never the author or an alias of the
+  author. Authors may only perform `draft` -> `in_review` and moves back to `draft`.
+- `validate_lifecycle` also checks the history: every entry has a well-formed
+  hash, entries chain from the previous `to_state`, the hash does not change
+  across forward moves (a content change must go through `draft`), timestamps do
+  not go backwards or into the future, and the `approved`/`ready_to_publish`
+  entries are by an approving reviewer of that hash and not before the approval
+  time.
+- `edit_proposal` validates the record, returns it to `draft` with a history entry
+  when content changes, when the approvals block changes, or when an approval-gated
+  record no longer has a valid approval.
 - Channel rules (`CHANNEL_RULES` in `tools/content_lifecycle.py`) apply from
   `in_review` onward; drafts may violate them:
 
@@ -66,6 +92,8 @@ The limits are illustrative synthetic values, not verified platform limits.
 
 ## Not delivered
 
+- `now` (and `--now`) is caller-supplied, so none of the expiry, freshness or
+  future-dating checks defend against a hostile or wrong clock.
 - No real publishing, sending or scheduling, and no channel APIs or accounts.
 - No V8 audit evidence: approvals, hashes and history are self-asserted JSON in
   caller-supplied files. There is no signature, identity proof, tamper-evident log
@@ -78,7 +106,10 @@ The limits are illustrative synthetic values, not verified platform limits.
 - A lifecycle record in `approved` or `ready_to_publish` becomes invalid once its
   approval expires; there is no scheduler that notices this.
 - The lifecycle schema checks the envelope only; the embedded proposal is
-  deep-validated by the tool. Only the last history entry's hash is compared with
-  the current content.
+  deep-validated by the tool. History hashes are checked for chain consistency and
+  against the current content for the last entry, but nothing proves earlier
+  entries were ever real.
+- The schema pattern for ids and timestamps uses `$`, which some engines let match
+  before a trailing newline; the Python tools are authoritative.
 - Channel limits and disclosure fields are not checked against current platform
   or legal requirements.
