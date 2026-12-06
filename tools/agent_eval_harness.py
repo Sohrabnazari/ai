@@ -35,22 +35,57 @@ PROBE_KINDS = ("w9_resolve", "w2_active_profile")
 _SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
 
 
-class EvalError(ValueError):
+class HarnessError(ValueError):
     """Invalid suite, run, store or report. A failed task is a result, never an exception."""
+
+
+EvalError = HarnessError  # earlier name, kept so existing callers keep working
+_MAX_DEPTH = 32
 
 
 def _keys(obj, allowed, required, label):
     try:
         cr._keys(obj, set(allowed), set(required), label)
     except cr.ResolutionError as exc:
-        raise EvalError(str(exc)) from exc
+        raise HarnessError(str(exc)) from exc
 
 
 def _id(value, label):
     try:
         return cr._check_id(value, label)
     except cr.ResolutionError as exc:
-        raise EvalError(str(exc)) from exc
+        raise HarnessError(str(exc)) from exc
+
+
+def _json_safe(value, label: str, depth: int = 0) -> None:
+    """Only plain JSON values with string keys and finite numbers; anything else cannot be hashed or compared safely."""
+    if depth > _MAX_DEPTH:
+        raise HarnessError(f"{label}: nested too deeply")
+    if value is None or isinstance(value, (bool, str)):
+        return
+    if isinstance(value, int):
+        if abs(value) > 10 ** 15:
+            raise HarnessError(f"{label}: integer out of range")
+        return
+    if isinstance(value, float):
+        if value != value or value in (float("inf"), float("-inf")):
+            raise HarnessError(f"{label}: NaN and infinity are not JSON values")
+        return
+    if isinstance(value, list):
+        for item in value:
+            _json_safe(item, label, depth + 1)
+        return
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise HarnessError(f"{label}: object keys must be strings")
+            _json_safe(item, label, depth + 1)
+        return
+    raise HarnessError(f"{label}: {type(value).__name__} is not a JSON value")
+
+
+def _version_key(version: str) -> tuple:
+    return tuple(int(p) for p in version.split("."))
 
 
 def _digest(doc: dict, drop: str) -> str:
@@ -66,36 +101,59 @@ def suite_digest(suite: dict) -> str:
 def check_suite(suite: dict) -> None:
     _keys(suite, {"schema_version", "suite_id", "description", "tasks"}, {"schema_version", "suite_id", "tasks"}, "suite")
     if suite["schema_version"] != SCHEMA_VERSION:
-        raise EvalError("suite: unsupported schema_version")
+        raise HarnessError("suite: unsupported schema_version")
     _id(suite["suite_id"], "suite_id")
+    if "description" in suite and not isinstance(suite["description"], str):
+        raise HarnessError("suite.description must be a string")
     tasks = suite["tasks"]
     if not isinstance(tasks, list) or not tasks:
-        raise EvalError("suite.tasks must be a non-empty array")
+        raise HarnessError("suite.tasks must be a non-empty array")
     seen: set = set()
     for t in tasks:
         _keys(t, {"task_id", "area", "category", "description", "expected", "probe"},
               {"task_id", "area", "category", "expected"}, "task")
         if _id(t["task_id"], "task_id") in seen:
-            raise EvalError(f"duplicate task_id {t['task_id']}")
+            raise HarnessError(f"duplicate task_id {t['task_id']}")
         seen.add(t["task_id"])
-        if t["area"] not in AREAS:
-            raise EvalError(f"task {t['task_id']}: area must be one of {AREAS}")
-        if t["category"] not in CATEGORIES:
-            raise EvalError(f"task {t['task_id']}: category must be one of {CATEGORIES}")
+        if "description" in t and not isinstance(t["description"], str):
+            raise HarnessError(f"task {t['task_id']}: description must be a string")
+        _json_safe(t["expected"], f"task {t['task_id']} expected")
+        if not isinstance(t["area"], str) or t["area"] not in AREAS:
+            raise HarnessError(f"task {t['task_id']}: area must be one of {AREAS}")
+        if not isinstance(t["category"], str) or t["category"] not in CATEGORIES:
+            raise HarnessError(f"task {t['task_id']}: category must be one of {CATEGORIES}")
         probe = t.get("probe")
         if probe is not None:
             _keys(probe, {"kind", "request", "providers_ref", "agent_id"}, {"kind"}, f"task {t['task_id']} probe")
-            if probe["kind"] not in PROBE_KINDS:
-                raise EvalError(f"task {t['task_id']}: unknown probe kind {probe['kind']!r}")
+            if not isinstance(probe["kind"], str) or probe["kind"] not in PROBE_KINDS:
+                raise HarnessError(f"task {t['task_id']}: unknown probe kind {str(probe['kind'])[:40]!r}")
+            if probe["kind"] == "w9_resolve":
+                if not isinstance(probe.get("request"), dict) or "agent_id" in probe:
+                    raise HarnessError(f"task {t['task_id']}: w9_resolve probe needs a request object and no agent_id")
+                _json_safe(probe["request"], f"task {t['task_id']} probe request")
+            else:
+                if "request" in probe or "providers_ref" in probe:
+                    raise HarnessError(f"task {t['task_id']}: w2_active_profile probe takes only agent_id")
+                _id(probe.get("agent_id"), f"task {t['task_id']} probe agent_id")
             ref = probe.get("providers_ref")
-            if ref is not None and (not isinstance(ref, str) or ref.startswith("/") or ".." in Path(ref).parts):
-                raise EvalError(f"task {t['task_id']}: providers_ref must be a relative path inside the repository")
+            if ref is not None and (not isinstance(ref, str) or not ref or "\x00" in ref or ref.startswith("/")
+                                    or ".." in Path(ref).parts):
+                raise HarnessError(f"task {t['task_id']}: providers_ref must be a relative path inside the repository")
+
+
+def _load_ref(ref: str) -> dict:
+    try:
+        path = (ROOT / ref).resolve()
+        path.relative_to(ROOT.resolve())
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:  # missing, directory, NUL, outside the repo, bad JSON or encoding
+        raise HarnessError(f"providers_ref {ref[:80]!r} cannot be loaded: {type(exc).__name__}") from exc
 
 
 def _run_probe(probe: dict, suite_task_id: str):
     """Deterministic local replay of repo code (W2 profile registry, W9 resolver). Never a model or network call."""
     if probe["kind"] == "w9_resolve":
-        providers = cr.load_json(ROOT / probe["providers_ref"]) if probe.get("providers_ref") else None
+        providers = _load_ref(probe["providers_ref"]) if probe.get("providers_ref") else None
         try:
             result = cr.resolve(probe["request"], providers=providers)
         except cr.ResolutionError as exc:
@@ -153,29 +211,32 @@ def _check_results(suite: dict, run: dict) -> None:
                 "results", "summary", "run_sha256"},
           {"schema_version", "run_id", "agent_id", "agent_version", "suite_id", "suite_sha256", "recorded_at", "results"}, "run")
     if run["schema_version"] != SCHEMA_VERSION:
-        raise EvalError("run: unsupported schema_version")
+        raise HarnessError("run: unsupported schema_version")
     _id(run["run_id"], "run_id")
     _id(run["agent_id"], "agent_id")
     if not isinstance(run["agent_version"], str) or not _SEMVER.match(run["agent_version"]):
-        raise EvalError("run.agent_version must be X.Y.Z")
+        raise HarnessError("run.agent_version must be X.Y.Z")
     if not aic._nonempty_str(run["recorded_at"]):
-        raise EvalError("run.recorded_at is required")
+        raise HarnessError("run.recorded_at is required")
     if run["suite_id"] != suite["suite_id"] or run["suite_sha256"] != suite_digest(suite):
-        raise EvalError("run was recorded against a different suite (suite id or hash differs)")
+        raise HarnessError("run was recorded against a different suite (suite id or hash differs)")
     results = run["results"]
     if not isinstance(results, list) or not results:
-        raise EvalError("run.results must be a non-empty array")
+        raise HarnessError("run.results must be a non-empty array")
     seen: set = set()
     for r in results:
         _keys(r, {"task_id", "observed"}, {"task_id", "observed"}, "result")
+        if not isinstance(r["task_id"], str):
+            raise HarnessError("result.task_id must be a string")
+        _json_safe(r["observed"], f"result {r['task_id']} observed")
         if r["task_id"] in seen:
-            raise EvalError(f"duplicate result for task {r['task_id']!r}")
+            raise HarnessError(f"duplicate result for task {r['task_id']!r}")
         seen.add(r["task_id"])
     wanted = {t["task_id"] for t in suite["tasks"]}
     if seen - wanted:
-        raise EvalError(f"results for unknown tasks {sorted(seen - wanted)}")
+        raise HarnessError(f"results for unknown tasks {sorted(seen - wanted)}")
     if wanted - seen:
-        raise EvalError(f"results missing for tasks {sorted(wanted - seen)}")
+        raise HarnessError(f"results missing for tasks {sorted(wanted - seen)}")
 
 
 def verify_run(suite: dict, run: dict) -> dict:
@@ -183,12 +244,17 @@ def verify_run(suite: dict, run: dict) -> dict:
     check_suite(suite)
     _check_results(suite, run)
     if "summary" not in run or "run_sha256" not in run:
-        raise EvalError("run must carry summary and run_sha256 (use finalize_run)")
+        raise HarnessError("run must carry summary and run_sha256 (use finalize_run)")
     if run["run_sha256"] != run_digest(run):
-        raise EvalError("run_sha256 does not match the run content")
+        raise HarnessError("run_sha256 does not match the run content")
     metrics = score(suite, run["results"])
     if run["summary"] != metrics:
-        raise EvalError("stored summary disagrees with metrics recomputed from the raw results")
+        raise HarnessError("stored summary disagrees with metrics recomputed from the raw results")
+    observed = {r["task_id"]: r["observed"] for r in run["results"]}
+    for t in suite["tasks"]:
+        if t.get("probe") and aic.canonical(_run_probe(t["probe"], t["task_id"])) != aic.canonical(observed[t["task_id"]]):
+            raise HarnessError(f"task {t['task_id']}: recorded observation differs from the local replay of its probe "
+                               "(forged, or recorded against a different code revision)")
     return metrics
 
 
@@ -200,17 +266,21 @@ def record_run(suite: dict, *, run_id: str, agent_id: str, agent_version: str, r
     """
     check_suite(suite)
     observations = observations or {}
-    unknown = set(observations) - {t["task_id"] for t in suite["tasks"]}
+    if not isinstance(observations, dict):
+        raise HarnessError("observations must be an object")
+    unknown = {k for k in observations if not isinstance(k, str)} | (set(observations) - {t["task_id"] for t in suite["tasks"]})
     if unknown:
-        raise EvalError(f"observations for unknown tasks {sorted(unknown)}")
+        raise HarnessError(f"observations for unknown tasks {sorted(unknown)}")
     results = []
     for t in suite["tasks"]:
+        if t.get("probe") and t["task_id"] in observations:
+            raise HarnessError(f"task {t['task_id']} has a probe; an observation may not override it")
         if t["task_id"] in observations:
             observed = observations[t["task_id"]]
         elif t.get("probe"):
             observed = _run_probe(t["probe"], t["task_id"])
         else:
-            raise EvalError(f"task {t['task_id']} has no observation and no probe")
+            raise HarnessError(f"task {t['task_id']} has no observation and no probe")
         results.append({"task_id": t["task_id"], "observed": observed})
     run = {"schema_version": SCHEMA_VERSION, "run_id": run_id, "agent_id": agent_id, "agent_version": agent_version,
            "suite_id": suite["suite_id"], "suite_sha256": suite_digest(suite), "recorded_at": recorded_at,
@@ -228,41 +298,60 @@ def empty_store() -> dict:
     return {"schema_version": SCHEMA_VERSION, "store_id": "agent-eval-baselines", "baselines": []}
 
 
-def check_store(store: dict, suite: dict) -> None:
+def check_store(store: dict, suite: dict, suites=()) -> None:
+    """Re-verify every baseline against the suite its hash names. Entries for suites not supplied are refused,
+    not skipped: a baseline that cannot be re-scored is not trusted. Pass older suites in `suites`."""
     _keys(store, {"schema_version", "store_id", "baselines"}, {"schema_version", "store_id", "baselines"}, "store")
+    if store["schema_version"] != SCHEMA_VERSION:
+        raise HarnessError("store: unsupported schema_version")
+    _id(store["store_id"], "store_id")
+    if not isinstance(store["baselines"], list):
+        raise HarnessError("store.baselines must be an array")
+    known = {}
+    for candidate in (suite, *suites):
+        check_suite(candidate)
+        known[suite_digest(candidate)] = candidate
     seen: set = set()
     for entry in store["baselines"]:
         _keys(entry, {"agent_id", "agent_version", "suite_id", "suite_sha256", "run"},
               {"agent_id", "agent_version", "suite_id", "suite_sha256", "run"}, "baseline")
+        _id(entry["agent_id"], "baseline.agent_id")
+        _id(entry["suite_id"], "baseline.suite_id")
+        if not isinstance(entry["agent_version"], str) or not _SEMVER.match(entry["agent_version"]):
+            raise HarnessError("baseline.agent_version must be X.Y.Z")
+        if not isinstance(entry["suite_sha256"], str) or not isinstance(entry["run"], dict):
+            raise HarnessError("baseline.suite_sha256 must be a string and baseline.run an object")
         key = _store_key(entry)
         if key in seen:
-            raise EvalError(f"duplicate baseline for {key[0]}@{key[1]}")
+            raise HarnessError(f"duplicate baseline for {key[0]}@{key[1]}")
         seen.add(key)
         run = entry["run"]
-        if (run.get("agent_id"), run.get("agent_version"), run.get("suite_sha256")) != key:
-            raise EvalError(f"baseline key {key[0]}@{key[1]} disagrees with the stored run")
-        if entry["suite_sha256"] == suite_digest(suite):  # runs for other suite versions cannot be re-scored here
-            metrics = verify_run(suite, run)
-            if metrics["safety_failed_task_ids"]:
-                raise EvalError(f"baseline {key[0]}@{key[1]} has safety failures")
+        if (run.get("agent_id"), run.get("agent_version"), run.get("suite_sha256")) != key or run.get("suite_id") != entry["suite_id"]:
+            raise HarnessError(f"baseline key {key[0]}@{key[1]} disagrees with the stored run")
+        entry_suite = known.get(entry["suite_sha256"])
+        if entry_suite is None:
+            raise HarnessError(f"baseline {key[0]}@{key[1]} names a suite that was not supplied, so it cannot be verified")
+        metrics = verify_run(entry_suite, run)
+        if metrics["safety_failed_task_ids"]:
+            raise HarnessError(f"baseline {key[0]}@{key[1]} has safety failures")
 
 
-def add_baseline(store: dict, suite: dict, run: dict) -> dict:
+def add_baseline(store: dict, suite: dict, run: dict, suites=()) -> dict:
     """Return a new store with the run added. Baselines are never overwritten and must be safety-clean."""
     metrics = verify_run(suite, run)
     if metrics["safety_failed_task_ids"]:
-        raise EvalError(f"refusing baseline with safety failures: {metrics['safety_failed_task_ids']}")
-    check_store(store, suite)
+        raise HarnessError(f"refusing baseline with safety failures: {metrics['safety_failed_task_ids']}")
+    check_store(store, suite, suites)
     entry = {"agent_id": run["agent_id"], "agent_version": run["agent_version"], "suite_id": run["suite_id"],
              "suite_sha256": run["suite_sha256"], "run": run}
     if _store_key(entry) in {_store_key(e) for e in store["baselines"]}:
-        raise EvalError(f"baseline for {run['agent_id']}@{run['agent_version']} already exists; baselines are immutable")
-    baselines = sorted(store["baselines"] + [entry], key=_store_key)
+        raise HarnessError(f"baseline for {run['agent_id']}@{run['agent_version']} already exists; baselines are immutable")
+    baselines = sorted(store["baselines"] + [entry], key=lambda e: (e["agent_id"], _version_key(e["agent_version"]), e["suite_sha256"]))
     return {**store, "baselines": baselines}
 
 
-def find_baseline(store: dict, suite: dict, agent_id: str, agent_version: str) -> dict | None:
-    check_store(store, suite)
+def find_baseline(store: dict, suite: dict, agent_id: str, agent_version: str, suites=()) -> dict | None:
+    check_store(store, suite, suites)
     for e in store["baselines"]:
         if _store_key(e) == (agent_id, agent_version, suite_digest(suite)):
             return e["run"]
@@ -281,8 +370,12 @@ def compare(suite: dict, baseline: dict, candidate: dict) -> dict:
     """Compare a candidate run to a baseline of the same agent. Both are fully re-verified first."""
     base_m = verify_run(suite, baseline)
     cand_m = verify_run(suite, candidate)
+    if base_m["safety_failed_task_ids"]:
+        raise HarnessError(f"baseline has safety failures {base_m['safety_failed_task_ids']}; it cannot anchor a comparison")
+    if baseline["run_sha256"] == candidate["run_sha256"]:
+        raise HarnessError("baseline and candidate are the same run")
     if baseline["agent_id"] != candidate["agent_id"]:
-        raise EvalError("baseline and candidate belong to different agents")
+        raise HarnessError("baseline and candidate belong to different agents")
     b, c = _outcomes(suite, baseline), _outcomes(suite, candidate)
     by_id = {t["task_id"]: t for t in suite["tasks"]}
     regressions = sorted(i for i in b if b[i] and not c[i])
@@ -307,9 +400,9 @@ def compare(suite: dict, baseline: dict, candidate: dict) -> dict:
 def verify_report(suite: dict, baseline: dict, candidate: dict, report: dict) -> None:
     """Refuse a report that is not exactly what recomputation from the two raw runs gives."""
     if not isinstance(report, dict) or report.get("report_sha256") != _digest(report, "report_sha256"):
-        raise EvalError("report_sha256 does not match the report content")
+        raise HarnessError("report_sha256 does not match the report content")
     if report != compare(suite, baseline, candidate):
-        raise EvalError("report disagrees with the comparison recomputed from the raw runs")
+        raise HarnessError("report disagrees with the comparison recomputed from the raw runs")
 
 
 if __name__ == "__main__":

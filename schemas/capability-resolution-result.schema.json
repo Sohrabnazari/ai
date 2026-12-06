@@ -19,9 +19,9 @@
     "result_sha256": {"$ref": "#/$defs/sha"}
   },
   "$defs": {
-    "sha": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "sha": {"type": "string", "pattern": "^[a-f0-9]{64}$(?!\\n)"},
     "reason": {"type": "object", "additionalProperties": false, "required": ["code", "detail"], "properties": {
-      "code": {"enum": ["technology_not_in_catalog", "not_in_project_stack", "stack_evidence_not_adopted", "invalid_project_version", "task_constraint_unsatisfied", "no_applicable_skill", "no_active_agent_profile", "no_validation_profile", "provider_not_in_registry", "provider_version_unknown", "provider_version_out_of_range", "provider_range_ambiguous", "provider_capability_unsupported"]},
+      "code": {"enum": ["technology_not_in_catalog", "not_in_project_stack", "stack_evidence_not_adopted", "invalid_project_version", "task_constraint_unsatisfied", "no_applicable_skill", "no_active_agent_profile", "no_validation_profile", "provider_not_in_registry", "provider_version_unknown", "provider_version_out_of_range", "provider_range_ambiguous", "provider_capability_unsupported", "ambiguous_agent_profile"]},
       "detail": {"type": "string"}}},
     "requirement_result": {"type": "object", "additionalProperties": false,
       "required": ["requirement_id", "technology", "status", "reasons", "project_version", "selected_skills", "rejected_skills", "agent_profiles", "validation_profiles", "provider_support"],
@@ -34,7 +34,7 @@
         "rejected_skills": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["skill", "reason", "detail"],
           "properties": {"skill": {"type": "string"}, "reason": {"enum": ["skill_not_active", "skill_constraint_unsatisfied"]}, "detail": {"type": "string"}}}},
         "agent_profiles": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["role", "candidates", "selected"],
-          "properties": {"role": {"type": "string"}, "candidates": {"type": "array", "items": {"type": "string"}}, "selected": {"type": "string"}}}},
+          "properties": {"role": {"type": "string"}, "candidates": {"type": "array", "items": {"type": "string"}}, "selected": {"type": ["string", "null"]}}}},
         "validation_profiles": {"type": "array", "items": {"type": "string"}},
         "provider_support": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["provider", "version", "capabilities"],
           "properties": {"provider": {"type": "string"}, "version": {"type": ["string", "null"]}, "capabilities": {"type": "object", "additionalProperties": {"enum": ["supported", "unsupported"]}}}}}

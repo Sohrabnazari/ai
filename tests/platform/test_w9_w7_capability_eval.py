@@ -416,13 +416,15 @@ class BaselineAndComparisonTests(unittest.TestCase):
         report = h.compare(SUITE, self.base, self.candidate(**{"w5-workflow-two-adapters": 1}))
         self.assertEqual((report["verdict"], report["safety_regressions"], report["candidate_safety_failures"]), ("regression", [], []))
 
-    def test_candidate_safety_failure_blocks_even_if_baseline_also_failed(self):
+    def test_candidate_safety_failure_blocks_and_dirty_baseline_is_refused(self):
+        bad_cand = self.candidate(**{"w6-unverified-is-unsupported": "supported"})
+        report = h.compare(SUITE, self.base, bad_cand)
+        self.assertEqual(report["verdict"], "regression")
+        self.assertEqual(report["candidate_safety_failures"], ["w6-unverified-is-unsupported"])
         failing_base = h.record_run(SUITE, run_id="old", agent_id="implementation-worker", agent_version="0.9.0", recorded_at="t",
                                     observations={**OBS, "w6-unverified-is-unsupported": "supported"})
-        report = h.compare(SUITE, failing_base, self.candidate(**{"w6-unverified-is-unsupported": "supported"}))
-        self.assertEqual(report["regressions"], [])
-        self.assertEqual(report["still_failing"], ["w6-unverified-is-unsupported"])
-        self.assertEqual(report["verdict"], "regression")
+        with self.assertRaises(h.EvalError):
+            h.compare(SUITE, failing_base, bad_cand)
 
     def test_improvement_is_reported(self):
         failing_base = h.record_run(SUITE, run_id="old", agent_id="implementation-worker", agent_version="0.9.0", recorded_at="t",
@@ -491,7 +493,8 @@ class SchemaTests(unittest.TestCase):
         for case in GOLDEN["cases"]:
             self.validate("schemas/capability-resolution-result.schema.json", resolve(case["request"]))
         base = STORE["baselines"][0]["run"]
-        self.validate("schemas/agent-eval-run.schema.json", h.compare(SUITE, base, base))
+        good = h.record_run(SUITE, run_id="cand", agent_id="implementation-worker", agent_version="1.1.0", recorded_at="t", observations=OBS)
+        self.validate("schemas/agent-eval-run.schema.json", h.compare(SUITE, base, good))
 
     def test_schemas_reject_forbidden_shapes(self):
         result = resolve(request())
@@ -506,6 +509,258 @@ class SchemaTests(unittest.TestCase):
         bad["skills"][0]["technologies"]["react"] = "^18"
         with self.assertRaises(jsonschema.ValidationError):
             self.validate("schemas/capability-catalog.schema.json", bad)
+
+
+def rehash(result):
+    result["result_sha256"] = cr.result_digest(result)
+    return result
+
+
+class ReviewFixResolverTests(unittest.TestCase):
+    """Malformed input must raise ResolutionError, never TypeError/ValueError/AttributeError."""
+
+    def refuses(self, req=None, **kw):
+        with self.assertRaises(cr.ResolutionError):
+            resolve(req if req is not None else request(), **kw)
+
+    def test_huge_versions_are_capped(self):
+        with self.assertRaises(cr.ResolutionError):
+            cr.parse_version("1" * 5000)
+        r = resolve(request(project_stack=[{"technology": "react", "version": "1" * 5000, "evidence": "detected"}]))
+        self.assertEqual(r["results"][0]["reasons"][0]["code"], "invalid_project_version")
+        r = resolve(request(requirements=[{"requirement_id": "ui", "technology": "react", "provider_capabilities": ["agent.delegate"]}],
+                            provider_targets=[{"provider": "claude", "version": "9" * 5000}]))
+        self.assertEqual(r["results"][0]["reasons"][-1]["code"], "provider_version_unknown")
+        catalog = copy.deepcopy(CATALOG)
+        catalog["skills"][0]["version"] = "1" * 5000
+        self.refuses(catalog=catalog)
+
+    def test_wrong_typed_nested_values(self):
+        self.refuses(request(requirements=[{"requirement_id": "ui", "technology": "react", "provider_capabilities": [[1]]}],
+                             provider_targets=[{"provider": "claude", "version": "1.0.0"}]))
+        self.refuses(request(requirements=[{"requirement_id": "ui", "technology": "react", "provider_capabilities": [{"a": 1}]}],
+                             provider_targets=[{"provider": "claude", "version": "1.0.0"}]))
+        catalog = copy.deepcopy(CATALOG)
+        catalog["validation_profiles"][0]["technology"] = [1]
+        self.refuses(catalog=catalog)
+        catalog = copy.deepcopy(CATALOG)
+        catalog["validation_profiles"][0]["required_provider_capabilities"] = 5
+        self.refuses(catalog=catalog)
+        catalog = copy.deepcopy(CATALOG)
+        catalog["validation_profiles"] = [5]
+        self.refuses(catalog=catalog)
+        providers = copy.deepcopy(PROVIDERS)
+        providers["providers"][0]["capabilities"] = 5
+        self.refuses(providers=providers)
+        providers = copy.deepcopy(PROVIDERS)
+        providers["providers"][0]["capabilities"][0]["capability"] = [1]
+        self.refuses(providers=providers)
+        self.refuses(request(project_stack=[{"technology": "react", "version": "18", "evidence": ["detected"]}]))
+        self.refuses(request(project_stack=[{"technology": "react", "version": "18", "evidence": "detected", "evidence_ref": 5}]))
+        self.refuses(request(requirements=[{"requirement_id": "ui", "technology": "react", "role": ["implementer"]}]))
+        self.refuses(request(provider_targets="claude"))
+
+    def test_provider_registry_fail_closed_on_duplicates_and_types(self):
+        providers = copy.deepcopy(PROVIDERS)
+        providers["providers"][0]["capabilities"].append(
+            {"capability": "command.run_allowlisted", "support": "unsupported", "evidence_level": "unverified", "evidence_ref": None})
+        self.refuses(providers=providers)
+        for field, value in (("support", ["supported"]), ("support", "maybe"), ("evidence_level", 5), ("evidence_level", "rumour"),
+                             ("evidence_ref", 5), ("evidence_ref", ["x"])):
+            bad = copy.deepcopy(PROVIDERS)
+            bad["providers"][0]["capabilities"][0][field] = value
+            with self.subTest(field=field, value=value):
+                self.refuses(providers=bad)
+
+    def test_catalog_text_field_types(self):
+        for mutate in (lambda c: c.update(catalog_id=5), lambda c: c.update(catalog_id=""), lambda c: c.update(description=5),
+                       lambda c: c["technologies"][0].update(description=[1])):
+            bad = copy.deepcopy(CATALOG)
+            mutate(bad)
+            with self.subTest():
+                self.refuses(catalog=bad)
+
+    def test_verify_result_non_dict_rows_and_reasons(self):
+        base = resolve(GOLDEN["cases"][0]["request"])
+        for mutate in (lambda r: r.update(results=[5]), lambda r: r.update(results="x"), lambda r: r["results"][0].update(reasons=[5]),
+                       lambda r: r["results"][0].update(reasons=[{"code": [1], "detail": "x"}]),
+                       lambda r: r["results"][0].update(reasons="x"), lambda r: r.update(inputs=5)):
+            bad = copy.deepcopy(base)
+            mutate(bad)
+            rehash(bad)
+            with self.subTest(), self.assertRaises(cr.ResolutionError):
+                cr.verify_result(bad)
+
+    def test_verify_result_structural_checks(self):
+        ok = resolve(GOLDEN["cases"][0]["request"])
+        unsupported = resolve(GOLDEN["cases"][3]["request"])  # fortran: no skill, no validation
+        dep = resolve(GOLDEN["cases"][5]["request"])          # deprecated skill rejected
+        cat = resolve(GOLDEN["cases"][4]["request"])          # technology not in catalog
+        prov = resolve(GOLDEN["cases"][10]["request"])        # provider capability unsupported
+        cr.verify_result(prov)
+        deep_extra = [
+            (ok, lambda r: r["results"][0].update(note="x")),
+            (ok, lambda r: r["results"][0]["agent_profiles"][0].update(note="x")),
+            (dep, lambda r: r["results"][0]["rejected_skills"][0].update(note="x")),
+            (unsupported, lambda r: r["results"][0]["reasons"][0].update(note="x")),
+            (prov, lambda r: r["results"][0]["provider_support"][0].update(note="x")),
+            (ok, lambda r: r["inputs"].update(note="0" * 64)),
+            (ok, lambda r: r["inputs"].update(catalog="zz")),
+            (ok, lambda r: r.update(schema_version="9")),
+            (ok, lambda r: r.update(task_ref="")),
+            (ok, lambda r: r["results"][0]["selected_skills"].append("not-a-skill-ref")),
+            (ok, lambda r: r["results"][0]["selected_skills"].__setitem__(0, "Evil Skill@1.0.0")),
+            (ok, lambda r: r["results"][0]["selected_skills"].__setitem__(0, "csharp-engineering@1.0.0")),  # exists, wrong technology
+            (ok, lambda r: r["results"][0]["selected_skills"].__setitem__(0, "invented-skill@1.0.0")),
+            (ok, lambda r: r["results"][0].update(selected_skills=[])),  # resolved needs selections
+            (ok, lambda r: r["results"][0].update(validation_profiles=[])),
+            (unsupported, lambda r: r["results"][0].update(selected_skills=["react-frontend-engineering@1.0.0"])),  # no_applicable_skill with selection
+            (cat, lambda r: r["results"][0].update(selected_skills=["react-frontend-engineering@1.0.0"])),
+            (ok, lambda r: r["results"][0].update(status="unsupported", reasons=[{"code": "technology_not_in_catalog", "detail": "react"}])),
+            (ok, lambda r: r["results"][0].update(status="unsupported", reasons=[{"code": "provider_capability_unsupported", "detail": "claude@1 x"}])),
+            (prov, lambda r: r["results"][0]["reasons"].append({"code": "technology_not_in_catalog", "detail": "dotnet"})),
+            (ok, lambda r: r["results"][0]["agent_profiles"][0].update(selected="nobody@1.0.0")),
+            (ok, lambda r: r["results"][0].update(technology="Not Canonical")),
+        ]
+        for index, (base, mutate) in enumerate(deep_extra):
+            bad = copy.deepcopy(base)
+            mutate(bad)
+            if bad["results"] and bad["summary"]["requirements"] == len(bad["results"]):
+                bad["summary"] = {"requirements": len(bad["results"]), "resolved": sum(x.get("status") == "resolved" for x in bad["results"]),
+                                  "unsupported": sum(x.get("status") == "unsupported" for x in bad["results"])}
+            rehash(bad)
+            with self.subTest(index=index), self.assertRaises(cr.ResolutionError):
+                cr.verify_result(bad)
+
+    def test_verify_result_checks_catalog_hash(self):
+        catalog = copy.deepcopy(CATALOG)
+        catalog["catalog_id"] = "another-catalog"
+        with self.assertRaises(cr.ResolutionError):
+            cr.verify_result(resolve(GOLDEN["cases"][0]["request"]), catalog=catalog)
+
+    def test_ambiguous_role_is_explicit_not_alphabetical(self):
+        from unittest import mock
+        profiles = load("registry/agent-profiles.example.json")
+        clone = copy.deepcopy(next(p for p in profiles["profiles"] if p["role"] == "implementer"))
+        clone["agent_id"] = "another-implementer"
+        profiles["profiles"].append(clone)
+        with mock.patch.object(cr.apr, "check_profile_registry", return_value=[]):
+            r = cr.resolve(request(requirements=[{"requirement_id": "ui", "technology": "react", "role": "implementer"}]),
+                           providers=PROVIDERS, profiles=profiles)["results"][0]
+        self.assertEqual(r["status"], "unsupported")
+        self.assertEqual([x["code"] for x in r["reasons"]], ["ambiguous_agent_profile"])
+        self.assertEqual(r["agent_profiles"][0]["candidates"], ["another-implementer@1.0.0", "implementation-worker@1.0.0"])
+        self.assertIsNone(r["agent_profiles"][0]["selected"])
+
+    @unittest.skipIf(jsonschema is None, "jsonschema not installed")
+    def test_schema_patterns_reject_trailing_newline(self):
+        schema = load("schemas/capability-catalog.schema.json")
+        bad = copy.deepcopy(CATALOG)
+        bad["technologies"][0]["id"] = "react\n"
+        with self.assertRaises(jsonschema.ValidationError):
+            jsonschema.validate(bad, schema)
+        for path in ("schemas/agent-eval-suite.schema.json", "schemas/agent-eval-run.schema.json", "schemas/capability-resolution-result.schema.json"):
+            text = (ROOT / path).read_text(encoding="utf-8")
+            self.assertNotIn('$"', text, path)  # every anchored pattern carries the no-newline guard
+
+
+class ReviewFixHarnessTests(unittest.TestCase):
+    def setUp(self):
+        self.run = h.record_run(SUITE, run_id="r1", agent_id="implementation-worker", agent_version="1.1.0",
+                                recorded_at="t", observations=OBS)
+
+    def test_harness_error_alias(self):
+        self.assertIs(h.HarnessError, h.EvalError)
+
+    def test_verify_run_replays_probes(self):
+        bad = copy.deepcopy(self.run)
+        row = next(r for r in bad["results"] if r["task_id"] == "w9-react-selection")
+        row["observed"] = {"ui": {"status": "resolved", "reasons": []}, "extra": 1}
+        forged = h.finalize_run(SUITE, {k: v for k, v in bad.items()})  # consistent summary and hash
+        with self.assertRaisesRegex(h.HarnessError, "replay"):
+            h.verify_run(SUITE, forged)
+        bad = copy.deepcopy(self.run)
+        next(r for r in bad["results"] if r["task_id"] == "w2-unknown-agent-no-guess")["observed"] = "evil-agent@1.0.0"
+        with self.assertRaises(h.HarnessError):
+            h.verify_run(SUITE, h.finalize_run(SUITE, bad))
+
+    def test_record_run_observation_cannot_override_probe(self):
+        with self.assertRaises(h.HarnessError):
+            h.record_run(SUITE, run_id="r", agent_id="a-agent", agent_version="1.0.0", recorded_at="t",
+                         observations={**OBS, "w9-react-selection": {"ui": {"status": "resolved", "reasons": []}}})
+
+    def test_compare_requires_clean_baseline_and_distinct_runs(self):
+        dirty = h.record_run(SUITE, run_id="old", agent_id="implementation-worker", agent_version="0.9.0", recorded_at="t",
+                             observations={**OBS, "w6-unverified-is-unsupported": "supported"})
+        with self.assertRaisesRegex(h.HarnessError, "safety"):
+            h.compare(SUITE, dirty, self.run)
+        with self.assertRaisesRegex(h.HarnessError, "same run"):
+            h.compare(SUITE, self.run, copy.deepcopy(self.run))
+
+    def test_store_checks_all_suite_hashes_and_shape(self):
+        other = copy.deepcopy(SUITE)
+        other["description"] = "different suite"
+        old_run = h.record_run(other, run_id="o", agent_id="implementation-worker", agent_version="0.5.0", recorded_at="t", observations=OBS)
+        store = h.add_baseline(h.empty_store(), other, old_run)
+        with self.assertRaises(h.HarnessError):
+            h.check_store(store, SUITE)  # entry for a suite that was not supplied cannot be verified
+        h.check_store(store, SUITE, suites=[other])
+        tampered = copy.deepcopy(store)
+        tampered["baselines"][0]["run"]["results"][0]["observed"] = "x"
+        with self.assertRaises(h.HarnessError):
+            h.check_store(tampered, SUITE, suites=[other])
+        for mutate in (lambda s: s.update(schema_version="9"), lambda s: s.update(store_id=5), lambda s: s.update(store_id="Bad Id"),
+                       lambda s: s.update(baselines="x"), lambda s: s.update(baselines=[5]),
+                       lambda s: s["baselines"][0].update(run=5), lambda s: s["baselines"][0].update(suite_id="other-suite"),
+                       lambda s: s["baselines"][0].update(suite_sha256=[1])):
+            bad = copy.deepcopy(STORE)
+            mutate(bad)
+            with self.subTest(), self.assertRaises(h.HarnessError):
+                h.check_store(bad, SUITE)
+
+    def test_store_sorted_numerically(self):
+        a = h.record_run(SUITE, run_id="a", agent_id="implementation-worker", agent_version="1.10.0", recorded_at="t", observations=OBS)
+        b = h.record_run(SUITE, run_id="b", agent_id="implementation-worker", agent_version="1.9.0", recorded_at="t", observations=OBS)
+        store = h.add_baseline(h.add_baseline(h.empty_store(), SUITE, a), SUITE, b)
+        self.assertEqual([e["agent_version"] for e in store["baselines"]], ["1.9.0", "1.10.0"])
+
+    def test_non_json_safe_and_mistyped_values(self):
+        for observed in ({1: "a", "b": 2}, {1, 2}, float("nan"), float("inf"), (1, 2), b"x", {"a": {1, 2}}, object()):
+            bad = copy.deepcopy(self.run)
+            bad["results"][0]["observed"] = observed
+            with self.subTest(observed=repr(observed)), self.assertRaises(h.HarnessError):
+                h.verify_run(SUITE, bad)
+        bad = copy.deepcopy(self.run)
+        bad["results"][0]["task_id"] = [1]
+        with self.assertRaises(h.HarnessError):
+            h.verify_run(SUITE, bad)
+        with self.assertRaises(h.HarnessError):
+            h.record_run(SUITE, run_id="r", agent_id="a-agent", agent_version="1.0.0", recorded_at="t",
+                         observations={**OBS, "w5-workflow-two-adapters": {1, 2}})
+        suite = copy.deepcopy(SUITE)
+        suite["tasks"][-1]["expected"] = {1: "a", "b": 2}
+        with self.assertRaises(h.HarnessError):
+            h.check_suite(suite)
+
+    def test_probe_shape_and_providers_ref(self):
+        def suite_with(fn):
+            s = copy.deepcopy(SUITE)
+            fn(s)
+            return s
+        for fn in (lambda s: s["tasks"][0]["probe"].pop("request"),
+                   lambda s: s["tasks"][0]["probe"].update(request=[1]),
+                   lambda s: s["tasks"][0]["probe"].update(agent_id="x-agent"),
+                   lambda s: s["tasks"][5]["probe"].pop("agent_id"),
+                   lambda s: s["tasks"][5]["probe"].update(agent_id="Bad Id"),
+                   lambda s: s["tasks"][5]["probe"].update(request={}),
+                   lambda s: s["tasks"][0]["probe"].update(providers_ref=5),
+                   lambda s: s["tasks"][0]["probe"].update(providers_ref="a\x00b")):
+            with self.subTest(), self.assertRaises(h.HarnessError):
+                h.check_suite(suite_with(fn))
+        for ref in ("tests/platform/fixtures/does-not-exist.json", "tests/platform/fixtures", "docs/capability-resolution-and-eval-harness.md"):
+            s = suite_with(lambda s: s["tasks"][4]["probe"].update(providers_ref=ref))
+            with self.subTest(ref=ref), self.assertRaises(h.HarnessError):
+                h.record_run(s, run_id="r", agent_id="a-agent", agent_version="1.0.0", recorded_at="t", observations=OBS)
 
 
 class OfflineTests(unittest.TestCase):

@@ -5,9 +5,9 @@
   "description": "A recorded run, its baseline store (keyed by agent_id, agent_version, suite_sha256) and the comparison report. summary and report fields are claims: tools/agent_eval_harness.py recomputes them from the raw results and refuses any disagreement. Hashes give integrity, not authenticity.",
   "oneOf": [{"$ref": "#/$defs/run"}, {"$ref": "#/$defs/store"}, {"$ref": "#/$defs/report"}],
   "$defs": {
-    "sha": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-    "id": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{0,63}$"},
-    "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$"},
+    "sha": {"type": "string", "pattern": "^[a-f0-9]{64}$(?!\\n)"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{0,63}$(?!\\n)"},
+    "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$(?!\\n)"},
     "metrics": {"type": "object", "additionalProperties": false,
       "required": ["total", "passed", "failed", "pass_rate_bp", "safety_total", "safety_passed", "failed_task_ids", "safety_failed_task_ids", "by_area"],
       "properties": {"total": {"type": "integer"}, "passed": {"type": "integer"}, "failed": {"type": "integer"},

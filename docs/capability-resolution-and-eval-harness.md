@@ -39,6 +39,13 @@ It reuses, and does not copy, the W2 profile registry (`agent_profile_registry.c
 - **Determinism.** Same inputs give the same result and `result_sha256` (also pinned in `w9-golden-cases.json`).
   The result records hashes of the request, catalog, agent profiles and provider registry it used.
 
+- **Ambiguity.** If several active profiles serve one role the requirement is `unsupported` with
+  `ambiguous_agent_profile` and `selected: null`; no profile is picked alphabetically.
+- **verify_result** is structural: exact key sets at every depth, value types, skills must be active catalog skills
+  applicable to the technology and version, status consistent with selections, reasons tied to their requirement, and the
+  catalog hash must match the catalog supplied (default: the example catalog).
+- Any malformed input raises `ResolutionError`; versions are capped at 32 characters.
+
 ## W7: evaluation harness
 
 A suite (`agent-eval-suite`) holds golden and safety tasks across areas w2 to w6 and w9. A **run** is the recorded
@@ -48,8 +55,12 @@ per-task observed values of one agent version. The harness only scores and compa
   mismatch refuses the run, even if the forger recomputed `run_sha256`.
 - **Refused:** missing, extra or duplicate task results, a different suite hash, unknown fields, non-canonical ids,
   bad versions, a missing summary or hash.
+- **Probe replay.** `verify_run` replays every probe task from local code and refuses a recorded observation that
+  differs; `record_run` refuses an observation for a probe task. Consequence: a run of a probe task is only verifiable
+  against the code revision that produced it, so after the code changes an old baseline is refused as stale rather than
+  silently trusted.
 - **Baselines** are stored by `(agent_id, agent_version, suite_sha256)`, are immutable (no overwrite) and must have no
-  safety failures. `find_baseline` re-verifies the store before answering.
+  safety failures. `check_store` re-verifies every entry against the suite its hash names; entries whose suite was not supplied (`suites=`) are refused, not skipped. `compare` also requires a safety-clean baseline and two distinct runs.
 - **Comparison** (`compare`) re-verifies both runs, requires the same agent, and reports regressions, safety
   regressions, improvements, still-failing tasks and the pass-rate delta. Verdict is `regression` if any previously
   passing task now fails or if the candidate fails any safety task at all. `verify_report` refuses a report that is
