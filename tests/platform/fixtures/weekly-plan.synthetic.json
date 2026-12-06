@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "week_start": "2026-12-07",
+  "source_items": [
+    {
+      "item_id": "event-001",
+      "kind": "event",
+      "name": "Synthetic event-001",
+      "origin": "v14",
+      "source_url": "https://example.invalid/synthetic/event-001",
+      "source_retrieved_at": "2026-12-02T09:00:00Z",
+      "human_approval": {
+        "required": true,
+        "state": "approved",
+        "approved_by": "synthetic-reviewer",
+        "approved_at": "2026-12-01T09:00:00Z"
+      }
+    },
+    {
+      "item_id": "community-001",
+      "kind": "community",
+      "name": "Synthetic community-001",
+      "origin": "v14",
+      "source_url": "https://example.invalid/synthetic/community-001",
+      "source_retrieved_at": "2026-12-02T09:00:00Z",
+      "human_approval": {
+        "required": true,
+        "state": "approved",
+        "approved_by": "synthetic-reviewer",
+        "approved_at": "2026-12-01T09:00:00Z"
+      }
+    },
+    {
+      "item_id": "event-pending",
+      "kind": "event",
+      "name": "Synthetic event-pending",
+      "origin": "v14",
+      "source_url": "https://example.invalid/synthetic/event-pending",
+      "source_retrieved_at": "2026-12-02T09:00:00Z",
+      "human_approval": {
+        "required": true,
+        "state": "pending"
+      }
+    }
+  ],
+  "plan_items": [
+    {
+      "plan_item_id": "plan-001",
+      "source_item_id": "event-001",
+      "day": "2026-12-09",
+      "activity": "Attend synthetic meetup"
+    },
+    {
+      "plan_item_id": "plan-002",
+      "source_item_id": "community-001",
+      "day": "2026-12-11",
+      "activity": "Read synthetic community thread"
+    }
+  ],
+  "journal": [
+    {
+      "entry_id": "journal-001",
+      "date": "2026-12-02",
+      "source": {
+        "kind": "source_item",
+        "ref": "event-001"
+      },
+      "text": "Synthetic note: planned to meet two invented people."
+    }
+  ]
+}

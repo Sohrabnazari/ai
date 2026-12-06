@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "freshness_window_days": 14,
+  "sources": [
+    {
+      "source_id": "v14-discovery",
+      "kind": "v14",
+      "retrieved_at": "2026-12-03T09:00:00Z",
+      "items": [
+        {
+          "item_id": "Event-001",
+          "title": "Synthetic Meetup",
+          "source_url": "https://example.invalid/e/1",
+          "source_retrieved_at": "2026-12-03T09:00:00Z"
+        },
+        {
+          "item_id": "community-001",
+          "title": "Synthetic Community",
+          "source_url": "https://example.invalid/c/1",
+          "source_retrieved_at": "2026-12-03T09:00:00Z"
+        }
+      ]
+    },
+    {
+      "source_id": "n3-job-board",
+      "kind": "n3",
+      "retrieved_at": "2026-12-03T09:00:00Z",
+      "items": [
+        {
+          "item_id": "event.001",
+          "title": "synthetic meetup",
+          "source_url": "https://example.invalid/e/1/",
+          "source_retrieved_at": "2026-12-03T09:00:00Z"
+        },
+        {
+          "item_id": "job-001",
+          "title": "Synthetic Role",
+          "source_url": "https://example.invalid/j/1",
+          "source_retrieved_at": "2026-12-03T09:00:00Z"
+        },
+        {
+          "item_id": "job-old",
+          "title": "Old Role",
+          "source_url": "https://example.invalid/j/old",
+          "source_retrieved_at": "2026-10-01T09:00:00Z"
+        }
+      ]
+    },
+    {
+      "source_id": "v8-ideas",
+      "kind": "v8",
+      "retrieved_at": "2026-12-03T09:00:00Z",
+      "items": [
+        {
+          "item_id": "idea-001",
+          "title": "Synthetic Idea",
+          "source_url": "https://example.invalid/i/1",
+          "source_retrieved_at": "2026-12-03T09:00:00Z"
+        }
+      ]
+    }
+  ]
+}

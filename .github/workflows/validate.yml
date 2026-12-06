@@ -106,6 +106,7 @@ jobs:
         run: |
           python3 -m unittest tests/platform/test_v5_v6_content_contracts.py -v
           python3 -m unittest tests/platform/test_w9_w7_capability_eval.py -v
+          python3 -m unittest tests/platform/test_v12_v15_v16_v17_contracts.py -v
       - name: Test the live ledger server
         run: python3 -m unittest tests/platform/test_ledger_server.py -v
       - name: Test the task ledger

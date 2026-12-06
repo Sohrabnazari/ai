@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/weekly-plan.schema.json",
+  "title": "Weekly social activity plan and experience journal (V15)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "synthetic",
+    "live_evidence",
+    "week_start",
+    "source_items"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "live_evidence": {
+      "const": false
+    },
+    "week_start": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "source_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_id",
+          "kind",
+          "name",
+          "origin",
+          "source_url",
+          "source_retrieved_at"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])$"
+          },
+          "kind": {
+            "enum": [
+              "community",
+              "event",
+              "content",
+              "career"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "origin": {
+            "enum": [
+              "v8",
+              "v14",
+              "n3"
+            ]
+          },
+          "source_url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "source_retrieved_at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:\\d{2})$"
+          },
+          "human_approval": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "required",
+              "state"
+            ],
+            "properties": {
+              "required": {
+                "const": true
+              },
+              "state": {
+                "enum": [
+                  "pending",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "approved_by": {
+                "type": "string",
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])$"
+              },
+              "approved_at": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:\\d{2})$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "plan_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "plan_item_id",
+          "source_item_id",
+          "day",
+          "activity"
+        ],
+        "properties": {
+          "plan_item_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])$"
+          },
+          "source_item_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])$"
+          },
+          "day": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "activity": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "journal": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entry_id",
+          "date",
+          "text",
+          "source"
+        ],
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])$"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "ref"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "plan_item",
+                  "source_item"
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])$"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

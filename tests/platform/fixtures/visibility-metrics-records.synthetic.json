@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "records": [
+    {
+      "record_id": "rec-001",
+      "family": "content",
+      "date": "2026-12-01T09:00:00Z",
+      "outcome": "achieved"
+    },
+    {
+      "record_id": "rec-002",
+      "family": "content",
+      "date": "2026-12-02T09:00:00Z",
+      "outcome": "open"
+    },
+    {
+      "record_id": "rec-003",
+      "family": "content",
+      "date": "2026-12-03T09:00:00Z",
+      "outcome": "dropped"
+    },
+    {
+      "record_id": "rec-004",
+      "family": "followup",
+      "date": "2026-12-04T09:00:00Z",
+      "outcome": "achieved"
+    },
+    {
+      "record_id": "rec-005",
+      "family": "followup",
+      "date": "2026-12-05T09:00:00Z",
+      "outcome": "open"
+    },
+    {
+      "record_id": "rec-006",
+      "family": "event",
+      "date": "2026-12-01T09:00:00Z",
+      "outcome": "achieved"
+    },
+    {
+      "record_id": "rec-007",
+      "family": "event",
+      "date": "2026-12-02T09:00:00Z",
+      "outcome": "achieved"
+    },
+    {
+      "record_id": "rec-008",
+      "family": "event",
+      "date": "2026-12-03T09:00:00Z",
+      "outcome": "open"
+    },
+    {
+      "record_id": "rec-009",
+      "family": "career",
+      "date": "2026-12-04T09:00:00Z",
+      "outcome": "open"
+    }
+  ]
+}

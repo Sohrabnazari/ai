@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "relationships": [
+    {
+      "contact_ref": "synthetic-contact-001",
+      "synthetic_person": true,
+      "consent": {
+        "state": "granted",
+        "evidence_ref": "synthetic-consent-note-001",
+        "recorded_at": "2026-11-20T10:00:00Z",
+        "expires_at": "2027-02-20T10:00:00Z"
+      },
+      "followups": [
+        {
+          "followup_id": "followup-001",
+          "state": "draft",
+          "author": "synthetic-author",
+          "body": "Synthetic follow-up text. Not for sending."
+        }
+      ]
+    },
+    {
+      "contact_ref": "synthetic-contact-002",
+      "synthetic_person": true,
+      "consent": {
+        "state": "withdrawn",
+        "evidence_ref": "synthetic-consent-note-002",
+        "recorded_at": "2026-11-01T10:00:00Z",
+        "expires_at": "2027-02-01T10:00:00Z"
+      },
+      "followups": []
+    },
+    {
+      "contact_ref": "synthetic-contact-003",
+      "synthetic_person": true,
+      "consent": {
+        "state": "granted",
+        "evidence_ref": "synthetic-consent-note-003",
+        "recorded_at": "2026-09-06T13:00:00Z",
+        "expires_at": "2026-12-06T13:00:00Z"
+      },
+      "followups": [
+        {
+          "followup_id": "followup-003",
+          "state": "draft",
+          "author": "synthetic-author",
+          "body": "Second synthetic follow-up. Not for sending."
+        }
+      ]
+    }
+  ]
+}
