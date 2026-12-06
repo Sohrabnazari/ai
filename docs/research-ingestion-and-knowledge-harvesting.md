@@ -6,11 +6,11 @@ Files: `tools/research_harvest.py`, `schemas/research-harvest.schema.json`, `reg
 
 ## W8 intake
 
-`intake_source` records a metadata-only receipt per source revision. The key is the source id plus the content hash: repeating it returns the existing receipt and leaves the ledger unchanged. A new hash appends revision n+1 that names the revision it supersedes. Sources that are not `metadata-only`, or that are a runtime dependency, are refused. License status is copied from the registry, so an `unknown` license stays `unknown` on every candidate derived from it. No prompt corpus is copied; `propose_pattern` takes a short summary written by the proposer.
+`intake_source` takes a source id and the research-source registry entries, looks the source up (unknown ids are refused) and records a metadata-only receipt per revision. The key is source id, content hash and license status: repeating all three returns the existing receipt and leaves the ledger unchanged. A new hash, or the same hash with a changed license status (for example verified to restricted), appends revision n+1 that names the revision it supersedes. Candidates built on an older revision are stale. Sources that are not `metadata-only`, or that are a runtime dependency, are refused. License status is read from the registry entry, never from the caller. Candidate content is capped at 2000 characters, so a candidate is a short proposer-written summary; the cap limits copying but does not detect it.
 
 ## E9 harvesting
 
-`harvest_task` accepts only a task with status `done`, a task id, a project id, evidence entries (kind, ref, sha256 digest) and at least one learning. Each learning becomes a candidate in the task's scope (default `project`) with `review_status: proposed`. Re-harvesting identical output is a no-op; changed output adds a ledger revision. Task consent defaults to `unknown`.
+`harvest_task` accepts only a task with status `done`, a task id, a project id, evidence entries (kind, ref, sha256 digest) and at least one learning. Each learning becomes a candidate in the task's scope with `review_status: proposed`. Harvest scope may be `private` or `project`; `global` or any other scope is refused, because widening goes through the promotion approval. The idempotency digest covers learnings, evidence, consent, scope, sensitivity, redaction flag and project id. Evidence and learning order are ignored and whitespace runs are collapsed before hashing; the stored content is left as written. Re-harvesting equivalent output is a no-op; any other change, including consent moving from `unknown` to `granted`, adds a ledger revision and the earlier candidates become stale. Task consent defaults to `unknown`. Candidate ids hash the canonical JSON of source, revision, title and content.
 
 ## Candidate
 
@@ -20,10 +20,10 @@ A B6 record plus `kind`, `review_status` (`proposed`, `approved`, `rejected`, `s
 
 1. `request_promotion` builds a pending approval whose payload names the target scope and the candidate content hash, provenance, license, consent, sensitivity and source references. Review state is excluded.
 2. A human other than the requester decides through `approval_binding.decide`; agents and self-approval are refused there.
-3. `promote` recomputes the payload from the candidate as it is now and calls `approval_binding.check`. Any change to content, title, provenance, flags or target scope gives a different hash and the approval no longer applies. Expiry and policy version change also invalidate it.
+3. `promote` requires the intake ledger and an explicit `now` (no wall clock is read; missing values are an error). It does not trust a dict marked approved: it re-checks the capability, that the decider is not the requester, and that the stored payload hashes to the recorded hash. It then recomputes the payload from the candidate as it is now and calls `approval_binding.check`. Any change to content, title, provenance, flags or target scope gives a different hash and the approval no longer applies. Expiry and policy version change also invalidate it.
 4. A passing check runs `brain_contracts.review` and, for `global`, `brain_contracts.promote`. The output records `approval_id` and `approval_hash`; the input is not mutated.
 
-Blocks: license not `verified` or `not_applicable`; consent not `granted`; missing provenance; redaction not checked; candidate `stale`, `rejected` or already `promoted`. `mark_stale` and the optional `ledger` argument to `promote` block candidates whose source has a newer hash.
+Blocks: license not `verified` or `not_applicable`; consent not `granted`; missing provenance; redaction not checked; candidate `stale`, `rejected` or already `promoted`. `mark_stale` and the required ledger in `promote` block candidates whose source has a newer revision (new hash or changed license).
 
 Scope: order is private, project, global. Narrowing is refused. Widening needs `allow_widening=True` at request time, which is part of the approved payload, so an in-scope approval cannot be reused for a wider scope. The project id is carried unchanged.
 

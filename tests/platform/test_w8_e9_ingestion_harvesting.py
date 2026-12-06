@@ -20,10 +20,15 @@ EXAMPLE = json.loads((ROOT / "registry/research-harvest.example.json").read_text
 H1, H2 = bc.sha256_text("snapshot one"), bc.sha256_text("snapshot two")
 
 
-def verified_source():
-    s = dict(SOURCES[0])
-    s["license_status"] = "verified"
-    return s
+SID = SOURCES[0]["id"]
+
+
+def registry(license_status="verified"):
+    return [{**SOURCES[0], "license_status": license_status}] + SOURCES[1:]
+
+
+def ingest(ledger, h=H1, license_status="verified", at=T0):
+    return rh.intake_source(ledger, SID, registry=registry(license_status), content_hash=h, received_at=at)
 
 
 def task(**over):
@@ -35,8 +40,12 @@ def task(**over):
     return t
 
 
+LEDGERS = {}
+
+
 def learning(**over):
-    _, cands = rh.harvest_task([], task(**over), proposer="agent-dev", created_at=T0)
+    led, cands = rh.harvest_task([], task(**over), proposer="agent-dev", created_at=T0)
+    LEDGERS[cands[0]["id"]] = led
     return cands[0]
 
 
@@ -47,35 +56,39 @@ def approved(cand, to_scope="project", widen=False, approver="human-1"):
 
 
 def promote(cand, appr, to_scope="project", widen=False, **kw):
-    return rh.promote(cand, appr, to_scope=to_scope, policy_version=POLICY, promoted_at=T2, allow_widening=widen,
-                      now=T1, **kw)
+    if "ledger" not in kw:
+        kw["ledger"] = LEDGERS[cand["id"]]
+    kw.setdefault("now", T1)
+    return rh.promote(cand, appr, to_scope=to_scope, policy_version=POLICY, promoted_at=T2, allow_widening=widen, **kw)
 
 
 class IntakeTests(unittest.TestCase):
     def test_same_source_and_hash_is_a_noop(self):
-        led, r1, created1 = rh.intake_source([], verified_source(), content_hash=H1, received_at=T0)
-        led2, r2, created2 = rh.intake_source(led, verified_source(), content_hash=H1, received_at=T1)
+        led, r1, created1 = ingest([])
+        led2, r2, created2 = ingest(led, at=T1)
         self.assertTrue(created1)
         self.assertFalse(created2)
         self.assertEqual(led2, led)
         self.assertEqual(r2, r1)
 
     def test_changed_hash_adds_revision_and_supersedes(self):
-        led, _, _ = rh.intake_source([], verified_source(), content_hash=H1, received_at=T0)
-        led, r2, created = rh.intake_source(led, verified_source(), content_hash=H2, received_at=T1)
+        led, _, _ = ingest([])
+        led, r2, created = ingest(led, H2, at=T1)
         self.assertTrue(created)
         self.assertEqual((r2["revision"], r2["supersedes_revision"]), (2, 1))
 
     def test_refuses_non_metadata_runtime_or_bad_hash(self):
         for patch in ({"intake_mode": "manual-experiment-only"}, {"runtime_dependency": True}, {"license_status": "ok"}):
             with self.assertRaises(rh.IngestionError):
-                rh.intake_source([], {**verified_source(), **patch}, content_hash=H1, received_at=T0)
+                rh.intake_source([], SID, registry=[{**registry()[0], **patch}], content_hash=H1, received_at=T0)
         with self.assertRaises(rh.IngestionError):
-            rh.intake_source([], verified_source(), content_hash="abc", received_at=T0)
+            ingest([], "abc")
+        with self.assertRaises(rh.IngestionError):
+            rh.intake_source([], "not-in-registry", registry=registry(), content_hash=H1, received_at=T0)
 
     def test_input_ledger_not_mutated(self):
         led = []
-        rh.intake_source(led, verified_source(), content_hash=H1, received_at=T0)
+        ingest(led)
         self.assertEqual(led, [])
 
     def test_pattern_needs_a_receipt(self):
@@ -181,9 +194,10 @@ class PromotionTests(unittest.TestCase):
         c = learning()
         appr = approved(c)
         with self.assertRaises(bc.PromotionError):
-            rh.promote(c, appr, to_scope="project", policy_version=POLICY, promoted_at=T2, now="2026-12-09T00:00:00Z")
+            promote(c, appr, now="2026-12-09T00:00:00Z")
         with self.assertRaises(bc.PromotionError):
-            rh.promote(c, appr, to_scope="project", policy_version="policy-2", promoted_at=T2, now=T1)
+            rh.promote(c, appr, to_scope="project", policy_version="policy-2", promoted_at=T2, now=T1,
+                       ledger=LEDGERS[c["id"]])
 
     def test_invalidated_approval_refused(self):
         c = learning()
@@ -240,9 +254,8 @@ class ScopeTests(unittest.TestCase):
 
 class LicenseConsentTests(unittest.TestCase):
     def pattern(self, license_status, consent):
-        src = {**SOURCES[0], "license_status": license_status}
-        led, _, _ = rh.intake_source([], src, content_hash=H1, received_at=T0)
-        c = rh.propose_pattern(led, source_id=src["id"], proposer="agent-research", project_id="project-alpha",
+        led, _, _ = ingest([], license_status=license_status)
+        c = rh.propose_pattern(led, source_id=SID, proposer="agent-research", project_id="project-alpha",
                                title="Compare vocab", content="Tabulate tool names.", sensitivity="internal",
                                redaction_checked=True, consent=consent, created_at=T0)
         return led, c
@@ -253,12 +266,12 @@ class LicenseConsentTests(unittest.TestCase):
             with self.assertRaises(bc.PromotionError):
                 rh.request_promotion(c, request_id="r", requester="a", to_scope="project", policy_version=POLICY,
                                      requested_at=T0, expires_at=EXPIRES)
-        _, ok = self.pattern("verified", "granted")
+        led, ok = self.pattern("verified", "granted")
         forged = approved(ok)
         c = copy.deepcopy(ok)
         c["license_status"] = "unknown"
         with self.assertRaises(bc.PromotionError):
-            promote(c, forged)
+            promote(c, forged, ledger=led)
 
     def test_unknown_or_denied_consent_blocks(self):
         for consent in ("unknown", "denied"):
@@ -274,12 +287,12 @@ class LicenseConsentTests(unittest.TestCase):
     def test_source_change_makes_candidate_stale(self):
         led, c = self.pattern("verified", "granted")
         appr = approved(c)
-        led2, _, _ = rh.intake_source(led, {**SOURCES[0], "license_status": "verified"}, content_hash=H2, received_at=T1)
+        led2, _, _ = ingest(led, H2, at=T1)
         self.assertEqual(rh.mark_stale([c], led2)[0]["review_status"], "stale")
         with self.assertRaises(bc.PromotionError):
             promote(c, appr, ledger=led2)
         with self.assertRaises(bc.PromotionError):
-            promote(rh.mark_stale([c], led2)[0], appr)
+            promote(rh.mark_stale([c], led2)[0], appr, ledger=led2)
 
     def test_task_learning_default_consent_unknown_blocks(self):
         c = learning(consent="unknown")
@@ -293,6 +306,89 @@ class LicenseConsentTests(unittest.TestCase):
         with self.assertRaises(bc.PromotionError):
             rh.request_promotion(c, request_id="r", requester="a", to_scope="project", policy_version=POLICY,
                                  requested_at=T0, expires_at=EXPIRES)
+
+
+class ReviewFixTests(unittest.TestCase):
+    def test_consent_change_adds_revision_and_stales_old_candidate(self):
+        led, old = rh.harvest_task([], task(consent="unknown"), proposer="agent-dev", created_at=T0)
+        led, new = rh.harvest_task(led, task(consent="granted"), proposer="agent-dev", created_at=T1)
+        self.assertEqual((len(new), led[-1]["revision"]), (1, 2))
+        self.assertEqual(rh.mark_stale(old, led)[0]["review_status"], "stale")
+        self.assertEqual(rh.mark_stale(new, led)[0]["review_status"], "proposed")
+
+    def test_scope_sensitivity_redaction_change_add_revisions(self):
+        led, _ = rh.harvest_task([], task(), proposer="a", created_at=T0)
+        for over in ({"scope": "private"}, {"sensitivity": "public"}, {"redaction_checked": False}):
+            led2, new = rh.harvest_task(led, task(**over), proposer="a", created_at=T1)
+            self.assertEqual(len(new), 1, over)
+
+    def test_license_change_with_same_hash_is_recorded_and_blocks(self):
+        led, _, _ = ingest([])
+        c = rh.propose_pattern(led, source_id=SID, proposer="agent-research", project_id="project-alpha", title="t",
+                               content="c", sensitivity="internal", redaction_checked=True, consent="granted",
+                               created_at=T0)
+        appr = approved(c)
+        led2, receipt, created = ingest(led, license_status="restricted", at=T1)
+        self.assertTrue(created)
+        self.assertEqual((receipt["revision"], receipt["license_status"]), (2, "restricted"))
+        self.assertEqual(rh.mark_stale([c], led2)[0]["review_status"], "stale")
+        with self.assertRaises(bc.PromotionError):
+            promote(c, appr, ledger=led2)
+
+    def test_license_comes_from_the_registry(self):
+        led, receipt, _ = ingest([], license_status="restricted")
+        self.assertEqual(receipt["license_status"], "restricted")
+
+    def test_global_scope_task_is_refused(self):
+        for scope in ("global", "team"):
+            with self.assertRaises(rh.HarvestError):
+                rh.harvest_task([], task(scope=scope), proposer="a", created_at=T0)
+
+    def test_forged_approved_dict_is_refused(self):
+        c = learning()
+        good = approved(c)
+        for patch in ({"approver": "agent-dev"}, {"payload_hash": "0" * 64}, {"capability": "other"}, {"decided_at": None}):
+            with self.assertRaises(bc.PromotionError, msg=str(patch)):
+                promote(c, {**good, **patch})
+        forged = {**good, "payload": {**good["payload"], "to_scope": "global"}}
+        with self.assertRaises(bc.PromotionError):
+            promote(c, forged)
+
+    def test_ledger_and_now_are_required(self):
+        c = learning()
+        appr = approved(c)
+        with self.assertRaises(TypeError):
+            rh.promote(c, appr, to_scope="project", policy_version=POLICY, promoted_at=T2, now=T1)
+        with self.assertRaises(TypeError):
+            rh.promote(c, appr, to_scope="project", policy_version=POLICY, promoted_at=T2, ledger=LEDGERS[c["id"]])
+        with self.assertRaises(bc.PromotionError):
+            promote(c, appr, now=None)
+        with self.assertRaises(bc.PromotionError):
+            promote(c, appr, ledger=None)
+        with self.assertRaises(bc.PromotionError):
+            promote(c, appr, ledger=[])
+
+    def test_same_title_different_content_gets_different_ids(self):
+        t = task(learnings=[{"title": "Same", "content": "one"}, {"title": "Same", "content": "two"}])
+        _, cands = rh.harvest_task([], t, proposer="a", created_at=T0)
+        self.assertEqual(len({c["id"] for c in cands}), 2)
+        self.assertNotEqual(rh._cid("a|b", "c"), rh._cid("a", "b|c"))
+
+    def test_digest_ignores_evidence_order_and_whitespace(self):
+        ev = [{"kind": "k", "ref": "a", "digest": bc.sha256_text("a")}, {"kind": "k", "ref": "b", "digest": bc.sha256_text("b")}]
+        led, _ = rh.harvest_task([], task(evidence=ev), proposer="a", created_at=T0)
+        spaced = task(evidence=ev[::-1], learnings=[{"title": " Pin  versions ", "content": "Pin tool\nversions in lockfiles."}])
+        led2, new = rh.harvest_task(led, spaced, proposer="a", created_at=T1)
+        self.assertEqual((new, led2), ([], led))
+
+    def test_content_length_is_capped(self):
+        long = "x" * (rh.MAX_CONTENT_CHARS + 1)
+        led, _, _ = ingest([])
+        with self.assertRaises(bc.PromotionError):
+            rh.propose_pattern(led, source_id=SID, proposer="a", project_id="p", title="t", content=long,
+                               sensitivity="internal", redaction_checked=True, consent="granted", created_at=T0)
+        with self.assertRaises(bc.PromotionError):
+            rh.harvest_task([], task(learnings=[{"title": "t", "content": long}]), proposer="a", created_at=T0)
 
 
 class ExampleAndSchemaTests(unittest.TestCase):

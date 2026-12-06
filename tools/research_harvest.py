@@ -6,12 +6,14 @@ provenance, license and consent flags and a review status. Promotion reuses the 
 (tools/approval_binding): the approval covers the SHA-256 of a canonical payload that names the candidate
 content hash, provenance, flags and target scope, so any change to the candidate invalidates it.
 Global promotion then runs the existing B6 review and promote steps; nothing here replaces them.
-Timestamps are passed in. Functions return new objects and never mutate their inputs.
+Timestamps are passed in, including the "now" used for approval expiry (it is required, never read from a clock).
+Functions return new objects and never mutate their inputs.
 """
 from __future__ import annotations
 
 import copy
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -24,6 +26,8 @@ REVIEW_STATUS = ("proposed", "approved", "rejected", "stale", "promoted")
 KINDS = ("research_pattern", "task_learning")
 LICENSE_OK = ("verified", "not_applicable")
 CONSENT_VALUES = ("granted", "denied", "unknown")
+MAX_CONTENT_CHARS = 2000  # a candidate is a short summary, not a copied corpus
+HARVEST_SCOPES = ("private", "project")  # a harvest never starts wider than project
 CAPABILITY = "knowledge.promote"
 OPERATION = "promote_knowledge"
 
@@ -42,30 +46,40 @@ class ScopeError(bc.PromotionError):
 
 # ---------------------------------------------------------------- W8 idempotent intake
 
-def intake_source(ledger: list, source: dict, *, content_hash: str, received_at: str) -> tuple[list, dict, bool]:
-    """Record metadata for one source revision. Same source id and content hash is a no-op.
+def lookup_source(registry: list, source_id: str) -> dict:
+    """Find a source in registry/agent-research-sources.json entries. License status is read from here, not the caller."""
+    for entry in registry:
+        if entry.get("id") == source_id:
+            return entry
+    raise IngestionError(f"source '{source_id}' is not in the research source registry")
 
-    Returns (ledger, receipt, created). A changed hash appends revision n+1 and supersedes the prior receipt.
-    Only metadata-only sources with no runtime dependency are accepted; license status is copied from the registry.
+
+def intake_source(ledger: list, source_id: str, *, registry: list, content_hash: str,
+                  received_at: str) -> tuple[list, dict, bool]:
+    """Record metadata for one source revision. Same source id, content hash and license status is a no-op.
+
+    Returns (ledger, receipt, created). A changed hash or a changed license status appends revision n+1 and
+    supersedes the prior receipt; candidates built on an older revision become stale (mark_stale, promote).
+    Only metadata-only sources with no runtime dependency are accepted; license status comes from the registry.
     """
+    source = lookup_source(registry, source_id)
     if not bc.SHA256_RE.fullmatch(str(content_hash)):
         raise IngestionError("content_hash must be a sha256 hex digest")
-    if not source.get("id"):
-        raise IngestionError("source needs an id")
     if source.get("intake_mode") != "metadata-only":
         raise IngestionError("only metadata-only sources are ingested")
     if source.get("runtime_dependency") is not False:
         raise IngestionError("a source must not be a runtime dependency")
     if source.get("license_status") not in ("unknown", "verified", "restricted", "not_applicable"):
         raise IngestionError("license_status is missing or invalid")
-    prior = [r for r in ledger if r["source_id"] == source["id"]]
+    prior = [r for r in ledger if r["source_id"] == source_id]
     for r in prior:
-        if r["content_hash"] == content_hash:
+        if r["content_hash"] == content_hash and r["license_status"] == source["license_status"] \
+                and r["revision"] == max(x["revision"] for x in prior):
             return ledger, r, False
-    receipt = {"source_id": source["id"], "kind": "research_source", "revision": len(prior) + 1,
+    receipt = {"source_id": source_id, "kind": "research_source", "revision": len(prior) + 1,
                "content_hash": content_hash, "license_status": source["license_status"],
                "trust": source.get("trust", "untrusted"),
-               "supersedes_revision": prior[-1]["revision"] if prior else None, "received_at": received_at}
+               "supersedes_revision": max(x["revision"] for x in prior) if prior else None, "received_at": received_at}
     return ledger + [receipt], receipt, True
 
 
@@ -75,7 +89,13 @@ def latest_receipt(ledger: list, source_id: str) -> dict | None:
 
 
 def _cid(*parts) -> str:
-    return "cand-" + bc.sha256_text("|".join(parts))[:16]
+    """Candidate id from canonical JSON of the parts, so field boundaries cannot be confused."""
+    return "cand-" + bc.sha256_text(bc.canonical(list(parts)))[:16]
+
+
+def _norm(text: str) -> str:
+    """Collapse whitespace runs and trim; used only for digests where spacing carries no meaning."""
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def _candidate(*, kind, cand_id, proposer, scope, project_id, title, content, evidence, sensitivity,
@@ -84,6 +104,8 @@ def _candidate(*, kind, cand_id, proposer, scope, project_id, title, content, ev
         raise bc.PromotionError(f"unknown scope: {scope}")
     if consent not in CONSENT_VALUES:
         raise bc.PromotionError("consent must be granted, denied or unknown")
+    if not isinstance(content, str) or len(content) > MAX_CONTENT_CHARS:
+        raise bc.PromotionError(f"content must be a string of at most {MAX_CONTENT_CHARS} characters")
     refs = [{"id": e["ref"], "digest": e["digest"]} for e in evidence]
     rec = bc.propose(record_id=cand_id, proposer=proposer, project_id=project_id, title=title, content=content,
                      source_refs=refs, sensitivity=sensitivity, redaction_checked=redaction_checked,
@@ -100,7 +122,7 @@ def propose_pattern(ledger: list, *, source_id: str, proposer: str, project_id: 
     if receipt is None:
         raise IngestionError("source has no intake receipt; ingest it first")
     return _candidate(
-        kind="research_pattern", cand_id=_cid(source_id, receipt["content_hash"], title), proposer=proposer,
+        kind="research_pattern", cand_id=_cid(source_id, receipt["content_hash"], receipt["revision"], title, content), proposer=proposer,
         scope="project", project_id=project_id, title=title, content=content,
         evidence=[{"ref": source_id, "digest": receipt["content_hash"]}], sensitivity=sensitivity,
         redaction_checked=redaction_checked, license_status=receipt["license_status"], consent=consent,
@@ -133,8 +155,20 @@ def harvest_task(ledger: list, task: dict, *, proposer: str, created_at: str) ->
     learnings = task.get("learnings") or []
     if not learnings:
         raise HarvestError("task has no learnings to propose")
+    scope = task.get("scope", "project")
+    if scope not in HARVEST_SCOPES:
+        raise HarvestError("harvested learnings start in private or project scope; widening needs a promotion approval")
     sid = f"task:{task['task_id']}"
-    digest = bc.sha256_text(bc.canonical({"learnings": learnings, "evidence": evidence}))
+    # Evidence and learning order carry no meaning and whitespace is collapsed, so the digest is stable under
+    # reordering and reformatting. Consent, scope, sensitivity, redaction and project are part of the digest,
+    # so changing any of them adds a revision and the older one goes stale.
+    digest = bc.sha256_text(bc.canonical({
+        "learnings": sorted(({"title": _norm(i["title"]), "content": _norm(i["content"])} for i in learnings),
+                            key=bc.canonical),
+        "evidence": sorted(evidence, key=bc.canonical),
+        "consent": task.get("consent", "unknown"), "scope": scope, "project_id": task["project_id"],
+        "sensitivity": task.get("sensitivity", "internal"),
+        "redaction_checked": bool(task.get("redaction_checked", False))}))
     prior = [r for r in ledger if r["source_id"] == sid]
     if any(r["content_hash"] == digest for r in prior):
         return ledger, []
@@ -144,8 +178,8 @@ def harvest_task(ledger: list, task: dict, *, proposer: str, created_at: str) ->
     cands = []
     for item in learnings:
         cands.append(_candidate(
-            kind="task_learning", cand_id=_cid(sid, digest, item["title"]), proposer=proposer,
-            scope=task.get("scope", "project"), project_id=task["project_id"], title=item["title"],
+            kind="task_learning", cand_id=_cid(sid, digest, item["title"], item["content"]), proposer=proposer,
+            scope=scope, project_id=task["project_id"], title=item["title"],
             content=item["content"], evidence=evidence, sensitivity=task.get("sensitivity", "internal"),
             redaction_checked=bool(task.get("redaction_checked", False)), license_status="not_applicable",
             consent=task.get("consent", "unknown"),
@@ -207,26 +241,50 @@ def request_promotion(candidate: dict, *, request_id: str, requester: str, to_sc
                       base_revision=candidate["content_hash"], requested_at=requested_at, expires_at=expires_at)
 
 
+def _outdated(candidate: dict, latest: dict) -> bool:
+    prov = candidate["provenance"]
+    return latest["content_hash"] != prov["source_hash"] or latest["revision"] != prov["source_revision"]
+
+
 def mark_stale(candidates: list, ledger: list) -> list:
     """Candidates whose source has a newer, different revision become stale and cannot be promoted."""
     out = []
     for c in candidates:
         latest = latest_receipt(ledger, c["provenance"]["source_id"])
-        if latest and latest["content_hash"] != c["provenance"]["source_hash"] and c["review_status"] != "promoted":
+        if latest and _outdated(c, latest) and c["review_status"] != "promoted":
             c = {**copy.deepcopy(c), "review_status": "stale"}
         out.append(c)
     return out
 
 
+def _verify_approval_record(approval: dict) -> None:
+    """Do not trust a dict only because it says 'approved': re-check who decided and what was hashed."""
+    if approval.get("state") != "approved" or approval.get("capability") != CAPABILITY:
+        raise bc.PromotionError("approval is not an approved knowledge.promote record")
+    approver, requester = approval.get("approver"), approval.get("requester")
+    if not approver or not requester or bc._ident(approver, bc.PromotionError) == bc._ident(requester, bc.PromotionError):
+        raise bc.PromotionError("approval needs a decider who is not the requester")
+    if not approval.get("decided_at") or not isinstance(approval.get("payload"), dict):
+        raise bc.PromotionError("approval record is incomplete")
+    if ab.payload_hash(approval["payload"]) != approval.get("payload_hash"):
+        raise bc.PromotionError("approval payload does not match its recorded hash")
+
+
 def promote(candidate: dict, approval: dict, *, to_scope: str, policy_version: str, promoted_at: str,
-            allow_widening: bool = False, now: str | None = None, ledger: list | None = None) -> dict:
+            now: str, ledger: list, allow_widening: bool = False) -> dict:
     """Promote only with a recorded human approval that still matches this exact candidate and target scope."""
+    if not now:
+        raise bc.PromotionError("an explicit 'now' is required to check approval expiry")
+    if not isinstance(ledger, list):
+        raise bc.PromotionError("the intake ledger is required for the stale check")
     _gate(candidate)
-    if ledger is not None:
-        latest = latest_receipt(ledger, candidate["provenance"]["source_id"])
-        if latest and latest["content_hash"] != candidate["provenance"]["source_hash"]:
-            raise bc.PromotionError("source changed since the candidate was proposed; candidate is stale")
+    latest = latest_receipt(ledger, candidate["provenance"]["source_id"])
+    if latest is None:
+        raise bc.PromotionError("candidate source has no receipt in the ledger")
+    if _outdated(candidate, latest):
+        raise bc.PromotionError("source changed since the candidate was proposed; candidate is stale")
     _scope_check(candidate, to_scope, allow_widening)
+    _verify_approval_record(approval)
     ok, why = ab.check(approval, payload=promotion_payload(candidate, to_scope, allow_widening),
                        base_revision=candidate["content_hash"], policy_version=policy_version, now=now)
     if not ok:

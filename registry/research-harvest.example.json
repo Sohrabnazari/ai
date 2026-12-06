@@ -15,7 +15,7 @@
       "source_id": "task:task-101",
       "kind": "task_harvest",
       "revision": 1,
-      "content_hash": "206b8e6d1ecc0594918a010b563a61261167f570a98818efb434400b2027350f",
+      "content_hash": "19f32dbd20fac073a76c6f83a40c4470a278242426d72862aba198ac9148276d",
       "license_status": "not_applicable",
       "trust": "untrusted",
       "supersedes_revision": null,
@@ -24,7 +24,7 @@
   ],
   "candidates": [
     {
-      "id": "cand-2c76666833e04597",
+      "id": "cand-62661f669b54ba37",
       "version": 1,
       "supersedes": null,
       "scope": "project",
@@ -66,7 +66,7 @@
       }
     },
     {
-      "id": "cand-4d6a00247ac68f90",
+      "id": "cand-7421452d7b9829c8",
       "version": 1,
       "supersedes": null,
       "scope": "project",
@@ -97,7 +97,7 @@
         "source_id": "task:task-101",
         "task_id": "task-101",
         "source_revision": 1,
-        "source_hash": "206b8e6d1ecc0594918a010b563a61261167f570a98818efb434400b2027350f",
+        "source_hash": "19f32dbd20fac073a76c6f83a40c4470a278242426d72862aba198ac9148276d",
         "evidence": [
           {
             "kind": "test_run",
