@@ -160,7 +160,7 @@ def _valid_approval(rel: dict[str, Any], fu: dict[str, Any], now: datetime) -> t
     if any(a["decision"] == "rejected" for a in matching):
         return None, "a reviewer rejected this exact content"
     recorded = strict_ts(rel["consent"].get("recorded_at"))
-    for a in sorted((a for a in matching if now < strict_ts(a["expires_at"])), key=lambda a: a["approved_at"]):
+    for a in sorted((a for a in matching if now < strict_ts(a["expires_at"])), key=lambda a: strict_ts(a["approved_at"])):
         start = strict_ts(a["approved_at"])
         if recorded is not None and start < recorded:
             continue

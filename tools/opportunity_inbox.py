@@ -228,7 +228,7 @@ def verify_weekly_report(report: Any, inbox_doc: Any, records_doc: Any) -> None:
     stored_scope = (report.get("metrics") or {}).get("scope") if isinstance(report.get("metrics"), dict) else None
     expected = build_weekly_report(inbox_doc, records_doc, report.get("week_start"), stamp, stored_scope)
     if _canon(report) != _canon(expected):
-        sections = [k for k in expected if report.get(k) != expected[k]] + [k for k in report if k not in expected]
+        sections = [k for k in expected if k not in report or _canon(report[k]) != _canon(expected[k])] + [k for k in report if k not in expected]
         raise InboxError(f"stored report disagrees with recomputation: {sorted(set(sections))}")
 
 

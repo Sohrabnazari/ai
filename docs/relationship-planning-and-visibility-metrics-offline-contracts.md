@@ -45,4 +45,6 @@ Tests: `python3 -m unittest tests/platform/test_v12_v15_v16_v17_contracts.py -v`
 - No live discovery, scraping or API calls. Source items are caller-supplied synthetic documents; the V8, V14 and N3 mapping is a shared minimal item shape, not their native adapters.
 - No real journal data and no real consent records. Fixtures are invented; `synthetic: true` and `live_evidence: false` are enforced.
 - No engagement, follower or reach metrics; only counts of human decisions and activities.
+- Journal and future-date checks compare UTC calendar dates on purpose: a caller whose local date is ahead of UTC cannot date an entry with its local "today" until UTC reaches that date. This is a deliberate trade-off for a deterministic rule, not a bug to work around.
+- Consent, approval and freshness checks compare instants (timezone-aware), while journal dates are calendar dates; the two rules are intentionally different.
 - V18 provider integration stays open. Consent expiry and approval checks trust the caller-supplied clock; a hostile clock is out of scope.

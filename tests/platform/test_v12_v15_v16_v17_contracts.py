@@ -600,5 +600,26 @@ class ReviewFixTests(unittest.TestCase):
                                               load("visibility-metrics-records.synthetic.json"), week, NOW)
 
 
+    def test_v12_earliest_approval_chosen_by_parsed_time(self):
+        doc = load("relationship-followup.synthetic.json")
+        fu = doc["relationships"][0]["followups"][0]
+        digest = rf.followup_hash("synthetic-contact-001", fu)
+        mk = lambda who, at: {"reviewer": who, "decision": "approved", "approved_at": at,
+                              "expires_at": "2026-12-20T00:00:00+00:00", "content_hash": digest}
+        fu["approvals"] = [mk("reviewer-late", "2026-12-05T06:00:00Z"), mk("reviewer-early", "2026-12-05T10:00:00+05:00")]
+        out = {f["followup_id"]: f for f in rf.evaluate_followups(doc, NOW)["followups"]}
+        self.assertEqual(out["followup-001"]["approved_by"], "reviewer-early")
+
+    def test_v17_weekly_report_names_type_only_differences(self):
+        inbox = load("opportunity-inbox.synthetic.json")
+        records = load("visibility-metrics-records.synthetic.json")
+        report = inbox_mod.build_weekly_report(inbox, records, "2026-12-07", NOW)
+        report["metrics"]["metrics"][0]["denominator"]["value"] = float(report["metrics"]["metrics"][0]["denominator"]["value"])
+        with self.assertRaises(inbox_mod.InboxError) as ctx:
+            inbox_mod.verify_weekly_report(report, inbox, records)
+        self.assertIn("metrics", str(ctx.exception))
+        self.assertNotIn("[]", str(ctx.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
