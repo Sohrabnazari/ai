@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "pillars": [
+    {
+      "pillar_id": "applied-engineering-notes",
+      "name": "Applied engineering notes (synthetic example)",
+      "audience": "Working software engineers evaluating AI-assisted workflows",
+      "evidence_requirement": {
+        "description": "Every technical claim cites a reproducible repository artifact or a dated source.",
+        "acceptable_sources": ["repository artifact", "dated public documentation"]
+      },
+      "claim_limit": "Do not claim measured productivity gains, adoption numbers or production use without recorded evidence.",
+      "hypothesis_status": "hypothesis"
+    },
+    {
+      "pillar_id": "learning-in-public",
+      "name": "Professional learning and community (synthetic example)",
+      "audience": "Peers and community members interested in the same topics",
+      "evidence_requirement": {
+        "description": "Opinions are labelled as opinions; facts cite a source.",
+        "acceptable_sources": ["author experience note", "dated public source"]
+      },
+      "claim_limit": "Do not present learning notes as expertise or endorsements by named third parties.",
+      "hypothesis_status": "hypothesis"
+    }
+  ],
+  "workflows": {
+    "profile": {
+      "cadence": "on demand, then quarterly review",
+      "steps": [
+        {"step_id": "profile-1", "role": "Brand Strategist", "action": "Compare profile text with confirmed positioning", "output": "profile gap list", "pillar_refs": ["applied-engineering-notes"], "external_facing": false},
+        {"step_id": "profile-2", "role": "Content Editor", "action": "Draft profile text changes", "output": "profile edit draft", "external_facing": true, "human_approval": {"required": true, "state": "pending"}}
+      ]
+    },
+    "content": {
+      "cadence": "weekly",
+      "steps": [
+        {"step_id": "content-1", "role": "Content Researcher", "action": "Collect sourced topic candidates per pillar", "output": "idea list", "pillar_refs": ["applied-engineering-notes", "learning-in-public"], "external_facing": false},
+        {"step_id": "content-2", "role": "Content Creator", "action": "Draft a post within claim limits", "output": "post draft", "pillar_refs": ["applied-engineering-notes"], "external_facing": true, "human_approval": {"required": true, "state": "pending"}}
+      ]
+    },
+    "community": {
+      "cadence": "twice weekly",
+      "steps": [
+        {"step_id": "community-1", "role": "Community Researcher", "action": "List fresh communities and events from cited sources", "output": "discovery shortlist", "external_facing": false},
+        {"step_id": "community-2", "role": "Community Researcher", "action": "Draft a reply or introduction", "output": "reply draft", "external_facing": true, "human_approval": {"required": true, "state": "pending"}}
+      ]
+    },
+    "weekly": {
+      "cadence": "weekly review",
+      "steps": [
+        {"step_id": "weekly-1", "role": "Analytics Analyst", "action": "Summarise the week from user-supplied metrics", "output": "weekly summary", "external_facing": false},
+        {"step_id": "weekly-2", "role": "Brand Strategist", "action": "Propose next-week plan for approval", "output": "plan proposal", "external_facing": true, "human_approval": {"required": true, "state": "pending"}}
+      ]
+    }
+  }
+}

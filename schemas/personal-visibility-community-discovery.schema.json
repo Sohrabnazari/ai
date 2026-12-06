@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/personal-visibility-community-discovery.schema.json",
+  "title": "Personal Visibility community and event discovery with source freshness (V14)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "synthetic",
+    "live_evidence",
+    "freshness_window_days",
+    "items"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "live_evidence": {
+      "const": false
+    },
+    "freshness_window_days": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "item_id",
+          "kind",
+          "name",
+          "source_url",
+          "source_retrieved_at",
+          "human_approval"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "community",
+              "event"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          },
+          "source_retrieved_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "event_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "human_approval": {
+            "$ref": "#/$defs/approval"
+          }
+        },
+        "if": {
+          "properties": {
+            "kind": {
+              "const": "event"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        "then": {
+          "required": [
+            "event_start"
+          ]
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "approval": {
+      "type": "object",
+      "required": [
+        "required",
+        "state"
+      ],
+      "properties": {
+        "required": {
+          "const": true
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "approved_by": {
+          "type": "string"
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
