@@ -1681,9 +1681,9 @@
     }
   ],
   "state_counts": {
-    "merged": 40,
+    "merged": 47,
     "in_progress": 72,
-    "planned": 58,
+    "planned": 51,
     "complete": 3,
     "draft_pr": 5
   }
