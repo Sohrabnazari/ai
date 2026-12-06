@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/research-harvest.schema.json",
+  "title": "Research intake receipts and knowledge candidates (W8, E9)",
+  "type": "object",
+  "required": ["schema_version", "receipts", "candidates"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "receipts": {"type": "array", "items": {"$ref": "#/$defs/receipt"}},
+    "candidates": {"type": "array", "items": {"$ref": "#/$defs/candidate"}}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "receipt": {
+      "type": "object",
+      "required": ["source_id", "kind", "revision", "content_hash", "license_status", "trust", "supersedes_revision", "received_at"],
+      "properties": {
+        "source_id": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["research_source", "task_harvest"]},
+        "revision": {"type": "integer", "minimum": 1},
+        "content_hash": {"$ref": "#/$defs/sha256"},
+        "license_status": {"enum": ["unknown", "verified", "restricted", "not_applicable"]},
+        "trust": {"enum": ["untrusted", "reviewed"]},
+        "supersedes_revision": {"type": ["integer", "null"], "minimum": 1},
+        "received_at": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["kind", "ref", "digest"],
+      "properties": {
+        "kind": {"type": "string", "minLength": 1},
+        "ref": {"type": "string", "minLength": 1},
+        "digest": {"$ref": "#/$defs/sha256"}
+      },
+      "additionalProperties": false
+    },
+    "candidate": {
+      "type": "object",
+      "required": ["id", "kind", "scope", "project_id", "state", "review_status", "proposer", "title", "content",
+                   "content_hash", "source_refs", "sensitivity", "redaction_checked", "license_status", "consent",
+                   "provenance"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["research_pattern", "task_learning"]},
+        "scope": {"enum": ["private", "project", "global"]},
+        "project_id": {"type": "string", "minLength": 1},
+        "state": {"enum": ["candidate", "reviewed", "promoted", "rejected", "superseded"]},
+        "review_status": {"enum": ["proposed", "approved", "rejected", "stale", "promoted"]},
+        "proposer": {"type": "string", "minLength": 1},
+        "title": {"type": "string", "minLength": 1},
+        "content": {"type": "string"},
+        "content_hash": {"$ref": "#/$defs/sha256"},
+        "source_refs": {"type": "array", "minItems": 1},
+        "sensitivity": {"enum": ["public", "internal"]},
+        "redaction_checked": {"type": "boolean"},
+        "license_status": {"enum": ["unknown", "verified", "restricted", "not_applicable"]},
+        "consent": {"enum": ["granted", "denied", "unknown"]},
+        "provenance": {
+          "type": "object",
+          "required": ["source_kind", "source_id", "task_id", "source_revision", "source_hash", "evidence"],
+          "properties": {
+            "source_kind": {"enum": ["research_source", "task"]},
+            "source_id": {"type": "string", "minLength": 1},
+            "task_id": {"type": ["string", "null"]},
+            "source_revision": {"type": "integer", "minimum": 1},
+            "source_hash": {"$ref": "#/$defs/sha256"},
+            "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}}
+          },
+          "additionalProperties": false
+        },
+        "approval_id": {"type": "string"},
+        "approval_hash": {"$ref": "#/$defs/sha256"}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "task_learning"}}},
+         "then": {"properties": {"provenance": {"properties": {"task_id": {"type": "string", "minLength": 1}}}}}},
+        {"if": {"properties": {"review_status": {"const": "promoted"}}},
+         "then": {"required": ["approval_id", "approval_hash"],
+                  "properties": {"consent": {"const": "granted"}, "license_status": {"enum": ["verified", "not_applicable"]}}}}
+      ]
+    }
+  }
+}
