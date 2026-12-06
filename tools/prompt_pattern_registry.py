@@ -36,6 +36,14 @@ def body_digest(body: str) -> str:
     return aic.sha256_text(body)
 
 
+def _person(value: Any) -> str:
+    """Normalised person name: trimmed, whitespace collapsed, case-folded, optional human: prefix removed."""
+    text = " ".join(str(value or "").split()).casefold()
+    if text.startswith("human:"):
+        text = " ".join(text[len("human:"):].split())
+    return text
+
+
 def _text(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
@@ -110,8 +118,8 @@ def _pattern_errors(label: str, p: dict, sources: set[str] | None, root: Path) -
         by = rev.get("approved_by")
         if not (_text(by) and by.startswith("human:") and len(by) > len("human:")):
             e.append(f"{label}: approved needs review.approved_by in the form human:<name>")
-        elif by in (f"human:{prov.get('analyst')}", prov.get("analyst")):
-            e.append(f"{label}: the analyst cannot approve their own pattern")
+        elif _person(by) in (_person(prov.get("analyst")), _person(rev.get("owner"))):
+            e.append(f"{label}: the analyst or owner cannot approve their own pattern")
         if rev.get("approved_body_sha256") != p.get("body_sha256"):
             e.append(f"{label}: approval is not bound to the current body hash")
         ref = rev.get("fixture_ref")
@@ -134,6 +142,9 @@ def check_pattern_registry(registry: dict, *, sources: dict | None = None, root:
     if not isinstance(patterns, list) or not patterns:
         return errors + ["patterns must be a non-empty array"]
     source_ids = {s["id"] for s in sources["sources"]} if sources else None
+    if sources is None and any(isinstance(p, dict) and isinstance(p.get("provenance"), dict)
+                               and p["provenance"].get("origin") == "derived" for p in patterns):
+        errors.append("a research source registry is required to check derived patterns (sources=None)")
     seen: set[tuple[str, str]] = set()
     approved: dict[str, list[str]] = {}
     for index, p in enumerate(patterns):
@@ -157,11 +168,29 @@ def check_pattern_registry(registry: dict, *, sources: dict | None = None, root:
     return errors
 
 
+def _shape_errors(side: str, registry: Any) -> list[str]:
+    if not isinstance(registry, dict) or not isinstance(registry.get("patterns"), list):
+        return [f"{side}: patterns must be an array"]
+    errors = []
+    for i, p in enumerate(registry["patterns"]):
+        ok = (isinstance(p, dict) and isinstance(p.get("pattern_id"), str) and isinstance(p.get("version"), str)
+              and isinstance(p.get("review"), dict) and isinstance(p["review"].get("state"), str))
+        if not ok:
+            errors.append(f"{side}: patterns[{i}] is malformed (needs pattern_id, version and review.state)")
+    return errors
+
+
+_FROZEN_TOP = ("title", "body", "body_sha256", "kind", "provider_scope", "provenance", "license")
+_FROZEN_REVIEW = ("approved_by", "approved_body_sha256", "fixture_ref", "reviewed_at")
+
+
 def check_immutable(previous: dict, current: dict) -> list[str]:
     """Approved content is immutable: a change to it needs a new version, and approval can only end in archive."""
-    errors = []
-    now = {(p["pattern_id"], p["version"]): p for p in current.get("patterns", [])}
-    for old in previous.get("patterns", []):
+    errors = _shape_errors("previous", previous) + _shape_errors("current", current)
+    if errors:
+        return errors
+    now = {(p["pattern_id"], p["version"]): p for p in current["patterns"]}
+    for old in previous["patterns"]:
         if old["review"]["state"] != "approved":
             continue
         key = (old["pattern_id"], old["version"])
@@ -170,9 +199,12 @@ def check_immutable(previous: dict, current: dict) -> list[str]:
         if new is None:
             errors.append(f"{label}: approved pattern version was removed; archive it instead")
             continue
-        for field in ("body", "body_sha256", "kind", "provider_scope", "provenance", "license"):
+        for field in _FROZEN_TOP:
             if new.get(field) != old.get(field):
                 errors.append(f"{label}: approved {field} changed; publish a new version")
+        for field in _FROZEN_REVIEW:
+            if new["review"].get(field) != old["review"].get(field):
+                errors.append(f"{label}: approved review.{field} changed; publish a new version")
         if new["review"]["state"] not in ("approved", "archived"):
             errors.append(f"{label}: approved pattern moved to {new['review']['state']}; only archive is allowed")
     return errors

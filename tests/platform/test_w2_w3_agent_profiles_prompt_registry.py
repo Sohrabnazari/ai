@@ -335,7 +335,8 @@ class PatternRegistryTests(unittest.TestCase):
         p = derived_approvable()
         p["provenance"]["source_id"] = "not-in-registry"
         self.assertTrue(has(pattern_errors(p), "not in the research source registry"))
-        self.assertFalse(has(pattern_errors(p, sources=None), "research source registry"))
+        self.assertTrue(has(pattern_errors(p, sources=None), "sources=None"))
+        self.assertEqual(pattern_errors(human_approved(), sources=None), [])
         for field in ("source_id", "source_revision", "artifact_sha256"):
             p = derived_approvable()
             p["provenance"][field] = None
@@ -430,6 +431,69 @@ class PatternRegistryTests(unittest.TestCase):
         tampered["body"] += " Sneaked in."
         with self.assertRaises(ValueError):
             ppr.project(tampered, "codex")
+
+    def test_self_approval_is_detected_after_normalisation(self):
+        for value in ("human: REPOSITORY-MAINTAINER", "human:Repository-Maintainer", "  Human:repository-maintainer ",
+                      "repository-maintainer"):
+            p = human_approved()
+            p["review"]["approved_by"] = value
+            self.assertTrue(has(pattern_errors(p), "cannot approve their own") or has(pattern_errors(p), "human:<name>"), value)
+        p = human_approved()
+        p["provenance"]["analyst"] = "someone-else"
+        p["review"]["owner"] = "Owner  Person"
+        p["review"]["approved_by"] = "human:owner person"
+        self.assertTrue(has(pattern_errors(p), "cannot approve their own"))
+        p["review"]["approved_by"] = "human:independent-approver"
+        self.assertEqual(pattern_errors(p), [])
+
+    def test_approved_review_fields_and_title_are_immutable(self):
+        old = {**PATTERNS, "patterns": [human_approved()]}
+        for field, value in (("approved_by", "human:other"), ("fixture_ref", "README.md"),
+                             ("reviewed_at", "2027-01-01"), ("approved_body_sha256", "b" * 64)):
+            new = copy.deepcopy(old)
+            new["patterns"][0]["review"][field] = value
+            self.assertTrue(has(ppr.check_immutable(old, new), field), field)
+        new = copy.deepcopy(old)
+        new["patterns"][0]["title"] = "Changed"
+        self.assertTrue(has(ppr.check_immutable(old, new), "title"))
+
+    def test_check_immutable_returns_errors_for_malformed_input(self):
+        good = {**PATTERNS, "patterns": [human_approved()]}
+        for bad in ({"patterns": [{"pattern_id": "x"}]}, {"patterns": [{"pattern_id": "a-b-c", "version": "1.0.0"}]},
+                    {"patterns": "no"}, {}, {"patterns": [None]}):
+            self.assertTrue(ppr.check_immutable(good, bad), bad)
+            self.assertTrue(ppr.check_immutable(bad, good), bad)
+
+
+class LifecycleTests(unittest.TestCase):
+    def test_draft_and_deprecated_profiles_never_allow(self):
+        chain = list(POLICIES)
+        for status in ("draft", "deprecated"):
+            entry = profile("implementation-worker")
+            entry["status"] = status
+            out = apr.effective_decision(entry, chain, "repository.write")
+            self.assertEqual(out["decision"], "deny", status)
+        entry = profile("implementation-worker")
+        self.assertEqual(apr.effective_decision(entry, chain, "repository.write")["decision"], "allow")
+
+    def _pair(self, old_status, new_status):
+        base = profile("independent-reviewer")
+        base["status"] = old_status
+        newer = copy.deepcopy(base)
+        newer.update(version="1.1.0", status=new_status, supersedes="1.0.0")
+        definition = definition_of(base)
+        definition["version"] = "1.1.0"
+        newer["definition_sha256"] = apr.definition_digest(definition)
+        return apr.check_profile_registry({**PROFILES, "profiles": [base, newer]},
+                                          definitions={base["definition_ref"]: definition})
+
+    def test_superseded_version_must_be_deprecated_once_successor_is_active(self):
+        self.assertTrue(has(self._pair("active", "active"), "must be deprecated"))
+        self.assertFalse(has(self._pair("deprecated", "active"), "must be deprecated"))
+        self.assertFalse(has(self._pair("active", "draft"), "draft"))
+
+    def test_predecessor_cannot_be_deprecated_while_successor_is_draft(self):
+        self.assertTrue(has(self._pair("deprecated", "draft"), "only a draft"))
 
 
 if __name__ == "__main__":

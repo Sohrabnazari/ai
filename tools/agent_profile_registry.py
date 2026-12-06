@@ -174,6 +174,12 @@ def check_profile_registry(registry: dict, *, root: Path | None = None, definiti
                 errors.append(f"{agent_id}@{entry['version']}: supersedes unknown version {sup}")
             elif _vtuple(sup) >= _vtuple(entry["version"]):
                 errors.append(f"{agent_id}@{entry['version']}: supersedes a version that is not older")
+            else:
+                old = next(e for e in entries if e["version"] == sup)
+                if entry.get("status") == "active" and old.get("status") != "deprecated":
+                    errors.append(f"{agent_id}@{sup}: superseded by active {entry['version']} so it must be deprecated")
+                if entry.get("status") == "draft" and old.get("status") == "deprecated":
+                    errors.append(f"{agent_id}@{sup}: deprecated while its successor {entry['version']} is only a draft")
     return errors
 
 
@@ -185,6 +191,8 @@ def effective_decision(entry: dict, chain: list[dict], capability: str, *, actor
     base = pp.evaluate(chain, capability, actor=actor)
     ceiling = entry["policy"]["capability_ceiling"].get(capability, "deny")
     decision = min((base["decision"], ceiling), key=pp.DECISIONS.index)
+    if entry.get("status") != "active":
+        decision = "deny"  # draft and deprecated profiles never grant anything
     return {**base, "decision": decision, "profile": f"{entry['agent_id']}@{entry['version']}",
             "profile_ceiling": ceiling, "chain_decision": base["decision"]}
 
