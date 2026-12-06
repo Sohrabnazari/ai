@@ -10,6 +10,7 @@ A pack is a versioned, independently selectable set of engineering capabilities 
 | `review-loop` | Independent review, verification, and evidence workflow | Core; `frontend` pack; `review-loop` skill | Implemented with a declared frontend dependency |
 | `multi-agent-orchestration` | Research, integration contracts, safe local spike tools, and benchmark protocol for orchestration frameworks | Core | Implemented as a contract/tooling pack; upstream runtimes remain unvalidated |
 | `agent-skills-catalog` | Skill and plugin catalog with a read-only planner and an AI install runbook for Claude, Codex, Cursor, Gemini and Grok | Core | Implemented; install commands unverified |
+| `worktree-hub` | Optional guard for a bare hub with one folder per branch | Core | Implemented; opt-in convention |
 | `production-engineering` | Future full engineering-team workflow | Not declared | Not implemented; intentionally excluded from the registry |
 
 The machine-readable catalog is [`registry/packs.json`](../registry/packs.json). Each registered pack must have a `manifest.json`.

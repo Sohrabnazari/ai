@@ -40,9 +40,17 @@ for pattern in patterns:
         sys.stderr.write("Blocked destructive command: " + command + "\n")
         sys.exit(2)
 
+# Optional rules, off unless the project turns them on in the hook environment.
+import os
+# BLOCK_SUBAGENT_GIT_WRITES=1: subagents edit and report; only the lead session commits or pushes.
+if os.environ.get("BLOCK_SUBAGENT_GIT_WRITES") == "1" and isinstance(data, dict) and data.get("agent_id") \
+        and re.search(r"\bgit\b.*\b(commit|push)\b", command):
+    sys.stderr.write("Blocked: a subagent does not commit or push. Report the changed files to the lead session.\n")
+    sys.exit(2)
+
 # Pushes to a protected branch go through a reviewed pull request, never directly.
 # Set PROTECTED_BRANCHES to a regular expression to change the list.
-import os, shlex, subprocess
+import shlex, subprocess
 
 PROTECTED_BRANCH = re.compile(os.environ.get("PROTECTED_BRANCHES") or r"^(main|master|develop|release/.+)$")
 GIT_OPTIONS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}
@@ -93,6 +101,10 @@ for segment in re.split(r"&&|\|\||[;|\n]", command):
         words = shlex.split(segment)
     except ValueError:
         words = segment.split()
+    # BLOCK_NO_VERIFY=1: do not skip the git hooks; fix what they report.
+    if os.environ.get("BLOCK_NO_VERIFY") == "1" and "git" in words and "--no-verify" in words:
+        sys.stderr.write("Blocked: do not skip the git hooks with --no-verify. Fix what the hook reports: " + command + "\n")
+        sys.exit(2)
     if pushes_to_protected_branch(words):
         sys.stderr.write("Blocked push to a protected branch. Push a feature branch and open a pull request: " + command + "\n")
         sys.exit(2)

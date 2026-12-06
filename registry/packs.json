@@ -20,5 +20,6 @@
   "claude-parallel-max": "packs/claude-parallel-max",
   "agent-skills-catalog": "packs/agent-skills-catalog",
   "media-shorts": "packs/media-shorts",
-  "video-editing": "packs/video-editing"
+  "video-editing": "packs/video-editing",
+  "worktree-hub": "packs/worktree-hub"
 }
