@@ -227,6 +227,7 @@ The Claude-only execution profile routes tasks across runtime-verified Haiku, So
 - [Phase 11 architecture](docs/claude-subscription-orchestration-architecture.md)
 - [Claude Ultra engineering efficiency and Opus 5.5 guidance](docs/claude-ultra-efficiency-architecture.md)
 - [Claude Ultra efficiency implementation plan](docs/claude-ultra-efficiency-implementation-plan.md)
+- [Context-efficient parallel agent execution plan](docs/context-parallel-efficiency-adoption-plan.md)
 - [Phase 11 implementation plan and progress](docs/claude-subscription-orchestration-plan.md)
 - [Routing policy](registry/claude-routing-policy.json)
 - [Runtime capability example](registry/claude-runtime-capabilities.example.json)
