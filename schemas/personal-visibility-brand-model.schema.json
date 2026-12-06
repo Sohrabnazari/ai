@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/personal-visibility-brand-model.schema.json",
+  "title": "Personal Visibility content-pillar model and workflow specifications (V4)",
+  "type": "object",
+  "required": ["schema_version", "synthetic", "live_evidence", "pillars", "workflows"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "synthetic": {"const": true},
+    "live_evidence": {"const": false},
+    "pillars": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["pillar_id", "name", "audience", "evidence_requirement", "claim_limit", "hypothesis_status"],
+        "properties": {
+          "pillar_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"},
+          "name": {"type": "string", "minLength": 1},
+          "audience": {"type": "string", "minLength": 1},
+          "evidence_requirement": {
+            "type": "object", "required": ["description", "acceptable_sources"],
+            "properties": {"description": {"type": "string", "minLength": 1}, "acceptable_sources": {"type": "array", "minItems": 1, "items": {"type": "string"}}},
+            "additionalProperties": false
+          },
+          "claim_limit": {"type": "string", "minLength": 1, "description": "What may NOT be claimed under this pillar."},
+          "hypothesis_status": {"enum": ["hypothesis", "confirmed"]},
+          "confirmation_ref": {"type": "string"}
+        },
+        "if": {"properties": {"hypothesis_status": {"const": "confirmed"}}, "required": ["hypothesis_status"]},
+        "then": {"required": ["confirmation_ref"]},
+        "additionalProperties": false
+      }
+    },
+    "workflows": {
+      "type": "object",
+      "required": ["profile", "content", "community", "weekly"],
+      "additionalProperties": {"$ref": "#/$defs/workflow"}
+    }
+  },
+  "$defs": {
+    "approval": {
+      "type": "object", "required": ["required", "state"],
+      "properties": {"required": {"const": true}, "state": {"enum": ["pending", "approved", "rejected"]}, "approved_by": {"type": "string"}, "approved_at": {"type": "string", "format": "date-time"}},
+      "additionalProperties": false
+    },
+    "workflow": {
+      "type": "object", "required": ["cadence", "steps"],
+      "properties": {
+        "cadence": {"type": "string", "minLength": 1},
+        "steps": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["step_id", "role", "action", "output", "external_facing"],
+            "properties": {
+              "step_id": {"type": "string"}, "role": {"type": "string"}, "action": {"type": "string"}, "output": {"type": "string"},
+              "pillar_refs": {"type": "array", "items": {"type": "string"}},
+              "external_facing": {"type": "boolean"},
+              "human_approval": {"$ref": "#/$defs/approval"}
+            },
+            "if": {"properties": {"external_facing": {"const": true}}, "required": ["external_facing"]},
+            "then": {"required": ["human_approval"]},
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

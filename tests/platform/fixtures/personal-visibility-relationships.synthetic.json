@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "relationships": [
+    {
+      "contact_ref": "synthetic-contact-001",
+      "synthetic_person": true,
+      "context_notes": "Invented persona used only for contract tests. Shared interest: developer tooling.",
+      "consent": {"state": "granted", "evidence_ref": "synthetic-consent-note-001", "recorded_at": "2026-11-20T10:00:00Z"},
+      "source": {"kind": "public_page", "url": "https://example.invalid/synthetic/profile-001", "description": "Synthetic placeholder page", "retrieved_at": "2026-11-20T09:00:00Z"},
+      "outreach_drafts": [
+        {"draft_id": "draft-001", "state": "draft", "body": "Synthetic draft text. Not for sending.", "human_approval": {"required": true, "state": "pending"}}
+      ]
+    },
+    {
+      "contact_ref": "synthetic-contact-002",
+      "synthetic_person": true,
+      "context_notes": "Invented persona; no consent recorded yet.",
+      "consent": {"state": "none"},
+      "source": {"kind": "user_provided", "description": "Synthetic user note", "retrieved_at": "2026-11-21T09:00:00Z"},
+      "outreach_drafts": [
+        {"draft_id": "draft-002", "state": "needs_review", "body": "Synthetic draft text. Not for sending.", "human_approval": {"required": true, "state": "pending"}}
+      ]
+    }
+  ]
+}

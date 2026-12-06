@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "freshness_window_days": 14,
+  "items": [
+    {"item_id": "evt-fresh", "kind": "event", "name": "Synthetic Meetup (fresh)", "source_url": "https://example.invalid/synthetic/events/fresh", "source_retrieved_at": "2026-12-01T08:00:00Z", "event_start": "2026-12-20T18:00:00Z", "human_approval": {"required": true, "state": "pending"}},
+    {"item_id": "evt-stale", "kind": "event", "name": "Synthetic Meetup (stale source)", "source_url": "https://example.invalid/synthetic/events/stale", "source_retrieved_at": "2026-10-01T08:00:00Z", "event_start": "2026-12-22T18:00:00Z", "human_approval": {"required": true, "state": "pending"}},
+    {"item_id": "com-fresh", "kind": "community", "name": "Synthetic Community (fresh)", "source_url": "https://example.invalid/synthetic/communities/fresh", "source_retrieved_at": "2026-12-03T08:00:00Z", "human_approval": {"required": true, "state": "pending"}}
+  ]
+}

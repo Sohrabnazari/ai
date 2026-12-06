@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/personal-visibility-relationship-context.schema.json",
+  "title": "Personal Visibility relationship context and outreach drafts (V11)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "synthetic",
+    "live_evidence",
+    "relationships"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "live_evidence": {
+      "const": false
+    },
+    "relationships": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "contact_ref",
+          "synthetic_person",
+          "consent",
+          "source"
+        ],
+        "properties": {
+          "contact_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "synthetic_person": {
+            "const": true
+          },
+          "context_notes": {
+            "type": "string"
+          },
+          "consent": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "none",
+                  "requested",
+                  "granted",
+                  "declined",
+                  "withdrawn"
+                ]
+              },
+              "evidence_ref": {
+                "type": "string"
+              },
+              "recorded_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "granted"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "required": [
+                "evidence_ref",
+                "recorded_at"
+              ]
+            },
+            "additionalProperties": false
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "description",
+              "retrieved_at"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "public_page",
+                  "user_provided",
+                  "event_attendance"
+                ]
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "retrieved_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "additionalProperties": false
+          },
+          "outreach_drafts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "draft_id",
+                "state",
+                "body",
+                "human_approval"
+              ],
+              "properties": {
+                "draft_id": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "draft",
+                    "needs_review",
+                    "ready_for_human_send",
+                    "rejected"
+                  ]
+                },
+                "body": {
+                  "type": "string"
+                },
+                "human_approval": {
+                  "$ref": "#/$defs/approval"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "approval": {
+      "type": "object",
+      "required": [
+        "required",
+        "state"
+      ],
+      "properties": {
+        "required": {
+          "const": true
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "approved_by": {
+          "type": "string"
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
