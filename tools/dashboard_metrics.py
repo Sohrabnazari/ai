@@ -34,8 +34,9 @@ def metric(name, value, timestamp, scope, denominator_value, denominator_desc):
             "denominator": {"value": denominator_value, "description": denominator_desc}}
 
 
-def _scoped(tasks, scope):
-    return [t for t in tasks if all(scope.get(k) in (None, t.get(k)) for k in ("project", "area"))]
+def _scoped(records, scope):
+    """Keep records matching every set scope key; a record lacking the key does not match a set filter."""
+    return [r for r in records if all(scope.get(k) is None or r.get(k) == scope[k] for k in ("project", "area"))]
 
 
 def build_dashboard(data: dict, generated_at: str, scope: dict | None = None) -> dict:
@@ -51,14 +52,24 @@ def build_dashboard(data: dict, generated_at: str, scope: dict | None = None) ->
     tasks.sort(key=lambda t: t["id"])
     ids = {t["id"] for t in tasks}
     changes = [c for c in data.get("scope_changes", []) if c.get("task_id") in ids]
-    derived = dp.derive(tasks, scope_changes=changes)
+    raw = dp.derive(copy.deepcopy(tasks), scope_changes=changes)
+    # Progress credits done/accepted only when the verification gate passes; otherwise weight as "verification".
+    gated = copy.deepcopy(tasks)
+    for t in gated:
+        if t["status"] in ("done", "accepted") and not vg.is_done(t)[0]:
+            t["status"] = "verification"
+    derived = dp.derive(gated, scope_changes=changes)
+    derived["counts"] = raw["counts"]
     removed = set(derived["removed_by_scope_change"])
     counted = [t for t in tasks if t["id"] not in removed]
     size_total = sum(t.get("size", 1) for t in counted)
     fc = [t["id"] for t in counted if t["status"] in ("failed", "cancelled")]
     metrics = [
         metric("progress.overall", derived["progress"], generated_at, scope, size_total,
-               "sum of task sizes; failed and cancelled stay counted unless an audited scope change removed them"),
+               "sum of task sizes; failed and cancelled stay counted unless an audited scope change removed them; "
+               "done/accepted tasks failing the verification gate are weighted as verification"),
+        metric("progress.status_weighted", raw["progress"], generated_at, scope, size_total,
+               "same formula using recorded statuses only, without the verification-gate check"),
         metric("status.counts", dict(sorted(derived["counts"].items())), generated_at, scope, len(counted), "tasks counted"),
         metric("progress.areas", dict(sorted(derived["areas"].items())), generated_at, scope, size_total, "per-area task size sum"),
     ]
@@ -66,24 +77,22 @@ def build_dashboard(data: dict, generated_at: str, scope: dict | None = None) ->
     unverified = sorted(i for i, (ok, _) in done_ok.items() if not ok)
     metrics.append(metric("verification.health", {"done_without_passing_gates": unverified}, generated_at, scope,
                           len(done_ok), "tasks marked done or accepted"))
-    execs = [e for e in data.get("executions", []) if e.get("state") == "active"
-             and scope["project"] in (None, e.get("project"))]
+    execs = [e for e in _scoped(data.get("executions", []), scope) if e.get("state") == "active"]
     metrics.append(metric("agent.activity", dict(sorted(Counter(f"{e['provider']}/{e['control_mode']}" for e in execs).items())),
                           generated_at, scope, len(execs), "active execution records"))
-    pend = [a for a in data.get("approvals", []) if a.get("state") == "pending"
-            and scope["project"] in (None, a.get("project"))]
+    pend = [a for a in _scoped(data.get("approvals", []), scope) if a.get("state") == "pending"]
     metrics.append(metric("approval.queue", dict(sorted(Counter(f"{a['risk']}/{a['action_type']}" for a in pend).items())),
                           generated_at, scope, len(pend), "pending approval requests"))
-    seen, cost, n = set(), 0.0, 0
-    for u in data.get("usage_events", []):
+    by_id, anonymous = {}, []
+    for u in _scoped(data.get("usage_events", []), scope):
         rid = u.get("provider_request_id")
-        if rid and rid in seen:
-            continue
-        seen.add(rid)
-        cost += u.get("cost_usd", 0.0)
-        n += 1
+        if rid:
+            by_id[rid] = max(by_id.get(rid, 0.0), u.get("cost_usd", 0.0))  # duplicates: maximum, order independent
+        else:
+            anonymous.append(u.get("cost_usd", 0.0))
+    cost, n = sum(by_id[k] for k in sorted(by_id)) + sum(sorted(anonymous)), len(by_id) + len(anonymous)
     metrics.append(metric("cost.usd", round(cost, 6), generated_at, scope, n,
-                          "usage events after de-duplication by provider request id"))
+                          "usage events after de-duplication by provider request id (maximum cost per duplicate id)"))
     return {"schema_version": "1.0.0", "generated_at": generated_at, "formula_version": FORMULA_VERSION, "scope": scope,
             "agent_written_progress_ignored": ignored, "failed_or_cancelled_in_denominator": sorted(fc), "metrics": metrics}
 

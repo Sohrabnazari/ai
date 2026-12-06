@@ -12,5 +12,5 @@
   "scope_changes": [],
   "executions": [{"project": "p1", "state": "active", "provider": "claude", "control_mode": "supervised"}],
   "approvals": [{"project": "p1", "state": "pending", "risk": "high", "action_type": "git.push"}],
-  "usage_events": [{"provider_request_id": "r1", "cost_usd": 0.5}, {"provider_request_id": "r1", "cost_usd": 0.5}, {"provider_request_id": "r2", "cost_usd": 0.25}]
+  "usage_events": [{"project": "p1", "provider_request_id": "r1", "cost_usd": 0.5}, {"project": "p1", "provider_request_id": "r1", "cost_usd": 0.5}, {"project": "p2", "provider_request_id": "r2", "cost_usd": 0.25}]
 }

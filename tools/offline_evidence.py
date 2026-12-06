@@ -20,7 +20,12 @@ MARKER = "live evidence: not collected"
 KINDS = ("m4_quota_source", "p6_session_evidence", "d2_dify_prototype")
 SHA = re.compile(r"^[a-f0-9]{64}$")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
-SECRET_KEYS = re.compile(r"(password|secret|token|api_?key|credential|cookie|email|authorization)", re.I)
+SECRET_KEYS = re.compile(r"(password|passwd|secret|token|apikey|privatekey|bearer|credential|cookie|email|authorization)")
+SECRET_VALUES = re.compile(r"^(bearer\s+\S+|sk-[A-Za-z0-9_-]{8,}|[A-Za-z0-9+_=-]{32,}|[A-Fa-f0-9]{32,})$", re.I)
+VALUE_EXEMPT_KEYS = ("capture_sha256", "dsl_sha256", "dsl_path")
+QUOTA_FIELDS = ("remaining", "used", "limit", "percent_remaining", "reset_at", "reset")
+PLACEHOLDER_DIFY_VERSION = "1.0.0"
+D2_DSL_PREFIX = "packs/dify-workflows/workflows/"
 QUOTA_SOURCES = ("official_api", "official_cli_status", "official_portal_attestation", "plan_label_only", "local_usage_log")
 QUOTA_TRUSTED = ("official_api", "official_cli_status")
 P6_CAPABILITIES = ("sessions", "subagents", "worktrees", "cancellation", "structured_output", "hooks", "mcp")
@@ -37,11 +42,15 @@ class LiveEvidenceUnavailable(RuntimeError):
 def _scan_keys(value, path="$"):
     if isinstance(value, dict):
         for k, v in value.items():
-            if SECRET_KEYS.search(k):
+            if SECRET_KEYS.search(re.sub(r"[-_\s]", "", str(k)).lower()):
                 raise EvidenceError(f"forbidden key {k!r} at {path}")
+            if isinstance(v, str) and k not in VALUE_EXEMPT_KEYS and SECRET_VALUES.match(v.strip()):
+                raise EvidenceError(f"credential-shaped value at {path}.{k}")
             _scan_keys(v, f"{path}.{k}")
     elif isinstance(value, list):
         for i, v in enumerate(value):
+            if isinstance(v, str) and SECRET_VALUES.match(v.strip()):
+                raise EvidenceError(f"credential-shaped value at {path}[{i}]")
             _scan_keys(v, f"{path}[{i}]")
 
 
@@ -69,6 +78,17 @@ def _live(report: dict) -> bool:
 
 
 def validate_report(report: dict, root: Path = ROOT) -> None:
+    if not isinstance(report, dict):
+        raise EvidenceError("report must be an object")
+    try:
+        _validate(report, root)
+    except EvidenceError:
+        raise
+    except (KeyError, TypeError, AttributeError, ValueError, OSError) as e:
+        raise EvidenceError(f"malformed report: {type(e).__name__}: {e}") from e
+
+
+def _validate(report: dict, root: Path) -> None:
     if report.get("schema_version") != "1.0.0":
         raise EvidenceError("schema_version must be 1.0.0")
     kind = report.get("kind")
@@ -84,28 +104,33 @@ def validate_report(report: dict, root: Path = ROOT) -> None:
 
 def _m4(report, live, root):
     sources = report.get("sources")
-    if not sources:
+    if not isinstance(sources, list) or not sources:
         raise EvidenceError("no sources")
     for s in sources:
+        if not isinstance(s, dict):
+            raise EvidenceError("source must be an object")
         if s.get("source_kind") not in QUOTA_SOURCES:
             raise EvidenceError(f"unknown source_kind: {s.get('source_kind')}")
-        remaining = s.get("quota", {}).get("remaining")
-        if remaining is not None:
+        quota = s.get("quota")
+        if not isinstance(quota, dict):
+            raise EvidenceError("quota must be an object")
+        filled = [f for f in QUOTA_FIELDS if quota.get(f) is not None]
+        if filled:
             if s["source_kind"] not in QUOTA_TRUSTED:
-                raise EvidenceError(f"{s['source_kind']} cannot supply remaining quota (a plan label is not quota)")
+                raise EvidenceError(f"{s['source_kind']} cannot supply quota fields {filled} (a plan label is not quota)")
             if not live:
-                raise EvidenceError("quota value without live evidence")
-        if s.get("plan_label") and s["source_kind"] == "plan_label_only" and remaining is not None:
-            raise EvidenceError("plan label treated as quota")
+                raise EvidenceError(f"quota fields {filled} without live evidence")
 
 
 def _p6(report, live, root):
     if not SEMVER.match(str(report.get("cli_version", ""))) and report.get("cli_version") != "unknown":
         raise EvidenceError("cli_version must be semver or 'unknown'")
     checks = report.get("session_checks")
-    if not checks:
+    if not isinstance(checks, list) or not checks:
         raise EvidenceError("no session_checks")
     for c in checks:
+        if not isinstance(c, dict):
+            raise EvidenceError("session check must be an object")
         if c.get("capability") not in P6_CAPABILITIES:
             raise EvidenceError(f"unknown capability: {c.get('capability')}")
         if c.get("status") not in ("not_run", "passed", "failed"):
@@ -119,17 +144,27 @@ def _p6(report, live, root):
 def _d2(report, live, root):
     if not SEMVER.match(str(report.get("dify_version", ""))):
         raise EvidenceError("dify_version must be an exact pinned semver, not a floating tag")
+    if live and report["dify_version"] == PLACEHOLDER_DIFY_VERSION:
+        raise EvidenceError("placeholder dify_version 1.0.0 is not a real pin; collected evidence needs the real version")
     wfs = report.get("workflows")
-    if not wfs:
+    if not isinstance(wfs, list) or not wfs:
         raise EvidenceError("no workflows")
+    import hashlib
     for w in wfs:
+        if not isinstance(w, dict) or not isinstance(w.get("dsl_path"), str) or not w.get("id"):
+            raise EvidenceError("workflow entry needs id and dsl_path")
+        if not (w["dsl_path"].startswith(D2_DSL_PREFIX) and w["dsl_path"].endswith(".dsl.json")):
+            raise EvidenceError(f"dsl_path must be under {D2_DSL_PREFIX} and end in .dsl.json: {w['dsl_path']}")
         path = (root / w["dsl_path"]).resolve()
-        if root.resolve() not in path.parents or not path.is_file():
-            raise EvidenceError(f"dsl_path not inside the repository: {w['dsl_path']}")
-        import hashlib
+        if (root / D2_DSL_PREFIX).resolve() not in path.parents or not path.is_file():
+            raise EvidenceError(f"dsl_path not found inside the workflows directory: {w['dsl_path']}")
         if hashlib.sha256(path.read_bytes()).hexdigest() != w.get("dsl_sha256"):
             raise EvidenceError(f"dsl sha256 mismatch for {w['id']}")
-        if json.loads(path.read_text())["version"] != report.get("dsl_version"):
+        try:
+            dsl = json.loads(path.read_text())
+        except ValueError as e:
+            raise EvidenceError(f"dsl file is not JSON: {w['dsl_path']}") from e
+        if not isinstance(dsl, dict) or dsl.get("version") != report.get("dsl_version"):
             raise EvidenceError(f"dsl_version mismatch for {w['id']}")
         if w.get("import_status") != "not_run" and not live:
             raise EvidenceError(f"{w['id']}: import result without live evidence")
@@ -186,7 +221,7 @@ def main(argv=None) -> int:
     a = p.parse_args(argv)
     try:
         validate_report(json.loads(Path(a.report).read_text()))
-    except EvidenceError as e:
+    except (EvidenceError, ValueError, OSError) as e:
         print(f"invalid: {e}")
         return 1
     print("valid")
