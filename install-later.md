@@ -149,6 +149,30 @@ WhisperFlow is a personal dictation product, not a project skill or template dep
 For the engineering workflow, use [the outcome-first delivery and visual-feedback guide](docs/outcome-first-delivery-and-visual-feedback.md). No external candidate is installed by these instructions.
 
 
+## Optional context-compression runtime — Caveman v5.1.0
+
+[Caveman](https://github.com/JuliusBrussee/caveman) has two separate adoption paths. Its concise-response skill changes output style only; it does not reduce input context and its instructions add input tokens. The local runtime is the relevant path for testing repeated tool-output/history compression. It stores original payloads locally before lossy compression and exposes recovery; local token counts are inferred estimates, not provider billing counters.
+
+The local CLI requires Node.js 22.13 or later. Pin the version during a pilot:
+
+```bash
+npm install -g @caveman-ai/cli@5.1.0
+caveman setup --install
+caveman setup
+```
+
+Start with an ephemeral wrapper, not persistent provider configuration:
+
+```bash
+caveman wrap --off claude
+caveman wrap claude
+caveman status
+```
+
+`caveman wrap claude` is the one-session wrapper. `caveman claude` persistently enables the native integration; do not use that path until the ephemeral pilot passes and the generated host configuration diff is reviewed. Caveman stores recoverable originals locally (CCR). Review its local storage/retention and deletion controls, keep private Brain content and secrets out of hosted gateways, and verify recovery plus fail-open pass-through. Do not enable Caveman model auto-selection; AI Coding Hub remains the routing authority.
+
+Caveman runtime is not installed by the Skills CLI. Installation commands above are references only; review upstream install/update and security documentation before execution.
+
 ## Optional engineering discipline plugin — Ponytail v5
 
 [Ponytail](https://github.com/DietrichGebert/ponytail) is an MIT-licensed external ruleset/plugin. The upstream package and Claude Code plugin currently report v5.3.3. It encourages the smallest complete change after inspecting the relevant code, reusing existing code/platform features/dependencies, and retaining tests, validation, security and accessibility.
