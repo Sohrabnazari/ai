@@ -93,6 +93,15 @@ jobs:
         run: |
           python3 tools/h1_contracts.py
           python3 -m unittest tests/platform/test_h1_contracts.py -v
+      - name: Test the wave 1 offline contracts
+        run: |
+          python3 -m unittest tests/platform/test_w2_w3_agent_profiles_prompt_registry.py -v
+          python3 -m unittest tests/platform/test_w8_e9_ingestion_harvesting.py -v
+          python3 -m unittest tests/platform/test_r21_c16_context_routing_benchmark.py -v
+          python3 -m unittest tests/platform/test_v4_v11_v14_visibility_contracts.py -v
+          python3 -m unittest tests/platform/test_n3_n4_x3_x4_adapters.py -v
+          python3 -m unittest tests/platform/test_u2_m4_p6_d2_dashboard_evidence.py -v
+          python3 tests/career/validate.py
       - name: Test the live ledger server
         run: python3 -m unittest tests/platform/test_ledger_server.py -v
       - name: Test the task ledger
