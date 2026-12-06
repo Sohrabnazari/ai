@@ -6,6 +6,7 @@ Nothing here can mark a job submitted; submission is a human action outside this
 """
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import json
 import re
@@ -97,6 +98,7 @@ def import_job(raw: dict, registry: dict, captured_at: str) -> dict:
         "description_text": text,
         "untrusted_content": True,
         "alternate_source_urls": [],
+        "possible_duplicate_of": [],
         "submission_state": "not_submitted",
         "fit_suggestion": None,
         "opportunity": opportunity,
@@ -121,11 +123,30 @@ def mark_submitted(*_args, **_kwargs):
     raise JobContractError("submission is a human action; this tool never marks a job submitted")
 
 
+def parse_ts(value: str) -> dt.datetime:
+    if not isinstance(value, str):
+        raise JobContractError("timestamp must be a string")
+    try:
+        t = dt.datetime.fromisoformat(value[:-1] + "+00:00" if value.endswith("Z") else value)
+    except ValueError as error:
+        raise JobContractError(f"bad timestamp {value!r}") from error
+    if t.tzinfo is None:
+        raise JobContractError(f"timestamp must be timezone-aware: {value!r}")
+    return t
+
+
+def _record_key(r: dict) -> tuple:
+    o = r["opportunity"]
+    stable = sha256_text(json.dumps(r, sort_keys=True, ensure_ascii=False))
+    return (parse_ts(o["captured_at"]).astimezone(dt.timezone.utc), r["source_url"], r["content_sha256"],
+            o["company"], o["role_title"], stable)
+
+
 def deduplicate(records: list[dict]) -> list[dict]:
     """Collapse records sharing a canonical URL or a content hash. Deterministic and order independent."""
     for r in records:
         validate_import_record(r)
-    ordered = sorted(records, key=lambda r: (r["opportunity"]["captured_at"], r["source_url"], r["content_sha256"]))
+    ordered = sorted(records, key=_record_key)
     parent = list(range(len(ordered)))
 
     def find(i):
@@ -134,13 +155,20 @@ def deduplicate(records: list[dict]) -> list[dict]:
             i = parent[i]
         return i
 
+    def ident(r):
+        return (r["opportunity"]["company"].strip().lower(), r["opportunity"]["role_title"].strip().lower())
+
     first_by_key: dict = {}
     for i, r in enumerate(ordered):
-        for key in (("url", r["source_url"]), ("hash", r["content_sha256"])):
+        # same URL always merges; same content hash merges only when company and title also match
+        for key in (("url", r["source_url"]), ("hash", r["content_sha256"]) + ident(r)):
             if key in first_by_key:
                 parent[find(i)] = find(first_by_key[key])
             else:
                 first_by_key[key] = i
+    hash_owners: dict = {}
+    for i, r in enumerate(ordered):
+        hash_owners.setdefault(r["content_sha256"], set()).add(find(i))
     groups: dict[int, list[int]] = {}
     for i in range(len(ordered)):
         groups.setdefault(find(i), []).append(i)
@@ -149,8 +177,11 @@ def deduplicate(records: list[dict]) -> list[dict]:
         members = [ordered[i] for i in idxs]
         keeper = json.loads(json.dumps(members[0]))
         keeper["alternate_source_urls"] = sorted({m["source_url"] for m in members} - {keeper["source_url"]})
+        keeper["possible_duplicate_of"] = sorted(
+            ordered[min(g)]["source_url"] for root in hash_owners[keeper["content_sha256"]] if root != find(idxs[0])
+            for g in [groups[root]])
         out.append(keeper)
-    return sorted(out, key=lambda r: (r["opportunity"]["captured_at"], r["source_url"]))
+    return sorted(out, key=_record_key)
 
 
 class FitScoreAdapter:

@@ -12,13 +12,14 @@
     "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "render": {
       "type": "object", "additionalProperties": false,
-      "required": ["schema_version", "adapter_id", "adapter_kind", "composition_id", "composition_sha256", "pinned_versions", "claims", "output_sha256", "output_bytes", "persian_rtl_captions", "live_evidence", "runtime_quality_claimed"],
+      "required": ["schema_version", "adapter_id", "adapter_kind", "composition_id", "composition_sha256", "pinned_versions", "claims", "output_sha256", "output_bytes", "pins_are_placeholders", "persian_rtl_captions", "live_evidence", "runtime_quality_claimed"],
       "properties": {
         "schema_version": {"const": "1.0.0"}, "adapter_id": {"type": "string"}, "adapter_kind": {"enum": ["fake", "live"]},
         "composition_id": {"type": "string"}, "composition_sha256": {"$ref": "#/$defs/sha"},
         "pinned_versions": {"type": "object", "required": ["hyperframes", "ffmpeg"]},
         "claims": {"type": "object", "additionalProperties": false, "required": ["width", "height", "fps", "duration_seconds", "frame_count"], "properties": {"width": {"type": "integer"}, "height": {"type": "integer"}, "fps": {"type": "integer"}, "duration_seconds": {"type": "integer", "minimum": 10, "maximum": 15}, "frame_count": {"type": "integer"}}},
         "output_sha256": {"$ref": "#/$defs/sha"}, "output_bytes": {"type": "integer"},
+        "pins_are_placeholders": {"type": "boolean"},
         "persian_rtl_captions": {"enum": ["unverified", "verified"]},
         "live_evidence": {"type": "string"}, "runtime_quality_claimed": {"const": false}
       }
@@ -44,7 +45,7 @@
         "scores": {"type": ["object", "null"]}, "mean": {"type": ["number", "null"]},
         "evaluator": {"type": ["object", "null"]},
         "runtime_quality_claimed": {"const": false},
-        "status": {"enum": ["not_collected", "fixture_only", "pass", "fail"]},
+        "status": {"enum": ["not_collected", "fixture_only", "attested_pass", "attested_fail"]},
         "live_evidence": {"type": "string"}
       }
     }

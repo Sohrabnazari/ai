@@ -18,6 +18,7 @@
     "ffmpeg": "ASSUMPTION-pin-at-live-spike",
     "hyperframes": "ASSUMPTION-pin-at-live-spike"
   },
+  "pins_are_placeholders": true,
   "runtime_quality_claimed": false,
   "schema_version": "1.0.0"
 }

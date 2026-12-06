@@ -33,6 +33,7 @@
         "reference": "https://jobs.example.test/p/1"
       }
     },
+    "possible_duplicate_of": [],
     "schema_version": "1.0.0",
     "source_id": "src-board",
     "source_url": "https://jobs.example.test/p/1",
@@ -71,6 +72,7 @@
         "reference": "https://jobs.example.test/p/2"
       }
     },
+    "possible_duplicate_of": [],
     "schema_version": "1.0.0",
     "source_id": "src-board",
     "source_url": "https://jobs.example.test/p/2",

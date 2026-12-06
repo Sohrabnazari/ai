@@ -296,10 +296,10 @@ class VoiceTests(unittest.TestCase):
 
     def test_language_eval_records_rubric_and_result(self):
         s = {"intelligibility": 4, "naturalness": 4, "pronunciation": 5}
-        human = {"kind": "human_listener", "native_speaker": True, "label": "synthetic-listener"}
+        human = {"kind": "human_listener", "evaluator_id": "synthetic-listener", "native_language": "en"}
         rec = media.record_language_evaluation("en", RUBRIC, s, human)
         self.assertEqual(rec["rubric"], RUBRIC)
-        self.assertEqual(rec["status"], "pass")
+        self.assertEqual(rec["status"], "attested_pass")
         self.assertFalse(rec["runtime_quality_claimed"])
 
     def test_fixture_evaluator_never_verifies_and_missing_is_not_collected(self):
@@ -309,15 +309,126 @@ class VoiceTests(unittest.TestCase):
         self.assertEqual((none["status"], none["live_evidence"]), ("not_collected", media.LIVE_EVIDENCE_MARKER))
 
     def test_language_eval_rejects_bad_input(self):
-        human = {"kind": "human_listener", "native_speaker": True}
+        human = {"kind": "human_listener", "evaluator_id": "x", "native_language": "fa"}
         for scores, ev in (({"intelligibility": 5}, human),
                            ({"intelligibility": 9, "naturalness": 1, "pronunciation": 1}, human),
-                           ({"intelligibility": 5, "naturalness": 5, "pronunciation": 5}, {"kind": "human_listener", "native_speaker": False}),
-                           ({"intelligibility": 5, "naturalness": 5, "pronunciation": 5}, {"kind": "model"})):
+                           ({"intelligibility": 5, "naturalness": 5, "pronunciation": 5}, {"kind": "human_listener", "evaluator_id": "x", "native_language": "en"}),
+                           ({"intelligibility": 5, "naturalness": 5, "pronunciation": 5}, {"kind": "model"}),
+                           ({"intelligibility": 5, "naturalness": 5, "pronunciation": 5}, {"kind": "human_listener", "native_language": "fa"}),
+                           ({"intelligibility": True, "naturalness": 5, "pronunciation": 5}, human)):
             with self.assertRaises(media.MediaAdapterError):
                 media.record_language_evaluation("fa", RUBRIC, scores, ev)
         with self.assertRaises(media.MediaAdapterError):
             media.record_language_evaluation("fa", {"rubric_id": "x"}, None, None)
+
+
+class ReviewFixTests(unittest.TestCase):
+    REQ = VoiceTests.REQ
+
+    def voice(self, consent, now=NOW, req=None):
+        return media.FakeVoice().run(req or self.REQ, consent, now)
+
+    def test_expiry_uses_aware_datetimes(self):
+        c = dict(CONSENT, expires_at="2026-12-06T10:00:00Z")
+        with self.assertRaises(media.ConsentError):  # 09:00-05:00 is 14:00Z, after expiry
+            self.voice(c, "2026-12-06T09:00:00-05:00")
+        self.voice(c, "2026-12-06T09:59:59Z")
+        for now in ("2026-12-06T10:00:00Z", "2026-12-06T10:00:00+00:00"):
+            with self.assertRaises(media.ConsentError):
+                self.voice(c, now)
+        with self.assertRaises(media.ConsentError):
+            self.voice(c, "2026-12-06T09:00:00")  # naive now
+        with self.assertRaises(media.ConsentError):
+            self.voice(dict(CONSENT, expires_at="2030-01-01T00:00:00"), NOW)  # naive expiry
+
+    def test_scopes_must_be_list_of_strings(self):
+        with self.assertRaises(media.ConsentError):
+            media.validate_consent(dict(CONSENT, scopes="voice_cloning"), "synthetic-voice-a", "cloning", NOW)
+        with self.assertRaises(media.ConsentError):
+            self.voice(dict(CONSENT, scopes=["tts_synthesis", 3]))
+
+    def test_future_grant_rejected(self):
+        with self.assertRaises(media.ConsentError):
+            self.voice(dict(CONSENT, granted_at="2030-01-01T00:00:00Z"))
+
+    def test_duration_must_be_positive_int(self):
+        for bad in (10.5, 12.0, "12", True, -12):
+            with self.assertRaises(media.MediaAdapterError):
+                media.FakeRenderer().render(dict(COMPOSITION, duration_seconds=bad))
+        with self.assertRaises(media.MediaAdapterError):
+            media.FakeRenderer().render(dict(COMPOSITION, width=1280.5))
+
+    def test_floating_pins_rejected_placeholders_flagged(self):
+        for v in ("latest", "^1.2.0", "main", "*", " "):
+            with self.assertRaises(media.MediaAdapterError):
+                media.FakeRenderer().render(dict(COMPOSITION, pinned_versions={"hyperframes": v, "ffmpeg": "7.0.2"}))
+        _, ev = media.FakeRenderer().render(dict(COMPOSITION, pinned_versions={"hyperframes": "1.2.3", "ffmpeg": "7.0.2"}))
+        self.assertFalse(ev["pins_are_placeholders"])
+        _, ev = media.FakeRenderer().render(COMPOSITION)
+        self.assertTrue(ev["pins_are_placeholders"])
+
+    def test_smoke_checks_dimensions_and_composition_hash(self):
+        o, e = media.FakeRenderer().render(COMPOSITION)
+        self.assertEqual(media.smoke_check(o, e, COMPOSITION), [])
+        self.assertTrue(media.smoke_check(o, e, dict(COMPOSITION, width=640)))
+        e2 = copy.deepcopy(e)
+        e2["composition_sha256"] = "0" * 64
+        self.assertTrue(media.smoke_check(o, e2, COMPOSITION))
+        e3 = copy.deepcopy(e)
+        e3["claims"]["width"] = 1
+        self.assertTrue(media.smoke_check(o, e3, COMPOSITION))
+
+    def test_smoke_reports_missing_keys_without_raising(self):
+        o, e = media.FakeRenderer().render(COMPOSITION)
+        e2 = copy.deepcopy(e)
+        del e2["claims"]["height"]
+        self.assertTrue(media.smoke_check(o, e2))
+        e3 = {k: v for k, v in e.items() if k != "output_sha256"}
+        self.assertTrue(media.smoke_check(o, e3))
+        self.assertTrue(media.smoke_check(o, {}))
+
+    def test_dedup_same_hash_different_company_stays_distinct(self):
+        a = dict(RAW[0], company="Alpha Co", source_url="https://jobs.example.test/a")
+        b = dict(RAW[0], company="Beta Co", source_url="https://jobs.example.test/b")
+        recs = [jobs.import_job(a, REGISTRY, CAPTURED[0]), jobs.import_job(b, REGISTRY, CAPTURED[0])]
+        out = jobs.deduplicate(recs)
+        self.assertEqual(len(out), 2)
+        self.assertTrue(all(r["possible_duplicate_of"] for r in out))
+        self.assertEqual(out, jobs.deduplicate(list(reversed(recs))))
+
+    def test_dedup_same_url_and_time_different_company_is_order_independent(self):
+        a = jobs.import_job(dict(RAW[0], company="Alpha Co", description="one"), REGISTRY, CAPTURED[0])
+        b = jobs.import_job(dict(RAW[0], company="Beta Co", description="one"), REGISTRY, CAPTURED[0])
+        c = jobs.import_job(dict(RAW[0], company="Gamma Co", description="two"), REGISTRY, CAPTURED[0])
+        import itertools
+        results = {json.dumps(jobs.deduplicate(list(p)), sort_keys=True) for p in itertools.permutations([a, b, c])}
+        self.assertEqual(len(results), 1)
+
+    def test_captured_at_compared_as_aware_datetime(self):
+        early = jobs.import_job(RAW[0], REGISTRY, "2026-01-01T12:00:00+05:00")  # 07:00Z
+        late = jobs.import_job(dict(RAW[2]), REGISTRY, "2026-01-01T09:00:00Z")
+        self.assertEqual(jobs.deduplicate([late, early])[0]["opportunity"]["captured_at"], "2026-01-01T12:00:00+05:00")
+        bad = copy.deepcopy(early)
+        bad["opportunity"]["captured_at"] = "2026-01-01T12:00:00"
+        with self.assertRaises(jobs.JobContractError):
+            jobs.deduplicate([bad])
+
+    def test_approve_only_from_draft_or_proposed(self):
+        d = content.new_draft("post", "t", "hello", "d-1")
+        a = content.approve(d, "me", "human", "2026-01-01T00:00:00Z")
+        p = content.record_published(a, "me", "2026-01-02T00:00:00Z")
+        for state_draft in (p, dict(d, state="rejected"), a):
+            with self.assertRaises(content.ContentError):
+                content.approve(state_draft, "me", "human", "2026-01-03T00:00:00Z")
+        content.approve(dict(d, state="proposed"), "me", "human", "2026-01-03T00:00:00Z")
+
+    def test_edit_clears_approval_and_publication(self):
+        d = content.new_draft("post", "t", "hello", "d-1")
+        a = content.approve(d, "me", "human", "2026-01-01T00:00:00Z")
+        p = content.record_published(a, "me", "2026-01-02T00:00:00Z")
+        e = content.edit(p, "changed")
+        self.assertEqual((e["state"], e["approval"], e["publication"]), ("draft", None, None))
+        content.validate_draft(e)
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ import datetime as dt
 import hashlib
 
 KINDS = ("story_bank_entry", "profile_suggestion", "calendar_item", "post", "comment", "reply")
-STATES = ("draft", "approved", "published", "rejected")
+STATES = ("draft", "proposed", "approved", "published", "rejected")
 STAR = ("situation", "task", "action", "result")
 INTERVIEW_QUESTIONS = {
     "situation": "Describe the context and the problem you faced.",
@@ -51,6 +51,8 @@ def _check_approval(d: dict) -> None:
 def approve(draft: dict, approver: str, approver_type: str, approved_at: str) -> dict:
     if approver_type != "human":
         raise ContentError("only a human can approve content")
+    if draft.get("state") not in ("draft", "proposed"):
+        raise ContentError(f"only a draft or proposed item can be approved, not {draft.get('state')!r}")
     out = dict(draft)
     out["approval"] = {"approver": approver, "approver_type": "human", "approved_at": approved_at,
                        "content_sha256": content_hash(draft["body"])}
@@ -60,7 +62,7 @@ def approve(draft: dict, approver: str, approver_type: str, approved_at: str) ->
 
 def edit(draft: dict, body: str) -> dict:
     out = dict(draft)
-    out.update(body=body, content_sha256=content_hash(body), state="draft")
+    out.update(body=body, content_sha256=content_hash(body), state="draft", approval=None, publication=None)
     return out
 
 
@@ -86,7 +88,7 @@ def validate_draft(d: dict) -> None:
         _check_approval(d)
     if d["state"] == "published" and not (d.get("publication") or {}).get("manual"):
         raise ContentError("published requires a manual publication record")
-    if d["state"] in ("draft", "rejected") and d.get("publication"):
+    if d["state"] in ("draft", "proposed", "rejected") and d.get("publication"):
         raise ContentError("unpublished draft carries a publication record")
 
 
