@@ -1,0 +1,80 @@
+[
+  {
+    "alternate_source_urls": [
+      "https://careers.example.test/roles/9"
+    ],
+    "content_sha256": "900218cdb81acff34b8eca0ae2aacbf697c30914695f30dbc326c11643648739",
+    "description_text": "Build Python and Postgres services.",
+    "fit_suggestion": {
+      "adapter_id": "fake-keyword-overlap",
+      "live_evidence": "live evidence not collected",
+      "matched_skills": [
+        "postgres",
+        "python"
+      ],
+      "score": 50.0,
+      "trust": "untrusted_suggestion"
+    },
+    "opportunity": {
+      "assessment": {
+        "decision": "not_assessed",
+        "rationale": "Adapter suggestion only; a human decides.",
+        "review_state": "pending",
+        "score": 50.0
+      },
+      "canonical_url": "https://jobs.example.test/p/1",
+      "captured_at": "2026-01-01T00:00:00Z",
+      "company": "Example Co",
+      "job_id": "job_ddac77e135326c79",
+      "requirements": [],
+      "role_title": "Platform Engineer",
+      "source": {
+        "kind": "job_board",
+        "reference": "https://jobs.example.test/p/1"
+      }
+    },
+    "schema_version": "1.0.0",
+    "source_id": "src-board",
+    "source_url": "https://jobs.example.test/p/1",
+    "submission_state": "not_submitted",
+    "untrusted_content": true
+  },
+  {
+    "alternate_source_urls": [],
+    "content_sha256": "79ad94cbf25d63443e1ef71ed743206f154a71c4c17390a50e7e24814df126e6",
+    "description_text": "React and TypeScript product work.",
+    "fit_suggestion": {
+      "adapter_id": "fake-keyword-overlap",
+      "live_evidence": "live evidence not collected",
+      "matched_skills": [
+        "react",
+        "typescript"
+      ],
+      "score": 50.0,
+      "trust": "untrusted_suggestion"
+    },
+    "opportunity": {
+      "assessment": {
+        "decision": "not_assessed",
+        "rationale": "Adapter suggestion only; a human decides.",
+        "review_state": "pending",
+        "score": 50.0
+      },
+      "canonical_url": "https://jobs.example.test/p/2",
+      "captured_at": "2026-01-04T00:00:00Z",
+      "company": "Other Co",
+      "job_id": "job_9d4e95868b479931",
+      "requirements": [],
+      "role_title": "Frontend Engineer",
+      "source": {
+        "kind": "job_board",
+        "reference": "https://jobs.example.test/p/2"
+      }
+    },
+    "schema_version": "1.0.0",
+    "source_id": "src-board",
+    "source_url": "https://jobs.example.test/p/2",
+    "submission_state": "not_submitted",
+    "untrusted_content": true
+  }
+]

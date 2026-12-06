@@ -1,0 +1,28 @@
+{
+  "evaluator": {
+    "kind": "fixture",
+    "label": "synthetic placeholder, not a listener"
+  },
+  "language": "fa",
+  "live_evidence": "live evidence not collected",
+  "mean": 5.0,
+  "rubric": {
+    "criteria": [
+      "intelligibility",
+      "naturalness",
+      "pronunciation"
+    ],
+    "pass_mean": 4.0,
+    "rubric_id": "listening-v1",
+    "scale_max": 5,
+    "scale_min": 1
+  },
+  "runtime_quality_claimed": false,
+  "schema_version": "1.0.0",
+  "scores": {
+    "intelligibility": 5,
+    "naturalness": 5,
+    "pronunciation": 5
+  },
+  "status": "fixture_only"
+}

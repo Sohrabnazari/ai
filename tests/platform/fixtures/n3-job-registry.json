@@ -1,0 +1,16 @@
+{
+  "sources": [
+    {
+      "base_url": "https://jobs.example.test",
+      "collection": "fixture",
+      "kind": "job_board",
+      "source_id": "src-board"
+    },
+    {
+      "base_url": "https://careers.example.test",
+      "collection": "manual_import",
+      "kind": "company_site",
+      "source_id": "src-company"
+    }
+  ]
+}

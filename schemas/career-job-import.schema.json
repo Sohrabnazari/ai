@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/career-job-import.schema.json",
+  "title": "Career job import record (N3)",
+  "description": "Wraps a career-opportunity record with provenance. Untrusted data; never carries a submission.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source_id", "source_url", "content_sha256", "description_text", "untrusted_content", "alternate_source_urls", "submission_state", "fit_suggestion", "opportunity"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "source_id": {"type": "string", "minLength": 1},
+    "source_url": {"type": "string", "pattern": "^https?://"},
+    "content_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "description_text": {"type": "string", "minLength": 1},
+    "untrusted_content": {"const": true},
+    "alternate_source_urls": {"type": "array", "items": {"type": "string", "pattern": "^https?://"}},
+    "submission_state": {"const": "not_submitted"},
+    "fit_suggestion": {"type": ["object", "null"], "additionalProperties": false, "required": ["adapter_id", "score", "matched_skills", "trust", "live_evidence"], "properties": {"adapter_id": {"type": "string"}, "score": {"type": "number", "minimum": 0, "maximum": 100}, "matched_skills": {"type": "array", "items": {"type": "string"}}, "trust": {"const": "untrusted_suggestion"}, "live_evidence": {"type": "string"}}},
+    "opportunity": {"$ref": "career-opportunity.schema.json"}
+  }
+}
