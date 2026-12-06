@@ -1,0 +1,182 @@
+{
+  "evaluation": {
+    "adapter_trust": "untrusted_suggestion",
+    "criteria": [
+      {
+        "claim_kinds": [
+          "skill",
+          "employment"
+        ],
+        "criterion_id": "python",
+        "description": "Python experience",
+        "keywords": [
+          "python"
+        ],
+        "weight": 3
+      },
+      {
+        "claim_kinds": [
+          "skill"
+        ],
+        "criterion_id": "postgres",
+        "description": "Postgres experience",
+        "keywords": [
+          "postgres",
+          "postgresql"
+        ],
+        "weight": 2
+      },
+      {
+        "claim_kinds": [
+          "skill",
+          "employment"
+        ],
+        "criterion_id": "kubernetes",
+        "description": "Kubernetes experience",
+        "keywords": [
+          "kubernetes"
+        ],
+        "weight": 1
+      }
+    ],
+    "decision": "not_decided",
+    "evaluation_id": "eval-1",
+    "job_content_sha256": "5201e586396363e1ceb169e686562ca9a7fa1147786a913072766b7ee284f7fc",
+    "job_id": "job_ddac77e135326c79",
+    "profile_sha256": "7abb651e5d4f46a65495f97196eeb8eca7761fc64b47d3ba3fb6980420580e53",
+    "results": [
+      {
+        "criterion_id": "python",
+        "evidence_refs": [
+          "skill-python"
+        ],
+        "met": true,
+        "weight": 3
+      },
+      {
+        "criterion_id": "postgres",
+        "evidence_refs": [
+          "skill-postgres"
+        ],
+        "met": true,
+        "weight": 2
+      },
+      {
+        "criterion_id": "kubernetes",
+        "evidence_refs": [],
+        "met": false,
+        "weight": 1
+      }
+    ],
+    "review_state": "pending",
+    "score": {
+      "denominator": 6,
+      "numerator": 5,
+      "percent": 83.3
+    },
+    "suggestion": "pursue"
+  },
+  "job": {
+    "content_sha256": "5201e586396363e1ceb169e686562ca9a7fa1147786a913072766b7ee284f7fc",
+    "job_id": "job_ddac77e135326c79"
+  },
+  "live_evidence": false,
+  "preparation": {
+    "approval": {
+      "approved_at": "2026-01-02T00:00:00Z",
+      "approver": "synthetic-owner",
+      "approver_type": "human",
+      "content_sha256": "5c467865a122c047d203ddd8765214b3847aa9602beb8a7731c409bbc66037f4"
+    },
+    "auto_submit": false,
+    "body": "Application preparation for job_ddac77e135326c79\n\n- [employment] Platform engineer building data services (Acme Synthetic Ltd, 2020-01/2023-06)\n- [skill] Python\n- [achievement] Cut query latency by a measured 30 percent (Acme Synthetic Ltd, 2022-01/2022-12)",
+    "content_sha256": "5c467865a122c047d203ddd8765214b3847aa9602beb8a7731c409bbc66037f4",
+    "evaluation_sha256": "6d0fc4b22de21d3f2545c9d80293ecd19202027e292e70ab39e37cc449b067fe",
+    "job_id": "job_ddac77e135326c79",
+    "preparation_id": "prep-1",
+    "profile_sha256": "7abb651e5d4f46a65495f97196eeb8eca7761fc64b47d3ba3fb6980420580e53",
+    "selected_claim_ids": [
+      "job-acme",
+      "skill-python",
+      "ach-latency"
+    ],
+    "selected_claims": [
+      {
+        "claim_id": "job-acme",
+        "employer": "Acme Synthetic Ltd",
+        "end": "2023-06",
+        "evidence_ref": "ev-3",
+        "kind": "employment",
+        "start": "2020-01",
+        "text": "Platform engineer building data services"
+      },
+      {
+        "claim_id": "skill-python",
+        "employer": null,
+        "end": null,
+        "evidence_ref": "ev-1",
+        "kind": "skill",
+        "start": null,
+        "text": "Python"
+      },
+      {
+        "claim_id": "ach-latency",
+        "employer": "Acme Synthetic Ltd",
+        "end": "2022-12",
+        "evidence_ref": "ev-4",
+        "kind": "achievement",
+        "start": "2022-01",
+        "text": "Cut query latency by a measured 30 percent"
+      }
+    ],
+    "state": "approved",
+    "submission_state": "not_submitted"
+  },
+  "profile": {
+    "claims": [
+      {
+        "claim_id": "skill-python",
+        "employer": null,
+        "end": null,
+        "evidence_ref": "ev-1",
+        "kind": "skill",
+        "start": null,
+        "text": "Python",
+        "verified": true
+      },
+      {
+        "claim_id": "skill-postgres",
+        "employer": null,
+        "end": null,
+        "evidence_ref": "ev-2",
+        "kind": "skill",
+        "start": null,
+        "text": "PostgreSQL and Postgres tuning",
+        "verified": true
+      },
+      {
+        "claim_id": "job-acme",
+        "employer": "Acme Synthetic Ltd",
+        "end": "2023-06",
+        "evidence_ref": "ev-3",
+        "kind": "employment",
+        "start": "2020-01",
+        "text": "Platform engineer building data services",
+        "verified": true
+      },
+      {
+        "claim_id": "ach-latency",
+        "employer": "Acme Synthetic Ltd",
+        "end": "2022-12",
+        "evidence_ref": "ev-4",
+        "kind": "achievement",
+        "start": "2022-01",
+        "text": "Cut query latency by a measured 30 percent",
+        "verified": true
+      }
+    ],
+    "profile_id": "profile-synthetic"
+  },
+  "schema_version": "1.0",
+  "synthetic": true
+}
