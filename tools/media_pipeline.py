@@ -214,6 +214,8 @@ def _check_literal_arg(sid: str, a: str) -> None:
     checked like any other literal."""
     if not a:
         raise PipelineError(f"step {sid!r} has an empty argument")
+    if any(not 0x20 <= ord(c) < 0x7F for c in a):
+        raise PipelineError(f"step {sid!r} argument has a control or non-ASCII character")
     if ARG_BAD_CHARS.search(a):
         raise PipelineError(f"step {sid!r} argument {a!r} has a shell metacharacter, quote or whitespace")
     value = a
@@ -462,6 +464,8 @@ def _check_outputs(plan: dict, outputs: dict) -> list[str]:
         data, m = recs[sid]
         if m["publication"] != "not_published":
             problems.append(f"{sid}: pipeline outputs cannot be published or delivered (publication={m['publication']!r})")
+        if m["schema_version"] != SCHEMA_VERSION:
+            problems.append(f"{sid}: output schema_version must be {SCHEMA_VERSION}")
         if m["kind"] != "step-output" or m["synthetic"] is not True or m["step_id"] != sid:
             problems.append(f"{sid}: output kind/synthetic/step_id mismatch")
         if m["plan_sha256"] != plan["plan_sha256"] or m["output_path"] != s["output_path"]:

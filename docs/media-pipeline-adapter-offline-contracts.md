@@ -23,3 +23,7 @@ Files: `tools/media_pipeline.py`, `schemas/media-pipeline.schema.json`, `tests/p
 - Provenance hashes give tamper evidence, not authenticity: there are no signatures, so a party who can rewrite a whole chain consistently (every hash recomputed) is detected only if it disagrees with the plan.
 - Discovery trusts the filesystem at hash time (no protection against a file swapped after hashing, TOCTOU). Any future real execution must re-verify the hash immediately before running.
 - The discovery report is bound to the manifest by hash but is not signed; a caller who fabricates a consistent report is not detected by this offline module.
+
+## Signature change (since the first X5 commit)
+
+`verify_plan(plan, pipeline, manifest, report)`, `synthetic_outputs(plan, pipeline, manifest, report)` and `verify_step_outputs(plan, outputs, pipeline, manifest, report)` now require the pipeline, manifest and discovery report so the plan can be re-derived; the earlier one- and two-argument forms were removed deliberately, because a self-hash check alone accepts a re-hashed forged plan. A repository grep found no caller outside `tests/platform/test_x5_media_pipeline.py` and this doc. Literal arguments must also be printable ASCII, and each output manifest `schema_version` must equal the pinned `1.0.0`.

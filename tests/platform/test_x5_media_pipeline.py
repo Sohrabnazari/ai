@@ -501,6 +501,22 @@ class TestReviewFixes(Base):
         self.assertTrue(self.vso(o))
 
 
+class TestLowFixes(Base):
+    def test_output_schema_version_pinned(self):
+        outs = mp.synthetic_outputs(self.plan, self.pipeline, self.manifest, self.report)
+        for v in ("9.9.9", "", None, 1):
+            o = copy.deepcopy(outs)
+            o["compose"][1]["schema_version"] = v
+            self.assertTrue(any("schema_version" in p for p in self.vso(o)), repr(v))
+
+    def test_literal_args_ascii_printable_only(self):
+        for a in ("a\x01b", "a\x7fb", "café", "اب", "a​b", "a\x1bb", "a\x0bb", "a b"):
+            p = copy.deepcopy(self.pipeline)
+            p["steps"][0]["args"] = [a]
+            with self.assertRaises(mp.PipelineError, msg=repr(a)):
+                mp.validate_pipeline(p, self.manifest)
+
+
 class TestScope(unittest.TestCase):
     def test_fixtures_are_synthetic_and_no_floating_state(self):
         text = (FIX / "x5-tool-manifest.json").read_text() + (FIX / "x5-pipeline.json").read_text()
