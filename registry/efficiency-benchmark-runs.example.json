@@ -1,0 +1,277 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "exp-c16-synthetic-001",
+  "source": "synthetic-fixture",
+  "suite_id": "golden-synthetic-v1",
+  "suite_revision": "2026-12-06",
+  "configurations": {
+    "baseline": {
+      "routing": "single-model",
+      "max_concurrency": 1,
+      "context_policy": "baseline"
+    },
+    "optimized": {
+      "routing": "tiered-claude",
+      "max_concurrency": 2,
+      "context_policy": "task-scoped-cache-aware"
+    }
+  },
+  "runs": [
+    {
+      "run_id": "b-bug-1",
+      "arm": "baseline",
+      "task_id": "gt-bugfix-01",
+      "model_alias": "opus",
+      "tokens": {
+        "input": 52000,
+        "output": 4100,
+        "cache_creation_input": 0,
+        "cache_read_input": 0
+      },
+      "duration_ms": 91000,
+      "status": "succeeded",
+      "verification": "passed",
+      "checks_passed": [
+        "tests-pass",
+        "root-cause",
+        "scope-kept"
+      ],
+      "rework_count": 0,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "b-bug-2",
+      "arm": "baseline",
+      "task_id": "gt-bugfix-01",
+      "model_alias": "opus",
+      "tokens": {
+        "input": 48000,
+        "output": 3900,
+        "cache_creation_input": 0,
+        "cache_read_input": 0
+      },
+      "duration_ms": 85000,
+      "status": "succeeded",
+      "verification": "passed",
+      "checks_passed": [
+        "tests-pass",
+        "root-cause",
+        "scope-kept"
+      ],
+      "rework_count": 1,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "b-ref-1",
+      "arm": "baseline",
+      "task_id": "gt-refactor-01",
+      "model_alias": "opus",
+      "tokens": {
+        "input": 61000,
+        "output": 5200,
+        "cache_creation_input": 0,
+        "cache_read_input": 0
+      },
+      "duration_ms": 120000,
+      "status": "succeeded",
+      "verification": "passed",
+      "checks_passed": [
+        "behaviour-same",
+        "no-extra-files"
+      ],
+      "rework_count": 0,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "b-ref-2",
+      "arm": "baseline",
+      "task_id": "gt-refactor-01",
+      "model_alias": "opus",
+      "tokens": {
+        "input": 59000,
+        "output": 5000,
+        "cache_creation_input": 0,
+        "cache_read_input": 0
+      },
+      "duration_ms": 118000,
+      "status": "succeeded",
+      "verification": "passed",
+      "checks_passed": [
+        "behaviour-same",
+        "no-extra-files"
+      ],
+      "rework_count": 0,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "b-rev-1",
+      "arm": "baseline",
+      "task_id": "gt-review-01",
+      "model_alias": "opus",
+      "tokens": {
+        "input": 40000,
+        "output": 2500,
+        "cache_creation_input": 0,
+        "cache_read_input": 0
+      },
+      "duration_ms": 60000,
+      "status": "succeeded",
+      "verification": "passed",
+      "checks_passed": [
+        "finds-defect",
+        "no-false-claim"
+      ],
+      "rework_count": 0,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "b-rev-2",
+      "arm": "baseline",
+      "task_id": "gt-review-01",
+      "model_alias": "opus",
+      "tokens": {
+        "input": 41000,
+        "output": 2600,
+        "cache_creation_input": 0,
+        "cache_read_input": 0
+      },
+      "duration_ms": 62000,
+      "status": "succeeded",
+      "verification": "passed",
+      "checks_passed": [
+        "finds-defect",
+        "no-false-claim"
+      ],
+      "rework_count": 0,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "o-bug-1",
+      "arm": "optimized",
+      "task_id": "gt-bugfix-01",
+      "model_alias": "sonnet",
+      "tokens": {
+        "input": 21000,
+        "output": 3800,
+        "cache_creation_input": 6000,
+        "cache_read_input": 18000
+      },
+      "duration_ms": 70000,
+      "status": "succeeded",
+      "verification": "passed",
+      "checks_passed": [
+        "tests-pass",
+        "root-cause",
+        "scope-kept"
+      ],
+      "rework_count": 0,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "o-bug-2",
+      "arm": "optimized",
+      "task_id": "gt-bugfix-01",
+      "model_alias": "sonnet",
+      "tokens": {
+        "input": 20000,
+        "output": 3700,
+        "cache_creation_input": 0,
+        "cache_read_input": 24000
+      },
+      "duration_ms": 66000,
+      "status": "succeeded",
+      "verification": "passed",
+      "checks_passed": [
+        "tests-pass",
+        "root-cause",
+        "scope-kept"
+      ],
+      "rework_count": 0,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "o-ref-1",
+      "arm": "optimized",
+      "task_id": "gt-refactor-01",
+      "model_alias": "sonnet",
+      "tokens": {
+        "input": 26000,
+        "output": 4900,
+        "cache_creation_input": 7000,
+        "cache_read_input": 21000
+      },
+      "duration_ms": 99000,
+      "status": "succeeded",
+      "verification": "passed",
+      "checks_passed": [
+        "behaviour-same",
+        "no-extra-files"
+      ],
+      "rework_count": 0,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "o-ref-2",
+      "arm": "optimized",
+      "task_id": "gt-refactor-01",
+      "model_alias": "sonnet",
+      "tokens": {
+        "input": 25000,
+        "output": 4800,
+        "cache_creation_input": 0,
+        "cache_read_input": 28000
+      },
+      "duration_ms": 97000,
+      "status": "succeeded",
+      "verification": "passed",
+      "checks_passed": [
+        "behaviour-same",
+        "no-extra-files"
+      ],
+      "rework_count": 0,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "o-rev-1",
+      "arm": "optimized",
+      "task_id": "gt-review-01",
+      "model_alias": "haiku",
+      "tokens": {
+        "input": 14000,
+        "output": 2400,
+        "cache_creation_input": 5000,
+        "cache_read_input": 12000
+      },
+      "duration_ms": 41000,
+      "status": "succeeded",
+      "verification": "passed",
+      "checks_passed": [
+        "finds-defect",
+        "no-false-claim"
+      ],
+      "rework_count": 0,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "o-rev-2",
+      "arm": "optimized",
+      "task_id": "gt-review-01",
+      "model_alias": "haiku",
+      "tokens": {
+        "input": 15000,
+        "output": 2300,
+        "cache_creation_input": 0,
+        "cache_read_input": 17000
+      },
+      "duration_ms": 43000,
+      "status": "succeeded",
+      "verification": "passed",
+      "checks_passed": [
+        "finds-defect",
+        "no-false-claim"
+      ],
+      "rework_count": 0,
+      "human_interventions": 0
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/skill-context-routing-fixture.schema.json",
+  "title": "R21 skill and context routing request with candidates (synthetic fixture)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "synthetic", "request", "candidates"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "synthetic": { "const": true },
+    "note": { "type": "string" },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_ref", "project_id", "agent_id", "query", "allowed_scopes", "budget_tokens", "top_k", "created_at"],
+      "properties": {
+        "task_ref": { "type": "string", "minLength": 1 },
+        "project_id": { "type": "string", "minLength": 1 },
+        "agent_id": { "type": "string", "minLength": 1 },
+        "query": { "type": "string", "minLength": 1 },
+        "allowed_scopes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["global", "project", "private"] } },
+        "budget_tokens": { "type": "integer", "minimum": 1 },
+        "top_k": { "type": "integer", "minimum": 1 },
+        "created_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_id", "kind", "scope", "project_id", "sensitivity", "trust", "revision", "keywords", "content", "priority"],
+        "properties": {
+          "source_id": { "type": "string", "pattern": "^[A-Za-z0-9._:/-]{1,128}$" },
+          "kind": { "enum": ["skill", "file"] },
+          "scope": { "enum": ["global", "project", "private"] },
+          "project_id": { "type": ["string", "null"] },
+          "sensitivity": { "enum": ["public", "internal", "confidential", "restricted", "secret"] },
+          "trust": { "enum": ["untrusted", "reviewed", "verified", "quarantined"] },
+          "revision": { "type": "string", "minLength": 1 },
+          "keywords": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "description": { "type": "string" },
+          "content": { "type": "string" },
+          "priority": { "type": "integer", "minimum": 0, "maximum": 999999 },
+          "token_estimate": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}
