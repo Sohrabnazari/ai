@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0.0",
+  "receipts": [
+    {
+      "source_id": "asgeirtj-system-prompts-leaks",
+      "kind": "research_source",
+      "revision": 1,
+      "content_hash": "15722d95dc473f755f8b64220df1902eeb787b3c520825fe31455b0d4899f715",
+      "license_status": "unknown",
+      "trust": "untrusted",
+      "supersedes_revision": null,
+      "received_at": "2026-12-06T09:00:00Z"
+    },
+    {
+      "source_id": "task:task-101",
+      "kind": "task_harvest",
+      "revision": 1,
+      "content_hash": "206b8e6d1ecc0594918a010b563a61261167f570a98818efb434400b2027350f",
+      "license_status": "not_applicable",
+      "trust": "untrusted",
+      "supersedes_revision": null,
+      "received_at": "2026-12-06T09:00:00Z"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "cand-2c76666833e04597",
+      "version": 1,
+      "supersedes": null,
+      "scope": "project",
+      "project_id": "project-alpha",
+      "state": "candidate",
+      "proposer": "agent-research",
+      "title": "Compare tool vocabulary across agents",
+      "content": "Summarise tool names per agent in a table before designing a shared tool contract.",
+      "content_hash": "6a5c751f2fee78fd5c78d88c85a21e720ca9853f473c38ad665fcfcf25652364",
+      "source_refs": [
+        {
+          "id": "asgeirtj-system-prompts-leaks",
+          "digest": "15722d95dc473f755f8b64220df1902eeb787b3c520825fe31455b0d4899f715"
+        }
+      ],
+      "sensitivity": "internal",
+      "redaction_checked": true,
+      "reviewer": null,
+      "review_reason": null,
+      "decided_at": null,
+      "created_at": "2026-12-06T09:00:00Z",
+      "kind": "research_pattern",
+      "review_status": "proposed",
+      "license_status": "unknown",
+      "consent": "unknown",
+      "provenance": {
+        "source_kind": "research_source",
+        "source_id": "asgeirtj-system-prompts-leaks",
+        "task_id": null,
+        "source_revision": 1,
+        "source_hash": "15722d95dc473f755f8b64220df1902eeb787b3c520825fe31455b0d4899f715",
+        "evidence": [
+          {
+            "kind": "source_metadata",
+            "ref": "asgeirtj-system-prompts-leaks",
+            "digest": "15722d95dc473f755f8b64220df1902eeb787b3c520825fe31455b0d4899f715"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cand-4d6a00247ac68f90",
+      "version": 1,
+      "supersedes": null,
+      "scope": "project",
+      "project_id": "project-alpha",
+      "state": "candidate",
+      "proposer": "agent-dev",
+      "title": "Validate schemas before merge",
+      "content": "Run schema validation before merging any contract change.",
+      "content_hash": "644e006cc8897a768930fdd9fd0b90bff10ad7568d68c6d1c6e85994ee27f288",
+      "source_refs": [
+        {
+          "id": "tests/platform/test_example.py",
+          "digest": "aa336b95314d64074aad5c4a1e4e0206c9af35885f8a5b6df5c1144c5c39f888"
+        }
+      ],
+      "sensitivity": "internal",
+      "redaction_checked": true,
+      "reviewer": null,
+      "review_reason": null,
+      "decided_at": null,
+      "created_at": "2026-12-06T09:00:00Z",
+      "kind": "task_learning",
+      "review_status": "proposed",
+      "license_status": "not_applicable",
+      "consent": "granted",
+      "provenance": {
+        "source_kind": "task",
+        "source_id": "task:task-101",
+        "task_id": "task-101",
+        "source_revision": 1,
+        "source_hash": "206b8e6d1ecc0594918a010b563a61261167f570a98818efb434400b2027350f",
+        "evidence": [
+          {
+            "kind": "test_run",
+            "ref": "tests/platform/test_example.py",
+            "digest": "aa336b95314d64074aad5c4a1e4e0206c9af35885f8a5b6df5c1144c5c39f888"
+          }
+        ]
+      }
+    }
+  ]
+}
