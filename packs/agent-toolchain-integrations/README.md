@@ -44,14 +44,20 @@ Commands below are upstream-documented entry points, not commands executed by th
 
 Ponytail is an MIT-licensed portable engineering ruleset/skill/plugin. It encourages the smallest complete change after inspecting the relevant code and tracing the real flow. It preserves security, data-loss handling, accessibility and tests for non-trivial logic.
 
-For Claude Code, prefer the skill-only install first:
+For a skill-only trial, install the upstream skill without enabling the full plugin lifecycle:
+
+```bash
+npx skills add DietrichGebert/ponytail --skill ponytail -y -a claude-code
+```
+
+For the full Claude Code plugin (commands, lifecycle hooks and optional band UI), use two separate interactive prompts only after source review:
 
 ```text
 /plugin marketplace add DietrichGebert/ponytail
 /plugin install ponytail@ponytail
 ```
 
-These are two separate interactive prompts. The full plugin adds lifecycle hooks and commands; inspect the exact pinned source and generated configuration before enabling it. For Codex, follow the upstream plugin install and explicitly review/trust its lifecycle hooks.
+For Codex, follow the upstream plugin install and explicitly review/trust its lifecycle hooks.
 
 Pilot guardrails:
 
