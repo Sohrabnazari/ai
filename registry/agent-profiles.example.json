@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "agent-profiles",
+  "description": "Versioned profiles over the agent definitions in packs/agent-intelligence/agents. Example data: ceilings are conservative and carry no provider or model identity.",
+  "profiles": [
+    {
+      "agent_id": "architecture-advisor",
+      "version": "1.0.0",
+      "status": "active",
+      "role": "architect",
+      "definition_ref": "packs/agent-intelligence/agents/architecture-advisor.json",
+      "definition_sha256": "18b370effce9769d4753cea159e39a62dd40ee511d22a5127815c2787022f2f3",
+      "supersedes": null,
+      "policy": {
+        "capability_ceiling": {
+          "mcp.invoke": "allow",
+          "project.read": "allow",
+          "repository.read": "allow",
+          "task.plan": "allow"
+        }
+      }
+    },
+    {
+      "agent_id": "engineering-coordinator",
+      "version": "1.0.0",
+      "status": "active",
+      "role": "coordinator",
+      "definition_ref": "packs/agent-intelligence/agents/engineering-coordinator.json",
+      "definition_sha256": "25f0a94c6f30f76def441013b8aee9433869676699ee6e72fb98e98b841a9953",
+      "supersedes": null,
+      "policy": {
+        "capability_ceiling": {
+          "agent.dispatch": "approval",
+          "mcp.invoke": "allow",
+          "project.read": "allow",
+          "repository.read": "allow",
+          "task.decompose": "approval",
+          "task.plan": "allow"
+        }
+      }
+    },
+    {
+      "agent_id": "implementation-worker",
+      "version": "1.0.0",
+      "status": "active",
+      "role": "implementer",
+      "definition_ref": "packs/agent-intelligence/agents/implementation-worker.json",
+      "definition_sha256": "f000eea073b30c853d3f6945f9c172a68ba1c422de6d6e02929f043a00c8bb27",
+      "supersedes": null,
+      "policy": {
+        "capability_ceiling": {
+          "git.branch.create": "allow",
+          "mcp.invoke": "allow",
+          "project.read": "allow",
+          "repository.read": "allow",
+          "repository.write": "allow",
+          "task.plan": "allow",
+          "workspace.create": "approval",
+          "workspace.exec_allowlisted": "allow"
+        }
+      }
+    },
+    {
+      "agent_id": "independent-reviewer",
+      "version": "1.0.0",
+      "status": "active",
+      "role": "reviewer",
+      "definition_ref": "packs/agent-intelligence/agents/independent-reviewer.json",
+      "definition_sha256": "886558554b8d9870304ff27d02af39c733751e17010ba678ae954ad5a8662b9b",
+      "supersedes": null,
+      "policy": {
+        "capability_ceiling": {
+          "mcp.invoke": "allow",
+          "project.read": "allow",
+          "repository.read": "allow",
+          "task.plan": "allow"
+        }
+      }
+    },
+    {
+      "agent_id": "operations-monitor",
+      "version": "1.0.0",
+      "status": "active",
+      "role": "operations_monitor",
+      "definition_ref": "packs/agent-intelligence/agents/operations-monitor.json",
+      "definition_sha256": "ed56fb8d4ed4e9dd35fd8dc39c6d349ed98f2dd83de96d013c4bb087bd53c674",
+      "supersedes": null,
+      "policy": {
+        "capability_ceiling": {
+          "mcp.invoke": "allow",
+          "project.read": "allow",
+          "repository.read": "allow",
+          "task.plan": "allow"
+        }
+      }
+    },
+    {
+      "agent_id": "repository-analyst",
+      "version": "1.0.0",
+      "status": "active",
+      "role": "analyst",
+      "definition_ref": "packs/agent-intelligence/agents/repository-analyst.json",
+      "definition_sha256": "b9e66740d360c61379b7e98378d0abd19e49234f9b085087482966d5dbdaed00",
+      "supersedes": null,
+      "policy": {
+        "capability_ceiling": {
+          "mcp.invoke": "allow",
+          "project.read": "allow",
+          "repository.read": "allow",
+          "task.plan": "allow"
+        }
+      }
+    },
+    {
+      "agent_id": "test-verifier",
+      "version": "1.0.0",
+      "status": "active",
+      "role": "test_engineer",
+      "definition_ref": "packs/agent-intelligence/agents/test-verifier.json",
+      "definition_sha256": "635e85317e672ce4f96ef5028a245d8ca9265344ad68dba4c9681ca9443d465a",
+      "supersedes": null,
+      "policy": {
+        "capability_ceiling": {
+          "mcp.invoke": "allow",
+          "project.read": "allow",
+          "repository.read": "allow",
+          "task.plan": "allow",
+          "workspace.exec_allowlisted": "allow"
+        }
+      }
+    }
+  ]
+}
