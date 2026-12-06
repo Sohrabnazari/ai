@@ -30,7 +30,8 @@ Use this skill when assessing or installing an external coding-agent harness, me
 
 - **ECC:** Select individual agents, skills and hook profiles. Avoid importing a whole catalog without a capability gap analysis. Do not let ECC duplicate Engineering OS task state.
 - **RTK:** Treat command-output savings as one component of input-token usage, not total cost savings. Preserve raw-output bypass and original exit codes.
-- **Caveman:** Test features independently. Preserve code, commands, paths, error text and test evidence exactly. Do not allow optional automatic model selection to bypass Hub routing policy.
+- **Caveman:** Distinguish the concise-response skill from the local compression runtime. The skill changes output style and does not compress input context; its prompt consumes input tokens. The local Engine can compress selected repeated context/tool payloads, stores originals locally for recovery, and must fail open to original bytes when parsing/storage/size checks fail. Verify recovery and provider-reported token usage; local tokenizer counts are inferred. Start with ephemeral wrapping, inspect host configuration changes, and do not allow automatic model selection to bypass Hub routing policy.
+- **Ponytail:** Prefer a skill-only pilot before enabling plugin hooks. Keep Core/project instructions authoritative; treat review/audit output as advisory; retain independent Review Loop verification. Disable optional ledger/task-name telemetry initially, leave webhooks empty, and do not import historical session transcripts. Review all lifecycle hooks and dependencies before plugin installation.
 - **Claude-Mem:** Treat captured observations as untrusted, provenance-bearing memory candidates. Review local storage, screenshots, cloud sync, observer model, MCP exposure, retention and deletion. Never silently promote project/private memory to global scope.
 
 ## Required output

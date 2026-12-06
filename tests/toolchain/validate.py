@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-EXPECTED = {"ecc", "rtk", "caveman", "claude-mem"}
+EXPECTED = {"ecc", "rtk", "caveman", "claude-mem", "ponytail"}
 REPOSITORY = re.compile(r"^https://github\.com/[^/]+/[^/]+/?$")
 
 
@@ -53,7 +53,7 @@ def main():
             fail(item["id"] + ": runtime verification cannot be claimed by a docs-only catalog")
 
     if ids != EXPECTED:
-        fail("expected exactly the four reviewed integrations; got " + ", ".join(sorted(ids)))
+        fail("expected exactly the five reviewed integrations; got " + ", ".join(sorted(ids)))
     print("Validated toolchain integrations: " + ", ".join(sorted(ids)))
 
 

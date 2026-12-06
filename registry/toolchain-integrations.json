@@ -1,8 +1,8 @@
 {
   "$schema": "../schemas/toolchain-integrations.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-29",
-  "scope_note": "Capability and compatibility metadata is based on upstream documentation; runtime compatibility and savings require local verification.",
+  "updated_at": "2026-12-06",
+  "scope_note": "Capability and compatibility metadata is based on pinned upstream releases and official documentation; runtime compatibility, correctness, and savings require local verification.",
   "integrations": [
     {
       "id": "ecc",
@@ -11,9 +11,24 @@
       "version_observed": "2.2.3",
       "license": "MIT",
       "category": "agent-harness",
-      "owns": ["agent-definitions", "skills", "hooks", "workflow-profiles", "provider-adapters"],
-      "integrates_with": ["claude", "codex", "cursor", "opencode"],
-      "overlap_risks": ["existing-agent-catalog", "existing-hooks", "memory-hooks"],
+      "owns": [
+        "agent-definitions",
+        "skills",
+        "hooks",
+        "workflow-profiles",
+        "provider-adapters"
+      ],
+      "integrates_with": [
+        "claude",
+        "codex",
+        "cursor",
+        "opencode"
+      ],
+      "overlap_risks": [
+        "existing-agent-catalog",
+        "existing-hooks",
+        "memory-hooks"
+      ],
       "adoption": "selective",
       "install_scope": "user-or-project",
       "install_command": "pnpm dlx ecc-universal@2.2.3 setup",
@@ -26,9 +41,21 @@
       "version_observed": "upstream-release-not-pinned",
       "license": "Apache-2.0 CLI; optional proxy is BUSL-1.1",
       "category": "cli-output-filter",
-      "owns": ["command-output-filtering", "optional-pipelines", "optional-api-proxy"],
-      "integrates_with": ["claude", "codex", "cursor", "opencode"],
-      "overlap_risks": ["caveman-read-less", "caveman-output-compression"],
+      "owns": [
+        "command-output-filtering",
+        "optional-pipelines",
+        "optional-api-proxy"
+      ],
+      "integrates_with": [
+        "claude",
+        "codex",
+        "cursor",
+        "opencode"
+      ],
+      "overlap_risks": [
+        "caveman-read-less",
+        "caveman-output-compression"
+      ],
       "adoption": "pilot-first",
       "install_scope": "machine-global-hook-or-project",
       "install_command": "rtk init -g",
@@ -38,15 +65,29 @@
       "id": "caveman",
       "name": "Caveman",
       "repository": "https://github.com/JuliusBrussee/caveman",
-      "version_observed": "5.0.0",
+      "version_observed": "5.1.0",
       "license": "Apache-2.0",
       "category": "context-optimization",
-      "owns": ["response-compression", "tool-output-compression", "model-effort-selection", "code-mode-blocks"],
-      "integrates_with": ["claude", "codex", "gemini", "opencode"],
-      "overlap_risks": ["rtk-command-output-filtering", "hub-model-routing"],
+      "owns": [
+        "recoverable-context-compression",
+        "tool-output-compression",
+        "original-payload-recovery",
+        "local-usage-estimates",
+        "optional-response-style"
+      ],
+      "integrates_with": [
+        "claude",
+        "codex",
+        "gemini",
+        "opencode"
+      ],
+      "overlap_risks": [
+        "rtk-command-output-filtering",
+        "hub-model-routing"
+      ],
       "adoption": "optional-controlled-pilot",
       "install_scope": "user-or-machine",
-      "install_command": "pnpm dlx @caveman-ai/cli@latest",
+      "install_command": "npm install -g @caveman-ai/cli@5.1.0; caveman setup --install; caveman setup",
       "runtime_verified": false
     },
     {
@@ -56,12 +97,61 @@
       "version_observed": "upstream-release-not-pinned",
       "license": "verify-upstream-license-at-install-time",
       "category": "session-memory",
-      "owns": ["session-observation-capture", "memory-search", "context-injection", "optional-team-sharing"],
-      "integrates_with": ["claude", "codex", "cursor", "opencode", "t3code"],
-      "overlap_risks": ["global-project-brain", "ecc-memory", "screenshot-retention", "cloud-sync"],
+      "owns": [
+        "session-observation-capture",
+        "memory-search",
+        "context-injection",
+        "optional-team-sharing"
+      ],
+      "integrates_with": [
+        "claude",
+        "codex",
+        "cursor",
+        "opencode",
+        "t3code"
+      ],
+      "overlap_risks": [
+        "global-project-brain",
+        "ecc-memory",
+        "screenshot-retention",
+        "cloud-sync"
+      ],
       "adoption": "memory-experiment",
       "install_scope": "user-local-worker-and-host-hooks",
       "install_command": "pnpm dlx claude-mem install --ide t3code",
+      "runtime_verified": false
+    },
+    {
+      "id": "ponytail",
+      "name": "Ponytail",
+      "repository": "https://github.com/DietrichGebert/ponytail",
+      "version_observed": "5.3.3",
+      "license": "MIT",
+      "category": "engineering-discipline",
+      "owns": [
+        "minimal-change-engineering",
+        "advisory-code-review",
+        "codebase-audit",
+        "technical-debt-markers",
+        "optional-usage-telemetry"
+      ],
+      "integrates_with": [
+        "claude",
+        "codex",
+        "cursor",
+        "opencode",
+        "gemini",
+        "grok"
+      ],
+      "overlap_risks": [
+        "core-engineering-instructions",
+        "review-loop",
+        "hub-usage-ledger",
+        "provider-lifecycle-hooks"
+      ],
+      "adoption": "optional-controlled-pilot",
+      "install_scope": "user-or-project",
+      "install_command": "Claude Code: /plugin marketplace add DietrichGebert/ponytail; then /plugin install ponytail@ponytail",
       "runtime_verified": false
     }
   ]

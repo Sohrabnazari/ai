@@ -2,7 +2,7 @@
   "id": "agent-toolchain-integrations",
   "name": "AI coding toolchain integrations",
   "version": "0.1.0",
-  "description": "Reusable integration, ownership, safety, compatibility, and evaluation guidance for ECC, RTK, Caveman, and Claude-Mem.",
+  "description": "Reusable integration, ownership, safety, compatibility, and evaluation guidance for ECC, RTK, Caveman, Ponytail, and Claude-Mem.",
   "dependencies": {
     "core": "0.3.0",
     "skills": ["agent-toolchain-integration"]
