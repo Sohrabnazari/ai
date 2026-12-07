@@ -895,18 +895,20 @@
         {
           "id": "X3",
           "title": "HyperFrames deterministic renderer adapter and smoke tests",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "X2"
-          ]
+          ],
+          "evidence": "offline adapter merged PR #327; live evidence open"
         },
         {
           "id": "X4",
           "title": "VoiceStudio local voice adapter, consent, and language-quality evaluation",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "X2"
-          ]
+          ],
+          "evidence": "offline adapter merged PR #327; live evidence open"
         },
         {
           "id": "X5",
@@ -1049,18 +1051,20 @@
         {
           "id": "N3",
           "title": "Job discovery, deduplication, and AIHawk adapter",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "N2"
-          ]
+          ],
+          "evidence": "offline adapter merged PR #327; live evidence open"
         },
         {
           "id": "N4",
           "title": "LinkedIn profile, story bank, and content workflows",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "N2"
-          ]
+          ],
+          "evidence": "offline contracts merged PR #327; live evidence open"
         },
         {
           "id": "N5",
@@ -1353,11 +1357,12 @@
         {
           "id": "V11",
           "title": "Networking discovery and relationship context agents",
-          "state": "planned",
+          "state": "in_progress",
           "phase": "10.4",
           "depends_on": [
             "V10"
-          ]
+          ],
+          "evidence": "offline contracts merged PR #326; live evidence open"
         },
         {
           "id": "V12",
@@ -1383,11 +1388,12 @@
         {
           "id": "V14",
           "title": "Community and event discovery with source freshness",
-          "state": "planned",
+          "state": "in_progress",
           "phase": "10.5",
           "depends_on": [
             "V13"
-          ]
+          ],
+          "evidence": "offline contracts merged PR #326; live evidence open"
         },
         {
           "id": "V15",
@@ -1696,8 +1702,8 @@
   "state_counts": {
     "merged": 51,
     "draft_pr": 5,
-    "in_progress": 81,
-    "planned": 38,
+    "in_progress": 87,
+    "planned": 32,
     "complete": 3
   }
 }
