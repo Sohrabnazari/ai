@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "pipeline",
+  "pipeline_id": "smoke-pipeline",
+  "steps": [
+    {
+      "step_id": "compose",
+      "tool": "synth-compose",
+      "tool_version": "1.2.0",
+      "capability": "compose",
+      "depends_on": [],
+      "args": [
+        "--scene",
+        "scene-a",
+        "--out",
+        "{output}"
+      ],
+      "output_name": "scene.bin"
+    },
+    {
+      "step_id": "encode",
+      "tool": "synth-encode",
+      "tool_version": "2.0.1",
+      "capability": "encode",
+      "depends_on": [
+        "compose"
+      ],
+      "args": [
+        "--in",
+        "{input:compose}",
+        "--out",
+        "{output}"
+      ],
+      "output_name": "video.bin"
+    },
+    {
+      "step_id": "probe",
+      "tool": "synth-encode",
+      "tool_version": "2.0.1",
+      "capability": "probe",
+      "depends_on": [
+        "compose"
+      ],
+      "args": [
+        "--in",
+        "{input:compose}",
+        "--report",
+        "{output}"
+      ],
+      "output_name": "probe.json"
+    },
+    {
+      "step_id": "finalize",
+      "tool": "synth-encode",
+      "tool_version": "2.0.1",
+      "capability": "encode",
+      "tool_sha256": "2fe4eb807d2303772eea3d360c7646a4fb51fad3ed3e6450a79cc5989d201d2a",
+      "depends_on": [
+        "encode",
+        "probe"
+      ],
+      "args": [
+        "--video",
+        "{input:encode}",
+        "--probe",
+        "{input:probe}",
+        "--out",
+        "{output}"
+      ],
+      "output_name": "final.bin"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "tool-manifest",
+  "tools": [
+    {
+      "name": "synth-compose",
+      "version": "1.2.0",
+      "binary_ref": "bin/synth-compose",
+      "binary_sha256": "e147c124962c7c6beb6bd00818ac62928f50998fb85a019ded0c227af04d020d",
+      "capabilities": [
+        "compose"
+      ]
+    },
+    {
+      "name": "synth-encode",
+      "version": "2.0.1",
+      "binary_ref": "bin/synth-encode",
+      "binary_sha256": "2fe4eb807d2303772eea3d360c7646a4fb51fad3ed3e6450a79cc5989d201d2a",
+      "capabilities": [
+        "encode",
+        "probe"
+      ]
+    }
+  ]
+}
