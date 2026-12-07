@@ -1,16 +1,17 @@
 ---
 name: video-editing-workflow
-description: Guide a video edit from ingest to delivery with a timeline workflow and checklists for captions and subtitles QA, colour and final delivery, tool-agnostic across NLEs and FFmpeg.
+description: Guide video inspection, timeline editing, captions, colour correction, and final delivery across supported NLEs and FFmpeg.
 ---
 
 # Video editing workflow
 
 Read the installed `video-editing` pack files before starting.
 
-1. Follow `timeline-workflow.md`: ingest copies, set project to the delivery spec, assemble, cut, mix audio, add graphics.
-2. Run `captions-subtitles-qa.md` on every captioned deliverable.
-3. Run `colour-checklist.md` with scopes, not by eye alone.
-4. Run `delivery-checklist.md` and watch the full export once.
-5. For vertical platform specs use the `media-shorts` pack; for rendering pipelines use `media-production`.
+1. For inspecting footage, use the `video-understanding-editing` skill and `video-observation-and-editing.md`. Declare whether inspection is native video, sampled-frame, audio-assisted, or metadata-only.
+2. Follow `timeline-workflow.md`: ingest immutable copies, set the delivery spec, assemble, cut, mix audio, and add graphics.
+3. Run `captions-subtitles-qa.md` on every captioned deliverable.
+4. Run `colour-checklist.md` with scopes, not by eye alone.
+5. Run `delivery-checklist.md`; inspect the full export when playback is available and disclose sampling limitations otherwise.
+6. For vertical platform specs use the `media-shorts` pack; for semantic audio/action matching and rendering pipelines use `media-production`.
 
-Work on copies, version every locked cut, verify licenses for all assets, treat untrusted media as hostile input and never build shell commands from file names or metadata. Get explicit approval before upload or publishing.
+Work on copies, version every locked cut, verify licenses for all assets, treat untrusted media as hostile input, and never build shell commands from file names or metadata. Do not claim that a video was watched or edited unless the corresponding capability actually ran. Get explicit approval before upload or publishing.
