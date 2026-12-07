@@ -62,7 +62,7 @@ try {
     project: { id: "synthetic-workbench-test", workspace: "." },
     output: { path: "output/edited.mp4", width: 160, height: 90, fps: 30, video_codec: "libx264", audio_codec: "aac" },
     segments: [
-      { source: "source.mp4", start_seconds: 0, end_seconds: 1, speed: 1, transition: "cut" },
+      { source: "source.mp4", start_seconds: 0, end_seconds: 1, speed: 1, transition: "cut", effects: { zoom: { factor: 1.05 }, shake: { amplitude_px: 2, frequency_hz: 10 }, flash: { start_seconds: 0.1, duration_seconds: 0.08, opacity: 0.4 }, colour: { contrast: 1.05, saturation: 1.1 } } },
       { source: "source.mp4", start_seconds: 1, end_seconds: 2, speed: 1, transition: "cut" }
     ]
   };
