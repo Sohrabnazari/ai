@@ -261,6 +261,20 @@ function validateEdl(edl) {
       for (const key of ["x", "y", "width", "height"]) if (!Number.isFinite(c[key])) throw new Error("Segment " + index + " crop has invalid " + key);
       if (c.x < 0 || c.y < 0 || c.width <= 0 || c.height <= 0 || c.x + c.width > 1 || c.y + c.height > 1) throw new Error("Segment " + index + " crop must fit within normalized source bounds");
     }
+    if (segment.effects) {
+      const effects = segment.effects;
+      if (effects.zoom && (!Number.isFinite(effects.zoom.factor) || effects.zoom.factor < 1 || effects.zoom.factor > 1.5)) throw new Error("Segment " + index + " zoom factor must be 1 to 1.5");
+      if (effects.shake && (!Number.isFinite(effects.shake.amplitude_px) || effects.shake.amplitude_px < 0 || effects.shake.amplitude_px > 20 || !Number.isFinite(effects.shake.frequency_hz) || effects.shake.frequency_hz < 1 || effects.shake.frequency_hz > 30)) throw new Error("Segment " + index + " shake parameters are out of range");
+      if (effects.flash && (!Number.isFinite(effects.flash.start_seconds) || effects.flash.start_seconds < 0 || !Number.isFinite(effects.flash.duration_seconds) || effects.flash.duration_seconds < 0.02 || effects.flash.duration_seconds > 0.5 || !Number.isFinite(effects.flash.opacity) || effects.flash.opacity < 0 || effects.flash.opacity > 1 || effects.flash.start_seconds + effects.flash.duration_seconds > segment.end_seconds - segment.start_seconds)) throw new Error("Segment " + index + " flash timing/opacity is invalid");
+      if (effects.colour) {
+        const colour = effects.colour;
+        if (colour.brightness !== undefined && (!Number.isFinite(colour.brightness) || colour.brightness < -0.5 || colour.brightness > 0.5)) throw new Error("Segment " + index + " brightness must be -0.5 to 0.5");
+        if (colour.contrast !== undefined && (!Number.isFinite(colour.contrast) || colour.contrast < 0.5 || colour.contrast > 2)) throw new Error("Segment " + index + " contrast must be 0.5 to 2");
+        if (colour.saturation !== undefined && (!Number.isFinite(colour.saturation) || colour.saturation < 0 || colour.saturation > 3)) throw new Error("Segment " + index + " saturation must be 0 to 3");
+      }
+      if (effects.blur_sigma !== undefined && (!Number.isFinite(effects.blur_sigma) || effects.blur_sigma < 0 || effects.blur_sigma > 10)) throw new Error("Segment " + index + " blur sigma must be 0 to 10");
+      if (effects.vignette !== undefined && typeof effects.vignette !== "boolean") throw new Error("Segment " + index + " vignette must be boolean");
+    }
   }
   if (typeof edl.output.path !== "string" || path.isAbsolute(edl.output.path)) throw new Error("Output path must be workspace-relative");
 }
@@ -296,10 +310,35 @@ async function commandRender(args) {
         const c = segment.crop;
         filters.push("crop=iw*" + c.width + ":ih*" + c.height + ":iw*" + c.x + ":ih*" + c.y);
       }
+      const effects = segment.effects || {};
+      if (effects.zoom) {
+        const factor = effects.zoom.factor;
+        filters.push("scale=iw*" + factor + ":ih*" + factor);
+        filters.push("crop=iw/" + factor + ":ih/" + factor + ":(iw-ow)/2:(ih-oh)/2");
+      }
+      if (effects.shake && effects.shake.amplitude_px > 0) {
+        const amplitude = effects.shake.amplitude_px;
+        const frequency = effects.shake.frequency_hz;
+        filters.push("crop=iw-" + (amplitude * 2) + ":ih-" + (amplitude * 2) + ":x=" + amplitude + "+sin(t*" + frequency + ")*" + amplitude + ":y=" + amplitude + "+cos(t*" + frequency + ")*" + amplitude);
+      }
       filters.push("scale=" + edl.output.width + ":" + edl.output.height + ":force_original_aspect_ratio=decrease");
       filters.push("pad=" + edl.output.width + ":" + edl.output.height + ":(ow-iw)/2:(oh-ih)/2");
       filters.push("setsar=1");
       filters.push("fps=" + edl.output.fps);
+      if (effects.colour) {
+        const colour = effects.colour;
+        const brightness = colour.brightness === undefined ? 0 : colour.brightness;
+        const contrast = colour.contrast === undefined ? 1 : colour.contrast;
+        const saturation = colour.saturation === undefined ? 1 : colour.saturation;
+        filters.push("eq=brightness=" + brightness + ":contrast=" + contrast + ":saturation=" + saturation);
+      }
+      if (effects.blur_sigma > 0) filters.push("gblur=sigma=" + effects.blur_sigma);
+      if (effects.vignette) filters.push("vignette=PI/4");
+      if (effects.flash) {
+        const flash = effects.flash;
+        const end = flash.start_seconds + flash.duration_seconds;
+        filters.push("drawbox=x=0:y=0:w=iw:h=ih:color=white@" + flash.opacity + ":t=fill:enable='between(t," + flash.start_seconds + "," + end + ")'");
+      }
       if (segment.speed !== 1) filters.push("setpts=PTS/" + segment.speed);
       filters.push("format=yuv420p");
       const segmentFile = path.join(tempDir, "segment-" + String(i).padStart(4, "0") + ".mp4");
