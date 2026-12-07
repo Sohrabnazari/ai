@@ -1,13 +1,14 @@
 {
   "id": "video-editing",
   "name": "Video Editing",
-  "version": "0.2.0",
-  "description": "Video inspection, cinematic editing guidelines, timeline workflow, captions and subtitles QA, colour and delivery checklists.",
+  "version": "0.3.0",
+  "description": "Video inspection, reference-style replication, cinematic editing profiles, timeline workflow, captions and subtitles QA, colour and delivery checklists.",
   "dependencies": {
     "core": "0.3.0",
     "skills": [
       "video-editing-workflow",
-      "video-understanding-editing"
+      "video-understanding-editing",
+      "video-edit-replication"
     ]
   },
   "providers": [
@@ -47,6 +48,21 @@
     {
       "source": "video-observation-and-editing.md",
       "destination": ".ai/vendor/packs/video-editing/video-observation-and-editing.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "video-edit-replication-workflow.md",
+      "destination": ".ai/vendor/packs/video-editing/video-edit-replication-workflow.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "video-edit-profile.schema.json",
+      "destination": ".ai/vendor/packs/video-editing/video-edit-profile.schema.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "video-edit-profile.example.json",
+      "destination": ".ai/config/video-edit-profile.json",
       "strategy": "replace-if-unmodified"
     }
   ]
