@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/platform-roadmap.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-07",
   "repository": "Sohrabnazari/ai",
   "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately. Phase 12 P8 adds local-private provider account entitlement discovery; real account identities and snapshots are excluded from this public repository.",
   "tracks": [
@@ -911,11 +911,12 @@
         {
           "id": "X5",
           "title": "OpenMontage pipeline adapter, tool discovery, and checkpoint mapping",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "X3",
             "X4"
-          ]
+          ],
+          "evidence": "offline dry-run contracts merged PR #333; live pilot open (X6)"
         },
         {
           "id": "X6",
@@ -1064,19 +1065,21 @@
         {
           "id": "N5",
           "title": "Job evaluation and tailored application preparation",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "N3",
             "N4"
-          ]
+          ],
+          "evidence": "offline contracts merged PR #335; live evidence open"
         },
         {
           "id": "N6",
           "title": "Application CRM, interview feedback, and analytics",
-          "state": "planned",
+          "state": "in_progress",
           "depends_on": [
             "N5"
-          ]
+          ],
+          "evidence": "offline contracts merged PR #335; live evidence open"
         }
       ]
     },
@@ -1319,20 +1322,22 @@
         {
           "id": "V8",
           "title": "Job discovery, deduplication, fit scoring, and company research",
-          "state": "planned",
+          "state": "in_progress",
           "phase": "10.3",
           "depends_on": [
             "V7"
-          ]
+          ],
+          "evidence": "offline contracts merged PR #336; live evidence open"
         },
         {
           "id": "V9",
           "title": "Application pipeline, CV tailoring, and interview preparation",
-          "state": "planned",
+          "state": "in_progress",
           "phase": "10.3",
           "depends_on": [
             "V8"
-          ]
+          ],
+          "evidence": "offline contracts merged PR #336; live evidence open"
         },
         {
           "id": "V10",
@@ -1357,11 +1362,12 @@
         {
           "id": "V12",
           "title": "Consent-aware follow-up and relationship maintenance",
-          "state": "planned",
+          "state": "in_progress",
           "phase": "10.4",
           "depends_on": [
             "V11"
-          ]
+          ],
+          "evidence": "offline contracts merged PR #334; live evidence open"
         },
         {
           "id": "V13",
@@ -1386,32 +1392,35 @@
         {
           "id": "V15",
           "title": "Weekly social activity planning and experience journal",
-          "state": "planned",
+          "state": "in_progress",
           "phase": "10.5",
           "depends_on": [
             "V14"
-          ]
+          ],
+          "evidence": "offline contracts merged PR #334; live evidence open"
         },
         {
           "id": "V16",
           "title": "Visibility, relationship, career, and participation metrics",
-          "state": "planned",
+          "state": "in_progress",
           "phase": "10.6",
           "depends_on": [
             "V5",
             "V9",
             "V12",
             "V15"
-          ]
+          ],
+          "evidence": "offline contracts merged PR #334; live evidence open"
         },
         {
           "id": "V17",
           "title": "Unified opportunity inbox and weekly intelligence report",
-          "state": "planned",
+          "state": "in_progress",
           "phase": "10.6",
           "depends_on": [
             "V16"
-          ]
+          ],
+          "evidence": "offline contracts merged PR #334; live evidence open"
         },
         {
           "id": "V18",
@@ -1686,9 +1695,9 @@
   ],
   "state_counts": {
     "merged": 51,
-    "in_progress": 72,
-    "planned": 47,
-    "complete": 3,
-    "draft_pr": 5
+    "draft_pr": 5,
+    "in_progress": 81,
+    "planned": 38,
+    "complete": 3
   }
 }
