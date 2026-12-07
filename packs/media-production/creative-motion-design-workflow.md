@@ -68,6 +68,48 @@ Output: a reviewable, frame-accurate edit decision list (EDL) plus a rendered dr
 6. **Build the EDL:** choose source in/out points that show the action clearly, avoid cutting before the action resolves, prevent accidental jump cuts, and maintain continuity. Use b-roll or reaction shots when no direct match exists, and mark unmatched events rather than inventing footage. Support repeated actions without reusing the same shot excessively.
 7. **Review and render:** present the event timeline, candidate matches, confidence, and unresolved events before a full render when uncertainty or rights impact is material. Render a low-cost draft, inspect synchronization around each event, then complete the normal technical, visual, audio, caption, and rights review.
 
+#### Action, event, and visual-emphasis patterns
+
+Use the following as a practical recognition and editing vocabulary, not as a requirement to cut on every detected word. Match the visual detail to the exact meaning, then choose framing, crop, zoom, or transition that makes the moment readable.
+
+| Audio meaning / event | Preferred footage or visual treatment | Editing emphasis |
+|---|---|---|
+| Eyes, eye contact, "look at me", seeing, watching | Character's eyes or gaze direction; show the subject being watched when context requires it | Gradual or brief punch-in to the eyes; hold long enough to read the gaze |
+| "Close your eyes", blinking, winking | Clear eye close-up with the actual movement | Tight crop; align the blink/wink to the spoken or sung cue |
+| Tears, crying, "don't cry" | Eyes welling, tear rolling, wiping tears, or a truthful reaction shot | Close-up on eyes/cheeks; avoid using a crying shot for a negated or figurative phrase |
+| Smile, laugh, grin, smirk | Face showing the specific expression; include the reaction of the other person when relevant | Push in on the expression, then optionally cut to the listener's reaction |
+| Lips, mouth, whispering, speaking, singing | Mouth/lips moving in sync, or the speaker's full face if lip detail is unnecessary | Close-up only when the words emphasize lips/mouth; preserve lip-sync |
+| Kiss, kissing, almost kissing | The actual kiss, approach, hesitation, or reaction as specified by the words | Use a close-up for the kiss or a two-shot for the approach; distinguish kiss from hug |
+| Looking back, turning around, noticing someone | Character's head/eyes turning and the object/person noticed | Follow the turn or cut to the point-of-view/reveal shot |
+| Thinking, remembering, realizing, understanding | Facial reaction, thoughtful pause, relevant memory/flashback footage if available | Slow push-in or brief hold; use flashback only when chronology/context supports it |
+| Fear, surprise, shock, confusion | The matching facial expression and/or physical reaction | Emphasize face, then show what caused the reaction if known |
+| Anger, frustration, determination | Expression, clenched jaw/fists, posture, or relevant action | Tighter framing or controlled push-in; avoid substituting generic aggression |
+| Speaking to someone, calling, shouting, whispering | Correct speaker and, when possible, the listener's reaction | Keep speaker identity and lip-sync clear; use reaction cutaways without losing who is speaking |
+| Listening, hearing, silence, ignoring | Listener's face/body language; distinguish attentive listening from deliberate ignoring | Hold on the listener; do not show the speaker for the entire line by default |
+| Pointing, touching, holding, grabbing, releasing | Correct hand/object interaction and its result | Insert close-up of hands/object when the action is important |
+| Writing, drawing, typing, reading, showing | Visible action on the page, screen, or object; use an over-shoulder/detail shot | Cut to the relevant detail; do not invent readable text or UI |
+| Walking, running, chasing, escaping | Correct person moving in the stated direction and spatial context | Match movement direction across cuts; use wider framing when geography matters |
+| Falling, jumping, standing up, sitting down | The actual body movement and its completion | Keep enough lead-in and follow-through to show the full action |
+| Hitting, punching, kicking, slapping, blocking, dodging | Correct action and recipient; distinguish contact from a miss or block | Show the action clearly without implying a different person or outcome |
+| Hugging, comforting, pushing away, rejecting | Correct interaction and each participant's response | Prefer a two-shot for relationship context, then reaction close-up |
+| Opening/closing, entering/leaving, arriving/departing | Door/object movement and the correct person crossing the threshold | Match the action's completion and preserve screen direction |
+| Picking up, dropping, throwing, catching, breaking | Object before and after the action, with the responsible participant where visible | Insert an object close-up or impact shot; do not imply damage if none occurs |
+| Driving, stopping, crashing, turning | Correct vehicle movement and event outcome | Establish direction/location; distinguish a near miss from a collision |
+| Fire, rain, wind, snow, sunrise, night, storm | Matching environmental footage and the relevant change | Use an establishing shot or detail insert; align a visible change to the audio cue |
+| City, room, street, home, nature, distance, travel | Matching location, scale, and atmosphere | Establish geography before close details; avoid unrelated stock imagery |
+| Time passing, day/night change, seasons, aging | A real time transition, clock/calendar detail, or sequential environment shots | Use a purposeful transition or time-lapse; do not imply a specific date without evidence |
+| Music beat, drop, silence, pause, crescendo | Beat/onset, musical section, or intentional visual stillness | Cut/transition on a strong beat when it supports the edit; use silence/pause for a hold or restrained cut |
+| "This is important", "remember", repeated phrase | Relevant subject/detail from the surrounding context | Brief emphasis zoom, crop, title, or return shot; avoid repetitive zooms on every repeated word |
+
+**Face and detail emphasis rules**
+- When the audio explicitly mentions eyes, gaze, looking, blinking, or tears, prefer a shot where the eyes are visible and use a controlled punch-in to the eyes/face if the source resolution and composition allow it. Do not zoom into a random face if the footage does not establish that it is the person being discussed.
+- When the audio mentions a facial feature or expression, frame that feature only as tightly as needed; keep enough surrounding context to preserve identity within the scene and emotional meaning.
+- Use a smooth digital zoom only when it does not expose insufficient resolution, excessive compression, or distracting camera shake. Prefer an existing close-up when available.
+- Anchor zoom start, peak, and release to the phrase/action timing. Avoid abrupt, repeated zooms unless the music/style intentionally calls for them.
+- Use a point-of-view shot or reverse shot when the words describe looking at, noticing, or reacting to someone; the target of the gaze may be as important as the eyes themselves.
+- For speech, do not automatically zoom to the mouth. Use mouth/lip close-ups only when the words emphasize lips, whispering, singing, or visible speech synchronization; otherwise prioritize expression and conversational context.
+- A visual emphasis is a framing choice, not proof of semantic match. Never use a zoom to make an unrelated or ambiguous shot appear to match the narration.
+
 #### Event and match contract
 
 A normalized event should include:
