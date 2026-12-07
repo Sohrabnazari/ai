@@ -28,7 +28,7 @@ Read `video-editing-taxonomy.json` and `video-editing-category-playbooks.md`. Th
 - `video-editing-taxonomy.json` — canonical content/style/delivery catalog.
 - `video-edit-request.schema.json` and `video-edit-request.example.json` — project brief schema and starter example.
 - `video-edit-profile.schema.json` and `video-edit-profile.example.json` — reference-derived style profile.
-- `video-edit-list.schema.json` — deterministic edit decision list contract.
+- `video-edit-list.schema.json` and `video-edit-list.example.json` — deterministic edit decision list contract and example.
 - `video-edit-replication-workflow.md` — reference reverse-engineering workflow.
 - `implementation-roadmap.md` — implementation status and remaining integration phases.
 - `runtime/README.md` — Video Workbench commands and support boundary.
