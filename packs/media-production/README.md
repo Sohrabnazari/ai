@@ -32,7 +32,7 @@ The pack stages documentation and templates only. It does not install applicatio
 - [Tool/license assessment](provider-assessment.md)
 - [Six-phase roadmap](roadmap.md)
 - [Ahriman pilot](pilot-brief.md)
-- [Creative motion-design and code-based video workflow](creative-motion-design-workflow.md)
+- [Creative motion-design and code-based video workflow](creative-motion-design-workflow.md) — includes audio-to-action semantic alignment for narration/song-driven edits.
 
 ## Safety
 - Verify licenses independently for application code, model weights, voices, fonts, footage, music, and generated assets.
