@@ -7,7 +7,7 @@ description: Inspect video footage through verified visual sampling, plan cinema
 
 Use this skill when an agent must inspect an existing video, understand its visual content, recommend or perform edits, or turn a reference video into reusable editing guidelines. It is provider-neutral: Claude, Codex, Gemini, Cursor, Grok, and other agents must use only capabilities actually available in their current runtime.
 
-When the task is to reproduce a reference video's editing style on different footage, continue with the `video-edit-replication` skill after completing reference and target inspection.
+When footage category or editing style is unknown, run `video-edit-classifier` after collecting evidence. When the task is to reproduce a reference video's editing style on different footage, continue with `video-edit-replication` after completing reference and target inspection.
 
 ## 1. Capability preflight — never pretend to see or edit
 
@@ -54,6 +54,23 @@ The visual review report must include:
 - Frame timestamps, sampling strategy, and coverage gaps.
 - Scene/shot inventory and evidence references.
 - Observations, inferences, confidence, and unresolved questions separated.
+
+## 3.1 Video Workbench runtime
+
+When Node.js 22+ and FFmpeg/ffprobe are available, use the installed pack runtime instead of inventing one-off shell commands:
+
+```bash
+node .ai/vendor/packs/video-editing/runtime/video-workbench.mjs probe --workspace . --input media/source.mp4 --json-out .ai/media/source-probe.json
+node .ai/vendor/packs/video-editing/runtime/video-workbench.mjs sample --workspace . --input media/source.mp4 --out-dir .ai/media/source-frames --interval 1 --max-frames 48
+node .ai/vendor/packs/video-editing/runtime/video-workbench.mjs scenes --workspace . --input media/source.mp4 --threshold 0.35 --json-out .ai/media/source-scenes.json
+node .ai/vendor/packs/video-editing/runtime/video-workbench.mjs extract-audio --workspace . --input media/source.mp4 --output .ai/media/source-audio.wav
+```
+
+- Probe records stream metadata and source SHA-256.
+- Sample creates timestamp-indexed frames and a contact sheet. Sampling timestamps are targets, not proof of continuous inspection.
+- Scene detection is a heuristic; validate boundaries and add denser sampling around fast action.
+- Audio extraction does not transcribe or identify speakers. Use an approved transcription/audio provider separately if needed.
+- Keep generated frames, audio, reports and private media inside the project workspace.
 
 ## 4. Analyze the edit, not just the footage
 
