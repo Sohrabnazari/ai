@@ -11,59 +11,17 @@
       "video-edit-replication"
     ]
   },
-  "providers": [
-    "claude",
-    "codex",
-    "cursor",
-    "gemini",
-    "grok"
-  ],
+  "providers": ["claude", "codex", "cursor", "gemini", "grok"],
   "install": "python3 installer/manage.py install /path video-editing --apply",
   "files": [
-    {
-      "source": "README.md",
-      "destination": ".ai/vendor/packs/video-editing/README.md",
-      "strategy": "replace-if-unmodified"
-    },
-    {
-      "source": "timeline-workflow.md",
-      "destination": ".ai/vendor/packs/video-editing/timeline-workflow.md",
-      "strategy": "replace-if-unmodified"
-    },
-    {
-      "source": "captions-subtitles-qa.md",
-      "destination": ".ai/vendor/packs/video-editing/captions-subtitles-qa.md",
-      "strategy": "replace-if-unmodified"
-    },
-    {
-      "source": "colour-checklist.md",
-      "destination": ".ai/vendor/packs/video-editing/colour-checklist.md",
-      "strategy": "replace-if-unmodified"
-    },
-    {
-      "source": "delivery-checklist.md",
-      "destination": ".ai/vendor/packs/video-editing/delivery-checklist.md",
-      "strategy": "replace-if-unmodified"
-    },
-    {
-      "source": "video-observation-and-editing.md",
-      "destination": ".ai/vendor/packs/video-editing/video-observation-and-editing.md",
-      "strategy": "replace-if-unmodified"
-    },
-    {
-      "source": "video-edit-replication-workflow.md",
-      "destination": ".ai/vendor/packs/video-editing/video-edit-replication-workflow.md",
-      "strategy": "replace-if-unmodified"
-    },
-    {
-      "source": "video-edit-profile.schema.json",
-      "destination": ".ai/vendor/packs/video-editing/video-edit-profile.schema.json",
-      "strategy": "replace-if-unmodified"
-    },
-    {
-      "source": "video-edit-profile.example.json",
-      "destination": ".ai/config/video-edit-profile.json",
-      "strategy": "replace-if-unmodified"
-    }
+    {"source":"README.md","destination":".ai/vendor/packs/video-editing/README.md","strategy":"replace-if-unmodified"},
+    {"source":"timeline-workflow.md","destination":".ai/vendor/packs/video-editing/timeline-workflow.md","strategy":"replace-if-unmodified"},
+    {"source":"captions-subtitles-qa.md","destination":".ai/vendor/packs/video-editing/captions-subtitles-qa.md","strategy":"replace-if-unmodified"},
+    {"source":"colour-checklist.md","destination":".ai/vendor/packs/video-editing/colour-checklist.md","strategy":"replace-if-unmodified"},
+    {"source":"delivery-checklist.md","destination":".ai/vendor/packs/video-editing/delivery-checklist.md","strategy":"replace-if-unmodified"},
+    {"source":"video-observation-and-editing.md","destination":".ai/vendor/packs/video-editing/video-observation-and-editing.md","strategy":"replace-if-unmodified"},
+    {"source":"video-edit-replication-workflow.md","destination":".ai/vendor/packs/video-editing/video-edit-replication-workflow.md","strategy":"replace-if-unmodified"},
+    {"source":"video-edit-profile.schema.json","destination":".ai/vendor/packs/video-editing/video-edit-profile.schema.json","strategy":"replace-if-unmodified"},
+    {"source":"video-edit-profile.example.json","destination":".ai/vendor/packs/video-editing/video-edit-profile.example.json","strategy":"replace-if-unmodified"}
   ]
 }
