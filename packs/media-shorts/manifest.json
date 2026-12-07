@@ -52,6 +52,11 @@
       "source": "templates/posting-calendar.md",
       "destination": ".ai/vendor/packs/media-shorts/templates/posting-calendar.md",
       "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "gaming-content-patterns.md",
+      "destination": ".ai/vendor/packs/media-shorts/gaming-content-patterns.md",
+      "strategy": "replace-if-unmodified"
     }
   ]
 }
