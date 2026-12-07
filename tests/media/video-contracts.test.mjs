@@ -7,6 +7,7 @@ const taxonomy = await load("packs/video-editing/video-editing-taxonomy.json");
 const requestSchema = await load("packs/video-editing/video-edit-request.schema.json");
 const request = await load("packs/video-editing/video-edit-request.example.json");
 const edlSchema = await load("packs/video-editing/video-edit-list.schema.json");
+const edlExample = await load("packs/video-editing/video-edit-list.example.json");
 const profileSchema = await load("packs/video-editing/video-edit-profile.schema.json");
 const profile = await load("packs/video-editing/video-edit-profile.example.json");
 const manifest = await load("packs/video-editing/manifest.json");
@@ -32,6 +33,14 @@ for (const id of request.editing.style_profiles) assert.ok(styleIds.has(id), "un
 assert.ok(request.content.classification_confidence >= 0 && request.content.classification_confidence <= 1);
 assert.equal(requestSchema.properties.content.required.includes("primary"), true);
 assert.equal(edlSchema.properties.segments.items.properties.transition.enum.includes("cut"), true);
+assert.ok(edlExample.segments.length > 0);
+for (const segment of edlExample.segments) {
+  assert.ok(segment.end_seconds > segment.start_seconds);
+  assert.ok(segment.speed >= 0.5 && segment.speed <= 2);
+  if (segment.effects?.zoom) assert.ok(segment.effects.zoom.factor >= 1 && segment.effects.zoom.factor <= 1.5);
+  if (segment.effects?.shake) assert.ok(segment.effects.shake.amplitude_px <= 20 && segment.effects.shake.frequency_hz <= 30);
+  if (segment.effects?.flash) assert.ok(segment.effects.flash.opacity >= 0 && segment.effects.flash.opacity <= 1);
+}
 assert.equal(profile.schema_version, "1.0.0");
 assert.equal(profileSchema.properties.schema_version.const, profile.schema_version);
 
@@ -55,5 +64,5 @@ console.log(JSON.stringify({
   categories: categories.length,
   styles: styles.length,
   deliveryFormats: formats.length,
-  validated: ["taxonomy IDs and references", "categorized request example", "edit profile schema/example", "EDL schema", "pack manifest assets and dependencies", "skill registry"]
+  validated: ["taxonomy IDs and references", "categorized request example", "edit profile schema/example", "EDL schema/example and bounded effects", "pack manifest assets and dependencies", "skill registry"]
 }, null, 2));
