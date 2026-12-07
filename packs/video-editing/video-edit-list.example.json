@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "project": {
+    "id": "sample-highlight-cut",
+    "workspace": "."
+  },
+  "output": {
+    "path": "output/highlights.mp4",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "video_codec": "libx264",
+    "audio_codec": "aac"
+  },
+  "segments": [
+    {
+      "source": "media/gameplay.mp4",
+      "start_seconds": 18.2,
+      "end_seconds": 22.8,
+      "speed": 1.0,
+      "transition": "cut",
+      "crop": {
+        "x": 0.15,
+        "y": 0.0,
+        "width": 0.7,
+        "height": 1.0
+      }
+    },
+    {
+      "source": "media/gameplay.mp4",
+      "start_seconds": 64.0,
+      "end_seconds": 68.5,
+      "speed": 0.75,
+      "transition": "cut"
+    }
+  ]
+}
