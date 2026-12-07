@@ -5,7 +5,7 @@ description: Plan short-form vertical video for YouTube Shorts, Instagram Reels 
 
 # Media shorts
 
-Read the installed `media-shorts` pack (`platform-specs.md`, templates, `analytics-review.md`) before planning.
+Read the installed `media-shorts` pack (`platform-specs.md`, templates, `analytics-review.md`) before planning. For gaming YouTube concepts, titles, thumbnails and scripts, also load `gaming-content-strategy`; it uses the pack's `gaming-content-patterns.md` evidence and delegates editing/rendering to the existing specialist skills.
 
 1. Confirm platforms, audience, objective and cadence. Re-check platform limits against the current official help page; record the date.
 2. Write the hook first (`templates/hook.md`): promise inside 2 seconds, readable with sound off.
