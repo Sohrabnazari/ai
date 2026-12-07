@@ -85,13 +85,13 @@
           "id": "B1",
           "title": "Domain taxonomy and source-of-truth policy",
           "state": "in_progress",
-          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
+          "evidence": "merged PR #13; kept open pending live evidence"
         },
         {
           "id": "B2",
           "title": "Knowledge metadata and provenance schema",
           "state": "in_progress",
-          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
+          "evidence": "merged PR #13; kept open pending live evidence"
         },
         {
           "id": "B3",
@@ -139,19 +139,19 @@
           "id": "E1",
           "title": "Project and initiative registry",
           "state": "in_progress",
-          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
+          "evidence": "merged PR #13; kept open pending live evidence"
         },
         {
           "id": "E2",
           "title": "Task and dependency state machine",
           "state": "in_progress",
-          "evidence": "feat/ai-native-engineering-roadmap-2026-11"
+          "evidence": "merged PR #13; kept open pending live evidence"
         },
         {
           "id": "E3",
           "title": "Ownership claims and concurrency scheduler",
           "state": "in_progress",
-          "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
+          "evidence": "merged PR #19; kept open pending live evidence"
         },
         {
           "id": "E4",
@@ -198,7 +198,7 @@
           "id": "H0",
           "title": "Provider execution and worker isolation spikes",
           "state": "in_progress",
-          "evidence": "feat/ai-native-platform-phase-9-knowledge-concurrency-h0-2026-11-29"
+          "evidence": "merged PR #19; kept open pending live evidence"
         },
         {
           "id": "H1",
@@ -338,49 +338,49 @@
           "id": "K1",
           "title": "Agent definition schema and versioned registry",
           "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+          "evidence": "merged PR #48; kept open pending live evidence"
         },
         {
           "id": "K2",
           "title": "Specialist profiles, anti-jobs, and permission contracts",
           "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+          "evidence": "merged PR #48; kept open pending live evidence"
         },
         {
           "id": "K3",
           "title": "Context manifest and compilation policy",
           "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+          "evidence": "merged PR #48; kept open pending live evidence"
         },
         {
           "id": "K4",
           "title": "Delegation DAG and workflow contract",
           "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+          "evidence": "merged PR #48; kept open pending live evidence"
         },
         {
           "id": "K5",
           "title": "Provider/runtime compatibility matrix",
           "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+          "evidence": "merged PR #48; kept open pending live evidence"
         },
         {
           "id": "K6",
           "title": "Engineering OS approval integration contract",
           "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+          "evidence": "merged PR #48; kept open pending live evidence"
         },
         {
           "id": "K7",
           "title": "Usage, audit, and operations metrics contract",
           "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+          "evidence": "merged PR #48; kept open pending live evidence"
         },
         {
           "id": "K8",
           "title": "Agent/workflow templates and evaluation contract",
           "state": "in_progress",
-          "evidence": "feat/phase-10-agent-intelligence-2026-11-29"
+          "evidence": "merged PR #48; kept open pending live evidence"
         },
         {
           "id": "W9",
@@ -403,43 +403,43 @@
           "id": "I1",
           "title": "Claude subscription-only execution and billing boundary",
           "state": "in_progress",
-          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+          "evidence": "merged PR #37; kept open pending live evidence"
         },
         {
           "id": "I2",
           "title": "Runtime-discovered Claude Code model capability registry",
           "state": "in_progress",
-          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+          "evidence": "merged PR #37; kept open pending live evidence"
         },
         {
           "id": "I3",
           "title": "Task intelligence, complexity/risk scoring, and skill matching",
           "state": "in_progress",
-          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+          "evidence": "merged PR #37; kept open pending live evidence"
         },
         {
           "id": "I4",
           "title": "Capability-based model routing and evidence-based escalation",
           "state": "in_progress",
-          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+          "evidence": "merged PR #37; kept open pending live evidence"
         },
         {
           "id": "I5",
           "title": "Bounded agent orchestration, worktree ownership, and approvals",
           "state": "in_progress",
-          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+          "evidence": "merged PR #37; kept open pending live evidence"
         },
         {
           "id": "I6",
           "title": "Usage telemetry, efficiency metrics, and operator reporting",
           "state": "in_progress",
-          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+          "evidence": "merged PR #37; kept open pending live evidence"
         },
         {
           "id": "I7",
           "title": "Golden-task evaluation, feedback, and versioned policy governance",
           "state": "in_progress",
-          "evidence": "feat/claude-ultra-orchestration-efficiency-phase-11-2026-11-29"
+          "evidence": "merged PR #37; kept open pending live evidence"
         }
       ]
     },
@@ -451,19 +451,19 @@
           "id": "P1",
           "title": "Versioned machine profile contract and Claude Max preset",
           "state": "in_progress",
-          "evidence": "feat/portable-claude-max-machine-kit-2026-11-29"
+          "evidence": "merged PR #57; kept open pending live evidence"
         },
         {
           "id": "P2",
           "title": "Machine detection and prerequisite doctor",
           "state": "in_progress",
-          "evidence": "feat/portable-claude-max-machine-kit-2026-11-29"
+          "evidence": "merged PR #57; kept open pending live evidence"
         },
         {
           "id": "P3",
           "title": "Credential-safe profile export/import with integrity checks",
           "state": "in_progress",
-          "evidence": "feat/portable-claude-max-machine-kit-2026-11-29"
+          "evidence": "merged PR #57; kept open pending live evidence"
         },
         {
           "id": "P4",
@@ -473,7 +473,7 @@
             "P1",
             "P2"
           ],
-          "evidence": "feat/phase-12-cross-platform-claude-bootstrap-2026-11-29"
+          "evidence": "merged PR #60; kept open pending live evidence"
         },
         {
           "id": "P5",
@@ -503,7 +503,7 @@
             "P5",
             "P6"
           ],
-          "evidence": "feat/phase-12-p7-usage-aware-recovery-2026-11-29"
+          "evidence": "merged PR #81; kept open pending live evidence"
         },
         {
           "id": "P8",
@@ -525,7 +525,7 @@
             "P8",
             "P7"
           ],
-          "evidence": "feat/phase-12-p9-dispatch-evaluator-canonical-2026-11-29"
+          "evidence": "merged PR #128; kept open pending live evidence"
         }
       ]
     },
@@ -584,25 +584,25 @@
           "id": "R26",
           "title": "Routing architecture and policy contract",
           "state": "in_progress",
-          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
+          "evidence": "merged PR #43; kept open pending live evidence"
         },
         {
           "id": "R27",
           "title": "Model capability and route registry",
           "state": "in_progress",
-          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
+          "evidence": "merged PR #43; kept open pending live evidence"
         },
         {
           "id": "R28",
           "title": "Scope-aware skill discovery and selection contract",
           "state": "in_progress",
-          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
+          "evidence": "merged PR #43; kept open pending live evidence"
         },
         {
           "id": "R29",
           "title": "Routing decision and usage telemetry contracts",
           "state": "in_progress",
-          "evidence": "feat/model-skill-routing-observability-phase-11-2026-11-29"
+          "evidence": "merged PR #43; kept open pending live evidence"
         },
         {
           "id": "R30",
@@ -616,7 +616,7 @@
             "G7",
             "I7"
           ],
-          "evidence": "feat/model-skill-routing-evaluation-phase-11-2026-11-29"
+          "evidence": "merged PR #64; kept open pending live evidence"
         },
         {
           "id": "R31",
@@ -730,7 +730,7 @@
           "id": "R18",
           "title": "Provider adapter, routing policy, usage, and handoff contracts",
           "state": "in_progress",
-          "evidence": "feat/phase-11-adaptive-provider-routing-2026-11-29",
+          "evidence": "merged PR #50; kept open pending live evidence",
           "depends_on": [
             "H0",
             "G6",
@@ -830,13 +830,13 @@
           "id": "C6",
           "title": "Historical usage baseline and routing requirements",
           "state": "in_progress",
-          "evidence": "feat/cost-aware-model-routing-usage-ledger-2026-11-29"
+          "evidence": "merged PR #26; kept open pending live evidence"
         },
         {
           "id": "C7",
           "title": "Normalized append-only usage-event and pricing contracts",
           "state": "in_progress",
-          "evidence": "feat/cost-aware-model-routing-usage-ledger-2026-11-29",
+          "evidence": "merged PR #26; kept open pending live evidence",
           "depends_on": [
             "C6"
           ]
@@ -845,7 +845,7 @@
           "id": "C8",
           "title": "Role-based model routing, escalation, and budget policy",
           "state": "in_progress",
-          "evidence": "feat/cost-aware-model-routing-usage-ledger-2026-11-29",
+          "evidence": "merged PR #26; kept open pending live evidence",
           "depends_on": [
             "C6",
             "C7"
@@ -938,13 +938,13 @@
           "id": "R1",
           "title": "AI employee and agent-team research",
           "state": "in_progress",
-          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29"
+          "evidence": "merged PR #54; kept open pending live evidence"
         },
         {
           "id": "R2",
           "title": "Agency architecture and privacy boundary",
           "state": "in_progress",
-          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "evidence": "merged PR #54; kept open pending live evidence",
           "depends_on": [
             "R1"
           ]
@@ -953,7 +953,7 @@
           "id": "R3",
           "title": "Specialist roles and publishing policy",
           "state": "in_progress",
-          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "evidence": "merged PR #54; kept open pending live evidence",
           "depends_on": [
             "R2"
           ]
@@ -962,7 +962,7 @@
           "id": "R4",
           "title": "Profile, content, and community workflows",
           "state": "in_progress",
-          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "evidence": "merged PR #54; kept open pending live evidence",
           "depends_on": [
             "R3"
           ]
@@ -971,7 +971,7 @@
           "id": "R5",
           "title": "Task board and ticket templates",
           "state": "in_progress",
-          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "evidence": "merged PR #54; kept open pending live evidence",
           "depends_on": [
             "R4"
           ]
@@ -980,7 +980,7 @@
           "id": "R6",
           "title": "Social content and profile audit contracts",
           "state": "in_progress",
-          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "evidence": "merged PR #54; kept open pending live evidence",
           "depends_on": [
             "R5"
           ]
@@ -989,7 +989,7 @@
           "id": "R7",
           "title": "Pack registration, installer, and CI validation",
           "state": "in_progress",
-          "evidence": "feat/phase-10-personal-visibility-agency-2026-11-29",
+          "evidence": "merged PR #54; kept open pending live evidence",
           "depends_on": [
             "R6"
           ]
@@ -1006,7 +1006,7 @@
           "id": "R9",
           "title": "Evaluate employee runtimes and social publishing adapters",
           "state": "in_progress",
-          "evidence": "feat/phase-10-employee-publisher-adapter-evaluation-2026-11-29",
+          "evidence": "merged PR #82; kept open pending live evidence",
           "depends_on": [
             "R7"
           ]
@@ -1046,7 +1046,7 @@
             "B3",
             "B5"
           ],
-          "evidence": "feat/career-private-brain-c2-evidence-bank-2026-11-29"
+          "evidence": "merged PR #70; kept open pending live evidence"
         },
         {
           "id": "N3",
@@ -1447,13 +1447,13 @@
           "id": "A1",
           "title": "Provider-neutral agent registry and role contracts",
           "state": "in_progress",
-          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29"
+          "evidence": "merged PR #21; kept open pending live evidence"
         },
         {
           "id": "A2",
           "title": "Durable workflow definitions and dependency validation",
           "state": "in_progress",
-          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "evidence": "merged PR #21; kept open pending live evidence",
           "depends_on": [
             "A1"
           ]
@@ -1462,7 +1462,7 @@
           "id": "A3",
           "title": "Least-privilege tools, human gates, and action-bound approvals",
           "state": "in_progress",
-          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "evidence": "merged PR #21; kept open pending live evidence",
           "depends_on": [
             "A1",
             "A2"
@@ -1472,7 +1472,7 @@
           "id": "A4",
           "title": "Agent/workflow fixtures and governance regression validation",
           "state": "in_progress",
-          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "evidence": "merged PR #21; kept open pending live evidence",
           "depends_on": [
             "A2",
             "A3"
@@ -1488,13 +1488,13 @@
           "id": "L1",
           "title": "Learning journey and module schema",
           "state": "in_progress",
-          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29"
+          "evidence": "merged PR #21; kept open pending live evidence"
         },
         {
           "id": "L2",
           "title": "Goal-to-curriculum workflow and prerequisite sequencing",
           "state": "in_progress",
-          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "evidence": "merged PR #21; kept open pending live evidence",
           "depends_on": [
             "A2",
             "L1"
@@ -1504,7 +1504,7 @@
           "id": "L3",
           "title": "Exercises, assessment rubrics, and evidence-backed progress",
           "state": "in_progress",
-          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "evidence": "merged PR #21; kept open pending live evidence",
           "depends_on": [
             "L1",
             "L2"
@@ -1514,7 +1514,7 @@
           "id": "L4",
           "title": "Learning workflow fixtures and validation",
           "state": "in_progress",
-          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "evidence": "merged PR #21; kept open pending live evidence",
           "depends_on": [
             "L3",
             "A4"
@@ -1530,13 +1530,13 @@
           "id": "C1",
           "title": "Source-grounded content brief and claim schema",
           "state": "in_progress",
-          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29"
+          "evidence": "merged PR #21; kept open pending live evidence"
         },
         {
           "id": "C2",
           "title": "Multi-channel content generation workflow",
           "state": "in_progress",
-          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "evidence": "merged PR #21; kept open pending live evidence",
           "depends_on": [
             "A2",
             "C1"
@@ -1546,7 +1546,7 @@
           "id": "C3",
           "title": "Editorial, attribution, privacy, and license review gates",
           "state": "in_progress",
-          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "evidence": "merged PR #21; kept open pending live evidence",
           "depends_on": [
             "C2",
             "A3"
@@ -1556,7 +1556,7 @@
           "id": "C4",
           "title": "Revision-hash-bound publication approval and receipt",
           "state": "in_progress",
-          "evidence": "feat/phase-10-brain-agent-workforce-learning-content-2026-11-29",
+          "evidence": "merged PR #21; kept open pending live evidence",
           "depends_on": [
             "C3",
             "A4"
@@ -1572,13 +1572,13 @@
           "id": "T11",
           "title": "Sanitized local toolchain profile and schema",
           "state": "in_progress",
-          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29"
+          "evidence": "merged PR #29; kept open pending live evidence"
         },
         {
           "id": "T12",
           "title": "Deterministic instruction and configuration precedence",
           "state": "in_progress",
-          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "evidence": "merged PR #29; kept open pending live evidence",
           "depends_on": [
             "T11"
           ]
@@ -1587,7 +1587,7 @@
           "id": "T13",
           "title": "Task-relevant skill discovery and versioned registry contract",
           "state": "in_progress",
-          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "evidence": "merged PR #29; kept open pending live evidence",
           "depends_on": [
             "T11"
           ]
@@ -1596,7 +1596,7 @@
           "id": "T14",
           "title": "MCP inventory normalization and least-privilege grants",
           "state": "in_progress",
-          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "evidence": "merged PR #29; kept open pending live evidence",
           "depends_on": [
             "T11",
             "T12"
@@ -1606,7 +1606,7 @@
           "id": "T15",
           "title": "Claude/Grok account-slot routing and capability probe contract",
           "state": "in_progress",
-          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "evidence": "merged PR #29; kept open pending live evidence",
           "depends_on": [
             "T11",
             "T12"
@@ -1616,7 +1616,7 @@
           "id": "T16",
           "title": "Autonomy, approvals, worktree and observability policy",
           "state": "in_progress",
-          "evidence": "feat/personal-ai-toolchain-integration-phase-11-2026-11-29",
+          "evidence": "merged PR #29; kept open pending live evidence",
           "depends_on": [
             "T12",
             "T13",
@@ -1634,13 +1634,13 @@
           "id": "G1",
           "title": "Privacy-safe multi-provider subscription account inventory",
           "state": "in_progress",
-          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29"
+          "evidence": "merged PR #105; kept open pending live evidence"
         },
         {
           "id": "G2",
           "title": "Provider-defined premium tier discovery and provenance",
           "state": "in_progress",
-          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "evidence": "merged PR #105; kept open pending live evidence",
           "depends_on": [
             "G1"
           ]
@@ -1649,7 +1649,7 @@
           "id": "G3",
           "title": "Authoritative usage-window and reset observation",
           "state": "in_progress",
-          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "evidence": "merged PR #105; kept open pending live evidence",
           "depends_on": [
             "G1",
             "G2"
@@ -1659,7 +1659,7 @@
           "id": "G4",
           "title": "Runtime-tested per-account concurrency capability",
           "state": "in_progress",
-          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "evidence": "merged PR #105; kept open pending live evidence",
           "depends_on": [
             "G2"
           ]
@@ -1668,7 +1668,7 @@
           "id": "G5",
           "title": "Evidence-based account and aggregate capacity calculator",
           "state": "in_progress",
-          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "evidence": "merged PR #105; kept open pending live evidence",
           "depends_on": [
             "G2",
             "G3",
@@ -1679,7 +1679,7 @@
           "id": "G6",
           "title": "Canary-gated scaling and explicit account assignment",
           "state": "in_progress",
-          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "evidence": "merged PR #105; kept open pending live evidence",
           "depends_on": [
             "G5"
           ]
@@ -1688,7 +1688,7 @@
           "id": "G7",
           "title": "Operator visibility, privacy validation and CI conformance",
           "state": "in_progress",
-          "evidence": "feat/phase-13-subscription-account-capacity-discovery-2026-11-29",
+          "evidence": "merged PR #105; kept open pending live evidence",
           "depends_on": [
             "G1",
             "G3",
