@@ -7,6 +7,8 @@ description: Inspect video footage through verified visual sampling, plan cinema
 
 Use this skill when an agent must inspect an existing video, understand its visual content, recommend or perform edits, or turn a reference video into reusable editing guidelines. It is provider-neutral: Claude, Codex, Gemini, Cursor, Grok, and other agents must use only capabilities actually available in their current runtime.
 
+When the task is to reproduce a reference video's editing style on different footage, continue with the `video-edit-replication` skill after completing reference and target inspection.
+
 ## 1. Capability preflight — never pretend to see or edit
 
 Before analysis, identify the available input and execution capabilities:
@@ -63,33 +65,17 @@ For each shot, identify:
 - Composition: subject placement, negative space, foreground/background, eyeline, headroom, lead room.
 - Visual quality: focus, exposure, motion blur, stability, occlusion, compression, and usable handles.
 - Narrative role: hook, setup, transition, build, reveal, climax, reaction, resolution, callback.
-- Emotional tone only when supported by context; distinguish visible expression from inferred internal emotion.
+- Emotional tone only when supported by contextual evidence.
 
-Do not confuse optical zoom, digital crop/scale, camera movement, and changes in focal length. Describe the actual technique or label it as an editorial simulation.
+## 5. Produce a reviewable edit plan
 
-## 5. Design the edit
+Create a frame-accurate EDL before execution. Include source in/out, timeline in/out, frame rate/time base, track, shot purpose, evidence timestamps, transitions, framing/movement, speed, audio/colour treatment, rights/consent, confidence and approval state.
 
-Create a reviewable edit decision list (EDL) or equivalent timeline plan before destructive changes. Each decision records:
-- Timeline in/out and source in/out (frame-accurate where possible).
-- Source asset and hash.
-- Shot purpose and visual evidence timestamps.
-- Action/event and audio anchor, if relevant.
-- Shot size, angle, movement, speed treatment, transition, colour and sound treatment.
-- Rationale, confidence, rights state, and approval status.
+Use a supported NLE/timeline interface for editable multi-track work. Use FFmpeg only for operations it can reliably perform. If no backend exists, provide an EDL/manual instructions and report **edit planned**, not **edit executed**.
 
-Choose edits for story clarity first, then rhythm and style. Use the video-observation-and-editing.md guideline in the installed video-editing pack. For narration/song action matching, also follow the Media Production pack's audio-to-action semantic alignment workflow.
+Ask for approval before destructive edits, paid generation, upload, publication, or operations outside the approved workspace.
 
-## 6. Execute through a verified editing backend
-
-1. Detect the actual installed editor, renderer, CLI, or API and its supported operations. Read its local help/docs and version.
-2. Prefer an existing NLE project or supported timeline format when the user expects editable tracks. Preserve track structure and source references.
-3. Use FFmpeg for supported deterministic operations (trim, concat, crop, scale, speed, filters, audio mix, transcode). Do not pretend FFmpeg alone provides a full nonlinear editing experience.
-4. Use argument arrays, fixed executable paths, validated options, bounded resource use, timeouts, cancellation, and isolated processing for untrusted media.
-5. Create a new project/output revision; never overwrite source media or a locked cut.
-6. If no editor/backend exists, stop at the EDL and provide exact manual steps rather than claiming the edit was performed.
-7. Ask for approval before destructive edits, paid generation, upload, publication, or operations outside the approved workspace.
-
-## 7. Cinematic editing guidelines
+## 6. Cinematic editing guidelines
 
 Apply effects only when they improve meaning, continuity, or emotional impact:
 
@@ -107,7 +93,7 @@ Apply effects only when they improve meaning, continuity, or emotional impact:
 
 Avoid effect stacking. Every effect must have a stated purpose and be reviewable.
 
-## 8. Review, render, and verify
+## 7. Review, render, and verify
 
 - Render a low-cost preview first; inspect scene boundaries and high-risk action/audio anchors.
 - Watch the full rendered output when playback capability exists. If only sampled frames can be checked, say so and record coverage.
@@ -117,9 +103,10 @@ Avoid effect stacking. Every effect must have a stated purpose and be reviewable
 - Record tool/model versions, commands or operations, source/output hashes, logs, warnings, and human decisions.
 - Keep a rollback path to the previous project revision and never replace source media.
 
-## 9. Learn and document reusable editing skills
+## 8. Learn and document reusable editing skills
 
 After a completed and reviewed edit:
+
 1. Capture the brief, observed footage patterns, decisions, rejected alternatives, and timestamped feedback.
 2. Separate reusable technique from project-specific brand settings, personal data, and licensed assets.
 3. Turn reusable techniques into concise guidelines with: when to use, when not to use, prerequisites, steps, examples, failure modes, and verification.
