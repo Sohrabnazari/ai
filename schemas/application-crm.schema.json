@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/application-crm.schema.json",
+  "title": "Application CRM records, interview feedback and derived analytics (N6)",
+  "description": "Offline, synthetic. Any state after prospect needs a human actor. The summary is derived data: tools/application_crm.py recomputes it from the records and refuses a disagreeing one. Transition legality and recomputation are enforced by the tool, not by this schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "synthetic", "live_evidence", "applications"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "synthetic": {"const": true},
+    "live_evidence": {"const": false},
+    "applications": {"type": "array", "items": {"$ref": "#/$defs/application"}},
+    "summary": {"$ref": "#/$defs/summary"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,62}$"},
+    "state": {"enum": ["prospect", "applied_by_human", "screening", "interview", "offer", "rejected", "withdrawn"]},
+    "actor": {
+      "type": "object", "additionalProperties": false, "required": ["type", "id"],
+      "properties": {"type": {"enum": ["human", "tool"]}, "id": {"type": "string", "minLength": 1}}
+    },
+    "event": {
+      "type": "object", "additionalProperties": false, "required": ["seq", "from", "to", "at", "actor", "source"],
+      "properties": {
+        "seq": {"type": "integer", "minimum": 1},
+        "from": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/state"}]},
+        "to": {"$ref": "#/$defs/state"},
+        "at": {"type": "string"},
+        "actor": {"$ref": "#/$defs/actor"},
+        "source": {"type": "string", "minLength": 1}
+      }
+    },
+    "feedback": {
+      "type": "object", "additionalProperties": false, "required": ["feedback_id", "date", "stage", "source", "summary"],
+      "properties": {
+        "feedback_id": {"$ref": "#/$defs/id"},
+        "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+        "stage": {"enum": ["screening", "interview", "offer"]},
+        "source": {
+          "type": "object", "additionalProperties": false, "required": ["kind", "ref"],
+          "properties": {"kind": {"enum": ["candidate_notes", "recruiter_message", "interviewer_message", "transcript_excerpt", "synthetic_fixture"]}, "ref": {"type": "string", "minLength": 1}}
+        },
+        "summary": {"type": "string", "minLength": 1}
+      }
+    },
+    "application": {
+      "type": "object", "additionalProperties": false,
+      "required": ["application_id", "job_id", "company", "role_title", "state", "history", "interviews"],
+      "properties": {
+        "application_id": {"$ref": "#/$defs/id"},
+        "job_id": {"type": "string", "pattern": "^job_[0-9a-f]{16}$"},
+        "company": {"type": "string", "minLength": 1},
+        "role_title": {"type": "string", "minLength": 1},
+        "state": {"$ref": "#/$defs/state"},
+        "history": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/event"}},
+        "interviews": {"type": "array", "items": {"$ref": "#/$defs/feedback"}}
+      }
+    },
+    "summary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["application_count", "current_state_counts", "ever_reached_counts", "interview_feedback_count", "conversions"],
+      "properties": {
+        "application_count": {"type": "integer", "minimum": 0},
+        "current_state_counts": {"$ref": "#/$defs/counts"},
+        "ever_reached_counts": {"$ref": "#/$defs/counts"},
+        "interview_feedback_count": {"type": "integer", "minimum": 0},
+        "conversions": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["name", "from_stage", "to_stage", "numerator", "denominator", "rate", "status", "reason"],
+            "properties": {
+              "name": {"type": "string"}, "from_stage": {"$ref": "#/$defs/state"}, "to_stage": {"$ref": "#/$defs/state"},
+              "numerator": {"type": "integer", "minimum": 0}, "denominator": {"type": "integer", "minimum": 0},
+              "rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+              "status": {"enum": ["ok", "not_applicable"]},
+              "reason": {"type": ["string", "null"]}
+            },
+            "allOf": [{"if": {"properties": {"denominator": {"const": 0}}}, "then": {"properties": {"rate": {"type": "null"}, "status": {"const": "not_applicable"}}}}]
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": ["prospect", "applied_by_human", "screening", "interview", "offer", "rejected", "withdrawn"],
+      "propertyNames": {"enum": ["prospect", "applied_by_human", "screening", "interview", "offer", "rejected", "withdrawn"]},
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    }
+  }
+}

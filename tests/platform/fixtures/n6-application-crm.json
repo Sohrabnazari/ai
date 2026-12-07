@@ -1,0 +1,210 @@
+{
+  "applications": [
+    {
+      "application_id": "app-1",
+      "company": "Example Co",
+      "history": [
+        {
+          "actor": {
+            "id": "crm-tool",
+            "type": "tool"
+          },
+          "at": "2026-01-01T00:00:00Z",
+          "from": null,
+          "seq": 1,
+          "source": "job_discovery",
+          "to": "prospect"
+        },
+        {
+          "actor": {
+            "id": "synthetic-owner",
+            "type": "human"
+          },
+          "at": "2026-01-03T00:00:00Z",
+          "from": "prospect",
+          "seq": 2,
+          "source": "human_attestation",
+          "to": "applied_by_human"
+        },
+        {
+          "actor": {
+            "id": "synthetic-owner",
+            "type": "human"
+          },
+          "at": "2026-01-10T00:00:00Z",
+          "from": "applied_by_human",
+          "seq": 3,
+          "source": "human_attestation",
+          "to": "screening"
+        },
+        {
+          "actor": {
+            "id": "synthetic-owner",
+            "type": "human"
+          },
+          "at": "2026-01-17T00:00:00Z",
+          "from": "screening",
+          "seq": 4,
+          "source": "human_attestation",
+          "to": "interview"
+        }
+      ],
+      "interviews": [
+        {
+          "date": "2026-01-18",
+          "feedback_id": "fb-1",
+          "source": {
+            "kind": "synthetic_fixture",
+            "ref": "synthetic-note-1"
+          },
+          "stage": "interview",
+          "summary": "Synthetic feedback: structured round"
+        }
+      ],
+      "job_id": "job_ddac77e135326c79",
+      "role_title": "Platform Engineer",
+      "state": "interview"
+    },
+    {
+      "application_id": "app-2",
+      "company": "Other Co",
+      "history": [
+        {
+          "actor": {
+            "id": "crm-tool",
+            "type": "tool"
+          },
+          "at": "2026-01-02T00:00:00Z",
+          "from": null,
+          "seq": 1,
+          "source": "job_discovery",
+          "to": "prospect"
+        },
+        {
+          "actor": {
+            "id": "synthetic-owner",
+            "type": "human"
+          },
+          "at": "2026-01-04T00:00:00Z",
+          "from": "prospect",
+          "seq": 2,
+          "source": "human_attestation",
+          "to": "applied_by_human"
+        },
+        {
+          "actor": {
+            "id": "synthetic-owner",
+            "type": "human"
+          },
+          "at": "2026-01-20T00:00:00Z",
+          "from": "applied_by_human",
+          "seq": 3,
+          "source": "human_attestation",
+          "to": "rejected"
+        }
+      ],
+      "interviews": [],
+      "job_id": "job_bbbbbbbbbbbbbbbb",
+      "role_title": "Frontend Engineer",
+      "state": "rejected"
+    },
+    {
+      "application_id": "app-3",
+      "company": "Third Co",
+      "history": [
+        {
+          "actor": {
+            "id": "crm-tool",
+            "type": "tool"
+          },
+          "at": "2026-01-05T00:00:00Z",
+          "from": null,
+          "seq": 1,
+          "source": "job_discovery",
+          "to": "prospect"
+        }
+      ],
+      "interviews": [],
+      "job_id": "job_cccccccccccccccc",
+      "role_title": "Backend Engineer",
+      "state": "prospect"
+    }
+  ],
+  "live_evidence": false,
+  "schema_version": "1.0",
+  "summary": {
+    "application_count": 3,
+    "conversions": [
+      {
+        "denominator": 3,
+        "from_stage": "prospect",
+        "name": "prospect_to_applied",
+        "numerator": 2,
+        "rate": 0.6667,
+        "reason": null,
+        "status": "ok",
+        "to_stage": "applied_by_human"
+      },
+      {
+        "denominator": 2,
+        "from_stage": "applied_by_human",
+        "name": "applied_to_screening",
+        "numerator": 1,
+        "rate": 0.5,
+        "reason": null,
+        "status": "ok",
+        "to_stage": "screening"
+      },
+      {
+        "denominator": 1,
+        "from_stage": "screening",
+        "name": "screening_to_interview",
+        "numerator": 1,
+        "rate": 1.0,
+        "reason": null,
+        "status": "ok",
+        "to_stage": "interview"
+      },
+      {
+        "denominator": 1,
+        "from_stage": "interview",
+        "name": "interview_to_offer",
+        "numerator": 0,
+        "rate": 0.0,
+        "reason": null,
+        "status": "ok",
+        "to_stage": "offer"
+      },
+      {
+        "denominator": 2,
+        "from_stage": "applied_by_human",
+        "name": "applied_to_offer",
+        "numerator": 0,
+        "rate": 0.0,
+        "reason": null,
+        "status": "ok",
+        "to_stage": "offer"
+      }
+    ],
+    "current_state_counts": {
+      "applied_by_human": 0,
+      "interview": 1,
+      "offer": 0,
+      "prospect": 1,
+      "rejected": 1,
+      "screening": 0,
+      "withdrawn": 0
+    },
+    "ever_reached_counts": {
+      "applied_by_human": 2,
+      "interview": 1,
+      "offer": 0,
+      "prospect": 3,
+      "rejected": 1,
+      "screening": 1,
+      "withdrawn": 0
+    },
+    "interview_feedback_count": 1
+  },
+  "synthetic": true
+}
