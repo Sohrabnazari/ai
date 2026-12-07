@@ -1,0 +1,399 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/blob/main/schemas/company-research.schema.json",
+  "title": "Company research, company observations, fit rubric and fit score (V8)",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/company_research"
+    },
+    {
+      "$ref": "#/$defs/company_observations"
+    },
+    {
+      "$ref": "#/$defs/fit_rubric"
+    },
+    {
+      "$ref": "#/$defs/fit_score"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9._-]{0,62}[a-z0-9])$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "source",
+        "retrieved_at",
+        "sha256"
+      ],
+      "properties": {
+        "evidence_id": {
+          "$ref": "#/$defs/id"
+        },
+        "retrieved_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "url",
+                "user_provided"
+              ]
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https?://"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "company_research": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "synthetic",
+        "live_evidence",
+        "record_type",
+        "company_id",
+        "evidence",
+        "facts"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "synthetic": {
+          "const": true
+        },
+        "live_evidence": {
+          "const": false
+        },
+        "record_type": {
+          "const": "company_research"
+        },
+        "company_id": {
+          "$ref": "#/$defs/id"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "facts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "field",
+              "value",
+              "evidence_refs"
+            ],
+            "properties": {
+              "field": {
+                "enum": [
+                  "legal_name",
+                  "website",
+                  "industry",
+                  "headcount_band",
+                  "headquarters",
+                  "funding_stage",
+                  "tech_stack",
+                  "recent_news"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_refs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "company_observations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "synthetic",
+        "live_evidence",
+        "record_type",
+        "observations"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "synthetic": {
+          "const": true
+        },
+        "live_evidence": {
+          "const": false
+        },
+        "record_type": {
+          "const": "company_observations"
+        },
+        "observations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_id",
+              "ref",
+              "name"
+            ],
+            "properties": {
+              "source_id": {
+                "$ref": "#/$defs/id"
+              },
+              "ref": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "domain": {
+                "type": "string",
+                "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "fit_rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "synthetic",
+        "live_evidence",
+        "record_type",
+        "rubric_id",
+        "owner",
+        "criteria"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "synthetic": {
+          "const": true
+        },
+        "live_evidence": {
+          "const": false
+        },
+        "record_type": {
+          "const": "fit_rubric"
+        },
+        "rubric_id": {
+          "$ref": "#/$defs/id"
+        },
+        "owner": {
+          "$ref": "#/$defs/id"
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "criterion_id",
+              "weight",
+              "description"
+            ],
+            "properties": {
+              "criterion_id": {
+                "$ref": "#/$defs/id"
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "fit_score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "synthetic",
+        "live_evidence",
+        "record_type",
+        "fit_id",
+        "job_ref",
+        "company_id",
+        "rubric_id",
+        "rubric_sha256",
+        "decision_authority",
+        "decider",
+        "approval",
+        "total",
+        "evidence",
+        "criteria"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "synthetic": {
+          "const": true
+        },
+        "live_evidence": {
+          "const": false
+        },
+        "record_type": {
+          "const": "fit_score"
+        },
+        "fit_id": {
+          "$ref": "#/$defs/id"
+        },
+        "job_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "company_id": {
+          "$ref": "#/$defs/id"
+        },
+        "rubric_id": {
+          "$ref": "#/$defs/id"
+        },
+        "rubric_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "decision_authority": {
+          "const": "human"
+        },
+        "decider": {
+          "$ref": "#/$defs/id"
+        },
+        "approval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "approved_by",
+            "approver_type",
+            "approved_at",
+            "content_hash"
+          ],
+          "properties": {
+            "approved_by": {
+              "$ref": "#/$defs/id"
+            },
+            "approver_type": {
+              "const": "human"
+            },
+            "approved_at": {
+              "$ref": "#/$defs/timestamp"
+            },
+            "content_hash": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        },
+        "total": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "criterion_id",
+              "weight",
+              "score",
+              "rationale",
+              "evidence_refs"
+            ],
+            "properties": {
+              "criterion_id": {
+                "$ref": "#/$defs/id"
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "score": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_refs": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

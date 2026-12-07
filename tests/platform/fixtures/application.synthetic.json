@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "record_type": "application",
+  "application_id": "app-acme-001",
+  "owner": "synthetic-owner",
+  "job_ref": "job-acme-001",
+  "company_id": "acme-robotics",
+  "profile_sha256": "3914cc549a14e5dd0686f44d8047fb7f54ca3b73fe372321e4df10eeb3fc48e1",
+  "state": "submitted_by_human",
+  "state_history": [
+    {
+      "state": "draft",
+      "at": "2026-12-02T09:00:00+00:00",
+      "actor_type": "tool",
+      "actor": "pipeline-tool"
+    },
+    {
+      "state": "ready",
+      "at": "2026-12-02T10:00:00+00:00",
+      "actor_type": "human",
+      "actor": "synthetic-owner"
+    },
+    {
+      "state": "submitted_by_human",
+      "at": "2026-12-03T09:00:00+00:00",
+      "actor_type": "human",
+      "actor": "synthetic-owner"
+    }
+  ],
+  "ready_approval": {
+    "reviewer": "synthetic-reviewer",
+    "application_id": "app-acme-001",
+    "approver_type": "human",
+    "approved_at": "2026-12-02T10:00:00+00:00",
+    "content_hash": "9a16ce0726ec954c30fefd015372baac7daccaa263aff9fb1af717723331ddef"
+  },
+  "human_attestation": {
+    "attested_by": "synthetic-owner",
+    "application_id": "app-acme-001",
+    "attested_at": "2026-12-03T09:00:00+00:00",
+    "channel": "manual_on_employer_site"
+  }
+}

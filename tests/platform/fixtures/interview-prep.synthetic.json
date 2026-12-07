@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "record_type": "interview_prep",
+  "prep_id": "prep-acme-001",
+  "application_id": "app-acme-001",
+  "items": [
+    {
+      "item_id": "q-speed",
+      "question": "Tell me about improving delivery speed.",
+      "story_refs": [
+        "story-deploy"
+      ],
+      "talking_points": [
+        {
+          "text": "Deployment time fell from 40 minutes to 8 minutes",
+          "story_ref": "story-deploy"
+        }
+      ]
+    },
+    {
+      "item_id": "q-lead",
+      "question": "How do you develop other engineers?",
+      "story_refs": [
+        "story-mentor"
+      ],
+      "talking_points": [
+        {
+          "text": "Weekly incident drills; all 3 handled an incident unaided",
+          "story_ref": "story-mentor"
+        }
+      ]
+    }
+  ]
+}

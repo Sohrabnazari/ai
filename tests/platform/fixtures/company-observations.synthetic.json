@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "record_type": "company_observations",
+  "observations": [
+    {
+      "source_id": "board-a",
+      "ref": "c-001",
+      "name": "Acme Robotics Ltd",
+      "domain": "acme-robotics.example"
+    },
+    {
+      "source_id": "board-b",
+      "ref": "c-777",
+      "name": "ACME Robotics, Ltd.",
+      "domain": "acme-robotics.example"
+    },
+    {
+      "source_id": "board-c",
+      "ref": "c-310",
+      "name": "Acme Robotics",
+      "domain": "acme-robotics.invalid"
+    },
+    {
+      "source_id": "board-a",
+      "ref": "c-002",
+      "name": "Northwind Labs",
+      "domain": "northwind-labs.example"
+    },
+    {
+      "source_id": "board-b",
+      "ref": "c-778",
+      "name": "Northwind Labs"
+    }
+  ]
+}

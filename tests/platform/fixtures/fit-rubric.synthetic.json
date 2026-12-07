@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "record_type": "fit_rubric",
+  "rubric_id": "rubric-platform-eng-v1",
+  "owner": "synthetic-owner",
+  "criteria": [
+    {
+      "criterion_id": "core-skills",
+      "weight": 50,
+      "description": "Overlap of required skills with the verified profile"
+    },
+    {
+      "criterion_id": "seniority",
+      "weight": 30,
+      "description": "Seniority matches the role level"
+    },
+    {
+      "criterion_id": "location",
+      "weight": 20,
+      "description": "Location and work mode fit"
+    }
+  ]
+}

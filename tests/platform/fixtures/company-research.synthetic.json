@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "record_type": "company_research",
+  "company_id": "acme-robotics",
+  "evidence": [
+    {
+      "evidence_id": "ev-site",
+      "source": {
+        "kind": "url",
+        "url": "https://acme-robotics.example/page-1"
+      },
+      "retrieved_at": "2026-12-01T09:00:00Z",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "evidence_id": "ev-note",
+      "source": {
+        "kind": "url",
+        "url": "https://acme-robotics.example/page-2"
+      },
+      "retrieved_at": "2026-12-01T09:00:00Z",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000002"
+    }
+  ],
+  "facts": [
+    {
+      "field": "legal_name",
+      "value": "Acme Robotics Ltd",
+      "evidence_refs": [
+        "ev-site"
+      ]
+    },
+    {
+      "field": "website",
+      "value": "https://acme-robotics.example",
+      "evidence_refs": [
+        "ev-site"
+      ]
+    },
+    {
+      "field": "industry",
+      "value": "industrial automation",
+      "evidence_refs": [
+        "ev-note"
+      ]
+    },
+    {
+      "field": "tech_stack",
+      "value": "python",
+      "evidence_refs": [
+        "ev-note"
+      ]
+    }
+  ]
+}

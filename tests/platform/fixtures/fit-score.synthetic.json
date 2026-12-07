@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "live_evidence": false,
+  "record_type": "fit_score",
+  "fit_id": "fit-001",
+  "job_ref": "job-acme-001",
+  "company_id": "acme-robotics",
+  "rubric_id": "rubric-platform-eng-v1",
+  "rubric_sha256": "548faf3832a9387c652179ec8e1a584f8202cd80478b73ac7dbe4a139251b55b",
+  "criteria": [
+    {
+      "criterion_id": "core-skills",
+      "weight": 50,
+      "score": 80,
+      "rationale": "Four of five required skills present",
+      "evidence_refs": [
+        "ev-job"
+      ]
+    },
+    {
+      "criterion_id": "seniority",
+      "weight": 30,
+      "score": 60,
+      "rationale": "Role asks for senior; profile shows mid-senior",
+      "evidence_refs": [
+        "ev-job"
+      ]
+    },
+    {
+      "criterion_id": "location",
+      "weight": 20,
+      "score": 0,
+      "rationale": "Onsite only; no evidence of relocation",
+      "evidence_refs": []
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev-job",
+      "source": {
+        "kind": "url",
+        "url": "https://acme-robotics.example/page-3"
+      },
+      "retrieved_at": "2026-12-01T09:00:00Z",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000003"
+    }
+  ],
+  "decision_authority": "human",
+  "decider": "synthetic-owner",
+  "total": 58.0,
+  "approval": {
+    "approved_by": "synthetic-owner",
+    "approver_type": "human",
+    "approved_at": "2026-12-05T09:00:00+00:00",
+    "content_hash": "be6124bc5925defea77d04d0041b642ec3b885b2806b96b1d2edac047bc0de13"
+  }
+}
