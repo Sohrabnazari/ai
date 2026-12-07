@@ -50,6 +50,8 @@ For spoken-word videos, explainers, product demos, and technical education, also
 - Propose an editorial decision list; do not silently cut ambiguous content or alter meaning.
 - Extract a project-scoped design system from approved references and obtain style approval.
 - Map transcript meaning to a storyboard/beat map before creating HTML/CSS/JavaScript/TypeScript/SVG compositions.
+- For song- or narration-driven edits, follow the audio-to-action semantic alignment workflow: timestamp speech/lyrics and musical beats, classify literal actions versus negation/figurative language, inventory available shots, rank action/participant matches, align the visible action onset to the audio anchor, and produce a reviewable EDL. Never assume a matching shot exists or silently use an unrelated clip.
+- Require human review for low-confidence, conflicting, rights-unknown, consent-sensitive, intimate, violent, or potentially misleading event-to-shot matches; preserve manual overrides and unmatched events.
 - Reuse the selected existing renderer and FFmpeg profile; do not introduce a second pipeline or assume a provider-specific /animate skill.
 - Bind timestamped feedback to an exact artifact revision, implement bounded approved changes, and verify each accepted note.
 - Keep project-specific style preferences in the project workspace. Promote generic skill improvements only through a reviewed PR and golden-task evaluation.
