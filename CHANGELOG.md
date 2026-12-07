@@ -1,3 +1,12 @@
+## Unreleased — classified video editing and executable Video Workbench
+
+- Added a three-axis taxonomy that separates footage content (anime, gameplay, talking head, interview, podcast, tutorial and other categories), editing style (AMV, gameplay highlights, clean presenter, documentary interview, etc.), and delivery format.
+- Added the video-edit-classifier skill, category playbooks, project-local edit-request schema/example, and reference edit-profile routing.
+- Added a dependency-free Node.js + FFmpeg Video Workbench for safe media probing, timestamped frame/contact-sheet extraction, heuristic scene detection, audio extraction, EDL validation/execution, and technical render verification.
+- Added a machine-readable EDL schema/example and an isolated, non-root, no-network Docker integration test covering synthetic media, render output, path traversal rejection and no-overwrite behavior.
+- The executor currently supports source trims, hard cuts, normalized crop/reframe, scale/pad, FPS normalization, constant speed, audio preservation/silence fill and H.264/AAC MP4. Advanced NLE effects, editable project files, AI transcription/semantic search and independent visual/style QA remain explicit integration work.
+- No external NLE, transcription provider, paid API, user media, local Brain installation or publishing integration was installed or used. Synthetic CI validation is not a real-footage pilot.
+
 ## Unreleased — subscription-limit cross-provider handoff priority
 
 - Prioritized the first useful runtime slice: an operator-approved, single-task Claude-to-Codex continuation using the existing provider-handoff contract, P7 pause/recovery rules, account inventory, and Engineering OS/Hub ownership boundaries.
