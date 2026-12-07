@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "content": {
+    "primary": "gameplay_esports",
+    "secondary": ["talking_head"],
+    "classification_confidence": 0.93,
+    "evidence": [
+      {"timestamp_seconds": 2.4, "observation": "Gameplay HUD and first-person camera are visible.", "confidence": 0.99},
+      {"timestamp_seconds": 8.1, "observation": "A facecam presenter speaks to the audience.", "confidence": 0.97}
+    ]
+  },
+  "editing": {
+    "style_profiles": ["gameplay_highlights"],
+    "reference_profile_id": null,
+    "goals": ["Select understandable high-impact gameplay moments.", "Keep important HUD information visible."],
+    "avoid": ["Do not crop minimap or scoreboard.", "Do not present replays as new events."],
+    "notes": "Example only; replace classification and style with evidence and user intent."
+  },
+  "delivery": {
+    "platform": "youtube_shorts",
+    "aspect_ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration_target_seconds": 45,
+    "languages": ["en"],
+    "captions": true
+  },
+  "inspection": {
+    "mode": "sampled_frames",
+    "coverage": "Example only; record actual frame and audio coverage.",
+    "limitations": ["Sampled frames do not prove continuous action."]
+  },
+  "approval": {"human_review_required": true,"publish_approval_required": true}
+}

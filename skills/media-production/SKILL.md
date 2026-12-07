@@ -1,6 +1,6 @@
 ---
 name: media-production
-description: Plan and coordinate agent-assisted video/audio productions with optional OpenMontage, HyperFrames, VoiceStudio, and Node.js/FFmpeg execution.
+description: Plan and coordinate agent-assisted video/audio productions with semantic analysis, cinematic editing, and optional renderers.
 ---
 
 # Media production workflow
@@ -38,9 +38,17 @@ Read the installed pack README, architecture, integration contract, provider ass
 - Persist checkpoints and artifacts in the target project's media workspace.
 - Support cancellation/resume and preserve source assets.
 
-## Verify and hand over
-Write run evidence using the pack schema: tool versions, image digest where applicable, smoke tests, output hashes, media probe, visual/audio/caption/rights reviews, cost, and human interventions. A production is not complete until required checks pass and the user approves the final artifact. Publishing is a separate approval.
+## Video understanding and editing
 
+When an agent must inspect existing footage or edit a supplied video, also use `video-understanding-editing` and the installed Video Editing pack's observation guidelines. Run `video-edit-classifier` to separate content category, editing style and delivery format; use the Video Workbench for safe probe/sampling/scene/audio extraction and supported EDL rendering.
+
+- Detect whether the current runtime supports native video input, sampled images, audio analysis, or metadata only. Never assume every model/provider can see video.
+- Classify each request on three independent axes: content category, editing style and delivery format. Do not equate anime with AMV, gameplay with highlights, or a talking head with fast social editing.
+- If native video input is unavailable, use timestamped frame extraction/contact sheets with denser sampling around actions and disclose coverage gaps. Separate observations from interpretation.
+- Build a shot inventory and a reviewable EDL before execution. Include source/timeline timestamps, evidence frames, action, participants, shot framing, camera movement, transition, speed, colour, sound, confidence, rights and approval state.
+- Use the installed Video Workbench for its supported deterministic EDL subset (trims, hard cuts, normalized crop, scale/pad, FPS, constant speed, audio preservation and MP4 output). Use a detected NLE/renderer for advanced effects, transitions, keyframes, titles, captions, colour and editable project files. If no suitable backend exists, deliver an EDL and precise manual steps instead.
+- Preserve original media and locked cuts. Render a preview, inspect high-risk events, verify metadata/audio sync/visual continuity, and record tool versions and hashes.
+- Capture reusable editing lessons after human review; keep private footage, transcripts, identities, brand assets, and project-specific preferences in the project workspace.
 
 ## Transcript-driven editing and creative motion design
 
@@ -50,9 +58,15 @@ For spoken-word videos, explainers, product demos, and technical education, also
 - Propose an editorial decision list; do not silently cut ambiguous content or alter meaning.
 - Extract a project-scoped design system from approved references and obtain style approval.
 - Map transcript meaning to a storyboard/beat map before creating HTML/CSS/JavaScript/TypeScript/SVG compositions.
+- For song- or narration-driven edits, follow the audio-to-action semantic alignment workflow: timestamp speech/lyrics and musical beats, classify literal actions versus negation/figurative language, inventory available shots, rank action/participant matches, align the visible action onset to the audio anchor, and produce a reviewable EDL. Never assume a matching shot exists or silently use an unrelated clip.
+- Require human review for low-confidence, conflicting, rights-unknown, consent-sensitive, intimate, violent, or potentially misleading event-to-shot matches; preserve manual overrides and unmatched events.
 - Reuse the selected existing renderer and FFmpeg profile; do not introduce a second pipeline or assume a provider-specific /animate skill.
 - Bind timestamped feedback to an exact artifact revision, implement bounded approved changes, and verify each accepted note.
 - Keep project-specific style preferences in the project workspace. Promote generic skill improvements only through a reviewed PR and golden-task evaluation.
 - Preserve editable source, media provenance, rights/consent evidence, technical render checks, and independent human review.
+
+## Verify and hand over
+
+Write run evidence using the pack schema: tool versions, image digest where applicable, smoke tests, output hashes, media probe, visual/audio/caption/rights reviews, cost, and human interventions. A production is not complete until required checks pass and the user approves the final artifact. Publishing is a separate approval.
 
 The guide is a specification. It does not imply that transcription providers, HyperFrames, an editing UI, or any model/runtime are installed or production-verified.

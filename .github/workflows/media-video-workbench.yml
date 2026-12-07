@@ -1,0 +1,63 @@
+name: Video workbench integration
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/media-video-workbench.yml"
+      - "packs/video-editing/runtime/**"
+      - "packs/video-editing/implementation-roadmap.md"
+      - "packs/video-editing/video-editing-category-playbooks.md"
+      - "packs/video-editing/README.md"
+      - "CHANGELOG.md"
+      - "packs/video-editing/video-edit-list.schema.json"
+      - "packs/video-editing/video-editing-taxonomy.json"
+      - "packs/video-editing/video-edit-request.schema.json"
+      - "packs/video-editing/video-edit-request.example.json"
+      - "packs/video-editing/video-edit-list.example.json"
+      - "packs/video-editing/video-edit-profile.schema.json"
+      - "packs/video-editing/video-edit-profile.example.json"
+      - "registry/skills.json"
+      - "skills/video-edit-classifier/SKILL.md"
+      - "tests/media/video-contracts.test.mjs"
+      - "tests/media/video-workbench-integration.mjs"
+      - "tests/media/Dockerfile.video-workbench"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out the commit (no marketplace actions)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git remote add origin "${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY}.git"
+          auth="$(printf 'x-access-token:%s' "${TOKEN}" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Validate taxonomy, profiles, EDL and pack registration
+        run: |
+          node --check packs/video-editing/runtime/video-workbench.mjs
+          node tests/media/video-contracts.test.mjs
+
+      - name: Build isolated video workbench image
+        run: docker build --pull --file tests/media/Dockerfile.video-workbench --tag ai-video-workbench:ci .
+
+      - name: Run integration tests in a restricted non-root container
+        run: |
+          docker run --rm \
+            --network none \
+            --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid,size=512m,uid=1000,gid=1000 \
+            --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --pids-limit 96 \
+            --memory 1g \
+            --cpus 2 \
+            ai-video-workbench:ci
