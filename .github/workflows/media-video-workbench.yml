@@ -5,6 +5,10 @@ on:
     paths:
       - ".github/workflows/media-video-workbench.yml"
       - "packs/video-editing/runtime/**"
+      - "packs/video-editing/implementation-roadmap.md"
+      - "packs/video-editing/video-editing-category-playbooks.md"
+      - "packs/video-editing/README.md"
+      - "CHANGELOG.md"
       - "packs/video-editing/video-edit-list.schema.json"
       - "packs/video-editing/video-editing-taxonomy.json"
       - "packs/video-editing/video-edit-request.schema.json"
