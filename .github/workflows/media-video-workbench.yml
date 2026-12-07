@@ -6,6 +6,15 @@ on:
       - ".github/workflows/media-video-workbench.yml"
       - "packs/video-editing/runtime/**"
       - "packs/video-editing/video-edit-list.schema.json"
+      - "packs/video-editing/video-editing-taxonomy.json"
+      - "packs/video-editing/video-edit-request.schema.json"
+      - "packs/video-editing/video-edit-request.example.json"
+      - "packs/video-editing/video-edit-list.example.json"
+      - "packs/video-editing/video-edit-profile.schema.json"
+      - "packs/video-editing/video-edit-profile.example.json"
+      - "registry/skills.json"
+      - "skills/video-edit-classifier/SKILL.md"
+      - "tests/media/video-contracts.test.mjs"
       - "tests/media/video-workbench-integration.mjs"
       - "tests/media/Dockerfile.video-workbench"
   workflow_dispatch:
@@ -27,6 +36,11 @@ jobs:
           auth="$(printf 'x-access-token:%s' "${TOKEN}" | base64 -w0)"
           git -c "http.extraheader=AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_SHA}"
           git checkout -q --detach FETCH_HEAD
+
+      - name: Validate taxonomy, profiles, EDL and pack registration
+        run: |
+          node --check packs/video-editing/runtime/video-workbench.mjs
+          node tests/media/video-contracts.test.mjs
 
       - name: Build isolated video workbench image
         run: docker build --pull --file tests/media/Dockerfile.video-workbench --tag ai-video-workbench:ci .
