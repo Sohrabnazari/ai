@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Video edit decision list",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project", "output", "segments"],
+  "properties": {
+    "schema_version": {"const":"1.0.0"},
+    "project": {"type":"object","additionalProperties":false,"required":["id","workspace"],"properties":{
+      "id":{"type":"string","minLength":1},"workspace":{"type":"string","minLength":1}
+    }},
+    "output": {"type":"object","additionalProperties":false,"required":["path","width","height","fps","video_codec","audio_codec"],"properties":{
+      "path":{"type":"string","minLength":1},"width":{"type":"integer","minimum":16},"height":{"type":"integer","minimum":16},
+      "fps":{"type":"number","exclusiveMinimum":0,"maximum":120},"video_codec":{"enum":["libx264"]},"audio_codec":{"enum":["aac"]}
+    }},
+    "segments": {"type":"array","minItems":1,"maxItems":500,"items":{
+      "type":"object","additionalProperties":false,"required":["source","start_seconds","end_seconds","speed","transition"],"properties":{
+        "source":{"type":"string","minLength":1},"start_seconds":{"type":"number","minimum":0},"end_seconds":{"type":"number","exclusiveMinimum":0},
+        "speed":{"type":"number","minimum":0.5,"maximum":2},"transition":{"enum":["cut"]},
+        "crop":{"type":"object","additionalProperties":false,"required":["x","y","width","height"],"properties":{
+          "x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1},
+          "width":{"type":"number","exclusiveMinimum":0,"maximum":1},"height":{"type":"number","exclusiveMinimum":0,"maximum":1}
+        }}
+      }
+    }}
+  }
+}
