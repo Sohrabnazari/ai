@@ -7,7 +7,6 @@ import { spawn } from "node:child_process";
 
 const MAX_OUTPUT = 256 * 1024;
 const MAX_SEGMENTS = 100;
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function parseArgs(argv) {
   const result = { _: [] };
@@ -16,6 +15,7 @@ function parseArgs(argv) {
     if (!item.startsWith("--")) { result._.push(item); continue; }
     const key = item.slice(2);
     const value = argv[i + 1];
+    if (key === "help") { result.help = true; continue; }
     if (value === undefined || value.startsWith("--")) throw new Error("Missing value for --" + key);
     result[key] = value;
     i += 1;
@@ -94,8 +94,11 @@ async function resolveOutput(root, relativePath) {
   const parent = await realpath(path.dirname(candidate));
   if (!isInside(root, parent)) throw new Error("Output parent escapes workspace through a symlink");
   const resolved = path.join(parent, path.basename(candidate));
-  try { await access(resolved); throw new Error("Output already exists; choose a new path"); } catch (error) {
-    if (error.message.includes("already exists")) throw error;
+  try {
+    await access(resolved);
+    throw new Error("Output already exists; choose a new path");
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
   }
   return resolved;
 }
@@ -174,7 +177,7 @@ async function commandSample(args) {
   const rows = Math.ceil(names.length / 4);
   const contactSheet = path.join(safeDir, "contact-sheet.png");
   await run("ffmpeg", [
-    "-hide_banner", "-nostdin", "-y", "-framerate", "1", "-i", path.join(safeDir, "frame_%04d.jpg"),
+    "-hide_banner", "-nostdin", "-y", "-framerate", "1", "-start_number", "1", "-i", path.join(safeDir, "frame_%04d.jpg"),
     "-vf", "tile=4x" + rows + ":nb_frames=" + names.length + ":padding=8:margin=8:color=black",
     "-frames:v", "1", contactSheet
   ], 60000);
