@@ -304,7 +304,7 @@ async function commandRender(args) {
       filters.push("format=yuv420p");
       const segmentFile = path.join(tempDir, "segment-" + String(i).padStart(4, "0") + ".mp4");
       const ffmpegArgs = ["-hide_banner", "-nostdin", "-y", "-protocol_whitelist", "file", "-i", source, "-ss", String(segment.start_seconds), "-t", String(segment.end_seconds - segment.start_seconds)];
-      if (metadata.audio.length === 0) ffmpegArgs.push("-protocol_whitelist", "lavfi", "-f", "lavfi", "-t", String(outputDuration), "-i", "anullsrc=r=48000:cl=stereo");
+      if (metadata.audio.length === 0) ffmpegArgs.push("-f", "lavfi", "-t", String(outputDuration), "-i", "anullsrc=r=48000:cl=stereo");
       ffmpegArgs.push("-map", "0:v:0");
       if (metadata.audio.length > 0) ffmpegArgs.push("-map", "0:a:0?");
       else ffmpegArgs.push("-map", "1:a:0");
