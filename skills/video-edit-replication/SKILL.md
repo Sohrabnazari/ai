@@ -19,7 +19,11 @@ Produce a reusable, versioned **edit profile** and an executable edit plan. When
 4. Record limitations. Do not claim to have watched a full video from sparse frames or to have edited media without a real execution path.
 5. Preserve source files, hash inputs, work in a project-local workspace, and never overwrite originals or locked edits.
 
-## 2. Reverse-engineer the reference
+## 2. Classify both reference and target
+
+Use `video-edit-classifier` and the installed taxonomy. Record content category, editing style and delivery format independently for both videos. A style mismatch can be intentional: do not copy the reference content category when only its editing grammar is being reused.
+
+## 3. Reverse-engineer the reference
 
 Inspect the reference at shot level and at key temporal events. Create a timestamped reference breakdown containing:
 
@@ -36,7 +40,7 @@ Inspect the reference at shot level and at key temporal events. Create a timesta
 
 Separate directly observed properties from estimates. Attach evidence timestamps and confidence to every important decision. Do not infer hidden editor settings from appearance alone; record them as estimated or unknown.
 
-## 3. Compile a reusable edit profile
+## 4. Compile a reusable edit profile
 
 If the target project's `.ai/config/video-edit-profile.json` does not exist, copy `.ai/vendor/packs/video-editing/video-edit-profile.example.json` to that path; never overwrite an existing profile without review. Validate it against `.ai/vendor/packs/video-editing/video-edit-profile.schema.json`. Keep the populated profile project-local unless the user explicitly asks to publish a generic, sanitized profile.
 
@@ -50,7 +54,7 @@ The profile must distinguish:
 
 Never turn one observed occurrence into a universal rule. Record frequency and context, not only the technique name.
 
-## 4. Map target footage to the reference grammar
+## 5. Map target footage to the reference grammar
 
 1. Inspect target footage independently and build a timestamped shot inventory.
 2. Match target shots to reference roles (hook, reveal, action, reaction, insert, transition, resolution), not merely similar-looking frames.
@@ -59,7 +63,7 @@ Never turn one observed occurrence into a universal rule. Record frequency and c
 5. If no equivalent shot exists, use a clearly documented fallback (reframe, alternate angle, hold, graphic, or omit). Never fabricate a false event or participant.
 6. Preserve chronology and action continuity unless the reference clearly uses intentional non-linear structure.
 
-## 5. Generate a reproducible edit specification
+## 6. Generate a reproducible edit specification
 
 Before rendering, produce a frame-accurate EDL or equivalent timeline manifest. It must include:
 
@@ -75,16 +79,16 @@ Before rendering, produce a frame-accurate EDL or equivalent timeline manifest. 
 
 Use deterministic values where possible. Avoid vague instructions such as “make it cinematic” when measurable settings can be recorded.
 
-## 6. Execute and adapt
+## 7. Execute and adapt
 
 - Prefer an editable native project/timeline when a supported NLE adapter exists.
 - Use FFmpeg only for operations it supports reliably; do not claim it generated an editable multi-track NLE project.
 - Preserve the reference profile and source media as read-only inputs.
 - Apply the profile's conditional rules to the available footage; do not force a technique where it damages clarity, continuity, or meaning.
 - Keep generated outputs versioned and make the edit reproducible from the profile, EDL, source hashes, tool versions and commands.
-- If no execution backend exists, return the profile, EDL and exact manual steps. State **edit planned**, not **edit executed**.
+- For supported hard-cut, crop/reframe, scale/pad, FPS and constant-speed operations, execute with `runtime/video-workbench.mjs render --workspace . --edl .ai/config/video-edit-list.json`. Run its `verify` command and inspect the render. For advanced effects or editable multi-track project files, use a supported NLE/renderer. If no suitable backend exists, return the profile, EDL and exact manual steps. State **edit planned**, not **edit executed**.
 
-## 7. Compare, verify and refine
+## 8. Compare, verify and refine
 
 Compare the result with the reference at both global and segment level:
 
@@ -98,7 +102,7 @@ Compare the result with the reference at both global and segment level:
 
 Use objective measurements when available, but do not optimize a metric at the expense of story or visual quality. Provide a deviation report: matched, adapted, omitted, uncertain, and blocked. Review the full render when playback is available; otherwise disclose the sampling coverage. Iterate only on explicit findings, preserving each revision.
 
-## 8. Learn without leaking project data
+## 9. Learn without leaking project data
 
 After human review:
 
