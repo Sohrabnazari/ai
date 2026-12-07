@@ -40,12 +40,13 @@ Read the installed pack README, architecture, integration contract, provider ass
 
 ## Video understanding and editing
 
-When an agent must inspect existing footage or edit a supplied video, also use the `video-understanding-editing` skill and the installed Video Editing pack's `video-observation-and-editing.md` guidelines.
+When an agent must inspect existing footage or edit a supplied video, also use `video-understanding-editing` and the installed Video Editing pack's observation guidelines. Run `video-edit-classifier` to separate content category, editing style and delivery format; use the Video Workbench for safe probe/sampling/scene/audio extraction and supported EDL rendering.
 
 - Detect whether the current runtime supports native video input, sampled images, audio analysis, or metadata only. Never assume every model/provider can see video.
+- Classify each request on three independent axes: content category, editing style and delivery format. Do not equate anime with AMV, gameplay with highlights, or a talking head with fast social editing.
 - If native video input is unavailable, use timestamped frame extraction/contact sheets with denser sampling around actions and disclose coverage gaps. Separate observations from interpretation.
 - Build a shot inventory and a reviewable EDL before execution. Include source/timeline timestamps, evidence frames, action, participants, shot framing, camera movement, transition, speed, colour, sound, confidence, rights and approval state.
-- Execute only through a detected, supported NLE, renderer, or FFmpeg operation. FFmpeg is not a full nonlinear editor; if no editing backend is available, deliver an EDL and precise manual steps instead.
+- Use the installed Video Workbench for its supported deterministic EDL subset (trims, hard cuts, normalized crop, scale/pad, FPS, constant speed, audio preservation and MP4 output). Use a detected NLE/renderer for advanced effects, transitions, keyframes, titles, captions, colour and editable project files. If no suitable backend exists, deliver an EDL and precise manual steps instead.
 - Preserve original media and locked cuts. Render a preview, inspect high-risk events, verify metadata/audio sync/visual continuity, and record tool versions and hashes.
 - Capture reusable editing lessons after human review; keep private footage, transcripts, identities, brand assets, and project-specific preferences in the project workspace.
 
