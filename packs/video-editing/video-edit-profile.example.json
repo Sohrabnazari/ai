@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "profile": {
+    "id": "reference-style-example",
+    "name": "Reference-derived cinematic edit",
+    "version": "1.0.0",
+    "status": "draft",
+    "description": "Illustrative profile only; replace values with observations from the supplied reference.",
+    "created_at": null,
+    "source_reference": {
+      "asset_id": null,
+      "sha256": null,
+      "duration_seconds": null,
+      "rights_status": "unknown"
+    }
+  },
+  "inspection": {
+    "mode": "sampled_frames",
+    "coverage": "Example only; replace with actual timestamp and frame coverage.",
+    "sampling_interval_seconds": 1,
+    "limitations": ["Sampled frames do not establish continuous motion or exact transition timing."],
+    "evidence": []
+  },
+  "delivery": {
+    "aspect_ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration_target_seconds": null,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "audio_loudness_lufs": null
+  },
+  "style": {
+    "structure": ["hook", "setup", "build", "climax", "resolution"],
+    "pacing": {
+      "target_shot_duration_seconds": null,
+      "shot_duration_range_seconds": [0.5, 3.5],
+      "cuts_per_minute_target": null,
+      "beat_alignment": "Use meaningful musical or speech accents; do not cut on every beat.",
+      "hold_policy": "Allow key reactions and reveals to remain readable."
+    },
+    "transitions": [],
+    "framing": [],
+    "motion": [],
+    "audio": {
+      "layers": ["dialogue", "music", "ambience", "sound-effects"],
+      "ducking_db": null,
+      "fade_in_seconds": null,
+      "fade_out_seconds": null,
+      "sync_policy": "Preserve dialogue sync and align effects to visible events.",
+      "notes": []
+    },
+    "colour": {
+      "look_description": "To be measured from the reference.",
+      "contrast": null,
+      "saturation": null,
+      "temperature": null,
+      "skin_tone_policy": "Preserve plausible and consistent skin tones.",
+      "reversible": true
+    },
+    "graphics": {
+      "caption_style": "To be measured from the reference.",
+      "typography": "To be measured from the reference.",
+      "placement": "Respect platform safe areas.",
+      "animation": "To be measured from the reference.",
+      "safe_area_policy": "Keep all text within title-safe regions."
+    }
+  },
+  "replication": {
+    "invariants": [],
+    "conditional_rules": [],
+    "adaptation_rules": ["Match narrative role and action when exact shot composition is unavailable."],
+    "prohibited_shortcuts": ["Do not force a misleading shot match.", "Do not copy footage or protected assets without rights.", "Do not infer exact editor parameters from appearance alone."],
+    "deviations": []
+  },
+  "verification": {
+    "checks": ["Story-role sequence", "Shot-duration distribution", "Transition grammar", "Framing and motion", "Audio sync and balance", "Colour and captions", "Technical export properties"],
+    "tolerances": {},
+    "approval_required": true
+  }
+}
