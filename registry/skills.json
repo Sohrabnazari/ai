@@ -47,5 +47,6 @@
   "csharp-engineering": "skills/csharp-engineering",
   "mobile-engineering": "skills/mobile-engineering",
   "data-ml-engineering": "skills/data-ml-engineering",
-  "devops-engineering": "skills/devops-engineering"
+  "devops-engineering": "skills/devops-engineering",
+  "video-edit-classifier": "skills/video-edit-classifier"
 }
