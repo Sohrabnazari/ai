@@ -30,15 +30,17 @@ All input/output paths must be relative to the explicit workspace. Inputs are re
 ## Current render support
 
 - Source trims and ordered hard cuts.
-- Normalized crop/reframe.
+- Normalized crop/reframe and static digital zoom.
+- Bounded procedural shake and timed white flash.
+- Basic brightness, contrast and saturation adjustments; Gaussian blur and vignette.
 - Scale and pad to the output canvas.
 - Frame-rate normalization.
-- Constant playback speed from 0.5x to 2x.
+- Constant playback speed from 0.5x to 2x; approximate ramps can be authored as adjacent segments.
 - Preserve source audio or add silence when a clip has no audio.
 - H.264 video + AAC audio MP4 output.
 - ffprobe verification, source/output hashes and render evidence.
 
-Not supported by this baseline: crossfades, animated keyframes, motion-tracked zoom, stabilization, complex compositing, LUT/colour grading, denoising, captions/titles, multichannel audio mixing, proxy generation, editable Premiere/Resolve/Final Cut project files, AI scene understanding, speaker diarization or transcription. Use an actual NLE/renderer for those operations. The agent must not represent a planned unsupported effect as executed.
+Not supported by this baseline: crossfades, arbitrary animated keyframes, motion-tracked zoom, stabilization, complex compositing, LUT pipelines, denoising, captions/titles, multichannel audio mixing, proxy generation, editable Premiere/Resolve/Final Cut project files, AI scene understanding, speaker diarization or transcription. Use an actual NLE/renderer for those operations. The agent must not represent a planned unsupported effect as executed.
 
 ## EDL
 
