@@ -163,3 +163,5 @@ jobs:
         run: python3 -m unittest tests/platform/test_x5_media_pipeline.py -v
       - name: Test wave 3 relationship and visibility contracts (V12, V15, V16, V17)
         run: python3 -m unittest tests/platform/test_v12_v15_v16_v17_contracts.py -v
+      - name: Test B4 retrieval index contract
+        run: python3 -m unittest tests/platform/test_b4_retrieval_index.py -v

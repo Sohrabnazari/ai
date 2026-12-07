@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/retrieval-index.schema.json",
+  "title": "Retrieval index manifest (B4)",
+  "description": "Offline, synthetic. Describes the contents of a retrieval index built by a pluggable backend. Shape only: tools/retrieval_index.py enforces the cross-field rules (document_count equals the number of hashes, dimension versus embedding model, timezone-aware timestamp) and refuses mismatches.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "synthetic", "live_evidence", "backend_id", "backend_version",
+    "embedding_model_id", "dimension", "document_count", "content_hashes", "build_timestamp"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "synthetic": {"const": true},
+    "live_evidence": {"const": false},
+    "backend_id": {"$ref": "#/$defs/id"},
+    "backend_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "embedding_model_id": {
+      "description": "Null for backends that do not embed (for example the lexical reference backend).",
+      "oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]
+    },
+    "dimension": {
+      "description": "Null when there is no embedding model; a positive integer otherwise.",
+      "oneOf": [{"type": "null"}, {"type": "integer", "minimum": 1}]
+    },
+    "document_count": {"type": "integer", "minimum": 0},
+    "content_hashes": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/sha256"}
+    },
+    "build_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})$"
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"},
+    "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+  }
+}
