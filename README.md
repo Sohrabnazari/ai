@@ -362,3 +362,14 @@ The [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and
 
 - [Laravel database performance](docs/backend-engineering/laravel-database-performance.md) — numeric video metadata, deterministic resolution/duration sorting, independent short/long result limits, index design, query-plan verification, and safe migration/backfill guidance.
 - Installable skill: `npx skills add Sohrabnazari/ai --skill laravel-database-performance -y -a claude-code`.
+
+
+## Gaming YouTube content strategy
+
+Install the specialist gaming ideation, title, thumbnail and script skill alongside the existing short-form and video-editing capabilities:
+
+```bash
+npx skills add Sohrabnazari/ai --skill gaming-content-strategy -y -a claude-code
+```
+
+The `@short-form-social` action tag includes this skill. Research snapshots and limitations: [gaming content patterns](packs/media-shorts/gaming-content-patterns.md).
