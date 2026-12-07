@@ -90,6 +90,19 @@ async function resolveOutput(root, relativePath) {
   if (path.isAbsolute(relativePath)) throw new Error("Output paths must be relative to --workspace");
   const candidate = path.resolve(root, relativePath);
   if (!isInside(root, candidate)) throw new Error("Output path escapes workspace");
+  let existingParent = path.dirname(candidate);
+  while (true) {
+    try {
+      const resolvedParent = await realpath(existingParent);
+      if (!isInside(root, resolvedParent)) throw new Error("Output parent escapes workspace through a symlink");
+      break;
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+      const nextParent = path.dirname(existingParent);
+      if (nextParent === existingParent) throw error;
+      existingParent = nextParent;
+    }
+  }
   await mkdir(path.dirname(candidate), { recursive: true });
   const parent = await realpath(path.dirname(candidate));
   if (!isInside(root, parent)) throw new Error("Output parent escapes workspace through a symlink");
@@ -104,7 +117,7 @@ async function resolveOutput(root, relativePath) {
 }
 
 async function probeFile(file) {
-  const result = await run("ffprobe", ["-v", "error", "-show_streams", "-show_format", "-of", "json", file], 30000);
+  const result = await run("ffprobe", ["-v", "error", "-protocol_whitelist", "file", "-show_streams", "-show_format", "-of", "json", file], 30000);
   const data = JSON.parse(result.stdout);
   const video = (data.streams || []).find((stream) => stream.codec_type === "video");
   const audio = (data.streams || []).filter((stream) => stream.codec_type === "audio");
@@ -201,7 +214,7 @@ async function commandScenes(args) {
   const input = await resolveInput(root, required(args, "input"));
   const threshold = numberArg(args, "threshold", 0.35, 0.05, 0.95);
   const result = await run("ffmpeg", [
-    "-hide_banner", "-nostdin", "-i", input,
+    "-hide_banner", "-nostdin", "-protocol_whitelist", "file", "-i", input,
     "-vf", "select='gt(scene," + threshold + ")',showinfo",
     "-an", "-f", "null", "-"
   ], 180000);
@@ -224,7 +237,7 @@ async function commandAudio(args) {
   if (metadata.audio.length === 0) throw new Error("Input has no audio stream");
   const output = await resolveOutput(root, required(args, "output"));
   await run("ffmpeg", [
-    "-hide_banner", "-nostdin", "-i", input, "-map", "0:a:0",
+    "-hide_banner", "-nostdin", "-protocol_whitelist", "file", "-i", input, "-map", "0:a:0",
     "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", output
   ], 180000);
   const report = { status: "audio-extracted", input: path.relative(root, input), output: path.relative(root, output), sha256: await hashFile(output) };
@@ -290,8 +303,8 @@ async function commandRender(args) {
       if (segment.speed !== 1) filters.push("setpts=PTS/" + segment.speed);
       filters.push("format=yuv420p");
       const segmentFile = path.join(tempDir, "segment-" + String(i).padStart(4, "0") + ".mp4");
-      const ffmpegArgs = ["-hide_banner", "-nostdin", "-y", "-i", source, "-ss", String(segment.start_seconds), "-t", String(segment.end_seconds - segment.start_seconds)];
-      if (metadata.audio.length === 0) ffmpegArgs.push("-f", "lavfi", "-t", String(outputDuration), "-i", "anullsrc=r=48000:cl=stereo");
+      const ffmpegArgs = ["-hide_banner", "-nostdin", "-y", "-protocol_whitelist", "file", "-i", source, "-ss", String(segment.start_seconds), "-t", String(segment.end_seconds - segment.start_seconds)];
+      if (metadata.audio.length === 0) ffmpegArgs.push("-protocol_whitelist", "lavfi", "-f", "lavfi", "-t", String(outputDuration), "-i", "anullsrc=r=48000:cl=stereo");
       ffmpegArgs.push("-map", "0:v:0");
       if (metadata.audio.length > 0) ffmpegArgs.push("-map", "0:a:0?");
       else ffmpegArgs.push("-map", "1:a:0");
@@ -302,7 +315,7 @@ async function commandRender(args) {
       segmentFiles.push(segmentFile);
     }
     const concatInputs = [];
-    for (const file of segmentFiles) concatInputs.push("-i", file);
+    for (const file of segmentFiles) concatInputs.push("-protocol_whitelist", "file", "-i", file);
     const graph = edl.segments.map((_, i) => "[" + i + ":v:0][" + i + ":a:0]").join("") + "concat=n=" + segmentFiles.length + ":v=1:a=1[outv][outa]";
     await run("ffmpeg", [
       "-hide_banner", "-nostdin", "-y", ...concatInputs,
