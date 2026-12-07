@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Video edit request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "content", "editing", "delivery", "inspection", "approval"],
+  "properties": {
+    "schema_version": {"const":"1.0.0"},
+    "content": {"type":"object","additionalProperties":false,"required":["primary","secondary","classification_confidence","evidence"],"properties":{
+      "primary":{"type":"string","minLength":1},
+      "secondary":{"type":"array","uniqueItems":true,"items":{"type":"string"}},
+      "classification_confidence":{"type":"number","minimum":0,"maximum":1},
+      "evidence":{"type":"array","items":{"type":"object","required":["timestamp_seconds","observation","confidence"],"properties":{
+        "timestamp_seconds":{"type":"number","minimum":0},"observation":{"type":"string","minLength":1},"confidence":{"type":"number","minimum":0,"maximum":1}
+      },"additionalProperties":false}}
+    }},
+    "editing":{"type":"object","additionalProperties":false,"required":["style_profiles","reference_profile_id","goals","avoid"],"properties":{
+      "style_profiles":{"type":"array","minItems":1,"items":{"type":"string"}},
+      "reference_profile_id":{"type":["string","null"]},
+      "goals":{"type":"array","items":{"type":"string"}},
+      "avoid":{"type":"array","items":{"type":"string"}},
+      "notes":{"type":"string"}
+    }},
+    "delivery":{"type":"object","additionalProperties":false,"required":["platform","aspect_ratio","width","height","fps","duration_target_seconds","languages","captions"],"properties":{
+      "platform":{"type":"string","minLength":1},"aspect_ratio":{"type":"string","minLength":1},
+      "width":{"type":"integer","minimum":1},"height":{"type":"integer","minimum":1},
+      "fps":{"type":"number","exclusiveMinimum":0},
+      "duration_target_seconds":{"type":["number","null"],"exclusiveMinimum":0},
+      "languages":{"type":"array","items":{"type":"string"}},"captions":{"type":"boolean"}
+    }},
+    "inspection":{"type":"object","additionalProperties":false,"required":["mode","coverage","limitations"],"properties":{
+      "mode":{"enum":["native_video","sampled_frames","audio_assisted","metadata_only","user_notes"]},
+      "coverage":{"type":"string"},"limitations":{"type":"array","items":{"type":"string"}}
+    }},
+    "approval":{"type":"object","additionalProperties":false,"required":["human_review_required","publish_approval_required"],"properties":{
+      "human_review_required":{"type":"boolean"},"publish_approval_required":{"type":"boolean"}
+    }}
+  }
+}
