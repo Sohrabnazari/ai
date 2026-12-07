@@ -105,6 +105,11 @@
       "source": "runtime/video-workbench.mjs",
       "destination": ".ai/vendor/packs/video-editing/runtime/video-workbench.mjs",
       "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "video-edit-list.example.json",
+      "destination": ".ai/vendor/packs/video-editing/video-edit-list.example.json",
+      "strategy": "replace-if-unmodified"
     }
   ]
 }
