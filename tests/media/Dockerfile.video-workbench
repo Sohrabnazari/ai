@@ -1,0 +1,12 @@
+FROM node:22-trixie-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /repo
+COPY packs/video-editing/runtime/video-workbench.mjs ./packs/video-editing/runtime/video-workbench.mjs
+COPY tests/media/video-workbench-integration.mjs ./tests/media/video-workbench-integration.mjs
+USER node
+
+ENTRYPOINT ["node", "/repo/tests/media/video-workbench-integration.mjs"]
