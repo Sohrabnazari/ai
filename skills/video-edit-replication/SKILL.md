@@ -38,7 +38,7 @@ Separate directly observed properties from estimates. Attach evidence timestamps
 
 ## 3. Compile a reusable edit profile
 
-Create or update the target project's `.ai/config/video-edit-profile.json` using the schema and example shipped with the Video Editing pack. Keep the profile project-local unless the user explicitly asks to publish a generic, sanitized profile.
+If the target project's `.ai/config/video-edit-profile.json` does not exist, copy `.ai/vendor/packs/video-editing/video-edit-profile.example.json` to that path; never overwrite an existing profile without review. Validate it against `.ai/vendor/packs/video-editing/video-edit-profile.schema.json`. Keep the populated profile project-local unless the user explicitly asks to publish a generic, sanitized profile.
 
 The profile must distinguish:
 
