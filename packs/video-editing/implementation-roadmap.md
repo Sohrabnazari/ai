@@ -12,7 +12,7 @@
 | 4. Editing grammar/profile | Reference-derived profile and category/style/delivery separation | Implemented specification/config | Edit profile schema, request schema and examples |
 | 5. Target footage mapping | Shot inventory and reference-role mapping to source ranges | Agent workflow implemented | Human/agent review needed for semantic matches; no automatic semantic retrieval index |
 | 6. EDL/timeline generation | Versioned machine-readable edit decision list | Implemented contract | EDL schema and deterministic renderer subset; timeline authoring is agent-produced |
-| 7. Edit execution | Actual local render from EDL | Implemented baseline | FFmpeg executor: trims, hard cuts, normalized crop, scale/pad, FPS, constant speed, audio preservation/silence fill |
+| 7. Edit execution | Actual local render from EDL | Implemented baseline | FFmpeg executor: trims, hard cuts, normalized crop, static zoom, bounded shake/flash, basic colour/blur/vignette, scale/pad, FPS, constant speed, audio preservation/silence fill |
 | 8. Compare and refine | Technical output probe, hashes, expected duration and review loop | Partially implemented | Automated technical verification exists; semantic/style similarity and visual QA remain human/vision-agent review |
 | 9. Learn and distribute | Reviewed profile improvements and reusable skill updates | Workflow implemented | Project-local learning and reviewed PR governance; no automatic training or unreviewed global memory updates |
 
@@ -40,7 +40,7 @@ Content category does not dictate editing style. The user's intent or a referenc
 These are intentionally not marked complete by the FFmpeg baseline:
 
 - **NLE adapter:** choose and test one supported editor/timeline integration (Resolve, Premiere, Final Cut or a provider-backed editor); preserve editable project files.
-- **Advanced effects:** animated keyframes, motion tracking, transitions, overlays, captions, LUTs, colour and compositing.
+- **Advanced effects:** animated keyframes, motion tracking, crossfades/complex transitions, overlays, captions, LUT pipelines and compositing. Basic bounded flash/shake/zoom/colour/blur/vignette are implemented in the baseline.
 - **AI semantic services:** optional transcription, diarization, beat detection, object/action detection and semantic footage search. Each provider requires license, privacy, cost and language evaluation.
 - **Independent visual comparison:** compare reference and output with timestamped evidence, not a single opaque similarity score.
 - **Golden-task pilot:** rights-cleared anime/animation, gameplay, talking-head, interview, tutorial and cinematic fixtures; category/style-specific expected decisions and human ratings.
