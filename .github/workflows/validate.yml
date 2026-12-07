@@ -155,3 +155,11 @@ jobs:
         run: python3 -m unittest tests/installer/test_action_tags.py -v
       - name: Validate project templates against packs and tags
         run: python3 tests/platform/validate_project_templates.py
+      - name: Test wave 3 pipeline contracts (V8, V9)
+        run: python3 -m unittest tests/platform/test_v8_v9_pipeline_contracts.py tests/platform/test_v8_v9_review_fixes.py -v
+      - name: Test wave 3 career contracts (N5, N6)
+        run: python3 -m unittest tests/platform/test_n5_n6_contracts.py -v
+      - name: Test wave 3 media pipeline contracts (X5)
+        run: python3 -m unittest tests/platform/test_x5_media_pipeline.py -v
+      - name: Test wave 3 relationship and visibility contracts (V12, V15, V16, V17)
+        run: python3 -m unittest tests/platform/test_v12_v15_v16_v17_contracts.py -v
