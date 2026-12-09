@@ -228,7 +228,7 @@ const args = process.argv.slice(2);
 if (args[0] === "--version") { console.log("9.9.9 (Claude Code)"); process.exit(0); }
 if (args.includes("acceptEdits")) require("fs").writeFileSync("claude-edit.txt", "edited\\n");
 const leaked = ["ANTHROPIC_API_KEY", "HUB_WORKER_TOKEN"].filter((k) => k in process.env);
-console.log(JSON.stringify({ type: "result", is_error: false, result: "leaked=" + leaked.join(","),
+console.log(JSON.stringify({ type: "result", is_error: require("fs").existsSync(${JSON.stringify(join(scratch, "fake-claude-error"))}), result: "leaked=" + leaked.join(","),
   session_id: "sess-" + args[args.indexOf("--model") + 1], total_cost_usd: 0.5,
   usage: { input_tokens: 100, output_tokens: 20 } }));
 `,
@@ -365,6 +365,19 @@ console.log(JSON.stringify({ type: "result", is_error: false, result: "leaked=" 
     const run = (await call({ url: `/api/v1/workflow-runs/${runId}`, headers: auth(tokens.viewer) })).json();
     const handoff = run.executions.find((e: { step_id: string }) => e.step_id === "handoff");
     expect(handoff.status).toBe("awaiting_approval");
+  });
+
+  test("a provider that reports an error fails the step even with exit code 0", async () => {
+    const { runId } = await startRun();
+    // The step's environment is scrubbed, so the fake CLI is switched by a marker file instead.
+    writeFileSync(join(scratch, "fake-claude-error"), "");
+    const worker = makeWorker(new ClaudeCodeAdapter({ models: ["sonnet"], authenticated: true }));
+    await worker.runOnce();
+    rmSync(join(scratch, "fake-claude-error"));
+    const run = (await call({ url: `/api/v1/workflow-runs/${runId}`, headers: auth(tokens.viewer) })).json();
+    const intake = run.executions.find((e: { step_id: string }) => e.step_id === "intake");
+    expect(intake.status).toBe("failed");
+    expect(intake.termination_reason).toBe("provider reported an error");
   });
 
   test("a dollar cost is refused for subscription usage", async () => {
