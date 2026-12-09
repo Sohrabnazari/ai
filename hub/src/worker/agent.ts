@@ -1,0 +1,247 @@
+import { createHash } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { type Claim, claimResponse } from "./envelope.js";
+import { PolicyError } from "./policy.js";
+import type { RunResult, Sandbox } from "./sandbox.js";
+import type { WorkspaceManager, Worktree } from "./workspace.js";
+
+/** Minimal Hub client for the worker lease API. The token is a service principal's credential. */
+export class HubClient {
+  constructor(
+    private readonly baseUrl: string,
+    private readonly token: string,
+  ) {}
+
+  private async post(
+    path: string,
+    body: unknown,
+    leaseToken?: string,
+  ): Promise<{ status: number; body: unknown }> {
+    const response = await fetch(`${this.baseUrl}/api/v1${path}`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${this.token}`,
+        "content-type": "application/json",
+        ...(leaseToken ? { "lease-token": leaseToken } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+    const text = await response.text();
+    return { status: response.status, body: text ? JSON.parse(text) : null };
+  }
+
+  async claim(workerId: string, providers: string[], leaseSeconds: number): Promise<Claim | null> {
+    const res = await this.post("/worker/claims", {
+      worker_id: workerId,
+      providers,
+      lease_seconds: leaseSeconds,
+    });
+    if (res.status === 204) return null;
+    if (res.status !== 201) throw new Error(`claim failed: ${res.status} ${JSON.stringify(res.body)}`);
+    return claimResponse.parse(res.body);
+  }
+
+  async heartbeat(id: string, lease: string, leaseSeconds: number): Promise<{ cancel_requested: boolean }> {
+    const res = await this.post(`/worker/executions/${id}/heartbeat`, { lease_seconds: leaseSeconds }, lease);
+    if (res.status !== 200) throw new Error(`heartbeat failed: ${res.status}`);
+    return res.body as { cancel_requested: boolean };
+  }
+
+  async events(id: string, lease: string, events: unknown[]): Promise<void> {
+    const res = await this.post(`/worker/executions/${id}/events`, { events }, lease);
+    if (res.status !== 200) throw new Error(`events failed: ${res.status}`);
+  }
+
+  async complete(
+    id: string,
+    lease: string,
+    outcome: "succeeded" | "failed" | "cancelled",
+    outputs: Record<string, unknown>,
+    reason?: string,
+  ): Promise<void> {
+    const res = await this.post(
+      `/worker/executions/${id}/complete`,
+      { outcome, outputs, ...(reason ? { reason } : {}) },
+      lease,
+    );
+    if (res.status !== 200) throw new Error(`complete failed: ${res.status} ${JSON.stringify(res.body)}`);
+  }
+}
+
+/** What a step runs. H2 ships a deterministic command handler; H3/H4 add the model-driven one. */
+export interface StepHandler {
+  commands(claim: Claim): readonly (readonly string[])[];
+}
+
+export class CommandStepHandler implements StepHandler {
+  constructor(private readonly byAction: Record<string, readonly (readonly string[])[]>) {}
+  commands(claim: Claim) {
+    return this.byAction[claim.execution.action] ?? [];
+  }
+}
+
+export interface WorkerOptions {
+  workerId: string;
+  providers?: string[];
+  hub: HubClient;
+  workspaces: WorkspaceManager;
+  sandbox: Sandbox;
+  handler: StepHandler;
+  artifactRoot: string;
+  leaseSeconds?: number;
+  heartbeatMs?: number;
+}
+
+const tail = (text: string, max = 4000) => (text.length > max ? text.slice(-max) : text);
+const sha = (text: string) => createHash("sha256").update(text).digest("hex");
+
+export class Worker {
+  constructor(private readonly options: WorkerOptions) {}
+
+  /** Claims and finishes at most one execution. Returns its id, or null when the queue is empty. */
+  async runOnce(): Promise<string | null> {
+    const o = this.options;
+    const leaseSeconds = o.leaseSeconds ?? 120;
+    const claim = await o.hub.claim(o.workerId, o.providers ?? [], leaseSeconds);
+    if (!claim) return null;
+    const { execution, lease_token: lease, job } = claim;
+
+    let sequence = 0;
+    const emit = (event_type: string, payload: Record<string, unknown>) =>
+      o.hub.events(execution.id, lease, [
+        { sequence: ++sequence, event_type, payload, occurred_at: new Date().toISOString() },
+      ]);
+
+    const abort = new AbortController();
+    let leaseLost = false;
+    const beat = setInterval(
+      () => {
+        o.hub.heartbeat(execution.id, lease, leaseSeconds).then(
+          (state) => {
+            if (state.cancel_requested) abort.abort();
+          },
+          () => {
+            // Lost or expired lease: stop working, the Hub has already given the step to someone else.
+            leaseLost = true;
+            abort.abort();
+          },
+        );
+      },
+      o.heartbeatMs ?? Math.max(1000, (leaseSeconds * 1000) / 3),
+    );
+
+    let worktree: Worktree | null = null;
+    const results: (RunResult & { argv: readonly string[] })[] = [];
+    try {
+      await emit("step.started", { step_id: execution.step_id, attempt: execution.attempt });
+      if (!job.repository_url) throw new StepFailure("project has no repository_url");
+      await o.workspaces.syncMirror(execution.project_id, job.repository_url);
+      const writable = execution.write_scope !== "none" && job.execution_policy.write_mode !== "none";
+      worktree = await o.workspaces.createWorktree(
+        execution.project_id,
+        execution.task_id,
+        execution.id,
+        job.base_ref,
+        writable,
+      );
+      await emit("workspace.ready", { base_sha: worktree.baseSha, branch: worktree.branch, writable });
+
+      const deadline = Date.now() + job.execution_policy.timeout_seconds * 1000;
+      for (const argv of o.handler.commands(claim)) {
+        const remaining = deadline - Date.now();
+        if (remaining <= 0) throw new StepFailure("step timeout");
+        const result = await o.sandbox.run({
+          argv,
+          workspace: worktree.path,
+          timeoutMs: remaining,
+          signal: abort.signal,
+        });
+        results.push({ ...result, argv });
+        await emit("command.finished", {
+          argv,
+          exit_code: result.exitCode,
+          timed_out: result.timedOut,
+          cancelled: result.cancelled,
+          duration_ms: result.durationMs,
+          truncated: result.truncated,
+        });
+        if (result.cancelled) break;
+        if (result.timedOut) throw new StepFailure(`command timed out: ${argv.join(" ")}`);
+        if (result.exitCode !== 0)
+          throw new StepFailure(`command exited ${result.exitCode}: ${argv.join(" ")}`);
+      }
+
+      const capture = await o.workspaces.capture(
+        execution.project_id,
+        worktree,
+        execution.id,
+        `hub: ${execution.step_id} (${execution.id})`,
+      );
+      if (!writable && capture.changedFiles.length > 0) {
+        throw new StepFailure(
+          `read-only step changed files: ${capture.changedFiles.slice(0, 20).join(", ")}`,
+        );
+      }
+      const artifacts = await this.store(execution.id, capture.patch, results);
+      const outputs = {
+        base_sha: worktree.baseSha,
+        head_sha: capture.headSha,
+        branch: worktree.branch,
+        changed_files: capture.changedFiles,
+        patch_sha256: capture.patchSha256,
+        artifacts,
+        commands: results.map((r) => ({ argv: r.argv, exit_code: r.exitCode, duration_ms: r.durationMs })),
+      };
+      if (abort.signal.aborted && !leaseLost) {
+        await o.hub.complete(execution.id, lease, "cancelled", outputs, "cancel requested");
+      } else if (!leaseLost) {
+        await emit("step.finished", {
+          head_sha: capture.headSha,
+          changed_files: capture.changedFiles.length,
+        });
+        await o.hub.complete(execution.id, lease, "succeeded", outputs);
+      }
+    } catch (error) {
+      if (!leaseLost) {
+        const reason =
+          error instanceof StepFailure || error instanceof PolicyError ? error.message : "worker error";
+        const last = results.at(-1);
+        const outputs = last ? { stderr_tail: tail(last.stderr), stdout_tail: tail(last.stdout) } : {};
+        if (abort.signal.aborted) {
+          await o.hub.complete(execution.id, lease, "cancelled", outputs, reason).catch(() => undefined);
+        } else {
+          await o.hub.complete(execution.id, lease, "failed", outputs, reason).catch(() => undefined);
+        }
+      }
+      if (!(error instanceof StepFailure || error instanceof PolicyError)) throw error;
+    } finally {
+      clearInterval(beat);
+      if (worktree) await o.workspaces.release(execution.project_id, execution.id);
+    }
+    return execution.id;
+  }
+
+  /** Local artifact store keyed by execution; a remote store arrives with the H5 evidence work. */
+  private async store(
+    executionId: string,
+    patch: string,
+    results: (RunResult & { argv: readonly string[] })[],
+  ) {
+    const dir = resolve(this.options.artifactRoot, executionId);
+    await mkdir(dir, { recursive: true });
+    const files: Record<string, string> = { "changes.patch": patch };
+    results.forEach((r, i) => {
+      files[`command-${i + 1}.stdout.log`] = r.stdout;
+      files[`command-${i + 1}.stderr.log`] = r.stderr;
+    });
+    const manifest = [];
+    for (const [name, content] of Object.entries(files)) {
+      await writeFile(join(dir, name), content);
+      manifest.push({ name, bytes: Buffer.byteLength(content), sha256: sha(content) });
+    }
+    return manifest;
+  }
+}
+
+export class StepFailure extends Error {}

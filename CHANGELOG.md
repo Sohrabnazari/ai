@@ -3,6 +3,7 @@
 - Added `hub/`: TypeScript (Node 22, Fastify 5, PostgreSQL 16, Zod 4, Jest 30, Biome 2) control-plane service with checksummed migrations, append-only audit enforced by triggers, project-scoped authorization, Idempotency-Key handling, row-locked task transitions driven by `registry/task-state-machine.json`, backup and restore scripts, and its own CI workflow.
 - Approvals inbox with hash-bound, single-use, self-approval-refusing decisions (stacked PR).
 - Workflow runs from the vendored `feature-delivery` template, executions with dependency release and plan gating, and a worker lease API (claim with SKIP LOCKED, hashed lease tokens, heartbeat, idempotent events, retry/timeout by `max_attempts`, cancel) plus a lease reaper (stacked PR).
+- H2 worker runtime (stacked PR): job envelope in claims, per-project mirrors with per-task branches and per-execution worktrees, tamper detection and quarantine, argv-only command allowlist, Docker sandbox with the H0-02 isolation flags (image pinned by digest), heartbeat-driven cancel, patch and log artifacts with SHA-256 manifest. Live Docker tests run in CI against a pinned busybox.
 - 19 of 44 catalog operations; production start is refused until an OIDC authenticator exists. H1 stays unauthorized in the roadmap until H0 evidence is reviewed.
 
 ## Unreleased — H0-01 provider conformance runner

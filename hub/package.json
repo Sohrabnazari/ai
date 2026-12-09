@@ -14,7 +14,8 @@
     "lint": "biome check .",
     "test": "jest --runInBand",
     "migrate": "node dist/db/cli.js migrate",
-    "contracts:check": "node scripts/check-contracts.mjs"
+    "contracts:check": "node scripts/check-contracts.mjs",
+    "worker": "node dist/worker/main.js"
   },
   "dependencies": {
     "fastify": "^5.12.8",
