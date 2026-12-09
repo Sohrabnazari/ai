@@ -43,3 +43,7 @@ export function resolveTransition(from: string, action: string): TransitionCheck
 export function allowedActions(from: string): string[] {
   return transitions.filter((item) => item.from === from).map((item) => item.action);
 }
+
+export function allowedTransitions(from: string): Transition[] {
+  return transitions.filter((item) => item.from === from);
+}

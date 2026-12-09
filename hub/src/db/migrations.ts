@@ -143,4 +143,36 @@ CREATE TRIGGER audit_events_no_truncate BEFORE TRUNCATE ON audit_events
   FOR EACH STATEMENT EXECUTE FUNCTION audit_events_immutable();
 `,
   },
+  {
+    id: 2,
+    name: "approval_requests",
+    sql: `
+CREATE TABLE approval_requests (
+  id                  text PRIMARY KEY CHECK (id ~ '^apr_[a-z0-9]{8,64}$'),
+  project_id          text NOT NULL REFERENCES projects(id),
+  task_id             text NOT NULL REFERENCES tasks(id),
+  action_type         text NOT NULL,
+  payload             jsonb NOT NULL,
+  payload_hash        text NOT NULL CHECK (payload_hash ~ '^sha256:[a-f0-9]{64}$'),
+  base_revision       integer NOT NULL,
+  policy_version      text NOT NULL DEFAULT 'h1-proposed-1',
+  state               text NOT NULL DEFAULT 'pending'
+                      CHECK (state IN ('pending', 'approved', 'denied', 'invalidated', 'expired')),
+  requested_by        text NOT NULL,
+  approver            text,
+  decision_reason     text,
+  invalidation_reason text,
+  consumed_at         timestamptz,
+  requested_at        timestamptz NOT NULL DEFAULT now(),
+  expires_at          timestamptz NOT NULL,
+  decided_at          timestamptz,
+  CHECK ((state = 'pending') = (decided_at IS NULL AND approver IS NULL) OR state IN ('invalidated', 'expired')),
+  CHECK (consumed_at IS NULL OR state = 'approved'),
+  CHECK (approver IS NULL OR approver <> requested_by)
+);
+-- At most one open request per task and gated action.
+CREATE UNIQUE INDEX approval_requests_open_idx ON approval_requests (task_id, action_type) WHERE state = 'pending';
+CREATE INDEX approval_requests_project_idx ON approval_requests (project_id, state, requested_at);
+`,
+  },
 ];

@@ -20,7 +20,8 @@ Node 22.12+, strict TypeScript 7, Fastify 5, PostgreSQL 16+ via `pg` (tested on 
 | Idempotency | `idempotent()` in `src/http/app.ts` | `Idempotency-Key` per actor and operation; replay returns the stored response; a reused key with a different body is 422; concurrent retries create one row |
 | Concurrency | `applyTransition` | Row lock plus optional `expected_version`; status only changes through state-machine actions |
 | Backup and restore | `scripts/backup.sh`, `scripts/restore.sh` | `pg_dump` custom format plus SHA-256; restore verifies the checksum and refuses a non-empty target |
-| API | `/api/v1` | 11 of the 44 catalog operations (projects, tasks, plan, approve-plan, dependencies); run `node scripts/check-contracts.mjs` |
+| Approvals | `src/domain/approvals.ts`, `src/domain/transitions.ts` | Entering a state with approval-gated exits opens one pending request per gated action, bound by hash to task id, action, state and version. Only a human with `approval.decide` who is not the requester can decide. Applying needs an approved, unused approval matching the current version; any task change invalidates it. Refusals are audited in their own transaction |
+| API | `/api/v1` | 14 of the 44 catalog operations (projects, tasks, plan, approve-plan, dependencies, approvals inbox, approve, reject); run `node scripts/check-contracts.mjs` |
 
 `POST /api/v1/tasks/{taskId}/transitions` is a proposed catalog addition: the kit catalog has `/plan` and `/approve-plan` but nothing for the other actions the orchestrator needs.
 
@@ -47,6 +48,6 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres pnpm test   # crea
 ## Not done yet
 
 - OIDC (needs the identity provider from H0-03).
-- Auditing denied requests (denials roll back with their transaction today).
-- The other 33 catalog operations: workflow runs, executions, policies, integrations, approvals inbox.
-- Approval records: `approval_id` is required and audited but not yet checked against a stored approval.
+- The other 30 catalog operations: workflow runs, executions, policies, integrations.
+- Approval expiry is checked when a decision is made; nothing sweeps expired requests yet.
+- Self-approval is refused. A strictly single-user deployment needs an agent to submit plans, or a policy exception.
