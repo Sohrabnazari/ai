@@ -111,6 +111,19 @@ A TypeScript port of `tools/platform_policy.py` (milestone U1), checked against 
 
 Policy edits (`PATCH .../execution-config`, profiles) are human-only and need `policy.modify`.
 
+## Integrations (U3, ahead of H0)
+
+| Part | Where | What it guarantees |
+| --- | --- | --- |
+| Connections | `/integrations/connections`, `integration_connections` | Hold references only: `credential_ref` must be a secret-store URI. Each connection gets an HMAC signing secret, shown once at creation, sealed with `HUB_INTEGRATION_KEY` (AES-256-GCM, bound to the connection id) and never written to the idempotency record. Without the key, integrations are refused (503). Revoking is idempotent and stops ingestion at once |
+| Sessions | `POST /integrations/sessions`, `integration_sessions` | External sessions are `observed` or `attached`, namespaced by connection and bound to a task in the connection's project. `managed` is refused: managed work starts as a workflow run. The Hub implements no external control channel yet, so every session reports `controls: []` whatever the adapter claims. Each stores its policy snapshot |
+| Events | `POST /integrations/events`, `integration_events` | Authenticated by `x-hub-signature: v1=hmac-sha256(<x-hub-timestamp>.<raw body>)` within 5 minutes, not by bearer token. Deduplicated on (connection, `external_event_id`), append-only, payload redacted and capped at 16 KiB. Terminal session states never move back, and an external event never moves the task |
+
+## Resume and verify
+
+- `POST /executions/{id}/resume` gives a failed, timed-out or cancelled step one more attempt (up to 10) and reopens its run if the run had ended. Steps the run's end cancelled go back to pending. It needs `agent.dispatch` and policy dispatch, and it is refused while the task has another running run.
+- `POST /executions/{id}/verify` re-runs the named verify step after a verification that did not pass. Only a succeeded execution with a `head_sha` can be verified, and only when no later writing step changed the branch. The audit record names the execution and SHA.
+
 ## Checks
 
 ```bash
@@ -122,7 +135,7 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres pnpm test   # crea
 ## Not done yet
 
 - OIDC (needs the identity provider from H0-03).
-- The other 8 catalog operations: verify, resume, integrations.
+- Integrations: no adapter implements attach controls (cancel/resume of external sessions); the signing secret moves to the H0-03 secret store; integration events are stored but not yet shown in evidence or overview.
 - Policy: limits (`max_parallel_agents`, `max_cost`, ...) and `agent_selection` are stored and reported but not yet enforced by claims or routing. A granted permission request is recorded; nothing on the worker consumes it yet.
 - `GET /executions/{id}/events` as `text/event-stream` sends stored events and closes; a held-open live stream needs LISTEN/NOTIFY fan-out (H2).
 - Worker: artifacts are stored on the worker's disk; a shared artifact store comes with H5 evidence. Mirror sync is not locked across workers on one host. Push and PR creation are H4 handoff actions.

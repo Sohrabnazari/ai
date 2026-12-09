@@ -73,8 +73,10 @@ export async function createTestDb(): Promise<TestDb> {
   };
 }
 
+export const integrationKey = Buffer.alloc(32, 7);
+
 export function appFor(pool: pg.Pool) {
-  return buildApp({ pool, authenticator: new StaticTokenAuthenticator(principals, "test") });
+  return buildApp({ pool, authenticator: new StaticTokenAuthenticator(principals, "test"), integrationKey });
 }
 
 export function auth(token: string, key?: string): Record<string, string> {
