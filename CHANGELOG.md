@@ -7,6 +7,7 @@
 - H3 model gateway (stacked PR): policy-driven routing at claim time with stored decisions and rejected candidates, append-only usage records that keep subscription and API spend apart, a Claude Code adapter using the H0-01 flags, a provider step handler, and provider egress/credential mounts kept out of plain commands. Tested end to end with a fake `claude` CLI; no live provider was run.
 - H4 orchestration (stacked PR): run-driven task transitions, completion approvals bound to an exact branch/SHA publish effect, an action-bound handoff that pushes only that commit without force, owner-file conflict checks and scope enforcement before commit, and immutable execution attempts.
 - H5 operator experience (stacked PR): `hub` CLI over the API, project overview and analytics, task evidence and reviews, execution logs, an org-admin fleet view, and a draft runbook with alert conditions.
+- H6 hardening (stacked PR): threat model, support matrix, symlink-escape refusal before commit, and adversarial/recovery tests (cross-org isolation, restart, duplicate delivery, git hooks, upgrade rehearsal, PID limit).
 - 24 of 44 catalog operations; production start is refused until an OIDC authenticator exists. H1 stays unauthorized in the roadmap until H0 evidence is reviewed.
 
 ## Unreleased — H0-01 provider conformance runner

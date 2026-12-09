@@ -74,6 +74,12 @@ PR creation, merge and deploy stay disabled: the first release publishes a branc
 
 No web UI yet: the plan says not to build a broad UI before the task and run APIs are stable, and that stability is exactly what H0 review should confirm.
 
+## Hardening (H6)
+
+- [docs/threat-model.md](docs/threat-model.md): assets, trust boundaries, 15 threats each tied to the code and test that mitigates it, and the open risks.
+- [docs/support-matrix.md](docs/support-matrix.md): tested versions, supported envelope, recovery matrix, known limitations.
+- `test/hardening.test.ts`: cross-organization isolation for people and workers, Hub restart with live leases, duplicate completion, git hooks never running on the host, symlinks to host paths refused before commit, an upgrade rehearsal from the first schema, and a fork bomb stopped by the PID limit (live Docker).
+
 Proposed catalog additions, not in the kit catalog yet:
 
 - `POST /api/v1/tasks/{taskId}/transitions`: the catalog has `/plan` and `/approve-plan` but nothing for the other actions the orchestrator needs.
