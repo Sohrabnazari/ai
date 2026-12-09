@@ -1,0 +1,52 @@
+# Hub control plane (H1)
+
+**Status: built ahead of the H0 gate. Do not deploy.** H1 stays unauthorized in the roadmap until the H0-01 and H0-02 evidence is reviewed and the H0-03 identity and secrets decisions are made. Production start is refused on purpose until an OIDC authenticator exists.
+
+Server runtime for the Remote AI Coding Hub, kept in `hub/` with its own package, CI and versioning. It consumes the kit's contracts and never redefines them.
+
+## Stack
+
+Node 22.12+, strict TypeScript 7, Fastify 5, PostgreSQL 16 (`pg`), Zod 4, Jest 30 with `@swc/jest`, Biome 2, pnpm 10.
+
+## What exists
+
+| Area | Where | Notes |
+|---|---|---|
+| Task state machine | `src/domain/stateMachine.ts` | Loaded from `registry/task-state-machine.json` (vendored in `src/contracts/`, drift-checked in CI) |
+| Schema and migrations | `src/db/migrations.ts`, `src/db/migrate.ts` | Ordered, checksummed, advisory-locked; an edited migration is refused |
+| Audit | `audit_events` | Every write is audited in the same transaction; UPDATE, DELETE and TRUNCATE are blocked by triggers |
+| Authorization | `src/auth/permissions.ts`, `src/domain/store.ts` | Project role overrides organization role; unknown and invisible projects are both 404. Role-to-permission mapping is proposed, needs sign-off |
+| Authentication | `src/auth/authenticator.ts` | Interface plus a dev/test static-token double that refuses production. OIDC waits on the H0-03 IdP choice |
+| Idempotency | `idempotent()` in `src/http/app.ts` | `Idempotency-Key` per actor and operation; replay returns the stored response; a reused key with a different body is 422; concurrent retries create one row |
+| Concurrency | `applyTransition` | Row lock plus optional `expected_version`; status only changes through state-machine actions |
+| Backup and restore | `scripts/backup.sh`, `scripts/restore.sh` | `pg_dump` custom format plus SHA-256; restore verifies the checksum and refuses a non-empty target |
+| API | `/api/v1` | 11 of the 44 catalog operations (projects, tasks, plan, approve-plan, dependencies); run `node scripts/check-contracts.mjs` |
+
+`POST /api/v1/tasks/{taskId}/transitions` is a proposed catalog addition: the kit catalog has `/plan` and `/approve-plan` but nothing for the other actions the orchestrator needs.
+
+## Run locally
+
+```bash
+cd hub
+pnpm install
+pnpm build
+export DATABASE_URL=postgres://postgres@localhost:5432/hub
+node dist/db/cli.js migrate
+node dist/db/cli.js bootstrap org_demo "Demo" usr_demo
+HUB_DEV_TOKENS='{"<24+ char token>":{"id":"usr_demo","type":"user"}}' node dist/server.js
+```
+
+## Checks
+
+```bash
+node scripts/check-contracts.mjs
+pnpm lint && pnpm type-check && pnpm exec tsc -p tsconfig.test.json --noEmit
+TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres pnpm test   # creates and drops its own databases
+```
+
+## Not done yet
+
+- OIDC (needs the identity provider from H0-03).
+- Auditing denied requests (denials roll back with their transaction today).
+- The other 33 catalog operations: workflow runs, executions, policies, integrations, approvals inbox.
+- Approval records: `approval_id` is required and audited but not yet checked against a stored approval.
