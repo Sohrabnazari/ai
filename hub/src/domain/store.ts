@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type pg from "pg";
 import type { Principal } from "../auth/authenticator.js";
 import { type Permission, type Role, roleAllows } from "../auth/permissions.js";
-import { initialState, isTerminal, resolveTransition } from "./stateMachine.js";
+import { initialState } from "./stateMachine.js";
 
 export class HubError extends Error {
   constructor(
@@ -173,104 +173,6 @@ export async function bootstrapOrganization(
       payload: { owner_id: owner.id },
     });
   });
-}
-
-// ------------------------------------------------------------------- transitions
-
-export interface TransitionRequest {
-  taskId: string;
-  action: string;
-  reason?: string | undefined;
-  approvalId?: string | undefined;
-  runId?: string | undefined;
-  expectedVersion?: number | undefined;
-}
-
-/**
- * Applies one state-machine action under a row lock. Approval-gated actions need a human actor
- * with approval.decide and an approval reference. Successful transitions are audited in the same
- * transaction; denials roll back and are not yet audited (H1 follow-up).
- */
-export async function applyTransition(
-  tx: Tx,
-  principal: Principal,
-  request: TransitionRequest,
-  correlationId: string,
-): Promise<Record<string, unknown>> {
-  const { rows } = await tx.query<{ project_id: string; status: string; version: number }>(
-    "SELECT project_id, status, version FROM tasks WHERE id = $1 FOR UPDATE",
-    [request.taskId],
-  );
-  const task = rows[0];
-  if (!task) {
-    throw new HubError(404, "not_found", "task not found");
-  }
-  const organizationId = await requireProjectPermission(tx, principal, task.project_id, "task.write");
-  if (request.expectedVersion !== undefined && request.expectedVersion !== task.version) {
-    throw new HubError(409, "version_conflict", `task is at version ${task.version}`);
-  }
-  const check = resolveTransition(task.status, request.action);
-  if (!check.ok) {
-    throw new HubError(
-      409,
-      check.reason === "terminal_state" ? "terminal_state" : "invalid_transition",
-      `action ${request.action} is not allowed from ${task.status}`,
-    );
-  }
-  const { transition } = check;
-  if (transition.approval_required) {
-    const role = await projectRole(tx, task.project_id, principal.id);
-    const allowed = principal.type === "user" && role !== null && roleAllows(role.role, "approval.decide");
-    if (!allowed || !request.approvalId) {
-      throw new HubError(
-        403,
-        "approval_required",
-        `${request.action} needs a human with approval.decide and an approval_id`,
-      );
-    }
-  }
-  const payload = {
-    task_id: request.taskId,
-    from_state: transition.from,
-    to_state: transition.to,
-    action: transition.action,
-    approval_id: request.approvalId ?? null,
-    reason: request.reason ?? null,
-    run_id: request.runId ?? null,
-  };
-  const payloadSha = sha256(payload);
-  await tx.query(
-    `INSERT INTO task_transitions (task_id, from_state, to_state, action, actor_type, actor_id,
-       action_payload_sha256, approval_id, reason, run_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-    [
-      request.taskId,
-      transition.from,
-      transition.to,
-      transition.action,
-      principal.type === "service" ? "system" : principal.type,
-      principal.id,
-      payloadSha,
-      request.approvalId ?? null,
-      request.reason ?? null,
-      request.runId ?? null,
-    ],
-  );
-  const updated = await tx.query(
-    "UPDATE tasks SET status = $2, version = version + 1, updated_at = now() WHERE id = $1 RETURNING *",
-    [request.taskId, transition.to],
-  );
-  await audit(tx, {
-    organizationId,
-    projectId: task.project_id,
-    actor: principal,
-    action: `task.transition.${transition.action}`,
-    targetType: "task",
-    targetId: request.taskId,
-    decision: transition.approval_required ? "approval" : "allow",
-    correlationId,
-    payload: { ...payload, action_payload_sha256: payloadSha },
-  });
-  return { ...serializeTask(updated.rows[0]), terminal: isTerminal(transition.to) };
 }
 
 export function serializeTask(row: Record<string, unknown> | undefined): Record<string, unknown> {

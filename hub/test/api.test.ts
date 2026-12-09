@@ -198,17 +198,14 @@ describe("task lifecycle", () => {
     for (const action of ["start_preparation", "begin_exploration", "submit_plan"]) {
       expect((await act(task.id, action)).statusCode).toBe(200);
     }
-    const byAgent = await act(task.id, "approve_plan", tokens.agent, { approval_id: "apr_1" });
+    const byAgent = await act(task.id, "approve_plan");
+    expect(byAgent.statusCode).toBe(403);
     expect(byAgent.json().error.code).toBe("approval_required");
-    const byMember = await act(task.id, "approve_plan", tokens.member, { approval_id: "apr_1" });
-    expect(byMember.statusCode).toBe(403);
-    const noApprovalId = await act(task.id, "approve_plan", tokens.owner);
-    expect(noApprovalId.statusCode).toBe(403);
     const approved = await call({
       method: "POST",
       url: `/api/v1/tasks/${task.id}/approve-plan`,
-      headers: auth(tokens.owner, "approve-1"),
-      payload: { approval_id: "apr_1" },
+      headers: auth(tokens.owner, "approve-plan-1"),
+      payload: { reason: "plan looks right" },
     });
     expect(approved.statusCode).toBe(200);
     expect(approved.json().status).toBe("implementing");
@@ -220,10 +217,10 @@ describe("task lifecycle", () => {
       "submit_plan",
       "approve_plan",
     ]);
-    const audits = await db.pool.query(
-      "SELECT action, decision FROM audit_events WHERE target_id = $1 ORDER BY seq",
-      [task.id],
-    );
+    const audits = await db.pool.query("SELECT action, decision FROM audit_events WHERE target_id = $1 ORDER BY seq", [
+      task.id,
+    ]);
+    expect(audits.rows).toContainEqual({ action: "task.transition.approve_plan", decision: "deny" });
     expect(audits.rows.at(-1)).toEqual({ action: "task.transition.approve_plan", decision: "approval" });
   });
 

@@ -5,7 +5,14 @@ import type { Authenticator, Principal } from "../auth/authenticator.js";
 import { roleAllows } from "../auth/permissions.js";
 import { migrations } from "../db/migrations.js";
 import {
-  applyTransition,
+  type ApprovalRow,
+  DeniedError,
+  decideApproval,
+  invalidateOpenApprovals,
+  openApprovals,
+  serializeApproval,
+} from "../domain/approvals.js";
+import {
   audit,
   HubError,
   newId,
@@ -17,6 +24,7 @@ import {
   taskInitialState,
   withTx,
 } from "../domain/store.js";
+import { applyTransition } from "../domain/transitions.js";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -177,7 +185,13 @@ export function buildApp(options: AppOptions): FastifyInstance {
   const { pool, authenticator } = options;
   const app = Fastify({ logger: options.logger ?? false, bodyLimit: 256 * 1024 });
 
-  app.setErrorHandler((error, request, reply) => {
+  app.setErrorHandler(async (error, request, reply) => {
+    if (error instanceof DeniedError) {
+      // The refused write rolled back; record the denial in its own transaction.
+      await withTx(pool, (tx) => audit(tx, error.auditRecord)).catch((auditError: unknown) =>
+        request.log.error({ err: auditError }, "could not audit a denial"),
+      );
+    }
     if (error instanceof HubError) {
       return reply.code(error.status).send({ error: { code: error.code, message: error.message } });
     }
@@ -407,9 +421,13 @@ export function buildApp(options: AppOptions): FastifyInstance {
               body.requested_outcome ?? null,
             ],
           );
-          if (!rows[0]) {
+          const updated = rows[0];
+          if (!updated) {
             throw new HubError(409, "version_conflict", "task changed since the given version");
           }
+          // Content changed: approvals granted for the old version no longer apply.
+          await invalidateOpenApprovals(tx, request.params.taskId, "task content changed");
+          await openApprovals(tx, updated, request.principal.id);
           await audit(tx, {
             organizationId: orgId,
             projectId: task.project_id,
@@ -421,7 +439,7 @@ export function buildApp(options: AppOptions): FastifyInstance {
             correlationId: request.correlationId,
             payload: body,
           });
-          return serializeTask(rows[0]);
+          return serializeTask(updated);
         });
       });
 
@@ -464,24 +482,96 @@ export function buildApp(options: AppOptions): FastifyInstance {
         }));
       });
 
+      // Human decision and application in one step: approves the task's open approve_plan request
+      // (or the one named by approval_id) and applies it.
       api.post<{ Params: { taskId: string } }>("/tasks/:taskId/approve-plan", async (request, reply) => {
-        const body = parse(transitionBody.omit({ action: true }), request.body);
-        return idempotent(pool, request, reply, "approve_plan", async (tx) => ({
-          status: 200,
-          body: await applyTransition(
+        const body = parse(transitionBody.omit({ action: true, run_id: true }), request.body);
+        return idempotent(pool, request, reply, "approve_plan", async (tx) => {
+          const { rows } = await tx.query<{ id: string }>(
+            `SELECT id FROM approval_requests WHERE task_id = $1 AND action_type = 'approve_plan'
+               AND state = 'pending' AND ($2::text IS NULL OR id = $2)`,
+            [request.params.taskId, body.approval_id ?? null],
+          );
+          const approvalId = rows[0]?.id;
+          if (!approvalId) {
+            const { rows: task } = await tx.query<{ project_id: string }>(
+              "SELECT project_id FROM tasks WHERE id = $1",
+              [request.params.taskId],
+            );
+            if (task[0]) {
+              await requireProjectPermission(tx, request.principal, task[0].project_id, "project.read");
+            }
+            throw new HubError(409, "no_open_approval", "the task has no open plan approval");
+          }
+          await decideApproval(
             tx,
             request.principal,
-            {
-              taskId: request.params.taskId,
-              action: "approve_plan",
-              reason: body.reason,
-              approvalId: body.approval_id,
-              expectedVersion: body.expected_version,
-            },
+            approvalId,
+            "approved",
+            body.reason,
             request.correlationId,
-          ),
-        }));
+          );
+          return {
+            status: 200,
+            body: await applyTransition(
+              tx,
+              request.principal,
+              {
+                taskId: request.params.taskId,
+                action: "approve_plan",
+                reason: body.reason,
+                approvalId,
+                expectedVersion: body.expected_version,
+              },
+              request.correlationId,
+            ),
+          };
+        });
       });
+
+      api.get<{ Querystring: { state?: string; project_id?: string } }>("/approvals", async (request) => {
+        const state = request.query.state ?? "pending";
+        const { rows } = await pool.query<ApprovalRow & { role: string }>(
+          `SELECT a.*, coalesce(pm.role, om.role)::text AS role FROM approval_requests a
+             JOIN projects p ON p.id = a.project_id
+             LEFT JOIN project_memberships pm ON pm.project_id = p.id AND pm.user_id = $1
+             LEFT JOIN organization_memberships om ON om.organization_id = p.organization_id AND om.user_id = $1
+            WHERE coalesce(pm.role, om.role) IS NOT NULL AND a.state = $2 AND ($3::text IS NULL OR a.project_id = $3)
+            ORDER BY a.requested_at, a.id LIMIT 200`,
+          [request.principal.id, state, request.query.project_id ?? null],
+        );
+        const visible = rows.filter((row) =>
+          roleAllows(row.role as Parameters<typeof roleAllows>[0], "approval.read"),
+        );
+        return { items: visible.map(serializeApproval) };
+      });
+
+      const decide =
+        (verb: "approve" | "reject", decision: "approved" | "denied") =>
+        async (request: FastifyRequest<{ Params: { approvalId: string } }>, reply: FastifyReply) => {
+          const body = parse(z.strictObject({ reason: z.string().max(2000).optional() }), request.body);
+          return idempotent(pool, request, reply, `${verb}_approval`, async (tx) => ({
+            status: 200,
+            body: serializeApproval(
+              await decideApproval(
+                tx,
+                request.principal,
+                request.params.approvalId,
+                decision,
+                body.reason,
+                request.correlationId,
+              ),
+            ),
+          }));
+        };
+      api.post<{ Params: { approvalId: string } }>(
+        "/approvals/:approvalId/approve",
+        decide("approve", "approved"),
+      );
+      api.post<{ Params: { approvalId: string } }>(
+        "/approvals/:approvalId/reject",
+        decide("reject", "denied"),
+      );
 
       api.post<{ Params: { taskId: string } }>("/tasks/:taskId/dependencies", async (request, reply) => {
         const body = parse(dependencyBody, request.body);

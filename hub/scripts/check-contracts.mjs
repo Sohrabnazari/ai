@@ -21,7 +21,7 @@ const catalog = JSON.parse(readFileSync(join(kit, "registry", "h1-control-plane-
 const implemented = catalog.operations.filter((op) => {
   const route = op.path.replace(/\{(\w+)\}/g, ":$1");
   const pattern = new RegExp(
-    `api\\.${op.method.toLowerCase()}(<[^>]*>)?\\("${route.replaceAll("/", "\\/")}"`,
+    `api\\.${op.method.toLowerCase()}(<[^>]*>)?\\(\\s*"${route.replaceAll("/", "\\/")}"`,
   );
   return pattern.test(appSource);
 });
