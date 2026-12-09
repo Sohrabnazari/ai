@@ -9,6 +9,7 @@ on:
       - "registry/h1-control-plane-api.json"
       - "registry/agent-workflows.json"
       - "registry/provider-routing.json"
+      - "registry/execution-profiles.json"
       - "packs/agent-intelligence/workflows/**"
       - ".github/workflows/hub.yml"
   push:
@@ -19,6 +20,7 @@ on:
       - "registry/h1-control-plane-api.json"
       - "registry/agent-workflows.json"
       - "registry/provider-routing.json"
+      - "registry/execution-profiles.json"
       - "packs/agent-intelligence/workflows/**"
   workflow_dispatch:
 

@@ -5,6 +5,8 @@ import { roleAllows, roles } from "../auth/permissions.js";
 import registry from "../contracts/agent-workflows.json" with { type: "json" };
 import featureDelivery from "../contracts/workflows/feature-delivery.json" with { type: "json" };
 import type { PublishEffect } from "./approvals.js";
+import { chainFor, enforce, recordDecision, resolve } from "./autonomy.js";
+import type { Capability, Snapshot } from "./policy.js";
 import { type ProviderStatus, type RoutingDecision, route, routingPolicy } from "./routing.js";
 import { normalizeScope, scopesOverlap } from "./scope.js";
 import { isTerminal } from "./stateMachine.js";
@@ -140,6 +142,8 @@ export async function createRun(
   const task = rows[0];
   if (!task) throw new HubError(404, "not_found", "task not found");
   const orgId = await requireProjectPermission(tx, principal, task.project_id, "agent.dispatch");
+  // Role permission says who may dispatch; the autonomy policy says whether dispatch happens at all.
+  await enforce(tx, principal, task.project_id, taskId, "agent.dispatch", correlationId);
   if (isTerminal(task.status)) throw new HubError(409, "terminal_state", `task is ${task.status}`);
   const template = templates.get(`${templateId}@${templateVersion}`);
   if (!template) throw new HubError(422, "unknown_template", `no workflow ${templateId}@${templateVersion}`);
@@ -344,6 +348,33 @@ export interface ClaimResult {
 const CLAIM_SCAN = 20;
 
 /**
+ * The policy snapshot an attempt would run on, or null when policy forbids running it now. "approval"
+ * is already satisfied for claims: a human started the run (dispatch), approved the plan (writes) and
+ * approves the completion effect (push); only "deny" stops a claim.
+ */
+async function claimPolicy(tx: Tx, principal: Principal, execution: ExecutionRow): Promise<Snapshot | null> {
+  const chain = await chainFor(tx, execution.project_id, execution.task_id);
+  const snap = resolve(chain, "agent");
+  const needed: Capability[] = ["agent.dispatch"];
+  if (execution.write_scope !== "none") needed.push("repository.write");
+  if (execution.approval_before === "action_bound_human") needed.push("git.push");
+  const denied = needed.filter((capability) => snap.decisions[capability] === "deny");
+  if (denied.length === 0) return snap;
+  await recordDecision(tx, {
+    organizationId: chain.organizationId,
+    projectId: execution.project_id,
+    executionId: execution.id,
+    kind: "enforcement",
+    capability: denied[0] as string,
+    decision: "deny",
+    detail: { denied, policies: snap.policies, refused: "claim" },
+    digest: snap.digest,
+    actor: principal,
+  });
+  return null;
+}
+
+/**
  * Leases one ready execution. A worker that advertises providers only gets work some provider can
  * route under policy, and the decision (with every rejected candidate) is stored per attempt. A worker
  * that advertises none is a command-only worker (the deterministic H2 handler) and runs no model.
@@ -374,6 +405,8 @@ export async function claim(
     [principal.id, DISPATCH_ROLES, CLAIM_SCAN],
   );
   for (const execution of rows) {
+    const policy = await claimPolicy(tx, principal, execution);
+    if (!policy) continue;
     let decision: RoutingDecision | null = null;
     // Action-bound steps (handoff) run a fixed, approved side effect, never a model.
     if (providers.length > 0 && execution.approval_before !== "action_bound_human") {
@@ -388,7 +421,7 @@ export async function claim(
       });
       if (!decision.selected) continue;
     }
-    return lease(tx, execution, workerId, leaseSeconds, decision);
+    return lease(tx, execution, workerId, leaseSeconds, decision, policy);
   }
   return null;
 }
@@ -399,12 +432,13 @@ async function lease(
   workerId: string,
   leaseSeconds: number,
   decision: RoutingDecision | null,
+  policy: Snapshot,
 ): Promise<ClaimResult> {
   const leaseToken = token();
   const updated = await tx.query<ExecutionRow>(
     `UPDATE executions SET status = 'leased', worker_id = $2, lease_token = $3, attempt = attempt + 1,
             lease_expires_at = now() + make_interval(secs => $4), started_at = coalesce(started_at, now()),
-            provider_id = $5, model_id = $6
+            provider_id = $5, model_id = $6, policy_snapshot = $7
       WHERE id = $1 RETURNING *`,
     [
       execution.id,
@@ -413,9 +447,29 @@ async function lease(
       leaseSeconds,
       decision?.selected?.provider_id ?? null,
       decision?.selected?.model_id ?? null,
+      policy,
     ],
   );
   const row = updated.rows[0] as ExecutionRow;
+  const { rows: org } = await tx.query<{ organization_id: string }>(
+    "SELECT organization_id FROM projects WHERE id = $1",
+    [row.project_id],
+  );
+  // The attempt runs on this snapshot; later policy edits do not change it (docs/autonomy-policy-and-execution.md).
+  await recordDecision(tx, {
+    organizationId: org[0]?.organization_id ?? "",
+    projectId: row.project_id,
+    executionId: row.id,
+    attempt: row.attempt,
+    kind: "snapshot",
+    detail: {
+      policies: policy.policies,
+      operating_mode: policy.operating_mode,
+      autonomy_level: policy.autonomy_level,
+    },
+    digest: policy.digest,
+    actor: { id: workerId, type: "service" },
+  });
   await tx.query(
     `INSERT INTO execution_attempts (execution_id, attempt, worker_id, provider_id, model_id) VALUES ($1,$2,$3,$4,$5)`,
     [row.id, row.attempt, workerId, row.provider_id, row.model_id],

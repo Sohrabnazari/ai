@@ -41,6 +41,11 @@ export async function createTestDb(): Promise<TestDb> {
   const url = new URL(ADMIN_URL);
   url.pathname = `/${name}`;
   const pool = new pg.Pool({ connectionString: url.toString(), max: 10 });
+  // DROP ... WITH (FORCE) at teardown terminates any connection still open (57P01); that is expected
+  // there, and an unhandled pool error would otherwise fail the whole suite after its tests passed.
+  pool.on("error", (error: Error & { code?: string }) => {
+    if (error.code !== "57P01") throw error;
+  });
   await migrate(pool);
   await bootstrapOrganization(
     pool,

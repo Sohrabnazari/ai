@@ -161,6 +161,21 @@ export async function bootstrapOrganization(
       "INSERT INTO organization_memberships (organization_id, user_id, role) VALUES ($1, $2, 'owner')",
       [org.id, owner.id],
     );
+    // Same default as migration 6: supervised, so nothing runs without a human in the loop.
+    await tx.query(
+      `INSERT INTO autonomy_policies (scope_type, scope_id, version, body, created_by)
+       VALUES ('organization', $1, 1, $2, 'bootstrap')`,
+      [
+        org.id,
+        {
+          id: `${org.id}-default`,
+          version: 1,
+          scope: "organization",
+          operating_mode: "hybrid",
+          autonomy_level: "supervised",
+        },
+      ],
+    );
     await audit(tx, {
       organizationId: org.id,
       projectId: null,
