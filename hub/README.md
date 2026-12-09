@@ -108,6 +108,9 @@ A TypeScript port of `tools/platform_policy.py` (milestone U1), checked against 
 | Enforcement | `createRun()`, `claim()` | Starting a run needs `agent.dispatch` not denied (an "approval" decision is satisfied by the human starting it). A worker cannot claim a step whose dispatch, repository write or push is denied; the refusal is stored. Each claimed attempt stores its policy snapshot and keeps it, whatever later edits say |
 | Evidence | `/executions/{id}/policy`, `/policy-decisions`, `policy_decisions` | Append-only records of snapshots, resolutions, permission requests and claim refusals, with the snapshot digest and an integrity check |
 | Permission requests | `POST /executions/{id}/request-permission` | Judged against the attempt's snapshot: allow is granted, deny is refused and audited, approval opens a normal approval request bound to the execution, attempt and digest |
+| Limits | `claim()`, `complete()`, `recordUsage()` | From the effective profile and policy layers: `max_parallel_agents` caps leased steps per project; `timeout_minutes` caps the step timeout sent to the worker; `max_retries` caps attempts below the template's `max_attempts`; API spend past `max_cost` (USD) stops claims for the task and cancels the running attempt. Each attempt stores the settings it ran under |
+| Agent selection | `route()` | Applied after the hard gates: `preferred_providers` rank first; `manual` with a list excludes everyone else (`rejected_by: agent_selection`). `round_robin` ranks like `capability_based` until there is shared rotation state |
+| Grants | claim envelope `job.policy`, heartbeat, worker `StepCommand.requires` | A command that needs a gated capability runs only if the snapshot allows it or a human granted it. Otherwise the worker requests permission once and fails the attempt with the approval id; after approval, `resume` re-runs it with the grant. Grants are void once the snapshot digest changes |
 
 Policy edits (`PATCH .../execution-config`, profiles) are human-only and need `policy.modify`.
 
@@ -135,8 +138,8 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres pnpm test   # crea
 ## Not done yet
 
 - OIDC (needs the identity provider from H0-03).
-- Integrations: no adapter implements attach controls (cancel/resume of external sessions); the signing secret moves to the H0-03 secret store; integration events are stored but not yet shown in evidence or overview.
-- Policy: limits (`max_parallel_agents`, `max_cost`, ...) and `agent_selection` are stored and reported but not yet enforced by claims or routing. A granted permission request is recorded; nothing on the worker consumes it yet.
+- Integrations: no adapter implements attach controls (cancel/resume of external sessions); the signing secret moves to the H0-03 secret store.
+- Policy: `max_cost` only sees API spend, which routing still refuses at USD 0, so it cannot trigger until paid providers are allowed. No built-in step handler declares `requires` yet; provider adapters will once H0-01 shows which actions need secrets or network.
 - `GET /executions/{id}/events` as `text/event-stream` sends stored events and closes; a held-open live stream needs LISTEN/NOTIFY fan-out (H2).
 - Worker: artifacts are stored on the worker's disk; a shared artifact store comes with H5 evidence. Mirror sync is not locked across workers on one host. Push and PR creation are H4 handoff actions.
 - Orchestration: checkpointed provider handoff and bounded escalation are not built (they need H0-01 results on session resume). The task branch lives in one worker host's mirror, so publication assumes the persistent workspace volume is shared or the same worker runs the handoff. Push credentials come from `pushConfig` (an H0-03 secret-store decision).

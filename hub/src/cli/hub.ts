@@ -244,7 +244,12 @@ function render(command: string, result: unknown): string {
         table(r.executions ?? [], ["step_id", "status", "attempt", "provider_id", "termination_reason"]),
       ].join("\n");
     case "overview": {
-      const o = r as Row & { tasks_by_status: Row; running_runs: Row[]; recent_failures: Row[] };
+      const o = r as Row & {
+        tasks_by_status: Row;
+        running_runs: Row[];
+        recent_failures: Row[];
+        external_sessions?: Row[];
+      };
       return [
         `tasks: ${
           Object.entries(o.tasks_by_status)
@@ -256,6 +261,8 @@ function render(command: string, result: unknown): string {
         table(o.running_runs, ["id", "task_id", "created_at"]),
         "recent failures:",
         table(o.recent_failures, ["id", "step_id", "status", "termination_reason"]),
+        "external sessions:",
+        table(o.external_sessions ?? [], ["provider_id", "control_mode", "active", "last_event_at"]),
       ].join("\n");
     }
     case "admin": {

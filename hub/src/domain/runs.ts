@@ -5,9 +5,22 @@ import { roleAllows, roles } from "../auth/permissions.js";
 import registry from "../contracts/agent-workflows.json" with { type: "json" };
 import featureDelivery from "../contracts/workflows/feature-delivery.json" with { type: "json" };
 import type { PublishEffect } from "./approvals.js";
-import { chainFor, enforce, recordDecision, resolve } from "./autonomy.js";
+import {
+  chainFor,
+  effectiveSettings,
+  enforce,
+  grantedCapabilities,
+  recordDecision,
+  resolve,
+} from "./autonomy.js";
 import type { Capability, Snapshot } from "./policy.js";
-import { type ProviderStatus, type RoutingDecision, route, routingPolicy } from "./routing.js";
+import {
+  type AgentSelection,
+  type ProviderStatus,
+  type RoutingDecision,
+  route,
+  routingPolicy,
+} from "./routing.js";
 import { normalizeScope, scopesOverlap } from "./scope.js";
 import { isTerminal } from "./stateMachine.js";
 import { audit, HubError, requireProjectPermission, type Tx } from "./store.js";
@@ -113,6 +126,8 @@ export interface ExecutionRow {
   finished_at: Date | null;
   termination_reason: string | null;
   outputs: unknown;
+  policy_settings?: unknown;
+  policy_snapshot?: unknown;
 }
 
 export function serializeExecution(row: ExecutionRow): Record<string, unknown> {
@@ -351,19 +366,57 @@ export interface ClaimResult {
 
 const CLAIM_SCAN = 20;
 
+type Settings = ReturnType<typeof effectiveSettings>;
+
+const numberLimit = (value: unknown): number | null =>
+  typeof value === "number" && Number.isFinite(value) ? value : null;
+
+async function taskApiSpend(db: Tx, taskId: string): Promise<number> {
+  const spend = await db.query<{ usd: string | null }>(
+    "SELECT sum(api_cost_usd)::text AS usd FROM usage_records WHERE task_id = $1",
+    [taskId],
+  );
+  return Number(spend.rows[0]?.usd ?? 0);
+}
+
+/** API spend past `max_cost` (USD only: usage records are in USD; other currencies are not converted). */
+function overBudget(limits: Record<string, unknown>, apiSpendUsd: number): boolean {
+  const maxCost = numberLimit(limits.max_cost);
+  return maxCost !== null && (limits.currency ?? "USD") === "USD" && apiSpendUsd > maxCost;
+}
+
+/** The step's wall-clock limit: the task's own timeout, never longer than the policy's `timeout_minutes`. */
+function capTimeout(executionPolicy: Record<string, unknown>, limits: Record<string, unknown>) {
+  const minutes = numberLimit(limits.timeout_minutes);
+  const own = numberLimit(executionPolicy.timeout_seconds);
+  if (minutes === null || own === null) return executionPolicy;
+  return { ...executionPolicy, timeout_seconds: Math.max(1, Math.min(own, minutes * 60)) };
+}
+
+/** Attempts allowed: the template's `max_attempts`, capped by the policy's `max_retries` (+1 first try). */
+function attemptLimit(execution: ExecutionRow): number {
+  const retries = numberLimit((execution.policy_settings as Settings | null)?.limits?.max_retries);
+  return retries === null ? execution.max_attempts : Math.min(execution.max_attempts, retries + 1);
+}
+
 /**
  * The policy snapshot an attempt would run on, or null when policy forbids running it now. "approval"
  * is already satisfied for claims: a human started the run (dispatch), approved the plan (writes) and
  * approves the completion effect (push); only "deny" stops a claim.
  */
-async function claimPolicy(tx: Tx, principal: Principal, execution: ExecutionRow): Promise<Snapshot | null> {
+async function claimPolicy(
+  tx: Tx,
+  principal: Principal,
+  execution: ExecutionRow,
+): Promise<{ snapshot: Snapshot; settings: Settings } | null> {
   const chain = await chainFor(tx, execution.project_id, execution.task_id);
   const snap = resolve(chain, "agent");
+  const settings = effectiveSettings(chain.layers);
   const needed: Capability[] = ["agent.dispatch"];
   if (execution.write_scope !== "none") needed.push("repository.write");
   if (execution.approval_before === "action_bound_human") needed.push("git.push");
   const denied = needed.filter((capability) => snap.decisions[capability] === "deny");
-  if (denied.length === 0) return snap;
+  if (denied.length === 0) return { snapshot: snap, settings };
   await recordDecision(tx, {
     organizationId: chain.organizationId,
     projectId: execution.project_id,
@@ -411,21 +464,30 @@ export async function claim(
   for (const execution of rows) {
     const policy = await claimPolicy(tx, principal, execution);
     if (!policy) continue;
+    const { limits, agent_selection } = policy.settings;
+    // Profile and policy limits: the project's concurrency cap and the task's spend ceiling.
+    const maxParallel = numberLimit(limits.max_parallel_agents);
+    if (maxParallel !== null) {
+      const busy = await tx.query<{ n: number }>(
+        "SELECT count(*)::int AS n FROM executions WHERE project_id = $1 AND status = 'leased'",
+        [execution.project_id],
+      );
+      if ((busy.rows[0]?.n ?? 0) >= maxParallel) continue;
+    }
+    const apiSpendUsd = await taskApiSpend(tx, execution.task_id);
+    if (overBudget(limits, apiSpendUsd)) continue;
     let decision: RoutingDecision | null = null;
     // Action-bound steps (handoff) run a fixed, approved side effect, never a model.
     if (providers.length > 0 && execution.approval_before !== "action_bound_human") {
-      const spend = await tx.query<{ usd: string | null }>(
-        "SELECT sum(api_cost_usd)::text AS usd FROM usage_records WHERE task_id = $1",
-        [execution.task_id],
-      );
       decision = route({
         action: execution.action,
         advertised: providers,
-        apiSpendUsd: Number(spend.rows[0]?.usd ?? 0),
+        apiSpendUsd,
+        ...(agent_selection ? { selection: agent_selection as AgentSelection } : {}),
       });
       if (!decision.selected) continue;
     }
-    return lease(tx, execution, workerId, leaseSeconds, decision, policy);
+    return lease(tx, execution, workerId, leaseSeconds, decision, policy.snapshot, policy.settings);
   }
   return null;
 }
@@ -437,12 +499,13 @@ async function lease(
   leaseSeconds: number,
   decision: RoutingDecision | null,
   policy: Snapshot,
+  settings: Settings,
 ): Promise<ClaimResult> {
   const leaseToken = token();
   const updated = await tx.query<ExecutionRow>(
     `UPDATE executions SET status = 'leased', worker_id = $2, lease_token = $3, attempt = attempt + 1,
             lease_expires_at = now() + make_interval(secs => $4), started_at = coalesce(started_at, now()),
-            provider_id = $5, model_id = $6, policy_snapshot = $7
+            provider_id = $5, model_id = $6, policy_snapshot = $7, policy_settings = $8
       WHERE id = $1 RETURNING *`,
     [
       execution.id,
@@ -452,6 +515,7 @@ async function lease(
       decision?.selected?.provider_id ?? null,
       decision?.selected?.model_id ?? null,
       policy,
+      settings,
     ],
   );
   const row = updated.rows[0] as ExecutionRow;
@@ -517,7 +581,7 @@ async function lease(
     job: {
       repository_url: job?.repository_url ?? null,
       base_ref: job?.default_branch ?? "main",
-      execution_policy: job?.execution_policy ?? {},
+      execution_policy: capTimeout(job?.execution_policy ?? {}, settings.limits),
       task: {
         title: job?.title ?? "",
         requested_outcome: job?.requested_outcome ?? "",
@@ -525,6 +589,12 @@ async function lease(
         owner_files: job?.owner_files ?? [],
       },
       provider: decision?.selected ?? null,
+      // What this attempt may do: the snapshot's decisions and any grants still valid for it.
+      policy: {
+        digest: policy.digest,
+        decisions: policy.decisions,
+        granted: await grantedCapabilities(tx, row.id, policy.digest),
+      },
       // Only for action-bound steps: the exact side effect a human approved, and nothing more.
       effect,
     },
@@ -536,15 +606,21 @@ export async function heartbeat(
   executionId: string,
   leaseToken: string,
   leaseSeconds: number,
-): Promise<{ lease_expires_at: string; cancel_requested: boolean }> {
-  await lockLeased(tx, executionId, leaseToken);
+): Promise<{ lease_expires_at: string; cancel_requested: boolean; granted_capabilities: string[] }> {
+  const execution = await lockLeased(tx, executionId, leaseToken);
   const { rows } = await tx.query<{ lease_expires_at: Date; cancel_requested: boolean }>(
     `UPDATE executions SET lease_expires_at = now() + make_interval(secs => $2)
       WHERE id = $1 RETURNING lease_expires_at, cancel_requested`,
     [executionId, leaseSeconds],
   );
   const row = rows[0] as { lease_expires_at: Date; cancel_requested: boolean };
-  return { lease_expires_at: row.lease_expires_at.toISOString(), cancel_requested: row.cancel_requested };
+  const digest = (execution.policy_snapshot as Snapshot | null | undefined)?.digest ?? null;
+  return {
+    lease_expires_at: row.lease_expires_at.toISOString(),
+    cancel_requested: row.cancel_requested,
+    // Grants a human made since the claim; the worker re-checks them before a gated command.
+    granted_capabilities: await grantedCapabilities(tx, executionId, digest),
+  };
 }
 
 export interface WorkerEvent {
@@ -590,7 +666,7 @@ export async function complete(
       "a worker may only report cancelled after a cancel request",
     );
   }
-  if (outcome === "failed" && execution.attempt < execution.max_attempts && !execution.cancel_requested) {
+  if (outcome === "failed" && execution.attempt < attemptLimit(execution) && !execution.cancel_requested) {
     await tx.query(
       `UPDATE executions SET status = 'ready', lease_token = NULL, lease_expires_at = NULL,
               termination_reason = $2 WHERE id = $1`,
@@ -815,7 +891,7 @@ export async function reapExpiredLeases(tx: Tx): Promise<number> {
     "SELECT * FROM executions WHERE status = 'leased' AND lease_expires_at <= now() FOR UPDATE SKIP LOCKED",
   );
   for (const row of rows) {
-    const retry = row.attempt < row.max_attempts && !row.cancel_requested;
+    const retry = row.attempt < attemptLimit(row) && !row.cancel_requested;
     await tx.query(
       `UPDATE executions SET status = $2, lease_token = NULL, lease_expires_at = NULL,
               termination_reason = $3, finished_at = CASE WHEN $2 = 'ready' THEN NULL ELSE now() END
@@ -848,7 +924,7 @@ export async function recordUsage(
   executionId: string,
   leaseToken: string,
   report: UsageReport,
-): Promise<{ recorded: true; usage_status: string }> {
+): Promise<{ recorded: true; usage_status: string; budget_exceeded: boolean }> {
   const execution = await lockLeased(tx, executionId, leaseToken);
   if (!execution.provider_id || !execution.model_id) {
     throw new HubError(409, "no_provider", "this execution was not routed to a provider");
@@ -882,5 +958,27 @@ export async function recordUsage(
       report.provider_reported_cost_usd,
     ],
   );
-  return { recorded: true, usage_status: reported ? "reported" : "unavailable" };
+  const limits = (execution.policy_settings as Settings | null)?.limits ?? {};
+  const spent = await taskApiSpend(tx, execution.task_id);
+  const exceeded = overBudget(limits, spent);
+  if (exceeded) {
+    // Over the ceiling: stop this attempt at its next heartbeat; claims for the task stop too.
+    await tx.query("UPDATE executions SET cancel_requested = true WHERE id = $1", [execution.id]);
+    const { rows } = await tx.query<{ organization_id: string }>(
+      "SELECT organization_id FROM projects WHERE id = $1",
+      [execution.project_id],
+    );
+    await recordDecision(tx, {
+      organizationId: rows[0]?.organization_id ?? "",
+      projectId: execution.project_id,
+      executionId: execution.id,
+      attempt: execution.attempt,
+      kind: "enforcement",
+      capability: "budget.increase",
+      decision: "deny",
+      detail: { limit: "max_cost", max_cost: limits.max_cost, api_spend_usd: spent },
+      actor: { id: execution.worker_id ?? "worker", type: "service" },
+    });
+  }
+  return { recorded: true, usage_status: reported ? "reported" : "unavailable", budget_exceeded: exceeded };
 }

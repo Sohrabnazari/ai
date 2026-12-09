@@ -51,6 +51,13 @@ export interface RouteInput {
   /** External API spend already attributed to the task, in USD. */
   apiSpendUsd: number;
   policy?: RoutingPolicy;
+  /** The effective policy/profile `agent_selection`. Applied after the hard gates, never instead of them. */
+  selection?: AgentSelection;
+}
+
+export interface AgentSelection {
+  strategy?: string;
+  preferred_providers?: string[];
 }
 
 /**
@@ -75,10 +82,28 @@ export function route(input: RouteInput): RoutingDecision {
       status,
     });
   }
+  const preferred = input.selection?.preferred_providers ?? [];
+  // "manual" with a list means only those providers; an empty list leaves the policy's choice.
+  if (input.selection?.strategy === "manual" && preferred.length > 0) {
+    for (const candidate of candidates) {
+      if (candidate.eligible && !preferred.includes(candidate.provider_id)) {
+        candidate.eligible = false;
+        candidate.rejected_by = "agent_selection";
+        candidate.detail = "not in the manual preferred_providers list";
+      }
+    }
+  }
+  // Preferred providers first, in their listed order; then the policy default. "round_robin" has no
+  // shared rotation state yet and ranks the same way.
+  const rank = (id: string) => {
+    const index = preferred.indexOf(id);
+    return index === -1 ? preferred.length : index;
+  };
   const eligible = candidates
     .filter((candidate) => candidate.eligible)
     .sort(
       (a, b) =>
+        rank(a.provider_id) - rank(b.provider_id) ||
         Number(b.provider_id === p.default_provider_id) - Number(a.provider_id === p.default_provider_id),
     );
   const winner = eligible[0];

@@ -222,3 +222,31 @@ export function validateLayer(layer: AutonomyPolicy): void {
   const problems = validatePolicy(layer);
   if (problems.length) throw new HubError(422, "invalid_policy", problems.join("; "));
 }
+
+/**
+ * Capabilities a human granted to this execution through request-permission, valid only while the
+ * execution runs on the same policy snapshot (digest) they were requested under: a policy change, or
+ * a new snapshot with different decisions, voids them.
+ */
+export async function grantedCapabilities(
+  db: Db,
+  executionId: string,
+  digest: string | null,
+): Promise<string[]> {
+  if (!digest) return [];
+  const { rows } = await db.query<{ capability: string }>(
+    `SELECT DISTINCT payload->>'capability' AS capability FROM approval_requests
+      WHERE action_type LIKE 'permission:%' AND state = 'approved'
+        AND payload->>'execution_id' = $1 AND payload->>'snapshot_digest' = $2
+      ORDER BY 1`,
+    [executionId, digest],
+  );
+  return rows.map((r) => r.capability);
+}
+
+/** Snapshot decisions with granted approvals applied: "approval" becomes "allow"; "deny" stays. */
+export function withGrants(snap: Snapshot, granted: readonly string[]): Record<string, Decision> {
+  const out: Record<string, Decision> = { ...(snap.decisions as Record<string, Decision>) };
+  for (const capability of granted) if (out[capability] === "approval") out[capability] = "allow";
+  return out;
+}
