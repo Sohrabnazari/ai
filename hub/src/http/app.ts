@@ -12,6 +12,7 @@ import {
   openApprovals,
   serializeApproval,
 } from "../domain/approvals.js";
+import { releaseActionGate } from "../domain/runs.js";
 import {
   audit,
   HubError,
@@ -478,19 +479,19 @@ export function buildApp(options: AppOptions): FastifyInstance {
         (verb: "approve" | "reject", decision: "approved" | "denied") =>
         async (request: FastifyRequest<{ Params: { approvalId: string } }>, reply: FastifyReply) => {
           const body = parse(z.strictObject({ reason: z.string().max(2000).optional() }), request.body);
-          return idempotent(pool, request, reply, `${verb}_approval`, async (tx) => ({
-            status: 200,
-            body: serializeApproval(
-              await decideApproval(
-                tx,
-                request.principal,
-                request.params.approvalId,
-                decision,
-                body.reason,
-                request.correlationId,
-              ),
-            ),
-          }));
+          return idempotent(pool, request, reply, `${verb}_approval`, async (tx) => {
+            const approval = await decideApproval(
+              tx,
+              request.principal,
+              request.params.approvalId,
+              decision,
+              body.reason,
+              request.correlationId,
+            );
+            // An approved completion action lets the run's handoff step perform exactly that effect.
+            if (approval.state === "approved") await releaseActionGate(tx, approval.task_id);
+            return { status: 200, body: serializeApproval(approval) };
+          });
         };
       api.post<{ Params: { approvalId: string } }>(
         "/approvals/:approvalId/approve",

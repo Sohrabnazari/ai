@@ -271,6 +271,7 @@ describe("worker against the hub", () => {
         requested_outcome: "O",
         priority: "low",
         acceptance_criteria: [{ id: "a", description: "d" }],
+        owner_files: ["feature.txt"],
         execution_policy: { autonomy: "supervised", write_mode: "worktree", timeout_seconds: 60 },
       },
     });

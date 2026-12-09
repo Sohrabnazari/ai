@@ -294,4 +294,36 @@ CREATE TRIGGER usage_records_no_truncate BEFORE TRUNCATE ON usage_records
   FOR EACH STATEMENT EXECUTE FUNCTION usage_records_immutable();
 `,
   },
+  {
+    id: 5,
+    name: "execution_attempts",
+    sql: `
+-- One immutable row per attempt: written at claim, closed exactly once.
+CREATE TABLE execution_attempts (
+  execution_id text NOT NULL REFERENCES executions(id),
+  attempt      integer NOT NULL,
+  worker_id    text NOT NULL,
+  provider_id  text,
+  model_id     text,
+  started_at   timestamptz NOT NULL DEFAULT now(),
+  finished_at  timestamptz,
+  outcome      text CHECK (outcome IN ('succeeded', 'failed', 'cancelled', 'timed_out', 'lease_expired')),
+  reason       text,
+  outputs      jsonb,
+  PRIMARY KEY (execution_id, attempt),
+  CHECK ((outcome IS NULL) = (finished_at IS NULL))
+);
+CREATE FUNCTION execution_attempts_close_once() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP <> 'UPDATE' OR OLD.outcome IS NOT NULL
+     OR (NEW.execution_id, NEW.attempt, NEW.worker_id, NEW.provider_id, NEW.model_id, NEW.started_at)
+        IS DISTINCT FROM (OLD.execution_id, OLD.attempt, OLD.worker_id, OLD.provider_id, OLD.model_id, OLD.started_at) THEN
+    RAISE EXCEPTION 'execution_attempts rows are immutable once closed';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER execution_attempts_immutable BEFORE UPDATE OR DELETE ON execution_attempts
+  FOR EACH ROW EXECUTE FUNCTION execution_attempts_close_once();
+`,
+  },
 ];

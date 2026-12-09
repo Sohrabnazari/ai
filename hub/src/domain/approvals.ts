@@ -10,8 +10,29 @@ export const APPROVAL_TTL_HOURS = 7 * 24;
  * The exact action an approval authorizes. Any change to the task (state or version) produces a
  * different hash, so an approval can never be replayed against a task it was not granted for.
  */
-export function approvalPayload(taskId: string, action: string, fromState: string, taskVersion: number) {
-  return { task_id: taskId, action, from_state: fromState, task_version: taskVersion };
+/** The exact external side effect an action-bound approval authorizes. */
+export interface PublishEffect {
+  kind: "publish_branch";
+  repository_url: string;
+  branch: string;
+  head_sha: string;
+  workflow_run_id: string;
+}
+
+export function approvalPayload(
+  taskId: string,
+  action: string,
+  fromState: string,
+  taskVersion: number,
+  effect?: PublishEffect,
+) {
+  return {
+    task_id: taskId,
+    action,
+    from_state: fromState,
+    task_version: taskVersion,
+    ...(effect ? { effect } : {}),
+  };
 }
 
 export function approvalHash(payload: ReturnType<typeof approvalPayload>): string {
@@ -79,6 +100,37 @@ export async function invalidateOpenApprovals(tx: Tx, taskId: string, reason: st
   );
 }
 
+/**
+ * For a task driven by a workflow run, completion means publishing the run's task branch at the
+ * exact commit that passed verification and review. Manual tasks (no run) get no effect.
+ */
+async function publishEffect(tx: Tx, taskId: string): Promise<PublishEffect | undefined> {
+  const { rows } = await tx.query<{
+    run_id: string;
+    repository_url: string | null;
+    outputs: Record<string, unknown> | null;
+  }>(
+    `SELECT r.id AS run_id, p.repository_url, e.outputs
+       FROM workflow_runs r
+       JOIN projects p ON p.id = r.project_id
+       JOIN executions e ON e.workflow_run_id = r.id AND e.status = 'succeeded'
+      WHERE r.task_id = $1 AND r.status = 'running' AND e.outputs ? 'branch' AND e.outputs->>'branch' IS NOT NULL
+      ORDER BY e.finished_at DESC LIMIT 1`,
+    [taskId],
+  );
+  const row = rows[0];
+  const branch = row?.outputs?.branch;
+  const head = row?.outputs?.head_sha;
+  if (!row?.repository_url || typeof branch !== "string" || typeof head !== "string") return undefined;
+  return {
+    kind: "publish_branch",
+    repository_url: row.repository_url,
+    branch,
+    head_sha: head,
+    workflow_run_id: row.run_id,
+  };
+}
+
 /** Opens one pending approval per approval-gated action leaving the task's current state. */
 export async function openApprovals(
   tx: Tx,
@@ -86,7 +138,9 @@ export async function openApprovals(
   requestedBy: string,
 ): Promise<void> {
   for (const transition of allowedTransitions(task.status).filter((t) => t.approval_required)) {
-    const payload = approvalPayload(task.id, transition.action, task.status, task.version);
+    const effect =
+      transition.action === "approve_completion_action" ? await publishEffect(tx, task.id) : undefined;
+    const payload = approvalPayload(task.id, transition.action, task.status, task.version, effect);
     await tx.query(
       `INSERT INTO approval_requests (id, project_id, task_id, action_type, payload, payload_hash, base_revision,
          requested_by, expires_at)
@@ -183,7 +237,8 @@ export async function consumeApproval(
     approvalId,
   ]);
   const approval = rows[0];
-  const expected = approvalHash(approvalPayload(task.id, action, task.status, task.version));
+  const effect = (approval?.payload as { effect?: PublishEffect } | undefined)?.effect;
+  const expected = approvalHash(approvalPayload(task.id, action, task.status, task.version, effect));
   if (!approval || approval.task_id !== task.id || approval.project_id !== task.project_id) {
     return "approval does not belong to this task";
   }

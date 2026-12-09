@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type pg from "pg";
 import { z } from "zod";
+import { onRunStarted, onStepCompleted } from "../domain/orchestrator.js";
 import {
   appendEvents,
   cancelExecution,
@@ -104,17 +105,24 @@ async function visibleExecution(pool: pg.Pool, request: FastifyRequest, executio
 export function registerRunRoutes(api: FastifyInstance, pool: pg.Pool): void {
   api.post<{ Params: { taskId: string } }>("/tasks/:taskId/workflow-runs", async (request, reply) => {
     const body = parse(createRunBody, request.body);
-    return idempotent(pool, request, reply, "create_workflow_run", async (tx) => ({
-      status: 201,
-      body: await createRun(
+    return idempotent(pool, request, reply, "create_workflow_run", async (tx) => {
+      const run = await createRun(
         tx,
         request.principal,
         request.params.taskId,
         body.template_id,
         body.template_version,
         request.correlationId,
-      ),
-    }));
+      );
+      await onRunStarted(
+        tx,
+        request.principal,
+        request.params.taskId,
+        run.id as string,
+        request.correlationId,
+      );
+      return { status: 201, body: await getRun(tx, run.id as string) };
+    });
   });
 
   api.get<{ Params: { workflowRunId: string } }>("/workflow-runs/:workflowRunId", async (request) => {
@@ -228,16 +236,27 @@ export function registerRunRoutes(api: FastifyInstance, pool: pg.Pool): void {
     async (request) => {
       requireService(request);
       const body = parse(completeBody, request.body);
-      return withTx(pool, (tx) =>
-        complete(
+      return withTx(pool, async (tx) => {
+        const result = await complete(
           tx,
           request.params.executionId,
           leaseToken(request),
           body.outcome,
           body.outputs,
           body.reason,
-        ),
-      );
+        );
+        const { rows } = await tx.query<ExecutionRow>("SELECT * FROM executions WHERE id = $1", [
+          request.params.executionId,
+        ]);
+        await onStepCompleted(
+          tx,
+          request.principal,
+          rows[0] as ExecutionRow,
+          body.outputs,
+          request.correlationId,
+        );
+        return result;
+      });
     },
   );
 }
