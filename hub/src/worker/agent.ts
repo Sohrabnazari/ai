@@ -218,10 +218,13 @@ export class Worker {
       }
 
       // Scope is checked before anything is committed, so out-of-scope edits never reach the task branch.
+      const changed = writable ? await o.workspaces.pending(execution.project_id, execution.id) : [];
+      const escaping = await o.workspaces.escapingSymlinks(execution.id, changed);
+      if (escaping.length > 0) {
+        throw new StepFailure(`symlinks pointing outside the workspace: ${escaping.slice(0, 20).join(", ")}`);
+      }
       if (writable && execution.write_scope === "task_owner_files") {
-        const outside = (await o.workspaces.pending(execution.project_id, execution.id)).filter(
-          (file) => !inScope(file, job.task.owner_files),
-        );
+        const outside = changed.filter((file) => !inScope(file, job.task.owner_files));
         if (outside.length > 0) {
           throw new StepFailure(`changed files outside owner_files: ${outside.slice(0, 20).join(", ")}`);
         }

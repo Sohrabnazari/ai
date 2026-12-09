@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type pg from "pg";
-import { migrations } from "./migrations.js";
+import { type Migration, migrations } from "./migrations.js";
 
 const LOCK_KEY = 0x41_49_48_42; // "AIHB": one migrator at a time across processes
 
@@ -12,7 +12,8 @@ function checksum(sql: string): string {
  * Applies pending migrations in order, each in its own transaction, under an advisory lock.
  * Refuses to run if a previously applied migration was edited.
  */
-export async function migrate(pool: pg.Pool): Promise<number[]> {
+/** Applies pending migrations in order. `list` exists for upgrade rehearsals in tests. */
+export async function migrate(pool: pg.Pool, list: readonly Migration[] = migrations): Promise<number[]> {
   const client = await pool.connect();
   const applied: number[] = [];
   try {
@@ -24,7 +25,7 @@ export async function migrate(pool: pg.Pool): Promise<number[]> {
       "SELECT id, checksum FROM schema_migrations ORDER BY id",
     );
     const done = new Map(rows.map((row) => [row.id, row.checksum]));
-    for (const migration of migrations) {
+    for (const migration of list) {
       const sum = checksum(migration.sql);
       const existing = done.get(migration.id);
       if (existing !== undefined) {

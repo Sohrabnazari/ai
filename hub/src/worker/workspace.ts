@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readFile, realpath, rename } from "node:fs/promises";
-import { join, relative, resolve, sep } from "node:path";
+import { lstat, mkdir, readFile, readlink, realpath, rename } from "node:fs/promises";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import { executionId, projectId, taskId } from "./envelope.js";
 
@@ -232,6 +232,24 @@ export class WorkspaceManager {
       if (entry[0] === "R" || entry[0] === "C") paths.push(entries[++i] as string);
     }
     return paths;
+  }
+
+  /**
+   * Changed paths that are symlinks pointing outside the worktree. Git would store them as links, but
+   * a later step, reviewer or consumer of the branch could follow them, so they are refused.
+   */
+  async escapingSymlinks(execution: string, paths: string[]): Promise<string[]> {
+    const root = this.worktreePath(execution);
+    const escaping: string[] = [];
+    for (const file of paths) {
+      const full = join(root, file);
+      const stat = await lstat(full).catch(() => null);
+      if (!stat?.isSymbolicLink()) continue;
+      const target = resolve(dirname(full), await readlink(full));
+      const rel = relative(root, target);
+      if (rel === "" || rel.startsWith("..") || isAbsolute(rel)) escaping.push(file);
+    }
+    return escaping;
   }
 
   /**
