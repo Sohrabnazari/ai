@@ -1,0 +1,82 @@
+name: Hub control plane
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - "hub/**"
+      - "registry/task-state-machine.json"
+      - "registry/h1-control-plane-api.json"
+      - ".github/workflows/hub.yml"
+  push:
+    branches: [main]
+    paths:
+      - "hub/**"
+      - "registry/task-state-machine.json"
+      - "registry/h1-control-plane-api.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hub:
+    runs-on: ubuntu-latest
+    env:
+      TEST_DATABASE_URL: postgres://postgres:hub-ci-only@localhost:5432/postgres
+      NODE_VERSION: v22.23.5  # 22.12 bundles a corepack with expired npm signing keys
+    steps:
+      - name: Check out the commit (no marketplace actions; the repository allows local actions only)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git remote add origin "${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY}.git"
+          auth="$(printf 'x-access-token:%s' "${TOKEN}" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic ${auth}" fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q --detach FETCH_HEAD
+      - name: Install Node from nodejs.org with checksum verification
+        run: |
+          cd "$RUNNER_TEMP"
+          file="node-${NODE_VERSION}-linux-x64.tar.xz"
+          curl -fsSLO "https://nodejs.org/dist/${NODE_VERSION}/${file}"
+          curl -fsSLO "https://nodejs.org/dist/${NODE_VERSION}/SHASUMS256.txt"
+          grep " ${file}\$" SHASUMS256.txt | sha256sum --check --quiet
+          tar -xJf "$file"
+          echo "$RUNNER_TEMP/node-${NODE_VERSION}-linux-x64/bin" >> "$GITHUB_PATH"
+      - name: Install dependencies (frozen lockfile)
+        working-directory: hub
+        run: |
+          node --version
+          corepack enable
+          corepack pnpm@10.28.0 install --frozen-lockfile
+      - name: Contract drift and catalog coverage
+        working-directory: hub
+        run: node scripts/check-contracts.mjs
+      - name: Lint
+        working-directory: hub
+        run: corepack pnpm@10.28.0 run lint
+      - name: Type-check (source and tests)
+        working-directory: hub
+        run: |
+          corepack pnpm@10.28.0 run type-check
+          corepack pnpm@10.28.0 exec tsc -p tsconfig.test.json --noEmit
+      - name: Start Postgres matching the runner's client tools
+        # backup/restore need pg_dump and the server on the same major, and the runner image decides
+        # which client it ships, so the server follows the client rather than the other way round.
+        run: |
+          major="$(pg_dump --version | grep -oE '[0-9]+' | head -1)"
+          echo "Postgres major: ${major}"
+          docker run -d --name hub-pg -e POSTGRES_PASSWORD=hub-ci-only -p 5432:5432 "postgres:${major}"
+          for _ in $(seq 1 30); do
+            if docker exec hub-pg pg_isready -U postgres >/dev/null 2>&1; then exit 0; fi
+            sleep 2
+          done
+          echo "postgres did not become ready" >&2
+          exit 1
+      - name: Test
+        working-directory: hub
+        run: corepack pnpm@10.28.0 test
+      - name: Build
+        working-directory: hub
+        run: corepack pnpm@10.28.0 run build
