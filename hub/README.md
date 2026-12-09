@@ -6,7 +6,7 @@ Server runtime for the Remote AI Coding Hub, kept in `hub/` with its own package
 
 ## Stack
 
-Node 22.12+, strict TypeScript 7, Fastify 5, PostgreSQL 16 (`pg`), Zod 4, Jest 30 with `@swc/jest`, Biome 2, pnpm 10.
+Node 22.12+, strict TypeScript 7, Fastify 5, PostgreSQL 16+ via `pg` (tested on 16 locally; CI runs the server at the runner's client major so backup/restore tools match), Zod 4, Jest 30 with `@swc/jest`, Biome 2, pnpm 10.
 
 ## What exists
 

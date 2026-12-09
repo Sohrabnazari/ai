@@ -22,15 +22,6 @@ permissions:
 jobs:
   hub:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: hub-ci-only
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       TEST_DATABASE_URL: postgres://postgres:hub-ci-only@localhost:5432/postgres
       NODE_VERSION: v22.23.5  # 22.12 bundles a corepack with expired npm signing keys
@@ -70,16 +61,21 @@ jobs:
         run: |
           corepack pnpm@10.28.0 run type-check
           corepack pnpm@10.28.0 exec tsc -p tsconfig.test.json --noEmit
-      - name: Install Postgres 16 client tools (must match the server major for backup/restore)
+      - name: Start Postgres matching the runner's client tools
+        # backup/restore need pg_dump and the server on the same major, and the runner image decides
+        # which client it ships, so the server follows the client rather than the other way round.
         run: |
-          if [ ! -x /usr/lib/postgresql/16/bin/pg_dump ]; then
-            sudo apt-get update -q && sudo apt-get install -y -q postgresql-client-16
-          fi
-          /usr/lib/postgresql/16/bin/pg_dump --version
-      - name: Test against Postgres 16
+          major="$(pg_dump --version | grep -oE '[0-9]+' | head -1)"
+          echo "Postgres major: ${major}"
+          docker run -d --name hub-pg -e POSTGRES_PASSWORD=hub-ci-only -p 5432:5432 "postgres:${major}"
+          for _ in $(seq 1 30); do
+            if docker exec hub-pg pg_isready -U postgres >/dev/null 2>&1; then exit 0; fi
+            sleep 2
+          done
+          echo "postgres did not become ready" >&2
+          exit 1
+      - name: Test
         working-directory: hub
-        env:
-          PG_BIN: /usr/lib/postgresql/16/bin
         run: corepack pnpm@10.28.0 test
       - name: Build
         working-directory: hub
