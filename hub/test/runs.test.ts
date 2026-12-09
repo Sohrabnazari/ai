@@ -52,7 +52,7 @@ const claimWork = (lease_seconds = 60) =>
     method: "POST",
     url: "/api/v1/worker/claims",
     headers: auth(tokens.worker),
-    payload: { worker_id: "wkr_test-1", providers: ["claude"], lease_seconds },
+    payload: { worker_id: "wkr_test-1", providers: [], lease_seconds },
   });
 
 const worker = (executionId: string, verb: string, lease: string, payload: unknown) =>

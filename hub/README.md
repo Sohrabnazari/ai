@@ -39,10 +39,25 @@ Node 22.12+, strict TypeScript 7, Fastify 5, PostgreSQL 16+ via `pg` (tested on 
 
 The deterministic `CommandStepHandler` maps each step action to a list of commands; the model-driven handler comes with the H3 gateway. Live Docker tests run when `HUB_TEST_DOCKER_IMAGE` is set to a pinned image (CI sets it).
 
+## Model gateway (H3)
+
+Routing happens on the Hub at claim time; execution happens on the worker, through the same sandbox as every other command.
+
+| Part | Where | What it guarantees |
+| --- | --- | --- |
+| Routing | `src/domain/routing.ts` | Applies `registry/provider-routing.json` (vendored, drift-checked): its hard gates in order, then the default provider first. No ranking signals are invented. Unknown or API billing is refused at the USD 0 ceiling and needs an approval that does not exist yet, so today only Claude Code on its native subscription can be chosen. The step-action to task-class map is a proposal |
+| Claims | `claim()` in `src/domain/runs.ts` | A worker that advertises providers only gets steps some provider can route; the decision, every rejected candidate with its gate, and adapter/CLI versions are stored per attempt in `routing_decisions`. A worker that advertises none is command-only |
+| Usage | `POST /worker/executions/{id}/usage`, `usage_records` | Append-only (trigger-enforced), per attempt. Provider, model, auth and billing mode come from the routing decision and policy, not the worker. A dollar cost is accepted only for API billing; the subscription's own reported cost is stored separately and never counts as spend. Missing token counts are `unavailable`, not zero |
+| Adapter | `src/worker/providers/claudeCode.ts` | Same flags as the H0-01 conformance runner, per mode (read-only tools vs. accept-edits, Bash disallowed in both). Output normalized from the `result` object; unparsed output fails the step |
+| Step handler | `src/worker/providers/handler.ts` | Builds the step prompt from the envelope only, with task text quoted as data. Read-only steps run read-only even if the model tries to edit, and any change fails the step (H2 check) |
+| Isolation | `DockerSandbox` `network: "provider"` | Provider runs get an operator-supplied egress network and read-only credential mounts outside `/workspace`; plain commands keep `--network none` and never see them. Without a configured network, provider runs are refused. The environment is scrubbed, so `ANTHROPIC_API_KEY` can never switch billing |
+
+Live provider use waits on H0: H0-01 must confirm the Claude Code flags, auth check and whether its config dir can be read-only; H0-03 decides the egress network and the secret store. Until then `authenticated` is an operator assertion in `PROVIDERS_FILE`, and model aliases are configured rather than discovered.
+
 Proposed catalog additions, not in the kit catalog yet:
 
 - `POST /api/v1/tasks/{taskId}/transitions`: the catalog has `/plan` and `/approve-plan` but nothing for the other actions the orchestrator needs.
-- `POST /api/v1/worker/claims`, `POST /api/v1/worker/executions/{id}/heartbeat|events|complete` (header `Lease-Token`): the catalog has no worker-facing lease API.
+- `POST /api/v1/worker/claims`, `POST /api/v1/worker/executions/{id}/heartbeat|events|usage|complete` (header `Lease-Token`): the catalog has no worker-facing lease API.
 
 ## Run locally
 
@@ -70,6 +85,6 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres pnpm test   # crea
 - The other 25 catalog operations: execution config, policies, profiles, permissions, verify, logs, resume, integrations.
 - `GET /executions/{id}/events` as `text/event-stream` sends stored events and closes; a held-open live stream needs LISTEN/NOTIFY fan-out (H2).
 - Worker: artifacts are stored on the worker's disk; a shared artifact store comes with H5 evidence. Mirror sync is not locked across workers on one host. Push and PR creation are H4 handoff actions.
-- Model and provider selection per execution (H3 gateway); `provider_id` is the worker's first advertised provider for now.
+- Gateway: only Claude Code has an adapter; Codex, Gemini, Grok and Cursor stay disabled by policy until H0-01 and a budget exist. No per-task token ceiling yet (the kit has no field for one); attempt and time ceilings apply. Rate limits are left to the provider's own account controls.
 - Approval expiry is checked when a decision is made; nothing sweeps expired requests yet.
 - Self-approval is refused. A strictly single-user deployment needs an agent to submit plans, or a policy exception.

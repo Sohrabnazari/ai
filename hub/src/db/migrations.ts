@@ -244,4 +244,54 @@ CREATE TABLE execution_events (
 );
 `,
   },
+  {
+    id: 4,
+    name: "provider_routing_and_usage",
+    sql: `
+-- Every routing decision, with the rejected candidates and why, per execution attempt.
+CREATE TABLE routing_decisions (
+  execution_id      text NOT NULL REFERENCES executions(id),
+  attempt           integer NOT NULL,
+  policy_id         text NOT NULL,
+  task_class        text NOT NULL,
+  selected_provider text NOT NULL,
+  selected_model    text NOT NULL,
+  candidates        jsonb NOT NULL,
+  decided_at        timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (execution_id, attempt)
+);
+
+-- Usage is append-only and tied to an attempt. Subscription usage never carries a dollar cost;
+-- what the provider reports is kept separately and never counted as spend.
+CREATE TABLE usage_records (
+  id                         bigserial PRIMARY KEY,
+  execution_id               text NOT NULL REFERENCES executions(id),
+  attempt                    integer NOT NULL,
+  task_id                    text NOT NULL REFERENCES tasks(id),
+  provider_id                text NOT NULL,
+  model_id                   text NOT NULL,
+  adapter_version            text NOT NULL,
+  cli_version                text,
+  auth_mode                  text NOT NULL,
+  billing_mode               text NOT NULL CHECK (billing_mode IN ('subscription', 'api', 'unknown')),
+  usage_status               text NOT NULL CHECK (usage_status IN ('reported', 'unavailable')),
+  session_id                 text,
+  input_tokens               bigint CHECK (input_tokens >= 0),
+  output_tokens              bigint CHECK (output_tokens >= 0),
+  api_cost_usd               numeric(12, 6) CHECK (api_cost_usd >= 0),
+  provider_reported_cost_usd numeric(12, 6),
+  recorded_at                timestamptz NOT NULL DEFAULT now(),
+  CHECK (billing_mode = 'api' OR api_cost_usd IS NULL)
+);
+CREATE INDEX usage_records_task_idx ON usage_records (task_id);
+CREATE FUNCTION usage_records_immutable() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'usage_records is append-only';
+END $$;
+CREATE TRIGGER usage_records_no_update BEFORE UPDATE OR DELETE ON usage_records
+  FOR EACH ROW EXECUTE FUNCTION usage_records_immutable();
+CREATE TRIGGER usage_records_no_truncate BEFORE TRUNCATE ON usage_records
+  FOR EACH STATEMENT EXECUTE FUNCTION usage_records_immutable();
+`,
+  },
 ];

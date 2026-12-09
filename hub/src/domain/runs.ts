@@ -4,6 +4,7 @@ import type { Principal } from "../auth/authenticator.js";
 import { roleAllows, roles } from "../auth/permissions.js";
 import registry from "../contracts/agent-workflows.json" with { type: "json" };
 import featureDelivery from "../contracts/workflows/feature-delivery.json" with { type: "json" };
+import { type ProviderStatus, type RoutingDecision, route, routingPolicy } from "./routing.js";
 import { isTerminal } from "./stateMachine.js";
 import { audit, HubError, requireProjectPermission, type Tx } from "./store.js";
 
@@ -278,13 +279,26 @@ async function lockLeased(tx: Tx, executionId: string, leaseToken: string): Prom
   return row;
 }
 
+export interface ClaimResult {
+  execution: Record<string, unknown>;
+  lease_token: string;
+  job: Record<string, unknown>;
+}
+
+const CLAIM_SCAN = 20;
+
+/**
+ * Leases one ready execution. A worker that advertises providers only gets work some provider can
+ * route under policy, and the decision (with every rejected candidate) is stored per attempt. A worker
+ * that advertises none is a command-only worker (the deterministic H2 handler) and runs no model.
+ */
 export async function claim(
   tx: Tx,
   principal: Principal,
   workerId: string,
-  providers: string[],
+  providers: ProviderStatus[],
   leaseSeconds: number,
-): Promise<{ execution: Record<string, unknown>; lease_token: string; job: Record<string, unknown> } | null> {
+): Promise<ClaimResult | null> {
   if (principal.type !== "service")
     throw new HubError(403, "forbidden", "only worker services can claim work");
   await tx.query(
@@ -300,37 +314,93 @@ export async function claim(
        LEFT JOIN organization_memberships om ON om.organization_id = p.organization_id AND om.user_id = $1
       WHERE e.status = 'ready' AND coalesce(pm.role, om.role)::text = ANY($2)
       ORDER BY e.workflow_run_id, e.step_id
-      LIMIT 1 FOR UPDATE OF e SKIP LOCKED`,
-    [principal.id, DISPATCH_ROLES],
+      LIMIT $3 FOR UPDATE OF e SKIP LOCKED`,
+    [principal.id, DISPATCH_ROLES, CLAIM_SCAN],
   );
-  const execution = rows[0];
-  if (!execution) return null;
-  const lease = token();
+  for (const execution of rows) {
+    let decision: RoutingDecision | null = null;
+    if (providers.length > 0) {
+      const spend = await tx.query<{ usd: string | null }>(
+        "SELECT sum(api_cost_usd)::text AS usd FROM usage_records WHERE task_id = $1",
+        [execution.task_id],
+      );
+      decision = route({
+        action: execution.action,
+        advertised: providers,
+        apiSpendUsd: Number(spend.rows[0]?.usd ?? 0),
+      });
+      if (!decision.selected) continue;
+    }
+    return lease(tx, execution, workerId, leaseSeconds, decision);
+  }
+  return null;
+}
+
+async function lease(
+  tx: Tx,
+  execution: ExecutionRow,
+  workerId: string,
+  leaseSeconds: number,
+  decision: RoutingDecision | null,
+): Promise<ClaimResult> {
+  const leaseToken = token();
   const updated = await tx.query<ExecutionRow>(
     `UPDATE executions SET status = 'leased', worker_id = $2, lease_token = $3, attempt = attempt + 1,
             lease_expires_at = now() + make_interval(secs => $4), started_at = coalesce(started_at, now()),
-            provider_id = $5
+            provider_id = $5, model_id = $6
       WHERE id = $1 RETURNING *`,
-    [execution.id, workerId, tokenHash(lease), leaseSeconds, providers[0] ?? null],
+    [
+      execution.id,
+      workerId,
+      tokenHash(leaseToken),
+      leaseSeconds,
+      decision?.selected?.provider_id ?? null,
+      decision?.selected?.model_id ?? null,
+    ],
   );
+  const row = updated.rows[0] as ExecutionRow;
+  if (decision?.selected) {
+    await tx.query(
+      `INSERT INTO routing_decisions (execution_id, attempt, policy_id, task_class, selected_provider, selected_model, candidates)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+      [
+        row.id,
+        row.attempt,
+        decision.policy_id,
+        decision.task_class,
+        decision.selected.provider_id,
+        decision.selected.model_id,
+        JSON.stringify(decision.candidates),
+      ],
+    );
+  }
   const context = await tx.query<{
     repository_url: string | null;
     default_branch: string;
     execution_policy: Record<string, unknown>;
+    title: string;
+    requested_outcome: string;
+    acceptance_criteria: unknown;
   }>(
-    `SELECT p.repository_url, p.default_branch, t.execution_policy
+    `SELECT p.repository_url, p.default_branch, t.execution_policy, t.title, t.requested_outcome, t.acceptance_criteria
        FROM tasks t JOIN projects p ON p.id = t.project_id WHERE t.id = $1`,
     [execution.task_id],
   );
   const job = context.rows[0];
   return {
-    execution: serializeExecution(updated.rows[0] as ExecutionRow),
-    lease_token: lease,
+    execution: serializeExecution(row),
+    lease_token: leaseToken,
     // The job envelope: everything the worker may act on, and nothing else (no credentials).
     job: {
       repository_url: job?.repository_url ?? null,
       base_ref: job?.default_branch ?? "main",
       execution_policy: job?.execution_policy ?? {},
+      task: {
+        title: job?.title ?? "",
+        requested_outcome: job?.requested_outcome ?? "",
+        acceptance_criteria: job?.acceptance_criteria ?? [],
+      },
+      provider: decision?.selected ?? null,
     },
   };
 }
@@ -472,4 +542,61 @@ export async function reapExpiredLeases(tx: Tx): Promise<number> {
     if (!retry) await settleRun(tx, row.workflow_run_id);
   }
   return rows.length;
+}
+
+export interface UsageReport {
+  adapter_version: string;
+  cli_version: string | null;
+  session_id: string | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  api_cost_usd: number | null;
+  provider_reported_cost_usd: number | null;
+}
+
+/**
+ * Appends a usage record for the leased attempt. Provider, model, auth and billing mode come from
+ * the routing decision and policy, not from the worker. A dollar cost is accepted only for API
+ * billing; for a subscription the provider's own figure is kept as reported, never as spend.
+ */
+export async function recordUsage(
+  tx: Tx,
+  executionId: string,
+  leaseToken: string,
+  report: UsageReport,
+): Promise<{ recorded: true; usage_status: string }> {
+  const execution = await lockLeased(tx, executionId, leaseToken);
+  if (!execution.provider_id || !execution.model_id) {
+    throw new HubError(409, "no_provider", "this execution was not routed to a provider");
+  }
+  const configured = routingPolicy.providers.find((entry) => entry.provider_id === execution.provider_id);
+  const billing = configured?.billing_mode ?? "unknown";
+  if (report.api_cost_usd !== null && billing !== "api") {
+    throw new HubError(422, "invalid_usage", `api_cost_usd is only valid for API billing, not ${billing}`);
+  }
+  const reported = report.input_tokens !== null || report.output_tokens !== null;
+  await tx.query(
+    `INSERT INTO usage_records (execution_id, attempt, task_id, provider_id, model_id, adapter_version, cli_version,
+       auth_mode, billing_mode, usage_status, session_id, input_tokens, output_tokens, api_cost_usd,
+       provider_reported_cost_usd)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+    [
+      execution.id,
+      execution.attempt,
+      execution.task_id,
+      execution.provider_id,
+      execution.model_id,
+      report.adapter_version,
+      report.cli_version,
+      configured?.auth_mode ?? "unknown",
+      billing,
+      reported ? "reported" : "unavailable",
+      report.session_id,
+      report.input_tokens,
+      report.output_tokens,
+      report.api_cost_usd,
+      report.provider_reported_cost_usd,
+    ],
+  );
+  return { recorded: true, usage_status: reported ? "reported" : "unavailable" };
 }

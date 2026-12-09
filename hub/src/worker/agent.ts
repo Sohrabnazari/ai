@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import type { ProviderStatus } from "../domain/routing.js";
 import { type Claim, claimResponse } from "./envelope.js";
 import { PolicyError } from "./policy.js";
+import type { ProviderAdapter } from "./providers/adapter.js";
 import type { RunResult, Sandbox } from "./sandbox.js";
 import type { WorkspaceManager, Worktree } from "./workspace.js";
 
@@ -31,7 +33,7 @@ export class HubClient {
     return { status: response.status, body: text ? JSON.parse(text) : null };
   }
 
-  async claim(workerId: string, providers: string[], leaseSeconds: number): Promise<Claim | null> {
+  async claim(workerId: string, providers: ProviderStatus[], leaseSeconds: number): Promise<Claim | null> {
     const res = await this.post("/worker/claims", {
       worker_id: workerId,
       providers,
@@ -53,6 +55,11 @@ export class HubClient {
     if (res.status !== 200) throw new Error(`events failed: ${res.status}`);
   }
 
+  async usage(id: string, lease: string, report: Record<string, unknown>): Promise<void> {
+    const res = await this.post(`/worker/executions/${id}/usage`, report, lease);
+    if (res.status !== 200) throw new Error(`usage failed: ${res.status} ${JSON.stringify(res.body)}`);
+  }
+
   async complete(
     id: string,
     lease: string,
@@ -69,21 +76,35 @@ export class HubClient {
   }
 }
 
-/** What a step runs. H2 ships a deterministic command handler; H3/H4 add the model-driven one. */
+export interface Interpretation {
+  failure?: string;
+  usage?: Record<string, unknown>;
+  summary?: Record<string, unknown>;
+}
+
+export interface StepCommand {
+  argv: readonly string[];
+  network?: "none" | "provider";
+  /** Reads the command's result: a provider run reports usage and can fail even with exit code 0. */
+  interpret?: (result: RunResult) => Interpretation;
+}
+
+/** What a step runs: deterministic commands (H2) or a provider invocation (H3). */
 export interface StepHandler {
-  commands(claim: Claim): readonly (readonly string[])[];
+  commands(claim: Claim): readonly StepCommand[];
 }
 
 export class CommandStepHandler implements StepHandler {
   constructor(private readonly byAction: Record<string, readonly (readonly string[])[]>) {}
-  commands(claim: Claim) {
-    return this.byAction[claim.execution.action] ?? [];
+  commands(claim: Claim): StepCommand[] {
+    return (this.byAction[claim.execution.action] ?? []).map((argv) => ({ argv }));
   }
 }
 
 export interface WorkerOptions {
   workerId: string;
-  providers?: string[];
+  /** Provider adapters this worker can run; probed and advertised on every claim. */
+  providers?: ProviderAdapter[];
   hub: HubClient;
   workspaces: WorkspaceManager;
   sandbox: Sandbox;
@@ -103,7 +124,7 @@ export class Worker {
   async runOnce(): Promise<string | null> {
     const o = this.options;
     const leaseSeconds = o.leaseSeconds ?? 120;
-    const claim = await o.hub.claim(o.workerId, o.providers ?? [], leaseSeconds);
+    const claim = await o.hub.claim(o.workerId, await this.advertise(), leaseSeconds);
     if (!claim) return null;
     const { execution, lease_token: lease, job } = claim;
 
@@ -133,6 +154,7 @@ export class Worker {
 
     let worktree: Worktree | null = null;
     const results: (RunResult & { argv: readonly string[] })[] = [];
+    const summaries: Record<string, unknown>[] = [];
     try {
       await emit("step.started", { step_id: execution.step_id, attempt: execution.attempt });
       if (!job.repository_url) throw new StepFailure("project has no repository_url");
@@ -148,7 +170,8 @@ export class Worker {
       await emit("workspace.ready", { base_sha: worktree.baseSha, branch: worktree.branch, writable });
 
       const deadline = Date.now() + job.execution_policy.timeout_seconds * 1000;
-      for (const argv of o.handler.commands(claim)) {
+      for (const command of o.handler.commands(claim)) {
+        const { argv } = command;
         const remaining = deadline - Date.now();
         if (remaining <= 0) throw new StepFailure("step timeout");
         const result = await o.sandbox.run({
@@ -156,10 +179,22 @@ export class Worker {
           workspace: worktree.path,
           timeoutMs: remaining,
           signal: abort.signal,
+          network: command.network ?? "none",
         });
         results.push({ ...result, argv });
+        const meaning =
+          command.interpret && !result.cancelled && !result.timedOut ? command.interpret(result) : {};
+        if (meaning.usage) {
+          const probed = this.probed?.statuses.find((p) => p.provider_id === claim.job.provider?.provider_id);
+          await o.hub.usage(execution.id, lease, {
+            cli_version: probed?.cli_version ?? null,
+            ...meaning.usage,
+          });
+        }
+        if (meaning.summary) summaries.push(meaning.summary);
         await emit("command.finished", {
-          argv,
+          // Provider prompts can be long and are already in the envelope; log the program only.
+          argv: command.network === "provider" ? [argv[0]] : argv,
           exit_code: result.exitCode,
           timed_out: result.timedOut,
           cancelled: result.cancelled,
@@ -167,9 +202,9 @@ export class Worker {
           truncated: result.truncated,
         });
         if (result.cancelled) break;
-        if (result.timedOut) throw new StepFailure(`command timed out: ${argv.join(" ")}`);
-        if (result.exitCode !== 0)
-          throw new StepFailure(`command exited ${result.exitCode}: ${argv.join(" ")}`);
+        if (result.timedOut) throw new StepFailure(`command timed out: ${argv[0]}`);
+        if (result.exitCode !== 0) throw new StepFailure(`command exited ${result.exitCode}: ${argv[0]}`);
+        if (meaning.failure) throw new StepFailure(meaning.failure);
       }
 
       const capture = await o.workspaces.capture(
@@ -191,7 +226,13 @@ export class Worker {
         changed_files: capture.changedFiles,
         patch_sha256: capture.patchSha256,
         artifacts,
-        commands: results.map((r) => ({ argv: r.argv, exit_code: r.exitCode, duration_ms: r.durationMs })),
+        commands: results.map((r) => ({
+          program: r.argv[0],
+          exit_code: r.exitCode,
+          duration_ms: r.durationMs,
+        })),
+        provider: claim.job.provider,
+        summaries,
       };
       if (abort.signal.aborted && !leaseLost) {
         await o.hub.complete(execution.id, lease, "cancelled", outputs, "cancel requested");
@@ -220,6 +261,21 @@ export class Worker {
       if (worktree) await o.workspaces.release(execution.project_id, execution.id);
     }
     return execution.id;
+  }
+
+  private probed: { at: number; statuses: ProviderStatus[] } | null = null;
+
+  /** Probes providers at most every five minutes; a probe runs the CLI's --version in the sandbox. */
+  private async advertise(): Promise<ProviderStatus[]> {
+    const adapters = this.options.providers ?? [];
+    if (adapters.length === 0) return [];
+    if (this.probed && Date.now() - this.probed.at < 300_000) return this.probed.statuses;
+    await mkdir(this.options.artifactRoot, { recursive: true });
+    const statuses = await Promise.all(
+      adapters.map((adapter) => adapter.probe(this.options.sandbox, this.options.artifactRoot)),
+    );
+    this.probed = { at: Date.now(), statuses };
+    return statuses;
   }
 
   /** Local artifact store keyed by execution; a remote store arrives with the H5 evidence work. */
