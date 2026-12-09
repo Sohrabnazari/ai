@@ -1,0 +1,456 @@
+import { createHash, randomBytes } from "node:crypto";
+import type pg from "pg";
+import type { Principal } from "../auth/authenticator.js";
+import { roleAllows, roles } from "../auth/permissions.js";
+import registry from "../contracts/agent-workflows.json" with { type: "json" };
+import featureDelivery from "../contracts/workflows/feature-delivery.json" with { type: "json" };
+import { isTerminal } from "./stateMachine.js";
+import { audit, HubError, requireProjectPermission, type Tx } from "./store.js";
+
+// ------------------------------------------------------------------- templates
+
+export interface WorkflowStep {
+  id: string;
+  agent_id: string;
+  action: string;
+  depends_on: string[];
+  write_scope: string;
+  approval_before: string;
+  max_attempts: number;
+}
+
+interface WorkflowTemplate {
+  id: string;
+  version: string;
+  steps: WorkflowStep[];
+}
+
+/** Workflow files vendored from the kit, keyed by the path the kit registry gives them. */
+const vendored: Record<string, WorkflowTemplate> = {
+  "packs/agent-intelligence/workflows/feature-delivery.json": featureDelivery,
+};
+
+function validateDag(template: WorkflowTemplate): void {
+  const ids = new Set(template.steps.map((step) => step.id));
+  const visiting = new Set<string>();
+  const done = new Set<string>();
+  const byId = new Map(template.steps.map((step) => [step.id, step]));
+  const visit = (id: string): void => {
+    if (done.has(id)) return;
+    if (visiting.has(id)) throw new Error(`workflow ${template.id} has a dependency cycle at ${id}`);
+    visiting.add(id);
+    for (const dep of byId.get(id)?.depends_on ?? []) {
+      if (!ids.has(dep)) throw new Error(`workflow ${template.id} step ${id} depends on unknown ${dep}`);
+      visit(dep);
+    }
+    visiting.delete(id);
+    done.add(id);
+  };
+  for (const id of ids) visit(id);
+}
+
+export const templates: ReadonlyMap<string, WorkflowTemplate> = new Map(
+  registry.workflows.map((entry) => {
+    const template = vendored[entry.path];
+    if (!template || template.id !== entry.id || template.version !== entry.version) {
+      throw new Error(`workflow ${entry.id}@${entry.version} is registered but not vendored`);
+    }
+    validateDag(template);
+    return [`${entry.id}@${entry.version}`, template] as const;
+  }),
+);
+
+// ---------------------------------------------------------------------- helpers
+
+export const LEASE_SECONDS = { min: 15, max: 900, default: 120 } as const;
+const PLAN_APPROVED_STATES = new Set([
+  "implementing",
+  "verifying",
+  "awaiting_review",
+  "awaiting_action_approval",
+]);
+
+/** Roles that may dispatch agents; workers claim only from projects where they hold one. */
+const DISPATCH_ROLES = roles.filter((role) => roleAllows(role, "agent.dispatch"));
+const token = () => randomBytes(24).toString("base64url");
+const tokenHash = (value: string) => createHash("sha256").update(value).digest("hex");
+const id = (prefix: "run" | "exe") => `${prefix}_${randomBytes(12).toString("hex")}`;
+
+/** A step whose dependencies all succeeded is ready unless a human gate still applies. */
+function readiness(approvalBefore: string, taskStatus: string): "ready" | "awaiting_approval" {
+  if (approvalBefore === "none") return "ready";
+  if (approvalBefore === "human_plan" && PLAN_APPROVED_STATES.has(taskStatus)) return "ready";
+  // action_bound_human gates are decided by the H4 orchestrator; until then they wait.
+  return "awaiting_approval";
+}
+
+export interface ExecutionRow {
+  id: string;
+  workflow_run_id: string;
+  project_id: string;
+  task_id: string;
+  step_id: string;
+  agent_role: string;
+  action: string;
+  write_scope: string;
+  approval_before: string;
+  depends_on: string[];
+  max_attempts: number;
+  attempt: number;
+  status: string;
+  cancel_requested: boolean;
+  provider_id: string | null;
+  model_id: string | null;
+  worker_id: string | null;
+  lease_token: string | null;
+  lease_expires_at: Date | null;
+  started_at: Date | null;
+  finished_at: Date | null;
+  termination_reason: string | null;
+  outputs: unknown;
+}
+
+export function serializeExecution(row: ExecutionRow): Record<string, unknown> {
+  const { lease_token: _secret, ...rest } = row;
+  return {
+    ...rest,
+    lease_expires_at: row.lease_expires_at?.toISOString() ?? null,
+    started_at: row.started_at?.toISOString() ?? null,
+    finished_at: row.finished_at?.toISOString() ?? null,
+  };
+}
+
+// ------------------------------------------------------------------- user side
+
+export async function createRun(
+  tx: Tx,
+  principal: Principal,
+  taskId: string,
+  templateId: string,
+  templateVersion: string,
+  correlationId: string,
+): Promise<Record<string, unknown>> {
+  const { rows } = await tx.query<{ project_id: string; status: string }>(
+    "SELECT project_id, status FROM tasks WHERE id = $1 FOR UPDATE",
+    [taskId],
+  );
+  const task = rows[0];
+  if (!task) throw new HubError(404, "not_found", "task not found");
+  const orgId = await requireProjectPermission(tx, principal, task.project_id, "agent.dispatch");
+  if (isTerminal(task.status)) throw new HubError(409, "terminal_state", `task is ${task.status}`);
+  const template = templates.get(`${templateId}@${templateVersion}`);
+  if (!template) throw new HubError(422, "unknown_template", `no workflow ${templateId}@${templateVersion}`);
+
+  const runId = id("run");
+  try {
+    await tx.query("SAVEPOINT create_run");
+    await tx.query(
+      `INSERT INTO workflow_runs (id, project_id, task_id, template_id, template_version, requested_by)
+       VALUES ($1,$2,$3,$4,$5,$6)`,
+      [runId, task.project_id, taskId, templateId, templateVersion, principal.id],
+    );
+  } catch (error) {
+    if ((error as { code?: string }).code === "23505") {
+      await tx.query("ROLLBACK TO SAVEPOINT create_run");
+      throw new HubError(409, "run_active", "the task already has a running workflow");
+    }
+    throw error;
+  }
+  for (const step of template.steps) {
+    const status = step.depends_on.length ? "pending" : readiness(step.approval_before, task.status);
+    await tx.query(
+      `INSERT INTO executions (id, workflow_run_id, project_id, task_id, step_id, agent_role, action, write_scope,
+         approval_before, depends_on, max_attempts, status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+      [
+        id("exe"),
+        runId,
+        task.project_id,
+        taskId,
+        step.id,
+        step.agent_id,
+        step.action,
+        step.write_scope,
+        step.approval_before,
+        JSON.stringify(step.depends_on),
+        step.max_attempts,
+        status,
+      ],
+    );
+  }
+  await audit(tx, {
+    organizationId: orgId,
+    projectId: task.project_id,
+    actor: principal,
+    action: "workflow_run.create",
+    targetType: "workflow_run",
+    targetId: runId,
+    decision: "allow",
+    correlationId,
+    payload: { task_id: taskId, template_id: templateId, template_version: templateVersion },
+  });
+  return getRun(tx, runId);
+}
+
+export async function getRun(db: Tx | pg.Pool, runId: string): Promise<Record<string, unknown>> {
+  const { rows } = await db.query("SELECT * FROM workflow_runs WHERE id = $1", [runId]);
+  const run = rows[0];
+  if (!run) throw new HubError(404, "not_found", "workflow run not found");
+  const steps = await db.query<ExecutionRow>(
+    "SELECT * FROM executions WHERE workflow_run_id = $1 ORDER BY step_id",
+    [runId],
+  );
+  return {
+    ...run,
+    created_at: run.created_at.toISOString(),
+    finished_at: run.finished_at?.toISOString() ?? null,
+    executions: steps.rows.map(serializeExecution),
+  };
+}
+
+/** Queued work is cancelled at once; leased work is asked to stop and confirms via complete(). */
+export async function cancelExecution(
+  tx: Tx,
+  principal: Principal,
+  executionId: string,
+  correlationId: string,
+): Promise<Record<string, unknown>> {
+  const execution = await lockExecution(tx, executionId);
+  const orgId = await requireProjectPermission(tx, principal, execution.project_id, "agent.dispatch");
+  if (["pending", "ready", "awaiting_approval"].includes(execution.status)) {
+    await tx.query(
+      "UPDATE executions SET status = 'cancelled', finished_at = now(), termination_reason = 'cancelled' WHERE id = $1",
+      [executionId],
+    );
+    await settleRun(tx, execution.workflow_run_id);
+  } else if (execution.status === "leased") {
+    await tx.query("UPDATE executions SET cancel_requested = true WHERE id = $1", [executionId]);
+  } else {
+    throw new HubError(409, "execution_finished", `execution is ${execution.status}`);
+  }
+  await audit(tx, {
+    organizationId: orgId,
+    projectId: execution.project_id,
+    actor: principal,
+    action: "execution.cancel",
+    targetType: "execution",
+    targetId: executionId,
+    decision: "allow",
+    correlationId,
+    payload: { previous_status: execution.status },
+  });
+  return serializeExecution(await lockExecution(tx, executionId));
+}
+
+/** Called after a task transition: plan approval releases steps gated on it. */
+export async function releasePlanGate(tx: Tx, taskId: string, taskStatus: string): Promise<void> {
+  if (!PLAN_APPROVED_STATES.has(taskStatus)) return;
+  await tx.query(
+    `UPDATE executions e SET status = 'ready'
+      WHERE e.task_id = $1 AND e.status = 'awaiting_approval' AND e.approval_before = 'human_plan'
+        AND NOT EXISTS (
+          SELECT 1 FROM executions d
+           WHERE d.workflow_run_id = e.workflow_run_id AND e.depends_on ? d.step_id AND d.status <> 'succeeded')`,
+    [taskId],
+  );
+}
+
+// ----------------------------------------------------------------- worker side
+
+async function lockExecution(tx: Tx, executionId: string): Promise<ExecutionRow> {
+  const { rows } = await tx.query<ExecutionRow>("SELECT * FROM executions WHERE id = $1 FOR UPDATE", [
+    executionId,
+  ]);
+  const row = rows[0];
+  if (!row) throw new HubError(404, "not_found", "execution not found");
+  return row;
+}
+
+/** Leases are bearer secrets held by one worker; only their hash is stored. */
+async function lockLeased(tx: Tx, executionId: string, leaseToken: string): Promise<ExecutionRow> {
+  const row = await lockExecution(tx, executionId);
+  if (row.status !== "leased" || row.lease_token !== tokenHash(leaseToken)) {
+    throw new HubError(409, "lease_lost", "lease is not held by this token");
+  }
+  if (row.lease_expires_at && row.lease_expires_at.getTime() <= Date.now()) {
+    throw new HubError(409, "lease_expired", "lease expired");
+  }
+  return row;
+}
+
+export async function claim(
+  tx: Tx,
+  principal: Principal,
+  workerId: string,
+  providers: string[],
+  leaseSeconds: number,
+): Promise<{ execution: Record<string, unknown>; lease_token: string } | null> {
+  if (principal.type !== "service")
+    throw new HubError(403, "forbidden", "only worker services can claim work");
+  await tx.query(
+    `INSERT INTO workers (id, providers, last_seen) VALUES ($1, $2, now())
+     ON CONFLICT (id) DO UPDATE SET providers = excluded.providers, last_seen = now()`,
+    [workerId, JSON.stringify(providers)],
+  );
+  // Only projects whose organization (or project) grants this worker agent.dispatch.
+  const { rows } = await tx.query<ExecutionRow>(
+    `SELECT e.* FROM executions e
+       JOIN projects p ON p.id = e.project_id
+       LEFT JOIN project_memberships pm ON pm.project_id = p.id AND pm.user_id = $1
+       LEFT JOIN organization_memberships om ON om.organization_id = p.organization_id AND om.user_id = $1
+      WHERE e.status = 'ready' AND coalesce(pm.role, om.role)::text = ANY($2)
+      ORDER BY e.workflow_run_id, e.step_id
+      LIMIT 1 FOR UPDATE OF e SKIP LOCKED`,
+    [principal.id, DISPATCH_ROLES],
+  );
+  const execution = rows[0];
+  if (!execution) return null;
+  const lease = token();
+  const updated = await tx.query<ExecutionRow>(
+    `UPDATE executions SET status = 'leased', worker_id = $2, lease_token = $3, attempt = attempt + 1,
+            lease_expires_at = now() + make_interval(secs => $4), started_at = coalesce(started_at, now()),
+            provider_id = $5
+      WHERE id = $1 RETURNING *`,
+    [execution.id, workerId, tokenHash(lease), leaseSeconds, providers[0] ?? null],
+  );
+  return { execution: serializeExecution(updated.rows[0] as ExecutionRow), lease_token: lease };
+}
+
+export async function heartbeat(
+  tx: Tx,
+  executionId: string,
+  leaseToken: string,
+  leaseSeconds: number,
+): Promise<{ lease_expires_at: string; cancel_requested: boolean }> {
+  await lockLeased(tx, executionId, leaseToken);
+  const { rows } = await tx.query<{ lease_expires_at: Date; cancel_requested: boolean }>(
+    `UPDATE executions SET lease_expires_at = now() + make_interval(secs => $2)
+      WHERE id = $1 RETURNING lease_expires_at, cancel_requested`,
+    [executionId, leaseSeconds],
+  );
+  const row = rows[0] as { lease_expires_at: Date; cancel_requested: boolean };
+  return { lease_expires_at: row.lease_expires_at.toISOString(), cancel_requested: row.cancel_requested };
+}
+
+export interface WorkerEvent {
+  sequence: number;
+  event_type: string;
+  payload: Record<string, unknown>;
+  occurred_at: string;
+}
+
+/** Idempotent by sequence: a retried batch neither duplicates nor overwrites stored events. */
+export async function appendEvents(
+  tx: Tx,
+  executionId: string,
+  leaseToken: string,
+  events: WorkerEvent[],
+): Promise<{ stored: number }> {
+  const execution = await lockLeased(tx, executionId, leaseToken);
+  let stored = 0;
+  for (const event of events) {
+    const result = await tx.query(
+      `INSERT INTO execution_events (execution_id, sequence, attempt, event_type, payload, occurred_at)
+       VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (execution_id, sequence) DO NOTHING`,
+      [executionId, event.sequence, execution.attempt, event.event_type, event.payload, event.occurred_at],
+    );
+    stored += result.rowCount ?? 0;
+  }
+  return { stored };
+}
+
+export async function complete(
+  tx: Tx,
+  executionId: string,
+  leaseToken: string,
+  outcome: "succeeded" | "failed" | "cancelled",
+  outputs: Record<string, unknown> | undefined,
+  reason: string | undefined,
+): Promise<Record<string, unknown>> {
+  const execution = await lockLeased(tx, executionId, leaseToken);
+  if (outcome === "cancelled" && !execution.cancel_requested) {
+    throw new HubError(
+      409,
+      "cancel_not_requested",
+      "a worker may only report cancelled after a cancel request",
+    );
+  }
+  if (outcome === "failed" && execution.attempt < execution.max_attempts && !execution.cancel_requested) {
+    await tx.query(
+      `UPDATE executions SET status = 'ready', lease_token = NULL, lease_expires_at = NULL,
+              termination_reason = $2 WHERE id = $1`,
+      [executionId, `attempt ${execution.attempt} failed: ${reason ?? "unspecified"}`],
+    );
+  } else {
+    await tx.query(
+      `UPDATE executions SET status = $2, lease_token = NULL, lease_expires_at = NULL,
+              finished_at = now(), termination_reason = $3, outputs = $4 WHERE id = $1`,
+      [executionId, outcome, reason ?? null, outputs ?? null],
+    );
+  }
+  if (outcome === "succeeded") {
+    await unlockDependents(tx, execution.workflow_run_id);
+  }
+  await settleRun(tx, execution.workflow_run_id);
+  return serializeExecution(await lockExecution(tx, executionId));
+}
+
+async function unlockDependents(tx: Tx, runId: string): Promise<void> {
+  const { rows } = await tx.query<ExecutionRow & { task_status: string }>(
+    `SELECT e.*, t.status AS task_status FROM executions e JOIN tasks t ON t.id = e.task_id
+      WHERE e.workflow_run_id = $1 AND e.status = 'pending'
+        AND NOT EXISTS (
+          SELECT 1 FROM executions d
+           WHERE d.workflow_run_id = e.workflow_run_id AND e.depends_on ? d.step_id AND d.status <> 'succeeded')`,
+    [runId],
+  );
+  for (const row of rows) {
+    await tx.query("UPDATE executions SET status = $2 WHERE id = $1", [
+      row.id,
+      readiness(row.approval_before, row.task_status),
+    ]);
+  }
+}
+
+/** Finishes the run when no step can make progress, and cancels steps that never will. */
+async function settleRun(tx: Tx, runId: string): Promise<void> {
+  const { rows } = await tx.query<{ status: string; n: number }>(
+    "SELECT status, count(*)::int AS n FROM executions WHERE workflow_run_id = $1 GROUP BY status",
+    [runId],
+  );
+  const count = Object.fromEntries(rows.map((row) => [row.status, row.n])) as Record<string, number>;
+  const total = rows.reduce((sum, row) => sum + row.n, 0);
+  const hardStop = (count.failed ?? 0) + (count.timed_out ?? 0) + (count.cancelled ?? 0);
+  let status: string | null = null;
+  if ((count.succeeded ?? 0) === total) status = "succeeded";
+  else if (hardStop > 0 && !(count.leased ?? 0))
+    status = (count.cancelled ?? 0) && !(count.failed ?? 0) ? "cancelled" : "failed";
+  if (!status) return;
+  await tx.query(
+    `UPDATE executions SET status = 'cancelled', finished_at = now(), termination_reason = 'run ended'
+      WHERE workflow_run_id = $1 AND status IN ('pending', 'ready', 'awaiting_approval')`,
+    [runId],
+  );
+  await tx.query(
+    "UPDATE workflow_runs SET status = $2, finished_at = now() WHERE id = $1 AND status = 'running'",
+    [runId, status],
+  );
+}
+
+/** Returns expired leases to the queue, or times them out once attempts are used up. */
+export async function reapExpiredLeases(tx: Tx): Promise<number> {
+  const { rows } = await tx.query<ExecutionRow>(
+    "SELECT * FROM executions WHERE status = 'leased' AND lease_expires_at <= now() FOR UPDATE SKIP LOCKED",
+  );
+  for (const row of rows) {
+    const retry = row.attempt < row.max_attempts && !row.cancel_requested;
+    await tx.query(
+      `UPDATE executions SET status = $2, lease_token = NULL, lease_expires_at = NULL,
+              termination_reason = $3, finished_at = CASE WHEN $2 = 'ready' THEN NULL ELSE now() END
+        WHERE id = $1`,
+      [row.id, retry ? "ready" : "timed_out", `lease expired on attempt ${row.attempt}`],
+    );
+    if (!retry) await settleRun(tx, row.workflow_run_id);
+  }
+  return rows.length;
+}

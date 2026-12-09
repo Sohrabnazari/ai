@@ -1,5 +1,6 @@
 import type { Principal } from "../auth/authenticator.js";
 import { consumeApproval, DeniedError, invalidateOpenApprovals, openApprovals } from "./approvals.js";
+import { releasePlanGate } from "./runs.js";
 import { isTerminal, resolveTransition } from "./stateMachine.js";
 import { audit, HubError, requireProjectPermission, serializeTask, sha256, type Tx } from "./store.js";
 
@@ -98,6 +99,7 @@ export async function applyTransition(
   const row = updated.rows[0] as { id: string; project_id: string; status: string; version: number };
   await invalidateOpenApprovals(tx, task.id, `task moved ${transition.from} -> ${transition.to}`);
   await openApprovals(tx, row, principal.id);
+  await releasePlanGate(tx, task.id, row.status);
   await audit(tx, {
     organizationId,
     projectId: task.project_id,

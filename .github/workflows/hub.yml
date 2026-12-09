@@ -7,6 +7,8 @@ on:
       - "hub/**"
       - "registry/task-state-machine.json"
       - "registry/h1-control-plane-api.json"
+      - "registry/agent-workflows.json"
+      - "packs/agent-intelligence/workflows/**"
       - ".github/workflows/hub.yml"
   push:
     branches: [main]
@@ -14,6 +16,8 @@ on:
       - "hub/**"
       - "registry/task-state-machine.json"
       - "registry/h1-control-plane-api.json"
+      - "registry/agent-workflows.json"
+      - "packs/agent-intelligence/workflows/**"
   workflow_dispatch:
 
 permissions:

@@ -17,13 +17,18 @@ Node 22.12+, strict TypeScript 7, Fastify 5, PostgreSQL 16+ via `pg` (tested on 
 | Audit | `audit_events` | Every write is audited in the same transaction; UPDATE, DELETE and TRUNCATE are blocked by triggers |
 | Authorization | `src/auth/permissions.ts`, `src/domain/store.ts` | Project role overrides organization role; unknown and invisible projects are both 404. Role-to-permission mapping is proposed, needs sign-off |
 | Authentication | `src/auth/authenticator.ts` | Interface plus a dev/test static-token double that refuses production. OIDC waits on the H0-03 IdP choice |
-| Idempotency | `idempotent()` in `src/http/app.ts` | `Idempotency-Key` per actor and operation; replay returns the stored response; a reused key with a different body is 422; concurrent retries create one row |
+| Idempotency | `idempotent()` in `src/http/util.ts` | `Idempotency-Key` per actor and operation; replay returns the stored response; a reused key with a different body is 422; concurrent retries create one row |
 | Concurrency | `applyTransition` | Row lock plus optional `expected_version`; status only changes through state-machine actions |
 | Backup and restore | `scripts/backup.sh`, `scripts/restore.sh` | `pg_dump` custom format plus SHA-256; restore verifies the checksum and refuses a non-empty target |
 | Approvals | `src/domain/approvals.ts`, `src/domain/transitions.ts` | Entering a state with approval-gated exits opens one pending request per gated action, bound by hash to task id, action, state and version. Only a human with `approval.decide` who is not the requester can decide. Applying needs an approved, unused approval matching the current version; any task change invalidates it. Refusals are audited in their own transaction |
-| API | `/api/v1` | 14 of the 44 catalog operations (projects, tasks, plan, approve-plan, dependencies, approvals inbox, approve, reject); run `node scripts/check-contracts.mjs` |
+| Workflow runs | `src/domain/runs.ts`, `src/http/runs.ts` | A run instantiates a kit workflow template (vendored, drift-checked) as one execution per step. Roots start `ready`; a step becomes ready when its dependencies succeed. `human_plan` steps wait until the task's plan is approved; `action_bound_human` steps wait for the H4 orchestrator and never auto-run. One running run per task |
+| Worker leases | `/api/v1/worker/*` | Service principals claim with `FOR UPDATE SKIP LOCKED`, only from projects where they hold `agent.dispatch`. The lease token is returned once and stored as a SHA-256 hash; heartbeat, events and complete need it. Events are idempotent by sequence. Failures and expired leases retry until `max_attempts`, then fail or time out the run. Cancel stops queued steps at once and flags leased ones, which confirm via complete |
+| API | `/api/v1` | 19 of the 44 catalog operations (projects, tasks, plan, approve-plan, dependencies, approvals, workflow runs, execution read/events/cancel); run `node scripts/check-contracts.mjs` |
 
-`POST /api/v1/tasks/{taskId}/transitions` is a proposed catalog addition: the kit catalog has `/plan` and `/approve-plan` but nothing for the other actions the orchestrator needs.
+Proposed catalog additions, not in the kit catalog yet:
+
+- `POST /api/v1/tasks/{taskId}/transitions`: the catalog has `/plan` and `/approve-plan` but nothing for the other actions the orchestrator needs.
+- `POST /api/v1/worker/claims`, `POST /api/v1/worker/executions/{id}/heartbeat|events|complete` (header `Lease-Token`): the catalog has no worker-facing lease API.
 
 ## Run locally
 
@@ -48,6 +53,8 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres pnpm test   # crea
 ## Not done yet
 
 - OIDC (needs the identity provider from H0-03).
-- The other 30 catalog operations: workflow runs, executions, policies, integrations.
+- The other 25 catalog operations: execution config, policies, profiles, permissions, verify, logs, resume, integrations.
+- `GET /executions/{id}/events` as `text/event-stream` sends stored events and closes; a held-open live stream needs LISTEN/NOTIFY fan-out (H2).
+- Model and provider selection per execution (H3 gateway); `provider_id` is the worker's first advertised provider for now.
 - Approval expiry is checked when a decision is made; nothing sweeps expired requests yet.
 - Self-approval is refused. A strictly single-user deployment needs an agent to submit plans, or a policy exception.
