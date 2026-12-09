@@ -280,6 +280,7 @@ console.log(JSON.stringify({ type: "result", is_error: false, result: "leaked=" 
         requested_outcome: "A greeting file exists",
         priority: "low",
         acceptance_criteria: [{ id: "a1", description: "file exists" }],
+        owner_files: ["claude-edit.txt"],
         execution_policy: { autonomy: "supervised", write_mode: "worktree", timeout_seconds: 60 },
       },
     });

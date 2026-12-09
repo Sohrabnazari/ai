@@ -54,6 +54,18 @@ Routing happens on the Hub at claim time; execution happens on the worker, throu
 
 Live provider use waits on H0: H0-01 must confirm the Claude Code flags, auth check and whether its config dir can be read-only; H0-03 decides the egress network and the secret store. Until then `authenticated` is an operator assertion in `PROVIDERS_FILE`, and model aliases are configured rather than discovered.
 
+## Orchestration (H4)
+
+| Part | Where | What it guarantees |
+| --- | --- | --- |
+| Run-driven task states | `src/domain/orchestrator.ts` | Starting a run moves a queued task to `preparing`; successful steps apply `begin_exploration`, `submit_plan`, `submit_for_verification`, `verification_passed`, `review_accepted`, each only if the state machine allows it from the task's current state. Failures leave the task for a human. The step-to-action map is a proposal |
+| Plan gate | existing approvals | `submit_plan` opens the plan approval; `implement` stays `awaiting_approval` until a human approves the plan |
+| Action-bound publication | `src/domain/approvals.ts`, `releaseActionGate` | `review_accepted` opens the completion approval with an exact effect: repository, `hub/<task>` branch, the head SHA that passed verify and review, and the run. Only after a human approves does the handoff step become ready, and its envelope carries that effect and nothing else. The worker pushes that SHA without force, refuses if the branch moved, and confirms the remote ref. The Hub completes the task with `approve_completion_action` only if what was published equals the approved effect, which consumes the approval |
+| Write scopes | `src/domain/scope.ts` | Owner files are exact files, `dir/` or `dir/**`; other wildcards are refused. A run cannot start while another running task in the project has overlapping owner files. A `task_owner_files` step that touches anything outside them fails before commit and its worktree is quarantined |
+| Immutable attempts | `execution_attempts` | One row per attempt (worker, provider, model, outcome, outputs), closed exactly once; a trigger refuses later edits |
+
+PR creation, merge and deploy stay disabled: the first release publishes a branch only.
+
 Proposed catalog additions, not in the kit catalog yet:
 
 - `POST /api/v1/tasks/{taskId}/transitions`: the catalog has `/plan` and `/approve-plan` but nothing for the other actions the orchestrator needs.
@@ -85,6 +97,7 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres pnpm test   # crea
 - The other 25 catalog operations: execution config, policies, profiles, permissions, verify, logs, resume, integrations.
 - `GET /executions/{id}/events` as `text/event-stream` sends stored events and closes; a held-open live stream needs LISTEN/NOTIFY fan-out (H2).
 - Worker: artifacts are stored on the worker's disk; a shared artifact store comes with H5 evidence. Mirror sync is not locked across workers on one host. Push and PR creation are H4 handoff actions.
+- Orchestration: checkpointed provider handoff and bounded escalation are not built (they need H0-01 results on session resume). The task branch lives in one worker host's mirror, so publication assumes the persistent workspace volume is shared or the same worker runs the handoff. Push credentials come from `pushConfig` (an H0-03 secret-store decision).
 - Gateway: only Claude Code has an adapter; Codex, Gemini, Grok and Cursor stay disabled by policy until H0-01 and a budget exist. No per-task token ceiling yet (the kit has no field for one); attempt and time ceilings apply. Rate limits are left to the provider's own account controls.
 - Approval expiry is checked when a decision is made; nothing sweeps expired requests yet.
 - Self-approval is refused. A strictly single-user deployment needs an agent to submit plans, or a policy exception.

@@ -15,6 +15,11 @@ export interface WorkspaceOptions {
   resolveRemote?: (url: string) => string;
   /** Only https remotes are accepted unless this is set (tests and local fixtures). */
   allowLocalRemotes?: boolean;
+  /**
+   * Extra `git -c` settings used for pushes only, e.g. a credential helper reading the secret store
+   * (an H0-03 decision). Fetches never get them.
+   */
+  pushConfig?: string[];
 }
 
 export interface Worktree {
@@ -44,9 +49,20 @@ export class WorkspaceManager {
   }
 
   private async git(cwd: string, ...args: string[]): Promise<string> {
+    return this.gitWith([], cwd, ...args);
+  }
+
+  private async gitWith(config: string[], cwd: string, ...args: string[]): Promise<string> {
     const { stdout } = await run(
       "git",
-      ["-c", "core.hooksPath=/dev/null", "-c", "core.symlinks=false", ...args],
+      [
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "core.symlinks=false",
+        ...config.flatMap((c) => ["-c", c]),
+        ...args,
+      ],
       {
         cwd,
         env: {
@@ -195,6 +211,58 @@ export class WorkspaceManager {
       patch,
       patchSha256: createHash("sha256").update(patch).digest("hex"),
     };
+  }
+
+  /** Paths the step changed (tracked or untracked), before anything is committed. */
+  async pending(project: string, execution: string): Promise<string[]> {
+    await this.verify(project, execution);
+    const status = await this.git(
+      this.worktreePath(execution),
+      "status",
+      "--porcelain",
+      "-z",
+      "--untracked-files=all",
+    );
+    const entries = status.split("\0").filter(Boolean);
+    const paths: string[] = [];
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i] as string;
+      paths.push(entry.slice(3));
+      // A rename or copy is followed by its source path; both count as touched.
+      if (entry[0] === "R" || entry[0] === "C") paths.push(entries[++i] as string);
+    }
+    return paths;
+  }
+
+  /**
+   * Pushes the task branch at exactly the approved commit, without force. Refuses if the branch has
+   * moved since approval, and confirms the remote ref afterwards.
+   */
+  async publish(project: string, effect: { repository_url: string; branch: string; head_sha: string }) {
+    const mirror = this.mirrorPath(project);
+    const local = (
+      await this.git(mirror, "rev-parse", "--verify", `refs/heads/${effect.branch}^{commit}`)
+    ).trim();
+    if (local !== effect.head_sha) {
+      throw new WorkspaceError(`branch ${effect.branch} is at ${local}, not the approved ${effect.head_sha}`);
+    }
+    const url = this.remote(effect.repository_url);
+    const config = this.options.pushConfig ?? [];
+    await this.gitWith(
+      config,
+      mirror,
+      "push",
+      "--no-verify",
+      "--",
+      url,
+      `${effect.head_sha}:refs/heads/${effect.branch}`,
+    );
+    const remote = (
+      await this.gitWith(config, mirror, "ls-remote", "--", url, `refs/heads/${effect.branch}`)
+    ).split("\t")[0];
+    if (remote !== effect.head_sha)
+      throw new WorkspaceError("remote branch does not match the approved commit");
+    return { repository_url: effect.repository_url, branch: effect.branch, head_sha: effect.head_sha };
   }
 
   /**

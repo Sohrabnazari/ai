@@ -20,6 +20,7 @@ export const claimResponse = z.object({
     agent_role: z.string(),
     action: z.string().regex(/^[a-z][a-z0-9_]{0,63}$/),
     write_scope: z.string(),
+    approval_before: z.string(),
     attempt: z.number().int().min(1),
     max_attempts: z.number().int().min(1),
   }),
@@ -37,6 +38,7 @@ export const claimResponse = z.object({
       title: z.string(),
       requested_outcome: z.string(),
       acceptance_criteria: z.array(z.object({ id: z.string(), description: z.string() })),
+      owner_files: z.array(z.string()),
     }),
     provider: z
       .object({
@@ -44,6 +46,16 @@ export const claimResponse = z.object({
         model_id: z.string().regex(/^[A-Za-z0-9._:@/-]{1,128}$/),
         auth_mode: z.string(),
         billing_mode: z.string(),
+      })
+      .nullable(),
+    effect: z
+      .object({
+        kind: z.literal("publish_branch"),
+        repository_url: z.string(),
+        branch: z.string().regex(/^hub\/tsk_[a-z0-9][a-z0-9-]{2,63}$/),
+        head_sha: z.string().regex(/^[a-f0-9]{40,64}$/),
+        workflow_run_id: z.string(),
+        approval_id: z.string(),
       })
       .nullable(),
   }),

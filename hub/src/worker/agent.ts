@@ -2,11 +2,12 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import type { ProviderStatus } from "../domain/routing.js";
+import { inScope } from "../domain/scope.js";
 import { type Claim, claimResponse } from "./envelope.js";
 import { PolicyError } from "./policy.js";
 import type { ProviderAdapter } from "./providers/adapter.js";
 import type { RunResult, Sandbox } from "./sandbox.js";
-import type { WorkspaceManager, Worktree } from "./workspace.js";
+import { WorkspaceError, type WorkspaceManager, type Worktree } from "./workspace.js";
 
 /** Minimal Hub client for the worker lease API. The token is a service principal's credential. */
 export class HubClient {
@@ -157,6 +158,15 @@ export class Worker {
     const summaries: Record<string, unknown>[] = [];
     try {
       await emit("step.started", { step_id: execution.step_id, attempt: execution.attempt });
+      if (job.effect) {
+        // An action-bound step performs the approved effect and nothing else: no commands, no model.
+        const published = await o.workspaces.publish(execution.project_id, job.effect);
+        await emit("effect.published", { ...published, approval_id: job.effect.approval_id });
+        await o.hub.complete(execution.id, lease, "succeeded", { published });
+        return execution.id;
+      }
+      if (execution.approval_before === "action_bound_human")
+        throw new StepFailure("action-bound step without an approved effect");
       if (!job.repository_url) throw new StepFailure("project has no repository_url");
       await o.workspaces.syncMirror(execution.project_id, job.repository_url);
       const writable = execution.write_scope !== "none" && job.execution_policy.write_mode !== "none";
@@ -203,8 +213,18 @@ export class Worker {
         });
         if (result.cancelled) break;
         if (result.timedOut) throw new StepFailure(`command timed out: ${argv[0]}`);
-        if (result.exitCode !== 0)
-          throw new StepFailure(`command exited ${result.exitCode}: ${argv.join(" ")}`);
+        if (result.exitCode !== 0) throw new StepFailure(`command exited ${result.exitCode}: ${argv[0]}`);
+        if (meaning.failure) throw new StepFailure(meaning.failure);
+      }
+
+      // Scope is checked before anything is committed, so out-of-scope edits never reach the task branch.
+      if (writable && execution.write_scope === "task_owner_files") {
+        const outside = (await o.workspaces.pending(execution.project_id, execution.id)).filter(
+          (file) => !inScope(file, job.task.owner_files),
+        );
+        if (outside.length > 0) {
+          throw new StepFailure(`changed files outside owner_files: ${outside.slice(0, 20).join(", ")}`);
+        }
       }
 
       const capture = await o.workspaces.capture(
@@ -246,7 +266,9 @@ export class Worker {
     } catch (error) {
       if (!leaseLost) {
         const reason =
-          error instanceof StepFailure || error instanceof PolicyError ? error.message : "worker error";
+          error instanceof StepFailure || error instanceof PolicyError || error instanceof WorkspaceError
+            ? error.message
+            : "worker error";
         const last = results.at(-1);
         const outputs = last ? { stderr_tail: tail(last.stderr), stdout_tail: tail(last.stdout) } : {};
         if (abort.signal.aborted) {
@@ -255,7 +277,8 @@ export class Worker {
           await o.hub.complete(execution.id, lease, "failed", outputs, reason).catch(() => undefined);
         }
       }
-      if (!(error instanceof StepFailure || error instanceof PolicyError)) throw error;
+      if (!(error instanceof StepFailure || error instanceof PolicyError || error instanceof WorkspaceError))
+        throw error;
     } finally {
       clearInterval(beat);
       if (worktree) await o.workspaces.release(execution.project_id, execution.id);

@@ -4,7 +4,9 @@ import type { Principal } from "../auth/authenticator.js";
 import { roleAllows, roles } from "../auth/permissions.js";
 import registry from "../contracts/agent-workflows.json" with { type: "json" };
 import featureDelivery from "../contracts/workflows/feature-delivery.json" with { type: "json" };
+import type { PublishEffect } from "./approvals.js";
 import { type ProviderStatus, type RoutingDecision, route, routingPolicy } from "./routing.js";
+import { normalizeScope, scopesOverlap } from "./scope.js";
 import { isTerminal } from "./stateMachine.js";
 import { audit, HubError, requireProjectPermission, type Tx } from "./store.js";
 
@@ -142,6 +144,26 @@ export async function createRun(
   const template = templates.get(`${templateId}@${templateVersion}`);
   if (!template) throw new HubError(422, "unknown_template", `no workflow ${templateId}@${templateVersion}`);
 
+  // Parallel tasks in one repository need disjoint write scopes (registry/workspace-orchestration.json).
+  const owned = await tx.query<{ owner_files: string[] }>("SELECT owner_files FROM tasks WHERE id = $1", [
+    taskId,
+  ]);
+  const mine = owned.rows[0]?.owner_files ?? [];
+  try {
+    mine.forEach(normalizeScope);
+  } catch (error) {
+    throw new HubError(422, "invalid_owner_files", (error as Error).message);
+  }
+  const others = await tx.query<{ task_id: string; owner_files: string[] }>(
+    `SELECT r.task_id, t.owner_files FROM workflow_runs r JOIN tasks t ON t.id = r.task_id
+      WHERE r.project_id = $1 AND r.status = 'running' AND r.task_id <> $2`,
+    [task.project_id, taskId],
+  );
+  const clash = others.rows.find((other) => scopesOverlap(mine, other.owner_files));
+  if (clash) {
+    throw new HubError(409, "owner_files_conflict", `owner files overlap with running task ${clash.task_id}`);
+  }
+
   const runId = id("run");
   try {
     await tx.query("SAVEPOINT create_run");
@@ -243,6 +265,40 @@ export async function cancelExecution(
   return serializeExecution(await lockExecution(tx, executionId));
 }
 
+/** The approved, unused completion approval whose effect belongs to this execution's run. */
+async function approvedEffect(
+  tx: Tx,
+  execution: { task_id: string; workflow_run_id: string },
+): Promise<(PublishEffect & { approval_id: string }) | null> {
+  const { rows } = await tx.query<{ id: string; effect: PublishEffect }>(
+    `SELECT id, payload->'effect' AS effect FROM approval_requests
+      WHERE task_id = $1 AND action_type = 'approve_completion_action' AND state = 'approved'
+        AND consumed_at IS NULL AND payload->'effect'->>'workflow_run_id' = $2
+      ORDER BY decided_at DESC LIMIT 1`,
+    [execution.task_id, execution.workflow_run_id],
+  );
+  const row = rows[0];
+  return row ? { ...row.effect, approval_id: row.id } : null;
+}
+
+/** After a human approves a completion action, the run's action-bound step may run that effect. */
+export async function releaseActionGate(tx: Tx, taskId: string): Promise<void> {
+  const { rows } = await tx.query<ExecutionRow>(
+    `SELECT e.* FROM executions e
+      WHERE e.task_id = $1 AND e.status = 'awaiting_approval' AND e.approval_before = 'action_bound_human'
+        AND NOT EXISTS (
+          SELECT 1 FROM executions d
+           WHERE d.workflow_run_id = e.workflow_run_id AND e.depends_on ? d.step_id AND d.status <> 'succeeded')
+      FOR UPDATE OF e`,
+    [taskId],
+  );
+  for (const row of rows) {
+    if (await approvedEffect(tx, row)) {
+      await tx.query("UPDATE executions SET status = 'ready' WHERE id = $1", [row.id]);
+    }
+  }
+}
+
 /** Called after a task transition: plan approval releases steps gated on it. */
 export async function releasePlanGate(tx: Tx, taskId: string, taskStatus: string): Promise<void> {
   if (!PLAN_APPROVED_STATES.has(taskStatus)) return;
@@ -319,7 +375,8 @@ export async function claim(
   );
   for (const execution of rows) {
     let decision: RoutingDecision | null = null;
-    if (providers.length > 0) {
+    // Action-bound steps (handoff) run a fixed, approved side effect, never a model.
+    if (providers.length > 0 && execution.approval_before !== "action_bound_human") {
       const spend = await tx.query<{ usd: string | null }>(
         "SELECT sum(api_cost_usd)::text AS usd FROM usage_records WHERE task_id = $1",
         [execution.task_id],
@@ -359,6 +416,12 @@ async function lease(
     ],
   );
   const row = updated.rows[0] as ExecutionRow;
+  await tx.query(
+    `INSERT INTO execution_attempts (execution_id, attempt, worker_id, provider_id, model_id) VALUES ($1,$2,$3,$4,$5)`,
+    [row.id, row.attempt, workerId, row.provider_id, row.model_id],
+  );
+  const effect =
+    execution.approval_before === "action_bound_human" ? await approvedEffect(tx, execution) : null;
   if (decision?.selected) {
     await tx.query(
       `INSERT INTO routing_decisions (execution_id, attempt, policy_id, task_class, selected_provider, selected_model, candidates)
@@ -381,8 +444,10 @@ async function lease(
     title: string;
     requested_outcome: string;
     acceptance_criteria: unknown;
+    owner_files: string[];
   }>(
-    `SELECT p.repository_url, p.default_branch, t.execution_policy, t.title, t.requested_outcome, t.acceptance_criteria
+    `SELECT p.repository_url, p.default_branch, t.execution_policy, t.title, t.requested_outcome, t.acceptance_criteria,
+            t.owner_files
        FROM tasks t JOIN projects p ON p.id = t.project_id WHERE t.id = $1`,
     [execution.task_id],
   );
@@ -399,8 +464,11 @@ async function lease(
         title: job?.title ?? "",
         requested_outcome: job?.requested_outcome ?? "",
         acceptance_criteria: job?.acceptance_criteria ?? [],
+        owner_files: job?.owner_files ?? [],
       },
       provider: decision?.selected ?? null,
+      // Only for action-bound steps: the exact side effect a human approved, and nothing more.
+      effect,
     },
   };
 }
@@ -477,11 +545,26 @@ export async function complete(
       [executionId, outcome, reason ?? null, outputs ?? null],
     );
   }
+  await closeAttempt(tx, execution, outcome, reason ?? null, outputs ?? null);
   if (outcome === "succeeded") {
     await unlockDependents(tx, execution.workflow_run_id);
   }
   await settleRun(tx, execution.workflow_run_id);
   return serializeExecution(await lockExecution(tx, executionId));
+}
+
+async function closeAttempt(
+  tx: Tx,
+  execution: ExecutionRow,
+  outcome: string,
+  reason: string | null,
+  outputs: Record<string, unknown> | null,
+): Promise<void> {
+  await tx.query(
+    `UPDATE execution_attempts SET outcome = $3, reason = $4, outputs = $5, finished_at = now()
+      WHERE execution_id = $1 AND attempt = $2 AND outcome IS NULL`,
+    [execution.id, execution.attempt, outcome, reason, outputs],
+  );
 }
 
 async function unlockDependents(tx: Tx, runId: string): Promise<void> {
@@ -539,6 +622,7 @@ export async function reapExpiredLeases(tx: Tx): Promise<number> {
         WHERE id = $1`,
       [row.id, retry ? "ready" : "timed_out", `lease expired on attempt ${row.attempt}`],
     );
+    await closeAttempt(tx, row, "lease_expired", `lease expired on attempt ${row.attempt}`, null);
     if (!retry) await settleRun(tx, row.workflow_run_id);
   }
   return rows.length;
