@@ -31,11 +31,13 @@ Blocked on: running pinned-version scenarios on a disposable host and repository
 | Install and pin CLI versions: Claude Code, Codex, Cursor Agent, Grok, Gemini | Maintainer | Exact versions recorded; Gemini installed or dropped from scope |
 | Authenticate each provider by its own login, then record the auth type only | Maintainer | Auth mode noted per provider; no token or cookie copied |
 | Run read-only, bounded-write, denied-action, structured-output, cancel and timeout, resume, usage and network scenarios | Agent, with approval per provider run | One evidence file per provider per scenario |
-| Extend the harness to Codex, Cursor and Gemini; reuse #61 and #85 for Claude and Grok | Agent | Adapters exist for every provider in scope |
+| ~~Extend the harness to Codex, Cursor and Gemini~~ Done: `tools/h0_provider_conformance.py` has adapters for all five ([doc](h0-provider-conformance.md)) | Agent | Adapters exist for every provider in scope |
 | Validate with `python3 tools/h0_evidence.py` | Agent | Bundle passes the same-version gate |
 | Choose the first provider | Maintainer | Selected only after the minimum adapter gate passes |
 
 Provider runs spend subscription quota. Approve each provider run before it starts.
+
+Cursor's docs now redirect to docs.grok.com (rebrand to Grok Build). Decide whether `cursor` and `grok` stay two rows in the matrix.
 
 ## #16 H0-02 isolated worker and Git workspace lifecycle
 

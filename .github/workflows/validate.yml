@@ -93,6 +93,7 @@ jobs:
         run: |
           python3 tests/platform/validate_h0_deployment_profile.py
           python3 -m unittest tests/platform/test_h0_evidence.py tests/platform/test_h0_inventory.py tests/platform/test_h0_deployment_profile.py tests/platform/test_h0_worker_isolation.py tests/platform/test_h0_worker_suite.py -v
+          python3 -m unittest tests/platform/test_h0_provider_conformance.py -v
       - name: Validate and test the H1 contracts
         run: |
           python3 tools/h1_contracts.py
