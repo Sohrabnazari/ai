@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sohrabnazari/ai/schemas/language-support-matrix.schema.json",
+  "title": "Language and framework support matrix",
+  "description": "Reusable guidance maturity for languages and frameworks. Catalog presence is not installation, target verification, or a service starter.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "updated", "profiles"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "updated": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "maturity", "skills", "references", "gap", "roadmap_ids"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{2,63}$" },
+          "name": { "type": "string", "minLength": 1 },
+          "maturity": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "documented",
+                "skill_available",
+                "reference_verified",
+                "target_verified",
+                "candidate",
+                "not_implemented"
+              ]
+            }
+          },
+          "skills": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+          },
+          "references": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "gap": { "type": "string", "minLength": 1 },
+          "roadmap_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string" }
+          },
+          "target_evidence": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

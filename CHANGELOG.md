@@ -1,3 +1,11 @@
+## Unreleased — language support matrix and capability inventory
+
+- Added `registry/language-support-matrix.json` for W9 and aligned the support matrix, technology map, and action-tag guide with the registered C#, mobile, data/ML, and DevOps skills. Kotlin, Rust, Ruby, and Elixir stay candidates.
+- Added a read-only `incident-triage` agent workflow (W5) that observes, explores, plans, and hands off without an implement step.
+- Refreshed `packs/README.md` so every registered pack is listed, including production-engineering.
+- Added `docs/capability-inventory.md` with Phase 9, Agent Intelligence, and language gaps. Live ingestion, the distributed scheduler, H0 host experiments, language starters, and memory promotion stay proposals.
+- Removed the duplicated Phase 9 section from the roadmap and README.
+
 ## Unreleased — H0-01 provider conformance runner
 
 - Added `tools/h0_provider_conformance.py` with adapters for Claude Code, Codex, Cursor Agent, Gemini CLI and Grok, a process-group supervisor (timeout, cancel, output cap, env allowlist) and the H0-01 minimum-gate scenarios, writing evidence for `h0_evidence.py --require-provider-gate`.

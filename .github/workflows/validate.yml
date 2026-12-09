@@ -59,6 +59,14 @@ jobs:
         run: python3 tests/media/validate.py
       - name: Validate distributable skill registry
         run: python3 tests/skills/validate_registry.py
+      - name: Validate language support matrix
+        run: python3 tests/platform/validate_language_support.py
+      - name: Validate agent workflow contracts
+        run: python3 tests/platform/validate_agent_workflows.py
+      - name: Validate capability inventory and pack catalog
+        run: python3 tests/platform/validate_capability_inventory.py
+      - name: Test the capability inventory surface
+        run: python3 -m unittest tests/platform/test_capability_surface.py -v
       - name: Test skill registry validation rules
         run: python3 -m unittest tests/skills/test_registry_validation.py -v
       - name: Test user action tags

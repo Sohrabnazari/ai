@@ -303,9 +303,9 @@ The repository should expose one discoverable catalog across domains while disti
 
 ### 6.1 Language and technology compatibility
 
-Use `docs/application-technology-support-matrix.md` as the current evidence source. The reusable guidance currently covers JavaScript/TypeScript/Node.js, Bun, PHP, Go and partial Python tooling; framework guidance includes React, Next.js, Nx, NestJS, Hono, Laravel, Yii2, Phalcon and legacy AngularJS. PostgreSQL, MySQL, Redis, RabbitMQ/AMQP, gRPC/Protobuf, Docker/Compose, CI/CD and observability are represented at varying maturity levels.
+Use [`registry/language-support-matrix.json`](../registry/language-support-matrix.json) and [`docs/application-technology-support-matrix.md`](application-technology-support-matrix.md) as the current evidence source. Registered guidance includes JavaScript/TypeScript/Node.js, Bun/Hono, NestJS, React/Next.js/Nx, PHP (Laravel, Yii2, Phalcon), Go, AngularJS 1.x, Python, Java, C#/.NET, Swift/iOS, Dart/Flutter, data/ML and DevOps. PostgreSQL, MySQL, Redis, RabbitMQ/AMQP, gRPC/Protobuf, Docker/Compose, CI/CD and observability are represented at varying maturity levels.
 
-This is not equivalent to a verified starter or runtime for every language. Python web frameworks, Java/Kotlin, C#/.NET, Rust and other stacks remain candidates until a real profile, compatibility baseline, example and conformance evidence exist. The resolver must return the actual support state and never promote “documented” to “verified.”
+This is not equivalent to a verified starter or runtime for every language. Kotlin, Rust, Ruby and Elixir remain candidates. A registered skill is not target verification. The resolver must return the actual support state and never promote “documented” to “verified.”
 
 ### 6.2 Design and media tool integration
 

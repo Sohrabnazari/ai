@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "id": "incident-triage",
+  "version": "1.0.0",
+  "name": "Read-only incident triage",
+  "purpose": "Observe a failure, gather repository evidence, and propose containment options. This workflow does not edit the repository, retry production traffic, or authorize a release.",
+  "task_lifecycle_owner": "engineering-os",
+  "steps": [
+    {
+      "id": "observe",
+      "agent_id": "operations-monitor",
+      "action": "observe",
+      "depends_on": [],
+      "write_scope": "none",
+      "approval_before": "none",
+      "outputs": [
+        "symptom_record",
+        "signal_refs"
+      ],
+      "max_attempts": 1
+    },
+    {
+      "id": "explore",
+      "agent_id": "repository-analyst",
+      "action": "explore",
+      "depends_on": [
+        "observe"
+      ],
+      "write_scope": "none",
+      "approval_before": "none",
+      "outputs": [
+        "candidate_causes",
+        "evidence_refs"
+      ],
+      "max_attempts": 1
+    },
+    {
+      "id": "plan",
+      "agent_id": "architecture-advisor",
+      "action": "plan",
+      "depends_on": [
+        "explore"
+      ],
+      "write_scope": "none",
+      "approval_before": "none",
+      "outputs": [
+        "containment_options",
+        "risk_register"
+      ],
+      "max_attempts": 1
+    },
+    {
+      "id": "handoff",
+      "agent_id": "engineering-coordinator",
+      "action": "handoff",
+      "depends_on": [
+        "plan"
+      ],
+      "write_scope": "none",
+      "approval_before": "action_bound_human",
+      "outputs": [
+        "triage_summary",
+        "approval_request"
+      ],
+      "max_attempts": 1
+    }
+  ],
+  "outputs": [
+    "triage_record",
+    "containment_options",
+    "action_bound_handoff"
+  ]
+}

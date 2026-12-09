@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0.0",
+  "assessed_on": "2026-12-09",
+  "source": "Repository inspection of main. No external article or video was used.",
+  "items": [
+    {
+      "id": "b3-ingestion-contracts",
+      "area": "brain-ingestion",
+      "name": "Immutable Brain ingestion contracts",
+      "status": "partial",
+      "disposition": "recorded",
+      "roadmap_ids": ["B3"],
+      "summary": "Event, receipt, idempotency and scope-aware deduplication contracts and fixtures exist. A live ingestion service does not.",
+      "evidence": [
+        "docs/brain-ingestion-contract.md",
+        "schemas/ingestion-event.schema.json",
+        "schemas/ingestion-receipt.schema.json"
+      ],
+      "gap": "Phase 9 exit still requires a live ingestion service, which this distribution repository does not host."
+    },
+    {
+      "id": "b3-live-ingestion-service",
+      "area": "brain-ingestion",
+      "name": "Live Brain ingestion service",
+      "status": "missing",
+      "disposition": "proposal",
+      "roadmap_ids": ["B3"],
+      "summary": "Run ingestion outside this repository, reusing the existing event and receipt schemas.",
+      "evidence": [],
+      "gap": "Needs the Brain runtime, private storage and authorization. Too large for a contract-only change."
+    },
+    {
+      "id": "e3-ownership-leases",
+      "area": "agent-workflows",
+      "name": "Engineering OS ownership lease contract",
+      "status": "partial",
+      "disposition": "recorded",
+      "roadmap_ids": ["E3"],
+      "summary": "Exclusive write leases, path overlap, expiry and fencing are specified as a contract.",
+      "evidence": ["docs/engineering-ownership-contract.md"],
+      "gap": "The distributed scheduler that would enforce leases is not implemented."
+    },
+    {
+      "id": "e3-distributed-scheduler",
+      "area": "agent-workflows",
+      "name": "Distributed ownership scheduler",
+      "status": "missing",
+      "disposition": "proposal",
+      "roadmap_ids": ["E3"],
+      "summary": "A scheduler that fences overlapping writes across workers.",
+      "evidence": [],
+      "gap": "Belongs to Engineering OS runtime, not this template repository."
+    },
+    {
+      "id": "h0-experiment-protocol",
+      "area": "agent-workflows",
+      "name": "H0 provider and worker experiment protocol",
+      "status": "partial",
+      "disposition": "recorded",
+      "roadmap_ids": ["H0"],
+      "summary": "The ten-scenario evidence contract and offline validators exist. Live CLI and worker experiments are a separate gate.",
+      "evidence": ["docs/h0-validation-plan.md"],
+      "gap": "H0 cannot exit until real provider and worker runs produce evidence."
+    },
+    {
+      "id": "h0-live-experiments",
+      "area": "agent-workflows",
+      "name": "Live H0 provider and worker experiments",
+      "status": "missing",
+      "disposition": "proposal",
+      "roadmap_ids": ["H0"],
+      "summary": "Execute the protocol on a real host and record the decision.",
+      "evidence": [],
+      "gap": "Requires provider accounts, an isolated worker host and human review. Open media PRs do not cover this."
+    },
+    {
+      "id": "w5-feature-delivery",
+      "area": "agent-workflows",
+      "name": "Feature-delivery agent workflow",
+      "status": "complete",
+      "disposition": "recorded",
+      "roadmap_ids": ["W5"],
+      "summary": "Provider-neutral DAG with human plan approval before writes and an action-bound handoff. Engineering OS remains the task owner.",
+      "evidence": ["packs/agent-intelligence/workflows/feature-delivery.json"],
+      "gap": "The workflow is a contract. It is not an agent runner."
+    },
+    {
+      "id": "w5-incident-triage",
+      "area": "agent-workflows",
+      "name": "Read-only incident-triage workflow",
+      "status": "complete",
+      "disposition": "recorded",
+      "roadmap_ids": ["W5"],
+      "summary": "Uses the operations monitor, repository analyst and architecture advisor, then stops at a human handoff. No implement step.",
+      "evidence": ["packs/agent-intelligence/workflows/incident-triage.json"],
+      "gap": "Does not page, mitigate production, or replace the production-engineering incident-response guide."
+    },
+    {
+      "id": "w5-memory-promotion-workflow",
+      "area": "agent-workflows",
+      "name": "Reviewed memory promotion workflow",
+      "status": "missing",
+      "disposition": "proposal",
+      "roadmap_ids": ["W8", "E9"],
+      "summary": "A provider-neutral workflow that proposes scoped learnings and waits for human promotion.",
+      "evidence": [],
+      "gap": "Must reuse B3 and B6. A second ingestion path would duplicate the Brain."
+    },
+    {
+      "id": "w9-capability-resolver",
+      "area": "agent-workflows",
+      "name": "Technology and skill capability resolver",
+      "status": "partial",
+      "disposition": "recorded",
+      "roadmap_ids": ["W9"],
+      "summary": "Offline resolver and golden tests select skills from detected stack evidence and refuse install-by-assumption. The roadmap text still says Planned.",
+      "evidence": [
+        "tools/capability_resolver.py",
+        "tests/platform/test_w9_w7_capability_eval.py"
+      ],
+      "gap": "Not a runtime service, and the roadmap state was not changed in this pass."
+    },
+    {
+      "id": "w9-language-support-matrix",
+      "area": "multi-language",
+      "name": "Language support matrix",
+      "status": "complete",
+      "disposition": "recorded",
+      "roadmap_ids": ["W9"],
+      "summary": "Machine-readable maturity for registered language skills, including C#, Swift/iOS, Dart/Flutter, data/ML and DevOps, plus explicit candidates.",
+      "evidence": [
+        "registry/language-support-matrix.json",
+        "docs/application-technology-support-matrix.md"
+      ],
+      "gap": "The matrix records guidance. It does not make a target project verified."
+    },
+    {
+      "id": "language-service-starters",
+      "area": "multi-language",
+      "name": "Language service starters",
+      "status": "missing",
+      "disposition": "proposal",
+      "roadmap_ids": ["W9"],
+      "summary": "Runnable Go, Laravel, Python, Java, C# or mobile starters with the template availability gate.",
+      "evidence": [],
+      "gap": "Each starter needs a version baseline, generated project, contract tests and installer evidence. Out of scope for this pass."
+    },
+    {
+      "id": "w7-evaluation-harness",
+      "area": "agent-workflows",
+      "name": "Agent evaluation harness",
+      "status": "partial",
+      "disposition": "recorded",
+      "roadmap_ids": ["W7"],
+      "summary": "Offline golden-task harness and fixtures exist.",
+      "evidence": ["tools/agent_eval_harness.py"],
+      "gap": "No live provider evaluation baseline is claimed."
+    },
+    {
+      "id": "pack-catalog-doc",
+      "area": "documentation",
+      "name": "Pack catalog document",
+      "status": "complete",
+      "disposition": "recorded",
+      "roadmap_ids": ["B7"],
+      "summary": "packs/README.md lists every pack in registry/packs.json, including production-engineering.",
+      "evidence": ["packs/README.md", "registry/packs.json"],
+      "gap": "Registration is not proof that a pack's external tools are installed."
+    }
+  ]
+}
