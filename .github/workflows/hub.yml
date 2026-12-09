@@ -70,8 +70,16 @@ jobs:
         run: |
           corepack pnpm@10.28.0 run type-check
           corepack pnpm@10.28.0 exec tsc -p tsconfig.test.json --noEmit
+      - name: Install Postgres 16 client tools (must match the server major for backup/restore)
+        run: |
+          if [ ! -x /usr/lib/postgresql/16/bin/pg_dump ]; then
+            sudo apt-get update -q && sudo apt-get install -y -q postgresql-client-16
+          fi
+          /usr/lib/postgresql/16/bin/pg_dump --version
       - name: Test against Postgres 16
         working-directory: hub
+        env:
+          PG_BIN: /usr/lib/postgresql/16/bin
         run: corepack pnpm@10.28.0 test
       - name: Build
         working-directory: hub

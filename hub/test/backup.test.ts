@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type pg from "pg";
@@ -22,7 +22,13 @@ afterAll(async () => {
 });
 
 const run = (script: string, url: string, arg: string) =>
-  execFileSync(join("scripts", script), [arg], { env: { PATH: process.env.PATH ?? "", DATABASE_URL: url } })
+  execFileSync(join("scripts", script), [arg], {
+    env: {
+      PATH: process.env.PATH ?? "",
+      DATABASE_URL: url,
+      ...(process.env.PG_BIN ? { PG_BIN: process.env.PG_BIN } : {}),
+    },
+  })
     .toString()
     .trim();
 
@@ -36,4 +42,17 @@ it("round-trips the database through backup and restore, audit trigger included"
   }
   await expect(target.pool.query("DELETE FROM audit_events")).rejects.toThrow(/append-only/);
   expect(() => run("restore.sh", target.url, archive)).toThrow();
+});
+
+it("refuses to run with client tools of a different major version", () => {
+  const fakeBin = mkdtempSync(join(tmpdir(), "hub-fake-pg-"));
+  writeFileSync(join(fakeBin, "pg_dump"), "#!/bin/sh\necho 'pg_dump (PostgreSQL) 99.0'\n", { mode: 0o755 });
+  writeFileSync(join(fakeBin, "psql"), "#!/bin/sh\necho 160000\n", { mode: 0o755 });
+  expect(() =>
+    execFileSync(join("scripts", "backup.sh"), [dir], {
+      env: { PATH: process.env.PATH ?? "", DATABASE_URL: source.url, PG_BIN: fakeBin },
+      stdio: "pipe",
+    }),
+  ).toThrow(/does not match/);
+  rmSync(fakeBin, { recursive: true, force: true });
 });
