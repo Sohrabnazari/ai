@@ -302,3 +302,303 @@ Before completion:
 - Question bank import: not implemented or permission-verified.
 - Jev learning adapter: not implemented.
 - Live Jev decisions or measured learning improvement: none.
+
+## Product-specific implementation plan: Iranian MSc Computer Engineering (1277)
+
+This section translates the supplied references into a concrete application backlog. It is an application specification, not an implementation. The actual web application and personal question/attempt data must live in the user's private Brain project checkout, not in this generic public repository.
+
+### Product intent and scope
+
+Primary user: one candidate preparing for the Iranian MSc Computer Engineering entrance examination, with particular focus on the Artificial Intelligence (هوش مصنوعی) specialization.
+
+The application must support both:
+- AI-focused practice and analysis, including AI questions extracted from historical combined examination papers.
+- Full examination preparation, because estimating overall performance requires English, mathematics and all applicable specialized subjects, not AI questions alone.
+
+The product has three core experiences:
+1. **Tests** — discover, configure, take, resume and submit tests.
+2. **Results** — inspect each completed test and each question, especially incorrect and unanswered questions.
+3. **Performance** — compare attempts, subjects and topics, and estimate weighted raw performance with transparent limitations.
+
+The first release is single-user/private. Do not build public registration, social features, payment, coaching marketplace, multi-tenant administration or a public question-sharing network unless a later requirement justifies them.
+
+### Exam configuration: versioned, never hardcoded
+
+Initial configuration target: examination code 1277, target year 1406, with the AI specialization selected as the user's intended admission interest. Verify the exact target and the latest official registration booklet before treating this configuration as final.
+
+The supplied 1406 material describes the exam as three weighted groups:
+- General and specialized English — coefficient 1.
+- Mathematics (discrete mathematics, engineering probability/statistics, linear algebra) — coefficient 2.
+- Specialized subjects (computer fundamentals and programming, logic circuits, computer architecture, data structures and algorithms, automata and formal languages, operating systems, artificial intelligence) — coefficient 4.
+
+The supplied official-booklet mirror identifies the 1406 examination code as 1277 and shows the three groups and their contents. A secondary preparation source reports a single coefficient group shared by the listed specializations. Keep the official PDF/booklet as the source of truth and retain the exact document revision and page reference in the configuration record.
+
+**Do not hardcode a 1406 question count or duration from estimates.** The current sources do not consistently establish those values as official. Load the final question count, duration, penalty and any exceptions from the applicable official registration/exam booklet when available.
+
+Historical formats must remain separate:
+- 1405 code 1277: the supplied historical paper page reports 115 questions and 250 minutes, arranged into six sections; it also records deleted questions and answer-key exceptions.
+- 1400–1405: historical specialized subjects were grouped differently from the 1406 structure.
+- 1381–1396, 1397–1399 and 1400 onward used materially different paper layouts.
+- The AI-specific question page shows an example set from 1403, with AI questions identified among questions 68–75; do not assume those exact question numbers or counts apply to other years.
+
+Build a mapping table from historical source questions to the current syllabus. Mark each mapping as confirmed, probable or unclassified. Historical topics that are removed from the target syllabus may remain available in an archive, but must be excluded from target-year readiness calculations unless explicitly included by an administrator.
+
+### Source inventory and ingestion rules
+
+Use the following as source leads, not as permission to scrape or republish protected content:
+
+| Source | Intended use | Ingestion approach |
+|---|---|---|
+| https://www.konkurcomputer.ir/computer-booklet.html | Historical official-paper PDFs and final answer-key references; exam-format history | User/operator supplies or downloads permitted PDFs; record year, code, source, version and pages |
+| https://www.konkurcomputer.ir/تست-های-درس-هوش-مصنوعی.html | AI-specific examples, topic context and pointers to explanations | Use as a discovery/classification source; retain source links and only ingest content with appropriate permission |
+| https://azmoon.konkurcomputer.ir/ | Reference for test filters, chapter tests, simulated papers and explanatory feedback | Do not assume a public API or copy proprietary question/explanation content; use user-provided licensed exports or independently authored material |
+| https://www.konkurcomputer.ir/computer-karname.html | Historical candidate result fields, raw percentages and rank outcomes | Use aggregate or authorized records for calibration; preserve year, quota, coefficient group, score context and data provenance |
+| https://www.konkurcomputer.ir/محاسبه-تراز-کنکور-ارشد.html | Secondary explanation of raw percentages, score scaling and rank uncertainty | Treat as commentary, not an official scoring specification; preserve uncertainty |
+| https://www.hamrahmoshaver.com/اعلام-نتایج-کنکور-سراسری | Example of staged result communication and candidate guidance | This page concerns the national undergraduate entrance exam; use only as a UX pattern, not as authoritative MSc Computer Engineering policy |
+| Official Sanjesh booklet and result portal | Exam rules, answer key, official report and final admission outcome | Highest-priority authority; record exact exam year, document version and publication date |
+
+Never automate sign-in to Sanjesh using stored credentials, bypass CAPTCHA, or collect identity credentials. For the private MVP, let the user manually enter or upload their own official report, with sensitive identifiers redacted or excluded where possible.
+
+For every imported question, retain:
+- source and canonical URL or uploaded-file reference;
+- exam code, exam year, original paper/section/question number;
+- source page/image coordinates where available;
+- original text/media and normalized rendering;
+- options and option ordering;
+- official final answer key, if available, with publication/revision;
+- explanation source and its verification state;
+- topic classification and classification confidence;
+- rights/permission status and ingestion method;
+- content hash and duplicate candidates.
+
+An LLM may propose OCR cleanup, topic tags or an explanation draft, but must not silently approve any of them. A question with no verified key remains unavailable in scored mode or is explicitly labelled unverified in a separate practice mode.
+
+### Navigation and page-level UX
+
+Required routes (adapt route syntax to the selected application framework):
+
+- /tests — test catalogue and filters.
+- /tests/:testId — test details and launch configuration.
+- /attempts/:attemptId — active test session.
+- /results — completed-attempt history.
+- /results/:attemptId — result overview and per-question review.
+- /analytics — overall, subject and topic performance.
+- /questions — searchable question bank and practice entry point.
+- /settings/exam — selected exam year, code, syllabus and intended specialization.
+- /admin/import — private operator-only content import, classification and answer-key review.
+
+#### Tests page
+
+The default Tests page must make it possible to start a useful test in a few clicks.
+
+Filters:
+- exam family/code and year;
+- full paper, section, subject, topic or custom test;
+- subject (AI must be directly discoverable);
+- topic/subtopic;
+- source and question year;
+- difficulty;
+- new / previously seen / incorrect before / unanswered;
+- timed / untimed;
+- question count and estimated duration.
+
+Test catalogue cards/rows show title, year, scope, number of verified questions, time limit (if configured), source, completion status, last attempt and best/most recent score. Clearly distinguish a complete historical paper from an extracted subject-only set.
+
+Initial test modes:
+1. Full historical paper, preserving original order and section boundaries.
+2. AI-only historical practice, extracting AI questions while retaining original year and question number.
+3. Subject practice for any configured syllabus subject.
+4. Topic/subtopic practice.
+5. Incorrect-question revision.
+6. Previously unseen questions.
+7. Mixed test with configurable subject weights.
+8. Timed mock based on a versioned target-year blueprint.
+
+Test generation must store its selection criteria and exact question revisions. Repeating a test creates a new attempt; it never overwrites an earlier result.
+
+#### Active test page
+
+Desktop layout:
+- Header: exam/test title, section/subject, remaining time, answered count and total count.
+- Main area: question number, question content, diagrams/formulas/code if present, and answer options.
+- Side panel: question palette with unanswered, answered, marked-for-review and current states.
+- Footer/navigation: previous, next, mark/unmark for review, clear answer and submit.
+
+Mobile layout must keep the timer and navigation accessible without obscuring question content. Support Persian RTL and mixed English/code/math directionality.
+
+Behavior:
+- Autosave every answer and relevant state change.
+- Persist elapsed time and last active question.
+- Resume safely after refresh, tab close or network interruption.
+- Prevent accidental duplicate submission; make submission idempotent.
+- Warn before submission if questions remain unanswered or marked.
+- Keep answer keys and explanations hidden until submission in exam mode.
+- Record per-question time and optional confidence ("sure / unsure / guess") without blocking the flow.
+- Timer expiry follows the versioned exam policy and submits or locks the attempt deterministically.
+
+#### Result page — highest-priority requirement
+
+The result page must answer two questions immediately: **How did I perform?** and **Which questions did I get wrong, and why?**
+
+Top summary:
+- test name, year, mode and completion date;
+- total questions, correct, incorrect, unanswered and invalid/removed;
+- attempted count and accuracy;
+- raw score/percentage and negative-mark penalty;
+- elapsed time and average time per question;
+- section/subject percentages;
+- coefficient-weighted estimate only when the configured exam blueprint supports it.
+
+Question review list:
+- Show every question in original test order.
+- Default filter should make incorrect and unanswered questions easy to inspect.
+- Filters: all, incorrect, unanswered, correct, marked, low-confidence, slow responses and flagged answer-key issues.
+- Each row displays original question number, subject/topic, chosen option, correct option and status.
+- Selecting a row opens the complete question, all options, the user's answer, the verified answer, explanation, time spent, confidence and source reference.
+- Highlight exactly why the selected option is wrong only when the explanation supports that conclusion.
+- Provide previous/next question navigation without returning to the list.
+- Let the user flag a suspected wrong key or unclear explanation; do not allow personal flags to mutate official keys.
+- Provide "add to revision" and "practice this topic" actions that create links/tasks through the existing planning contract, not a second task system.
+
+Explanation trust labels:
+- official/verified explanation;
+- independently reviewed explanation;
+- imported third-party explanation with attribution;
+- AI-generated draft, not independently verified;
+- no explanation available.
+
+Never invent a definitive explanation when the key is disputed or the evidence is insufficient. Show the key source/revision and permit an explicit challenge/report workflow.
+
+#### Results history page
+
+Show one row/card per attempt with date, test, source/year, mode, duration, correct/incorrect/unanswered, raw percentage and weighted estimate where applicable.
+
+Allow filtering by date, subject, test mode, exam year and score range. Allow comparing two or more attempts only with clear warnings when question sets, policies or syllabus versions differ. Retakes create independent records. A "review mistakes" action opens the saved result, not a newly generated test.
+
+#### Analytics page
+
+Provide:
+- overall performance trend across attempts;
+- per-subject and per-topic accuracy and raw score;
+- first-seen versus repeated-question performance;
+- error recurrence and unanswered rate;
+- time-per-question distribution and slow-topic indicators;
+- confidence calibration when confidence data exists;
+- target-syllabus coverage and untested topics;
+- historical-paper coverage by year;
+- weighted raw estimate for the selected target blueprint;
+- explicit data sufficiency and comparability labels.
+
+The AI subject view should drill down from AI overall performance into the actual topic taxonomy approved for the target syllabus. Do not invent an authoritative AI topic list from a single web page; derive it from official/approved syllabus material and reviewed question classification.
+
+### Result and rank estimation
+
+Implement the following as separate products/metrics:
+
+1. **Question-level correctness:** deterministic comparison with the verified answer key.
+2. **Raw subject/group percentage:** computed from the exact policy and question set.
+3. **Coefficient-weighted raw estimate:** calculated from the active exam blueprint and labelled as an estimate.
+4. **Official scaled score/rank:** imported from an official candidate report when available.
+5. **Historical rank comparison:** optional statistical comparison with historical candidate records.
+6. **Admission outcome:** record only an official final result or a clearly labelled scenario estimate.
+
+The supplied rank/score pages explicitly acknowledge uncertainty about how the official score is standardized and that exam difficulty and cohort performance affect comparisons. Historical records are incomplete and may have quota, effective GPA, exam-version and selection differences. Therefore:
+- Do not convert a practice percentage directly into a claimed rank.
+- Do not train a rank predictor from a small or self-selected sample.
+- Show a range, confidence level, sample size, year coverage and cohort limitations if a calibrated model is later justified.
+- Keep historical rank comparison disabled until the dataset passes a documented quality review.
+- Store official preliminary score report and final admission result as distinct records; they are not interchangeable.
+- Never call an unofficial estimate an official score or guarantee admission.
+
+### 1406 scoring configuration
+
+The published 1406 structure supplied for code 1277 gives coefficients of 1 (English), 2 (mathematics) and 4 (specialized subjects). If and only if the official final booklet confirms those coefficients, the application's coefficient-weighted raw percentage can be calculated as:
+
+(English raw percentage × 1 + Mathematics raw percentage × 2 + Specialized raw percentage × 4) / 7
+
+This is not an official normalized score. The official process may normalize scores against the cohort and combine other inputs. The official registration booklet and result report govern actual rules.
+
+For a common four-option one-third negative-marking policy, the raw percentage formula is:
+
+100 × (correct − incorrect / 3) / valid scored questions
+
+Use the actual configured penalty, option count, deleted-question treatment, multiple-correct-answer rules and denominator for each historical exam. Example: the 1405 source reports deleted questions and answer-key exceptions, so the question set and policy must be versioned rather than applying one universal formula.
+
+### Brain AI / Jev integration for this product
+
+Brain is the private preparation workspace and orchestrates the project through its existing task/knowledge conventions. The public generic AI repository contains reusable architecture and agent guidance only. The actual application repository is a separate project under the user's private code workspace and owns all application code, database migrations, imported questions, answers, attempts and result reports.
+
+Jev receives only aggregated learning evidence and proposes one of a bounded set of actions:
+- revise a topic;
+- solve a targeted set;
+- review incorrect questions;
+- take a mixed test;
+- take a timed mock;
+- continue current plan because evidence is insufficient.
+
+The application computes all scores and owns the test flow. Jev cannot edit the question key, change scoring, rewrite a submitted attempt, infer an official rank, or trigger external side effects without approval. Use existing Brain/Engineering OS task ownership and the established Jev/AvalAI decision route. Do not create a new planner or agent framework.
+
+### MVP acceptance criteria
+
+MVP is complete only when all of the following work end-to-end:
+
+1. User can open the Tests page and filter to AI questions from a selected historical year.
+2. User can launch a timed or untimed test and answer questions in a Persian RTL interface.
+3. Answers, review flags, current question and remaining time survive refresh/reconnect.
+4. User can submit and receives a deterministic result based on a versioned scoring policy.
+5. Result page shows correct, incorrect, unanswered and invalid counts, raw percentage and time metrics.
+6. User can inspect every question, chosen option, correct option, explanation and source/provenance.
+7. Incorrect and unanswered questions can be filtered and added to a revision queue.
+8. Results history stores each attempt separately and can reopen any prior result.
+9. Analytics aggregates reconcile exactly with stored answer responses.
+10. A full mock can be configured from an approved target-year blueprint; historical exam formats remain intact.
+11. Jev is not required for testing, submission, scoring or results.
+12. No unverified answer key or AI-generated explanation is presented as official/verified.
+
+### Delivery sequence for the private application
+
+| Milestone | Deliverable | Exit evidence |
+|---|---|---|
+| A. Project bootstrap and exam audit | Inspect target stack, private Brain conventions, official 1277 booklet, source rights and initial syllabus configuration | Approved architecture decision record, source inventory and versioned exam blueprint |
+| B. Question-bank foundation | Admin import, source provenance, question/option/media model, topic classification, key verification | Sample AI set from at least two historical years reviewed and searchable |
+| C. Tests page and session | Filters, test setup, question runner, palette, timer, autosave, resume, submit | E2E test from launch through submit, including reload and timer expiry |
+| D. Result/review page | Summary metrics, every question, wrong-answer filters, verified explanations, source links, flagging | Golden scoring fixtures and E2E verification that each response is reviewable |
+| E. History and analytics | Attempts list, comparisons, subject/topic trends, time and repeat metrics | Aggregates reconcile to attempt records and comparisons warn on incompatible formats |
+| F. Full mock and 1406 mapping | All applicable target subjects, official coefficients and exam timing/policy | Blueprint checked against the official booklet; no unsupported question count/duration |
+| G. Jev and adaptive workflow | Evidence adapter, deterministic baseline, shadow decisions and revision handoff | Jev-off fallback, schema/policy tests and human-reviewed recommendation evaluation |
+| H. Official result and readiness | Manual official-report import, historical cohort analysis if data quality allows | Source-verified fields, calibrated uncertainty or rank-estimation feature remains disabled |
+
+### Independent verification for the MVP
+
+- Build hand-calculated golden fixtures for correct, wrong, blank, deleted, multiple-answer and answer-key-correction cases.
+- Verify that the result review page shows the exact answer snapshot used at submission, even after a later key revision.
+- Verify reload, offline/online recovery, multiple tabs, double-submit and timer-boundary behavior.
+- Verify Persian RTL, English/code/math rendering, keyboard navigation and mobile layout.
+- Verify that a user cannot access another user's private attempts if multi-user auth is later introduced.
+- Verify import rights, source provenance, and that logs/telemetry do not leak personal answers or identity data.
+- Have an independent reviewer audit scoring, question-key integrity and rank-estimation claims.
+
+### Research references and evidence notes
+
+- Historical papers, answer keys and year-by-year structure: https://www.konkurcomputer.ir/computer-booklet.html
+- AI test examples, AI-specific question context and links to the question platform: https://www.konkurcomputer.ir/تست-های-درس-هوش-مصنوعی.html
+- Candidate report fields and historical records: https://www.konkurcomputer.ir/computer-karname.html
+- Secondary score/standardization explanation and uncertainty: https://www.konkurcomputer.ir/محاسبه-تراز-کنکور-ارشد.html
+- Test-platform feature reference: https://azmoon.konkurcomputer.ir/
+- Official 1406 booklet mirror for code 1277, page 32: https://setareganevekalat.com/wp-content/uploads/2026/06/karshnasi-1406.pdf#page=32
+- General result-page UX reference only (undergraduate national exam, not authoritative MSc policy): https://www.hamrahmoshaver.com/اعلام-نتایج-کنکور-سراسری
+
+Source facts are snapshots and can change. On implementation, re-open the official registration booklet and current Sanjesh notices and record their exact revisions. If a third-party page conflicts with an official source, the official source wins.
+
+## Updated current state
+
+- Generic Jev-assisted assessment architecture: documented.
+- Product-specific Tests / active attempt / Result review / Results history / Analytics specification: documented in this revision.
+- 1277 target-year syllabus and coefficient inputs: secondary-source reviewed; official registration booklet must be checked before activation.
+- Historical question content and answer keys: not imported or rights-verified.
+- Private application repository: not selected or inspected.
+- Assessment web application: not implemented.
+- Question bank import and verified AI question set: not implemented.
+- Jev learning adapter: not implemented.
+- Rank predictor: intentionally disabled pending representative, validated data.
+- No live Jev decisions or measured learning improvement.
