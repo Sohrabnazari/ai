@@ -10,6 +10,11 @@ export interface RunSpec {
   timeoutMs: number;
   outputCapBytes?: number;
   signal?: AbortSignal;
+  /**
+   * "none" (default) for project commands. "provider" for a model CLI: it gets the operator's
+   * provider egress network and read-only credential mounts, which plain commands never see.
+   */
+  network?: "none" | "provider";
 }
 
 export interface RunResult {
@@ -147,6 +152,12 @@ export interface DockerOptions {
   tmpfsMb?: number;
   nofile?: number;
   docker?: string;
+  /** Docker network with egress limited to the provider (an H0-03 decision); unset means no provider runs. */
+  providerNetwork?: string;
+  /** Read-only credential mounts for provider runs, e.g. the CLI's auth directory. Never under /workspace. */
+  providerMounts?: { source: string; target: string }[];
+  /** HOME for provider runs, so the CLI finds its mounted config. Whether it must be writable is an open H0-01 finding. */
+  providerHome?: string;
 }
 
 /**
@@ -159,11 +170,34 @@ export class DockerSandbox implements Sandbox {
     if (!/^[a-z0-9./_:-]+@sha256:[a-f0-9]{64}$/.test(options.image)) {
       throw new Error("worker image must be pinned as name@sha256:<digest>");
     }
+    for (const mount of options.providerMounts ?? []) {
+      const target = mount.target.replace(/\/+$/, "");
+      if (
+        !target.startsWith("/") ||
+        target === "/workspace" ||
+        target.startsWith("/workspace/") ||
+        target.includes("..")
+      ) {
+        throw new Error(`provider mount target ${mount.target} must be absolute and outside /workspace`);
+      }
+      if (mount.source.includes(",") || target.includes(","))
+        throw new Error("mount paths may not contain commas");
+    }
   }
 
   args(spec: RunSpec, name: string): string[] {
     const o = this.options;
     const env = Object.entries(cleanEnv(spec.env)).flatMap(([key, value]) => ["--env", `${key}=${value}`]);
+    let network = ["--network", "none"];
+    let mounts: string[] = [];
+    if (spec.network === "provider") {
+      if (!o.providerNetwork) throw new Error("no provider network configured; provider runs are disabled");
+      network = ["--network", o.providerNetwork];
+      mounts = (o.providerMounts ?? []).flatMap((m) => [
+        "--mount",
+        `type=bind,source=${m.source},target=${m.target},readonly`,
+      ]);
+    }
     return [
       "run",
       "--rm",
@@ -171,8 +205,7 @@ export class DockerSandbox implements Sandbox {
       name,
       "--label",
       "hub.worker=1",
-      "--network",
-      "none",
+      ...network,
       "--read-only",
       "--user",
       `${o.uid ?? 1000}:${o.gid ?? 1000}`,
@@ -194,10 +227,11 @@ export class DockerSandbox implements Sandbox {
       `/tmp:rw,noexec,nosuid,nodev,size=${o.tmpfsMb ?? 256}m`,
       "--mount",
       `type=bind,source=${spec.workspace},target=/workspace`,
+      ...mounts,
       "--workdir",
       "/workspace",
       "--env",
-      "HOME=/tmp",
+      `HOME=${spec.network === "provider" && o.providerHome ? o.providerHome : "/tmp"}`,
       ...env,
       "--entrypoint",
       spec.argv[0] as string,

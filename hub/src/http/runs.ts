@@ -12,6 +12,7 @@ import {
   heartbeat,
   LEASE_SECONDS,
   reapExpiredLeases,
+  recordUsage,
   serializeExecution,
 } from "../domain/runs.js";
 import { HubError, requireProjectPermission, withTx } from "../domain/store.js";
@@ -32,7 +33,16 @@ const leaseSeconds = z
 const claimBody = z.strictObject({
   worker_id: z.string().regex(/^wkr_[a-z0-9][a-z0-9-]{2,63}$/),
   providers: z
-    .array(z.string().regex(/^[a-z][a-z0-9-]{1,63}$/))
+    .array(
+      z.strictObject({
+        provider_id: z.string().regex(/^[a-z][a-z0-9-]{1,63}$/),
+        healthy: z.boolean(),
+        authenticated: z.boolean(),
+        models: z.array(z.string().regex(/^[A-Za-z0-9._:@/-]{1,128}$/)).max(32),
+        adapter_version: z.string().min(1).max(64),
+        cli_version: z.string().max(128).nullable(),
+      }),
+    )
     .max(16)
     .default([]),
   lease_seconds: leaseSeconds,
@@ -50,6 +60,16 @@ const eventsBody = z.strictObject({
     )
     .min(1)
     .max(500),
+});
+
+const usageBody = z.strictObject({
+  adapter_version: z.string().min(1).max(64),
+  cli_version: z.string().max(128).nullable().default(null),
+  session_id: z.string().max(200).nullable().default(null),
+  input_tokens: z.number().int().min(0).nullable().default(null),
+  output_tokens: z.number().int().min(0).nullable().default(null),
+  api_cost_usd: z.number().min(0).nullable().default(null),
+  provider_reported_cost_usd: z.number().min(0).nullable().default(null),
 });
 
 const completeBody = z.strictObject({
@@ -108,9 +128,14 @@ export function registerRunRoutes(api: FastifyInstance, pool: pg.Pool): void {
     return getRun(pool, request.params.workflowRunId);
   });
 
-  api.get<{ Params: { executionId: string } }>("/executions/:executionId", async (request) =>
-    serializeExecution(await visibleExecution(pool, request, request.params.executionId)),
-  );
+  api.get<{ Params: { executionId: string } }>("/executions/:executionId", async (request) => {
+    const execution = await visibleExecution(pool, request, request.params.executionId);
+    const [routing, usage] = await Promise.all([
+      pool.query("SELECT * FROM routing_decisions WHERE execution_id = $1 ORDER BY attempt", [execution.id]),
+      pool.query("SELECT * FROM usage_records WHERE execution_id = $1 ORDER BY id", [execution.id]),
+    ]);
+    return { ...serializeExecution(execution), routing: routing.rows, usage: usage.rows };
+  });
 
   /**
    * JSON by default, paged by `after`. With Accept: text/event-stream it sends the stored events as
@@ -190,6 +215,12 @@ export function registerRunRoutes(api: FastifyInstance, pool: pg.Pool): void {
     return withTx(pool, (tx) =>
       appendEvents(tx, request.params.executionId, leaseToken(request), body.events),
     );
+  });
+
+  api.post<{ Params: { executionId: string } }>("/worker/executions/:executionId/usage", async (request) => {
+    requireService(request);
+    const body = parse(usageBody, request.body);
+    return withTx(pool, (tx) => recordUsage(tx, request.params.executionId, leaseToken(request), body));
   });
 
   api.post<{ Params: { executionId: string } }>(

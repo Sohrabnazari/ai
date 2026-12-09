@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-11-29",
+  "policy_id": "single-subscription-first",
+  "default_provider_id": "claude-code",
+  "default_auth_mode": "native_subscription",
+  "max_external_api_spend_usd": 0,
+  "paid_fallback_requires_approval": true,
+  "providers": [
+    {
+      "provider_id": "claude-code",
+      "enabled": true,
+      "auth_mode": "native_subscription",
+      "billing_mode": "subscription",
+      "model_selection": "runtime_discovery",
+      "allowed_task_classes": [
+        "discovery",
+        "planning",
+        "implementation",
+        "review",
+        "verification",
+        "documentation",
+        "architecture",
+        "performance",
+        "security"
+      ]
+    },
+    {
+      "provider_id": "codex-cli",
+      "enabled": false,
+      "auth_mode": "oauth",
+      "billing_mode": "unknown",
+      "model_selection": "runtime_discovery",
+      "allowed_task_classes": []
+    },
+    {
+      "provider_id": "gemini-cli",
+      "enabled": false,
+      "auth_mode": "oauth",
+      "billing_mode": "unknown",
+      "model_selection": "runtime_discovery",
+      "allowed_task_classes": []
+    },
+    {
+      "provider_id": "grok-build",
+      "enabled": false,
+      "auth_mode": "oauth",
+      "billing_mode": "unknown",
+      "model_selection": "runtime_discovery",
+      "allowed_task_classes": []
+    },
+    {
+      "provider_id": "cursor-agent",
+      "enabled": false,
+      "auth_mode": "oauth",
+      "billing_mode": "unknown",
+      "model_selection": "runtime_discovery",
+      "allowed_task_classes": []
+    }
+  ],
+  "task_classes": [
+    "discovery",
+    "planning",
+    "implementation",
+    "review",
+    "verification",
+    "documentation",
+    "architecture",
+    "performance",
+    "security",
+    "operations"
+  ],
+  "eligibility_gates": [
+    "provider_enabled",
+    "provider_healthy",
+    "authentication_valid",
+    "model_available",
+    "required_capabilities_supported",
+    "project_scope_authorized",
+    "worker_policy_satisfied",
+    "budget_available",
+    "approval_present_when_required"
+  ],
+  "ranking_signals": [
+    "capability_match",
+    "verified_task_success",
+    "evaluated_quality",
+    "expected_usage",
+    "latency",
+    "provider_health",
+    "task_risk",
+    "user_preference"
+  ],
+  "fallback": {
+    "max_attempts": 2,
+    "allow_provider_switch": true,
+    "require_checkpoint": true,
+    "require_user_approval_for_paid_provider": true
+  }
+}

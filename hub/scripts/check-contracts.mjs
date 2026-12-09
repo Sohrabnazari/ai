@@ -10,6 +10,7 @@ const pairs = [
   ["task-state-machine.json", "registry/task-state-machine.json"],
   ["h1-control-plane-api.json", "registry/h1-control-plane-api.json"],
   ["agent-workflows.json", "registry/agent-workflows.json"],
+  ["provider-routing.json", "registry/provider-routing.json"],
   ["workflows/feature-delivery.json", "packs/agent-intelligence/workflows/feature-delivery.json"],
 ];
 for (const [name, sourcePath] of pairs) {

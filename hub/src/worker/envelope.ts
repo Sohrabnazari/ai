@@ -33,6 +33,19 @@ export const claimResponse = z.object({
       write_mode: z.enum(["none", "worktree", "branch"]),
       timeout_seconds: z.number().int().min(1).max(86_400),
     }),
+    task: z.object({
+      title: z.string(),
+      requested_outcome: z.string(),
+      acceptance_criteria: z.array(z.object({ id: z.string(), description: z.string() })),
+    }),
+    provider: z
+      .object({
+        provider_id: z.string().regex(/^[a-z][a-z0-9-]{1,63}$/),
+        model_id: z.string().regex(/^[A-Za-z0-9._:@/-]{1,128}$/),
+        auth_mode: z.string(),
+        billing_mode: z.string(),
+      })
+      .nullable(),
   }),
 });
 export type Claim = z.infer<typeof claimResponse>;
