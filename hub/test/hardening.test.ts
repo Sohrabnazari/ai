@@ -256,13 +256,12 @@ describe("upgrade rehearsal", () => {
     const pool = new pg.Pool({ connectionString: url.toString() });
     try {
       expect(await migrate(pool, migrations.slice(0, 1))).toEqual([1]);
-      await bootstrapOrganization(
-        pool,
-        { id: "org_old", name: "Old" },
-        { id: "usr_old", displayName: "Old" },
-      );
+      // Plain SQL: today's bootstrapOrganization writes tables that schema 1 does not have yet.
       await pool.query(
-        `INSERT INTO projects (id, organization_id, name) VALUES ('prj_legacy', 'org_old', 'Legacy');
+        `INSERT INTO organizations (id, name) VALUES ('org_old', 'Old');
+         INSERT INTO users (id, kind, display_name) VALUES ('usr_old', 'user', 'Old');
+         INSERT INTO organization_memberships (organization_id, user_id, role) VALUES ('org_old', 'usr_old', 'owner');
+         INSERT INTO projects (id, organization_id, name) VALUES ('prj_legacy', 'org_old', 'Legacy');
          INSERT INTO tasks (id, project_id, title, requested_outcome, priority, acceptance_criteria, execution_policy, created_by)
          VALUES ('tsk_legacy', 'prj_legacy', 'Old task', 'still here', 'low', '[{"id":"a","description":"d"}]',
                  '{"autonomy":"supervised","write_mode":"worktree","timeout_seconds":60}', 'usr_old');`,
@@ -271,6 +270,15 @@ describe("upgrade rehearsal", () => {
       expect(await migrate(pool)).toEqual([]);
       const { rows } = await pool.query("SELECT title, status FROM tasks WHERE id = 'tsk_legacy'");
       expect(rows).toEqual([{ title: "Old task", status: "queued" }]);
+      // Migration 6 gives organizations that predate autonomy policies the documented default.
+      const policies = await pool.query("SELECT scope_id, version, body FROM autonomy_policies");
+      expect(policies.rows).toEqual([
+        {
+          scope_id: "org_old",
+          version: 1,
+          body: expect.objectContaining({ operating_mode: "hybrid", autonomy_level: "supervised" }),
+        },
+      ]);
     } finally {
       await pool.end();
       await db.pool.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);

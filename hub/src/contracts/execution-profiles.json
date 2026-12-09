@@ -1,0 +1,108 @@
+{
+  "$schema": "../schemas/execution-profile.schema.json",
+  "schema_version": "1.0.0",
+  "profiles": [
+    {
+      "schema_version": "1.0.0",
+      "id": "monitoring-supervised",
+      "name": "Monitoring / Supervised",
+      "operating_mode": "monitoring",
+      "autonomy_level": "supervised",
+      "agent_selection": { "strategy": "manual", "preferred_providers": [] },
+      "limits": {
+        "max_parallel_agents": 1,
+        "max_retries": 0,
+        "timeout_minutes": 60,
+        "max_cost": 0,
+        "currency": "USD"
+      },
+      "approvals": {
+        "plan": "human",
+        "review": "human_always",
+        "git_push": "deny",
+        "pull_request_create": "deny",
+        "merge": "deny",
+        "staging_deploy": "deny",
+        "production_deploy": "deny"
+      }
+    },
+    {
+      "schema_version": "1.0.0",
+      "id": "hybrid-supervised",
+      "name": "Hybrid / Supervised",
+      "operating_mode": "hybrid",
+      "autonomy_level": "supervised",
+      "agent_selection": { "strategy": "manual", "preferred_providers": [] },
+      "limits": {
+        "max_parallel_agents": 2,
+        "max_retries": 1,
+        "timeout_minutes": 60,
+        "max_cost": 10,
+        "currency": "USD"
+      },
+      "approvals": {
+        "plan": "human",
+        "review": "human_always",
+        "git_push": "approval",
+        "pull_request_create": "approval",
+        "merge": "approval",
+        "staging_deploy": "approval",
+        "production_deploy": "approval"
+      }
+    },
+    {
+      "schema_version": "1.0.0",
+      "id": "hybrid-semi-autonomous",
+      "name": "Hybrid / Semi-autonomous",
+      "operating_mode": "hybrid",
+      "autonomy_level": "semi_autonomous",
+      "agent_selection": {
+        "strategy": "capability_based",
+        "preferred_providers": ["codex", "claude-code", "opencode"]
+      },
+      "limits": {
+        "max_parallel_agents": 3,
+        "max_retries": 2,
+        "timeout_minutes": 60,
+        "max_cost": 20,
+        "currency": "USD"
+      },
+      "approvals": {
+        "plan": "automatic_within_policy",
+        "review": "human_on_exception",
+        "git_push": "approval",
+        "pull_request_create": "approval",
+        "merge": "approval",
+        "staging_deploy": "approval",
+        "production_deploy": "approval"
+      }
+    },
+    {
+      "schema_version": "1.0.0",
+      "id": "orchestrated-highly-autonomous",
+      "name": "Orchestration / Highly autonomous",
+      "operating_mode": "orchestration",
+      "autonomy_level": "highly_autonomous",
+      "agent_selection": {
+        "strategy": "capability_based",
+        "preferred_providers": ["codex", "claude-code", "opencode"]
+      },
+      "limits": {
+        "max_parallel_agents": 5,
+        "max_retries": 3,
+        "timeout_minutes": 120,
+        "max_cost": 50,
+        "currency": "USD"
+      },
+      "approvals": {
+        "plan": "automatic_within_policy",
+        "review": "agent_with_evidence",
+        "git_push": "automatic_within_policy",
+        "pull_request_create": "automatic_within_policy",
+        "merge": "approval",
+        "staging_deploy": "approval",
+        "production_deploy": "approval"
+      }
+    }
+  ]
+}

@@ -97,6 +97,20 @@ node dist/db/cli.js bootstrap org_demo "Demo" usr_demo
 HUB_DEV_TOKENS='{"<24+ char token>":{"id":"usr_demo","type":"user"}}' node dist/server.js
 ```
 
+## Autonomy policy
+
+A TypeScript port of `tools/platform_policy.py` (milestone U1), checked against the Python engine for the same decisions and snapshot digests (`test/policy.test.ts`).
+
+| Part | Where | What it guarantees |
+| --- | --- | --- |
+| Policy chain | `src/domain/autonomy.ts`, `autonomy_policies` | organization -> project default profile -> project -> task, least privilege across the chain. Every edit is a new append-only version; organizations get the default `hybrid`/`supervised` policy on bootstrap and on upgrade |
+| Profiles | `/execution-profiles`, `execution_profiles` | The built-ins from `registry/execution-profiles.json` (vendored, drift-checked, read-only) plus organization profiles validated against `schemas/execution-profile.schema.json`. A profile's approval fields map to `git.push`, `pull_request.*` and `deployment.*` decisions: a proposed mapping |
+| Enforcement | `createRun()`, `claim()` | Starting a run needs `agent.dispatch` not denied (an "approval" decision is satisfied by the human starting it). A worker cannot claim a step whose dispatch, repository write or push is denied; the refusal is stored. Each claimed attempt stores its policy snapshot and keeps it, whatever later edits say |
+| Evidence | `/executions/{id}/policy`, `/policy-decisions`, `policy_decisions` | Append-only records of snapshots, resolutions, permission requests and claim refusals, with the snapshot digest and an integrity check |
+| Permission requests | `POST /executions/{id}/request-permission` | Judged against the attempt's snapshot: allow is granted, deny is refused and audited, approval opens a normal approval request bound to the execution, attempt and digest |
+
+Policy edits (`PATCH .../execution-config`, profiles) are human-only and need `policy.modify`.
+
 ## Checks
 
 ```bash
@@ -108,7 +122,8 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres pnpm test   # crea
 ## Not done yet
 
 - OIDC (needs the identity provider from H0-03).
-- The other 20 catalog operations: execution config, policies, profiles, permissions, verify, resume, integrations.
+- The other 8 catalog operations: verify, resume, integrations.
+- Policy: limits (`max_parallel_agents`, `max_cost`, ...) and `agent_selection` are stored and reported but not yet enforced by claims or routing. A granted permission request is recorded; nothing on the worker consumes it yet.
 - `GET /executions/{id}/events` as `text/event-stream` sends stored events and closes; a held-open live stream needs LISTEN/NOTIFY fan-out (H2).
 - Worker: artifacts are stored on the worker's disk; a shared artifact store comes with H5 evidence. Mirror sync is not locked across workers on one host. Push and PR creation are H4 handoff actions.
 - Orchestration: checkpointed provider handoff and bounded escalation are not built (they need H0-01 results on session resume). The task branch lives in one worker host's mirror, so publication assumes the persistent workspace volume is shared or the same worker runs the handoff. Push credentials come from `pushConfig` (an H0-03 secret-store decision).

@@ -326,4 +326,73 @@ CREATE TRIGGER execution_attempts_immutable BEFORE UPDATE OR DELETE ON execution
   FOR EACH ROW EXECUTE FUNCTION execution_attempts_close_once();
 `,
   },
+  {
+    id: 6,
+    name: "autonomy_policies_profiles_decisions",
+    sql: `
+-- Autonomy policy layers (schemas/autonomy-policy.schema.json). Each change is a new version; old
+-- versions stay so any snapshot can be explained later.
+CREATE TABLE autonomy_policies (
+  scope_type  text NOT NULL CHECK (scope_type IN ('organization', 'project', 'task')),
+  scope_id    text NOT NULL,
+  version     integer NOT NULL CHECK (version >= 1),
+  body        jsonb NOT NULL,
+  created_by  text NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (scope_type, scope_id, version)
+);
+CREATE FUNCTION autonomy_policies_immutable() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'autonomy_policies is append-only; write a new version';
+END $$;
+CREATE TRIGGER autonomy_policies_no_update BEFORE UPDATE OR DELETE ON autonomy_policies
+  FOR EACH ROW EXECUTE FUNCTION autonomy_policies_immutable();
+
+-- Organization execution profiles (schemas/execution-profile.schema.json).
+CREATE TABLE execution_profiles (
+  organization_id text NOT NULL REFERENCES organizations(id),
+  id              text NOT NULL CHECK (id ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  version         integer NOT NULL DEFAULT 1,
+  body            jsonb NOT NULL,
+  created_by      text NOT NULL,
+  updated_at      timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (organization_id, id)
+);
+
+-- Every policy evaluation that mattered: snapshots at claim, resolutions, permission requests.
+CREATE TABLE policy_decisions (
+  id              bigserial PRIMARY KEY,
+  organization_id text NOT NULL,
+  project_id      text,
+  execution_id    text REFERENCES executions(id),
+  attempt         integer,
+  kind            text NOT NULL CHECK (kind IN ('snapshot', 'resolve', 'permission_request', 'enforcement')),
+  capability      text,
+  decision        text CHECK (decision IN ('deny', 'approval', 'allow')),
+  detail          jsonb NOT NULL,
+  digest          text,
+  actor_type      text NOT NULL,
+  actor_id        text NOT NULL,
+  created_at      timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX policy_decisions_execution_idx ON policy_decisions (execution_id, id);
+CREATE FUNCTION policy_decisions_immutable() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'policy_decisions is append-only';
+END $$;
+CREATE TRIGGER policy_decisions_no_update BEFORE UPDATE OR DELETE ON policy_decisions
+  FOR EACH ROW EXECUTE FUNCTION policy_decisions_immutable();
+
+ALTER TABLE executions ADD COLUMN policy_snapshot jsonb;
+
+-- Without a policy every capability is denied (deny by default), so each existing organization gets
+-- the most restrictive preset that still lets a human run supervised work.
+INSERT INTO autonomy_policies (scope_type, scope_id, version, body, created_by)
+SELECT 'organization', id, 1,
+       jsonb_build_object('id', id || '-default', 'version', 1, 'scope', 'organization',
+                          'operating_mode', 'hybrid', 'autonomy_level', 'supervised'),
+       'migration'
+  FROM organizations;
+`,
+  },
 ];
