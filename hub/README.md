@@ -23,7 +23,7 @@ Node 22.12+, strict TypeScript 7, Fastify 5, PostgreSQL 16+ via `pg` (tested on 
 | Approvals | `src/domain/approvals.ts`, `src/domain/transitions.ts` | Entering a state with approval-gated exits opens one pending request per gated action, bound by hash to task id, action, state and version. Only a human with `approval.decide` who is not the requester can decide. Applying needs an approved, unused approval matching the current version; any task change invalidates it. Refusals are audited in their own transaction |
 | Workflow runs | `src/domain/runs.ts`, `src/http/runs.ts` | A run instantiates a kit workflow template (vendored, drift-checked) as one execution per step. Roots start `ready`; a step becomes ready when its dependencies succeed. `human_plan` steps wait until the task's plan is approved; `action_bound_human` steps wait for the H4 orchestrator and never auto-run. One running run per task |
 | Worker leases | `/api/v1/worker/*` | Service principals claim with `FOR UPDATE SKIP LOCKED`, only from projects where they hold `agent.dispatch`. The lease token is returned once and stored as a SHA-256 hash; heartbeat, events and complete need it. Events are idempotent by sequence. Failures and expired leases retry until `max_attempts`, then fail or time out the run. Cancel stops queued steps at once and flags leased ones, which confirm via complete |
-| API | `/api/v1` | 19 of the 44 catalog operations (projects, tasks, plan, approve-plan, dependencies, approvals, workflow runs, execution read/events/cancel); run `node scripts/check-contracts.mjs` |
+| API | `/api/v1` | 24 of the 44 catalog operations (projects, tasks, plan, approve-plan, dependencies, approvals, workflow runs, execution read/events/logs/cancel, overview, analytics, evidence, reviews); run `node scripts/check-contracts.mjs` |
 
 ## Worker runtime (H2)
 
@@ -66,6 +66,14 @@ Live provider use waits on H0: H0-01 must confirm the Claude Code flags, auth ch
 
 PR creation, merge and deploy stay disabled: the first release publishes a branch only.
 
+## Operator experience (H5)
+
+- **CLI** (`src/cli/hub.ts`, `bin: hub`): projects, tasks, runs, status, logs, evidence, approvals, approve/reject, approve-plan, cancel and the admin fleet view, all over the HTTP API with the caller's own token (read from `HUB_TOKEN_FILE`).
+- **Read models** (`src/http/operator.ts`): `GET /projects/{id}/overview`, `/projects/{id}/analytics` (usage grouped by billing mode, so subscription and API spend are never summed), `/tasks/{id}/evidence` (runs, attempts, routing, usage, approvals, transitions), `/tasks/{id}/reviews`, `/executions/{id}/logs` (plain text from stored events), and `GET /admin/overview` (proposed addition; org admins; only workers that ran the org's work).
+- **Runbook and alerts**: [docs/runbook.md](docs/runbook.md).
+
+No web UI yet: the plan says not to build a broad UI before the task and run APIs are stable, and that stability is exactly what H0 review should confirm.
+
 Proposed catalog additions, not in the kit catalog yet:
 
 - `POST /api/v1/tasks/{taskId}/transitions`: the catalog has `/plan` and `/approve-plan` but nothing for the other actions the orchestrator needs.
@@ -94,7 +102,7 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres pnpm test   # crea
 ## Not done yet
 
 - OIDC (needs the identity provider from H0-03).
-- The other 25 catalog operations: execution config, policies, profiles, permissions, verify, logs, resume, integrations.
+- The other 20 catalog operations: execution config, policies, profiles, permissions, verify, resume, integrations.
 - `GET /executions/{id}/events` as `text/event-stream` sends stored events and closes; a held-open live stream needs LISTEN/NOTIFY fan-out (H2).
 - Worker: artifacts are stored on the worker's disk; a shared artifact store comes with H5 evidence. Mirror sync is not locked across workers on one host. Push and PR creation are H4 handoff actions.
 - Orchestration: checkpointed provider handoff and bounded escalation are not built (they need H0-01 results on session resume). The task branch lives in one worker host's mirror, so publication assumes the persistent workspace volume is shared or the same worker runs the handoff. Push credentials come from `pushConfig` (an H0-03 secret-store decision).
