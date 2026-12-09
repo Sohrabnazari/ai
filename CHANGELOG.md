@@ -1,3 +1,9 @@
+## Unreleased — H0-01 provider conformance runner
+
+- Added `tools/h0_provider_conformance.py` with adapters for Claude Code, Codex, Cursor Agent, Gemini CLI and Grok, a process-group supervisor (timeout, cancel, output cap, env allowlist) and the H0-01 minimum-gate scenarios, writing evidence for `h0_evidence.py --require-provider-gate`.
+- Added offline tests against a fake CLI, including a provider that ignores read-only mode.
+- No live provider was run. Cursor flags are unverified: its docs now redirect to Grok Build.
+
 ## Unreleased — H0-02 full worker-isolation suite
 
 - Added `tools/h0_worker_suite.py`: runs the existing smoke probe plus workspace boundary (symlink, `..`, `/proc` traversal, credential exposure), network egress (IPv4, IPv6, DNS, metadata, gateways), resource exhaustion (PIDs, memory, tmpfs, workspace disk, nofile), Git worktree lifecycle (concurrent tasks, `.git` pointer tamper quarantine, refused dirty cleanup) and cancellation/crash recovery, writing one bundle for `h0_evidence.py --require-worker-gate`.
