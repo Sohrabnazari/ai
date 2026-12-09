@@ -284,7 +284,7 @@ export async function claim(
   workerId: string,
   providers: string[],
   leaseSeconds: number,
-): Promise<{ execution: Record<string, unknown>; lease_token: string } | null> {
+): Promise<{ execution: Record<string, unknown>; lease_token: string; job: Record<string, unknown> } | null> {
   if (principal.type !== "service")
     throw new HubError(403, "forbidden", "only worker services can claim work");
   await tx.query(
@@ -313,7 +313,26 @@ export async function claim(
       WHERE id = $1 RETURNING *`,
     [execution.id, workerId, tokenHash(lease), leaseSeconds, providers[0] ?? null],
   );
-  return { execution: serializeExecution(updated.rows[0] as ExecutionRow), lease_token: lease };
+  const context = await tx.query<{
+    repository_url: string | null;
+    default_branch: string;
+    execution_policy: Record<string, unknown>;
+  }>(
+    `SELECT p.repository_url, p.default_branch, t.execution_policy
+       FROM tasks t JOIN projects p ON p.id = t.project_id WHERE t.id = $1`,
+    [execution.task_id],
+  );
+  const job = context.rows[0];
+  return {
+    execution: serializeExecution(updated.rows[0] as ExecutionRow),
+    lease_token: lease,
+    // The job envelope: everything the worker may act on, and nothing else (no credentials).
+    job: {
+      repository_url: job?.repository_url ?? null,
+      base_ref: job?.default_branch ?? "main",
+      execution_policy: job?.execution_policy ?? {},
+    },
+  };
 }
 
 export async function heartbeat(

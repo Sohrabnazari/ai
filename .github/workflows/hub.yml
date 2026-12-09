@@ -28,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TEST_DATABASE_URL: postgres://postgres:hub-ci-only@localhost:5432/postgres
+      # Pinned image for the live Docker sandbox tests (test/worker.test.ts); pulled by digest.
+      HUB_TEST_DOCKER_IMAGE: busybox@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
       NODE_VERSION: v22.23.5  # 22.12 bundles a corepack with expired npm signing keys
     steps:
       - name: Check out the commit (no marketplace actions; the repository allows local actions only)

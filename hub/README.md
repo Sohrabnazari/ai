@@ -25,6 +25,20 @@ Node 22.12+, strict TypeScript 7, Fastify 5, PostgreSQL 16+ via `pg` (tested on 
 | Worker leases | `/api/v1/worker/*` | Service principals claim with `FOR UPDATE SKIP LOCKED`, only from projects where they hold `agent.dispatch`. The lease token is returned once and stored as a SHA-256 hash; heartbeat, events and complete need it. Events are idempotent by sequence. Failures and expired leases retry until `max_attempts`, then fail or time out the run. Cancel stops queued steps at once and flags leased ones, which confirm via complete |
 | API | `/api/v1` | 19 of the 44 catalog operations (projects, tasks, plan, approve-plan, dependencies, approvals, workflow runs, execution read/events/cancel); run `node scripts/check-contracts.mjs` |
 
+## Worker runtime (H2)
+
+`src/worker/` is the process that runs on worker hosts. It talks to the Hub only through the worker lease API.
+
+| Part | Where | What it guarantees |
+| --- | --- | --- |
+| Job envelope | `src/worker/envelope.ts` | The claim carries the execution, repository URL, base ref and execution policy, and no credentials. The worker re-validates every id before it becomes a path, branch or command |
+| Workspaces | `src/worker/workspace.ts` | One bare mirror per project (upstream fetched into `refs/remotes/origin/*`, so pruning never touches task branches). One branch per task, `hub/<task>`, so later steps see earlier commits. Writing steps check it out; read-only steps get a detached checkout and any change they make fails the step. The base SHA is recorded before work starts. Git runs on the host with system/global config and hooks off. A `.git` pointer that was replaced or redirected is detected; dirty or tampered worktrees go to `quarantine/` instead of being deleted |
+| Command policy | `src/worker/policy.ts` | argv arrays only, never shell strings; bare program names from an allowlist, optionally limited by first argument |
+| Sandboxes | `src/worker/sandbox.ts` | `DockerSandbox` applies the H0-02 flags (no network, read-only root, uid 1000, all caps dropped, no-new-privileges, PID/memory/CPU/nofile limits, noexec tmpfs) and needs an image pinned by digest; only the worktree is mounted. `LocalSandbox` is for tests and refuses production. Both scrub the environment, cap output, and kill the process group (or remove the container) on timeout or cancel |
+| Worker loop | `src/worker/agent.ts`, `src/worker/main.ts` | Claim, sync, worktree, run, capture (commit, changed files, patch), store artifacts with SHA-256 manifest, complete. Heartbeats extend the lease; a cancel request or a lost lease aborts the running command. The Hub token is read from a file, never from the environment steps could inherit |
+
+The deterministic `CommandStepHandler` maps each step action to a list of commands; the model-driven handler comes with the H3 gateway. Live Docker tests run when `HUB_TEST_DOCKER_IMAGE` is set to a pinned image (CI sets it).
+
 Proposed catalog additions, not in the kit catalog yet:
 
 - `POST /api/v1/tasks/{taskId}/transitions`: the catalog has `/plan` and `/approve-plan` but nothing for the other actions the orchestrator needs.
@@ -55,6 +69,7 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres pnpm test   # crea
 - OIDC (needs the identity provider from H0-03).
 - The other 25 catalog operations: execution config, policies, profiles, permissions, verify, logs, resume, integrations.
 - `GET /executions/{id}/events` as `text/event-stream` sends stored events and closes; a held-open live stream needs LISTEN/NOTIFY fan-out (H2).
+- Worker: artifacts are stored on the worker's disk; a shared artifact store comes with H5 evidence. Mirror sync is not locked across workers on one host. Push and PR creation are H4 handoff actions.
 - Model and provider selection per execution (H3 gateway); `provider_id` is the worker's first advertised provider for now.
 - Approval expiry is checked when a decision is made; nothing sweeps expired requests yet.
 - Self-approval is refused. A strictly single-user deployment needs an agent to submit plans, or a policy exception.
