@@ -1,3 +1,11 @@
+## Unreleased — Iranian MSc assessment app product specification
+
+- Extended the Jev assessment architecture with a product-specific plan for Iranian MSc Computer Engineering exam code 1277, focused AI practice plus full-exam readiness.
+- Specified Tests, active attempt, result review (including every wrong/unanswered answer), results history, analytics, source provenance, import review, RTL behavior, and MVP acceptance criteria.
+- Added year/version-aware handling for historical paper structures and the 1406 three-group coefficient model; question count, duration and scoring remain gated on the official final booklet.
+- Added explicit rank-estimation safeguards, official-report import boundaries, and source/rights constraints. The Hamrah Moshaver page is treated only as an undergraduate result-page UX reference.
+- Documentation only; no private application, question importer, exam content ingestion, Jev runtime adapter or tests were implemented.
+
 ## Unreleased — Jev-assisted adaptive assessment and learning analytics
 - Added a reusable specification for question-bank provenance, versioned assessment policies, deterministic scoring, section/topic analytics, adaptive learning evidence and optional Jev decision support.
 - Reuses the existing Jev/AvalAI decision contract, model/skill routing, usage gate and Brain/Engineering OS ownership; no second router, task database, scheduler, memory store or analytics platform is introduced.
