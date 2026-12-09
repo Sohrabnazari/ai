@@ -20,7 +20,7 @@ export function registerOperatorRoutes(api: FastifyInstance, pool: pg.Pool): voi
   api.get<{ Params: { projectId: string } }>("/projects/:projectId/overview", async (request) => {
     const { projectId } = request.params;
     await requireProjectPermission(pool, request.principal, projectId, "project.read");
-    const [tasks, runs, approvals, failures] = await Promise.all([
+    const [tasks, runs, approvals, failures, external] = await Promise.all([
       pool.query<{ status: string; n: number }>(
         "SELECT status, count(*)::int AS n FROM tasks WHERE project_id = $1 GROUP BY status ORDER BY status",
         [projectId],
@@ -40,6 +40,14 @@ export function registerOperatorRoutes(api: FastifyInstance, pool: pg.Pool): voi
           WHERE project_id = $1 AND status IN ('failed', 'timed_out') ORDER BY finished_at DESC LIMIT 20`,
         [projectId],
       ),
+      // Agent activity outside the Hub, grouped by provider and control mode (dashboard contract).
+      pool.query(
+        `SELECT c.provider_id, s.control_mode, count(*)::int AS active, max(s.last_event_at) AS last_event_at
+           FROM integration_sessions s JOIN integration_connections c ON c.id = s.connection_id
+          WHERE s.project_id = $1 AND s.status IN ('registered', 'running')
+          GROUP BY 1, 2 ORDER BY 1, 2`,
+        [projectId],
+      ),
     ]);
     return {
       project_id: projectId,
@@ -47,6 +55,7 @@ export function registerOperatorRoutes(api: FastifyInstance, pool: pg.Pool): voi
       running_runs: runs.rows.map((r) => ({ ...r, created_at: iso(r.created_at) })),
       pending_approvals: approvals.rows[0]?.n ?? 0,
       recent_failures: failures.rows.map((r) => ({ ...r, finished_at: iso(r.finished_at) })),
+      external_sessions: external.rows.map((r) => ({ ...r, last_event_at: iso(r.last_event_at) })),
     };
   });
 
@@ -78,7 +87,7 @@ export function registerOperatorRoutes(api: FastifyInstance, pool: pg.Pool): voi
   api.get<{ Params: { taskId: string } }>("/tasks/:taskId/evidence", async (request) => {
     const { taskId } = request.params;
     await taskProject(pool, request, taskId);
-    const [runs, attempts, routing, usage, approvals, transitions] = await Promise.all([
+    const [runs, attempts, routing, usage, approvals, transitions, sessions, policy] = await Promise.all([
       pool.query("SELECT * FROM workflow_runs WHERE task_id = $1 ORDER BY created_at", [taskId]),
       pool.query(
         `SELECT e.workflow_run_id, e.step_id, a.* FROM execution_attempts a JOIN executions e ON e.id = a.execution_id
@@ -93,6 +102,27 @@ export function registerOperatorRoutes(api: FastifyInstance, pool: pg.Pool): voi
       pool.query("SELECT * FROM usage_records WHERE task_id = $1 ORDER BY id", [taskId]),
       pool.query("SELECT * FROM approval_requests WHERE task_id = $1 ORDER BY requested_at", [taskId]),
       pool.query("SELECT * FROM task_transitions WHERE task_id = $1 ORDER BY id", [taskId]),
+      // Work done outside the Hub (observed or attached sessions) and what those tools reported.
+      pool.query(
+        `SELECT s.id, s.connection_id, c.integration_type, c.provider_id, s.external_session_id, s.control_mode,
+                s.controls, s.status, s.termination_reason, s.policy_snapshot->>'digest' AS policy_digest,
+                s.created_at, s.ended_at,
+                coalesce((SELECT json_agg(json_build_object(
+                           'external_event_id', ev.external_event_id, 'event_type', ev.event_type,
+                           'sequence', ev.sequence, 'occurred_at', ev.occurred_at, 'applied', ev.applied,
+                           'payload', ev.payload, 'payload_ref', ev.payload_ref)
+                           ORDER BY ev.occurred_at, ev.received_at)
+                            FROM integration_events ev WHERE ev.session_id = s.id), '[]'::json) AS events
+           FROM integration_sessions s JOIN integration_connections c ON c.id = s.connection_id
+          WHERE s.task_id = $1 ORDER BY s.created_at`,
+        [taskId],
+      ),
+      pool.query(
+        `SELECT d.id::text, d.execution_id, d.attempt, d.kind, d.capability, d.decision, d.digest, d.created_at
+           FROM policy_decisions d JOIN executions e ON e.id = d.execution_id
+          WHERE e.task_id = $1 ORDER BY d.id`,
+        [taskId],
+      ),
     ]);
     return {
       task_id: taskId,
@@ -102,6 +132,8 @@ export function registerOperatorRoutes(api: FastifyInstance, pool: pg.Pool): voi
       usage: usage.rows,
       approvals: approvals.rows,
       transitions: transitions.rows,
+      external_sessions: sessions.rows,
+      policy_decisions: policy.rows,
     };
   });
 

@@ -10,6 +10,7 @@
 - H6 hardening (stacked PR): threat model, support matrix, symlink-escape refusal before commit, and adversarial/recovery tests (cross-org isolation, restart, duplicate delivery, git hooks, upgrade rehearsal, PID limit).
 - Autonomy policy: TypeScript port of the U1 policy engine with digest parity against `tools/platform_policy.py`; versioned organization/project/task policies and execution profiles; dispatch and claim enforcement with a stored snapshot per attempt; execution config, policy resolution, policy evidence and permission-request endpoints.
 - Integrations and execution control: integration connections with sealed HMAC signing secrets, observed/attached session registration, signed, deduplicated, redacted event ingestion that never moves a terminal session or the task; execution resume and re-verification.
+- Policy limits and grants: profile limits (parallel agents, retries, step timeout, API spend) and agent selection enforced at claim, completion, usage and routing; permission grants reach the worker, which gates commands on them; external sessions and events in task evidence and the project overview.
 - 44 of 44 catalog operations; production start is refused until an OIDC authenticator exists. H1 stays unauthorized in the roadmap until H0 evidence is reviewed.
 
 ## Unreleased — H0-01 provider conformance runner

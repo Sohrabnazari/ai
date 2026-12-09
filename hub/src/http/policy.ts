@@ -11,10 +11,12 @@ import {
   type ExecutionProfile,
   effectiveSettings,
   findProfile,
+  grantedCapabilities,
   latestPolicy,
   recordDecision,
   resolve,
   validateLayer,
+  withGrants,
 } from "../domain/autonomy.js";
 import {
   AUTONOMY,
@@ -320,16 +322,21 @@ export function registerPolicyRoutes(api: FastifyInstance, pool: pg.Pool): void 
     const { row } = await readableExecution(pool, request, request.params.executionId);
     const snap = row.policy_snapshot ?? null;
     const grants = await pool.query(
-      `SELECT id, payload->>'capability' AS capability, state, approver, decided_at FROM approval_requests
-        WHERE action_type LIKE 'permission:%' AND payload->>'execution_id' = $1 AND (payload->>'attempt')::int = $2
+      `SELECT id, payload->>'capability' AS capability, (payload->>'attempt')::int AS attempt,
+              payload->>'snapshot_digest' AS snapshot_digest, state, approver, decided_at
+         FROM approval_requests
+        WHERE action_type LIKE 'permission:%' AND payload->>'execution_id' = $1
         ORDER BY requested_at`,
-      [row.id, row.attempt],
+      [row.id],
     );
+    const granted = snap ? await grantedCapabilities(pool, row.id, snap.digest) : [];
     return {
       execution_id: row.id,
       attempt: row.attempt,
       snapshot: snap,
       intact: snap ? snapshotIntact(snap) : null,
+      granted,
+      effective_decisions: snap ? withGrants(snap, granted) : null,
       permission_requests: grants.rows.map((g) => ({ ...g, decided_at: iso(g.decided_at) })),
     };
   });
@@ -421,6 +428,15 @@ export function registerPolicyRoutes(api: FastifyInstance, pool: pg.Pool): void 
             execution.policy_snapshot ??
             resolve(await chainFor(tx, execution.project_id, execution.task_id), "agent");
           const decision = snap.decisions[body.capability] as Decision;
+          if (
+            decision === "approval" &&
+            (await grantedCapabilities(tx, execution.id, snap.digest)).includes(body.capability)
+          ) {
+            return {
+              status: 200,
+              body: { execution_id: execution.id, capability: body.capability, decision, granted: true },
+            };
+          }
           const evidence = {
             organizationId,
             projectId: execution.project_id,

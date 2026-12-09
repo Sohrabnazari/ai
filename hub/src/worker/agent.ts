@@ -45,10 +45,38 @@ export class HubClient {
     return claimResponse.parse(res.body);
   }
 
-  async heartbeat(id: string, lease: string, leaseSeconds: number): Promise<{ cancel_requested: boolean }> {
+  async heartbeat(
+    id: string,
+    lease: string,
+    leaseSeconds: number,
+  ): Promise<{ cancel_requested: boolean; granted_capabilities?: string[] }> {
     const res = await this.post(`/worker/executions/${id}/heartbeat`, { lease_seconds: leaseSeconds }, lease);
     if (res.status !== 200) throw new Error(`heartbeat failed: ${res.status}`);
-    return res.body as { cancel_requested: boolean };
+    return res.body as { cancel_requested: boolean; granted_capabilities?: string[] };
+  }
+
+  /** Asks the Hub for a capability the attempt's policy gates. One request per attempt and capability. */
+  async requestPermission(
+    id: string,
+    attempt: number,
+    capability: string,
+    reason: string,
+  ): Promise<{ decision: string; granted: boolean; approval_request_id?: string }> {
+    const response = await fetch(`${this.baseUrl}/api/v1/executions/${id}/request-permission`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${this.token}`,
+        "content-type": "application/json",
+        "idempotency-key": `perm-${id}-${attempt}-${capability}`,
+      },
+      body: JSON.stringify({ capability, reason }),
+    });
+    const body = (await response.json()) as Record<string, unknown>;
+    if (response.status === 403) return { decision: "deny", granted: false };
+    if (response.status !== 200 && response.status !== 202) {
+      throw new Error(`request-permission failed: ${response.status} ${JSON.stringify(body)}`);
+    }
+    return body as { decision: string; granted: boolean; approval_request_id?: string };
   }
 
   async events(id: string, lease: string, events: unknown[]): Promise<void> {
@@ -88,6 +116,11 @@ export interface StepCommand {
   network?: "none" | "provider";
   /** Reads the command's result: a provider run reports usage and can fail even with exit code 0. */
   interpret?: (result: RunResult) => Interpretation;
+  /**
+   * A capability the command needs beyond the step itself (for example `secrets.request_scoped`).
+   * The worker runs it only if the attempt's policy allows it or a human granted it.
+   */
+  requires?: string;
 }
 
 /** What a step runs: deterministic commands (H2) or a provider invocation (H3). */
@@ -136,11 +169,13 @@ export class Worker {
       ]);
 
     const abort = new AbortController();
+    const granted = new Set(job.policy?.granted ?? []);
     let leaseLost = false;
     const beat = setInterval(
       () => {
         o.hub.heartbeat(execution.id, lease, leaseSeconds).then(
           (state) => {
+            for (const capability of state.granted_capabilities ?? []) granted.add(capability);
             if (state.cancel_requested) abort.abort();
           },
           () => {
@@ -182,6 +217,7 @@ export class Worker {
       const deadline = Date.now() + job.execution_policy.timeout_seconds * 1000;
       for (const command of o.handler.commands(claim)) {
         const { argv } = command;
+        if (command.requires) await this.authorize(claim, command.requires, granted, emit);
         const remaining = deadline - Date.now();
         if (remaining <= 0) throw new StepFailure("step timeout");
         const result = await o.sandbox.run({
@@ -292,6 +328,42 @@ export class Worker {
   private probed: { at: number; statuses: ProviderStatus[] } | null = null;
 
   /** Probes providers at most every five minutes; a probe runs the CLI's --version in the sandbox. */
+  /**
+   * Gates a command on a capability. Allowed or already granted: run. Denied: fail. Needs approval:
+   * ask once, then fail this attempt with the approval id; after a human approves, resuming the
+   * execution re-runs it with the grant (valid while the policy snapshot is unchanged).
+   */
+  private async authorize(
+    claim: Claim,
+    capability: string,
+    granted: Set<string>,
+    emit: (type: string, payload: Record<string, unknown>) => Promise<void>,
+  ): Promise<void> {
+    const decision = claim.job.policy?.decisions[capability] ?? "deny";
+    if (decision === "allow" || (decision === "approval" && granted.has(capability))) return;
+    if (decision === "deny") throw new StepFailure(`policy denies ${capability}`);
+    const { execution } = claim;
+    const answer = await this.options.hub.requestPermission(
+      execution.id,
+      execution.attempt,
+      capability,
+      `step ${execution.step_id} runs a command that needs ${capability}`,
+    );
+    if (answer.granted) {
+      granted.add(capability);
+      return;
+    }
+    await emit("permission.requested", {
+      capability,
+      approval_request_id: answer.approval_request_id ?? null,
+    });
+    throw new StepFailure(
+      answer.decision === "deny"
+        ? `policy denies ${capability}`
+        : `waiting for approval of ${capability} (${answer.approval_request_id ?? "no request"}); resume after it is approved`,
+    );
+  }
+
   private async advertise(): Promise<ProviderStatus[]> {
     const adapters = this.options.providers ?? [];
     if (adapters.length === 0) return [];

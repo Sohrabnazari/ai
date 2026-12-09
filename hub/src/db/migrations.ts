@@ -464,4 +464,12 @@ CREATE TRIGGER integration_events_no_update BEFORE UPDATE OR DELETE ON integrati
   FOR EACH ROW EXECUTE FUNCTION integration_events_immutable();
 `,
   },
+  {
+    id: 8,
+    name: "execution_policy_settings",
+    sql: `
+-- Limits and agent selection in force for the current attempt, stored next to its policy snapshot.
+ALTER TABLE executions ADD COLUMN policy_settings jsonb;
+`,
+  },
 ];

@@ -48,6 +48,14 @@ export const claimResponse = z.object({
         billing_mode: z.string(),
       })
       .nullable(),
+    // The attempt's policy: snapshot decisions and grants. Absent from older Hubs: treated as "no grants".
+    policy: z
+      .object({
+        digest: z.string(),
+        decisions: z.record(z.string(), z.enum(["deny", "approval", "allow"])),
+        granted: z.array(z.string()),
+      })
+      .optional(),
     effect: z
       .object({
         kind: z.literal("publish_branch"),
