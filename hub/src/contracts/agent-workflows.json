@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "workflows": [
+    {
+      "id": "feature-delivery",
+      "version": "1.0.0",
+      "path": "packs/agent-intelligence/workflows/feature-delivery.json",
+      "task_lifecycle_owner": "engineering-os"
+    }
+  ]
+}

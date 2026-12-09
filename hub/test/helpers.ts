@@ -14,6 +14,7 @@ export const tokens = {
   viewer: `viewer-${"v".repeat(24)}`,
   outsider: `outsider-${"x".repeat(24)}`,
   agent: `agent-${"a".repeat(24)}`,
+  worker: `worker-${"w".repeat(24)}`,
 };
 const principals: Record<string, Principal> = {
   [tokens.owner]: { id: "usr_owner", type: "user" },
@@ -21,6 +22,7 @@ const principals: Record<string, Principal> = {
   [tokens.viewer]: { id: "usr_viewer", type: "user" },
   [tokens.outsider]: { id: "usr_outsider", type: "user" },
   [tokens.agent]: { id: "agt_worker", type: "agent" },
+  [tokens.worker]: { id: "svc_worker", type: "service" },
 };
 
 export interface TestDb {
@@ -48,9 +50,10 @@ export async function createTestDb(): Promise<TestDb> {
   await pool.query(
     `INSERT INTO users (id, kind, display_name) VALUES
        ('usr_member','user','Member'), ('usr_viewer','user','Viewer'), ('usr_outsider','user','Outsider'),
-       ('agt_worker','agent','Worker');
+       ('agt_worker','agent','Worker'), ('svc_worker','service','Worker service');
      INSERT INTO organization_memberships (organization_id, user_id, role) VALUES
-       ('org_acme','usr_member','member'), ('org_acme','usr_viewer','viewer'), ('org_acme','agt_worker','member');`,
+       ('org_acme','usr_member','member'), ('org_acme','usr_viewer','viewer'), ('org_acme','agt_worker','member'),
+       ('org_acme','svc_worker','maintainer');`,
   );
   return {
     url: url.toString(),

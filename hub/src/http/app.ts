@@ -19,12 +19,12 @@ import {
   organizationRole,
   requireProjectPermission,
   serializeTask,
-  sha256,
-  type Tx,
   taskInitialState,
   withTx,
 } from "../domain/store.js";
 import { applyTransition } from "../domain/transitions.js";
+import { registerRunRoutes } from "./runs.js";
+import { CORRELATION, idempotent, parse } from "./util.js";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -40,7 +40,6 @@ export interface AppOptions {
 }
 
 const slugId = (prefix: string) => z.string().regex(new RegExp(`^${prefix}_[a-z0-9][a-z0-9-]{2,63}$`));
-const CORRELATION = /^[A-Za-z0-9_.:-]{1,128}$/;
 
 const createProject = z.strictObject({
   organization_id: slugId("org"),
@@ -92,14 +91,6 @@ const transitionBody = z.strictObject({
 
 const dependencyBody = z.strictObject({ depends_on: z.array(slugId("tsk")).min(1).max(50) });
 
-function parse<T>(schema: z.ZodType<T>, value: unknown): T {
-  const result = schema.safeParse(value ?? {});
-  if (!result.success) {
-    throw new HubError(400, "invalid_request", z.prettifyError(result.error));
-  }
-  return result.data;
-}
-
 function serializeProject(row: Record<string, unknown>): Record<string, unknown> {
   return {
     kind: "project",
@@ -116,69 +107,6 @@ function serializeProject(row: Record<string, unknown>): Record<string, unknown>
     created_at: (row.created_at as Date).toISOString(),
     updated_at: (row.updated_at as Date).toISOString(),
   };
-}
-
-/**
- * Runs a write in one transaction with Idempotency-Key semantics: the same key and body replay the
- * stored response; the same key with a different body is rejected. Keys are scoped per actor and operation.
- */
-async function idempotent(
-  pool: pg.Pool,
-  request: FastifyRequest,
-  reply: FastifyReply,
-  operationId: string,
-  work: (tx: Tx) => Promise<{ status: number; body: Record<string, unknown> }>,
-): Promise<Record<string, unknown>> {
-  const key = request.headers["idempotency-key"];
-  if (typeof key !== "string" || key.length < 8 || key.length > 128) {
-    throw new HubError(400, "idempotency_key_required", "Idempotency-Key header (8-128 chars) is required");
-  }
-  const requestSha = sha256({ params: request.params, body: request.body ?? null });
-  const lookup = async () => {
-    const { rows } = await pool.query<{
-      request_sha256: string;
-      status_code: number;
-      response: Record<string, unknown>;
-    }>(
-      "SELECT request_sha256, status_code, response FROM idempotency_keys WHERE actor_id=$1 AND operation_id=$2 AND key=$3",
-      [request.principal.id, operationId, key],
-    );
-    const row = rows[0];
-    if (!row) {
-      return null;
-    }
-    if (row.request_sha256 !== requestSha) {
-      throw new HubError(422, "idempotency_key_reused", "Idempotency-Key was used with a different request");
-    }
-    reply.header("idempotent-replay", "true").code(row.status_code);
-    return row.response;
-  };
-  const replay = await lookup();
-  if (replay) {
-    return replay;
-  }
-  try {
-    const result = await withTx(pool, async (tx) => {
-      const outcome = await work(tx);
-      await tx.query(
-        `INSERT INTO idempotency_keys (key, actor_id, operation_id, request_sha256, status_code, response)
-         VALUES ($1,$2,$3,$4,$5,$6)`,
-        [key, request.principal.id, operationId, requestSha, outcome.status, outcome.body],
-      );
-      return outcome;
-    });
-    reply.code(result.status);
-    return result.body;
-  } catch (error) {
-    // A concurrent request with the same key won the race: return its stored result.
-    if ((error as { code?: string }).code === "23505") {
-      const raced = await lookup();
-      if (raced) {
-        return raced;
-      }
-    }
-    throw error;
-  }
 }
 
 export function buildApp(options: AppOptions): FastifyInstance {
@@ -634,6 +562,8 @@ export function buildApp(options: AppOptions): FastifyInstance {
           };
         });
       });
+
+      registerRunRoutes(api, pool);
     },
     { prefix: "/api/v1" },
   );

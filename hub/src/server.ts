@@ -1,6 +1,8 @@
 import pg from "pg";
 import { type Principal, StaticTokenAuthenticator } from "./auth/authenticator.js";
 import { loadConfig } from "./config.js";
+import { reapExpiredLeases } from "./domain/runs.js";
+import { withTx } from "./domain/store.js";
 import { buildApp } from "./http/app.js";
 
 const config = loadConfig();
@@ -16,7 +18,15 @@ const app = buildApp({
   logger: true,
 });
 
+// Claims also reap, but an idle fleet would otherwise leave dead leases blocking run settlement.
+const reaper = setInterval(() => {
+  withTx(pool, reapExpiredLeases).catch((error: unknown) =>
+    app.log.error({ err: error }, "lease reaper failed"),
+  );
+}, 30_000);
+
 const shutdown = async () => {
+  clearInterval(reaper);
   await app.close();
   await pool.end();
   process.exit(0);

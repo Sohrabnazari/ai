@@ -175,4 +175,73 @@ CREATE UNIQUE INDEX approval_requests_open_idx ON approval_requests (task_id, ac
 CREATE INDEX approval_requests_project_idx ON approval_requests (project_id, state, requested_at);
 `,
   },
+  {
+    id: 3,
+    name: "workflow_runs_executions_leases",
+    sql: `
+CREATE TABLE workflow_runs (
+  id               text PRIMARY KEY CHECK (id ~ '^run_[a-z0-9]{8,64}$'),
+  project_id       text NOT NULL REFERENCES projects(id),
+  task_id          text NOT NULL REFERENCES tasks(id),
+  template_id      text NOT NULL,
+  template_version text NOT NULL,
+  status           text NOT NULL DEFAULT 'running'
+                   CHECK (status IN ('running', 'succeeded', 'failed', 'cancelled')),
+  requested_by     text NOT NULL,
+  created_at       timestamptz NOT NULL DEFAULT now(),
+  finished_at      timestamptz
+);
+-- One active run per task: concurrent writers on one task are a scheduling bug, not a feature.
+CREATE UNIQUE INDEX workflow_runs_active_idx ON workflow_runs (task_id) WHERE status = 'running';
+
+CREATE TABLE workers (
+  id          text PRIMARY KEY,
+  providers   jsonb NOT NULL DEFAULT '[]'::jsonb,
+  last_seen   timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE executions (
+  id                 text PRIMARY KEY CHECK (id ~ '^exe_[a-z0-9]{8,64}$'),
+  workflow_run_id    text NOT NULL REFERENCES workflow_runs(id),
+  project_id         text NOT NULL REFERENCES projects(id),
+  task_id            text NOT NULL REFERENCES tasks(id),
+  step_id            text NOT NULL,
+  agent_role         text NOT NULL,
+  action             text NOT NULL,
+  write_scope        text NOT NULL,
+  approval_before    text NOT NULL,
+  depends_on         jsonb NOT NULL DEFAULT '[]'::jsonb,
+  max_attempts       integer NOT NULL CHECK (max_attempts BETWEEN 1 AND 10),
+  attempt            integer NOT NULL DEFAULT 0,
+  status             text NOT NULL DEFAULT 'pending'
+                     CHECK (status IN ('pending', 'ready', 'awaiting_approval', 'leased', 'succeeded',
+                                       'failed', 'cancelled', 'timed_out')),
+  cancel_requested   boolean NOT NULL DEFAULT false,
+  provider_id        text,
+  model_id           text,
+  worker_id          text REFERENCES workers(id),
+  lease_token        text,
+  lease_expires_at   timestamptz,
+  started_at         timestamptz,
+  finished_at        timestamptz,
+  termination_reason text,
+  outputs            jsonb,
+  UNIQUE (workflow_run_id, step_id),
+  CHECK ((status = 'leased') = (lease_token IS NOT NULL AND lease_expires_at IS NOT NULL AND worker_id IS NOT NULL))
+);
+CREATE INDEX executions_ready_idx ON executions (status, project_id) WHERE status = 'ready';
+CREATE INDEX executions_lease_idx ON executions (lease_expires_at) WHERE status = 'leased';
+
+CREATE TABLE execution_events (
+  execution_id text NOT NULL REFERENCES executions(id),
+  sequence     integer NOT NULL CHECK (sequence >= 1),
+  attempt      integer NOT NULL,
+  event_type   text NOT NULL CHECK (event_type ~ '^[a-z][a-z0-9_.]*$'),
+  payload      jsonb NOT NULL,
+  occurred_at  timestamptz NOT NULL,
+  received_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (execution_id, sequence)
+);
+`,
+  },
 ];
