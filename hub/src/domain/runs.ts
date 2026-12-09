@@ -127,6 +127,28 @@ export function serializeExecution(row: ExecutionRow): Record<string, unknown> {
 
 // ------------------------------------------------------------------- user side
 
+/** Parallel tasks in one repository need disjoint write scopes (registry/workspace-orchestration.json). */
+async function assertDisjointScopes(tx: Tx, projectId: string, taskId: string): Promise<void> {
+  const owned = await tx.query<{ owner_files: string[] }>("SELECT owner_files FROM tasks WHERE id = $1", [
+    taskId,
+  ]);
+  const mine = owned.rows[0]?.owner_files ?? [];
+  try {
+    mine.forEach(normalizeScope);
+  } catch (error) {
+    throw new HubError(422, "invalid_owner_files", (error as Error).message);
+  }
+  const others = await tx.query<{ task_id: string; owner_files: string[] }>(
+    `SELECT r.task_id, t.owner_files FROM workflow_runs r JOIN tasks t ON t.id = r.task_id
+      WHERE r.project_id = $1 AND r.status = 'running' AND r.task_id <> $2`,
+    [projectId, taskId],
+  );
+  const clash = others.rows.find((other) => scopesOverlap(mine, other.owner_files));
+  if (clash) {
+    throw new HubError(409, "owner_files_conflict", `owner files overlap with running task ${clash.task_id}`);
+  }
+}
+
 export async function createRun(
   tx: Tx,
   principal: Principal,
@@ -148,25 +170,7 @@ export async function createRun(
   const template = templates.get(`${templateId}@${templateVersion}`);
   if (!template) throw new HubError(422, "unknown_template", `no workflow ${templateId}@${templateVersion}`);
 
-  // Parallel tasks in one repository need disjoint write scopes (registry/workspace-orchestration.json).
-  const owned = await tx.query<{ owner_files: string[] }>("SELECT owner_files FROM tasks WHERE id = $1", [
-    taskId,
-  ]);
-  const mine = owned.rows[0]?.owner_files ?? [];
-  try {
-    mine.forEach(normalizeScope);
-  } catch (error) {
-    throw new HubError(422, "invalid_owner_files", (error as Error).message);
-  }
-  const others = await tx.query<{ task_id: string; owner_files: string[] }>(
-    `SELECT r.task_id, t.owner_files FROM workflow_runs r JOIN tasks t ON t.id = r.task_id
-      WHERE r.project_id = $1 AND r.status = 'running' AND r.task_id <> $2`,
-    [task.project_id, taskId],
-  );
-  const clash = others.rows.find((other) => scopesOverlap(mine, other.owner_files));
-  if (clash) {
-    throw new HubError(409, "owner_files_conflict", `owner files overlap with running task ${clash.task_id}`);
-  }
+  await assertDisjointScopes(tx, task.project_id, taskId);
 
   const runId = id("run");
   try {
@@ -605,6 +609,148 @@ export async function complete(
   }
   await settleRun(tx, execution.workflow_run_id);
   return serializeExecution(await lockExecution(tx, executionId));
+}
+
+const REOPENABLE = new Set(["failed", "timed_out", "cancelled"]);
+
+/**
+ * Gives a finished step one more attempt and reopens its run: steps the run's end cancelled go back to
+ * pending, and readiness is recomputed from dependencies and plan approval as for a new run. The task
+ * itself is not moved; its state still follows the orchestrator.
+ */
+async function reopenStep(
+  tx: Tx,
+  principal: Principal,
+  execution: ExecutionRow,
+  action: "execution.resume" | "execution.verify",
+  correlationId: string,
+  detail: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const orgId = await requireProjectPermission(
+    tx,
+    principal,
+    execution.project_id,
+    action === "execution.resume" ? "agent.dispatch" : "workspace.exec_allowlisted",
+  );
+  await enforce(
+    tx,
+    principal,
+    execution.project_id,
+    execution.task_id,
+    action === "execution.resume" ? "agent.dispatch" : "workspace.exec_allowlisted",
+    correlationId,
+  );
+  if (!REOPENABLE.has(execution.status)) {
+    throw new HubError(409, "not_resumable", `execution is ${execution.status}`);
+  }
+  if (execution.attempt >= 10)
+    throw new HubError(409, "attempts_exhausted", "execution has used 10 attempts");
+  const { rows: tasks } = await tx.query<{ status: string }>(
+    "SELECT status FROM tasks WHERE id = $1 FOR UPDATE",
+    [execution.task_id],
+  );
+  if (isTerminal(tasks[0]?.status ?? ""))
+    throw new HubError(409, "terminal_state", `task is ${tasks[0]?.status}`);
+  const { rows: runs } = await tx.query<{ status: string }>(
+    "SELECT status FROM workflow_runs WHERE id = $1 FOR UPDATE",
+    [execution.workflow_run_id],
+  );
+  if (runs[0]?.status !== "running") {
+    await assertDisjointScopes(tx, execution.project_id, execution.task_id);
+    try {
+      await tx.query("SAVEPOINT reopen_run");
+      await tx.query("UPDATE workflow_runs SET status = 'running', finished_at = NULL WHERE id = $1", [
+        execution.workflow_run_id,
+      ]);
+    } catch (error) {
+      await tx.query("ROLLBACK TO SAVEPOINT reopen_run");
+      if ((error as { code?: string }).code === "23505") {
+        throw new HubError(409, "run_active", "the task has another running workflow run");
+      }
+      throw error;
+    }
+  }
+  await tx.query(
+    `UPDATE executions SET status = 'pending', max_attempts = greatest(max_attempts, attempt + 1),
+            cancel_requested = false, finished_at = NULL, termination_reason = NULL, outputs = NULL
+      WHERE id = $1`,
+    [execution.id],
+  );
+  await tx.query(
+    `UPDATE executions SET status = 'pending', finished_at = NULL, termination_reason = NULL
+      WHERE workflow_run_id = $1 AND status = 'cancelled' AND termination_reason = 'run ended'`,
+    [execution.workflow_run_id],
+  );
+  // The reopened step has no unfinished dependencies of its own (it already ran), so it becomes ready
+  // or waits for its gate; steps after it wait for it again.
+  await unlockDependents(tx, execution.workflow_run_id);
+  await audit(tx, {
+    organizationId: orgId,
+    projectId: execution.project_id,
+    actor: principal,
+    action,
+    targetType: "execution",
+    targetId: execution.id,
+    decision: "allow",
+    correlationId,
+    payload: { previous_status: execution.status, attempt: execution.attempt, ...detail },
+  });
+  return serializeExecution(await lockExecution(tx, execution.id));
+}
+
+/** Managed executions only (all Hub executions are managed): another attempt for a finished step. */
+export async function resumeExecution(
+  tx: Tx,
+  principal: Principal,
+  executionId: string,
+  correlationId: string,
+): Promise<Record<string, unknown>> {
+  const execution = await lockExecution(tx, executionId);
+  return reopenStep(tx, principal, execution, "execution.resume", correlationId, {});
+}
+
+/**
+ * Re-runs verification of an execution's output: `verificationId` names the run's verify step that
+ * depends on it. Only after a verification that did not pass (failed, timed out or cancelled): a passed
+ * verification has already moved the task on, and the branch head must still be this execution's.
+ */
+export async function verifyExecution(
+  tx: Tx,
+  principal: Principal,
+  executionId: string,
+  verificationId: string,
+  correlationId: string,
+): Promise<Record<string, unknown>> {
+  const target = await lockExecution(tx, executionId);
+  const headSha = (target.outputs as { head_sha?: unknown } | null)?.head_sha;
+  if (target.status !== "succeeded" || typeof headSha !== "string") {
+    throw new HubError(
+      409,
+      "nothing_to_verify",
+      "only a succeeded execution with a head_sha can be verified",
+    );
+  }
+  const { rows } = await tx.query<ExecutionRow>(
+    `SELECT * FROM executions WHERE workflow_run_id = $1 AND step_id = $2 AND action = 'verify' AND depends_on ? $3
+      FOR UPDATE`,
+    [target.workflow_run_id, verificationId, target.step_id],
+  );
+  const verification = rows[0];
+  if (!verification)
+    throw new HubError(404, "not_found", `no verify step ${verificationId} after ${target.step_id}`);
+  if (verification.status === "succeeded")
+    throw new HubError(409, "already_verified", "verification already passed");
+  const newer = await tx.query(
+    `SELECT 1 FROM executions WHERE workflow_run_id = $1 AND id <> $2 AND write_scope <> 'none'
+        AND status = 'succeeded' AND finished_at > $3`,
+    [target.workflow_run_id, target.id, target.finished_at],
+  );
+  if (newer.rowCount)
+    throw new HubError(409, "stale_output", "a later step changed the branch since this execution");
+  return reopenStep(tx, principal, verification, "execution.verify", correlationId, {
+    verified_execution_id: target.id,
+    head_sha: headSha,
+  });
 }
 
 async function closeAttempt(

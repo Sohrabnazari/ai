@@ -24,6 +24,7 @@ import {
   withTx,
 } from "../domain/store.js";
 import { applyTransition } from "../domain/transitions.js";
+import { registerIntegrationEventRoutes, registerIntegrationRoutes } from "./integrations.js";
 import { registerOperatorRoutes } from "./operator.js";
 import { registerPolicyRoutes } from "./policy.js";
 import { registerRunRoutes } from "./runs.js";
@@ -40,6 +41,8 @@ export interface AppOptions {
   pool: pg.Pool;
   authenticator: Authenticator;
   logger?: boolean;
+  /** 32-byte key sealing integration signing secrets (HUB_INTEGRATION_KEY). Without it, integrations are off. */
+  integrationKey?: Buffer;
 }
 
 const slugId = (prefix: string) => z.string().regex(new RegExp(`^${prefix}_[a-z0-9][a-z0-9-]{2,63}$`));
@@ -569,9 +572,14 @@ export function buildApp(options: AppOptions): FastifyInstance {
       registerRunRoutes(api, pool);
       registerOperatorRoutes(api, pool);
       registerPolicyRoutes(api, pool);
+      registerIntegrationRoutes(api, pool, options.integrationKey);
     },
     { prefix: "/api/v1" },
   );
+  // Signed by the connection, not bearer-authenticated: its own scope, outside the auth hook.
+  app.register(async (api) => registerIntegrationEventRoutes(api, pool, options.integrationKey), {
+    prefix: "/api/v1",
+  });
 
   return app;
 }

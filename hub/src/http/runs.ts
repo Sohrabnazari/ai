@@ -14,7 +14,9 @@ import {
   LEASE_SECONDS,
   reapExpiredLeases,
   recordUsage,
+  resumeExecution,
   serializeExecution,
+  verifyExecution,
 } from "../domain/runs.js";
 import { HubError, requireProjectPermission, withTx } from "../domain/store.js";
 import { idempotent, parse } from "./util.js";
@@ -189,6 +191,31 @@ export function registerRunRoutes(api: FastifyInstance, pool: pg.Pool): void {
     return idempotent(pool, request, reply, "cancel_execution", async (tx) => ({
       status: 200,
       body: await cancelExecution(tx, request.principal, request.params.executionId, request.correlationId),
+    }));
+  });
+
+  api.post<{ Params: { executionId: string } }>("/executions/:executionId/resume", async (request, reply) => {
+    parse(z.strictObject({}), request.body);
+    return idempotent(pool, request, reply, "post_executions_by_executionid_resume", async (tx) => ({
+      status: 200,
+      body: await resumeExecution(tx, request.principal, request.params.executionId, request.correlationId),
+    }));
+  });
+
+  api.post<{ Params: { executionId: string } }>("/executions/:executionId/verify", async (request, reply) => {
+    const body = parse(
+      z.strictObject({ verification_id: z.string().regex(/^[a-z][a-z0-9_-]{0,63}$/) }),
+      request.body,
+    );
+    return idempotent(pool, request, reply, "post_executions_by_executionid_verify", async (tx) => ({
+      status: 202,
+      body: await verifyExecution(
+        tx,
+        request.principal,
+        request.params.executionId,
+        body.verification_id,
+        request.correlationId,
+      ),
     }));
   });
 

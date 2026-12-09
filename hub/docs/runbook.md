@@ -56,7 +56,8 @@ Leases are the safety net: an execution whose worker stops heartbeating returns 
 1. `hub status <run_id>` then `hub logs <execution_id>`: the termination reason says which command, policy rule, scope check or provider result failed.
 2. `changed files outside owner_files` means the step edited files the task does not own: widen the task's owner files deliberately, or fix the step.
 3. `read-only step changed files` is a policy violation by the step; treat it as a bug in the step or the model's instructions, not as flakiness.
-4. A failed run leaves the task where it was. Start a new run (`hub run <task_id>`) after fixing the cause; earlier attempts remain in `hub evidence`.
+4. A failed run leaves the task where it was. After fixing the cause, either give the failed step another attempt (`POST /executions/{id}/resume`, which reopens the same run) or start a new run (`hub run <task_id>`). Earlier attempts remain in `hub evidence`.
+5. A verification that failed for an infrastructure reason can be re-run against the same implementation output with `POST /executions/{implement_execution_id}/verify` and `{"verification_id": "verify"}`.
 
 ### Cancelling work
 
@@ -86,6 +87,7 @@ Audit, usage and attempt history are append-only in the database. A restore is t
 - **User and worker tokens**: development uses static tokens; production waits for OIDC (H0-03). Rotation procedure is defined with the identity provider.
 - **Provider logins on workers**: re-run the provider's own login on the worker host, then restart the worker so its probe picks it up.
 - **Push credentials**: provided through `pushConfig` from the secret store (H0-03).
+- **Integration connections**: revoke the connection (`DELETE /integrations/connections/{id}`) and create a new one; the new signing secret is shown once. `HUB_INTEGRATION_KEY` (base64, 32 bytes) seals every signing secret: losing it invalidates all connections, and rotating it means re-creating them until the H0-03 secret store replaces it.
 
 ## What operators cannot do (by design)
 

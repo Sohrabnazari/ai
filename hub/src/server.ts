@@ -16,6 +16,9 @@ const app = buildApp({
   pool,
   authenticator: new StaticTokenAuthenticator(tokens, config.NODE_ENV),
   logger: true,
+  ...(config.HUB_INTEGRATION_KEY
+    ? { integrationKey: Buffer.from(config.HUB_INTEGRATION_KEY, "base64") }
+    : {}),
 });
 
 // Claims also reap, but an idle fleet would otherwise leave dead leases blocking run settlement.

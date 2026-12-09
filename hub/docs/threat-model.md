@@ -40,6 +40,9 @@ Status: **draft, built ahead of the H0 gate.** It describes the code in `hub/` a
 | T13 | History rewriting | Audit, usage and closed attempts are append-only by trigger | `api.test.ts`, `gateway.test.ts`, `orchestration.test.ts` |
 | T14 | Prompt injection through task text or repository content | Task text is quoted as data in the prompt; tool allowlists per mode (Bash disallowed); the sandbox and scope checks hold regardless of what the model is persuaded to do | Design; no model-behavior test (needs a live provider) |
 | T15 | Resource exhaustion of the Hub | Body limit 256 KiB; paged reads; event batches ≤ 500 | Code review only |
+| T16 | Forged, replayed or oversized integration events | Per-connection HMAC over timestamp and raw body, 5-minute window, constant-time compare; dedup on (connection, event id); revoked connections rejected; payloads redacted and capped at 16 KiB; an external event never moves the task or a terminal session | `integrations.test.ts` |
+| T17 | Integration secrets at rest | `credential_ref` accepts only secret-store URIs; signing secrets are sealed with `HUB_INTEGRATION_KEY` (AES-256-GCM bound to the connection id) and never written to idempotency records | `integrations.test.ts` |
+| T18 | An agent widens its own autonomy | Policy edits are human-only; `policy.modify` and `budget.increase` are never self-authorized; each attempt keeps the snapshot it was claimed under; permission requests are judged against that snapshot | `policy.test.ts`, `policy-routes.test.ts` |
 
 ## Open risks (not mitigated yet)
 

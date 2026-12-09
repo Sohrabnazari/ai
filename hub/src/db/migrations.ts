@@ -395,4 +395,73 @@ SELECT 'organization', id, 1,
   FROM organizations;
 `,
   },
+  {
+    id: 7,
+    name: "integration_connections_sessions_events",
+    sql: `
+-- Integration gateway (docs/external-agent-integration.md). Connections hold references only:
+-- credential_ref names a secret held elsewhere. The webhook signing secret is stored encrypted with
+-- the Hub's integration key (AES-256-GCM) until the H0-03 secret store exists.
+CREATE TABLE integration_connections (
+  id                   text PRIMARY KEY CHECK (id ~ '^conn_[a-z0-9]{8,64}$'),
+  organization_id      text NOT NULL REFERENCES organizations(id),
+  project_id           text REFERENCES projects(id),
+  integration_type     text NOT NULL CHECK (integration_type IN ('cli_process', 'local_companion', 'ide_extension',
+                                            'provider_api', 'webhook', 'git', 'ci', 'custom')),
+  provider_id          text NOT NULL CHECK (provider_id ~ '^[a-z][a-z0-9-]{1,63}$'),
+  external_account_ref text NOT NULL,
+  credential_ref       text,
+  capabilities         jsonb NOT NULL,
+  signing_secret       bytea NOT NULL,
+  status               text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'revoked')),
+  created_by           text NOT NULL,
+  created_at           timestamptz NOT NULL DEFAULT now(),
+  revoked_at           timestamptz,
+  CHECK ((status = 'revoked') = (revoked_at IS NOT NULL))
+);
+CREATE INDEX integration_connections_org_idx ON integration_connections (organization_id, status);
+
+-- External sessions, namespaced by connection. Observed sessions are never controllable.
+CREATE TABLE integration_sessions (
+  id                  text PRIMARY KEY CHECK (id ~ '^ses_[a-z0-9]{8,64}$'),
+  connection_id       text NOT NULL REFERENCES integration_connections(id),
+  project_id          text NOT NULL REFERENCES projects(id),
+  task_id             text NOT NULL REFERENCES tasks(id),
+  external_session_id text,
+  control_mode        text NOT NULL CHECK (control_mode IN ('observed', 'attached')),
+  controls            jsonb NOT NULL,
+  status              text NOT NULL DEFAULT 'registered'
+                      CHECK (status IN ('registered', 'running', 'succeeded', 'failed', 'cancelled')),
+  policy_snapshot     jsonb NOT NULL,
+  last_sequence       bigint,
+  last_event_at       timestamptz,
+  termination_reason  text,
+  created_by          text NOT NULL,
+  created_at          timestamptz NOT NULL DEFAULT now(),
+  ended_at            timestamptz,
+  UNIQUE (connection_id, external_session_id)
+);
+
+CREATE TABLE integration_events (
+  connection_id     text NOT NULL REFERENCES integration_connections(id),
+  external_event_id text NOT NULL CHECK (length(external_event_id) BETWEEN 1 AND 200),
+  session_id        text REFERENCES integration_sessions(id),
+  event_type        text NOT NULL CHECK (event_type ~ '^[a-z][a-z0-9_.]*$'),
+  sequence          bigint,
+  occurred_at       timestamptz NOT NULL,
+  received_at       timestamptz NOT NULL DEFAULT now(),
+  payload           jsonb NOT NULL,
+  payload_ref       text,
+  applied           boolean NOT NULL,
+  PRIMARY KEY (connection_id, external_event_id)
+);
+CREATE INDEX integration_events_session_idx ON integration_events (session_id, received_at);
+CREATE FUNCTION integration_events_immutable() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'integration_events is append-only';
+END $$;
+CREATE TRIGGER integration_events_no_update BEFORE UPDATE OR DELETE ON integration_events
+  FOR EACH ROW EXECUTE FUNCTION integration_events_immutable();
+`,
+  },
 ];
