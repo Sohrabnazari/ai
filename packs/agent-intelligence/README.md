@@ -8,6 +8,7 @@ A provider-neutral, installable contract pack for defining bounded agent roles a
 - Explicit responsibilities and anti-jobs for each profile.
 - Independent filesystem, Git, tool, secret, and external-action permissions.
 - A dependency-aware feature-delivery workflow with human plan and action-bound approval gates.
+- A read-only incident-triage workflow: observe, explore, plan, then an action-bound handoff. It has no implement step.
 - Context-compilation, approval-boundary, and anti-job policies.
 - Templates for creating additional agent profiles and workflow definitions.
 - An observability contract and evaluation-record schema/fixture.

@@ -6,6 +6,12 @@
       "version": "1.0.0",
       "path": "packs/agent-intelligence/workflows/feature-delivery.json",
       "task_lifecycle_owner": "engineering-os"
+    },
+    {
+      "id": "incident-triage",
+      "version": "1.0.0",
+      "path": "packs/agent-intelligence/workflows/incident-triage.json",
+      "task_lifecycle_owner": "engineering-os"
     }
   ]
 }

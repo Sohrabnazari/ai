@@ -58,6 +58,11 @@
       "strategy": "replace-if-unmodified"
     },
     {
+      "source": "workflows/incident-triage.json",
+      "destination": ".ai/vendor/packs/agent-intelligence/workflows/incident-triage.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
       "source": "policies/anti-jobs.md",
       "destination": ".ai/vendor/packs/agent-intelligence/policies/anti-jobs.md",
       "strategy": "replace-if-unmodified"

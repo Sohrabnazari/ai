@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0.0",
+  "updated": "2026-12-09",
+  "profiles": [
+    {
+      "id": "javascript-typescript-nodejs",
+      "name": "JavaScript / TypeScript / Node.js",
+      "maturity": ["documented", "skill_available", "reference_verified"],
+      "skills": ["technology-stack-discovery", "backend-stack-engineering"],
+      "references": [
+        "examples/architecture-learning-lab/README.md",
+        "skills/backend-stack-engineering/SKILL.md"
+      ],
+      "gap": "No general-purpose backend generator or complete cross-language conformance suite.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "bun-hono",
+      "name": "Bun / Hono",
+      "maturity": ["documented", "skill_available"],
+      "skills": ["hono-bun-microservices"],
+      "references": ["skills/hono-bun-microservices/SKILL.md"],
+      "gap": "Runtime and package compatibility must be smoke-tested per target. No production microservice runtime template is shipped.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "nestjs",
+      "name": "NestJS",
+      "maturity": ["documented", "skill_available"],
+      "skills": ["technology-stack-discovery", "backend-stack-engineering", "nestjs-bullmq-background-processing"],
+      "references": ["packs/production-engineering/guides/nestjs-backend-engineering.md"],
+      "gap": "No reusable generated NestJS starter with a verified install, build, test and deploy pipeline.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "react-next-nx",
+      "name": "React / Next.js / Nx",
+      "maturity": ["documented", "skill_available"],
+      "skills": ["react-frontend-engineering", "frontend-workflow"],
+      "references": ["skills/react-frontend-engineering/SKILL.md"],
+      "gap": "Target versions, plugins and commands must be discovered. Frontend guidance does not imply backend support.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "php-laravel",
+      "name": "PHP / Laravel",
+      "maturity": ["documented", "skill_available"],
+      "skills": ["polyglot-application-engineering", "laravel-database-performance"],
+      "references": ["skills/polyglot-application-engineering/references/capability-matrix.md"],
+      "gap": "No complete Laravel service starter with shared contract conformance.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "php-yii2-phalcon",
+      "name": "PHP / Yii2 / Phalcon",
+      "maturity": ["documented", "skill_available"],
+      "skills": ["polyglot-application-engineering"],
+      "references": ["skills/polyglot-application-engineering/references/capability-matrix.md"],
+      "gap": "Exact product, framework and extension versions must be verified on the target. Treat both as potentially legacy.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "golang",
+      "name": "Go",
+      "maturity": ["documented", "skill_available"],
+      "skills": ["polyglot-application-engineering"],
+      "references": ["skills/polyglot-application-engineering/references/capability-matrix.md"],
+      "gap": "No Go service starter or verified deployment profile. A deeper Go profile waits on a real Go repository.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "angularjs-1x",
+      "name": "AngularJS 1.x",
+      "maturity": ["documented", "skill_available"],
+      "skills": ["polyglot-application-engineering"],
+      "references": ["skills/polyglot-application-engineering/references/capability-matrix.md"],
+      "gap": "Legacy maintenance only. This is not modern Angular, and migration is a separately approved project.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "maturity": ["documented", "skill_available"],
+      "skills": ["python-engineering"],
+      "references": ["skills/python-engineering/SKILL.md"],
+      "gap": "No universal Python service starter. Interpreter, dependencies and runtime checks stay per repository.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "java-jvm",
+      "name": "Java / JVM / Spring Boot",
+      "maturity": ["documented", "skill_available"],
+      "skills": ["java-engineering"],
+      "references": ["skills/java-engineering/SKILL.md"],
+      "gap": "No universal Java service starter. JDK, build tool and runtime compatibility stay per repository.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "csharp-dotnet",
+      "name": "C# / .NET / ASP.NET Core",
+      "maturity": ["documented", "skill_available"],
+      "skills": ["csharp-engineering"],
+      "references": ["skills/csharp-engineering/SKILL.md"],
+      "gap": "No universal .NET service starter. Unity, Xamarin and MAUI are outside this skill.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "swift-ios",
+      "name": "Swift / iOS",
+      "maturity": ["documented", "skill_available"],
+      "skills": ["mobile-engineering"],
+      "references": ["skills/mobile-engineering/SKILL.md"],
+      "gap": "No iOS project starter. Signing, simulators and store release stay on the target and require recorded evidence.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "dart-flutter",
+      "name": "Dart / Flutter",
+      "maturity": ["documented", "skill_available"],
+      "skills": ["mobile-engineering"],
+      "references": ["skills/mobile-engineering/SKILL.md"],
+      "gap": "No Flutter starter. A generated android/ folder is in scope only when the approved task requires platform configuration.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "kotlin",
+      "name": "Kotlin",
+      "maturity": ["candidate"],
+      "skills": [],
+      "references": [],
+      "gap": "No dedicated skill. Android/Kotlin is out of scope for mobile-engineering. Add a profile only for a real project and version baseline.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "maturity": ["candidate"],
+      "skills": [],
+      "references": [],
+      "gap": "No dedicated skill. mobile-engineering explicitly excludes Rust.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "maturity": ["candidate"],
+      "skills": [],
+      "references": [],
+      "gap": "No dedicated skill. Add one only when a real project justifies the maintenance.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "maturity": ["candidate"],
+      "skills": [],
+      "references": [],
+      "gap": "No dedicated skill. Add one only when a real project justifies the maintenance.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "data-ml",
+      "name": "Data and ML",
+      "maturity": ["documented", "skill_available"],
+      "skills": ["data-ml-engineering", "python-engineering"],
+      "references": ["skills/data-ml-engineering/SKILL.md"],
+      "gap": "Guidance for pipelines, evaluation and privacy. It does not train models, read production data, or ship a feature store.",
+      "roadmap_ids": ["W9"]
+    },
+    {
+      "id": "devops",
+      "name": "DevOps / CI / containers / IaC",
+      "maturity": ["documented", "skill_available"],
+      "skills": ["devops-engineering", "polyglot-application-engineering"],
+      "references": ["skills/devops-engineering/SKILL.md"],
+      "gap": "Registered delivery guidance. It does not apply infrastructure, deploy, or prove a Kubernetes or Terraform template.",
+      "roadmap_ids": ["W9"]
+    }
+  ]
+}

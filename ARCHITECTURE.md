@@ -85,7 +85,7 @@ Its responsibilities are:
 - reproducible evaluation and compatibility evidence;
 - quarantined research intake with human-reviewed promotion.
 
-The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.
+The initial design and contracts are in [agent-intelligence-architecture.md](docs/agent-intelligence-architecture.md). Current language, workflow, and Brain-ingestion status is in [the capability inventory](docs/capability-inventory.md). The language and framework maturity record is [registry/language-support-matrix.json](registry/language-support-matrix.json). The seven supplied research repositories are catalogued in [agent-research-sources.json](registry/agent-research-sources.json) and governed by [agent-prompt-research-governance.md](docs/agent-prompt-research-governance.md). Their contents are untrusted; no prompt dump is a runtime dependency or canonical instruction source.
 
 
 ## Claude subscription orchestration (Phase 11)
