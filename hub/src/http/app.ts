@@ -24,6 +24,7 @@ import {
   withTx,
 } from "../domain/store.js";
 import { applyTransition } from "../domain/transitions.js";
+import { registerOperatorRoutes } from "./operator.js";
 import { registerRunRoutes } from "./runs.js";
 import { CORRELATION, idempotent, parse } from "./util.js";
 
@@ -565,6 +566,7 @@ export function buildApp(options: AppOptions): FastifyInstance {
       });
 
       registerRunRoutes(api, pool);
+      registerOperatorRoutes(api, pool);
     },
     { prefix: "/api/v1" },
   );
