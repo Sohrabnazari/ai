@@ -26,7 +26,9 @@ class BootstrapTests(unittest.TestCase):
     def test_linux_apt_plan_is_explicit_and_does_not_auto_run_claude_script(self):
         f = facts("linux", git=None, curl=None)
         f["package_managers"].update({"apt-get": "/usr/bin/apt-get", "sudo": "/usr/bin/sudo"})
-        plan = bootstrap.build_plan(f)
+        # Plan as a regular user; the result must not depend on who runs the tests.
+        with patch.object(bootstrap.os, "geteuid", return_value=1000, create=True):
+            plan = bootstrap.build_plan(f)
         self.assertEqual(plan["actions"], [])
         self.assertTrue(any("sudo apt-get install -y git curl" in x for x in plan["manual_steps"]))
         self.assertTrue(any("claude.ai/install.sh" in x for x in plan["manual_steps"]))

@@ -89,6 +89,10 @@ jobs:
         run: python3 -m unittest tests/platform/test_routing_efficiency_contracts.py -v
       - name: Test platform policy, approval, verification, plan and progress contracts
         run: python3 -m unittest tests/platform/test_platform_contracts.py -v
+      - name: Test the H0 offline tooling (evidence, inventory, deployment profile, worker probe and suite)
+        run: |
+          python3 tests/platform/validate_h0_deployment_profile.py
+          python3 -m unittest tests/platform/test_h0_evidence.py tests/platform/test_h0_inventory.py tests/platform/test_h0_deployment_profile.py tests/platform/test_h0_worker_isolation.py tests/platform/test_h0_worker_suite.py -v
       - name: Validate and test the H1 contracts
         run: |
           python3 tools/h1_contracts.py

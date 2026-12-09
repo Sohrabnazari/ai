@@ -39,11 +39,15 @@ Provider runs spend subscription quota. Approve each provider run before it star
 
 ## #16 H0-02 isolated worker and Git workspace lifecycle
 
-Blocked on: a disposable Linux host and a digest-pinned image that is already local.
+`tools/h0_worker_suite.py` covers all ten worker-gate scenarios (see [the probe doc](h0-worker-isolation-probe.md#full-h0-02-suite)).
 
-1. On that host: `python3 tools/h0_worker_isolation.py doctor`, then `smoke` with the pinned digest. The tool never pulls images.
-2. Complete the scenarios the smoke probe does not cover: adversarial workspace boundary, egress, DNS and IPv6 bypass, resource exhaustion, task worktree lifecycle, cancellation and crash recovery. Write one evidence file per scenario.
-3. Validate the bundle with `tools/h0_evidence.py`. Record residual risks. A smoke pass is not a container-escape assessment.
+Run on 2026-12-09 in a disposable cloud VM (Linux x86_64, Docker 29.9.3, cgroup v1, `busybox@sha256:a7dbc319…89ec`, workspace on a 64 MiB tmpfs): all ten scenarios passed and `h0_evidence.py validate --require-worker-gate` reported `complete_worker_isolation_gate: true`. A negative control with `--network bridge` made `network_egress` fail as expected. The evidence stays outside the repo. It proves the suite on that VM, not on the Hub host.
+
+Blocked on: the intended Hub host.
+
+1. On that host, as a non-root user with a local digest-pinned image: run the suite as documented, then validate with `--require-worker-gate`.
+2. Record residual risks: host restart (W15) not exercised, CPU throttling not stress-measured, no container-escape assessment, Docker alone is not a hostile multi-tenant boundary.
+3. Maintainer reviews the bundle and the residual risks, then closes #16.
 
 ## #17 H0-03 deployment, identity and secrets
 

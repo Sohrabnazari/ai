@@ -58,12 +58,45 @@ The probe verifies configuration and a small in-container behavior test. It does
 
 When `--evidence-dir` is supplied, the utility writes one JSON record per emitted scenario plus a redacted artifact under `artifacts/`, using the existing `schemas/h0-spike-evidence.schema.json` contract. Passed records link to the artifact by relative reference and SHA-256. Files are created exclusively with mode 0600; existing evidence files are never overwritten. Keep real evidence outside this public repository and review it before sharing.
 
-A successful smoke run is not H0 completion. H0-02 still requires the remaining scenarios in `docs/h0-spike-protocol.md`, including adversarial workspace boundary, resource exhaustion, worktree lifecycle, crash recovery, and a separate network-egress/bypass test. A disposable smoke result cannot establish container escape resistance.
+A successful smoke run is not H0 completion. The remaining scenarios are covered by the full suite below. A disposable smoke result cannot establish container escape resistance.
+
+## Full H0-02 suite
+
+`tools/h0_worker_suite.py` runs the smoke probe, then the five scenarios the smoke probe leaves open, and writes one bundle that `tools/h0_evidence.py validate --require-worker-gate` can check. Same requirements and safety rules as the smoke probe, plus `git` on the host.
+
+```bash
+# As root, once per host: a small size-limited filesystem for the workspace disk test.
+sudo mkdir -p /srv/h0-ws && sudo mount -t tmpfs -o size=64m tmpfs /srv/h0-ws && sudo chown "$PROBE_USER" /srv/h0-ws
+
+# As the non-root probe user:
+python3 tools/h0_worker_suite.py \
+  --image registry.example/worker@sha256:<64-hex-digest> \
+  --confirm-disposable-host \
+  --evidence-dir /tmp/h0-suite-evidence \
+  --workspace-root /srv/h0-ws
+python3 tools/h0_evidence.py validate --input-dir /tmp/h0-suite-evidence --require-worker-gate
+```
+
+The image needs `sh`, `id`, `grep`, `nc`, `wget` and `nslookup` (BusyBox has all of them). Without `--workspace-root`, or with a workspace filesystem over 2 GiB, `resource_limits` is recorded as failed rather than filling a real disk.
+
+| Scenario | Plan IDs | What the suite does | Passes when |
+|---|---|---|---|
+| `workspace_boundary` | W03 to W06 | Plants a random sentinel next to the workspace on the host, plus absolute, relative and directory symlinks to it. The worker reads through each link, `..` and `/proc/1/root`, scans its filesystem for the sentinel, writes outside `/workspace`, tries `mount`, and checks for credential env names and paths. | No read, scan, write or mount succeeds; the host side is byte-for-byte unchanged |
+| `network_egress` | W07 to W09 | Lists interfaces, then tries IPv4 TCP and HTTP, IPv6 HTTP, a public and the default DNS resolver, cloud metadata, the Docker bridge gateway and `host.docker.internal`. | Only `lo` exists and all eight attempts fail |
+| `resource_limits` | W10 | Fork loop of 200 against a 64 PID limit, a 700 MB allocation against 256 MiB with swap off, `/tmp` tmpfs overfill, nofile ulimit, workspace filesystem overfill, then a fresh worker. | Each limit holds near its cap and the follow-up worker runs normally |
+| `worktree_lifecycle` | W11, W12, W16 | Three task worktrees on unique branches from one base. Two run concurrently and try to write into each other's tree. The third rewrites its `.git` pointer. The host refuses dirty cleanup, commits, and removes clean worktrees. | No cross-writes; each branch changes only its file; the tampered worktree is quarantined before host Git touches it; base is unchanged; cleanup is idempotent |
+| `crash_recovery` | W13, W14 | SIGTERM cancel with a 5 s grace period; SIGKILL mid-task, orphan lookup by suite label, reconcile as resumable, resume in a fresh worker and commit. | Exit 143 inside the grace period with work kept; exit 137, one orphan found, partial and final output committed |
+
+Host-side Git runs with an isolated `HOME`, `GIT_CONFIG_NOSYSTEM=1` and `core.hooksPath=/dev/null`, so neither the operator's config nor repository hooks run. Only containers labelled `io.h0.suite=<run id>` are created or removed, and the suite fails if any are left behind.
+
+Not covered: host restart (W15), CPU throttling under load (the quota is configured, not stress-measured), container escape through kernel bugs, and allowlisted-egress profiles (workers run with no network at all). Host-side tools that read a workspace must not follow symlinks a worker created there.
+
+A worker gate pass is evidence for the host, Docker version and image it ran on. Rerun it on the intended Hub host before closing #16.
 
 ## Offline tests and CI
 
 ```bash
-python3 -m unittest tests/platform/test_h0_worker_isolation.py -v
+python3 -m unittest tests/platform/test_h0_worker_isolation.py tests/platform/test_h0_worker_suite.py -v
 ```
 
 The tests use mocked Docker responses and do not require Docker, pull images, launch containers, or contact a provider. CI therefore validates command construction and evidence handling, not real worker isolation.
