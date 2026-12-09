@@ -203,8 +203,8 @@ export class Worker {
         });
         if (result.cancelled) break;
         if (result.timedOut) throw new StepFailure(`command timed out: ${argv[0]}`);
-        if (result.exitCode !== 0)
-          throw new StepFailure(`command exited ${result.exitCode}: ${argv.join(" ")}`);
+        if (result.exitCode !== 0) throw new StepFailure(`command exited ${result.exitCode}: ${argv[0]}`);
+        if (meaning.failure) throw new StepFailure(meaning.failure);
       }
 
       const capture = await o.workspaces.capture(
