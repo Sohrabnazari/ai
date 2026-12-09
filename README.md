@@ -156,6 +156,7 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 ## AI Native Software Engineering platform
 
 - [AI-generated content provenance and human verification](docs/ai-content-provenance-and-human-verification.md)
+- [Jev-assisted adaptive assessment and learning analytics](docs/jev-adaptive-assessment-learning-analytics.md) — reusable contracts and phased guidance for deterministic exam scoring, learning analytics, and optional Jev recommendations.
 
 The target system connects five independently owned planes: Global Brain, per-project Brains, Engineering OS, AI Coding Hub, and isolated remote workers. This repository remains the reusable distribution plane for contracts, templates, skills, provider adapters, capability packs, and safe installation.
 
