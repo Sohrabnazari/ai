@@ -217,9 +217,10 @@ describe("task lifecycle", () => {
       "submit_plan",
       "approve_plan",
     ]);
-    const audits = await db.pool.query("SELECT action, decision FROM audit_events WHERE target_id = $1 ORDER BY seq", [
-      task.id,
-    ]);
+    const audits = await db.pool.query(
+      "SELECT action, decision FROM audit_events WHERE target_id = $1 ORDER BY seq",
+      [task.id],
+    );
     expect(audits.rows).toContainEqual({ action: "task.transition.approve_plan", decision: "deny" });
     expect(audits.rows.at(-1)).toEqual({ action: "task.transition.approve_plan", decision: "approval" });
   });
