@@ -1110,6 +1110,14 @@ For each proposed topic, require:
 
 Do not encode the transcript's earnings examples, estimated channel income, cents-per-thousand-view figures, or 61-second duration as defaults or guarantees. Revenue varies with eligibility, qualified views, audience geography, music and content type, current platform rules and actual analytics. Shorts duration must follow the story and current platform constraints; the repository's current YouTube Shorts specification allows up to three minutes, so 61 seconds is not a universal eligibility threshold. Re-check official YouTube Partner Program and Shorts policies before implementation or publication. AI disclosure, originality, reused-content policy, music rights and advertiser suitability remain separate gates.
 
+Official policy references to re-check at execution time:
+- [YouTube Partner Program eligibility](https://support.google.com/youtube/answer/72851) — distinguish the current full ad-revenue thresholds from the lower expanded-YPP fan-funding entry tier and any announced future changes.
+- [Expanded YouTube Partner Program](https://support.google.com/youtube/answer/13429240) — verify eligible-country availability and effective dates.
+- [Three-minute Shorts classification](https://support.google.com/youtube/answer/15424877) — verify duration, aspect-ratio and claimed-content rules.
+- [Shorts monetization policies](https://support.google.com/youtube/answer/12504220) — verify qualified/engaged views, original/reused content, music allocation and module acceptance.
+
+Policy pages can announce future effective dates. Store the policy snapshot date and distinguish currently effective requirements from announced future requirements; never present a creator's arithmetic or anecdotal RPM as a platform rule.
+
 ### 26.7 Future implementation work
 
 | Work item | Scope | Acceptance evidence | State |
