@@ -315,3 +315,13 @@
 - Reused the existing Media Production, Video Editing, decision-consensus, Review Loop, provider-routing, Engineering OS, and media execution boundaries. No new language, renderer, orchestrator, skill registry, external skill, model provider, MCP server, or account integration was added.
 - Documentation only. No external tools were installed; no provider generation, live footage pilot, runtime integration, or production benchmark was performed.
 - Added the supplied style-cloning workflow details: adaptive temporal sampling, format-aware style reuse, automatic/manual template selection, single-segment capture, and optional yt-dlp/Deepgram evaluation boundaries. No new language or mandatory dependency; all MMD-15–MMD-19 runtime work remains planned.
+
+
+## Unreleased — Reference-driven UGC and advertising adaptation
+
+- Extended the existing Media Production workflow with an authorized UGC/ad adaptation contract covering source analysis, presenter/product/environment/locale transformations, product and claim fidelity, and immutable source provenance.
+- Added controlled variant and experiment guidance, including one-variable attribution, explicit multivariate exceptions, stable variant identity, objective-aligned metrics, sample/stopping rules, and delivery-bias caveats.
+- Added advertising integrity gates for likeness/voice authorization, synthetic testimonials and endorsements, substantiated claims, disclosures, native-language review, and RTL/LTR QA.
+- Defined future MMD-15–MMD-18 schema, experiment, integrity/localization, and supervised provider-pilot acceptance work.
+- Reused the existing Media Production pack, skill, video-editing/short-form action tags, media execution boundary, provider routing, and approval/evidence systems. No new skill, language runtime, renderer, MCP server, provider, account, or dependency was installed.
+- Documentation and skill-routing only. Runtime generation, provider compatibility, advertising compliance, and live campaign performance remain unverified.
