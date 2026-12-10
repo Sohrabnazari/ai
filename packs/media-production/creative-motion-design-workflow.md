@@ -681,3 +681,106 @@ The independent reviewer must not be the sole builder. Record findings against e
 Implementation sequence: extend the existing production brief/evidence contract only where fields are missing; add schemas and synthetic fixtures; validate rights, claims, and experiment invariants before provider integration; reuse the current media execution boundary; then run a human-supervised pilot with rights-cleared assets. Do not install a provider MCP or third-party skill merely because a video demonstrates it. A provider adapter is eligible only after source, license/terms, privacy, security, language, quality, cost, and failure-mode review.
 
 Rollback restores the last approved brief, script, asset set, and media profile. Never overwrite source footage or approved outputs during experimentation.
+
+
+## 23. Narration-led prompt-to-video production and reusable style archetypes
+
+This section captures a repeatable workflow demonstrated by prompt-driven short-form and documentary production tutorials. It extends the existing reference-style, transcript-alignment, creative-asset, EDL, and rendering contracts. It does not create a second media pipeline, a provider-specific skill, or a requirement that one model can render a complete MP4.
+
+### 23.1 Canonical production sequence
+
+Use a staged, revisioned workflow rather than one opaque prompt:
+
+1. **Discover an original concept.** Generate a bounded set of candidate topics from the requested audience, domain, duration, and format. Each candidate must include a concise hook, why it is interesting, the evidence needed, and likely visual feasibility. Reject duplicate, misleading, unsafe, or unsupported ideas.
+2. **Research and approve the topic.** For factual/history/science/medical/engineering subjects, collect primary or authoritative sources and attach claim-level provenance. Distinguish verified facts, estimates, contested claims, and illustrative simplifications. Do not treat model-generated scripts as fact-checking.
+3. **Write a format-specific script.** Define the hook, narrative beats, one main idea per beat, payoff, target duration, spoken language, pronunciation notes, and claim/source references. The script is a versioned source artifact; later stages must not silently change its wording.
+4. **Create a storyboard and shot plan.** Map each sentence or semantic beat to a scene, visual purpose, subject/action, composition, camera, duration, transition, caption, and required source asset. A sentence may need multiple shots and multiple sentences may share one shot; do not enforce a fixed cut interval when meaning or pacing disagrees.
+5. **Produce narration.** Select an authorized voice and model, generate audio, inspect pronunciation and delivery, and retain the exact script revision and generation settings. For a line replacement, regenerate only the approved segment where technically feasible; preserve surrounding audio, timing, room tone, and speaker identity only with authorization.
+6. **Align the timeline to audio.** Treat the approved audio as the timing reference. Use speech/word timestamps, pauses, speaker turns, emphasis, and musical events where relevant. Persist offsets and uncertainty. Captions, scene changes, visual actions, and sound effects must align to the actual audio, not approximate character counts or assumed speaking rates.
+7. **Generate visual scenes.** Apply an approved style profile to each storyboard shot. Prefer editable source/compositions and deterministic renderers when appropriate; use image/video generation only through a verified, authorized adapter. Preserve character, environment, object, lighting, and spatial continuity across shots.
+8. **Assemble and mix.** Produce a reviewable EDL/timeline, place narration, music and SFX on separate tracks where possible, apply loudness/ducking/fades, and render a low-cost sample before the complete output.
+9. **Verify and deliver.** Run technical probes, inspect representative frames and transitions, listen to the complete export, verify caption timing and factual claims, compare against the approved brief, and obtain human approval. Deliver the final export together with editable source, provenance and evidence.
+
+Every stage consumes immutable, revisioned inputs and emits identifiable outputs. A failed stage must resume from the last valid artifact rather than silently regenerating or overwriting upstream work.
+
+### 23.2 Style archetypes as data, not separate agents
+
+The following archetypes are starting points for original visual profiles. They describe broad production grammar, not permission to reproduce a creator's protected expression, characters, logos, exact compositions, scripts, or assets.
+
+| Archetype | Reusable visual grammar | Important verification |
+|---|---|---|
+| Minimal 3D stick-figure explainer | Consistent simple characters, expressive poses, readable 3D sets, warm key light, restrained camera changes | Character proportions, pose/action readability, scene continuity |
+| Archival documentary | Licensed archival imagery, maps, paper textures, dates, annotations, restrained motion | Source/date accuracy, image rights, map and label fidelity |
+| Pixelated 3D mechanical explainer | 3D cutaways, deliberately pixelated rendering, gauges, labels, mechanical sound cues | Mechanical plausibility, scale, units, gauge synchronization |
+| Block-based town narrative | Original block-based characters, recurring locations, simple geography, expressive staging | Character identity, spatial continuity, story causality |
+| Realistic anatomical/scientific 3D | Anatomical cutaways, close-up detail, controlled lighting, clear educational labels | Scientific accuracy, uncertainty, non-diagnostic framing where applicable |
+| Cinematic investigative documentary | Reconstructed environments, evidence inserts, maps, silhouettes/mannequins, restrained grade | Clear separation of documented fact and reconstruction; no invented evidence |
+| Retro illustrated history | Original illustrated characters, ink texture, period-informed palette and motion | Historical clothing/setting accuracy and original character design |
+| Flat-vector science explainer | Original vector characters, diagrams, bold color systems, animated numbers and labels | Quantitative accuracy, legibility, diagram scale and accessibility |
+| Geographic map explainer | Verified map/satellite sources, borders, routes, labels, flags and camera paths | Geospatial accuracy, border/date context, imagery licensing |
+| Low-poly retro narrative | Low-poly environments, intentionally constrained geometry, retro texture and typography | Intentional style consistency, readable captions and source-image rights |
+
+A style profile should be a structured, project-scoped artifact with: profile ID/version; reference provenance and permitted use; target format; palette and typography tokens; character/environment constraints; camera and shot grammar; materials/lighting; motion and transition rules; caption placement/timing; audio treatment; accessibility requirements; renderer/provider compatibility; known limitations; and golden reference frames. Keep private reference videos, learned client styles, likeness data, and proprietary assets in the project workspace, not in this generic repository.
+
+### 23.3 Prompt contracts and artifact boundaries
+
+Prompts are versioned inputs to a workflow, not the workflow's source of truth. Store reusable prompt templates separately from project values and generated outputs. Each prompt contract should declare:
+
+- Purpose, stage, version, required inputs, optional inputs, and output schema.
+- The exact script, audio, style-profile, storyboard, and asset revisions it consumes.
+- Output path/workspace, format, duration, dimensions, frame rate, and audio requirements.
+- Tool/model capability assumptions and fallback behavior.
+- Rights, factuality, privacy, cost, retry, and approval constraints.
+- Required self-checks and independently verifiable evidence.
+
+Do not place a full script, audio attachment, private reference, API key, or project-specific preference into the generic template repository. Avoid giant all-in-one prompts when separate script, storyboard, generation, assembly, and verification stages provide better retryability and evidence.
+
+### 23.4 Scene generation and continuity controls
+
+- Generate a scene manifest before expensive rendering. Each scene has stable ID, narration time range, source sentence/beat, visual intent, subject/action, style-profile version, prompt revision, required assets, output candidates, selected output hash, and review state.
+- Reuse approved character/environment reference sheets only when rights and consent permit. Record which references are authoritative and which are merely illustrative.
+- Use scene-specific prompts derived from the same style profile. Do not rely on repeated free-form descriptions to maintain continuity.
+- Preserve the audio/script timeline as the canonical duration. Generated clips may be longer or shorter; trim, extend, or re-stage only through an explicit timeline decision.
+- For generated scenes, inspect first/last frames, transitions, object/character consistency, camera direction, text rendering, and visual artifacts. A model's own claim that it checked frames is not verification evidence.
+- Captions should be derived from the approved transcript/script, respect reading speed and safe areas, and be validated for language shaping, bidi/RTL, punctuation, and line breaks.
+- Use sound effects to reinforce meaningful events, not mechanically on every cut. Music must not obscure narration; apply measured loudness and ducking.
+- For factual visuals, prefer verified source imagery and labeled reconstructions. Do not fabricate archive photographs, scientific measurements, maps, evidence, quotations, or product UI.
+
+### 23.5 Tool and runtime assessment
+
+The tutorial's claims that a specific chat model can create a complete MP4, that a voice website is free/no-account, or that a render takes a fixed number of minutes are demonstrations, not stable capability guarantees. At implementation time, probe the connected model/client for file upload, audio understanding, code execution, filesystem access, renderer availability, output-size limits, and artifact download. Record actual latency, quality, cost, and failure evidence.
+
+Reuse the existing tool boundaries:
+- ElevenCreative is an optional hosted creative adapter specified by the separate ElevenCreative integration contract; connection and OAuth remain user-authorized.
+- Existing media execution and FFmpeg/ffprobe remain responsible for deterministic inspection, assembly, and technical verification where suitable.
+- HTML/CSS/JavaScript/TypeScript/SVG remain suitable for editable graphics and code-driven animation; Python remains optional for analysis utilities.
+- Image/video generation providers and external TTS sites remain optional adapters, never implicit dependencies of the generic pack.
+- The agent must fall back to a storyboard/EDL plus editable source or a clear capability report when it cannot produce or verify the requested MP4.
+
+Do not install an external voice site, MCP server, renderer, skill, package, or model merely because it appears in a tutorial. Evaluate provenance, license/terms, permissions, privacy/retention, supported languages, cost, compatibility, security, and a representative golden task first.
+
+### 23.6 Bounded quality gates and failure handling
+
+| Gate | Required evidence | Stop condition |
+|---|---|---|
+| Concept/script | Topic approval, source-backed claims, script revision and target duration | Unsupported or disputed material has no qualified review |
+| Audio | Authorized voice, approved script hash, listen-through, pronunciation and timing evidence | Voice/likeness consent missing or speech quality unacceptable |
+| Storyboard/style | Scene manifest, profile version, reference provenance and human-selected sample | Style conflicts, continuity failure, or factual visual ambiguity |
+| Sample render | Representative scenes, audio sync, captions, technical probe and cost estimate | Critical artifact, timing, rights or accessibility defect |
+| Full render | Output hash, ffprobe report, full listen-through, frame review, actual cost and logs | Failed technical check, budget breach or unreviewed critical defect |
+| Delivery | Independent QA, revision-bound approval, editable assets and provenance bundle | Missing approval, unresolved high-severity issue, or incomplete evidence |
+
+Retries must be bounded and idempotent. Poll an existing asynchronous generation instead of starting duplicates. Cache only outputs whose complete input fingerprint matches; invalidate dependent scenes when script, audio, style profile, prompt, source asset, model version, or rendering parameters change. Preserve source assets and approved revisions; rollback means selecting the previous approved artifact, not destructively replacing it.
+
+### 23.7 Implementation sequence and acceptance
+
+| Phase | Scope | Acceptance evidence | State |
+|---|---|---|---|
+| NPV-1 | Extend the existing production brief and scene-manifest contract for script/audio/style/timeline linkage | Schema fixtures, stable IDs, revision/hash linkage and invalid-case tests | Planned |
+| NPV-2 | Add prompt-template and style-profile examples for the ten broad archetypes | Original sanitized examples, provenance/license metadata, schema validation | Planned |
+| NPV-3 | Add narration-alignment and scene-timing adapter contract | Synthetic timestamp fixtures for speech, pauses, word captions and SFX; offset tests | Planned |
+| NPV-4 | Add staged scene-generation adapter and sample-render gate | Mock provider tests, idempotency, cancellation, budget and retry tests | Planned |
+| NPV-5 | Add independent visual/audio/factual QA and evidence bundle | Golden tasks, reviewer independence, regression thresholds and report fixtures | Planned |
+| NPV-6 | Run a supervised end-to-end pilot | Rights-cleared source media, approved voice, actual provider/tool versions, measured cost/latency, human QA and rollback evidence | Planned |
+
+Extend the existing Media Production schemas, skill, registry, installer and execution boundaries only where a demonstrated field or contract is missing. Do not create a new orchestrator, task ledger, provider router, renderer framework, language runtime, or parallel skill registry. These phases are specifications, not implemented runtime features.
