@@ -299,3 +299,12 @@
 - Added optional install guidance that prefers skill-only evaluation and requires explicit approval before enabling lifecycle hooks or the band/task ledger.
 - Reused the canonical AGENTS, Engineering OS, Review Loop, provider routing and telemetry owners; no external prompt was vendored, no new skill registry entry was added, and no competing task/review system was introduced.
 - Documentation only. Ponytail was not installed, enabled, benchmarked locally, or adopted.
+
+
+## Unreleased — Reference-driven creative design loop
+
+- Extended the existing Media Production creative workflow with a bounded reference-to-style-profile loop, independent task-scoped creative critics, evidence-linked review findings, human selection, and revision-bound approval.
+- Added continuity-aware optional treatments for alternate camera coverage, background replacement, last-frame continuation, visual overlays, continuous multi-beat sequences, and authorized character reference sheets.
+- Added staged analysis/storyboard/sample/full-render cost gates, cache invalidation rules, and MMD-12–MMD-14 future acceptance work.
+- Reused the existing Media Production, Video Editing, decision-consensus, Review Loop, provider-routing, Engineering OS, and media execution boundaries. No new language, renderer, orchestrator, skill registry, external skill, model provider, MCP server, or account integration was added.
+- Documentation only. No external tools were installed; no provider generation, live footage pilot, runtime integration, or production benchmark was performed.
