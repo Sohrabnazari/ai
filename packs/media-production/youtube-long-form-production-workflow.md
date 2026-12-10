@@ -20,6 +20,21 @@ Compose existing owners:
 
 This is a provider-neutral production playbook, not a promise of viral growth, a one-click automation product, or an instruction to copy another creator.
 
+## 1.1 Install the reusable capabilities
+
+For the complete workflow, install the existing packs together in the target project:
+
+    python3 installer/manage.py plan /path/to/project media-production personal-visibility video-editing
+    python3 installer/manage.py install /path/to/project media-production personal-visibility video-editing --apply
+
+Install the corresponding skills through the existing Skills CLI when the target agent host supports it:
+
+    npx skills add Sohrabnazari/ai --skill media-production -y -a claude-code
+    npx skills add Sohrabnazari/ai --skill personal-visibility-agency -y -a claude-code
+    npx skills add Sohrabnazari/ai --skill video-editing-workflow -y -a claude-code
+
+Review the installer plan and target-project conflicts before applying. Pack/skill installation only makes the reusable guidance available; it does not connect YouTube, VidIQ, TubeBuddy, Gemini, TTS, or publishing accounts, and it does not enable scheduled/background execution.
+
 ## 2. Source transcript: useful workflow and corrections
 
 The supplied video demonstrates this sequence:
