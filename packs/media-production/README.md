@@ -15,12 +15,10 @@ Node.js + FFmpeg is a low-level execution profile, not another orchestrator or r
 
 ## Install
 
-```bash
-python3 installer/manage.py plan /path/to/project media-production
-python3 installer/manage.py install /path/to/project media-production
-python3 installer/manage.py install /path/to/project media-production --apply
-npx skills add Sohrabnazari/ai --skill media-production -y -a claude-code
-```
+    python3 installer/manage.py plan /path/to/project media-production
+    python3 installer/manage.py install /path/to/project media-production
+    python3 installer/manage.py install /path/to/project media-production --apply
+    npx skills add Sohrabnazari/ai --skill media-production -y -a claude-code
 
 The pack stages documentation and templates only. It does not install applications, models, GPU runtimes, API keys, or MCP servers.
 
@@ -33,6 +31,7 @@ The pack stages documentation and templates only. It does not install applicatio
 - [Six-phase roadmap](roadmap.md)
 - [Ahriman pilot](pilot-brief.md)
 - [Creative motion-design and code-based video workflow](creative-motion-design-workflow.md)
+- [YouTube long-form content production workflow](youtube-long-form-production-workflow.md)
 
 ## Safety
 - Verify licenses independently for application code, model weights, voices, fonts, footage, music, and generated assets.
