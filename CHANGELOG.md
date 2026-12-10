@@ -1,5 +1,7 @@
 ## Unreleased — H1 Hub control plane, built ahead of the H0 gate
 
+- Shared human-agent workspace capture: extended the local-first companion specification with low-friction capture, a shared human/agent queue, canonical status mapping, scoped Brain/project context, asynchronous review/notifications, and eval-backed quality gates. Reuses existing Engineering OS, AI Hub, outbox, context compiler and eval harness; runtime adapters remain planned.
+
 - Added `hub/`: TypeScript (Node 22, Fastify 5, PostgreSQL 16, Zod 4, Jest 30, Biome 2) control-plane service with checksummed migrations, append-only audit enforced by triggers, project-scoped authorization, Idempotency-Key handling, row-locked task transitions driven by `registry/task-state-machine.json`, backup and restore scripts, and its own CI workflow.
 - Approvals inbox with hash-bound, single-use, self-approval-refusing decisions (stacked PR).
 - Workflow runs from the vendored `feature-delivery` template, executions with dependency release and plan gating, and a worker lease API (claim with SKIP LOCKED, hashed lease tokens, heartbeat, idempotent events, retry/timeout by `max_attempts`, cancel) plus a lease reaper (stacked PR).
