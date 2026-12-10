@@ -47,6 +47,7 @@ Write run evidence using the pack schema: tool versions, image digest where appl
 For spoken-word videos, explainers, product demos, and technical education, also read the installed pack's creative motion-design workflow.
 
 - Use an approved transcription provider and preserve source-time timestamps and provenance.
+- For reference-driven stylized animation, follow the frame-level reference profiling section in `creative-motion-design-workflow.md`: record actual inspection coverage, calibrate automated motion/cut/image metrics against manually reviewed frames, and report metric limitations. Do not equate low phase-correlation displacement with a static camera.
 - Propose an editorial decision list; do not silently cut ambiguous content or alter meaning.
 - Extract a project-scoped design system from approved references and obtain style approval.
 - Map transcript meaning to a storyboard/beat map before creating HTML/CSS/JavaScript/TypeScript/SVG compositions.
