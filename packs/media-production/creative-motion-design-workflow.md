@@ -784,3 +784,105 @@ Retries must be bounded and idempotent. Poll an existing asynchronous generation
 | NPV-6 | Run a supervised end-to-end pilot | Rights-cleared source media, approved voice, actual provider/tool versions, measured cost/latency, human QA and rollback evidence | Planned |
 
 Extend the existing Media Production schemas, skill, registry, installer and execution boundaries only where a demonstrated field or contract is missing. Do not create a new orchestrator, task ledger, provider router, renderer framework, language runtime, or parallel skill registry. These phases are specifications, not implemented runtime features.
+
+
+## 24. AI-presenter and continuous cinematic-sequence workflow
+
+This section captures a specific production pattern: create a believable presenter/character sequence in which the environment, additional characters, camera movement, dialogue and sound evolve as one coherent story. It complements section 23's narration-led scene pipeline and the existing reference-style workflow. It does not assume that any provider can reliably generate a fixed 30-second clip or synchronized audio in one pass.
+
+### 24.1 Sequence design
+
+Use this workflow for AI presenters, authorized digital doubles, fictional hosts, cinematic explainers and short narrative scenes.
+
+1. Define the audience hook and the single reveal or transformation that makes the sequence worth watching.
+2. Write the complete short story before opening a generation tool: opening state, presenter action, reveal, environmental change, secondary-character entrance, camera move and ending.
+3. Build a beat map with explicit time ranges, dialogue, actor blocking, environment state, camera path, audio cues and transition intent. A beat must be understandable without relying on the prompt writer's unstated assumptions.
+4. Review the beat map and a low-cost storyboard/animatic. Validate dialogue length, physical plausibility, screen direction, spatial continuity and total duration.
+5. Produce continuity references, record authorized voice/audio, and compile a chronological provider prompt from the approved artifacts.
+6. Generate a short sample or full sequence according to verified provider limits and cost; inspect, correct, select takes and finish through the existing EDL/editor workflow.
+
+### 24.2 Beat-map fields for continuous sequences
+
+Each beat should include:
+
+| Field | Requirement |
+|---|---|
+| beat_id | Stable ID within the sequence |
+| start_ms, end_ms | Intended timing; non-overlapping unless an explicit overlap is required |
+| story_purpose | Hook, explanation, reveal, reaction, transition or payoff |
+| speaker_id, dialogue_line_id | Explicit speaker and structured dialogue reference |
+| character_state | Position, facing, pose, wardrobe, props and action |
+| environment_state | Location, landmarks, lighting and any intentional transformation |
+| camera | Shot size, position, lens/look if relevant, movement path, focus and end state |
+| audio_cues | Dialogue, ambience, music, SFX and silence with timing |
+| reference_ids | Character, location, motion or style references and their intended authority |
+| transition | How this beat enters/exits and what must remain continuous |
+| review_checks | Identity, spatial continuity, timing, lip-sync, motion and factuality checks |
+
+The sum of beat durations must fit the approved sequence duration within a documented tolerance. Dialogue must fit natural speaking speed; do not compress or rewrite approved words silently to satisfy a clip limit.
+
+### 24.3 Character and location reference sheets
+
+For an authorized principal presenter, prepare a compact character sheet with consistent face close-ups, front/side/three-quarter views and full-body/wardrobe references where needed. Keep identity, body proportions, clothing, accessories and lighting reasonably consistent. Use only the views needed for the planned shots; more images do not automatically improve identity fidelity.
+
+For recurring locations, prepare a location sheet showing the same environment from useful angles. Record architectural/material details, fixed landmarks, geometry, layout, lighting, palette, weather and camera axes. Explicitly label which properties are invariants and which are allowed to transform during the story.
+
+Secondary fictional characters may use text-only descriptions when they are incidental and the provider maintains them adequately. Add reference assets only when a recurring identity or observed continuity defect justifies the extra cost.
+
+All recognizable likeness references require documented authorization for the intended generation and distribution. Store reference files and consent evidence in the project-private workspace, not in this template repository.
+
+### 24.4 Dialogue and sound plan
+
+Choose the audio path per speaker and per scene:
+
+- Native speech/audio generation when the selected provider supports reliable dialogue timing, speaker distinction and required language.
+- Recorded dialogue references when exact wording, a specific authorized voice, pronunciation or performance matters.
+- Separate post-production audio when generated audio is inconsistent or precise mixing is required.
+
+Maintain structured dialogue lines with stable IDs, exact text, speaker, intended delivery, timing and source/authorization. The model may co-generate music and effects, but the final edit must still be reviewed for intelligibility, unwanted artifacts, music masking, timing and loudness. Hybrid recorded and generated voices are permitted only with clear speaker attribution, rights and disclosure review.
+
+### 24.5 Camera and environment motion references
+
+When the desired camera move or spatial transformation is difficult to express in words, supply a short, rights-cleared motion reference or create an original animatic. Record the exact reference interval and describe the movement that should transfer: camera rotation, dolly, orbit, crane, object motion, geometry transformation, actor blocking or a combination.
+
+A reference clip communicates motion; a character sheet communicates identity; a location sheet communicates environment. Do not expect one reference to solve all three. Attach only the relevant references and state their role in the prompt. If the generated movement remains wrong, isolate the failed dimension and replace or refine that reference rather than appending vague adjectives.
+
+Never use a copyrighted film scene as a generation reference without the necessary rights. Public availability is not authorization. If no suitable licensed clip exists, use a self-authored animatic, a diagram or a motion-capture preview.
+
+### 24.6 Chronological prompt compilation and one-pass claims
+
+The provider prompt is generated from the approved beat map and continuity package. It must describe the sequence chronologically, including who is visible, who speaks, what changes, where the camera moves, and what must stay fixed. Preserve the source artifact IDs and prompt version in the generation manifest.
+
+One-pass audio/video generation is an optional optimization, not a workflow dependency. Before using it, verify the provider's current maximum duration, audio-generation behavior, reference-image/video support, language/speaker constraints, output format and pricing. If the provider cannot support the complete sequence, split at approved beat boundaries and preserve continuity through shared references and explicit start/end states.
+
+### 24.7 Quality gates and failure diagnosis
+
+Review the complete sequence, not only attractive still frames. Check:
+- Principal identity, wardrobe and body continuity.
+- Location geometry, landmarks, lighting and spatial consistency.
+- Character blocking, entrances/exits, screen direction and physical interaction.
+- Camera path, timing, transitions and unintended geometry warping.
+- Exact dialogue, speaker attribution, lip-sync, pronunciation and audio quality.
+- Visual artifacts, generated text, factual accuracy, disclosures and rights.
+
+Classify each defect before revising:
+- Wrong story/timing → revise the beat map.
+- Wrong identity/appearance → revise authorized character references.
+- Wrong environment/layout → revise location references.
+- Wrong camera/object motion → revise the motion reference or camera specification.
+- Wrong speech/performance → revise the dialogue/audio path.
+- Wrong edit/pacing/mix → revise the EDL and post-production, not the generation prompt.
+
+Record defect timestamps, prompt/reference revisions, retry count, cost and outcome. Keep retries bounded. Human approval is required before expensive generation, external upload, publication or use of an identifiable person's likeness/voice.
+
+### 24.8 Future implementation work
+
+| Work item | Scope | Acceptance evidence | State |
+|---|---|---|---|
+| GENVID-1 | Beat-map schema and validator | Synthetic fixtures for timing, speaker references, camera paths, continuity and total-duration constraints | Planned |
+| GENVID-2 | Character/location continuity manifest | Project-private reference manifest, consent/provenance metadata and stable invariant fields | Planned |
+| GENVID-3 | Dialogue/audio cue contract | Native, recorded-reference and post-production fixtures with line/timestamp and speaker checks | Planned |
+| GENVID-4 | Motion-reference manifest and prompt compiler | Rights-aware reference metadata and deterministic chronological prompt projection from approved beats | Planned |
+| GENVID-5 | Provider capability and supervised sequence pilot | Current capability matrix, bounded cost/retries, rights-cleared samples and independent audiovisual QA | Planned |
+
+Reuse the existing Media Production pack, media-production skill, Video Editing EDL, provider routing, media execution boundary and approval/evidence contracts. Do not add a separate agent team, provider integration, renderer, programming language, MCP server or account connection for this workflow. All GENVID work remains planned until schema tests, provider evidence and a supervised pilot pass.
