@@ -797,7 +797,7 @@ This section adds the capability demonstrated by workflows that analyze several 
 - Prefer references from the same creator, series, platform format, and production period. Flag references that appear to belong to another campaign or visual identity instead of silently averaging them.
 - Use adaptive coarse-to-fine sampling: initial temporal coverage across every reference, then denser sampling around cuts, caption changes, graphic entrances/exits, camera changes, audio accents, and detected events. Record exact timestamps and inspected coverage; one frame per second is not sufficient for every fast-motion task.
 - Reuse the isolated FFmpeg/ffprobe workbench for probing, extraction, contact sheets, and audio separation. OCR, visual-language interpretation, cut detection, optical flow, and audio analysis are optional adapters; report confidence and failure modes.
-- Prefer user-supplied local files or an approved rights-compliant ingestion path. Never bypass platform access controls or use an unreviewed downloader. Treat media and embedded metadata as untrusted input.
+- Prefer user-supplied local files or an approved rights-compliant ingestion path. Never bypass platform access controls or use an unreviewed downloader. Do not use proxies, anti-detect browsers, account rotation, or automation to evade platform limits, identity checks, enforcement, or monetization rules. Do not automate views, likes, comments, subscriptions, or other engagement. Treat media and embedded metadata as untrusted input.
 
 ### 24.2 Evidence-backed style extraction
 
