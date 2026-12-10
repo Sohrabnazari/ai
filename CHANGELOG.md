@@ -1,3 +1,10 @@
+## Unreleased — narration-locked illustrated explainer workflow
+
+- Extended the existing narration-led production specification with a specialized 2D/2.5D illustrated explainer profile: source-backed topic/script approval, immutable narration revisions, word/segment timing provenance, semantic cue maps, reusable character/style grammar, scene manifests, pre-render contact-sheet QA, and complete-sequence audiovisual verification.
+- Added future NPV-1/NPV-3/NPV-5 acceptance fixtures for narration-change invalidation, timestamp uncertainty and frame conversion, character/label/hold defects, and independent audiovisual review.
+- Reused the existing Media Production pack, skill, Video Editing timeline/EDL, provider routing, and media execution/evidence boundaries. No new renderer, programming language, skill registry, transcription provider, TTS service, package, MCP server, or account connection was added.
+- Documentation and skill-routing only. No local Brain installation, third-party skill installation, provider connection, or end-to-end animated render was performed.
+
 ## Unreleased — multi-reference creator-style profiles and external skill assessment
 
 - Extended the existing Media Production workflow with five-reference starting heuristics, adaptive sampling, evidence-backed style extraction, cross-reference consensus/variant handling, revisioned project-local style sheets, approval, and repeat-production contracts.
