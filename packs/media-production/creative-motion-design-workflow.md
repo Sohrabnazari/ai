@@ -194,6 +194,46 @@ When a reference video is supplied:
 5. Build an editable reconstruction for a small representative set. Use source-vs-rebuild comparison, opacity overlay or wipe, and frame-by-frame playback. Report mismatches and confidence; do not claim pixel-perfect equivalence without measured evidence.
 6. Extract reusable design rules and semantic component contracts. Reconstruct the general visual grammar, then deliberately adapt it into an original identity.
 
+### Frame-level reference profiling for stylized 2D-in-3D animation
+
+For references whose visual quality depends on subtle camera motion, lighting, outlines, material treatment, and character proportions, a sparse thumbnail review is not sufficient. Use a reproducible profiling pass, with inspection depth chosen from the source's frame rate, duration, motion complexity, and available budget.
+
+**Capture and coverage**
+- Probe the source first; record its actual frame rate, variable-frame-rate status, dimensions, duration, color metadata, and audio streams. Do not assume every source is 30 fps.
+- Create timestamped contact sheets over the complete reference. A two-second window with 60 evenly spaced frames is one possible 30 fps inspection profile, not a universal default. Keep the original frame/time mapping and extract full-resolution frames around cuts, camera moves, lighting changes, and other detected events.
+- Record the inspected frame count, temporal coverage, sampling interval, omitted ranges, and any decode failures. A contact sheet is an index for navigation, not a substitute for inspecting critical frames at native resolution.
+- Use full-frame sequential inspection for short/high-risk sequences or when micro-animation matters. For long references, combine coarse coverage with targeted dense windows and disclose the limits.
+
+**Quantitative measurements**
+- Shot boundaries: combine frame-difference or histogram-change signals with temporal confirmation; report candidate cuts and confidence, then validate against a manually labeled sample.
+- Camera motion: estimate global translation/rotation/scale with phase correlation or feature matching, and use optical flow or tracked features for local motion. Report per-frame displacement, direction, smoothing, acceleration/easing, and confidence.
+- Image treatment: record luminance/brightness, contrast, saturation, color distributions, shadow/highlight behavior, blur/depth-of-field, and temporal variation by shot or frame window.
+- Geometry and composition: measure subject bounding boxes, screen position, scale, negative space, horizon/perspective, depth layers, outline/edge coverage, and occlusion.
+- Character design: compare normalized head-to-body proportions, torso/limb ratios, silhouette, pose range, face/expression set, and character-to-background lighting/shadow integration.
+- Materials and lighting: inspect texture frequency/detail, roughness cues, edge definition, key/fill/rim direction, shadow color/length/softness, and consistency across adjacent frames.
+- Motion grammar: characterize hold duration, micro-drift, push/pull speed, ease-in/ease-out, anticipation, follow-through, bounce, and transition continuity.
+
+Store measurements with the metric definition, units, tool/version, source frame range, sample count, confidence, and known failure modes. Distinguish observed values from inferred artistic intent. Avoid presenting a single aggregate score as a complete description of style.
+
+**Measurement limitations and calibration**
+- Phase correlation is useful for estimating global image shifts, but it can miss very slow movement, rotation, parallax, independently moving subjects, or motion obscured by changing imagery. A low estimated displacement is not proof that the camera is static.
+- Optical flow and feature tracking can be confused by animation, occlusion, motion blur, low texture, lighting changes, and repeated patterns. Cut detectors can mistake flashes or rapid motion for edits.
+- Calibrate every automated metric against a small manually annotated reference set. Report precision/recall or false-positive/false-negative examples where practical. Preserve uncertain cases for human review rather than silently classifying them.
+- Compare like-for-like frames and shots: align timestamps or semantic beats, normalize resolution/color handling where appropriate, and record any transformation that affects the comparison.
+- A metric is useful only if it changes a design or implementation decision. Do not build a measurement subsystem for metrics that have no acceptance criterion or owner.
+
+**Hybrid 2D-character / 3D-world construction**
+- Where the target visual grammar uses flat characters in a dimensional environment, evaluate 2D artwork or billboards/sprites in a 3D scene, with consistent world lighting, contact shadows, depth ordering, camera perspective, and occlusion.
+- Three.js/WebGL and Remotion are optional implementation candidates when they fit the existing media runtime and reproducibility requirements. Blender remains a valid alternative for scene authoring/rendering. Select one primary scene/render path per production; do not introduce a second pipeline solely because it appeared in a reference workflow.
+- Evaluate outlines as a scene-wide rendering treatment, not merely a character filter. Check edge coverage, thickness stability, depth/occlusion behavior, and whether later blur/compositing passes erase the outlines.
+- Render still-frame checkpoints before full animation. Validate camera framing, clipping, object intersections, texture/material readability, shadows, outline visibility, and character proportions before spending on a full render.
+
+**Parallel analysis and implementation**
+- Parallelize independent read-only analysis dimensions (camera, color/light, geometry/composition, character design, materials, motion, audio) against the same pinned source revision and frame manifest.
+- Each analyst returns measured findings, evidence frame IDs, confidence, and counterexamples—not a free-form style opinion.
+- Parallel implementation workers must use isolated worktrees and disjoint file ownership. A designated integrator resolves cross-layer conflicts and validates the assembled render; analysis agents do not edit production assets.
+- Preserve the original observations, corrections, and final approved rules. If a later measurement disproves an earlier note, update the style profile and record why rather than perpetuating the mistaken assumption.
+
 ### Human-directed design-space exploration
 
 Treat design generation as broad exploration followed by human selection. Do not ask the human to invent every variation sequentially.
