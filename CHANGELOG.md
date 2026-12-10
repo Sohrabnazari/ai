@@ -331,3 +331,11 @@
 - Defined future MMD-20–MMD-23 schema, experiment, integrity/localization, and supervised provider-pilot acceptance work.
 - Reused the existing Media Production pack, skill, video-editing/short-form action tags, media execution boundary, provider routing, and approval/evidence systems. No new skill, language runtime, renderer, MCP server, provider, account, or dependency was installed.
 - Documentation and skill-routing only. Runtime generation, provider compatibility, advertising compliance, and live campaign performance remain unverified.
+
+
+## Unreleased — AI-presenter and continuous cinematic-sequence workflow
+
+- Extended the canonical Media Production workflow with story-first beat maps, authorized principal-character and location reference sheets, structured dialogue/audio paths, rights-cleared camera/motion references, chronological prompt compilation, and defect-specific iteration.
+- Added provider-capability gates for one-pass audio/video generation, full-sequence continuity and audiovisual QA, consent/provenance, bounded spend/retries, and explicit human approval.
+- Added planned GENVID-1–GENVID-5 contracts and pilot milestones. Reused the existing Media Production skill, Video Editing EDL, provider routing and media execution boundary; no new renderer, language, MCP server, provider, skill registry or account connection was introduced.
+- Documentation and skill-routing only. No provider generation, external connection, real-footage pilot or runtime implementation is claimed.
