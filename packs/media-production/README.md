@@ -33,6 +33,7 @@ The pack stages documentation and templates only. It does not install applicatio
 - [Six-phase roadmap](roadmap.md)
 - [Ahriman pilot](pilot-brief.md)
 - [Creative motion-design and code-based video workflow](creative-motion-design-workflow.md)
+- [ElevenCreative hosted MCP integration contract](elevencreative-mcp-integration.md) — optional OAuth-connected voice, dubbing, music, SFX and visual-generation adapter; not installed by the pack.
 
 ## Safety
 - Verify licenses independently for application code, model weights, voices, fonts, footage, music, and generated assets.

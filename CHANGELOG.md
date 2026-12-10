@@ -1,3 +1,9 @@
+## Unreleased — optional ElevenCreative MCP integration contract
+
+- Added a provider assessment and implementation-ready contract for hosted creative MCP workflows covering narration/line replacement, voice design, transcription, dubbing, music, sound effects, image/video generation, Flow lifecycle, and artifact provenance.
+- Documented least-scope endpoint selection, OAuth/account boundaries, paid-generation limits, retries, rights/voice consent, and English/Persian model-specific language caveats.
+- Routed the existing Media Production skill and pack installer to the guide. No connector was authorized, no provider account or credential was added, and no generation/runtime integration was installed or tested.
+
 ## Unreleased — H1 Hub control plane, built ahead of the H0 gate
 
 - Added `hub/`: TypeScript (Node 22, Fastify 5, PostgreSQL 16, Zod 4, Jest 30, Biome 2) control-plane service with checksummed migrations, append-only audit enforced by triggers, project-scoped authorization, Idempotency-Key handling, row-locked task transitions driven by `registry/task-state-machine.json`, backup and restore scripts, and its own CI workflow.
