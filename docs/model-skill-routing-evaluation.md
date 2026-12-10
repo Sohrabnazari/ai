@@ -129,3 +129,31 @@ The starter corpus adds two synthetic cases that make the video-inspired visual-
 - **DV-001 — chart data integrity and readability:** a six-month synthetic USD dataset with exact expected values, chronological order, explicit scale semantics, screen-reader-accessible values, responsive rendering, and fixture-to-rendered-value tests. It prohibits adding a charting dependency.
 
 Both cases remain synthetic and are added to the draft suite as version 1.1.0. They define expected checks; they do not imply those checks have already run or that a browser harness has been integrated. The suite remains draft until the evaluation owner reviews and approves the version. Do not count these cases as benchmark runs.
+
+
+## External benchmark quality and evidence intake
+
+Public benchmark scores and benchmark-of-benchmarks reviews are useful discovery signals, not routing authority. Before relying on an external benchmark (including a meta-evaluation such as the Epoch Capabilities Index mentioned in a user-supplied video), evaluate the benchmark itself. Do not treat a leaderboard, social post, model-provider claim, or benchmark aggregator as ground truth.
+
+Record and assess the following for each benchmark source considered:
+
+| Quality dimension | Questions for the evaluator |
+|---|---|
+| Construct validity | Does the task measure the capability being claimed, or a proxy such as test familiarity, memorization, or presentation quality? |
+| Task relevance and coverage | Do tasks represent the target engineering domains, languages, difficulty, tools, repository context, and risk profile? What important work is absent? |
+| Sampling and representativeness | Who selected the tasks? Are task sources, inclusion criteria, sample sizes, and exclusions disclosed? |
+| Contamination and leakage | Could tasks, solutions, rubrics, or evaluation data have appeared in model training or public tuning material? What controls or audits exist? |
+| Scoring validity | Are rubrics, test harnesses, judge prompts, human-review procedures, and failure handling transparent and appropriate? |
+| Reproducibility | Are benchmark version, model snapshot, runtime, dates, prompts, tool access, budgets, and execution artifacts available or independently repeatable? |
+| Statistical strength | Are repetitions, variance, confidence intervals, missing results, and task-level distributions reported? Is the sample large enough for the claim? |
+| Saturation and freshness | Are tasks too easy, solved, stale, or unable to distinguish current candidates? When was the suite last refreshed? |
+| Independence and incentives | Who funds, operates, scores, and publishes the benchmark? Are conflicts, provider relationships, and evaluator independence disclosed? |
+| Safety and practical outcomes | Does it measure security, reliability, verification, maintainability, and real task acceptance, or only answer accuracy and speed? |
+
+For every external result retained as evidence, store a source URL, benchmark name/version, publisher, publication/evaluation date, model identifiers as reported, methodology summary, task coverage, scoring method, disclosed limitations, and the reason it is relevant. Mark unavailable facts as unknown; do not fill gaps by inference. Reassess sources when the benchmark, model, or evaluation method changes.
+
+Use external benchmark results to form hypotheses and select candidate routes. Validate those hypotheses against the pinned R30 golden-task suite and, before a consequential routing change, representative repository tasks under equivalent permissions, context, budgets, and verification. Combine objective checks with independent, preferably blinded review. Keep task-level results and uncertainty visible. A high external score cannot override failed security, correctness, or acceptance gates.
+
+A benchmark-of-benchmarks can help prioritize which public evaluations deserve attention, but its own selection criteria, coverage, methodology, and conflicts require the same scrutiny. The video mentions Epoch's ECI but supplies no version, methodology, or independently reproduced result; this protocol records the idea without endorsing or claiming to have validated that specific index.
+
+This policy does not create another benchmark registry, leaderboard, evaluator, or model router. The R30 suite and AI Coding Hub evaluation runtime remain canonical. External benchmark references belong in the versioned evaluation run metadata or source notes; private task content and credentials must not be copied into the public repository.
