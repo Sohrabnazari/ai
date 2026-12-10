@@ -66,3 +66,6 @@ For spoken-word videos, explainers, product demos, and technical education, also
 - Preserve editable source, media provenance, rights/consent evidence, technical render checks, and independent human review.
 
 The guide is a specification. It does not imply that transcription providers, HyperFrames, an editing UI, or any model/runtime are installed or production-verified.
+
+
+- For AI-presenter or continuous cinematic-sequence generation, read section 24 of the creative motion-design workflow. Create an approved story and timestamped beat map, authorized principal-character references, stable location references, structured dialogue/audio cues, and rights-cleared motion references before compiling a chronological provider prompt. Diagnose failures by beat, identity, environment, motion, audio or edit layer; do not endlessly lengthen prompts. Treat one-pass audio/video generation as provider-capability-dependent, and require full-sequence continuity, audiovisual QA, rights/consent, bounded spend and human approval.
