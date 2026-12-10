@@ -2,7 +2,7 @@
   "id": "media-production",
   "name": "Media Production",
   "version": "0.1.2",
-  "description": "Media production contracts, skills, evidence templates, creative motion-design workflow, and optional FFmpeg/renderer integrations.",
+  "description": "Media production contracts, skills, evidence templates, creative motion-design and YouTube production workflows, and optional FFmpeg/renderer integrations.",
   "dependencies": {
     "core": "0.3.0",
     "skills": [
@@ -81,6 +81,11 @@
     {
       "source": "creative-motion-design-workflow.md",
       "destination": ".ai/vendor/packs/media-production/creative-motion-design-workflow.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "youtube-long-form-production-workflow.md",
+      "destination": ".ai/vendor/packs/media-production/youtube-long-form-production-workflow.md",
       "strategy": "replace-if-unmodified"
     }
   ]
