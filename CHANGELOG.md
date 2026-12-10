@@ -1,3 +1,47 @@
+## Unreleased — documentary asset intake and recoverable production
+
+- Extended the existing narration-led Media Production workflow with staged batch intake, stable asset manifests, archive safety checks, hash-based deduplication, rights/completeness gates, and explicit production-start control.
+- Added revision-bound session handoffs and independently verified segment/checkpoint/reassembly requirements; two-minute segments and fresh chats are documented as optional heuristics, not universal limits or guaranteed savings.
+- Added planned NPV-7/NPV-8 acceptance work for secure asset intake and resumable segmented rendering. Updated the existing `media-production` skill routing.
+- Reused the existing Media Production pack, project media workspace, FFmpeg/EDL, evidence, and approval boundaries. Documentation and skill-routing only; no runtime, dependency, provider, skill installation, or local Brain setup was implemented or tested.
+
+## Unreleased — External agent-video skill and runtime assessment
+
+- Assessed eight upstream skills/tools for launch films, mascot animation, creative shorts, reference-motion reconstruction, Playwright product demos, local explainers, video QA and sound design.
+- Recorded verified repository license/runtime/language boundaries, capability routing, privacy/security controls, staged adoption gates and future compatibility-manifest/adapter work in the canonical Media Production workflow.
+- Mapped educational Shorts topic research to existing media-shorts, Personal Visibility and YouTube production owners; treated niche/earnings/duration claims as hypotheses requiring current source and platform-policy checks.
+- Reused the existing Media Production skill and pipeline, Video Editing/EDL, Playwright, FFmpeg, Python, mobile and provider-routing capabilities. No third-party skill, package, MCP server, renderer, provider, account, credential or language runtime was installed or enabled. All EXT milestones remain planned.
+
+## Unreleased — narration-locked illustrated explainer workflow
+
+- Extended the existing narration-led production specification with a specialized 2D/2.5D illustrated explainer profile: source-backed topic/script approval, immutable narration revisions, word/segment timing provenance, semantic cue maps, reusable character/style grammar, scene manifests, pre-render contact-sheet QA, and complete-sequence audiovisual verification.
+- Added future NPV-1/NPV-3/NPV-5 acceptance fixtures for narration-change invalidation, timestamp uncertainty and frame conversion, character/label/hold defects, and independent audiovisual review.
+- Reused the existing Media Production pack, skill, Video Editing timeline/EDL, provider routing, and media execution/evidence boundaries. No new renderer, programming language, skill registry, transcription provider, TTS service, package, MCP server, or account connection was added.
+- Documentation and skill-routing only. No local Brain installation, third-party skill installation, provider connection, or end-to-end animated render was performed.
+
+## Unreleased — multi-reference creator-style profiles and external skill assessment
+
+- Extended the existing Media Production workflow with five-reference starting heuristics, adaptive sampling, evidence-backed style extraction, cross-reference consensus/variant handling, revisioned project-local style sheets, approval, and repeat-production contracts.
+- Assessed Copy Video Style and OpenMotion as optional candidates. Reused useful workflow concepts without adding a duplicate skill, renderer, orchestrator, or MCP connection. OpenMotion's hosted OAuth/cloud data flow and language limitations require explicit review before use.
+- Reused the existing Node.js/TypeScript/JavaScript, HTML/CSS, SVG, FFmpeg/ffprobe, style-profile, EDL, motion-library, and media-production skill foundations. No new programming language or mandatory dependency was added.
+- Defined MMD-24–MMD-28 for schema, multi-reference analysis, profile approval/reuse, independent conformance evaluation, and optional external-tool pilot. These remain planned; no third-party software, skill, account, credential, MCP server, or video generation was installed or connected.
+## Unreleased — narration-led prompt-to-video production
+
+- Extended the existing Media Production workflow with a staged concept/script/storyboard/audio/scene-generation/assembly/verification contract, reusable original style archetypes, scene continuity, revision-bound prompts, audio-led timing, and bounded cost/quality gates.
+- Reused the existing Media Production pack, media-production skill, ElevenCreative integration specification, transcript/EDL workflow, and FFmpeg execution boundaries. No new skill, language runtime, renderer, provider, MCP server, package, account, or credential was installed.
+- Defined NPV-1–NPV-6 as future schema, prompt/style profile, timing adapter, generation gate, QA, and supervised pilot work. Runtime implementation and end-to-end production remain unverified.
+
+## Unreleased — frame-level reference profiling for stylized animation
+
+- Extended the existing Media Production workflow with reproducible frame coverage, contact-sheet inspection, camera/cut/motion and image-treatment measurements, calibration against manually reviewed samples, and explicit limits for phase correlation and optical flow.
+- Added an optional hybrid 2D-character/3D-world construction profile and isolated specialist analysis/implementation guidance; expanded the existing MMD-15 reference-profiler acceptance criteria.
+- Reused the existing media-production skill, media runtime, renderer assessments, worktree ownership, and evidence contracts. No new language, renderer, dependency, external skill, MCP server, or runtime was installed; implementation and real-media validation remain future work.
+
+## Unreleased — Media production motion-graphics library and bounded rendering
+
+- Extended the existing creative motion-design workflow with a project-scoped editable graphics-library contract, reference reconstruction and measurement, bounded human-directed design variants, transcript-to-graphic semantic mapping, governed skill consolidation, measured render optimization, and local/ephemeral/dedicated execution profiles.
+- Extended the existing media-production skill routing. Runtime implementation remains planned; no renderer, provider, external skill, cloud account, or publishing integration was installed.
+
 ## Unreleased — H1 Hub control plane, built ahead of the H0 gate
 
 - Added `hub/`: TypeScript (Node 22, Fastify 5, PostgreSQL 16, Zod 4, Jest 30, Biome 2) control-plane service with checksummed migrations, append-only audit enforced by triggers, project-scoped authorization, Idempotency-Key handling, row-locked task transitions driven by `registry/task-state-machine.json`, backup and restore scripts, and its own CI workflow.
@@ -294,3 +338,31 @@
 - Added optional install guidance that prefers skill-only evaluation and requires explicit approval before enabling lifecycle hooks or the band/task ledger.
 - Reused the canonical AGENTS, Engineering OS, Review Loop, provider routing and telemetry owners; no external prompt was vendored, no new skill registry entry was added, and no competing task/review system was introduced.
 - Documentation only. Ponytail was not installed, enabled, benchmarked locally, or adopted.
+
+
+## Unreleased — Reference-driven creative design loop
+
+- Extended the existing Media Production creative workflow with a bounded reference-to-style-profile loop, independent task-scoped creative critics, evidence-linked review findings, human selection, and revision-bound approval.
+- Added continuity-aware optional treatments for alternate camera coverage, background replacement, last-frame continuation, visual overlays, continuous multi-beat sequences, and authorized character reference sheets.
+- Added staged analysis/storyboard/sample/full-render cost gates, cache invalidation rules, and MMD-12–MMD-14 future acceptance work.
+- Reused the existing Media Production, Video Editing, decision-consensus, Review Loop, provider-routing, Engineering OS, and media execution boundaries. No new language, renderer, orchestrator, skill registry, external skill, model provider, MCP server, or account integration was added.
+- Documentation only. No external tools were installed; no provider generation, live footage pilot, runtime integration, or production benchmark was performed.
+- Added the supplied style-cloning workflow details: adaptive temporal sampling, format-aware style reuse, automatic/manual template selection, single-segment capture, and optional yt-dlp/Deepgram evaluation boundaries. No new language or mandatory dependency; MMD-15–MMD-19 runtime work remains planned.
+
+
+## Unreleased — Reference-driven UGC and advertising adaptation
+
+- Extended the existing Media Production workflow with an authorized UGC/ad adaptation contract covering source analysis, presenter/product/environment/locale transformations, product and claim fidelity, and immutable source provenance.
+- Added controlled variant and experiment guidance, including one-variable attribution, explicit multivariate exceptions, stable variant identity, objective-aligned metrics, sample/stopping rules, and delivery-bias caveats.
+- Added advertising integrity gates for likeness/voice authorization, synthetic testimonials and endorsements, substantiated claims, disclosures, native-language review, and RTL/LTR QA.
+- Defined future MMD-20–MMD-23 schema, experiment, integrity/localization, and supervised provider-pilot acceptance work.
+- Reused the existing Media Production pack, skill, video-editing/short-form action tags, media execution boundary, provider routing, and approval/evidence systems. No new skill, language runtime, renderer, MCP server, provider, account, or dependency was installed.
+- Documentation and skill-routing only. Runtime generation, provider compatibility, advertising compliance, and live campaign performance remain unverified.
+
+
+## Unreleased — AI-presenter and continuous cinematic-sequence workflow
+
+- Extended the canonical Media Production workflow with story-first beat maps, authorized principal-character and location reference sheets, structured dialogue/audio paths, rights-cleared camera/motion references, chronological prompt compilation, and defect-specific iteration.
+- Added provider-capability gates for one-pass audio/video generation, full-sequence continuity and audiovisual QA, consent/provenance, bounded spend/retries, and explicit human approval.
+- Added planned GENVID-1–GENVID-5 contracts and pilot milestones. Reused the existing Media Production skill, Video Editing EDL, provider routing and media execution boundary; no new renderer, language, MCP server, provider, skill registry or account connection was introduced.
+- Documentation and skill-routing only. No provider generation, external connection, real-footage pilot or runtime implementation is claimed.

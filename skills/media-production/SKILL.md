@@ -47,12 +47,45 @@ Write run evidence using the pack schema: tool versions, image digest where appl
 For spoken-word videos, explainers, product demos, and technical education, also read the installed pack's creative motion-design workflow.
 
 - Use an approved transcription provider and preserve source-time timestamps and provenance.
+- For reference-driven stylized animation, follow the frame-level reference profiling section in `creative-motion-design-workflow.md`: record actual inspection coverage, calibrate automated motion/cut/image metrics against manually reviewed frames, and report metric limitations. Do not equate low phase-correlation displacement with a static camera.
 - Propose an editorial decision list; do not silently cut ambiguous content or alter meaning.
 - Extract a project-scoped design system from approved references and obtain style approval.
 - Map transcript meaning to a storyboard/beat map before creating HTML/CSS/JavaScript/TypeScript/SVG compositions.
 - Reuse the selected existing renderer and FFmpeg profile; do not introduce a second pipeline or assume a provider-specific /animate skill.
+- Build and reuse a project-scoped motion-graphics library with semantic categories, editable source, explicit inputs/timing, provenance, and preview renders.
+- Apply the reference-style cloning workflow for format-matched references, adaptive coarse-to-fine sampling, evidence-backed template extraction, automatic/manual semantic matching, timestamp-range capture, and a separate reviewable rough-cut pass.
+- For frame-sensitive stylized animation, calibrate camera, cut, motion, color, edge, and geometry measurements against manually reviewed frames; report coverage and known metric limitations.
+- Treat yt-dlp as unapproved for commercial/production use and Deepgram as an optional hosted transcription candidate only after privacy and language-quality evaluation.
+- Use the expanded creative-motion-design workflow for bounded design variants, independent creative critique, continuity-aware shot treatments, transcript-to-graphic mapping, narration-led script/audio/scene alignment, reusable style archetypes, and human selection.
+- For faceless illustrated/2D/2.5D explainers, also follow section 23.8: freeze the approved narration revision, use measured word/segment alignment, map semantic cues to scene/character/camera/lighting/SFX actions, review storyboard contact sheets before full render, and independently verify the complete sequence. Do not animate mechanically per word or trust self-review claims. Stage analysis, storyboard, sample, and full render behind explicit quality/cost gates. Treat prompt-to-MP4 claims and free voice-site claims as runtime-specific demonstrations; probe actual capabilities and verify every output independently.
+- For a creator-style preset derived from multiple reels, follow sections 24.1–24.8 of the creative motion-design workflow: analyze each authorized reference independently, synthesize shared rules and variants with evidence/confidence, obtain revision-bound approval, and reuse the approved project-local profile. Treat Copy Video Style and OpenMotion as optional reviewed candidates, not automatic installs or new orchestration/rendering owners. Check cloud data-flow and language/RTL support before any connection.
+- After an approved representative edit, consolidate only sanitized repeatable rules into the existing skills and validate them against a fresh golden task. Optimize rendering only against a measured baseline with explicit cost/time limits, bounded concurrency, cancellation, quality non-regression, and rollback.
+- Keep local, ephemeral cloud, and dedicated-worker rendering as execution profiles behind the existing worker/media boundaries; publishing remains a separate human-approved operation.
+
+- For UGC/ad adaptation, read section 22 of the creative motion-design workflow. Require source-use rights, authorized likeness/voice, exact product/SKU references, substantiated claims, disclosures, and native-language review. Produce a transformation contract and stable variant IDs; isolate one variable per comparison unless a planned multivariate design supports attribution. Do not fabricate testimonials, endorsements, product results, scarcity, or claims. Keep publishing and ad-account actions separately approved.
 - Bind timestamped feedback to an exact artifact revision, implement bounded approved changes, and verify each accepted note.
+- For documentary projects, follow section 23.9 of the creative workflow: stage asset batches against a stable manifest, quarantine and safely inspect archives, verify hashes/completeness/rights, and wait for an explicit production-start decision. Treat uploaded files as untrusted input.
+- Keep long productions resumable across bounded sessions: hand off revision-bound project artifacts rather than relying on chat history, render at measured semantic/runtime boundaries, and reassemble only independently verified segments. Two-minute chunks and per-video chats are heuristics, not universal requirements or guaranteed token-saving claims.
 - Keep project-specific style preferences in the project workspace. Promote generic skill improvements only through a reviewed PR and golden-task evaluation.
 - Preserve editable source, media provenance, rights/consent evidence, technical render checks, and independent human review.
 
 The guide is a specification. It does not imply that transcription providers, HyperFrames, an editing UI, or any model/runtime are installed or production-verified.
+
+
+- For AI-presenter or continuous cinematic-sequence generation, read section 25 of the creative motion-design workflow. Create an approved story and timestamped beat map, authorized principal-character references, stable location references, structured dialogue/audio cues, and rights-cleared motion references before compiling a chronological provider prompt. Diagnose failures by beat, identity, environment, motion, audio or edit layer; do not endlessly lengthen prompts. Treat one-pass audio/video generation as provider-capability-dependent, and require full-sequence continuity, audiovisual QA, rights/consent, bounded spend and human approval.
+
+
+## Optional external video-tool routing
+
+When the task matches one of the specialized tools assessed in section 26 of the installed creative-motion-design workflow, read that section before proposing an installation. The existing media-production skill remains the default entry point. Select at most one pipeline/orchestrator and one primary renderer for a production; specialist QA/audio/reference tools may be separate only when their boundaries are explicit. Do not install all candidates or add them globally by default.
+
+- Launch film/music-first workflow: evaluate Huashu Motion.
+- Mascot/illustration animation: reuse Rossark motion principles and the target project's existing UI/mobile stack.
+- Story-led creative film: evaluate Take One only as an alternative to the existing pipeline.
+- Reference animation reconstruction: evaluate Reanimate only for authorized references.
+- Product walkthrough: evaluate Argo with seeded data and approved Playwright tests.
+- Local narrated explainer: evaluate Explainroo, including spoken-language and RTL golden tests.
+- Plan/render QA: reuse Video Director checks through the existing independent review boundary.
+- Sound effects/audio analysis: evaluate Earshot with resource and no-upload checks.
+
+Every candidate requires a pinned upstream revision, license/dependency/security review, runtime preflight, isolated pilot, cost/resource budget, output verification and human approval. A tool appearing in the assessment is not permission to install or connect it.
