@@ -1,3 +1,10 @@
+## Unreleased — documentary asset intake and recoverable production
+
+- Extended the existing narration-led Media Production workflow with staged batch intake, stable asset manifests, archive safety checks, hash-based deduplication, rights/completeness gates, and explicit production-start control.
+- Added revision-bound session handoffs and independently verified segment/checkpoint/reassembly requirements; two-minute segments and fresh chats are documented as optional heuristics, not universal limits or guaranteed savings.
+- Added planned NPV-7/NPV-8 acceptance work for secure asset intake and resumable segmented rendering. Updated the existing `media-production` skill routing.
+- Reused the existing Media Production pack, project media workspace, FFmpeg/EDL, evidence, and approval boundaries. Documentation and skill-routing only; no runtime, dependency, provider, skill installation, or local Brain setup was implemented or tested.
+
 ## Unreleased — External agent-video skill and runtime assessment
 
 - Assessed eight upstream skills/tools for launch films, mascot animation, creative shorts, reference-motion reconstruction, Playwright product demos, local explainers, video QA and sound design.
