@@ -1,3 +1,10 @@
+## Unreleased — External agent-video skill and runtime assessment
+
+- Assessed eight upstream skills/tools for launch films, mascot animation, creative shorts, reference-motion reconstruction, Playwright product demos, local explainers, video QA and sound design.
+- Recorded verified repository license/runtime/language boundaries, capability routing, privacy/security controls, staged adoption gates and future compatibility-manifest/adapter work in the canonical Media Production workflow.
+- Mapped educational Shorts topic research to existing media-shorts, Personal Visibility and YouTube production owners; treated niche/earnings/duration claims as hypotheses requiring current source and platform-policy checks.
+- Reused the existing Media Production skill and pipeline, Video Editing/EDL, Playwright, FFmpeg, Python, mobile and provider-routing capabilities. No third-party skill, package, MCP server, renderer, provider, account, credential or language runtime was installed or enabled. All EXT milestones remain planned.
+
 ## Unreleased — narration-locked illustrated explainer workflow
 
 - Extended the existing narration-led production specification with a specialized 2D/2.5D illustrated explainer profile: source-backed topic/script approval, immutable narration revisions, word/segment timing provenance, semantic cue maps, reusable character/style grammar, scene manifests, pre-render contact-sheet QA, and complete-sequence audiovisual verification.
