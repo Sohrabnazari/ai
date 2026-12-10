@@ -308,3 +308,4 @@
 - Added staged analysis/storyboard/sample/full-render cost gates, cache invalidation rules, and MMD-12–MMD-14 future acceptance work.
 - Reused the existing Media Production, Video Editing, decision-consensus, Review Loop, provider-routing, Engineering OS, and media execution boundaries. No new language, renderer, orchestrator, skill registry, external skill, model provider, MCP server, or account integration was added.
 - Documentation only. No external tools were installed; no provider generation, live footage pilot, runtime integration, or production benchmark was performed.
+- Added the supplied style-cloning workflow details: adaptive temporal sampling, format-aware style reuse, automatic/manual template selection, single-segment capture, and optional yt-dlp/Deepgram evaluation boundaries. No new language or mandatory dependency; all MMD-15–MMD-19 runtime work remains planned.
