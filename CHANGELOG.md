@@ -1,3 +1,9 @@
+## Unreleased — frame-level reference profiling for stylized animation
+
+- Extended the existing Media Production workflow with reproducible frame coverage, contact-sheet inspection, camera/cut/motion and image-treatment measurements, calibration against manually reviewed samples, and explicit limits for phase correlation and optical flow.
+- Added an optional hybrid 2D-character/3D-world construction profile and isolated specialist analysis/implementation guidance; recorded MMD-15 as planned acceptance work.
+- Reused the existing media-production skill, media runtime, renderer assessments, worktree ownership, and evidence contracts. No new language, renderer, dependency, external skill, MCP server, or runtime was installed; implementation and real-media validation remain future work.
+
 ## Unreleased — Media production motion-graphics library and bounded rendering
 
 - Extended the existing creative motion-design workflow with a project-scoped editable graphics-library contract, reference reconstruction and measurement, bounded human-directed design variants, transcript-to-graphic semantic mapping, governed skill consolidation, measured render optimization, and local/ephemeral/dedicated execution profiles.
