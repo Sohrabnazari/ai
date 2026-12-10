@@ -886,3 +886,99 @@ Record defect timestamps, prompt/reference revisions, retry count, cost and outc
 | GENVID-5 | Provider capability and supervised sequence pilot | Current capability matrix, bounded cost/retries, rights-cleared samples and independent audiovisual QA | Planned |
 
 Reuse the existing Media Production pack, media-production skill, Video Editing EDL, provider routing, media execution boundary and approval/evidence contracts. Do not add a separate agent team, provider integration, renderer, programming language, MCP server or account connection for this workflow. All GENVID work remains planned until schema tests, provider evidence and a supervised pilot pass.
+
+## 24. Multi-reference creator-style profiling and reusable style sheets
+
+This section adds the capability demonstrated by workflows that analyze several short-form reference videos, consolidate recurring editing rules, approve a reusable style sheet once, and apply that profile to later original productions. It extends the existing reference-style, frame-profiler, style-profile, EDL, motion-library, and renderer contracts. It does not introduce another skill registry, style database, renderer, or orchestration runtime.
+
+### 24.1 Reference set and sampling strategy
+
+- Accept approximately five representative reels as a practical starting point. Five is a sampling heuristic, not a hard minimum or proof of representativeness. Permit fewer authorized examples and request more when the style is inconsistent or references cover different formats.
+- Record each reference's source, owner/authorization, permitted use, content hash, duration, dimensions, actual/variable frame rate, audio presence, language, and known editing context.
+- Prefer references from the same creator, series, platform format, and production period. Flag references that appear to belong to another campaign or visual identity instead of silently averaging them.
+- Use adaptive coarse-to-fine sampling: initial temporal coverage across every reference, then denser sampling around cuts, caption changes, graphic entrances/exits, camera changes, audio accents, and detected events. Record exact timestamps and inspected coverage; one frame per second is not sufficient for every fast-motion task.
+- Reuse the isolated FFmpeg/ffprobe workbench for probing, extraction, contact sheets, and audio separation. OCR, visual-language interpretation, cut detection, optical flow, and audio analysis are optional adapters; report confidence and failure modes.
+- Prefer user-supplied local files or an approved rights-compliant ingestion path. Never bypass platform access controls or use an unreviewed downloader. Treat media and embedded metadata as untrusted input.
+
+### 24.2 Evidence-backed style extraction
+
+Create timestamped observations for each reference before synthesizing a shared profile. Measure or estimate:
+
+- **Editing rhythm:** cut timestamps, shot-duration distribution, cuts per minute, pauses, speed changes, and pacing around semantic beats.
+- **Typography and captions:** font-family candidates (not unsupported claims of exact identity), weight, size relative to frame height, line count, word highlighting, stroke/shadow, alignment, safe-area placement, and entrance/exit behavior.
+- **Visual system:** sampled palette with confidence, background/surface treatment, contrast, shapes, borders, graphic density, layout/grid, and recurring visual hierarchy.
+- **Motion grammar:** zoom/pan direction and magnitude, easing, entrance/exit patterns, transition duration, motion blur, tracking/anchoring, and synchronization with spoken emphasis.
+- **Composition and camera:** shot scale, subject position, headroom, reframing, camera movement, overlays, split screens, and foreground/background treatment.
+- **Audio treatment:** speech/music/SFX relationships, accent placement, loudness transitions, ducking, silence, and synchronization with visual events.
+- **Recurring patterns:** broad production techniques supported by multiple timestamps. Do not reproduce logos, watermarks, exact graphic assets, scripts, footage, likenesses, or distinctive protected expression.
+
+Mark every observation as measured, inferred, or unknown. Include reference ID, timestamp(s), confidence, and reviewer corrections. A raster frame rarely proves exact font identity, effect settings, keyframe curves, or editing software; retain candidates and uncertainty rather than inventing precision.
+
+### 24.3 Cross-reference synthesis and conflict handling
+
+Produce three layers:
+
+1. **Shared style grammar:** recurring characteristics supported by multiple references, with frequency/range and evidence.
+2. **Variant rules:** intentional differences by topic, format, scene type, emotional intensity, or platform. Preserve these as selectable variants rather than averaging them away.
+3. **Uncertain/outlier observations:** one-off effects, ambiguous measurements, contradictory references, and weakly supported guesses. Keep them out of the default profile until reviewed.
+
+Use transparent evidence-weighted synthesis. Do not let one visually striking reel dominate. Where references conflict, show alternatives and ask for a human decision; never silently decide which contradictory style is canonical.
+
+### 24.4 Reusable style-sheet contract
+
+Extend the existing project-scoped style-profile contract rather than creating a parallel format. Include:
+
+- Stable profile ID, semantic name, schema version, revision, status (draft, approved, superseded, archived), and timestamps.
+- Reference manifest with hashes, rights/consent state, provenance, source IDs, and analyzed timestamp ranges.
+- Shared design tokens: palette, typography candidates, spacing/grid, scale units, safe areas, graphic primitives, and caption rules.
+- Editing grammar: shot-duration and cut-density ranges, transition/easing vocabulary, zoom/movement envelopes, emphasis rules, and audio/visual synchronization conventions.
+- Variant profiles and applicability constraints for aspect ratio, platform, duration, content category, and language.
+- Observation-level evidence links, confidence, uncertainty, and reviewer decisions.
+- Renderer/tool compatibility, required fonts/assets, known limitations, golden preview frames, and change history.
+
+Keep approved profiles in the target project's private media workspace. The generic Brain/AI repository may contain only schemas, synthetic examples, and sanitized guidance. Do not commit learned creator profiles, private reference media, hashes exposing private assets, client brand tokens, or proprietary fonts/assets to the public template.
+
+### 24.5 Approval and repeat production
+
+1. Analyze the reference set and show contact sheets, per-reference observations, cross-reference synthesis, and the proposed style sheet.
+2. Produce a short original-content proof render using the existing renderer and new assets. Compare representative frames and timing against approved observations.
+3. Collect human corrections and resolve conflicts. Approval binds to the exact profile revision/hash and reference manifest.
+4. Promote the approved profile to project-local reusable status. Future jobs explicitly select profile ID and revision; they must not silently use the latest profile.
+5. Adapt the profile to the new approved script/storyboard, brand assets, target format, and semantic timing. Reuse broad grammar, not reference content or exact shot sequences.
+6. Generate a low-cost sample, inspect it independently, and only then proceed to a full render within approved cost/time/retry budgets.
+7. Record profile revision, production brief, EDL, renderer/tool versions, output hashes, QA findings, and approval with each production artifact.
+
+Profile changes create a new revision. Never rewrite an approved profile in place or automatically learn from a render without review. A failed or rejected revision must not alter prior approved productions.
+
+### 24.6 Third-party skill and application assessment
+
+The following projects are research candidates, not installed dependencies:
+
+| Candidate | Verified repository characteristics | Decision for this template |
+|---|---|---|
+| [claude-copy-style](https://github.com/jasonc00person/claude-copy-style) | MIT-licensed repository; local Node.js/FFmpeg workflow; optional yt-dlp ingestion; HyperFrames sample rendering; documented style card and short proof render. Its README explicitly excludes applying the style to existing footage and persistent preset reuse. | Reuse workflow ideas. Do not vendor or install a second skill; existing Media Production and Video Editing skills own this capability. Review scripts and downloader separately before local adoption. |
+| [nexu-io/openmotion](https://github.com/nexu-io/openmotion) | Apache-2.0 repository; editable HTML motion projects, Motion.md, Studio timeline, and an agent skill. Its current installation guide defaults to hosted Streamable HTTP MCP with OAuth 2.1 and says not to install a local runtime for that cloud path. | Keep as an optional full-studio integration candidate. Do not connect its hosted MCP or send reference videos/assets until endpoint, data transfer, retention/residency, OAuth scopes, and account/cost implications are explicitly approved. Assess self-hosted operation separately. |
+
+Do not run unpinned npx installers or copy third-party skills into a global skills directory. Before adoption, pin a reviewed release/commit, inspect scripts and transitive dependencies, check license/NOTICE and model/asset terms, run in a disposable isolated workspace, record network destinations and file writes, and perform a representative smoke test. Keep accepted adapters behind existing Media Production and AI Coding Hub boundaries. Avoid duplicate renderers or MCP tools.
+
+The inspected OpenMotion README advertises English, Chinese, and Japanese documentation and a broader agent wall; its install guide lists UI language codes zh, en, ja, ko, fr, es, and pt. Neither claim establishes Persian/Arabic caption or generated-video quality. The Copy Video Style README does not publish a formal language compatibility matrix. Spoken-language, transcription, OCR, and UI localization are separate capabilities.
+
+### 24.7 Language and implementation compatibility
+
+No new programming language is required. Reuse Node.js/TypeScript/JavaScript for workflow orchestration, profile validation, timeline contracts, and adapters; HTML/CSS for composition; SVG for vector graphics; FFmpeg/ffprobe for media probing, extraction, transcoding, and verification; and Python only for optional analysis utilities.
+
+Keep programming-language support distinct from spoken-language support. For Persian/Arabic and mixed RTL/LTR output, test shaping, bidi ordering, punctuation, numerals, mixed-script text, font glyph coverage, caption reading speed, and safe-area placement in rendered frames. Require native-speaker review and golden fixtures. For all other target languages, use the same language-specific golden-task approach; never infer support from README language or general model vision capability.
+
+### 24.8 Implementation milestones and acceptance criteria
+
+| ID | Scope | Acceptance evidence | State |
+|---|---|---|---|
+| MMD-24 | Multi-reference profile schema/fixtures and deterministic evidence links | Valid/invalid synthetic profile fixtures; stable IDs; hashes/revisions; rights metadata; no private media in fixtures | Planned |
+| MMD-25 | Multi-reference sampling and synthesis workflow | Synthetic multi-reel fixture with cut/typography/motion/audio observations, conflict handling, coverage report, and confidence | Planned |
+| MMD-26 | Approval and project-local profile reuse | Revision-bound approval, immutable prior revisions, explicit profile selection, and rollback tests | Planned |
+| MMD-27 | Independent style-conformance evaluation | Golden reference/target pairs, timestamped visual comparison, human rubric, measurable thresholds, and regression report | Planned |
+| MMD-28 | Optional OpenMotion/Copy Video Style compatibility pilot | Pinned source, license/security/privacy review, isolated smoke test, supported-agent matrix, data-flow review, and explicit go/no-go decision | Planned |
+
+Implementation order: reconcile the existing profile schema and MMD roadmap; add synthetic contracts and validation; implement multi-reference analysis using the existing media workbench; implement project-local profile persistence and revision-bound approval; add independent golden-task evaluation; only then decide whether an external adapter provides enough measured benefit to justify integration.
+
+**Current status:** specification and skill-routing extension only. No external skill, MCP server, package, account, credential, hosted endpoint, or video renderer was installed or connected. No real reference reels were analyzed. MMD-24–MMD-28 remain planned until acceptance evidence exists.
