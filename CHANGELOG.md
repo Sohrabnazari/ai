@@ -1,3 +1,9 @@
+## Unreleased — narration-led prompt-to-video production
+
+- Extended the existing Media Production workflow with a staged concept/script/storyboard/audio/scene-generation/assembly/verification contract, reusable original style archetypes, scene continuity, revision-bound prompts, audio-led timing, and bounded cost/quality gates.
+- Reused the existing Media Production pack, media-production skill, ElevenCreative integration specification, transcript/EDL workflow, and FFmpeg execution boundaries. No new skill, language runtime, renderer, provider, MCP server, package, account, or credential was installed.
+- Defined NPV-1–NPV-6 as future schema, prompt/style profile, timing adapter, generation gate, QA, and supervised pilot work. Runtime implementation and end-to-end production remain unverified.
+
 ## Unreleased — frame-level reference profiling for stylized animation
 
 - Extended the existing Media Production workflow with reproducible frame coverage, contact-sheet inspection, camera/cut/motion and image-treatment measurements, calibration against manually reviewed samples, and explicit limits for phase correlation and optical flow.
