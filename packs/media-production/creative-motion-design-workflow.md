@@ -594,3 +594,91 @@ These are additive refinements to the existing MMD roadmap. They remain **planne
 | MMD-19 | Transcription/retrieval adapter evaluation | Provider language/privacy/cost matrix; yt-dlp personal-use boundary; isolated retrieval tests; no mandatory dependency | Planned |
 
 Do not build a browser extension, install a downloader/transcription package, add a schema, or add a new runtime before the smallest supervised pilot demonstrates a concrete gap in the current contracts.
+
+
+## 22. Reference-driven UGC and advertising creative adaptation
+
+This workflow adapts an authorized reference into a controlled set of original advertising creatives. It is not a permission bypass, a testimonial generator, or a method for copying another creator's protected expression. The reference may inform high-level format structure (for example: hook, demonstration, objection, proof, offer, and call to action); footage, scripts, distinctive creative elements, identity, voice, trademarks, and product claims require their own rights and factuality checks.
+
+### 22.1 Inputs and immutable source record
+
+Require a production brief containing:
+- Source video, source hash, duration, dimensions, frame rate, audio tracks, inspection coverage, and the exact permitted use.
+- Rights/consent records for footage, music, voice, likeness, location, logos, and product assets. Public availability or high view counts do not establish reuse rights.
+- The intended product, approved product imagery/packaging, supported product facts, target audience, market, offer, destination, and campaign objective.
+- Approved script/claims, mandatory disclosures, prohibited claims, platform format, language, budget, and human approver.
+- Optional authorized character reference sheets and permitted transformation boundaries.
+
+Keep the source immutable. Store derived assets, prompts, generation parameters, outputs, and approvals in the target project's media workspace. Record provider/model/version and actual credit or spend evidence per generation; never put credentials or private assets in this repository.
+
+### 22.2 Analyze before adapting
+
+1. Inspect the complete source within the provider's supported duration and format limits; do not assume the transcript's reported 4–30 second limit applies to other providers.
+2. Segment the video into hook, context, demonstration, reaction, objection handling, evidence, offer, and call to action where present. Record timestamps, framing, shot changes, spoken claims, captions, product visibility, and audio characteristics.
+3. Separate observable structure from inferred persuasion intent. Record uncertainty and inspection coverage.
+4. Identify which elements are reusable as abstract format conventions and which are protected or identity-specific. Do not reproduce the original creator's exact script, distinctive performance, voice, face, branding, or footage without authorization.
+5. Reject references whose source quality, rights, product relevance, claim substantiation, or technical compatibility is insufficient. Prefer clean, well-lit, simple footage when the selected transformation provider is sensitive to cuts, occlusion, motion, or poor lighting.
+
+### 22.3 Transformation contract
+
+Represent each adaptation as an explicit change set against a fixed source and approved brief:
+
+| Dimension | Required contract |
+|---|---|
+| Presenter/person | Original, synthetic, or licensed identity; consent/authorization; reference asset revision; permitted appearance and voice changes |
+| Product | Exact approved SKU/variant, packaging reference, visible product attributes, and substantiated claims; spoken copy and visuals must agree |
+| Environment | Target setting, lighting, geometry, background constraints, and any misleading-context risk |
+| Language/market | Target locale, native-reviewed script, units/currency, cultural adaptation, caption and RTL requirements, and market-specific disclosures |
+| Offer/CTA | Approved price, availability, discount, destination and validity period; never invent scarcity or urgency |
+| Format | Duration, aspect ratio, resolution, FPS, safe areas, captions, audio, platform and provider constraints |
+
+Before generation, produce a previewable transformation plan. Show the proposed character and product references when identity or product appearance changes. Human approval is required for new likeness use, material script/claim changes, paid generation beyond the approved budget, and external publication.
+
+### 22.4 Controlled creative experiments
+
+Use a versioned experiment matrix. Change one independent variable per comparison when the objective is to attribute performance:
+
+- Presenter test: hold product, script, environment, offer, audience, placement and spend conditions constant.
+- Environment test: hold presenter, product and script constant.
+- Product test: only when comparing genuinely interchangeable, approved products; update the script and claims as required and do not pretend this isolates a single visual variable if the spoken content also changes.
+- Localization test: treat translation and cultural adaptation as a market-level treatment, not a cosmetic language swap.
+- Hook or CTA test: change only the selected segment while preserving the remainder.
+
+A full factorial or multivariate design is allowed when explicitly planned, sufficiently sampled, and analyzed with an appropriate method; do not claim one-variable attribution for a multi-variable change. Assign stable variant IDs, preserve the complete input/configuration snapshot, randomize or balance delivery where the platform allows, and record audience, placement, spend, impressions, conversions, attribution window, and measurement limitations.
+
+Do not choose a winner from views or likes alone. Select metrics from the campaign objective (for example qualified conversion rate, cost per acquisition, retention, or revenue), define minimum sample and stopping rules before launch, and account for platform delivery bias and uncertainty. Store campaign analytics only in the owning project/system; the generic repository contains schemas and synthetic fixtures, never client or account data.
+
+### 22.5 Advertising integrity, identity and localization gates
+
+- Never fabricate a real person's endorsement, testimonial, experience, or product use. Synthetic presenters must not be presented as real customers.
+- Obtain documented authorization for real-person likeness and voice transformations. Do not imitate a creator or public figure to imply endorsement.
+- Substantiate objective, comparative, health, safety, cosmetic, environmental, and performance claims before use. A claim appearing in a source video or product package is not proof. For example, claims such as "works after one use", "non-toxic", or "enamel safe" require evidence appropriate to the exact product and market.
+- Keep claims, demonstrations, packaging, subtitles, and spoken copy consistent. Never add unsupported before/after results, fabricated evidence, fake scarcity, or misleading discounts.
+- Preserve legally required disclosures and platform synthetic-media labels. Human legal/compliance review is required when the applicable policy or jurisdiction is uncertain.
+- For each target language, use a qualified native reviewer for meaning, idiom, pronunciation, subtitles, timing, typography, and market-specific claims. For Persian/Arabic and mixed RTL/LTR layouts, verify bidi ordering, shaping, digits, punctuation, and font glyph coverage in the rendered output.
+- Verify music, footage, fonts, product imagery, and generated output rights independently. Provider output rights do not grant rights to the input reference.
+
+### 22.6 Generation, review and delivery evidence
+
+Run a low-cost sample before generating a batch. Validate:
+- Source-to-output transformation traceability and approved change set.
+- Presenter identity consistency and authorization.
+- Product/SKU/packaging fidelity and spoken/visual claim consistency.
+- Temporal continuity, lip-sync where applicable, hands/teeth/product interactions, text legibility, lighting, background artifacts and audio quality.
+- Captions, language/RTL layout, disclosures, platform safe areas, duration and technical media metadata.
+- Actual provider credits/spend, retries, failures, cancellation, and output hashes.
+
+The independent reviewer must not be the sole builder. Record findings against exact timestamps and output revisions. Reject or regenerate only within the approved retry/cost cap. Preserve failed outputs when needed for audit, but do not publish them. Final delivery includes the approved media, source/asset provenance, script and claim evidence, variant matrix, QA report, actual cost, and human approval. Publishing and ad-account actions remain separate, explicitly authorized operations.
+
+### 22.7 Future implementation work
+
+| Work item | Scope | Acceptance evidence | State |
+|---|---|---|---|
+| MMD-15 | UGC/adaptation brief and transformation contract | Backward-compatible schema/fixtures for source rights, dimensions, claims, locale, product, presenter and change set | Planned |
+| MMD-16 | Controlled creative variant and experiment record | Synthetic fixtures proving stable variant identity, one-variable comparisons, multi-variable caveats, metrics and stopping rules | Planned |
+| MMD-17 | Advertising integrity and localization review | Claim/endorsement/disclosure gates, authorized-likeness fixtures, native-language and RTL golden tasks | Planned |
+| MMD-18 | Provider adapter preflight and supervised pilot | Current provider capability/terms review, duration/format tests, cost evidence, quality review and rollback | Planned |
+
+Implementation sequence: extend the existing production brief/evidence contract only where fields are missing; add schemas and synthetic fixtures; validate rights, claims, and experiment invariants before provider integration; reuse the current media execution boundary; then run a human-supervised pilot with rights-cleared assets. Do not install a provider MCP or third-party skill merely because a video demonstrates it. A provider adapter is eligible only after source, license/terms, privacy, security, language, quality, cost, and failure-mode review.
+
+Rollback restores the last approved brief, script, asset set, and media profile. Never overwrite source footage or approved outputs during experimentation.
