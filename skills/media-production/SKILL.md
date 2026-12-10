@@ -64,6 +64,8 @@ For spoken-word videos, explainers, product demos, and technical education, also
 
 - For UGC/ad adaptation, read section 22 of the creative motion-design workflow. Require source-use rights, authorized likeness/voice, exact product/SKU references, substantiated claims, disclosures, and native-language review. Produce a transformation contract and stable variant IDs; isolate one variable per comparison unless a planned multivariate design supports attribution. Do not fabricate testimonials, endorsements, product results, scarcity, or claims. Keep publishing and ad-account actions separately approved.
 - Bind timestamped feedback to an exact artifact revision, implement bounded approved changes, and verify each accepted note.
+- For documentary projects, follow section 23.9 of the creative workflow: stage asset batches against a stable manifest, quarantine and safely inspect archives, verify hashes/completeness/rights, and wait for an explicit production-start decision. Treat uploaded files as untrusted input.
+- Keep long productions resumable across bounded sessions: hand off revision-bound project artifacts rather than relying on chat history, render at measured semantic/runtime boundaries, and reassemble only independently verified segments. Two-minute chunks and per-video chats are heuristics, not universal requirements or guaranteed token-saving claims.
 - Keep project-specific style preferences in the project workspace. Promote generic skill improvements only through a reviewed PR and golden-task evaluation.
 - Preserve editable source, media provenance, rights/consent evidence, technical render checks, and independent human review.
 
