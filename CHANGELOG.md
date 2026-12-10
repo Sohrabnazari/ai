@@ -1,3 +1,9 @@
+## Unreleased — supervised native NLE project editing specification
+
+- Added a provider-neutral native NLE adapter and round-trip workflow to the existing Media Production pack, covering source inventory, transcript/screen-recording synchronization, EDL projection, safe project revisions, generated assets, human correction capture, skill calibration and independent export verification.
+- Registered the guide in the Media Production pack and routed the existing skill to it; pack version is now 0.1.3.
+- CapCut support remains unimplemented pending a lawful, versioned and tested project-format/API path. No NLE, MCP server, third-party skill, package, account, credential or local Brain configuration was installed.
+
 ## Unreleased — H1 Hub control plane, built ahead of the H0 gate
 
 - Added `hub/`: TypeScript (Node 22, Fastify 5, PostgreSQL 16, Zod 4, Jest 30, Biome 2) control-plane service with checksummed migrations, append-only audit enforced by triggers, project-scoped authorization, Idempotency-Key handling, row-locked task transitions driven by `registry/task-state-machine.json`, backup and restore scripts, and its own CI workflow.
