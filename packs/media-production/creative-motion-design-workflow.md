@@ -811,6 +811,44 @@ Extend NPV-1, NPV-3, and NPV-5 rather than adding a second runtime:
 These are planned acceptance requirements. No word-aligner, cartoon renderer, animation rig, TTS provider, or new language runtime is installed or claimed as implemented.
 
 
+### 23.9 Documentary asset intake, isolated production sessions, and recoverable segments
+
+This operational profile captures the documentary tutorial's useful production controls without treating its specific chat UI, ZIP workflow, session-saving percentage, or two-minute duration as universal platform behavior.
+
+**Asset intake must be staged and auditable:**
+
+1. Create a project-local intake manifest before collecting media. Give every required item a stable logical asset ID, scene/claim association, expected media type, descriptive filename, source URL or origin, creator/rights status, and whether it is required or optional.
+2. Accept uploads in bounded batches when the provider limits attachments. Each batch records a batch ID, expected item count, received filenames, byte sizes, SHA-256 hashes, and ingest timestamp. A batch is not complete merely because the upload request succeeded.
+3. Treat ZIP and other archives as untrusted. Extract only in a quarantined project workspace after rejecting absolute paths, traversal, symlinks/hardlinks, duplicate destinations, excessive member counts, decompression bombs, and files outside configured size/type limits. Never execute archive contents.
+4. Match files by stable asset ID or an explicit manifest mapping; filenames are helpful labels, not the sole identity mechanism. Detect duplicates by content hash, preserve original bytes, and record any conversion as a derived artifact.
+5. Keep intake and production as separate states. While batches are arriving, inventory and validate only; do not begin an expensive render until the operator explicitly starts production and all required assets are present or waived. Missing/ambiguous assets block only the dependent scenes where possible.
+6. Keep unknown rights, consent, provenance, or factual status visible. A downloaded image is not automatically licensed for reuse, and generated/illustrative imagery must not be presented as historical evidence.
+
+**Session and context boundaries:**
+
+- Use one bounded production task/session per deliverable when that reduces unrelated history and makes recovery easier. Do not promise a fixed token or subscription saving.
+- Durable state belongs in project artifacts, not chat history: approved brief, research claim ledger, script/audio revisions, asset manifest, scene manifest, style profile, EDL, decisions, checkpoints, and evidence.
+- A fresh session must receive a compact, revision-bound handoff that points to those artifacts and states current stage, completed work, blockers, next action, budget, and approval status. Never require re-uploading unchanged source assets when the project workspace already contains verified copies.
+- Session reset or context compaction must not erase approvals, source provenance, unresolved findings, or the exact artifact revisions being used.
+
+**Segmented production and recovery:**
+
+- Split long narration/render jobs at semantic scene or provider/runtime boundaries. Two minutes may be a starting heuristic for a constrained session, not a hard limit; select segment duration from measured runtime limits, memory, output-size constraints, and recovery cost.
+- Each segment has a stable ID, source time range, script/audio hash, scene IDs, input fingerprint, renderer/provider version, output hash, status, and independent technical/visual/audio QA.
+- Resume only from a validated checkpoint whose complete input fingerprint still matches. If script, narration, source assets, alignment, style profile, prompts, or render settings change, invalidate only dependent segments and downstream assembly artifacts.
+- Assemble approved segments deterministically. Verify ordering, frame-rate/timebase compatibility, audio continuity, boundary gaps/overlaps, loudness, total duration, and final synchronization; inspect the assembled sequence, not only individual clips.
+- Preserve partial outputs and logs on failure. Retries are bounded and idempotent; never overwrite the last approved render. A segment failure must not force regeneration of unrelated verified segments.
+
+#### Additional acceptance work
+
+| Work item | Scope | Acceptance evidence | State |
+|---|---|---|---|
+| NPV-7 | Staged, secure batch asset intake and completeness tracking | Archive traversal/symlink/bomb fixtures; hash/dedup tests; manifest-to-scene coverage; missing/duplicate/unknown-rights cases; explicit production-start gate | Planned |
+| NPV-8 | Resumable segmented rendering and deterministic reassembly | Stable segment IDs/fingerprints; stale-input invalidation; crash/resume fixtures; boundary sync/loudness/duration tests; preservation of last approved output | Planned |
+
+These requirements extend the existing NPV workflow and media workspace. They do not justify another chat orchestrator, project database, asset library, renderer, or provider integration.
+
+
 ## 24. Multi-reference creator-style profiling and reusable style sheets
 
 This section adds the capability demonstrated by workflows that analyze several short-form reference videos, consolidate recurring editing rules, approve a reusable style sheet once, and apply that profile to later original productions. It extends the existing reference-style, frame-profiler, style-profile, EDL, motion-library, and renderer contracts. It does not introduce another skill registry, style database, renderer, or orchestration runtime.
