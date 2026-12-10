@@ -1,3 +1,8 @@
+## Unreleased — outcome briefs, SOP selection and evidence-first verification
+
+- Extend the registered `prompt-contract` skill with outcome-brief versus deterministic-SOP selection, an optional seven-part brief for consequential work, binary verification with evidence, fresh-context review, and task-scoped effort/context guidance.
+- Update the AI-native practices crosswalk to map the Boris Cherny prompting transcript to existing prompt, review, context and routing owners. No new skill, runtime, provider, programming language or external dependency is introduced.
+
 ## Unreleased — H1 Hub control plane, built ahead of the H0 gate
 
 - Added `hub/`: TypeScript (Node 22, Fastify 5, PostgreSQL 16, Zod 4, Jest 30, Biome 2) control-plane service with checksummed migrations, append-only audit enforced by triggers, project-scoped authorization, Idempotency-Key handling, row-locked task transitions driven by `registry/task-state-machine.json`, backup and restore scripts, and its own CI workflow.
