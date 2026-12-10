@@ -1,3 +1,8 @@
+## Unreleased — Media production motion-graphics library and bounded rendering
+
+- Extended the existing creative motion-design workflow with a project-scoped editable graphics-library contract, reference reconstruction and measurement, bounded human-directed design variants, transcript-to-graphic semantic mapping, governed skill consolidation, measured render optimization, and local/ephemeral/dedicated execution profiles.
+- Extended the existing media-production skill routing. Runtime implementation remains planned; no renderer, provider, external skill, cloud account, or publishing integration was installed.
+
 ## Unreleased — H1 Hub control plane, built ahead of the H0 gate
 
 - Added `hub/`: TypeScript (Node 22, Fastify 5, PostgreSQL 16, Zod 4, Jest 30, Biome 2) control-plane service with checksummed migrations, append-only audit enforced by triggers, project-scoped authorization, Idempotency-Key handling, row-locked task transitions driven by `registry/task-state-machine.json`, backup and restore scripts, and its own CI workflow.
