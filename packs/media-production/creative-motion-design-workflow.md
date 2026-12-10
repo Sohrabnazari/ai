@@ -786,7 +786,7 @@ Retries must be bounded and idempotent. Poll an existing asynchronous generation
 Extend the existing Media Production schemas, skill, registry, installer and execution boundaries only where a demonstrated field or contract is missing. Do not create a new orchestrator, task ledger, provider router, renderer framework, language runtime, or parallel skill registry. These phases are specifications, not implemented runtime features.
 
 
-## 24. AI-presenter and continuous cinematic-sequence workflow
+## 25. AI-presenter and continuous cinematic-sequence workflow
 
 This section captures a specific production pattern: create a believable presenter/character sequence in which the environment, additional characters, camera movement, dialogue and sound evolve as one coherent story. It complements section 23's narration-led scene pipeline and the existing reference-style workflow. It does not assume that any provider can reliably generate a fixed 30-second clip or synchronized audio in one pass.
 
