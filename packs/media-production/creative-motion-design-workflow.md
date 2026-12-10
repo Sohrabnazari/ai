@@ -673,10 +673,10 @@ The independent reviewer must not be the sole builder. Record findings against e
 
 | Work item | Scope | Acceptance evidence | State |
 |---|---|---|---|
-| MMD-15 | UGC/adaptation brief and transformation contract | Backward-compatible schema/fixtures for source rights, dimensions, claims, locale, product, presenter and change set | Planned |
-| MMD-16 | Controlled creative variant and experiment record | Synthetic fixtures proving stable variant identity, one-variable comparisons, multi-variable caveats, metrics and stopping rules | Planned |
-| MMD-17 | Advertising integrity and localization review | Claim/endorsement/disclosure gates, authorized-likeness fixtures, native-language and RTL golden tasks | Planned |
-| MMD-18 | Provider adapter preflight and supervised pilot | Current provider capability/terms review, duration/format tests, cost evidence, quality review and rollback | Planned |
+| MMD-20 | UGC/adaptation brief and transformation contract | Backward-compatible schema/fixtures for source rights, dimensions, claims, locale, product, presenter and change set | Planned |
+| MMD-21 | Controlled creative variant and experiment record | Synthetic fixtures proving stable variant identity, one-variable comparisons, multi-variable caveats, metrics and stopping rules | Planned |
+| MMD-22 | Advertising integrity and localization review | Claim/endorsement/disclosure gates, authorized-likeness fixtures, native-language and RTL golden tasks | Planned |
+| MMD-23 | Provider adapter preflight and supervised pilot | Current provider capability/terms review, duration/format tests, cost evidence, quality review and rollback | Planned |
 
 Implementation sequence: extend the existing production brief/evidence contract only where fields are missing; add schemas and synthetic fixtures; validate rights, claims, and experiment invariants before provider integration; reuse the current media execution boundary; then run a human-supervised pilot with rights-cleared assets. Do not install a provider MCP or third-party skill merely because a video demonstrates it. A provider adapter is eligible only after source, license/terms, privacy, security, language, quality, cost, and failure-mode review.
 
