@@ -56,3 +56,18 @@ For spoken-word videos, explainers, product demos, and technical education, also
 - Preserve editable source, media provenance, rights/consent evidence, technical render checks, and independent human review.
 
 The guide is a specification. It does not imply that transcription providers, HyperFrames, an editing UI, or any model/runtime are installed or production-verified.
+
+
+## Hosted creative-service MCP integration
+
+When a task requires generated narration, line replacement, dubbing, music, sound effects, or generated visual assets, read the installed pack's `elevencreative-mcp-integration.md` before selecting a provider.
+
+- Prefer the ElevenCreative creative-only hosted MCP endpoint; use the full ElevenLabs endpoint only when ElevenAgents tools are also required.
+- Treat connector setup as user-authorized OAuth, never as an automatic pack-install action. Do not copy credentials or workspace identity into project files.
+- Discover current tool schemas, model/locale support, permissions, and cost limits at runtime. Do not assume a vendor-wide capability list applies to every model or client connector.
+- Preserve script/audio revisions, timing, voice consent, asset rights, Flow/node provenance, output hashes, and spend evidence.
+- Poll active generation runs instead of starting duplicate paid generations. Keep retries bounded and classified.
+- For Persian or other target languages, verify the selected model/voice and require native-language audio and caption review; language availability is not a quality guarantee.
+- Use the existing EDL, media execution boundary, Engineering OS approvals, and independent Review Loop. Do not create another orchestrator or editor.
+
+The integration is a provider assessment and specification until OAuth, capability discovery, smoke tests, and a supervised rights-cleared pilot have passed.
