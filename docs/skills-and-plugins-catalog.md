@@ -131,4 +131,13 @@ The source analysis and implementation contract are in [outcome-first delivery a
 | `danyuchn/asd-ste100-skill` | Optional communication aid | MIT; ASD-STE100-inspired controlled language | Prefer pragmatic use for agent-facing instructions. Preserve exact technical terms and semantic qualifiers. |
 | WhisperFlow | Personal input tool only | External service; not an Agent Skill | No template dependency. Review privacy, retention, platform and pricing before use. |
 
+
+## Optional hosted creative MCP — ElevenLabs / ElevenCreative
+
+| Candidate | Decision | Scope | Adoption boundary |
+|---|---|---|---|
+| ElevenCreative hosted MCP | Recommended optional for voice/audio/video production | OAuth-connected remote MCP; speech, voices, transcription, dubbing, music, SFX, images, video and editable Flows | Prefer the creative-only endpoint. User must select the workspace, review OAuth scopes, and approve credit spend. Do not install automatically or store credentials in project files. |
+
+Use the provider-neutral [Media Production integration contract](../packs/media-production/elevencreative-mcp-integration.md). The full ElevenLabs MCP also exposes ElevenAgents management; do not connect both full and creative endpoints unless a verified use case requires it. The legacy local `elevenlabs/elevenlabs-mcp` repository is deprecated in favor of the hosted service. A connector connection is not a programming-language skill and does not require adding a language runtime.
+
 Do not install these candidates automatically. Check the upstream revision, source files, scripts, license, permissions, hooks, telemetry, token cost and provider compatibility before adoption. Do not install overlapping UI skills together without a representative-task evaluation.
