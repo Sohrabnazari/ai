@@ -32,6 +32,7 @@ The pack stages documentation and templates only. It does not install applicatio
 - [Ahriman pilot](pilot-brief.md)
 - [Creative motion-design and code-based video workflow](creative-motion-design-workflow.md)
 - [YouTube long-form content production workflow](youtube-long-form-production-workflow.md)
+- [Long-form video clipping and reference-style replication](long-form-video-clipping-and-reference-style-workflow.md)
 
 ## Safety
 - Verify licenses independently for application code, model weights, voices, fonts, footage, music, and generated assets.
