@@ -76,7 +76,7 @@ The transcription adapter must return normalized segments with:
 - Source-time offset, source hash and transcript revision.
 - Unintelligible/overlapping speech and uncertainty markers.
 
-Whisper is an optional local transcription candidate because the demonstrated workflow uses word timestamps and can run locally after model download. It is not a mandatory dependency. Compare it with available hosted or already-authorized transcription adapters using representative golden samples, language quality, word-timing drift, diarization needs, runtime, memory, hardware and license. Never silently replace a chosen provider.
+Whisper is an optional local transcription candidate because the demonstrated workflow uses word timestamps and can run locally after model download. It is not a mandatory dependency. The supplied subtitles do not identify or link the exact third-party clipping skill/repository shown in the demonstration, so that specific artifact cannot be audited or installed from this material alone. Compare it with available hosted or already-authorized transcription adapters using representative golden samples, language quality, word-timing drift, diarization needs, runtime, memory, hardware and license. Never silently replace a chosen provider.
 
 Do not present word-level timestamps as exact ground truth. Validate alignment on samples across the beginning, middle and end, including variable-frame-rate media and non-English speech.
 
@@ -279,7 +279,7 @@ Do not mark a phase complete from documentation, a schema fixture or a synthetic
 - Upload only the minimum media required by an explicitly authorized provider; disclose retention/residency limitations.
 - Require explicit voice/likeness consent for cloning or synthetic identity use.
 - Require rights checks for footage, music, SFX, fonts, logos, stock assets and reference materials.
-- Bound source duration, file size, CPU/GPU/memory, concurrency, retries, model calls, wall time and paid spend.
+- Bound source duration, file size, CPU/GPU/memory, concurrency, retries, model calls, wall time and paid spend. Do not repeat promotional claims that the workflow is free or has a fixed processing time: local transcription may avoid per-minute service credits but still consumes compute, storage and maintenance; model selection may consume an existing subscription allowance or paid API quota, and hosted tools may add charges. Treat video-demo timings and monthly savings as unverified benchmarks until measured on representative hardware and media.
 - Cache by source hash, transcript revision, model/version, EDL and profile version. Never reuse stale results after source or prompt changes.
 - Make each stage resumable and idempotent. Persist checkpoint metadata and artifact hashes, not raw credentials or secrets.
 - Cancellation must stop child processes, release temporary resources and preserve source media and prior approved outputs.
