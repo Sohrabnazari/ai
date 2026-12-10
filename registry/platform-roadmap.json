@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/platform-roadmap.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-10",
   "repository": "Sohrabnazari/ai",
   "scope_note": "Milestone counts describe delivery states, not effort or code-completion percentages. Phase 11 is Claude subscription orchestration; Phase 12 is the portable Claude Max machine kit. Contract/code delivery and live runtime evidence are reported separately. Phase 12 P8 adds local-private provider account entitlement discovery; real account identities and snapshots are excluded from this public repository.",
   "tracks": [
@@ -204,6 +204,7 @@
           "id": "H1",
           "title": "Control-plane API, identity, durable state, and audit",
           "state": "planned",
+          "evidence": "code built ahead of the H0 gate and merged in PR #349, #350, #351, #358, #359, #360; stays planned (unauthorized) until H0 evidence is reviewed",
           "depends_on": [
             "H0"
           ]
@@ -212,6 +213,7 @@
           "id": "H2",
           "title": "Persistent workspace and isolated worker runtime",
           "state": "planned",
+          "evidence": "code built ahead of the H0 gate and merged in PR #352; stays planned (unauthorized) until H0 evidence is reviewed",
           "depends_on": [
             "H1"
           ]
@@ -220,6 +222,7 @@
           "id": "H3",
           "title": "Model gateway and first provider adapter",
           "state": "planned",
+          "evidence": "code built ahead of the H0 gate and merged in PR #353; stays planned (unauthorized) until H0 evidence is reviewed",
           "depends_on": [
             "H2"
           ]
@@ -228,6 +231,7 @@
           "id": "H4",
           "title": "Orchestration, review, verification, and approvals",
           "state": "planned",
+          "evidence": "code built ahead of the H0 gate and merged in PR #354; stays planned (unauthorized) until H0 evidence is reviewed",
           "depends_on": [
             "H3",
             "E2",
@@ -239,6 +243,7 @@
           "id": "H5",
           "title": "Operator UI/CLI and observability",
           "state": "planned",
+          "evidence": "code built ahead of the H0 gate and merged in PR #355; stays planned (unauthorized) until H0 evidence is reviewed",
           "depends_on": [
             "H4"
           ]
@@ -247,6 +252,7 @@
           "id": "H6",
           "title": "Threat model, adversarial tests, recovery, and limited release",
           "state": "planned",
+          "evidence": "code built ahead of the H0 gate and merged in PR #356; stays planned (unauthorized) until H0 evidence is reviewed",
           "depends_on": [
             "H5"
           ]

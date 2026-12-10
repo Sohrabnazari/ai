@@ -45,5 +45,7 @@
   "csharp-engineering": "skills/csharp-engineering",
   "mobile-engineering": "skills/mobile-engineering",
   "data-ml-engineering": "skills/data-ml-engineering",
-  "devops-engineering": "skills/devops-engineering"
+  "devops-engineering": "skills/devops-engineering",
+  "prompt-contract": "skills/prompt-contract",
+  "decision-consensus": "skills/decision-consensus"
 }

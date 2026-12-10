@@ -17,7 +17,7 @@ All pull requests are merged: the template foundation, the six follow-on phases 
 | Remote hub architecture | 1 | Merged | #6 |
 | Global Brain | 8 | 4 merged, 3 in progress, 1 planned | B1–B3 active; B5–B8 offline contracts merged (#227) |
 | Engineering OS | 9 | 4 merged, 3 in progress, 2 planned | E1–E3 active; E4–E7 offline contracts merged (#225); E8–E9 planned |
-| Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 planned |
+| Remote hub runtime | 7 | 1 in progress, 6 planned | H0 protocol active; H1–H6 code built ahead and merged (#349–#360), still planned until H0 evidence is reviewed |
 
 ## Delivery dependency graph
 

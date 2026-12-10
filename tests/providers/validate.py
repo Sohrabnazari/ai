@@ -11,6 +11,16 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
 EXPECTED = {"claude", "codex", "cursor", "gemini", "grok"}
+# Always-loaded instruction files. Claude Code's memory docs advise under 200 lines per CLAUDE.md;
+# longer files cost context in every session and lower adherence. Move detail to path-scoped rules or skills.
+MAX_INSTRUCTION_LINES = 200
+INSTRUCTION_GLOBS = (
+    "CLAUDE.md",
+    "core/instructions/AGENTS.md",
+    "providers/*/instructions/*.md",
+    "packs/*/CLAUDE*.md",
+    ".claude/rules/**/*.md",
+)
 
 
 def fail(message: str) -> None:
@@ -64,6 +74,18 @@ def validate_manifest(path: Path) -> str:
     return provider_id
 
 
+def validate_instruction_sizes() -> int:
+    checked = 0
+    for pattern in INSTRUCTION_GLOBS:
+        for path in sorted(ROOT.glob(pattern)):
+            lines = len(path.read_text(encoding="utf-8").splitlines())
+            if lines > MAX_INSTRUCTION_LINES:
+                fail(f"{path.relative_to(ROOT)} has {lines} lines; keep always-loaded instructions "
+                     f"under {MAX_INSTRUCTION_LINES} (move detail to path-scoped rules or a skill)")
+            checked += 1
+    return checked
+
+
 def main() -> None:
     schema = load_json(ROOT / "schemas" / "provider.schema.json")
     manifests = sorted((ROOT / "providers").glob("*/manifest.json"))
@@ -72,7 +94,9 @@ def main() -> None:
         fail(f"provider set mismatch: expected {sorted(EXPECTED)}, found {sorted(found)}")
     if not schema.get("$schema", "").endswith("/draft/2020-12/schema"):
         fail("provider schema must use JSON Schema Draft 2020-12")
+    sized = validate_instruction_sizes()
     print(f"Validated {len(found)} provider manifests: {', '.join(sorted(found))}")
+    print(f"Validated {sized} instruction files are under {MAX_INSTRUCTION_LINES} lines")
 
 
 if __name__ == "__main__":
