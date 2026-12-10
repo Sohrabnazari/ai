@@ -1,3 +1,9 @@
+## Unreleased — Claude app packaging and meeting-to-engineering adoption
+- Added a provider-neutral adoption specification for exposing existing skills through permissioned app interfaces and converting meeting sources into reviewed, source-linked decisions and action proposals.
+- Mapped Claude project manager threads, shared context, schedules, artifacts, memory, Skills over MCP and themes to existing canonical owners; avoided duplicate orchestration, scheduling, memory, task, artifact and skill systems.
+- Defined per-user connector identity, local-file scope, subscription/API billing separation, transcript provenance, human review, idempotency, privacy and rollout gates.
+- Updated the AI-native practices crosswalk and README navigation. Documentation only: no skill, language runtime, MCP server, connector, mod, app, account or local Brain configuration was installed or changed.
+
 ## Unreleased — H1 Hub control plane, built ahead of the H0 gate
 
 - Added `hub/`: TypeScript (Node 22, Fastify 5, PostgreSQL 16, Zod 4, Jest 30, Biome 2) control-plane service with checksummed migrations, append-only audit enforced by triggers, project-scoped authorization, Idempotency-Key handling, row-locked task transitions driven by `registry/task-state-machine.json`, backup and restore scripts, and its own CI workflow.

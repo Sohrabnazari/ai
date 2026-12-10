@@ -344,6 +344,7 @@ The design-first playbook turns the engineering principles into a repeatable wor
 - [AI-Native Automation and Agent-Team Patterns](docs/ai-native-automation-and-agent-team-patterns.md)
 - [Discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
 - [Unified multi-agent conversation orchestration](docs/unified-multi-agent-conversation-orchestration.md)
+- [Claude Apps, project workspaces, and meeting-to-engineering workflows](docs/claude-app-workspace-meetings-adoption.md) — skill-to-app packaging, connector/local-file permissions, meeting decision intake, and reuse boundaries.
 - [T3 Code multi-provider orchestration boundary](docs/t3-code-multi-provider-orchestration-boundary.md)
 - [Agent architecture and safe operations](docs/ai-native-agent-architecture-and-safe-operations.md)
 - [Supervised local agent execution worker](docs/supervised-local-agent-execution-worker.md)
