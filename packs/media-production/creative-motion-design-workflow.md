@@ -449,7 +449,6 @@ These additions refine the existing MMD roadmap; they do not create a new platfo
 | MMD-12 | Reference-driven design loop with independent creative critics | Synthetic/reference fixture, versioned style profile, bounded variant set, independent critique records, human selection, and golden-task comparison | Planned |
 | MMD-13 | Continuity-aware generative shot treatments | Rights-cleared/synthetic fixtures for alternate angle, background, last-frame continuation and overlays; continuity rubric; source-to-output traceability; human review | Planned |
 | MMD-14 | Progressive generation quality/cost gates | Budgeted storyboard/sample/full-render stages, actual usage records, cancellation/retry tests, and quality non-regression report | Planned |
-| MMD-15 | Calibrated frame-level reference profiler for stylized motion | Synthetic/rights-cleared fixtures with pinned frame manifests, manually labeled camera/cut/motion samples, color/edge/geometry metrics, documented false positives/negatives, and reproducible comparison report | Planned |
 
 ### Future implementation sequence
 
@@ -587,7 +586,7 @@ These are additive refinements to the existing MMD roadmap. They remain **planne
 
 | Work item | Scope | Acceptance evidence | State |
 |---|---|---|---|
-| MMD-15 | Adaptive coarse-to-fine reference sampling and event index | Synthetic clips with known transitions; event recall/precision, timestamp accuracy, coverage report, and bounded resource use | Planned |
+| MMD-15 | Adaptive reference profiler and event index for stylized motion | Synthetic/rights-cleared clips with known transitions and pinned frame manifests; coverage/timestamp accuracy, event precision/recall, manually labeled camera/cut/motion samples, calibrated color/edge/geometry metrics, documented false positives/negatives, reproducible comparison report, and bounded resource use | Planned |
 | MMD-16 | Style-clone job contract and format compatibility | Long-form/short-form fixtures, compatibility decisions, style-profile versioning, and no silent cross-format assumptions | Planned |
 | MMD-17 | Automatic/manual template matching and adaptation | Golden semantic beats, ranked candidates, explicit no-match behavior, manual overrides, and layout adaptation tests | Planned |
 | MMD-18 | Reference-segment capture and template promotion | Timestamp-range fixtures, rights gate, editable reconstruction, preview comparison, and approval record | Planned |
