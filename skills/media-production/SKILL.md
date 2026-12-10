@@ -5,7 +5,7 @@ description: Plan and coordinate agent-assisted video/audio productions with opt
 
 # Media production workflow
 
-Read the installed pack README, architecture, integration contract, provider assessment, roadmap, and the Node.js + FFmpeg Docker execution profile before choosing or implementing a media pipeline.
+Read the installed pack README, architecture, integration contract, provider assessment, roadmap, the Node.js + FFmpeg Docker execution profile, and the native NLE project adapter workflow before choosing or implementing a media pipeline.
 
 ## Invariants
 - Engineering OS owns task state, approvals, and evidence. The project repository owns assets and final media.
@@ -56,3 +56,16 @@ For spoken-word videos, explainers, product demos, and technical education, also
 - Preserve editable source, media provenance, rights/consent evidence, technical render checks, and independent human review.
 
 The guide is a specification. It does not imply that transcription providers, HyperFrames, an editing UI, or any model/runtime are installed or production-verified.
+
+
+## Native NLE project editing
+
+When the task requires an editable CapCut, Premiere Pro, DaVinci Resolve, or other NLE project, read the installed pack's native NLE project adapter workflow.
+
+- Keep the existing EDL as canonical editorial intent; native project files are adapter outputs.
+- Inspect exact NLE/project versions and supported capabilities before writing.
+- Back up and write to a new project revision; never mutate the only original.
+- Require the NLE to be closed before direct project-file mutation.
+- Verify the generated project by reopening it in the target NLE and checking media links, timeline, effects, sync and export.
+- Treat CapCut project-file editing as unsupported until a versioned, lawful, tested round-trip adapter exists.
+- Capture human corrections against exact project revisions and keep private style profiles in the project workspace.
