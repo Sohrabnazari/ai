@@ -108,6 +108,8 @@ This transcript does **not** justify adding a programming language or framework 
 | Remotion | React-based programmatic video composition framework; not used in the demonstrated sample | Not adopted. Evaluate only as an alternative renderer if React component reuse materially benefits the target; do not combine renderers by default |
 | Node.js | Node.js + FFmpeg execution profile | Reuse |
 | FFmpeg/ffprobe | Media execution and frame-extraction guidance | Reuse; no duplicate wrapper |
+| yt-dlp | Optional reference-asset retrieval candidate | Not mandatory; maintainers state commercial/production use is unsupported. Prefer user-provided/local assets or approved platform/API paths for client/commercial work; never bypass access controls or use browser cookies. |
+| Deepgram | Optional hosted transcription candidate with word-level timestamps/confidence | Replaceable adapter only after privacy/retention, current model-language matrix, cost, and golden-sample checks; do not assume Persian/RTL quality from generic language support. |
 | Python | Repository automation/testing scripts | No new media runtime implied |
 | Whisper | Candidate local transcription runtime | Optional; install only for a verified use case |
 | AssemblyAI/ElevenLabs | Hosted transcription candidates | Optional adapters; privacy, terms, language, cost, and API verification required |
@@ -418,3 +420,136 @@ These additions refine the existing MMD roadmap; they do not create a new platfo
 6. Obtain independent review, record actual costs and quality results, and update the roadmap only from evidence.
 
 Rollback must restore the last approved style profile, storyboard, source composition, and renderer configuration. Preserve original media and prior approved renders; never overwrite source assets during experimentation.
+
+
+## 19. Reference-style cloning and reusable edit-template workflow
+
+This section makes the reference-video workflow explicit. It extends the existing motion-graphics library and creative workflow; it does not add another skill, media database, orchestrator, renderer, or editor.
+
+### 19.1 Compatibility and inputs
+
+Use a reference that matches the target's purpose and format wherever possible:
+- Long-form explainer/tutorial → long-form explainer/tutorial reference.
+- Short-form vertical explainer → short-form vertical reference.
+- Product demo → product-demo reference.
+- Interview, documentary, vlog, or narrative footage → a reference from the same editorial category unless the human explicitly requests a deliberate hybrid.
+
+Record target and reference duration, aspect ratio, resolution, FPS, language, audience, platform, pacing intent, and content category. A style profile may be adapted across formats, but the agent must identify which rules are format-independent (palette, type, graphic grammar) and which require adaptation (pacing, safe areas, caption density, transition frequency, scene duration). Never assume a short-form rhythm transfers unchanged to long-form.
+
+Inputs:
+1. User-provided target footage or an approved local media reference.
+2. Reference URL or local file, plus separate evidence for inspection permission and reuse rights.
+3. Transcript/script with source-time timestamps when available.
+4. Existing project style profile and template-library manifest, if present.
+5. Output profile and an explicit time/cost ceiling.
+
+A public URL is not evidence of a right to download, reproduce, or commercially reuse footage. Prefer user-provided local assets or official/approved access paths.
+
+### 19.2 Coarse-to-fine reference inspection
+
+Use adaptive temporal sampling instead of treating every frame equally:
+1. Probe duration, dimensions, FPS, audio streams, and source hash.
+2. Create a low-cost overview sample across the entire reference. A two-second interval can be a starting heuristic, not a fixed rule; adjust it to duration, FPS, scene density, and budget.
+3. Detect candidate edit events: cuts, scene changes, overlays, captions, motion graphics, camera changes, transitions, and changes in composition.
+4. Refine only candidate intervals at a higher temporal resolution. A 200 ms interval is an example starting point, not a universal setting; use frame-accurate sampling when a transition/keyframe needs it.
+5. Extract representative keyframes for each event's entrance, fully visible/hold state, transformation, and exit. Preserve timestamps and frame indices.
+6. Build a contact sheet and an event index. Record inspected coverage and sampling gaps; never imply that unsampled portions were analyzed.
+7. For uncertain or complex sequences, request a targeted human-selected in/out range rather than multiplying samples without a budget.
+
+The output is a set of observed events and evidence-linked measurements, not a model's ungrounded description of the entire video.
+
+### 19.3 Template extraction and library matching
+
+For each reusable event, produce an editable template specification:
+- Semantic purpose/category and appropriate transcript concepts.
+- Canvas/aspect-ratio constraints and safe areas.
+- Layout regions, alignment, typography, palette, shapes, icons, and asset slots.
+- Entrance, hold, transformation, and exit keyframes; duration and easing.
+- Required and optional inputs, defaults, validation, and fallback behavior.
+- Editable source reference, preview, source hash, renderer compatibility, license/provenance, and approval state.
+- Confidence, observed evidence timestamps, known limitations, and prohibited contexts.
+
+Remove reference-specific words, names, logos, footage, and protected assets. Preserve the reusable visual grammar, not the original creator's expression or identity. Rebuild as an original, editable component and compare it with the reference using timestamped frame overlays/wipes and documented deviations. Do not claim exact cloning or pixel equivalence without measured evidence and rights.
+
+Store templates in the existing project-scoped motion-graphics library. Do not put footage, transcripts, client branding, or private style profiles into this public template repository.
+
+### 19.4 Automatic and manual template selection
+
+Support two modes over the same library contract:
+
+- **Automatic:** map transcript/storyboard semantic beats to candidate templates using purpose, inputs, format compatibility, language, duration, and style-profile fit. Return a ranked shortlist with rationale, confidence, and exclusions. Do not silently force a match when no template fits; propose a new template or use a simpler treatment.
+- **Manual:** let the human select a template for a transcript range or storyboard scene. The agent adapts its content inputs (for example, two items to four) while preserving the approved design grammar and respecting the component's supported constraints.
+- **Hybrid default:** automatically suggest candidates, then allow human override for high-impact scenes, low-confidence matches, brand-critical graphics, and rights-sensitive content.
+
+Template adaptation must change semantic content and layout responsively, not merely replace strings. It must not invent facts, metrics, quotations, product UI, or icons with misleading meaning. Factual inputs require source evidence.
+
+### 19.5 Capture a single reference segment
+
+A user may identify a specific motion graphic by a start/end timestamp. The workflow should:
+1. Validate the range against the source duration and confirm rights/permission.
+2. Extract only that segment's event frames and keyframes using the adaptive inspection procedure.
+3. Create a candidate template specification and editable reconstruction.
+4. Generate a preview and source-vs-rebuild comparison.
+5. Require human review before adding it to the approved library.
+
+A browser extension or one-click capture UI is not a prerequisite. Start with a timestamped CLI/brief input and the existing media workflow. Build a browser extension only after repeated usage proves the need and a separate browser-permission/security review is complete.
+
+### 19.6 Rough cut remains a separate editorial pass
+
+Transcription and edit-template selection are different concerns. Before graphics are applied:
+- Generate a timestamped transcript with word/segment confidence and source provenance.
+- Propose an EDL for silence, false starts, repeated takes, and incomplete sentences.
+- Keep source media immutable and cuts reversible.
+- Use explicit thresholds and preserve meaningful pauses, breaths, emphasis, and intentional dramatic timing.
+- Flag uncertain speech, overlapping speakers, missing context, or cuts that could alter meaning for human review.
+- Never delete a take solely because an automated silence detector or language model labels it unnecessary.
+
+A transcript provider is a replaceable adapter. Deepgram is a candidate because its API documents word-level start/end timestamps and confidence, but provider choice requires current privacy/retention review and language-specific golden samples. Verify current model-language compatibility before claiming a language is supported. See [Deepgram language support](https://developers.deepgram.com/docs/language) and [word/utterance timestamps](https://developers.deepgram.com/docs/utterances).
+
+### 19.7 Reference retrieval tool policy
+
+The default is user-provided local media or an official, rights-cleared source. yt-dlp may be evaluated only as an optional personal/private reference-inspection utility after reviewing its current source, version, dependencies, and security posture. Its maintainers explicitly state that commercial application and production use are unsupported; therefore it is not an approved production or client-work dependency. See the [yt-dlp repository and dependency guidance](https://github.com/yt-dlp/yt-dlp) and its [security policy](https://github.com/yt-dlp/yt-dlp/security).
+
+If an operator uses an approved retrieval path:
+- Allowlist source hosts and supported formats; reject arbitrary schemes, local-network destinations, playlists, and unexpected redirects.
+- Do not use browser cookies, saved sessions, credentials, or account impersonation.
+- Do not bypass DRM, paywalls, access controls, geographic restrictions, rate limits, or platform terms.
+- Run retrieval in an isolated, resource-limited job with a fixed output directory, file-size/duration limits, timeout, cancellation, and hash/provenance recording.
+- Reject path traversal and unsafe filenames; pass fixed argv arrays, never shell-concatenate URLs or metadata.
+- If permission or platform compliance is unclear, stop and request a local authorized asset.
+
+### 19.8 Clone-style job sequence and evidence
+
+The complete job is:
+1. Preflight target/reference compatibility, rights, output profile, and budget.
+2. Inspect the reference coarsely, then refine detected events.
+3. Produce the versioned style profile and template candidates.
+4. Inspect the target, transcribe it, and propose a reviewable rough cut.
+5. Map semantic beats to automatic/manual template selections.
+6. Adapt templates to the target's actual content and format.
+7. Render a short sample and obtain style/storyboard approval.
+8. Render the complete edit with bounded resources.
+9. Verify technical output, semantic correctness, style consistency, captions, audio, rights, and continuity.
+10. Preserve the source, editable project, EDL, style profile, template references, render, logs, hashes, and human decisions.
+
+A run is not complete unless evidence records:
+- Reference and target hashes, source provenance, and inspection coverage.
+- Style-profile/template-library versions and selected template IDs.
+- Transcript/EDL provider and model versions, timestamp provenance, and human corrections.
+- Semantic mapping rationale, confidence, and manual overrides.
+- Renderer/tool versions, output profile, resource/cost measurements, and output hashes.
+- Technical checks, independent visual/editorial review, rights status, and final human approval.
+
+### 19.9 Future implementation work
+
+These are additive refinements to the existing MMD roadmap. They remain **planned** until runtime evidence exists.
+
+| Work item | Scope | Acceptance evidence | State |
+|---|---|---|---|
+| MMD-15 | Adaptive coarse-to-fine reference sampling and event index | Synthetic clips with known transitions; event recall/precision, timestamp accuracy, coverage report, and bounded resource use | Planned |
+| MMD-16 | Style-clone job contract and format compatibility | Long-form/short-form fixtures, compatibility decisions, style-profile versioning, and no silent cross-format assumptions | Planned |
+| MMD-17 | Automatic/manual template matching and adaptation | Golden semantic beats, ranked candidates, explicit no-match behavior, manual overrides, and layout adaptation tests | Planned |
+| MMD-18 | Reference-segment capture and template promotion | Timestamp-range fixtures, rights gate, editable reconstruction, preview comparison, and approval record | Planned |
+| MMD-19 | Transcription/retrieval adapter evaluation | Provider language/privacy/cost matrix; yt-dlp personal-use boundary; isolated retrieval tests; no mandatory dependency | Planned |
+
+Do not build a browser extension, install a downloader/transcription package, add a schema, or add a new runtime before the smallest supervised pilot demonstrates a concrete gap in the current contracts.
