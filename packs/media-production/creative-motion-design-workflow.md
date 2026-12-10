@@ -786,6 +786,31 @@ Retries must be bounded and idempotent. Poll an existing asynchronous generation
 Extend the existing Media Production schemas, skill, registry, installer and execution boundaries only where a demonstrated field or contract is missing. Do not create a new orchestrator, task ledger, provider router, renderer framework, language runtime, or parallel skill registry. These phases are specifications, not implemented runtime features.
 
 
+### 23.8 Narration-locked 2D/2.5D animated explainers
+
+Use this profile for faceless educational and financial-story videos built from recurring illustrated or simple 3D characters. It is a specialized production mode within the existing narration-led workflow, not a separate pipeline or skill.
+
+1. **Approve research and script first.** Generate topic candidates with a hook, viewer payoff, visual feasibility, and source requirements. For factual stories, maintain a claim ledger linking every material statement to credible sources. Label estimates, uncertainty, reconstructions, and illustrative simplifications. A catchy hook never overrides factual accuracy.
+2. **Freeze the narration source.** Keep the approved editorial script and clean spoken script as revisioned artifacts. Generate or record narration from that exact text. Store script revision/hash, audio hash, voice/model/settings, language, and pronunciation corrections. If the speaker changes wording, pauses materially, or re-records a segment, invalidate and regenerate dependent alignment artifacts rather than silently preserving stale timings.
+3. **Align words and semantic events to the actual audio.** Prefer word-level start/end timestamps from a verified transcription/forced-alignment adapter; retain confidence and uncertainty. If only segment-level timestamps are available, do not fabricate word timing. Build a cue map that links timestamp ranges to spoken words, sentence/semantic beat IDs, emphasis, pauses, speaker turns, and meaningful sound events. Visual changes should follow semantic emphasis and story causality—not mechanically change on every word.
+4. **Compile a scene and animation manifest.** Each scene has stable IDs, narration/audio range, source sentence and claim IDs, character IDs, pose/expression/action, props/labels, background, lighting, camera framing/movement, caption text, sound-effect cue, transition, style-profile version, and expected hold duration. Use reusable character rigs/components and explicit continuity constraints. Keep scene timing derived from audio/frame timestamps, never guessed from script word count alone.
+5. **Use an explicit visual grammar.** Define character proportions, palette, typography, line weight, facial expressions, pose vocabulary, head/body idle motion, mouth movement where appropriate, prop behavior, lighting, camera rules, and background density in a project-scoped style profile. Use original or authorized designs; broad stylistic attributes may be learned from references, but do not copy protected characters, exact compositions, logos, scripts, or assets.
+6. **Review before expensive rendering.** Generate storyboard frames and contact sheets for every scene/shot, including scene IDs and time ranges. Check that labels do not cover important objects, characters remain consistent, empty holds are intentional, visual density supports narration, captions are readable, and scene transitions make sense. Record defects against the storyboard revision and fix the plan before full rendering. A model's assertion that it reviewed its own output is not independent evidence.
+7. **Render and verify the complete sequence.** Use the selected existing renderer and deterministic timeline where suitable. Mix narration, music, and SFX as separate controllable tracks; duck music under speech. Verify word/scene/caption/SFX alignment against the approved audio, frame count, duration, blank frames, clipping, missing assets, glyph shaping, loudness, and audio/video synchronization. Inspect the complete video and representative frames, not only the contact sheet.
+8. **Preserve provenance and approvals.** Store project-specific scripts, audio, references, style profiles, generated assets, contact sheets, renders, and review notes in the project media workspace. Record source and output hashes, tool/model versions, actual render time/cost, retries, and human decisions. Final delivery and publication remain separately approved.
+
+**Important timing rule:** word timestamps are synchronization evidence, not a command to animate every word. Use semantic beats, emphasis, and intentional holds to preserve visual clarity and pacing. Never alter approved narration to fit a generated animation without a reviewed script revision and regenerated audio/alignment.
+
+#### Future acceptance work
+
+Extend NPV-1, NPV-3, and NPV-5 rather than adding a second runtime:
+- NPV-1 fixtures must cover script/audio revision linkage, stable scene/character IDs, and invalidation when narration changes.
+- NPV-3 fixtures must cover word-level and segment-level timestamps, confidence/uncertainty, pauses, semantic cue mapping, and audio-offset/frame-rate conversion.
+- NPV-5 golden tasks must include contact-sheet review defects (overlapping labels, inconsistent characters, excessive empty holds), complete-sequence audio/video checks, caption readability, and independent reviewer evidence.
+
+These are planned acceptance requirements. No word-aligner, cartoon renderer, animation rig, TTS provider, or new language runtime is installed or claimed as implemented.
+
+
 ## 24. Multi-reference creator-style profiling and reusable style sheets
 
 This section adds the capability demonstrated by workflows that analyze several short-form reference videos, consolidate recurring editing rules, approve a reusable style sheet once, and apply that profile to later original productions. It extends the existing reference-style, frame-profiler, style-profile, EDL, motion-library, and renderer contracts. It does not introduce another skill registry, style database, renderer, or orchestration runtime.
