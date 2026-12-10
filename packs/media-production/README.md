@@ -33,6 +33,7 @@ The pack stages documentation and templates only. It does not install applicatio
 - [Six-phase roadmap](roadmap.md)
 - [Ahriman pilot](pilot-brief.md)
 - [Creative motion-design and code-based video workflow](creative-motion-design-workflow.md)
+- [Native NLE project editing and supervised round-trip workflow](native-nle-project-adapter.md)
 
 ## Safety
 - Verify licenses independently for application code, model weights, voices, fonts, footage, music, and generated assets.

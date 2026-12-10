@@ -1,8 +1,8 @@
 {
   "id": "media-production",
   "name": "Media Production",
-  "version": "0.1.2",
-  "description": "Media production contracts, skills, evidence templates, creative motion-design workflow, and optional FFmpeg/renderer integrations.",
+  "version": "0.1.3",
+  "description": "Media production contracts, skills, evidence templates, creative motion-design and native NLE workflows, and optional FFmpeg/renderer integrations.",
   "dependencies": {
     "core": "0.3.0",
     "skills": [
@@ -81,6 +81,11 @@
     {
       "source": "creative-motion-design-workflow.md",
       "destination": ".ai/vendor/packs/media-production/creative-motion-design-workflow.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "native-nle-project-adapter.md",
+      "destination": ".ai/vendor/packs/media-production/native-nle-project-adapter.md",
       "strategy": "replace-if-unmodified"
     }
   ]
