@@ -51,6 +51,9 @@ For spoken-word videos, explainers, product demos, and technical education, also
 - Extract a project-scoped design system from approved references and obtain style approval.
 - Map transcript meaning to a storyboard/beat map before creating HTML/CSS/JavaScript/TypeScript/SVG compositions.
 - Reuse the selected existing renderer and FFmpeg profile; do not introduce a second pipeline or assume a provider-specific /animate skill.
+- Build and reuse a project-scoped motion-graphics library with semantic categories, editable source, explicit inputs/timing, provenance, and preview renders; use the expanded creative-motion-design workflow for reference measurement, bounded design variants, transcript-to-graphic mapping, and human selection.
+- After an approved representative edit, consolidate only sanitized repeatable rules into the existing skills and validate them against a fresh golden task. Optimize rendering only against a measured baseline with explicit cost/time limits, bounded concurrency, cancellation, quality non-regression, and rollback.
+- Keep local, ephemeral cloud, and dedicated-worker rendering as execution profiles behind the existing worker/media boundaries; publishing remains a separate human-approved operation.
 - Bind timestamped feedback to an exact artifact revision, implement bounded approved changes, and verify each accepted note.
 - Keep project-specific style preferences in the project workspace. Promote generic skill improvements only through a reviewed PR and golden-task evaluation.
 - Preserve editable source, media provenance, rights/consent evidence, technical render checks, and independent human review.
