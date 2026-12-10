@@ -87,6 +87,11 @@
       "source": "youtube-long-form-production-workflow.md",
       "destination": ".ai/vendor/packs/media-production/youtube-long-form-production-workflow.md",
       "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "long-form-video-clipping-and-reference-style-workflow.md",
+      "destination": ".ai/vendor/packs/media-production/long-form-video-clipping-and-reference-style-workflow.md",
+      "strategy": "replace-if-unmodified"
     }
   ]
 }
