@@ -1008,3 +1008,117 @@ Record defect timestamps, prompt/reference revisions, retry count, cost and outc
 
 Reuse the existing Media Production pack, media-production skill, Video Editing EDL, provider routing, media execution boundary and approval/evidence contracts. Do not add a separate agent team, provider integration, renderer, programming language, MCP server or account connection for this workflow. All GENVID work remains planned until schema tests, provider evidence and a supervised pilot pass.
 
+
+
+## 26. External agent-video skills: capability and compatibility assessment
+
+The supplied skills roundup identifies eight separate capabilities. They are useful reference implementations, not eight required dependencies and not a replacement for the existing Media Production pipeline. The assessment below is based on upstream README, package/runtime metadata, and repository LICENSE files inspected on 2026-12-10. Re-check the exact commit, dependency tree, release activity, security posture, model/asset terms, and platform compatibility before adoption.
+
+| Upstream project | Distinct responsibility | Observed language/runtime and prerequisites | License observed | Integration decision |
+|---|---|---|---|---|
+| [huashu-motion](https://github.com/alchaincyf/huashu-motion) | Code-driven launch films, score/music-first beat timing, browser review/editor, frame-bound comments | Node.js >=22; JavaScript/TypeScript-oriented local CLI and renderer; agent-skill interfaces include Claude Code and other coding agents per README | MIT | **Highest-value launch-film candidate.** Evaluate as an optional renderer/production tool, not a second orchestrator. Compare its local renderer and review surface with the existing OpenMontage/HyperFrames path before adoption. |
+| [rossark-motion-skill](https://github.com/rossark0/rossark-motion-skill) | Natural character, mascot, icon and SVG animation; project-local motion notes | React Native templates in TypeScript/TSX and SwiftUI templates in Swift; Python utilities for frame/contact-sheet analysis; shell tooling | MIT | **Useful specialist technique library.** Reuse the motion principles and project-local constraints where relevant. Its Swift examples do not justify a new Swift skill; route through existing mobile/language capability guidance. |
+| [take-one](https://github.com/talsiach/take-one) | End-to-end short film/launch ad: strategy, concept, storyboard, voice, music, edit and review | Node.js >=18, Google Chrome, FFmpeg, Playwright; primarily Claude Code workflow; optional external image/video/voice provider accounts | MIT | **Broad creative pipeline candidate, but overlaps orchestration.** Do not run beside OpenMontage as a second production orchestrator. Evaluate only as a self-contained alternative for a bounded pilot, with provider spend and external data flow disabled until approved. |
+| [reanimate](https://github.com/NiazMorshed2007/reanimate) | Frame-by-frame reference animation analysis, rebuild, side-by-side measurement and bounded correction | Bun >=1.1, Playwright/Chromium and downloaded FFmpeg; builds with the target project's CSS, Framer Motion, GSAP or Three.js; README reports macOS/Linux support and Windows untested | MIT | **Strong optional visual-regression/reference tool.** Restrict use to references the user is authorized to analyze; reproduce general motion principles, not protected brand identity or distinctive assets. Verify compatibility with the project's installed FFmpeg version; upstream examples may require FFmpeg flag updates. |
+| [argo](https://github.com/shreyaskarnik/argo) | Turns Playwright scripts into narrated, scene-timed product-demo videos | TypeScript/Node.js CLI, Playwright, Chromium, FFmpeg; local Kokoro TTS or optional hosted TTS providers | MIT | **Best product-demo pilot candidate.** Reuse existing E2E flows as source scripts. Keep test credentials and private data out of recordings; use seeded demo data and a dedicated test account. |
+| [explainroo](https://github.com/vincentsch/explainroo) | Scripted explainers with local voice, word alignment, scene rendering, captions and verification | Node.js >=20.11, Playwright/Chrome, FFmpeg; Kokoro local TTS and Whisper-based word timing; optional external voices; README lists English, Spanish, French, Italian, Brazilian Portuguese, Hindi, Japanese and Mandarin for Kokoro | MIT | **Best local explainer candidate.** Attractive for low recurring provider cost, but model downloads, machine storage, pronunciation, RTL shaping and Persian support need separate tests. German requires a different voice path according to its README. |
+| [video-director](https://github.com/win4r/video-director) | Video treatment, timeline preflight and rendered-video QA (text size/contrast, flashes, cuts, freezes, loudness, contact sheets) | Python 3 with NumPy/Pillow; FFmpeg/ffprobe; Node + Playwright/Chromium for HTML rendering; supports HTML, Canvas, SVG, Three.js, GSAP and Remotion; README recommends Claude Opus 5.5 | MIT | **Strongest director/QA rubric candidate.** Reuse its measurable checks and evaluation ideas behind the existing Review Loop; do not hard-code its preferred model or duplicate the media workflow. |
+| [earshot](https://github.com/Leonxlnx/earshot) | Sound-effect search/generation, audio description, soundtrack analysis and optional listening-based matching | Python >=3.10, CPU-only base; NumPy/SciPy/soundfile/soxr/numba; FFmpeg for some formats/video; optional MCP and listening extras (README reports ~1.1 GB model download and ~2.2 GB disk for listening extras) | MIT | **Valuable optional audio QA capability, with a resource/privacy gate.** Start with offline sound generation/description only. Do not enable optional LLM/listening upload paths until their data destinations are inspected; the README describes an optional Google upload path. |
+
+### 26.1 Capability routing: choose one tool for one job
+
+| Production need | Preferred existing owner / candidate | Do not do |
+|---|---|---|
+| Full production lifecycle, approvals, evidence and tool selection | Existing Media Production + Engineering OS + selected OpenMontage path | Add a second orchestrator by default |
+| Code-driven launch film with music/beat design | Evaluate huashu-motion | Assume every product needs a launch-film renderer |
+| Story-led ad or creative short film | Evaluate Take One as an alternative pipeline | Run Take One and OpenMontage as competing owners of one run |
+| Mascot, icon or illustrated character animation | Existing project renderer + Rossark motion principles | Add Swift/React Native dependencies to a web project unnecessarily |
+| Authorized reference animation reconstruction | Reanimate as an isolated comparison tool | Copy logos, brand assets, or protected visual identity without rights |
+| Product walkthrough from real application behavior | Argo using approved Playwright tests | Record production data, real customer accounts or secrets |
+| Narrated tutorial/explainer | Explainroo as a local-first candidate | Assume its listed languages prove Persian/Arabic or every locale works |
+| Plan/render quality gate | Video Director checks + existing independent Review Loop | Let the builder be its own final reviewer |
+| Sound design and audio inspection | Earshot as an optional local tool | Enable large model downloads or external audio upload without approval |
+
+These are capability mappings, not claims that the tools were installed or that their output quality has been independently benchmarked. One production should have one task owner, one selected pipeline/orchestrator and one primary renderer; specialized tools may be invoked behind explicit, tested adapters.
+
+### 26.2 Cross-cutting engineering patterns worth adopting
+
+1. **Preflight before generation:** check runtime, executable versions, browser availability, model files, output directory, supported codecs, disk/RAM budget and provider permissions before starting.
+2. **Plan before build:** create a brief, treatment, storyboard and frame/timeline manifest; validate the plan before expensive rendering.
+3. **Deterministic capture:** use fixed viewport, frame rate, seed, test data, browser version and virtual/fixed clock where possible.
+4. **Narration-led timing:** preserve source audio and word/phrase timestamps; align scenes, captions, highlights and browser actions to measured speech timing, not guessed durations.
+5. **Audio is a first-class artifact:** inspect audio separately, align transient/beat peaks to visual events, verify loudness/true peak, intelligibility, clipping, silence and sync.
+6. **Independent QA:** run plan checks before building and media checks after rendering; send the result to a reviewer that did not implement it. Findings must identify timestamp/frame, severity, evidence, and a concrete correction.
+7. **Bounded correction loop:** compare source and result, fix the highest-impact defect, rerun targeted checks, cap retries, and report residual mismatch rather than claiming exact parity.
+8. **Real application evidence:** for product demos, record a real test environment and real user flows. If a mock is used, label it as a mock; do not fabricate product capabilities or UI.
+9. **Versioned artifacts:** preserve script, narration, alignment, storyboard, source project, EDL/timeline, tool versions, render settings, review notes, output hash and final approval together.
+10. **Project-local installation:** third-party skills belong in the selected project scope only after review. Do not install every skill globally or copy third-party code into this generic repository.
+
+### 26.3 Language and runtime support implications
+
+No new language profile is justified by this roundup. Extend project capability discovery and route to existing language skills:
+
+- **JavaScript/TypeScript + Node.js:** primary integration layer for Huashu Motion, Take One, Argo and Explainroo. Inspect each tool's exact Node engine range; do not assume one shared Node version satisfies all tools.
+- **Bun + JavaScript/TypeScript:** Reanimate requires Bun >=1.1. Treat Bun as an optional runtime for that tool, not a replacement for a target project's Node runtime.
+- **HTML/CSS/SVG/Canvas:** composition and vector output formats, not separate programming-language skills. Reuse frontend/design-system guidance and preserve accessible semantics where output is interactive.
+- **React/React Native + TypeScript:** Rossark provides React Native motion templates; reuse existing React/mobile engineering guidance.
+- **Swift + SwiftUI:** Rossark provides Swift templates; use the existing mobile engineering and language-support routes. Do not install Swift tooling into non-Apple targets.
+- **Python:** used for media QA, frame analysis and Earshot utilities. Reuse python-engineering; isolate optional heavy ML/audio extras.
+- **FFmpeg/ffprobe, Playwright/Chromium:** executable infrastructure, not programming languages. Reuse the existing Node.js + FFmpeg execution profile and browser-test infrastructure; pin versions and verify compatibility.
+- **Remotion, GSAP, Three.js, Framer Motion:** optional composition/animation libraries. Select only when the target renderer and existing application stack justify them; avoid multiple overlapping animation/rendering systems.
+- **Kokoro/Whisper and other TTS/alignment engines:** models/runtime capabilities, not language support guarantees. Maintain a separate spoken-language/locale test matrix for voice quality, word alignment, font coverage, shaping, bidi, captions and native-speaker review.
+
+Programming-language support and spoken-language support must remain separate registries/evidence. A tool supporting TypeScript says nothing about Persian narration, Arabic captions or RTL layout.
+
+### 26.4 Security, privacy, licensing and operational controls
+
+- Pin the upstream repository commit and record its license before a pilot. The eight repositories' root LICENSE files inspected for this assessment identify MIT; this does not license their transitive dependencies, bundled fonts, model weights, voice models, music, recordings, or generated assets.
+- Review install scripts and dependency lifecycle hooks before executing them. Prefer a disposable worktree/container with no secrets and no production network access.
+- Keep browser recordings on synthetic or approved test data. Redact credentials, tokens, customer data, private URLs and internal hostnames from video, screenshots, logs and transcripts.
+- Treat audio/video inputs and extracted metadata as untrusted. Enforce workspace-only paths, resource limits, timeouts, cancellation and no shell interpolation.
+- Hosted TTS/image/video providers require a separate data-flow, retention, rights, price and explicit-spend review. A local-first README does not prove every optional mode is local.
+- Verify source rights and consent independently for footage, voice, likeness, music, sound effects, logos and fonts. MIT software licensing does not grant rights to the media used with it.
+- Do not use reference reconstruction to reproduce a competitor's protected brand identity or proprietary product UI. Capture the general motion behavior and create an original implementation.
+- Keep final publication and external account actions behind the existing exact-payload human approval contract.
+
+### 26.5 Adoption sequence and acceptance gates
+
+| Priority | Candidate | First test | Acceptance evidence | Current state |
+|---|---|---|---|---|
+| P0 | Video Director QA rubric | Synthetic 15–30 second render | Timeline rejection tests, text/contrast/flash/loudness checks, independent reviewer agreement | Planned |
+| P1 | Argo | One internal demo app with seeded data and an existing Playwright test | Reproducible browser recording, narration timing, redaction check, ffprobe and human review | Planned |
+| P1 | Explainroo | One local explainer in English, then a Persian/RTL capability probe | Voice intelligibility, word alignment, font/shaping, render reproducibility, resource profile | Planned |
+| P2 | Earshot | Short synthetic clip with known sound events | Correct event description/timing, loudness and sync; confirm no external upload | Planned |
+| P2 | Huashu Motion | One product launch film using synthetic/approved assets | Local preflight, deterministic render, beat sync, review-room behavior, dependency/security audit | Planned |
+| P3 | Rossark Motion | One existing mascot/icon in the target UI | Natural motion, reduced-motion behavior, no added runtime conflicts | Planned |
+| P3 | Reanimate | One original or authorized animation reference | Timing/pixel comparison, compatibility with pinned FFmpeg/Bun/Chromium | Planned |
+| P3 | Take One | One small story-led product film | No duplicate pipeline ownership, approved provider/cost/data-flow, independent review | Planned |
+
+A candidate advances only when its isolated pilot passes. Failure or incompatibility returns the workflow to the existing renderer/skill path; it does not justify silently adding another permanent runtime.
+
+### 26.6 Short-form topic strategy handoff
+
+The first supplied transcript's topic ideas—science/psychology, how things work, and history—are useful editorial hypotheses, not a universal viral formula. Use the existing media-shorts skill for hook/format/analytics and the existing Personal Visibility strategy/research roles for audience and channel positioning. Reuse the channel-relative research and claim-ledger patterns documented by the YouTube production workflow; do not add a second analytics database or channel-research agent.
+
+For each proposed topic, require:
+- A defined audience, audience problem/curiosity, original angle, evidence sources and a clear educational payoff.
+- A sample of comparable channels/videos with publication dates, channel size, views, format, topic, and known data gaps. Treat outliers as discovery signals, not forecasts.
+- A script fact ledger for historical, scientific, psychological and technical claims; verify against primary/reliable sources before narration.
+- A storyboard that maps each spoken beat to a visual explanation, not decorative animation alone.
+- A series/long-form continuation only when the longer artifact adds real depth; related-video links are a distribution choice, not a revenue guarantee.
+- An experiment plan with one principal variable per variant, platform-specific metrics, comparable reporting windows and a minimum sample. Judge a content system across a portfolio, not from one viral or failed post.
+
+Do not encode the transcript's earnings examples, estimated channel income, cents-per-thousand-view figures, or 61-second duration as defaults or guarantees. Revenue varies with eligibility, qualified views, audience geography, music and content type, current platform rules and actual analytics. Shorts duration must follow the story and current platform constraints; the repository's current YouTube Shorts specification allows up to three minutes, so 61 seconds is not a universal eligibility threshold. Re-check official YouTube Partner Program and Shorts policies before implementation or publication. AI disclosure, originality, reused-content policy, music rights and advertiser suitability remain separate gates.
+
+### 26.7 Future implementation work
+
+| Work item | Scope | Acceptance evidence | State |
+|---|---|---|---|
+| EXT-1 | External skill compatibility manifest (repository, pinned commit, license, runtime, capabilities, install scope, permissions, data flow) | Schema + fixtures; stale/unpinned and unreviewed sources rejected | Planned |
+| EXT-2 | Video Director QA adapter | Synthetic render tests, machine-readable findings, independent reviewer handoff | Planned |
+| EXT-3 | Argo/Playwright product-demo adapter | Seeded app recording, redaction, scene/narration alignment and output evidence | Planned |
+| EXT-4 | Local explainer/audio evaluation | English + Persian/RTL golden samples, resource and privacy evidence | Planned |
+| EXT-5 | Optional tool pilot framework | Isolated worktree/container, pinned versions, budget, cancellation, rollback and adoption report | Planned |
+| EXT-6 | Shorts topic/monetization evidence template | Source-backed topic brief, claim ledger, policy snapshot and no-guarantee revenue model | Planned |
+
+All EXT work remains planned. This assessment adds no third-party dependency, tool install, MCP server, renderer, provider connection, account, credential, or runtime behavior.
