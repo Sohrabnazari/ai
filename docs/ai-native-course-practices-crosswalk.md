@@ -84,6 +84,22 @@ Most practices already have an owner in this kit. The earlier crosswalks cover t
 
 Its reusable lesson is "turn a repeated editing style into a skill with explicit steps and checks", which this kit already does in `packs/video-editing`, `packs/media-production` and `skills/video-editing-workflow`. No change here; open PRs #343 and #362 cover further media work.
 
+
+### 2.7 Claude Apps, Projects, MCP skills and Meetings transcript
+
+| Practice | Status | Where / decision |
+|---|---|---|
+| Turn a reusable skill into an installable app | Partial (specification added) | `docs/claude-app-workspace-meetings-adoption.md`; app is an optional UI over the canonical skill and Hub run |
+| Reuse subscription-backed model execution inside an app | Provider-specific / unverified | Requires supported provider API, entitlement and billing evidence; no credential reuse or silent API fallback |
+| Use connectors and local files from an app | Contract defined; runtime deferred | Reuse existing integration scopes, workspace path allowlists and action-bound approvals |
+| One manager coordinating project threads, shared context, schedules and artifacts | Done (architecture) | `docs/unified-multi-agent-conversation-orchestration.md`; no second orchestrator or scheduler |
+| Project instructions and memory | Done (architecture) | `docs/claude-code-memory-and-second-brain-integration.md`; Brain remains canonical |
+| Skills shipped by MCP servers | Done (architecture) | `docs/mcp-server-skills-and-extensions-adoption.md` |
+| Per-session themes and context indicators | Done (adoption guidance) | `docs/claude-code-mods-engineering-adoption.md`; optional UI only |
+| Meeting transcripts into reviewed decisions and action proposals | Partial (specification added) | `docs/claude-app-workspace-meetings-adoption.md`; Engineering OS task creation requires review |
+
+No new language, skill registry, scheduler, task store, artifact service, provider runtime, connector, mod or third-party dependency is introduced. Product availability and plan claims remain subject to current provider verification.
+
 ## 3. Rejected
 
 | Practice | Reason |
