@@ -2,7 +2,7 @@
 
 **Status:** crosswalk and implementation contract
 **Snapshot:** 2026-12-10
-**Sources:** four user-supplied video transcripts: a Claude Code beginner course (CLAUDE.md, `.claude/`, subagents, plan mode, permission modes, context, skills, hooks, MCP, agent teams); a general AI agents course (agent loop, parallel agents, verification loops, prompt contracts, reverse prompting, consensus, context and cost); an AI video-editing walkthrough; and a short commentary on how one well-known engineer reportedly uses Claude Code.
+**Sources:** four user-supplied video transcripts: a Claude Code beginner course (CLAUDE.md, `.claude/`, subagents, plan mode, permission modes, context, skills, hooks, MCP, agent teams); a general AI agents course (agent loop, parallel agents, verification loops, prompt contracts, reverse prompting, consensus, context and cost); an AI video-editing walkthrough; and a short commentary on how one well-known engineer reportedly uses Claude Code; and a Boris Cherny prompting walkthrough.
 **Audience:** the owner and future implementation agents. An agent can take any row marked "To build" as a task.
 
 ## 1. How to read this
@@ -39,7 +39,13 @@ Most practices already have an owner in this kit. The earlier crosswalks cover t
 | Practice | Status | Where |
 |---|---|---|
 | Plan mode before non-trivial work; plans saved to files | Done | `plansDirectory` in `providers/claude/settings/project.settings.json`; `core/workflows/planning.md`; `tools/plan_approval.py` |
-| Prompt contract: goal, constraints, output, done-check | Done in this PR | `skills/prompt-contract` (registered) |
+| Prompt contract: goal, constraints, output, done-check | Done | `skills/prompt-contract` (registered) |
+| Distinguish outcome briefs from deterministic SOPs | Done in this PR | `skills/prompt-contract` §Choose the instruction mode |
+| Expand consequential briefs with rationale, quality examples, tools/sources, autonomy, verification and delivery destination | Done in this PR | `skills/prompt-contract` §Expanded brief |
+| Executable pass/fail checks with evidence and NOT RUN state | Done in this PR | `skills/prompt-contract` §Verification design; existing Engineering OS evidence contracts |
+| Fresh-context, read-only independent review | Done | `skills/review-loop`; refined contract in `skills/prompt-contract` |
+| Effort selection based on task risk/complexity and evidence, not habit | Partial | Policy architecture exists; provider-specific runtime measurement and golden-task A/B remain separate planned work |
+| Task-scoped context reset with explicit handoff artifacts | Done (design) | `skills/loop-harness`, `skills/codex-context-handoff`, context compiler and Hub run contracts |
 | Reverse prompting: the agent asks only the questions that change the result | Done in this PR | `skills/prompt-contract` §Reverse prompting |
 | Short prompts; long requirement lists contradict themselves | Done in this PR | `skills/prompt-contract` §Keep prompts short |
 | Controlled plain English (ASD-STE100) for agent-facing text | Partial | Listed as optional in `docs/skills-and-plugins-catalog.md` and `docs/outcome-first-delivery-and-visual-feedback.md`; not installed. Install only on request |
@@ -97,7 +103,7 @@ Its reusable lesson is "turn a repeated editing style into a skill with explicit
 Each item is small and independent. Use `skills/prompt-contract` to brief it.
 
 1. ~~**Instruction-size check.**~~ Done in this PR (`tests/providers/validate.py`, already a `validate.yml` step).
-2. **Effort A/B** (needs owner approval: spends provider quota). Run the efficiency benchmark with the lead at `high` and `medium` effort on the golden tasks. Done when results are recorded; change no default without the owner's approval.
+2. **Effort A/B** (needs owner approval: spends provider quota). Run the efficiency benchmark with provider-supported effort settings on the golden tasks. Compare accepted outcome, regressions, latency and usage telemetry; change no default without the owner's approval. Do not assume effort labels or token counts are comparable across providers.
 3. **Resolver evaluation** (needs owner approval: spends provider quota). Compare `review-loop` with and without a separate resolver on the same tasks using `skills/multi-agent-evaluation`. Adopt only if accepted-outcome rate improves.
 4. ~~**Data-plus-prompt rule.**~~ Done in this PR.
 5. **Scheduled security sweep.** After H0: a Hub workflow template that runs a read-only security review on a schedule and opens findings as tasks.
