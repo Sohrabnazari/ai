@@ -282,3 +282,139 @@ These are extensions to MMD-2–MMD-6, not a new media platform or orchestration
 | MMD-11 | Supervised publishing handoff | Platform-specific review package, explicit approval and credential boundary tests | Planned |
 
 Do not mark these phases complete because the specification exists. Runtime, schema, installer, golden-task, real-footage, and operator evidence must be recorded independently.
+
+
+## 17. Reference-driven design loop and independent creative critique
+
+A reusable design loop should turn a reference into an approved, project-scoped visual system—not copy a creator's output and not rely on an open-ended prompt such as "make it cinematic."
+
+### 17.1 Inputs and artifacts
+
+The loop consumes:
+- An approved reference URL or local reference asset, with inspection and reuse permissions recorded separately.
+- The script/transcript with source-time timestamps and semantic beats.
+- Project brand tokens, audience, tone, accessibility requirements, and output constraints.
+- Approved character/subject reference sheets where identity consistency matters.
+- A cost/time budget and the existing provider-routing policy.
+
+It produces versioned artifacts in the target project's media workspace:
+1. Reference analysis with observed facts, inferred rules, confidence, and inspection coverage.
+2. A project-scoped style profile: palette, typography, layout, shape language, texture, motion grammar, transitions, pacing, caption treatment, camera/presenter composition, and exclusions.
+3. A storyboard/keyframe sheet with scene intent, duration, assets, transitions, and narration ranges.
+4. A review record containing independent critique, selected direction, rejected alternatives, and human decisions.
+5. Editable composition source, a low-cost preview, final render, and revision-bound verification evidence.
+
+Do not store client branding, personal likeness references, private footage, or source transcripts in this generic repository. A sanitized style profile may be promoted only after review.
+
+### 17.2 Bounded design loop
+
+1. **Inspect:** sample the reference across its full duration and inspect representative frames/keyframes. Record what was actually observed; do not infer unseen transitions or claim complete analysis from a thumbnail.
+2. **Decompose:** identify the visual hierarchy, typography, palette, composition, timing, easing, transitions, scene density, and relationship between narration and imagery.
+3. **Abstract:** convert observations into reusable design rules. Preserve the broad visual grammar while creating an original composition, brand identity, and asset set.
+4. **Generate:** create a small, comparable set of storyboard or style variants under fixed content, dimensions, and duration. Keep the variant count and generation budget bounded.
+5. **Critique independently:** run separate read-only passes for narrative clarity, visual hierarchy/brand consistency, motion/timing, accessibility/localization, factual integrity/rights, and technical feasibility/cost. Reviewers must cite concrete frames, timestamps, or brief requirements and distinguish blocking defects from preferences.
+6. **Resolve:** an integration owner consolidates findings, identifies contradictions, records unresolved trade-offs, and proposes one revision. Do not manufacture consensus: a material disagreement or low-confidence factual/rights concern goes to the human owner.
+7. **Approve:** the human selects the style direction and storyboard. Approval is bound to the exact artifact revision and does not authorize paid generation, unrelated asset use, external upload, or publication.
+8. **Render progressively:** render a short representative scene or a bounded sample first. A 30–60 second sample can be used when it meaningfully tests continuity, but duration is chosen by the brief rather than hard-coded. Advance to full-resolution/full-duration rendering only after preview approval.
+9. **Verify and learn:** compare the render with the approved storyboard and style profile, resolve accepted notes, and save the approved reusable rules. Promote only sanitized, rights-cleared lessons through the existing skill governance and golden-task process.
+
+The critic roles are task-scoped assignments, not permanent agents or a new orchestration framework. Reuse the existing agent registry, decision-consensus skill, Review Loop, task ownership, approval inbox, and evidence pipeline. The builder must not be the sole reviewer or certify its own completion.
+
+### 17.3 Critique rubric
+
+Each reviewer returns findings in a common structure:
+- Criterion: narrative, visual, motion, accessibility, factuality/rights, or technical/cost.
+- Artifact revision and frame/time range.
+- Observation: the visible or measurable issue.
+- Expected outcome: the brief or approved rule that is not met.
+- Severity: blocking, important, or polish.
+- Confidence and supporting evidence.
+- Recommendation, estimated impact, and any trade-off.
+- Status: accepted, rejected with reason, deferred, or verified.
+
+A final score must not hide a blocking rights, factuality, accessibility, or technical defect. Keep independent findings and the integrator's disposition in the review record.
+
+## 18. Narrative-driven cinematic treatments
+
+The following techniques are optional treatments selected to clarify a specific story beat. They are not mandatory effects and must not be applied merely because a model can generate them.
+
+| Treatment | Appropriate use | Required controls |
+|---|---|---|
+| Alternate camera angle / virtual coverage | A change in visual perspective can emphasize a new beat or reduce a static talking-head sequence | Preserve subject identity, screen direction, lighting, scene geometry, and continuity; label synthetic coverage where relevant |
+| Background replacement or extension | The setting is distracting, unavailable, or intentionally part of the story | Check edge artifacts, lighting, shadows, hair/detail preservation, and whether the new setting could mislead viewers |
+| Last-frame continuation | A recorded final frame provides a transition into an imagined or illustrative sequence | Preserve the source frame, document the generated continuation, inspect temporal consistency, and label fictional/illustrative events |
+| Image/video overlays and visual metaphors | A concrete visual makes an abstract spoken point easier to understand | Tie the overlay to a transcript beat; distinguish illustration from documentary evidence and verify asset rights |
+| Continuous multi-beat sequence | Several related points benefit from one coherent visual journey | Define keyframes, intermediate states, duration, transitions, and continuity constraints before generation; do not assume any model's advertised maximum duration |
+| Character/subject reference sheet | A recurring presenter, mascot, or fictional subject must remain visually consistent | Use authorized references; define allowed transformations and prohibited identity changes; validate consistency across scenes |
+
+For every proposed treatment, record the transcript range, viewer takeaway, source frame or asset, generation prompt/version, expected transformation, confidence, rights state, continuity constraints, and review status. Prefer real footage when authenticity is important. Never fabricate a real event, endorsement, product capability, quotation, metric, or testimonial. If generated imagery is illustrative, label it in the production brief and wherever the audience could reasonably mistake it for documentary footage.
+
+### 18.1 Shot and continuity planning
+
+Before generating a shot, specify:
+- Subject identity and permitted appearance changes.
+- Camera position, lens/framing intent, movement, screen direction, and focal subject.
+- Scene location, time, lighting, color temperature, and background.
+- Start frame, end frame, action onset, action resolution, and transition handles.
+- Relationship to the preceding and following shots.
+- Audio/narration range and synchronization target.
+- Negative constraints: elements that must remain unchanged or must not appear.
+
+For a generated continuation, use the approved last frame as an explicit visual anchor where the provider supports it. Compare the first generated frames with the source anchor and inspect the transition for subject drift, geometry changes, flicker, and discontinuities. A successful generation call is not proof of continuity.
+
+### 18.2 Semantic alignment, not keyword decoration
+
+Use the existing transcript-to-graphic and audio-to-action contracts. Resolve words in context: negation, metaphor, idiom, hypothetical statements, quoted speech, and lyrics must not trigger literal scenes without contextual support. Match the visual to the intended meaning and key action timestamp, not merely the occurrence of a keyword. When no suitable footage exists, mark the beat unmatched or propose an explicitly illustrative treatment; do not invent evidence.
+
+## 19. Progressive quality and cost gates
+
+Use the existing model router and media execution budgets. Never hard-code transcript-mentioned model names, rankings, relative price claims, or provider-specific skills as permanent defaults; verify current availability, terms, capability, and measured quality for the actual account/runtime.
+
+Use a staged cost ladder:
+1. **Analysis:** inspect references, transcript, and existing assets before generating anything.
+2. **Static storyboard:** use still frames, diagrams, and contact sheets to validate sequence and visual direction.
+3. **Low-cost motion sample:** test the riskiest representative scene, transition, or continuity challenge at a lower-cost quality setting.
+4. **Approved production render:** use the selected quality and model only after the storyboard/sample passes review.
+5. **Upscale or final packaging:** perform only when the delivery specification requires it; verify that the transformation did not introduce artifacts.
+
+Every stage has an explicit budget, timeout, retry cap, concurrency cap, and cancellation path. Stop on budget exhaustion, repeated failure, unresolved rights/factuality concerns, or quality regression. Report estimates separately from actual measured usage. Subscription allowance, API charges, hosted generation credits, and compute/storage costs remain distinct; do not infer one from another.
+
+A cost-saving optimization is accepted only when the same golden task demonstrates quality non-regression and a measured improvement in total cost or time. Reuse approved graphics and style profiles to avoid regeneration, but invalidate cached artifacts when their source, inputs, renderer, model, or style-profile revision changes.
+
+## 20. Language, runtime, and integration decisions
+
+No new programming language or mandatory external dependency is justified by this transcript.
+
+| Capability | Reuse / decision |
+|---|---|
+| HTML, CSS, JavaScript, TypeScript | Existing editable composition and frontend/runtime guidance |
+| SVG | Existing vector asset format; validate text, scaling, and accessibility |
+| Node.js + FFmpeg/ffprobe | Existing media inspection, extraction, rendering support, and verification boundary |
+| Python | Existing repository automation and evaluation tooling; not a reason to create a second media runtime |
+| Whisper / hosted transcription | Optional replaceable transcription candidates; verify privacy, language quality, timestamps, terms, and cost |
+| Image/video generation providers | Optional adapters through existing provider policy; require current capability and cost evidence |
+| HyperFrames / OpenMontage | Existing optional renderer/pipeline assessments; choose one per run after compatibility preflight |
+| Design Loop / third-party editing skills | No source, revision, license, or reproducible evaluation was supplied in the transcript. Reuse this workflow and existing skills; do not install an unidentified skill |
+
+For Persian, Arabic, and mixed RTL/LTR content, include native-speaker review, shaping/bidi validation, font glyph coverage and licensing, caption timing, and visual inspection. Provider support for a language is not evidence of publication-quality output.
+
+## 21. Additional future acceptance work
+
+These additions refine the existing MMD roadmap; they do not create a new platform, agent registry, model router, renderer, or approval system.
+
+| Work item | Scope | Acceptance evidence | State |
+|---|---|---|---|
+| MMD-12 | Reference-driven design loop with independent creative critics | Synthetic/reference fixture, versioned style profile, bounded variant set, independent critique records, human selection, and golden-task comparison | Planned |
+| MMD-13 | Continuity-aware generative shot treatments | Rights-cleared/synthetic fixtures for alternate angle, background, last-frame continuation and overlays; continuity rubric; source-to-output traceability; human review | Planned |
+| MMD-14 | Progressive generation quality/cost gates | Budgeted storyboard/sample/full-render stages, actual usage records, cancellation/retry tests, and quality non-regression report | Planned |
+
+### Future implementation sequence
+
+1. Extend the existing production brief and evidence schema only after confirming the required fields are missing; preserve backward compatibility.
+2. Add synthetic fixtures for reference analysis, critique records, shot continuity, and staged budgets.
+3. Implement validators before provider adapters or UI work.
+4. Reuse the existing renderer and model-routing interfaces; add a provider adapter only after a capability and license review.
+5. Run a supervised pilot with rights-cleared media and native-speaker review where applicable.
+6. Obtain independent review, record actual costs and quality results, and update the roadmap only from evidence.
+
+Rollback must restore the last approved style profile, storyboard, source composition, and renderer configuration. Preserve original media and prior approved renders; never overwrite source assets during experimentation.
