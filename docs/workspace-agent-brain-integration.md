@@ -63,6 +63,7 @@ The names are illustrative. Preserve existing workstation paths and repository c
 - An optional `Brain/Projects/{project}` note may act as a project index: stable project ID, repository reference, Project Brain location, and links to important records. It is a navigation/reference record, not a second canonical copy of project documentation.
 - If a project explicitly uses a shared documentation repository or external Project Brain location, record that mapping in the project registry. Do not infer it from folder names.
 - Do not duplicate project ADRs or architecture documents into the Global Brain merely to make them visible in Obsidian. Promote reusable learnings through the existing reviewed project-to-global process.
+- Data and prompts are the durable assets; generated interfaces are projections. When a small personal tool or view is shared, share its data source (or schema plus a synthetic sample) and the prompt or skill that builds it, so the recipient regenerates a version for their own stack. Store the data and the prompt in the Brain or the project; treat generated UI code as rebuildable unless it is reviewed, tested and owned like any other source. This does not apply to production applications, which keep normal ownership, review and release rules. Source: [course-practices crosswalk](ai-native-course-practices-crosswalk.md) §2.5.
 
 ### Obsidian's role
 

@@ -30,7 +30,7 @@ Most practices already have an owner in this kit. The earlier crosswalks cover t
 | Split rules by area with path-scoped `.claude/rules/*.md` (`paths:` frontmatter) | Done (template guidance), Done in this PR (this repo) | `packs/review-loop/rules/claude-review-loop.md`; `.claude/rules/hub.md`, `.claude/rules/python-tooling.md` |
 | One shared rules file for all agents (AGENTS.md), provider files point to it | Done | `core/instructions/AGENTS.md`, ADR `docs/decisions/0001-shared-core-is-canonical.md` |
 | Do not paste whole API docs or style guides into CLAUDE.md; link or prune | Done | `docs/claude-code-32-techniques-engineering-mapping.md` §2, `skills/claude-ultra-efficiency` |
-| Prune CLAUDE.md periodically, treat it as code | Partial | Guidance exists; no scheduled check. To build: a validator step that fails when a provider instruction file exceeds 200 lines |
+| Prune CLAUDE.md periodically, treat it as code | Done in this PR | `tests/providers/validate.py` fails CI when an always-loaded instruction file (root `CLAUDE.md`, `AGENTS.md`, provider instructions, pack `CLAUDE*.md`, `.claude/rules/`) exceeds 200 lines |
 | Auto memory and a second brain outside the session | Done (design) | `docs/claude-code-memory-and-second-brain-integration.md`, `docs/second-brain-core-architecture.md` |
 | Context hygiene: fresh sessions per task, compaction, handoff files | Done | `skills/loop-harness`, `skills/codex-context-handoff`, `packs/claude-ultra-efficiency` |
 
@@ -75,7 +75,7 @@ Most practices already have an owner in this kit. The earlier crosswalks cover t
 | Practice | Status | Where |
 |---|---|---|
 | Cheap deterministic filters (regex, dedupe, spam rules) before sending data to a model | Partial | `tools/research_harvest.py` and `docs/research-ingestion-and-knowledge-harvesting.md` cover ingestion; no shared "filter first" helper. To build only when a second pipeline needs it |
-| Share the data source and the prompt, not the app | Partial | Matches the Brain model (data in the Brain, generated projections per provider). Not written down as a rule. To build: one paragraph in `docs/workspace-agent-brain-integration.md` |
+| Share the data source and the prompt, not the app | Done in this PR | Source-of-truth rule in `docs/workspace-agent-brain-integration.md` |
 | "Update, deploy, secure, harden" on a server the agent is given | Blocked | Deploy and secrets model is H0-03 (issue #17). Agents must not get production access before that decision |
 | Run automations in production (webhooks, scheduled runs) | Blocked | Hub H4 to H6 code is merged but waits on H0 |
 | Distrust public benchmarks; run your own tests | Done | `tools/agent_eval_harness.py`, `skills/multi-agent-evaluation`, golden task suite example |
@@ -96,9 +96,9 @@ Its reusable lesson is "turn a repeated editing style into a skill with explicit
 
 Each item is small and independent. Use `skills/prompt-contract` to brief it.
 
-1. **Instruction-size check.** Add a validator step that fails when `providers/*/instructions/*.md` or the root `CLAUDE.md` exceeds 200 lines. Done when it runs in `validate.yml` and passes.
-2. **Effort A/B.** Run the efficiency benchmark with the lead at `high` and `medium` effort on the golden tasks. Done when results are recorded; change no default without the owner's approval.
-3. **Resolver evaluation.** Compare `review-loop` with and without a separate resolver on the same tasks using `skills/multi-agent-evaluation`. Adopt only if accepted-outcome rate improves.
-4. **Data-plus-prompt rule.** One paragraph in `docs/workspace-agent-brain-integration.md`.
+1. ~~**Instruction-size check.**~~ Done in this PR (`tests/providers/validate.py`, already a `validate.yml` step).
+2. **Effort A/B** (needs owner approval: spends provider quota). Run the efficiency benchmark with the lead at `high` and `medium` effort on the golden tasks. Done when results are recorded; change no default without the owner's approval.
+3. **Resolver evaluation** (needs owner approval: spends provider quota). Compare `review-loop` with and without a separate resolver on the same tasks using `skills/multi-agent-evaluation`. Adopt only if accepted-outcome rate improves.
+4. ~~**Data-plus-prompt rule.**~~ Done in this PR.
 5. **Scheduled security sweep.** After H0: a Hub workflow template that runs a read-only security review on a schedule and opens findings as tasks.
 6. **Hub debate runtime.** After H4 is live: run `decision-consensus` proposers as parallel Hub executions.
