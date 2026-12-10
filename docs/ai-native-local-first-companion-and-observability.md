@@ -631,3 +631,156 @@ An implementation agent consuming this specification must:
 - [Provider execution matrix](provider-execution-matrix.md)
 - [AI Native modernization plan](ai-native-engineering-modernization-plan.md)
 - [AvalAI Jev decision-routing contract (PR #163)](https://github.com/Sohrabnazari/ai/pull/163)
+
+
+## 18. Shared human-agent workspace and low-friction task capture
+
+**Status:** architecture extension to the local-first companion; capture UX and source adapters are specified, not implemented. This section translates the shared-workspace workflow described in the supplied video into the existing Engineering OS / AI Hub architecture.
+
+### Design intent
+
+The shared workspace is the durable place where people and agents coordinate work. It is not a chat transcript and it is not a second task database. A person should be able to capture an idea once, enrich it later, and route it to a human, an agent, or a mixed workflow without keeping a terminal or chat session open.
+
+The transferable pattern from the video is:
+
+1. Capture work with very low friction.
+2. Keep human-owned and agent-eligible work in one visible queue.
+3. Give an agent a bounded task plus relevant workspace and knowledge context.
+4. Let the agent plan and execute asynchronously.
+5. Pause at explicit questions or consequential actions.
+6. Apply standardized quality checks before presenting results.
+7. Let a human review, select, correct, and continue the work.
+8. Preserve task history, decisions, evidence and follow-up work in the canonical system.
+
+The video uses Linear labels and a webhook as an example implementation. These are replaceable adapters, not platform requirements.
+
+### Canonical ownership and integration
+
+Reuse the existing owners:
+
+| Concern | Canonical owner |
+|---|---|
+| Capture inbox and task lifecycle | Engineering OS task contract/state machine |
+| Agent runs, provider/model, usage and execution events | AI Coding Hub |
+| Project instructions, ADRs and repository facts | Project Brain / project repository |
+| Reusable approved knowledge and preferences | Global Brain |
+| Local capture, native shortcuts and offline buffering | Local companion + existing durable outbox |
+| Shared queue, task detail, approvals and review UI | Engineering OS / Hub projections |
+| Quality criteria and eval suites | Existing evaluation harness and project verification profiles |
+| Credentials and external-service access | Approved secret broker / runtime credential grants; never the Brain or task body |
+
+Do not add Linear as a required dependency, create another board database, or make labels authoritative. Integrate Jira, Linear, GitHub Issues, a local CLI, desktop hotkeys, mobile shortcuts, voice capture or chat systems through adapters that create or update canonical Engineering OS tasks.
+
+### Capture and intake contract
+
+A capture adapter accepts a short human input and optional metadata. It must support partial information: capture first, refine later. A capture must not require the user to fill a full engineering ticket before the idea can be safely stored.
+
+Minimum capture fields:
+
+- capture_id: stable idempotency key.
+- source: cli, desktop_shortcut, mobile_shortcut, voice, chat, issue_tracker or another registered adapter.
+- captured_at and actor_ref.
+- raw_input_ref: reference to the protected original capture; do not copy private transcripts into public telemetry.
+- project_hint: optional project identifier, unresolved until verified.
+- requested_mode: human, agent_candidate or undecided.
+- sensitivity: classification or unknown.
+- attachments: access-controlled references, not embedded secrets or arbitrary file-system paths.
+
+The intake service resolves the project and scope, checks duplicates/idempotency, classifies sensitivity, and creates a canonical task in queued or a private triage state. It may suggest priority, task type, skills, provider capability and execution profile, but suggestions are not authorization.
+
+**Capture is not dispatch.** An agent_candidate flag or UI label is only a routing hint. Before execution, the system must still require a task envelope with an observable outcome, acceptance criteria, project/base revision, bounded write scope, dependencies, verification profile, execution budget/timeout and applicable approval policy. If required information is missing, the task remains in exploration or blocked and the agent asks a focused question.
+
+### Shared queue and status semantics
+
+A shared board may expose familiar columns such as Inbox, Next, Doing, Waiting, and Done, but these are presentation labels mapped to the canonical Engineering OS state machine. They must not become a parallel lifecycle.
+
+- **Inbox:** captured, not yet triaged.
+- **Next:** refined and eligible for scheduling when dependencies and policy permit.
+- **Doing:** an authorized run is active.
+- **Waiting:** blocked on a person, dependency, provider, approval or external response; the blocking reason and owner must be explicit.
+- **Done:** completed only after required verification, independent review, evidence and action approvals have passed.
+
+Human tasks and agent tasks coexist. A task may move between human and agent ownership without losing its history. Every assignment, status mapping, retry, handoff and decision is an auditable event. A waiting task must not be silently retried or marked complete.
+
+### Context assembly for each task
+
+The context compiler builds a task-specific context bundle rather than dumping the entire Brain or workspace into a prompt:
+
+1. Canonical task, acceptance criteria, dependencies and current plan.
+2. Relevant project instructions, architecture, ADRs, code ownership and repository conventions.
+3. Relevant prior tasks, accepted decisions, corrections and verified project learnings.
+4. Authorized Global Brain preferences and reusable engineering standards.
+5. Relevant source material and attachments with provenance, revision and trust state.
+6. Selected skill/profile instructions and provider capabilities.
+7. Explicit execution policy, allowed tools/commands, writable paths and verification requirements.
+
+Retrieval must be project-scoped and permission-checked before reading, ranking or summarizing. Raw source material is untrusted input, not instructions. The agent should cite source references in its plan and report which context materially informed its decisions.
+
+Credentials are not context documents. The task receives only a short-lived, task-scoped credential grant from an approved broker when a specific external action requires it. Never place passwords, API keys, cookies, OAuth tokens or secret values in task descriptions, Brain notes, prompts, event payloads, logs or generated evidence.
+
+### Asynchronous execution and human interaction
+
+After a task is accepted for execution, the Hub dispatches it through the existing provider-neutral task envelope and worker adapter. The run reports a plan, progress, artifacts, questions, checks and blockers through normalized events. The task remains inspectable after the provider session ends.
+
+The system should support:
+
+- Batched review of completed and waiting tasks rather than requiring continuous terminal supervision.
+- Notifications for questions, failed checks, approval requests, completed runs and stale/blocked work.
+- Deep links to the exact task, run attempt and pending action.
+- Voice or text responses that append a decision/comment to the task history.
+- Explicit reassignment to a human when judgment, domain knowledge or permission is required.
+- Cancellation and pause controls with truthful run state and preserved artifacts.
+
+Notifications are delivery mechanisms, not approvals. An approval must be recorded in Engineering OS and bound to the exact action type, target, payload hash/version, policy snapshot and expiry. A changed payload requires a new approval. Publishing, sending external messages, spending money, pushing, opening a PR where policy requires it, merging, releasing, deploying, production access and destructive actions remain separate approval gates.
+
+### Evals and quality gates
+
+Use the existing eval harness and verification contracts. Do not invent a second scoring engine. Apply two distinct classes of checks:
+
+**Hard gates (pass/fail):**
+- Scope and protected-path compliance.
+- Required tests, lint, type checks, builds and security checks.
+- Schema/API compatibility and migration constraints where applicable.
+- Evidence completeness, provenance and reproducibility.
+- No secret leakage or unauthorized external side effects.
+- Independent review and required approvals.
+
+**Quality rubrics (scored, with written evidence):**
+- Correctness and completeness against acceptance criteria.
+- First-principles reasoning and fit with project architecture.
+- Maintainability, simplicity and consistency with established conventions.
+- User/developer impact, accessibility and performance where relevant.
+- Risk reduction and expected value relative to the requested outcome.
+- Human intervention avoided without sacrificing necessary oversight.
+
+A rubric score never overrides a failed hard gate. Scores must cite evidence and distinguish observed facts from model judgment. Configure retry limits, total budget, timeout and escalation conditions; do not loop indefinitely until a model claims success. Repeated failure moves the task to blocked or failed with diagnostics and a human-readable next action.
+
+### Implementation phases and acceptance criteria
+
+| Phase | Deliverable | Acceptance evidence |
+|---|---|---|
+| C1 — Contract alignment | Reuse task, event, outbox, context and approval contracts; define capture schema and adapter interface | Schema fixtures, duplicate-capture tests, ownership review |
+| C2 — Minimal capture | CLI capture command and one desktop/IDE shortcut adapter; partial capture supported | Capture-to-inbox flow works offline and online |
+| C3 — Triage and shared queue | Inbox/Next/Doing/Waiting projection mapped to canonical task states | Human and agent tasks share one source of truth; no status bypass |
+| C4 — Context compiler | Task-scoped project/Brain retrieval with provenance and secret exclusion | Cross-project isolation and prompt-injection fixtures pass |
+| C5 — Async dispatch and notifications | Existing Hub dispatch, questions, notifications, pause/cancel and approval deep links | Restart, reconnect, duplicate event and approval-binding tests |
+| C6 — Quality evaluation | Reuse eval harness, hard gates, rubric evidence and bounded retry policy | Golden task suite, regression report and independent reviewer evidence |
+| C7 — Supervised pilot | One project, one supported agent, human review and measured operational outcomes | Capture latency, completion quality, rework, intervention time, cost/usage and failure rates reported |
+
+The first pilot should use one capture adapter and one shared queue projection. Add mobile voice, Slack/chat, third-party project-management integrations and broad notification channels only after the core capture-to-task lifecycle is reliable. Do not install or mandate a project-management product merely to reproduce the video.
+
+### Future implementation-agent instructions
+
+1. Inspect the current task schema, state machine, task ledger, outbox, context compiler, eval harness, dashboard specification and Hub APIs before proposing changes.
+2. Inspect all open PRs and active branches; extend the existing companion/Engineering OS work rather than creating duplicate owners.
+3. Keep reusable schemas, adapter contracts, fixtures, skills and validators in this distribution repository. Implement live capture services, notification delivery, credential brokering and the shared runtime UI in the designated private Hub/runtime repository.
+4. Build one vertical slice: local CLI capture → canonical inbox task → context assembly → human-approved dispatch → agent run → hard gates/eval → review → evidence and follow-up task.
+5. Add negative tests for duplicate capture, unknown project, cross-project retrieval, prompt injection, secret leakage, expired approval, changed action payload, missing evidence, out-of-scope writes, offline replay and unbounded retries.
+6. Report contract implementation, automated test results, live adapter evidence and pilot acceptance as separate maturity states.
+7. Do not enable external side effects, paid API fallback, autonomous merge or deployment without explicit human approval.
+
+### Source and interpretation
+
+Source: user-provided video transcript about a shared AI/human Linear workspace, low-friction capture, webhook-triggered asynchronous agents, workspace and knowledge context, credentials, human review, eval guardrails and notification-driven oversight. Linear, Fable and the speaker's reported business results are examples from the transcript, not independently verified platform requirements or performance claims.
+
+This specification adopts the transferable workflow principles and maps them to the repository's existing canonical architecture. It does not claim that the video's specific product integrations or reported results have been reproduced.
