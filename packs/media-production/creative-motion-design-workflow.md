@@ -449,6 +449,7 @@ These additions refine the existing MMD roadmap; they do not create a new platfo
 | MMD-12 | Reference-driven design loop with independent creative critics | Synthetic/reference fixture, versioned style profile, bounded variant set, independent critique records, human selection, and golden-task comparison | Planned |
 | MMD-13 | Continuity-aware generative shot treatments | Rights-cleared/synthetic fixtures for alternate angle, background, last-frame continuation and overlays; continuity rubric; source-to-output traceability; human review | Planned |
 | MMD-14 | Progressive generation quality/cost gates | Budgeted storyboard/sample/full-render stages, actual usage records, cancellation/retry tests, and quality non-regression report | Planned |
+| MMD-15 | Calibrated frame-level reference profiler for stylized motion | Synthetic/rights-cleared fixtures with pinned frame manifests, manually labeled camera/cut/motion samples, color/edge/geometry metrics, documented false positives/negatives, and reproducible comparison report | Planned |
 
 ### Future implementation sequence
 
