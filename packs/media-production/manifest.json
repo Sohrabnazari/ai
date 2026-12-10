@@ -82,6 +82,11 @@
       "source": "creative-motion-design-workflow.md",
       "destination": ".ai/vendor/packs/media-production/creative-motion-design-workflow.md",
       "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "elevencreative-mcp-integration.md",
+      "destination": ".ai/vendor/packs/media-production/elevencreative-mcp-integration.md",
+      "strategy": "replace-if-unmodified"
     }
   ]
 }
