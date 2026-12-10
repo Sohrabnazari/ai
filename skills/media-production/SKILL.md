@@ -71,3 +71,19 @@ The guide is a specification. It does not imply that transcription providers, Hy
 
 
 - For AI-presenter or continuous cinematic-sequence generation, read section 25 of the creative motion-design workflow. Create an approved story and timestamped beat map, authorized principal-character references, stable location references, structured dialogue/audio cues, and rights-cleared motion references before compiling a chronological provider prompt. Diagnose failures by beat, identity, environment, motion, audio or edit layer; do not endlessly lengthen prompts. Treat one-pass audio/video generation as provider-capability-dependent, and require full-sequence continuity, audiovisual QA, rights/consent, bounded spend and human approval.
+
+
+## Optional external video-tool routing
+
+When the task matches one of the specialized tools assessed in section 26 of the installed creative-motion-design workflow, read that section before proposing an installation. The existing media-production skill remains the default entry point. Select at most one pipeline/orchestrator and one primary renderer for a production; specialist QA/audio/reference tools may be separate only when their boundaries are explicit. Do not install all candidates or add them globally by default.
+
+- Launch film/music-first workflow: evaluate Huashu Motion.
+- Mascot/illustration animation: reuse Rossark motion principles and the target project's existing UI/mobile stack.
+- Story-led creative film: evaluate Take One only as an alternative to the existing pipeline.
+- Reference animation reconstruction: evaluate Reanimate only for authorized references.
+- Product walkthrough: evaluate Argo with seeded data and approved Playwright tests.
+- Local narrated explainer: evaluate Explainroo, including spoken-language and RTL golden tests.
+- Plan/render QA: reuse Video Director checks through the existing independent review boundary.
+- Sound effects/audio analysis: evaluate Earshot with resource and no-upload checks.
+
+Every candidate requires a pinned upstream revision, license/dependency/security review, runtime preflight, isolated pilot, cost/resource budget, output verification and human approval. A tool appearing in the assessment is not permission to install or connect it.
