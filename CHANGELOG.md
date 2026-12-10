@@ -1,3 +1,9 @@
+## Unreleased — multi-reference creator-style profiles and external skill assessment
+
+- Extended the existing Media Production workflow with five-reference starting heuristics, adaptive sampling, evidence-backed style extraction, cross-reference consensus/variant handling, revisioned project-local style sheets, approval, and repeat-production contracts.
+- Assessed Copy Video Style and OpenMotion as optional candidates. Reused useful workflow concepts without adding a duplicate skill, renderer, orchestrator, or MCP connection. OpenMotion's hosted OAuth/cloud data flow and language limitations require explicit review before use.
+- Reused the existing Node.js/TypeScript/JavaScript, HTML/CSS, SVG, FFmpeg/ffprobe, style-profile, EDL, motion-library, and media-production skill foundations. No new programming language or mandatory dependency was added.
+- Defined MMD-24–MMD-28 for schema, multi-reference analysis, profile approval/reuse, independent conformance evaluation, and optional external-tool pilot. These remain planned; no third-party software, skill, account, credential, MCP server, or video generation was installed or connected.
 ## Unreleased — narration-led prompt-to-video production
 
 - Extended the existing Media Production workflow with a staged concept/script/storyboard/audio/scene-generation/assembly/verification contract, reusable original style archetypes, scene continuity, revision-bound prompts, audio-led timing, and bounded cost/quality gates.
