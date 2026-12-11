@@ -175,7 +175,10 @@
       "otherAgents": {
         "codex": "codex plugin marketplace add DietrichGebert/ponytail; codex plugin add ponytail@ponytail",
         "gemini": "gemini extensions install github.com/DietrichGebert/ponytail"
-      }
+      },
+      "repository": "https://github.com/DietrichGebert/ponytail",
+      "versionObserved": "5.3.3",
+      "license": "MIT"
     },
     {
       "id": "superpowers",
@@ -192,7 +195,10 @@
       "hooks": true,
       "agents": [
         "claude"
-      ]
+      ],
+      "repository": "https://github.com/obra/superpowers",
+      "versionObserved": "7.0.2",
+      "license": "MIT"
     },
     {
       "id": "gstack",
@@ -1029,7 +1035,10 @@
         "cursor",
         "gemini",
         "grok"
-      ]
+      ],
+      "repository": "https://github.com/DietrichGebert/ponytail",
+      "versionObserved": "5.3.3",
+      "license": "MIT"
     },
     {
       "id": "hookify",
@@ -1046,7 +1055,10 @@
       "hooks": true,
       "agents": [
         "claude"
-      ]
+      ],
+      "repository": "https://github.com/anthropics/claude-plugins-official",
+      "versionObserved": "0.1.1",
+      "license": "Apache-2.0"
     },
     {
       "id": "ralph-loop",
@@ -1063,7 +1075,10 @@
       "hooks": true,
       "agents": [
         "claude"
-      ]
+      ],
+      "repository": "https://github.com/anthropics/claude-plugins-official",
+      "versionObserved": "1.0.1",
+      "license": "Apache-2.0"
     },
     {
       "id": "security-guidance",
@@ -1080,7 +1095,10 @@
       "hooks": true,
       "agents": [
         "claude"
-      ]
+      ],
+      "repository": "https://github.com/anthropics/claude-plugins-official",
+      "versionObserved": "2.0.25",
+      "license": "Apache-2.0"
     },
     {
       "id": "code-review",
@@ -1097,7 +1115,10 @@
       "hooks": false,
       "agents": [
         "claude"
-      ]
+      ],
+      "repository": "https://github.com/anthropics/claude-plugins-official",
+      "versionObserved": "1.0.1",
+      "license": "Apache-2.0"
     }
   ]
 }
