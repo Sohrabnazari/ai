@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
-  "verifiedOn": "2026-12-03",
-  "verification": "Names and commands come from each project's marketplace file via a prior audit. They have not been run from this repository. Re-check before use.",
+  "verifiedOn": "2026-12-11",
+  "verification": "Marketplace names, plugin IDs and upstream versions were checked against upstream GitHub manifests on 2026-12-11. Install commands have not been run. Hook, data-flow and runtime behavior still require isolated validation.",
   "agentTargets": {
     "claude": {
       "skillsCliAgent": "claude-code",
@@ -162,7 +162,7 @@
       "decision": "conflicts",
       "scope": "user",
       "fit": "conflicts",
-      "reason": "Two Node lifecycle hooks; ruleset injected into every subagent by default (PONYTAIL_SUBAGENT_MATCHER narrows it). Writes ~/.claude/.ponytail-active, ~/.config/ponytail/config.json, a statusline script and optionally a statusLine setting. Cost log and webhook behavior not shown on the install page (earlier audit claimed both; unverified).",
+      "reason": "Full plugin has lifecycle hooks and optional task-ledger/webhook/statusline behavior. Keep this plugin opt-in; prefer the separately catalogued skill-only variant to avoid hook and telemetry overlap.",
       "plugin": {
         "marketplace": "DietrichGebert/ponytail",
         "marketplaceName": "ponytail",
@@ -183,7 +183,7 @@
       "decision": "conflicts",
       "scope": "user",
       "fit": "conflicts",
-      "reason": "Creates git worktrees itself. Clashes with this kit's worktree rules and destructive-command hook.",
+      "reason": "Broad workflow skills overlap the kit's design, planning, TDD and review contracts; its worktree guidance can conflict with the kit's one-ticket/one-worktree owner. Keep excluded from defaults; selectively reuse skills only after disabling competing worktree behavior.",
       "plugin": {
         "marketplace": "obra/superpowers-marketplace",
         "marketplaceName": "superpowers-marketplace",
@@ -1006,6 +1006,94 @@
         "plugin": "stitch-utilities"
       },
       "thirdParty": true,
+      "hooks": false,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "ponytail-skill",
+      "kind": "skill",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "high",
+      "reason": "Portable minimal-change/YAGNI engineering guidance without the full plugin's lifecycle hooks, ledger or webhook. Evaluate against core instructions and Ponytail's existing toolchain integration record.",
+      "skill": {
+        "source": "DietrichGebert/ponytail",
+        "name": "ponytail",
+        "hooks": false
+      },
+      "agents": [
+        "claude",
+        "codex",
+        "cursor",
+        "gemini",
+        "grok"
+      ]
+    },
+    {
+      "id": "hookify",
+      "kind": "plugin",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "medium",
+      "reason": "Creates project-local Markdown rules and registers dynamic hooks. Useful for converting repeated corrections into guardrails, but generated regex rules are heuristic; review every rule and never replace deterministic core safety hooks.",
+      "plugin": {
+        "marketplace": "anthropics/claude-plugins-official",
+        "marketplaceName": "claude-plugins-official",
+        "plugin": "hookify"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "ralph-loop",
+      "kind": "plugin",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "medium",
+      "reason": "Stop-hook-driven iterative loop complements but overlaps loop-harness. The upstream command can default to an unlimited loop; require an explicit max-iteration cap, time/cost budget, deterministic acceptance checks and cancellation plan. Never use for consequential or ambiguous tasks.",
+      "plugin": {
+        "marketplace": "anthropics/claude-plugins-official",
+        "marketplaceName": "claude-plugins-official",
+        "plugin": "ralph-loop"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "security-guidance",
+      "kind": "plugin",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "high",
+      "reason": "Adds edit-time security pattern warnings, LLM diff review and agentic commit review. The LLM review processes source diffs and may send them through configured model endpoints; require project data-classification approval and compare findings with the kit's independent security review.",
+      "plugin": {
+        "marketplace": "anthropics/claude-plugins-official",
+        "marketplaceName": "claude-plugins-official",
+        "plugin": "security-guidance"
+      },
+      "hooks": true,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "id": "code-review",
+      "kind": "plugin",
+      "decision": "evaluate",
+      "scope": "user",
+      "fit": "medium",
+      "reason": "Runs parallel PR-review agents with confidence filtering. Overlaps supervised-code-review and Review Loop; use as an optional second opinion, inspect findings independently, and do not enable automatic PR comments without explicit approval.",
+      "plugin": {
+        "marketplace": "anthropics/claude-plugins-official",
+        "marketplaceName": "claude-plugins-official",
+        "plugin": "code-review"
+      },
       "hooks": false,
       "agents": [
         "claude"
