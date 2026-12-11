@@ -1,3 +1,10 @@
+## Unreleased — optional agent tool adoption and evaluation
+
+- Added a provider-neutral adoption specification for HyperFrames, Hallmark, REA and VoiceStudio, with compatibility boundaries, reproducible benchmarks, security/licensing gates, implementation phases and acceptance criteria.
+- Reuses the merged Media Production capability (PR #36), existing EDL/FFmpeg and creative-motion work, frontend design-first guidance, and existing Engineering OS/AI Coding Hub ownership.
+- Keeps HyperFrames and VoiceStudio optional; records Hallmark and REA as evaluation candidates. No tools, skills, MCP servers, local models, accounts or dependencies were installed or connected.
+- Documentation only; runtime adapters and benchmark execution remain planned.
+
 ## Unreleased — H1 Hub control plane, built ahead of the H0 gate
 
 - Added `hub/`: TypeScript (Node 22, Fastify 5, PostgreSQL 16, Zod 4, Jest 30, Biome 2) control-plane service with checksummed migrations, append-only audit enforced by triggers, project-scoped authorization, Idempotency-Key handling, row-locked task transitions driven by `registry/task-state-machine.json`, backup and restore scripts, and its own CI workflow.
