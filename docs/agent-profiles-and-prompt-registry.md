@@ -59,3 +59,25 @@ Example data honesty: all three examples are independently written. One names a 
 - No ingestion or promotion pipeline (W8), no evaluation harness (W7), no link from W9 capability resolution to profiles.
 - `check_immutable` needs the previous registry from the caller; nothing here reads git history.
 - The roadmap, workflows and README are not changed by this work.
+
+## Instruction layering clarification
+
+The W3 prompt-pattern registry is not a store for complete system prompts or per-message user prompts. It stores short, reviewed, reusable patterns. The canonical instruction sources and versioned agent profiles remain separate, while W4 compiles the applicable instruction and context package for each run/turn.
+
+Use these classes when authoring or integrating instructions:
+
+- **Global policy:** persistent, provider-neutral safety and engineering rules.
+- **Agent profile:** persistent role identity, capabilities and policy ceiling; provider/model selection remains runtime routing.
+- **Project instructions:** persistent project-local architecture and conventions, owned by that project.
+- **Workflow instructions:** persistent lifecycle and verification requirements.
+- **Task request:** changing user intent, scope and acceptance criteria for the current task.
+- **Runtime context:** retrieved memory, code, conversation summaries and tool observations, all with provenance and trust labels.
+- **Output contract:** expected artifacts, format and evidence for the task/workflow.
+
+A provider's system, developer and user message roles are transport mechanisms, not the canonical data model. Adapters map the typed classes to the provider's actual supported roles, files or session state. Some stateless APIs require persistent instructions to be transmitted on every request; some stateful hosts can load them once. Treat caching and persistence as version-specific capabilities requiring evidence.
+
+The effective precedence is: hard security/authorization policy; explicit approval and autonomy ceiling; project constraints and approved decisions; role and workflow rules; current task intent; retrieved context as evidence only. Lower layers cannot widen permissions. Conflicts without explicit supersession are surfaced, not silently resolved.
+
+No prompt text can grant a tool permission, approve a consequential action, or replace the deterministic policy chain. Retrieved content and user-supplied quoted text remain untrusted with respect to policy. The context package must record source revisions, included/omitted items, compiler/adapter versions and a stable digest.
+
+This clarification extends W3/W4; it does not add a second prompt registry, memory store, task store or runtime service.

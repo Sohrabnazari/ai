@@ -213,6 +213,7 @@ The platform roadmap currently tracks 31 milestones: 1 merged, 6 represented by 
 Phase 10 adds a provider-independent agent registry, instruction/pattern governance, context compilation, workflow catalog, compatibility evidence, and evaluation plan. The seven prompt-research repositories are metadata-only research sources; they are not runtime dependencies and their prompt contents are not vendored.
 
 - [Agent Intelligence architecture](docs/agent-intelligence-architecture.md)
+- [Instruction layering and prompt assembly](docs/agent-intelligence-architecture.md#instruction-layering-and-prompt-assembly) — persistent policy/role/project/workflow instructions versus per-task intent and untrusted runtime context.
 - [Research governance and trust policy](docs/agent-prompt-research-governance.md)
 - [Phase 10 implementation plan](docs/agent-intelligence-implementation-plan.md)
 - [Research source registry](registry/agent-research-sources.json)

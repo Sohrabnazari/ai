@@ -10,8 +10,8 @@ Add a provider-independent agent intelligence layer that makes the Global Brain 
 |---|---|---|---|
 | W1 | Research source catalog and governance | Seven-source registry, provenance fields, quarantine/promotion policy | Registry and policy validate; no bulk prompt content copied |
 | W2 | Agent profile registry | Versioned role/capability/policy schema and sample profiles | Profiles validate and provider/model identity stays separate from role |
-| W3 | Instruction and prompt-pattern registry | Canonical instruction/pattern format, provenance, provider projection contract | Pattern promotion is reviewed and traceable |
-| W4 | Context compiler contract | Scope, retrieval, conflict, freshness, budget, and omission contracts | Golden retrieval fixtures prove isolation and reproducibility |
+| W3 | Instruction and prompt-pattern registry | Canonical instruction classes, versioned role/project/workflow references, reusable patterns, provenance and provider projection contract | Pattern promotion is reviewed; policy, task intent and untrusted context remain distinct |
+| W4 | Context compiler contract | Scope-safe retrieval plus per-run/per-turn instruction assembly, precedence, conflict, freshness, budget, provenance, omission and package digest | Golden fixtures prove isolation, precedence, deterministic assembly and reproducible provider projections |
 | W5 | Provider-neutral workflow catalog | Research/plan/implement/review/verify/handover workflow definitions | At least two provider adapters consume the same workflow intent |
 | W6 | Provider compatibility registry | CLI/version/capability matrix and change-monitoring process | Compatibility claims are evidence-backed and version-pinned |
 | W7 | Evaluation harness | Golden tasks, safety regressions, retrieval and workflow metrics | Baseline runs are repeatable and stored by agent/version |
@@ -33,7 +33,7 @@ Add a provider-independent agent intelligence layer that makes the Global Brain 
 
 1. W1: catalog sources and establish governance (this PR's initial implementation).
 2. W2 + W3: define agent and instruction registries.
-3. W4: define and test context compilation, including cross-project isolation.
+3. W4: define and test context compilation and instruction assembly, including precedence, per-turn task deltas, provider projections and cross-project isolation.
 4. W5 + W6: connect provider-neutral workflows to adapter capability/version records.
 5. W9: implement the capability resolver contract and golden selection fixtures.
 6. W7: evaluate agent/skill selection, unsupported-capability handling, and end-to-end workflows.
@@ -46,7 +46,8 @@ W2/W3 may proceed in parallel after W1. W5/W6 may proceed in parallel after prov
 - Schemas and fixtures validate in CI.
 - Each artifact has a documented owner and source of truth.
 - No private Brain or project data is added to this public repository.
-- Provider differences and unsupported capabilities remain explicit.
+- Provider differences and unsupported instruction/message-role capabilities remain explicit.
+- Persistent instructions, task requests and untrusted runtime context are represented separately; adapters never rely on prompt text as an authorization boundary.
 - Retrieval/evaluation claims are backed by reproducible fixtures or runtime evidence.
 - Runtime services, database migrations, and live provider execution are not claimed by a contract-only PR.
 
