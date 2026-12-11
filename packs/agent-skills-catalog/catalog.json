@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "verifiedOn": "2026-12-11",
   "verification": "Marketplace names, plugin IDs and upstream versions were checked against upstream GitHub manifests on 2026-12-11. Install commands have not been run. Hook, data-flow and runtime behavior still require isolated validation.",
   "agentTargets": {
