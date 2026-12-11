@@ -19,10 +19,15 @@ Claude Code mods (aitmpl) are assessed in [ai-native-mods-and-skills-adoption.md
 | `find-skills` | Low | Skip for Claude | Tells Claude to run `npx skills add/update`, which creates symlinks and a `.grok/skills` folder in the repo. |
 | `impeccable` | Low | Skip | Runs a hook after every edit. Overlaps `antislop-ui` and `design-taste-frontend`. |
 | `champion-kit` | No | Skip | Hackathon and team-adoption reporting. Harmless. |
-| `ponytail` | Conflicts | Skip | Runs Node on every prompt and in every subagent, so its persona reaches ticket and fan-out agents. Writes a cost log under `~/.config/ponytail`. Has a webhook setting. |
-| `superpowers` | Conflicts | Skip | Creates git worktrees itself. Clashes with `npm run worktree`, the `EnterWorktree` deny rule and the worktree block in the destructive-command hook. |
+| `ponytail` full plugin | Conflicts | Do not enable by default | Lifecycle hooks and optional task ledger/webhook/statusline behavior overlap the kit's own hooks and usage/task authorities. Prefer the separate skill-only entry in the machine catalog. |
+| `superpowers` | Conflicts | Keep opt-in / selectively reuse | Its brainstorming, planning, TDD and review skills overlap existing workflows; worktree guidance must not override the kit's one-ticket/one-worktree owner. |
 | `gstack`, `ECC` (everything-claude-code) | Conflict | Skip | Their own commit, push and PR commands, hooks and memory override the repo's rules (no AI attribution, no pushes to protected branches). |
 | `claude-mem` | No | Skip for regulated repos | Stores full tool input and output in a local SQLite database, sends usage data unless disabled, edits shell startup files. |
+| `hookify` | Medium | Evaluate, opt-in | Generates project-local Markdown rules and dynamic hooks. Review generated regex rules; never replace deterministic core safety hooks. |
+| `ralph-loop` | Medium | Evaluate, opt-in | Stop-hook-driven loop overlaps `loop-harness`; require explicit iteration, time and cost limits. |
+| `security-guidance` | High | Evaluate, opt-in | Adds security warnings and LLM diff/commit review. Source diffs may be sent to configured model endpoints; require data-classification approval. |
+| `code-review` | Medium | Evaluate, opt-in | Parallel PR review overlaps supervised-code-review. Use as a second opinion; independently verify findings and disable automatic comments unless approved. |
+| `ponytail` skill-only | High | Evaluate, opt-in | Minimal-change/YAGNI guidance without the full plugin's lifecycle hooks; compare against core instructions before enabling. |
 | `subagents-pane` | Optional | Skip | Comes from a 2-star repository. Writes prompt snippets to disk every second. |
 | `best-claude-skills` | Unknown | Not checked | No source found. It is not in aitmpl's plugin list. |
 
@@ -46,9 +51,12 @@ Run inside Claude Code, one block per source.
 /plugin marketplace add pbakaus/impeccable
 /plugin install impeccable@impeccable
 
-# ponytail (hooks every prompt and subagent)
+# ponytail full plugin (opt-in; lifecycle hooks and optional ledger/webhook)
 /plugin marketplace add DietrichGebert/ponytail
 /plugin install ponytail@ponytail
+
+# ponytail skill-only (preferred low-impact trial; no plugin hooks)
+npx skills add DietrichGebert/ponytail --skill ponytail -y -a claude-code
 
 # superpowers (creates worktrees on its own)
 /plugin marketplace add obra/superpowers-marketplace
@@ -57,6 +65,13 @@ Run inside Claude Code, one block per source.
 # gstack (own ship, PR and push commands); run /gstack:gstack-setup afterwards
 /plugin marketplace add garrytan/gstack
 /plugin install gstack@gstack
+
+# Individual Anthropic engineering plugins (all opt-in; inspect hooks/data flow first)
+/plugin marketplace add anthropics/claude-plugins-official
+/plugin install hookify@claude-plugins-official
+/plugin install ralph-loop@claude-plugins-official
+/plugin install security-guidance@claude-plugins-official
+/plugin install code-review@claude-plugins-official
 
 # ECC, the renamed everything-claude-code
 /plugin marketplace add affaan-m/ECC
