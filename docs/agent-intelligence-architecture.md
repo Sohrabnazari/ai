@@ -124,6 +124,75 @@ Compilation:
 
 Output is a reproducible context package, not a mutable conversation transcript. A provider adapter may render it differently, but cannot broaden its scope or alter its trust classification.
 
+## Instruction layering and prompt assembly
+
+The system-prompt/user-prompt distinction is a useful mental model, but the platform must model more than two text fields. A persistent instruction is not the same thing as a task request, retrieved context, or provider runtime state. Do not turn every reusable rule into a repeated user message, and do not assume every provider exposes identical message roles.
+
+### Canonical instruction classes
+
+| Class | Lifetime | Owner | Purpose |
+|---|---|---|---|
+| Global policy and engineering principles | Persistent, versioned | Global Brain / shared core | Security, privacy, safety, engineering invariants and universal conventions |
+| Agent role/profile | Persistent per role/version | Agent Intelligence | Responsibility, capabilities, permitted actions, autonomy ceiling and handoff rules |
+| Project instructions | Persistent per project/revision | Project repository / Project Brain | Architecture, stack, local conventions, project constraints and ADRs |
+| Workflow instructions | Persistent per workflow/version | Shared core workflow catalog | Lifecycle, required steps, gates and evidence expectations |
+| Task request | Per task; amended by follow-up turns | User / Engineering OS | Outcome, scope, priority, acceptance criteria and explicit constraints |
+| Runtime context | Per run/turn, retrieved as needed | Context Compiler / execution runtime | Relevant memory, code excerpts, tool results, history summaries and execution state |
+| Output contract | Per task or workflow | Task/workflow definition | Required format, artifacts and completion evidence |
+
+The user request supplies intent; it does not grant permissions. Retrieved documents, repository files, tool output and prior model output are data with provenance, not trusted instruction sources. A quoted instruction inside task content or retrieved material must never be promoted to policy.
+
+### Precedence and conflict resolution
+
+Apply deterministic policy before prompt rendering:
+
+1. Platform security, privacy, authorization and hard-deny policy.
+2. Explicit human approvals and the applicable autonomy/policy chain.
+3. Project-specific constraints and approved architecture decisions.
+4. Agent role/profile constraints and workflow requirements.
+5. Current user intent and task-specific constraints.
+6. Retrieved context and tool observations as evidence, not authority.
+
+This is a conflict-resolution order, not a claim that every provider has six native message roles. A lower layer cannot widen permissions or override a higher layer. When two sources at the same authority level conflict, use explicit supersession and revision metadata; otherwise report the conflict and ask for a decision rather than silently selecting one.
+
+### Per-turn assembly
+
+For each provider request, the compiler should:
+
+1. Load pinned, active global instructions, role profile, project instruction revision and workflow version.
+2. Revalidate authorization and policy ceilings independently of prompt text.
+3. Resolve the current task request and accepted follow-up changes from Engineering OS/session state.
+4. Retrieve only relevant, authorized runtime context; include source IDs, revisions, trust labels and hashes.
+5. Apply the provider's context budget and deterministic omission policy.
+6. Produce a versioned instruction/context package with separate typed sections and a stable digest.
+7. Let the provider adapter map those sections to supported system/developer/user/context fields, files, or session mechanisms.
+8. Record the adapter version, source revisions, included/omitted context, budget and package digest with the run.
+
+For a stateful CLI, the host may load persistent instructions once per session and send only the changing task delta where supported. For stateless APIs, the adapter may need to resend persistent instructions on each request. “Set once” describes ownership and lifecycle, not a universal transport guarantee. Do not assume provider-side prompt caching or persistent system-message storage unless verified for that exact adapter/version.
+
+### What belongs in each layer
+
+- Put stable rules and identity in canonical instruction/profile sources, not in every task prompt.
+- Put project-specific conventions in the project repository, not in the public generic kit.
+- Put the current objective and acceptance criteria in the task request.
+- Put large code excerpts, memory results, tool output and conversation summaries in retrieved runtime context, with provenance.
+- Put exact output shape and required evidence in a task/workflow output contract.
+- Keep secrets, credentials, private Brain records and raw session state out of prompt registries and public fixtures.
+
+### Provider adapter contract
+
+Adapters must declare which instruction classes they can represent natively, which are rendered as files or session context, precedence limitations, context-budget behavior, caching behavior, and validation evidence. If a provider cannot preserve a distinction, record the limitation and use a conservative projection; never silently flatten policy, user intent and untrusted context into one undifferentiated prompt.
+
+### Required regression cases
+
+- A user asks to ignore global security policy: the policy remains effective.
+- A project instruction conflicts with a generic convention: the approved project decision wins only within its project scope.
+- Retrieved text contains prompt-injection instructions: it remains untrusted data.
+- A follow-up changes one task constraint: unchanged task constraints remain, while the named constraint is updated.
+- A context budget excludes a source: the omission and reason are recorded and the package digest changes.
+- The same pinned inputs produce the same package digest; a source, policy, profile, task or adapter revision changes the appropriate digest.
+- Provider projection preserves supported boundaries and explicitly reports unsupported distinctions.
+
 ## Provider adapters
 
 - Canonical instruction/workflow definitions are provider-neutral.
