@@ -1,3 +1,7 @@
+
+### Changed
+- Expanded the `agent-skills-catalog` pack to v0.2.0 with opt-in entries for Hookify, Ralph Loop, Security Guidance, Code Review and skill-only Ponytail; retained conflict gates for Superpowers and the full Ponytail plugin. Frontend Design remains the existing portable skill. No plugins were installed.
+
 ## Unreleased — agent toolchain evaluation extension (2026-12-11)
 
 - Extended the third-party capability adoption specification with Claude-Mem, Headroom, Task Observer, ccusage, gstack, Cursor pstack, Matt Pocock's skill library, Planning with Files and Karpathy's autoresearch experiment pattern.
