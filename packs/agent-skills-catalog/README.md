@@ -1,6 +1,6 @@
 # agent-skills-catalog
 
-A machine-readable catalog of Claude Code skills and plugins, with fit decisions, plus a read-only planner any agent can run. The human version is [docs/skills-and-plugins-catalog.md](../../docs/skills-and-plugins-catalog.md).
+A machine-readable catalog of skills and plugins, with fit decisions, plus a read-only planner any agent can run. The catalog includes the existing frontend-design skill, a skill-only Ponytail option, and opt-in Claude Code plugins for Hookify, Ralph Loop, Security Guidance and Code Review. Superpowers and the full Ponytail plugin remain conflict-gated rather than enabled by default. The human version is [docs/skills-and-plugins-catalog.md](../../docs/skills-and-plugins-catalog.md).
 
 ## Use
 
