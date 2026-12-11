@@ -166,6 +166,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [Action-tagged cross-domain AI OS composition](docs/action-tag-driven-ai-os-composition.md) — extensible action tags, AI-callable execution contracts, specialist bot teams, portable provider adapters and cross-domain project/workspace workflows.
 - [Claude Code: 32 workflow techniques mapped to AI-native engineering](docs/claude-code-32-techniques-engineering-mapping.md)
 - [Skills and plugins catalog](docs/skills-and-plugins-catalog.md)
+- [Third-party Claude Code capability adoption](docs/third-party-claude-code-capability-adoption.md) — governed evaluation of external memory, context compression, usage telemetry, engineering playbooks, skill libraries and bounded experiment loops.
 - [LLM Wiki: governed knowledge compounding](docs/llm-wiki-knowledge-compounding.md)
 - [GraphRAG for the Global and Project Brain](docs/ai-native-graphrag-architecture.md)
 - [Claude Code event-driven MCP automation](docs/claude-code-event-driven-mcp-automation.md)
