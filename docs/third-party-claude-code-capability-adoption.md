@@ -1,7 +1,7 @@
 # Third-Party Claude Code Capability Adoption
 
 **Status:** documentation-only adoption specification; no third-party package installation is implied  
-**Snapshot:** 2026-12-03  
+**Snapshot:** 2026-12-11  
 **Audience:** future implementation agents, engineering owner, architecture advisor and reviewers  
 **Scope:** the third-party Claude Code plugins, skill collections and engineering workflows evaluated in the December 2026 discussion
 
@@ -59,14 +59,19 @@ The following decisions are based on the capabilities and overlap identified dur
 
 | Candidate | Useful capability | Fit with this platform | Decision and conditions |
 |---|---|---|---|
-| [Superpowers](https://github.com/obra/superpowers) | Brainstorming, planning, TDD, subagent and worktree workflows, code review | Reinforces the existing design → plan → implement → verify → review sequence | **Pilot first.** Compare its procedures with `frontend-workflow`, `review-loop` and shared instructions. Keep only non-duplicative value; do not replace task-state or approval contracts |
-| [Ponytail](https://github.com/DietrichGebert/ponytail) | Minimal-change engineering, repository audit/review, technical-debt tracking and lightweight lifecycle hooks | Can strengthen change discipline and review prompts | **Pilot after hook audit.** Inspect every hook and dependency; hooks must be deterministic, bounded, reversible and must not block normal developer workflows |
+| [Superpowers](https://github.com/obra/superpowers) | Brainstorming, planning, TDD, debugging and collaboration skills | Reinforces the design → plan → implement → verify → review sequence | **Selective evaluation only.** Keep the kit's worktree/task ownership authoritative; do not activate competing worktree instructions or duplicate existing skills |
+| [Ponytail](https://github.com/DietrichGebert/ponytail) | Minimal-change/YAGNI engineering guidance plus optional lifecycle hooks and task ledger | Strengthens inspect-before-change and smallest-complete-diff discipline | **Skill-only pilot first.** Keep the full plugin opt-in because its hooks, ledger, statusline and optional webhook overlap existing platform owners |
 | [Subagents Pane](https://www.aitmpl.com/component/plugins/productivity/subagents-pane) | Visibility into active subagents and their work | Useful runtime observability for parallel Claude Code sessions | **Adopt as an optional UI adapter.** It must not become the task-state authority or be required by non-Claude providers |
 | [Impeccable](https://github.com/pbakaus/impeccable) | Frontend design critique and implementation guidance | Complements frontend engineering skills where UI quality is in scope | **Adopt selectively.** Load only for frontend/UI tasks; do not add to backend or general task context |
 | [Vercel Find Skills](https://github.com/vercel-labs/skills) | Search and discover reusable skills | Helps discover capabilities without installing large bundles | **Adopt as an optional discovery utility.** Discovery does not imply trust, installation or automatic activation |
 | [Anthropic Skill Creator](https://github.com/anthropics/skills) | Create, revise and evaluate Claude skills | Fits the existing skill authoring and evaluation lifecycle | **Adopt as an authoring reference/tool.** Existing registry and evaluation contracts remain canonical |
 | [Anthropic Webapp Testing](https://github.com/anthropics/skills) | Browser-based web application testing with Playwright | Can supplement existing Playwright/E2E workflows | **Adopt for web-app tasks after compatibility review.** Reuse the project's existing browser/test setup and avoid competing browser instances or duplicate test infrastructure |
 | [Anthropic MCP Builder](https://github.com/anthropics/skills) | Design and implement MCP servers | Useful only when a real integration gap requires a new MCP server | **Adopt on demand.** First prove that an existing connector, CLI or skill is insufficient; follow MCP security and compatibility contracts |
+| [Frontend Design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | UI implementation guidance and design exploration | Already represented in `agent-skills-catalog`; use only for frontend tasks | **Keep as the existing portable skill.** Follow project design tokens, accessibility rules and component conventions |
+| [Hookify](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/hookify) | Generate project-local Markdown hook rules from explicit instructions or observed corrections | Useful for turning repeated corrections into opt-in guardrails | **Evaluate as a Claude-only plugin.** Review every generated regex/action; deterministic core security hooks remain authoritative |
+| [Ralph Loop](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-loop) | Stop-hook-driven iterative work in one session | Complements but overlaps `skills/loop-harness` | **Evaluate only for bounded tasks.** Require explicit iteration, time and cost caps plus deterministic acceptance checks; never rely on a completion phrase alone |
+| [Security Guidance](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance) | Pattern warnings, LLM diff review and agentic commit review | Adds a useful security-focused signal beside supervised security review | **Evaluate with data controls.** Source diffs may be processed by configured model endpoints; verify provider, project data policy, hooks and false-positive handling |
+| [Code Review](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review) | Parallel PR review agents with confidence filtering | Overlaps `supervised-code-review` and Review Loop | **Evaluate as a second opinion.** Findings remain advisory; independently verify them and require approval before posting PR comments |
 
 ### 4.2 Evaluate later; do not install as a default
 
@@ -82,17 +87,34 @@ The following decisions are based on the capabilities and overlap identified dur
 
 These are candidate commands, not commands already executed. Re-check the publisher, current version, installation instructions and permission changes before running them.
 
-**Superpowers (Claude Code plugin):**
+**Superpowers (Claude Code plugin; opt-in):**
 
 ```text
-/plugin install superpowers@claude-plugins-official
+/plugin marketplace add obra/superpowers-marketplace
+/plugin install superpowers@superpowers-marketplace
 ```
 
-**Ponytail (Claude Code plugin):**
+**Ponytail skill-only (preferred first trial):**
+
+```bash
+npx skills add DietrichGebert/ponytail --skill ponytail -y -a claude-code
+```
+
+**Ponytail full plugin (opt-in after hook review):**
 
 ```text
 /plugin marketplace add DietrichGebert/ponytail
 /plugin install ponytail@ponytail
+```
+
+**Anthropic engineering plugins (each opt-in; inspect hooks and data flow):**
+
+```text
+/plugin marketplace add anthropics/claude-plugins-official
+/plugin install hookify@claude-plugins-official
+/plugin install ralph-loop@claude-plugins-official
+/plugin install security-guidance@claude-plugins-official
+/plugin install code-review@claude-plugins-official
 ```
 
 **Subagents Pane:**
