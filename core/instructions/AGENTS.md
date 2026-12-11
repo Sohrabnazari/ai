@@ -1,6 +1,6 @@
 # Project instructions
 
-Shared rules for every coding agent. Claude, Codex, Cursor, Gemini, and Grok read this file. Tool mechanics stay in `CLAUDE.md`, `.cursor/rules/`, `GEMINI.md`, and `GROK.md`.
+Shared rules for every coding agent. Claude, Codex, Cursor, Gemini, and Grok read this file. Tool mechanics stay in provider-specific files.
 
 ## Shared engineering standards
 
@@ -12,32 +12,51 @@ The provider-neutral reference standards are maintained in this kit:
 - `core/instructions/testing.md`
 - `core/instructions/git-workflow.md`
 
-The reusable workflow definitions are maintained in `core/workflows/`; role, task, and evidence contracts are in `core/contracts/`. These are source documents in the template repository. Do not assume they exist in a target checkout unless the selected pack or installer has explicitly installed them. The rules below remain the minimum portable instructions for a target project.
+Reusable workflow definitions are in `core/workflows/`; role, task, and evidence contracts are in `core/contracts/`. These source files are not guaranteed to exist in a target checkout unless installed.
 
 ## Commands
 
-Read `package.json` `scripts` and `packageManager` in this checkout before running a command.
+Read `package.json` scripts and `packageManager` before running commands.
 
-- Use `pnpm` when `packageManager` starts with `pnpm`. Otherwise use `npm`.
-- `test` becomes `<pm> test`. No `test` script leaves the test command empty.
+- Use `pnpm` when `packageManager` starts with `pnpm`; otherwise use `npm`.
+- `test` becomes `<pm> test`; if absent, leave the test command empty.
 - `lint` becomes `<pm> run lint`.
-- `type-check` or `type:check` becomes `<pm> run <that script>`. With neither, and TypeScript installed, use `<pm> exec tsc --noEmit`.
-- When `nx.json` exists, run Nx through those package scripts.
-- A `github.com` remote uses `gh pr create`. Any other host stores the pull-request title and body on the ticket.
+- `type-check` or `type:check` becomes `<pm> run <script>`; otherwise, if TypeScript is installed, use `<pm> exec tsc --noEmit`.
+- When `nx.json` exists, run Nx through the package scripts.
+- A GitHub remote uses `gh pr create`; for another host, record the PR title/body on the ticket.
 - The default branch is the branch `origin/HEAD` points at.
+
+### Repository routing command
+
+Use `/project-repo` before modifying an application, service, or subproject when its GitHub repository is not already unambiguously established.
+
+- `/project-repo resolve <path-or-project>` inspects the target, finds and verifies its GitHub repository, then reuses it or proposes creation.
+- `/project-repo audit <root>` discovers application/subproject boundaries and reports repository mapping gaps without making changes.
+- The provider-neutral procedure is `commands/project-repo.md`. Providers without slash-command support must follow that procedure directly.
+
+Repository boundary policy:
+
+1. Each independently deployable application/service/subproject should have its own related GitHub repository by default.
+2. Reuse a verified existing repository before creating one. Search accessible repositories and inspect identity, remote, README, activity, and default branch; names alone are insufficient.
+3. Do not split every package, Nx library, shared component, or tightly coupled module. Keep atomic release/deployment units together unless independent ownership/deployment or an explicit owner request justifies separation.
+4. Ask when candidates are ambiguous. If no candidate exists, confirm owner and visibility before creation; never default to public.
+5. Record verified mappings in the target project's `.ai/repositories.json`. Preserve entries and exclude credentials/private runtime data.
+6. Application implementation, tests, issues, branches, and PRs belong in that application's repository. Link coordinated cross-repository PRs.
+7. Generic reusable engineering rules, skills, contracts, templates, and provider adapters belong in `Sohrabnazari/ai`; application source does not. Personal Brain data remains separate.
+8. Repository creation, remote changes, history import/push, permission changes, and destructive operations require explicit approval. Never force-push or overwrite existing history.
 
 ## Conventions
 
-- Follow the patterns already in this codebase before adding a new abstraction.
+- Follow existing code patterns before adding abstractions.
 - Never commit secrets, `.env` values, or credentials.
-- Ask before changing a database schema or a production deployment config.
+- Ask before changing a database schema or production deployment config.
 - Two tickets run together only when their file lists do not overlap.
-- A checkout that is already a linked worktree opens the agent in that directory. A normal clone uses one worktree per ticket.
+- Use one worktree per ticket unless the checkout is already a linked worktree.
 
 ## Skills
 
-- When a separate skill overlaps the project skill, the project skill wins. Ignore generic hints that contradict it.
-- Keep each skill description short and different from the others. If a request fits no skill, ask which one before loading any.
+- A project skill takes precedence over a conflicting generic skill.
+- Keep skill descriptions short and distinct.
 
 ## Boundaries
 
