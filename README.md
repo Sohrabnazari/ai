@@ -153,6 +153,8 @@ Or `/plugin marketplace add obra/superpowers-marketplace` and `/plugin install s
 | `packs/review-loop/software-engineering-plan.md` | The ten engineering steps, the completion contract, and the review rounds, copied to `tickets/software-engineering-plan.md` when the project has no plan yet. |
 | `packs/review-loop/tickets/BOARD.md` | Status weights. Progress is `sum(size × weight) / sum(size)`. |
 
+- [Project repository routing and ownership](docs/project-repository-routing.md) — per-application GitHub repository discovery, reuse/create policy, and the `/project-repo` command.
+
 ## AI Native Software Engineering platform
 
 - [AI-generated content provenance and human verification](docs/ai-content-provenance-and-human-verification.md)
