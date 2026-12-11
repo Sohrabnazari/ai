@@ -39,7 +39,7 @@ GPT-6 Luna and Terra are API model identifiers, not ChatGPT subscription entitle
 
 ## Model price snapshot
 
-Reference rates below are USD per million tokens (MTok), standard text API rates observed on 2026-11-29. They are configuration inputs, not a promise of final invoice cost. Context length, processing tier, regional endpoint, cache writes/reads, tools, and provider changes can alter the effective rate.
+Reference rates below are USD per million tokens (MTok), standard text API rates observed on 2026-12-11. They are configuration inputs, not a promise of final invoice cost. Context length, processing tier, regional endpoint, cache writes/reads, tools, and provider changes can alter the effective rate.
 
 | Model | Input / MTok | Output / MTok | Cached input / MTok | Pricing condition |
 |---|---:|---:|---:|---|
