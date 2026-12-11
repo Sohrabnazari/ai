@@ -45,9 +45,10 @@ Reference rates below are USD per million tokens (MTok), standard text API rates
 |---|---:|---:|---:|---|
 | GPT-6 Luna | $0.05 | $0.25 | $0.005 | Standard listed rate |
 | GPT-6.1 Terra | $0.50 | $2.50 | $0.025 | Standard listed rate |
-| Claude Haiku 5.5 | $0.10 | $0.50 | $0.01 | Prompts up to 100K; over 100K is $0.50 / $2.50 |
+| Claude Haiku 5.5 | $0.10 | $0.50 | $0.01 (up to 100K); $0.05 (over 100K) | Prompts up to 100K; over 100K input is $0.50 and output is $2.50 |
 | Claude Sonnet 5.5 | $2.00 | $10.00 | $0.10 | Standard listed rate |
 | Claude Opus 5.5 | $4.00 | $20.00 | $0.20 | Standard listed rate |
+| Claude Fable 5.2 | $8.00 | $40.00 | $0.20 | Long-horizon reasoning; verify API model availability before enabling |
 | Grok 4.3 | $1.25 | $2.50 | $0.20 | Short context; >=200K context has higher rates |
 | Grok 4.7 | $2.00 | $6.00 | $0.50 | Short context; >=200K context has higher rates |
 | Qwen 3.8-27B | Not verified | Not verified | Not verified | Candidate only; obtain a provider-specific quote and validate the exact model ID |
