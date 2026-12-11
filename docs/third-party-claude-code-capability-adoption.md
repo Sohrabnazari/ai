@@ -1,7 +1,7 @@
 # Third-Party Claude Code Capability Adoption
 
 **Status:** documentation-only adoption specification; no third-party package installation is implied  
-**Snapshot:** 2026-12-03  
+**Snapshot:** 2026-12-11  
 **Audience:** future implementation agents, engineering owner, architecture advisor and reviewers  
 **Scope:** the third-party Claude Code plugins, skill collections and engineering workflows evaluated in the December 2026 discussion
 
@@ -59,14 +59,19 @@ The following decisions are based on the capabilities and overlap identified dur
 
 | Candidate | Useful capability | Fit with this platform | Decision and conditions |
 |---|---|---|---|
-| [Superpowers](https://github.com/obra/superpowers) | Brainstorming, planning, TDD, subagent and worktree workflows, code review | Reinforces the existing design → plan → implement → verify → review sequence | **Pilot first.** Compare its procedures with `frontend-workflow`, `review-loop` and shared instructions. Keep only non-duplicative value; do not replace task-state or approval contracts |
-| [Ponytail](https://github.com/DietrichGebert/ponytail) | Minimal-change engineering, repository audit/review, technical-debt tracking and lightweight lifecycle hooks | Can strengthen change discipline and review prompts | **Pilot after hook audit.** Inspect every hook and dependency; hooks must be deterministic, bounded, reversible and must not block normal developer workflows |
+| [Superpowers](https://github.com/obra/superpowers) | Brainstorming, planning, TDD, debugging and collaboration skills | Reinforces the design → plan → implement → verify → review sequence | **Selective evaluation only.** Keep the kit's worktree/task ownership authoritative; do not activate competing worktree instructions or duplicate existing skills |
+| [Ponytail](https://github.com/DietrichGebert/ponytail) | Minimal-change/YAGNI engineering guidance plus optional lifecycle hooks and task ledger | Strengthens inspect-before-change and smallest-complete-diff discipline | **Skill-only pilot first.** Keep the full plugin opt-in because its hooks, ledger, statusline and optional webhook overlap existing platform owners |
 | [Subagents Pane](https://www.aitmpl.com/component/plugins/productivity/subagents-pane) | Visibility into active subagents and their work | Useful runtime observability for parallel Claude Code sessions | **Adopt as an optional UI adapter.** It must not become the task-state authority or be required by non-Claude providers |
 | [Impeccable](https://github.com/pbakaus/impeccable) | Frontend design critique and implementation guidance | Complements frontend engineering skills where UI quality is in scope | **Adopt selectively.** Load only for frontend/UI tasks; do not add to backend or general task context |
 | [Vercel Find Skills](https://github.com/vercel-labs/skills) | Search and discover reusable skills | Helps discover capabilities without installing large bundles | **Adopt as an optional discovery utility.** Discovery does not imply trust, installation or automatic activation |
 | [Anthropic Skill Creator](https://github.com/anthropics/skills) | Create, revise and evaluate Claude skills | Fits the existing skill authoring and evaluation lifecycle | **Adopt as an authoring reference/tool.** Existing registry and evaluation contracts remain canonical |
 | [Anthropic Webapp Testing](https://github.com/anthropics/skills) | Browser-based web application testing with Playwright | Can supplement existing Playwright/E2E workflows | **Adopt for web-app tasks after compatibility review.** Reuse the project's existing browser/test setup and avoid competing browser instances or duplicate test infrastructure |
 | [Anthropic MCP Builder](https://github.com/anthropics/skills) | Design and implement MCP servers | Useful only when a real integration gap requires a new MCP server | **Adopt on demand.** First prove that an existing connector, CLI or skill is insufficient; follow MCP security and compatibility contracts |
+| [Frontend Design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | UI implementation guidance and design exploration | Already represented in `agent-skills-catalog`; use only for frontend tasks | **Keep as the existing portable skill.** Follow project design tokens, accessibility rules and component conventions |
+| [Hookify](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/hookify) | Generate project-local Markdown hook rules from explicit instructions or observed corrections | Useful for turning repeated corrections into opt-in guardrails | **Evaluate as a Claude-only plugin.** Review every generated regex/action; deterministic core security hooks remain authoritative |
+| [Ralph Loop](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-loop) | Stop-hook-driven iterative work in one session | Complements but overlaps `skills/loop-harness` | **Evaluate only for bounded tasks.** Require explicit iteration, time and cost caps plus deterministic acceptance checks; never rely on a completion phrase alone |
+| [Security Guidance](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance) | Pattern warnings, LLM diff review and agentic commit review | Adds a useful security-focused signal beside supervised security review | **Evaluate with data controls.** Source diffs may be processed by configured model endpoints; verify provider, project data policy, hooks and false-positive handling |
+| [Code Review](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review) | Parallel PR review agents with confidence filtering | Overlaps `supervised-code-review` and Review Loop | **Evaluate as a second opinion.** Findings remain advisory; independently verify them and require approval before posting PR comments |
 
 ### 4.2 Evaluate later; do not install as a default
 
@@ -82,17 +87,34 @@ The following decisions are based on the capabilities and overlap identified dur
 
 These are candidate commands, not commands already executed. Re-check the publisher, current version, installation instructions and permission changes before running them.
 
-**Superpowers (Claude Code plugin):**
+**Superpowers (Claude Code plugin; opt-in):**
 
 ```text
-/plugin install superpowers@claude-plugins-official
+/plugin marketplace add obra/superpowers-marketplace
+/plugin install superpowers@superpowers-marketplace
 ```
 
-**Ponytail (Claude Code plugin):**
+**Ponytail skill-only (preferred first trial):**
+
+```bash
+npx skills add DietrichGebert/ponytail --skill ponytail -y -a claude-code
+```
+
+**Ponytail full plugin (opt-in after hook review):**
 
 ```text
 /plugin marketplace add DietrichGebert/ponytail
 /plugin install ponytail@ponytail
+```
+
+**Anthropic engineering plugins (each opt-in; inspect hooks and data flow):**
+
+```text
+/plugin marketplace add anthropics/claude-plugins-official
+/plugin install hookify@claude-plugins-official
+/plugin install ralph-loop@claude-plugins-official
+/plugin install security-guidance@claude-plugins-official
+/plugin install code-review@claude-plugins-official
 ```
 
 **Subagents Pane:**
@@ -420,3 +442,114 @@ Verify the current upstream installation guide before using any command. The pac
 - [ ] Independent review, uninstall/rollback test and decision to retain or reject.
 
 **Current state: discovered and source-reviewed; not installed, not runtime-tested, not verified, and not adopted.**
+
+## 15. Agent workflow, memory, observability and evaluation tools (2026-12-11)
+
+This reassessment extends the capability catalog with session memory, context compression, usage observability, engineering playbooks, skill libraries and bounded autonomous experimentation. Upstream popularity and README claims are discovery signals only; they are not proof of compatibility or engineering value in this platform.
+
+### 15.1 Updated candidate decisions
+
+| Candidate | Capability | Existing owner / overlap | Decision |
+|---|---|---|---|
+| [Claude-Mem](https://github.com/thedotmack/claude-mem) | Captures session observations, compresses them and retrieves relevant history across sessions; current upstream describes support for Claude Code, Codex and other agent runtimes | Brain, AgentMemory, session archive and Context Compiler | **Controlled pilot as a replaceable capture/retrieval adapter.** Do not create a second canonical memory store. Verify retention, deletion, project isolation, external model calls, cloud sync, telemetry and export before use. |
+| [Headroom](https://github.com/headroomlabs-ai/headroom) | Local context/tool-output compression for logs, files, JSON, RAG chunks and coding-agent tool output; library, proxy and MCP integration options | Context Compiler, provider adapters and optional gateway compression | **Prioritize a benchmark.** Test local/in-process or wrapper integration at one boundary. Do not stack with another compressor until measured. Preserve exact source and evidence retrieval. |
+| [Task Observer](https://github.com/SquidyInk/task-observer) | Observes corrections, repeated work and missing procedures; proposes skill and cross-cutting principle improvements | Skill registry, skill evaluation, Brain knowledge promotion and review workflow | **Adopt the methodology through a governed pilot.** Capture observations as proposals; no automatic edits to shared skills or instructions. Verify runtime support and CC BY 4.0 attribution obligations at the pinned revision. |
+| [ccusage](https://github.com/ccusage/ccusage) | Local CLI reports daily/weekly/monthly/session token usage and estimated cost across supported coding-agent CLIs | Hub append-only usage ledger, provider-reported billing and cost dashboard | **Use as an optional local reconciliation/diagnostic source.** Treat its costs as estimates from local usage files and pricing metadata, not invoices, remaining subscription quota or authoritative Hub usage. Never ingest raw prompts or transcripts into the public repository. |
+| [gstack](https://github.com/garrytan/gstack) | Opinionated engineering workflows for review, browser QA, planning, shipping and destructive-command protection; includes published evaluations | Existing Review Loop, browser/E2E contracts, task state, human approval and delivery workflow | **Reassess selected skills and evaluation methods; do not install the whole stack by default.** Its evidence-oriented review, QA and guard concepts are useful. Keep our own verifier, approval gates and task authority. Reproduce relevant upstream evaluations locally before claiming gains. |
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack) | Cursor plugin and Claude Code adapter with a playbook router, principles, multi-model panels, subagent patterns and engineering skills | Agent Intelligence, provider-neutral workflows, Review Loop, worktree and task contracts | **High-priority skill/workflow audit.** Map individual playbooks and principles to existing skills; port only missing, independently evaluated practices. Do not add a second mode router or task state machine. Cursor-only features remain optional and must be identified as such. |
+| [Matt Pocock Skills](https://github.com/mattpocock/skills) | Small, composable cross-model engineering/productivity skills, including grilling, issue-tracker workflows and implementation practices | Existing skill registry, prompt-contract, planning, TDD, debugging and review skills | **Audit individual skills, not the bundle.** Select only non-duplicative procedures; configure issue tracker and documentation destinations per project. Do not install the same skill set through both plugin and skills.sh. |
+| [Planning with Files](https://github.com/OthmanAdi/planning-with-files) | Persistent Markdown plan, findings and progress files; supports recovery after context clear/compaction | Engineering OS task state, task packet, session handoff and workspace artifacts | **Adopt the pattern, not a competing task ledger.** Use task-scoped working files only when work is multi-step or spans sessions; link them to canonical task IDs and reconcile status/evidence back to Engineering OS. |
+| [Karpathy autoresearch](https://github.com/karpathy/autoresearch) | Bounded experiment loop: change a constrained artifact, run a fixed-budget evaluation, keep or discard based on a declared metric, and record experiments | Existing evaluation engine, benchmark checklist, isolated worktrees, experiment ledger and human approval | **Adopt the experiment pattern for measurable optimization only.** Do not run unconstrained self-modifying agents. Require a single owner-controlled metric, fixed budgets, isolated branches, reproducible baselines, acceptance thresholds and stop/rollback rules. This is a research pattern, not a general coding-agent framework. |
+
+### 15.2 Role and model routing: Scout and Fixer
+
+The labels **Scout** and **Fixer** describe task responsibilities, not new providers or permanent independent agents. Implement them as provider-neutral role profiles in the existing Agent Intelligence registry only after capability and evaluation metadata are defined.
+
+| Role | Responsibility | Initial model candidate | Constraints |
+|---|---|---|---|
+| Scout | Broad repository search, symbol/file discovery, issue triage, log extraction, evidence gathering and concise handoff | Claude Haiku 5.5 for bounded, low-risk search/classification | Read-only by default. Return file paths, line references, commands and evidence. Escalate when analysis requires architectural judgment. |
+| Fixer | Reproduce stubborn defects, identify root cause, implement the smallest verified correction and add regression coverage | Sonnet 5.5 for ordinary fixes; Opus 5.5 for persistent, cross-module or high-risk defects | Must receive a scoped task packet and failing evidence. Cannot approve its own patch. A Haiku worker may handle only trivial, fully specified edits; do not route difficult debugging to Haiku solely to save tokens. |
+
+Routing is capability- and evidence-based. A role name must never hard-code one model across all providers. The Hub records requested role, resolved provider/model, transport, reason, budget and actual usage per immutable attempt. Subscription execution and API-metered execution remain separate.
+
+### 15.3 Claude API price reference (2026-12-11)
+
+The current Anthropic public pricing pages list the following base API rates in USD per million tokens (MTok). These are dated reference inputs, not subscription prices or guaranteed invoice amounts.
+
+| Model | Input / MTok | Output / MTok | Cache-read / MTok | Important condition |
+|---|---:|---:|---:|---|
+| Claude Haiku 5.5 | $0.10 | $0.50 | $0.01 | Prompts up to 100K; above 100K, input $0.50, output $2.50 and cache-read $0.05 |
+| Claude Sonnet 5.5 | $2.00 | $10.00 | $0.10 | Standard base rates |
+| Claude Opus 5.5 | $4.00 | $20.00 | $0.20 | Standard base rates |
+| Claude Fable 5.2 | $8.00 | $40.00 | $0.20 | Long-horizon reasoning; verify API model availability before enabling |
+
+Prompt-cache writes have separate rates and TTL conditions; batch processing and fast mode also change pricing. The runtime must obtain the current official rate card and store effective/captured timestamps, model identifier, context band, cache read/write rates, processing tier, currency and source URL. Never hard-code a displayed marketing name as a provider API model ID without checking the provider's current model catalog.
+
+Official references:
+- [Anthropic pricing](https://claude.com/pricing)
+- [Claude API pricing documentation](https://platform.claude.com/docs/en/about-claude/pricing)
+- [Claude model overview](https://platform.claude.com/docs/en/models/overview)
+
+### 15.4 ccusage and Hub usage reconciliation contract
+
+ccusage is a local reporting utility, not the Hub's billing authority.
+
+1. Read only supported local usage metadata through a user-approved, read-only adapter. Do not copy raw session transcripts, prompts, source code or tool arguments into the Hub.
+2. Preserve source identity, CLI, project/session identifiers where safe, time window, model label, token categories, pricing snapshot and calculation version.
+3. Mark each value as locally observed, estimated, provider-reported or invoice-reconciled. Never convert an estimate into actual spend.
+4. Keep subscription usage/allowance, API token estimates, provider-reported API usage and invoice charges in separate fields and totals.
+5. Handle missing or ambiguous model IDs, cache accounting, bundled/discounted usage and local file retention explicitly. Unknown values remain unknown, not zero.
+6. Deduplicate by stable source event identity where available; otherwise record aggregate provenance and uncertainty rather than pretending exact event-level reconciliation.
+7. Make import opt-in, local-first, redacted and reversible. The user must be able to inspect the exact fields before enabling it.
+
+### 15.5 Integration and conflict rules
+
+| Concern | Canonical owner | Allowed contribution |
+|---|---|---|
+| Cross-session approved knowledge | Brain / AgentMemory | Claude-Mem may capture and retrieve candidate observations |
+| Context selection and compression | Context Compiler / Hub adapter | Headroom may compress eligible tool output and retrieved context |
+| Task state and completion | Engineering OS | Planning with Files may provide disposable working checkpoints |
+| Provider routing and budgets | AI Coding Hub | ccusage may provide local usage observations; it cannot authorize dispatch |
+| Engineering playbooks and role contracts | Agent Intelligence / skill registry | gstack, pstack and Matt Pocock skills may contribute reviewed procedures |
+| Skill learning and promotion | Skill registry + evaluation + Brain governance | Task Observer may propose changes with evidence |
+| Controlled optimization experiments | Evaluation/benchmark system | Autoresearch patterns may run bounded experiments in isolated worktrees |
+
+No tool may bypass permissions, task ownership, acceptance criteria, independent review, budget gates, or human approval for publication, merge, deployment, destructive operations or permission changes.
+
+### 15.6 Pilot sequence and acceptance criteria
+
+**Pilot A — usage visibility**
+- Compare ccusage reports with the existing Hub usage ledger on the same synthetic and user-approved local sessions.
+- Verify model attribution, cache-token categories, timezone boundaries, deduplication and estimated-cost labeling.
+- Pass only if the report is useful without uploading raw prompts or misrepresenting estimates as invoices.
+
+**Pilot B — context compression**
+- Run Headroom against representative large JSON, logs, test output, repository search output and RAG results.
+- Compare input tokens, latency, retained facts, retrieval of exact source text, task acceptance, regression rate and cost per accepted task.
+- Pass only if savings are repeatable and no required engineering/security evidence is lost.
+
+**Pilot C — skill quality**
+- Compare baseline skills against selected gstack, pstack and Matt Pocock procedures on identical tasks.
+- Use blinded independent review and the existing golden-task/evaluation harness.
+- Pass only when a specific procedure improves accepted outcomes or reduces rework without increasing safety or compatibility failures.
+
+**Pilot D — session continuity and learning**
+- Compare Claude-Mem and Planning with Files against the existing task packet + Brain retrieval + handoff flow.
+- Test cross-session and cross-worktree retrieval, project isolation, stale-memory handling, deletion/export, token overhead and recovery after compaction.
+- Task Observer outputs remain proposals; require reviewer approval and a regression case before skill promotion.
+
+**Pilot E — bounded optimization**
+- Use an autoresearch-style loop only for a declared metric such as test runtime, bundle size, benchmark score or verified defect rate.
+- Pin baseline, fixture, environment, time/token budget, allowed files and stop conditions.
+- Every candidate runs in an isolated branch/worktree. Keep a change only when the metric improves and correctness/security/accessibility gates remain green.
+- Record all attempts, including discarded changes, and provide a deterministic rollback to the last accepted revision.
+
+**Global acceptance gates**
+- No second task store, memory authority, skill registry, router or usage ledger.
+- No raw private session content or credentials in the public repository.
+- All imported capabilities have pinned source revision, license, permission/data-flow review and uninstall/rollback instructions.
+- No tool claims production adoption before installation, compatibility and runtime tests are independently verified.
+- All reusable skill changes have regression evaluations and human approval.
+- Subscription allowance, API spend, local estimates and invoice charges remain distinct.
+
+**Current state:** upstream sources and capabilities were inspected for this reassessment; no packages, plugins, hooks, MCP servers, skills or model accounts were installed or connected. All pilots and runtime adapters remain proposed.

@@ -1,8 +1,8 @@
 {
   "id": "agent-skills-catalog",
   "name": "Agent skills catalog",
-  "version": "0.1.0",
-  "description": "Machine-readable skill and plugin catalog with a read-only install planner and an AI install runbook.",
+  "version": "0.2.0",
+  "description": "Machine-readable skill and plugin catalog with reviewed optional workflow plugins, a read-only install planner and an AI install runbook.",
   "dependencies": {
     "core": "0.3.0"
   },

@@ -1,3 +1,14 @@
+
+
+## Unreleased — agent toolchain evaluation extension (2026-12-11)
+
+### Changed
+- Expanded the `agent-skills-catalog` pack to v0.2.0 with opt-in entries for Hookify, Ralph Loop, Security Guidance, Code Review and skill-only Ponytail; retained conflict gates for Superpowers and the full Ponytail plugin. Frontend Design remains the existing portable skill. No plugins were installed.
+
+- Extended the third-party capability adoption specification with Claude-Mem, Headroom, Task Observer, ccusage, gstack, Cursor pstack, Matt Pocock's skill library, Planning with Files and Karpathy's autoresearch experiment pattern.
+- Defined Scout/Fixer role boundaries and evidence-based Claude model candidates; added a dated Anthropic API price reference and explicit subscription/API billing separation.
+- Added ccusage reconciliation, context-compression, skill-quality, session-continuity and bounded-optimization pilot criteria.
+- Documentation only: no external packages, plugins, hooks, MCP servers, skills, credentials or model accounts were installed or connected.
 ## Unreleased — H1 Hub control plane, built ahead of the H0 gate
 
 - Added `hub/`: TypeScript (Node 22, Fastify 5, PostgreSQL 16, Zod 4, Jest 30, Biome 2) control-plane service with checksummed migrations, append-only audit enforced by triggers, project-scoped authorization, Idempotency-Key handling, row-locked task transitions driven by `registry/task-state-machine.json`, backup and restore scripts, and its own CI workflow.
