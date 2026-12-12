@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Tests for tools/hook_selftest.py."""
 import io
+import json
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -41,6 +44,50 @@ class HookSelfTestTests(unittest.TestCase):
     def test_block_hook_fails_open_on_unreadable_input(self):
         code, _, _ = selftest.run_hook("block-destructive.sh", "{not json")
         self.assertEqual(code, 0)
+
+    def test_bundled_settings_quote_the_project_path(self):
+        self.assertEqual(selftest.check_quoting(), [])
+
+    def test_unquoted_project_path_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = Path(tmp, "providers", "x.json")
+            settings.parent.mkdir()
+            settings.write_text(json.dumps({"hooks": {"PreToolUse": [{"hooks": [
+                {"type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/a.sh"},
+                {"type": "command", "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/b.sh\""},
+                {"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/c.py --ledger $CLAUDE_PROJECT_DIR/t.json"},
+            ]}]}}))
+            problems = selftest.check_quoting(Path(tmp))
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("a.sh", problems[0])
+        self.assertIn("t.json", problems[1])
+
+    def test_quote_scanner_tracks_quoted_regions(self):
+        quoted = ['sh -c "cd ${CLAUDE_PROJECT_DIR} && x"', 'python3 "foo ${CLAUDE_PROJECT_DIR}/x"', '"$CLAUDE_PROJECT_DIR"/x']
+        unquoted = ['"a"$CLAUDE_PROJECT_DIR/x', '""${CLAUDE_PROJECT_DIR}/x', "${CLAUDE_PROJECT_DIR}/x"]
+        for command in quoted:
+            self.assertFalse(selftest.unquoted_project_dir(command), command)
+        for command in unquoted:
+            self.assertTrue(selftest.unquoted_project_dir(command), command)
+
+    def test_only_hook_and_status_line_commands_are_checked(self):
+        settings = {"mcpServers": {"x": {"command": "${CLAUDE_PROJECT_DIR}/server"}},
+                    "statusLine": {"type": "command", "command": "${CLAUDE_PROJECT_DIR}/line.sh"}}
+        self.assertEqual(list(selftest.hook_commands(settings)), ["${CLAUDE_PROJECT_DIR}/line.sh"])
+
+    def test_quoted_command_runs_from_a_path_with_a_space(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp, "my project")
+            hooks = project / ".claude" / "hooks"
+            hooks.mkdir(parents=True)
+            script = hooks / "ok.sh"
+            script.write_text("#!/bin/sh\nexit 0\n")
+            script.chmod(0o755)
+            env = {"PATH": "/usr/bin:/bin", "CLAUDE_PROJECT_DIR": str(project)}
+            quoted = subprocess.run(["bash", "-c", '"${CLAUDE_PROJECT_DIR}/.claude/hooks/ok.sh"'], env=env, capture_output=True)
+            bare = subprocess.run(["bash", "-c", "${CLAUDE_PROJECT_DIR}/.claude/hooks/ok.sh"], env=env, capture_output=True)
+        self.assertEqual(quoted.returncode, 0)
+        self.assertNotEqual(bare.returncode, 0)
 
 
 if __name__ == "__main__":

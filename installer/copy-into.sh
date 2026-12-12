@@ -29,12 +29,26 @@ fi
 merge_settings() {
   python3 - "$TARGET/.claude/settings.json" "$1" "$2" <<'PY'
 import json
+import re
 import sys
 from pathlib import Path
 
 dest = Path(sys.argv[1])
 fragment = json.loads(Path(sys.argv[2]).read_text())
 include_hooks = sys.argv[3] == "hooks"
+
+
+def unquoted(entry):
+    """Compare key for a hook entry, ignoring only double quotes around the project path."""
+    def strip(value):
+        if isinstance(value, dict):
+            return {k: (re.sub(r'"(\$\{?CLAUDE_PROJECT_DIR\}?[^"\s]*)"', r"\1", v) if k == "command" and isinstance(v, str) else strip(v)) for k, v in value.items()}
+        if isinstance(value, list):
+            return [strip(v) for v in value]
+        return value
+    return json.dumps(strip(entry), sort_keys=True)
+
+
 current = json.loads(dest.read_text()) if dest.exists() else {}
 if "model" in fragment:
     current["model"] = fragment["model"]
@@ -55,7 +69,14 @@ if include_hooks and "hooks" in fragment:
             existing = []
         incoming = entries if isinstance(entries, list) else [entries]
         for entry in incoming:
-            if entry not in existing:
+            # An earlier install may hold the same hook with the project path unquoted. Replace
+            # that entry rather than adding a second copy that would run the hook twice.
+            key = unquoted(entry)
+            for index, present in enumerate(existing):
+                if present == entry or unquoted(present) == key:
+                    existing[index] = entry
+                    break
+            else:
                 existing.append(entry)
         hooks[event] = existing
     current["hooks"] = hooks
@@ -134,9 +155,25 @@ plant_hooks() {
     chmod +x "$TARGET/.claude/hooks/$hook.sh"
   done
   merge_settings "$ROOT/providers/claude/settings/hooks.fragment.json" "hooks"
-  if [[ -f $TARGET/.gitignore ]] && ! grep -qxF '.claude/worktrees/' "$TARGET/.gitignore"; then
-    printf '\n.claude/worktrees/\n' >> "$TARGET/.gitignore"
+  ignore_local_files
+}
+
+# Keep personal Claude Code files and worktrees out of the target's commits. Creates .gitignore
+# only in a Git checkout; elsewhere it adds to an existing one.
+ignore_local_files() {
+  if [[ ! -f $TARGET/.gitignore ]]; then
+    git -C "$TARGET" rev-parse --git-dir >/dev/null 2>&1 || return 0
+    touch "$TARGET/.gitignore"
   fi
+  local entry
+  for entry in .claude/settings.local.json CLAUDE.local.md .claude/worktrees/; do
+    if ! grep -qxF "$entry" "$TARGET/.gitignore"; then
+      if [[ -s $TARGET/.gitignore && $(tail -c 1 "$TARGET/.gitignore") != "" ]]; then
+        printf '\n' >> "$TARGET/.gitignore"
+      fi
+      printf '%s\n' "$entry" >> "$TARGET/.gitignore"
+    fi
+  done
 }
 
 if [[ $MODE == claude-multi-model ]]; then
@@ -160,12 +197,7 @@ if [[ $MODE == claude-multi-model ]]; then
   if [[ ! -f $TARGET/.ai/multi-model.json ]]; then
     cp "$PACK/config/multi-model.example.json" "$TARGET/.ai/multi-model.json"
   fi
-  if [[ ! -f $TARGET/.gitignore ]]; then
-    touch "$TARGET/.gitignore"
-  fi
-  if ! grep -qxF '.claude/worktrees/' "$TARGET/.gitignore"; then
-    printf '\n.claude/worktrees/\n' >> "$TARGET/.gitignore"
-  fi
+  ignore_local_files
   python3 - "$TARGET/CLAUDE.md" "$PACK/CLAUDE.block.md" <<'PY'
 import sys
 from pathlib import Path

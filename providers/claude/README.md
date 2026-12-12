@@ -15,6 +15,17 @@ Current Claude Code versions also support AGENTS.md through built-in project-ins
 
 The current pack installer may merge selected Claude settings keys. It does not install the user settings example.
 
+## Reuse in a new project
+
+`./copy-into.sh /absolute/path/to/project` (frontend mode) or `./copy-into.sh /absolute/path/to/project review-loop` sets up Claude Code in a fresh project:
+
+- Shared, meant to be committed: `CLAUDE.md` (imports `@AGENTS.md`), `AGENTS.md`, `.claude/settings.json` (model, worktree, env and hooks, plus the Nx plugin and sandbox keys when the project has `nx.json`) and the hook scripts in `.claude/hooks/`.
+- Personal, kept out of Git: `.claude/settings.local.json` and `CLAUDE.local.md`, plus `.claude/worktrees/`. The installer adds these to `.gitignore`, and creates the file in a Git checkout that has none.
+- Not installed: permissions and `user.settings.json`. Copy rules from `settings/project.settings.json` by hand after review.
+- In a [Claude Projects](https://code.claude.com/docs/en/claude-projects) cloud thread only `CLAUDE.md` (with `@AGENTS.md`), `.claude/rules/`, skills, agents and commands load; hooks, permissions, `env` and `.mcp.json` do not. See [projects/README.md](projects/README.md) for project instructions and environment setup.
+
+Hook commands quote the project path (`"${CLAUDE_PROJECT_DIR}/.claude/hooks/x.sh"`), as the [hooks reference](https://code.claude.com/docs/en/hooks) asks for shell-form commands, so they work when the project path has a space. `python3 tools/hook_selftest.py` fails on an unquoted path in any settings file under `providers/` or `packs/`. Re-running the installer replaces an older hook entry that differs only in that quoting, instead of adding a second copy.
+
 ## Supervised autonomy profile
 
 The opt-in [supervised profile](profiles/supervised/README.md) adds conservative global/project settings examples, seven specialist agents, a metadata-only audit hook, and a mapping onto the shared ticket/evidence workflow. It does not replace existing settings examples or add a second installer/state store.
