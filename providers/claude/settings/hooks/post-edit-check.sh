@@ -4,7 +4,7 @@
 set -euo pipefail
 
 python3 -c '
-import json, shutil, subprocess, sys
+import json, os, shutil, subprocess, sys
 from pathlib import Path
 
 raw = sys.stdin.read()
@@ -27,9 +27,13 @@ if not file.is_file():
     sys.exit(0)
 
 biome = shutil.which("biome")
-local = Path("node_modules/.bin/biome")
-if local.is_file():
-    biome = str(local)
+# Prefer the project root copy, so the check works whatever directory the session is in, then a
+# copy in the working directory (a monorepo package with its own node_modules), then PATH.
+for base in (os.environ.get("CLAUDE_PROJECT_DIR"), "."):
+    local = Path(base) / "node_modules" / ".bin" / "biome" if base else None
+    if local and local.is_file():
+        biome = str(local)
+        break
 if not biome:
     sys.exit(0)
 

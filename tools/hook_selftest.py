@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -30,6 +31,11 @@ ROOT = Path(__file__).resolve().parents[1]
 FRAGMENT = ROOT / "providers" / "claude" / "settings" / "hooks.fragment.json"
 HOOK_DIR = ROOT / "providers" / "claude" / "settings" / "hooks"
 PROJECT_PREFIX = "${CLAUDE_PROJECT_DIR}/.claude/hooks/"
+# Settings files whose hook commands must quote the project path, because shell-form hooks break
+# when the project path has a space ("In shell form, wrap each placeholder in double quotes",
+# https://code.claude.com/docs/en/hooks).
+SETTINGS_GLOBS = ("providers/**/*.json", "packs/**/*.json")
+PROJECT_DIR = re.compile(r'\$\{?CLAUDE_PROJECT_DIR\b')
 TIMEOUT_SECONDS = 15
 
 
@@ -146,7 +152,7 @@ def registered_scripts() -> list[str]:
     for entries in fragment.get("hooks", {}).values():
         for entry in entries:
             for hook in entry.get("hooks", []):
-                command = hook.get("command", "")
+                command = hook.get("command", "").replace('"', "")
                 if command.startswith(PROJECT_PREFIX):
                     names.append(command[len(PROJECT_PREFIX):])
     return names
@@ -190,6 +196,58 @@ def check_case(case: Case) -> str | None:
     return None
 
 
+def hook_commands(settings: dict):
+    """Yield the shell commands of every hook and of the status line in a parsed settings file."""
+    def walk(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key == "command" and isinstance(item, str):
+                    yield item
+                else:
+                    yield from walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                yield from walk(item)
+    if isinstance(settings, dict):
+        yield from walk(settings.get("hooks", {}))
+        yield from walk(settings.get("statusLine", {}))
+
+
+def unquoted_project_dir(command: str) -> bool:
+    """True when the project path placeholder appears outside double quotes in a shell command."""
+    in_double = in_single = False
+    index = 0
+    while index < len(command):
+        char = command[index]
+        if char == "\\" and not in_single:
+            index += 2
+            continue
+        if char == "'" and not in_double:
+            in_single = not in_single
+        elif char == '"' and not in_single:
+            in_double = not in_double
+        elif char == "$" and not in_double and not in_single and PROJECT_DIR.match(command, index):
+            return True
+        index += 1
+    return False
+
+
+def check_quoting(root: Path = ROOT) -> list[str]:
+    """Report settings commands that use the project path without double quotes around it."""
+    problems = []
+    for pattern in SETTINGS_GLOBS:
+        for path in sorted(root.glob(pattern)):
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as error:
+                problems.append(f"{path.relative_to(root)}: cannot read as JSON ({error})")
+                continue
+            for command in hook_commands(data):
+                if unquoted_project_dir(command):
+                    problems.append(f"{path.relative_to(root)}: quote the project path in {command!r}")
+    return problems
+
+
 def check_registration() -> list[str]:
     problems = []
     names = registered_scripts()
@@ -212,6 +270,9 @@ def run_all(out=sys.stdout) -> int:
     failures = 0
     for problem in check_registration():
         print(f"FAIL  registration: {problem}", file=out)
+        failures += 1
+    for problem in check_quoting():
+        print(f"FAIL  quoting: {problem}", file=out)
         failures += 1
     for case in CASES:
         problem = check_case(case)
