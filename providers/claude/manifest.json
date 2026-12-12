@@ -32,7 +32,8 @@
     "User-level settings must never be installed by a project pack.",
     "AGENTS.md native support depends on Claude Code version and enabled instruction plugins; the CLAUDE.md import remains the compatibility path.",
     "The supervised profile is opt-in reference configuration; static validation does not prove runtime behavior on an installed Claude Code version.",
-    "The profile does not provide a second installer, task database, or worktree manager."
+    "The profile does not provide a second installer, task database, or worktree manager.",
+    "In Claude Projects cloud threads, .claude/settings.json hooks, permissions and env and .mcp.json servers do not apply; only CLAUDE.md, .claude/rules/, skills, agents and commands load, so guardrails must also be written as instructions."
   ],
   "verification": [
     "Start Claude Code in the target project and confirm the shared AGENTS.md content is loaded.",
@@ -46,6 +47,7 @@
     "https://code.claude.com/docs/en/settings",
     "https://code.claude.com/docs/en/settings-reference",
     "https://code.claude.com/docs/en/sub-agents",
-    "https://code.claude.com/docs/en/hooks"
+    "https://code.claude.com/docs/en/hooks",
+    "https://code.claude.com/docs/en/claude-projects"
   ]
 }

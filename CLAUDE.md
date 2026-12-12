@@ -6,7 +6,8 @@ This file is for sessions that change **this kit**. It is not the template insta
 
 - This repo is a generic, public kit. Never add customer data, private Brain data, secrets, tokens or product-named directories (ARCHITECTURE.md "Repository rules").
 - One source of truth per rule. Shared agent rules live only in `core/instructions/AGENTS.md`; provider files point to core and never copy it.
-- Never push to `main`. Work on a branch and open a pull request. The PreToolUse hook blocks force pushes, `git reset --hard`, `rm -rf`, `sudo` and pushes to protected branches.
+- Never push to `main`. Work on a branch and open a pull request.
+- Never force-push, run `git reset --hard`, `rm -rf` or `sudo`, or read or edit `.env*` and `secrets/`. Locally the PreToolUse hook and `.claude/settings.json` deny rules enforce this; in a Claude Projects cloud thread neither runs, so this line is the guard (`providers/claude/projects/README.md`).
 - Do not install into a live project or copy the repo into a target unless the user names the target and approves it.
 - `hub/` is built ahead of the H0 gate: do not deploy it, and do not mark H-milestones done without reviewed H0 evidence.
 - Provider runs (claude, codex, gemini, cursor, grok) spend the user's quota. Run one only after the user approves that provider.
