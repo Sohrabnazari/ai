@@ -70,8 +70,8 @@ Provider-neutral skills may carry additional metadata in the repository's existi
 
 Enforced by `tests/skills/validate_registry.py` (2026-12-12):
 
-- The description contains a trigger sentence starting with "Use when", "Use for", "Use before", "Use after", "Use during" or "Use on". The agent chooses a skill from its description alone, so a "Use this skill when ..." line that exists only in the body is not seen in time.
-- A description that contains `: ` or ` #` is wrapped in double quotes. Unquoted, it is invalid YAML and strict parsers (Agent Skills packaging, claude.ai upload) reject the file.
+- The description is one line and contains a trigger sentence such as "Use when ...", "Use for ...", "Use before ..." or "Use after ...". The check proves the sentence exists, not that it is specific; keep it distinct from the other skills' triggers. The agent chooses a skill from its description alone, so a "Use this skill when ..." line that exists only in the body is not seen in time.
+- A description that contains `: ` or ` #` is wrapped in double quotes (a quick stdlib check, not a full YAML parser). Unquoted, it is invalid YAML and strict parsers (Agent Skills packaging, claude.ai upload) reject the file.
 - The description contains no XML tags.
 
 Not enforced yet: the reserved words `anthropic` and `claude` in `name`. `claude-parallel-max` and `claude-ultra-efficiency` use one, so they cannot be uploaded to claude.ai or the Claude API as named. Renaming them is a skill-ID migration and needs an owner decision.

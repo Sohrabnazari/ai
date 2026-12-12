@@ -19,6 +19,7 @@ people gets a human approval point, and generated files carry no credentials.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -64,10 +65,17 @@ def write(path: Path, text: str, out: Path, force: bool) -> Path:
     return resolved
 
 
+def yaml_scalar(text: str) -> str:
+    """Quote a one-line value when plain YAML would misread it (for example 'a: b')."""
+    if ": " in text or " #" in text or text[:1] in "[]{}&*!|>'\"%@`#,?:-":
+        return json.dumps(text, ensure_ascii=False)
+    return text
+
+
 def skill_text(name: str, description: str) -> str:
     return f"""---
 name: {name}
-description: {description}
+description: {yaml_scalar(description)}
 ---
 
 # {title(name)}

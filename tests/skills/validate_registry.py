@@ -44,10 +44,13 @@ def frontmatter_errors(skill_id: str, content: str) -> list[str]:
         return errors
 
     raw = description.group(1).strip()
+    if raw[:1] in {">", "|"}:
+        errors.append("frontmatter description uses a YAML block scalar; write it on one line")
+        return errors
     quoted = len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'"
     text = raw[1:-1] if quoted else raw
     if not quoted and (": " in raw or " #" in raw):
-        errors.append("frontmatter description is not valid YAML; wrap it in double quotes")
+        errors.append("frontmatter description has an unquoted ': ' or ' #', which breaks YAML; wrap it in double quotes")
     if len(text) > MAX_DESCRIPTION_LENGTH:
         errors.append(f"frontmatter description exceeds {MAX_DESCRIPTION_LENGTH} characters")
     if re.search(r"</?[A-Za-z][^>]*>", text):

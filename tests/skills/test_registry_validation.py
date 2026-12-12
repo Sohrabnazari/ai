@@ -37,13 +37,20 @@ class SkillFrontmatterValidationTests(unittest.TestCase):
     def test_rejects_unquoted_description_with_colon(self):
         content = "---\nname: example-skill\ndescription: Builds services: APIs and workers. Use when coding.\n---\n"
         self.assertIn(
-            "frontmatter description is not valid YAML; wrap it in double quotes",
+            "frontmatter description has an unquoted ': ' or ' #', which breaks YAML; wrap it in double quotes",
             frontmatter_errors("example-skill", content),
         )
 
     def test_accepts_quoted_description_with_colon(self):
         content = '---\nname: example-skill\ndescription: "Builds services: APIs and workers. Use when coding."\n---\n'
         self.assertEqual(frontmatter_errors("example-skill", content), [])
+
+    def test_rejects_block_scalar_description(self):
+        content = "---\nname: example-skill\ndescription: >\n  Formats notes. Use when drafting.\n---\n"
+        self.assertIn(
+            "frontmatter description uses a YAML block scalar; write it on one line",
+            frontmatter_errors("example-skill", content),
+        )
 
     def test_rejects_xml_tag_in_description(self):
         content = "---\nname: example-skill\ndescription: Formats <notes>. Use when drafting.\n---\n"
