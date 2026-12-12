@@ -1,6 +1,6 @@
 ---
 name: backend-stack-engineering
-description: Design, implement, review, or containerize TypeScript and JavaScript backend systems using Bun or Node.js, Hono, PostgreSQL, Drizzle, Redis, Winston, Sentry, Docker, and independently deployed Next.js frontends.
+description: Design, implement, review, or containerize TypeScript and JavaScript backend systems using Bun or Node.js, Hono, PostgreSQL, Drizzle, Redis, Winston, Sentry, Docker, and independently deployed Next.js frontends. Use for TypeScript/JavaScript backend architecture, runtime or framework selection, database and cache integration, observability, Docker packaging or backend/frontend service boundaries.
 ---
 
 # Backend stack engineering

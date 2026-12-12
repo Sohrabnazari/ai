@@ -1,6 +1,6 @@
 ---
 name: personal-visibility-agency
-description: Plan and improve professional social-media presence through evidence-based profile audits, content research, platform-specific drafts, community discovery, and measured iteration with human approval for external actions.
+description: Plan and improve professional social-media presence through evidence-based profile audits, content research, platform-specific drafts, community discovery, and measured iteration with human approval for external actions. Use for profile audits, content planning and drafting, or community and networking work on professional social platforms.
 ---
 
 # Personal Visibility Agency

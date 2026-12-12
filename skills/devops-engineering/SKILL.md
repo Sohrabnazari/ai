@@ -1,6 +1,6 @@
 ---
 name: devops-engineering
-description: Design, implement and verify CI/CD pipelines, containers, infrastructure as code, observability, release and rollback safety and secrets handling, driven by the target repository's own tooling and environments.
+description: Design, implement and verify CI/CD pipelines, containers, infrastructure as code, observability, release and rollback safety and secrets handling, driven by the target repository's own tooling and environments. Use after technology discovery when an approved task changes build and release pipelines, container images, infrastructure as code, deployment configuration, monitoring or secrets handling.
 ---
 
 # DevOps Engineering

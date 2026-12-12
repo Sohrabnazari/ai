@@ -1,6 +1,6 @@
 ---
 name: codex-context-handoff
-description: Turn a reviewed AI conversation into a structured, privacy-aware context bundle that Codex can read from a project workspace.
+description: Turn a reviewed AI conversation into a structured, privacy-aware context bundle that Codex can read from a project workspace. Use when the user wants Codex to continue work that was planned or discussed in another conversation.
 ---
 
 # Codex Context Handoff

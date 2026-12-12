@@ -1,6 +1,6 @@
 ---
 name: subscription-orchestration
-description: Coordinate Claude Code and a supported Grok subscription coding-agent runtime with task contracts, worktree isolation, verification, review and approval gates.
+description: Coordinate Claude Code and a supported Grok subscription coding-agent runtime with task contracts, worktree isolation, verification, review and approval gates. Use when a project is configured for subscription-only development with Claude Code as lead and Grok as a bounded implementer.
 ---
 
 # Subscription orchestration

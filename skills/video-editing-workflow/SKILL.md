@@ -1,6 +1,6 @@
 ---
 name: video-editing-workflow
-description: Guide a video edit from ingest to delivery with a timeline workflow and checklists for captions and subtitles QA, colour and final delivery, tool-agnostic across NLEs and FFmpeg.
+description: Guide a video edit from ingest to delivery with a timeline workflow and checklists for captions and subtitles QA, colour and final delivery, tool-agnostic across NLEs and FFmpeg. Use when editing a video from raw footage to a delivered file, or when checking captions, subtitles, colour or a final export.
 ---
 
 # Video editing workflow

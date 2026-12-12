@@ -1,6 +1,6 @@
 ---
 name: realtime-frontend-engineering
-description: Design, implement, review, and test browser real-time features including Server-Sent Events, EventSource lifecycle, React subscriptions, cross-tab messaging, authentication, reconnection, and transport selection.
+description: Design, implement, review, and test browser real-time features including Server-Sent Events, EventSource lifecycle, React subscriptions, cross-tab messaging, authentication, reconnection, and transport selection. Use when a frontend feature needs server-pushed updates, SSE, browser EventSource, cross-route subscriptions or cross-tab event distribution.
 ---
 
 # Real-time frontend engineering

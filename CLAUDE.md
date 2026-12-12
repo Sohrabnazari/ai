@@ -43,3 +43,5 @@ A change is done when the CI steps that cover it pass locally, the registry entr
 - Before a non-trivial change, state the goal, constraints, and the check that proves it is done (the `prompt-contract` skill). Ask when a missing detail changes correctness.
 - Prefer extending an existing doc, pack or schema over adding a new one. Search `docs/` first; most topics already have an owner.
 - Mark unverified product claims (versions, flags, model ids) as unverified and cite the source you checked.
+- When the context is compacted, keep the goal and done-check, the list of changed files, and every command run with its result.
+- A new skill's `description` says what it does and when to use it; `tests/skills/validate_registry.py` rejects one without a "Use when ..." sentence.

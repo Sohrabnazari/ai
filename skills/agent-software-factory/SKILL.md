@@ -1,6 +1,6 @@
 ---
 name: agent-software-factory
-description: Run backlog tickets through a sandboxed spec, build, parallel review, rework and approve/merge pipeline with AFK agents in isolated worktrees, using markdown job state and risk-based human escalation.
+description: Run backlog tickets through a sandboxed spec, build, parallel review, rework and approve/merge pipeline with AFK agents in isolated worktrees, using markdown job state and risk-based human escalation. Use when running labelled backlog tickets unattended (AFK) through a multi-agent build and review pipeline inside a sandbox.
 ---
 
 # Agent software factory

@@ -14,6 +14,9 @@ MAX_SKILL_NAME_LENGTH = 64
 MAX_DESCRIPTION_LENGTH = 1024
 LONG_REFERENCE_LINE_LIMIT = 100
 CONTENTS_HEADINGS = {"## contents", "## table of contents"}
+# Claude picks a skill from its description alone; the body loads only after that choice.
+# The description must therefore say when to use the skill, not only what it does.
+TRIGGER_CLAUSE = re.compile(r"\bUse (when|whenever|for|before|after|during|on)\b")
 
 
 def fail(message: str) -> None:
@@ -38,8 +41,19 @@ def frontmatter_errors(skill_id: str, content: str) -> list[str]:
 
     if not description:
         errors.append("frontmatter description is missing")
-    elif len(description.group(1)) > MAX_DESCRIPTION_LENGTH:
+        return errors
+
+    raw = description.group(1).strip()
+    quoted = len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'"
+    text = raw[1:-1] if quoted else raw
+    if not quoted and (": " in raw or " #" in raw):
+        errors.append("frontmatter description is not valid YAML; wrap it in double quotes")
+    if len(text) > MAX_DESCRIPTION_LENGTH:
         errors.append(f"frontmatter description exceeds {MAX_DESCRIPTION_LENGTH} characters")
+    if re.search(r"</?[A-Za-z][^>]*>", text):
+        errors.append("frontmatter description contains an XML tag")
+    if not TRIGGER_CLAUSE.search(text):
+        errors.append("frontmatter description does not say when to use the skill (add a 'Use when ...' sentence)")
 
     return errors
 

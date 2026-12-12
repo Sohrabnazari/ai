@@ -1,6 +1,6 @@
 ---
 name: data-ml-engineering
-description: Design, implement and verify data pipelines, notebook-to-production work, model evaluation, MLOps, reproducibility and data privacy, driven by the target repository's own tooling and data contracts.
+description: Design, implement and verify data pipelines, notebook-to-production work, model evaluation, MLOps, reproducibility and data privacy, driven by the target repository's own tooling and data contracts. Use after technology discovery when an approved task changes data pipelines, feature or training code, model evaluation, model serving or experiment tracking.
 ---
 
 # Data and ML Engineering

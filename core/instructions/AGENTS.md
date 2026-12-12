@@ -37,7 +37,8 @@ Read `package.json` `scripts` and `packageManager` in this checkout before runni
 ## Skills
 
 - When a separate skill overlaps the project skill, the project skill wins. Ignore generic hints that contradict it.
-- Keep each skill description short and different from the others. If a request fits no skill, ask which one before loading any.
+- Each skill description says what the skill does and when to use it ("Use when ..."), in a few specific words that differ from the other skills. The agent sees only descriptions until it picks a skill, so trigger conditions placed only in the body are never read in time.
+- If no skill clearly fits, work without one. Ask which skill to use only when two fit and would lead to different results.
 
 ## Boundaries
 

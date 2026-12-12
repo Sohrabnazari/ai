@@ -1,6 +1,6 @@
 ---
 name: java-engineering
-description: Design, implement and verify Java services on the JVM: Maven/Gradle builds, Spring Boot, concurrency and virtual threads, JPA/Hibernate, testing, security and deployment, driven by the target repository's own tooling.
+description: "Design, implement and verify Java services on the JVM: Maven/Gradle builds, Spring Boot, concurrency and virtual threads, JPA/Hibernate, testing, security and deployment, driven by the target repository's own tooling. Use after technology discovery when an approved task changes Java code on the JVM such as services, libraries or batch jobs."
 ---
 
 # Java Engineering

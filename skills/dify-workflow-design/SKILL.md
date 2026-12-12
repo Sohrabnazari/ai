@@ -1,6 +1,6 @@
 ---
 name: dify-workflow-design
-description: Design, validate, and review Dify workflows and MCP integrations that fit the AI Native Software Engineering platform's ownership, security, routing, and evidence boundaries.
+description: Design, validate, and review Dify workflows and MCP integrations that fit the AI Native Software Engineering platform's ownership, security, routing, and evidence boundaries. Use when planning or changing a Dify workflow, publishing a Dify app as an MCP tool, or integrating Dify with the AI Coding Hub.
 ---
 
 # Dify workflow design

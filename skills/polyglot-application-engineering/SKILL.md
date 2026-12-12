@@ -1,6 +1,6 @@
 ---
 name: polyglot-application-engineering
-description: Design, implement and verify software systems across Go, PHP, JavaScript/TypeScript, frameworks, systems design, RabbitMQ, concurrency, distributed systems, Docker, DevOps and ProcessMaker integrations.
+description: Design, implement and verify software systems across Go, PHP, JavaScript/TypeScript, frameworks, systems design, RabbitMQ, concurrency, distributed systems, Docker, DevOps and ProcessMaker integrations. Use after technology discovery when an approved task spans application layers, languages, frameworks, messaging, containers, workflow platforms or operational concerns.
 ---
 
 # Polyglot Application Engineering

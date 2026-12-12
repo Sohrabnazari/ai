@@ -1,6 +1,6 @@
 ---
 name: csharp-engineering
-description: Design, implement and verify C#/.NET services and libraries: SDK-style builds, ASP.NET Core, EF Core, async/await, testing, security and deployment, driven by the target repository's own tooling.
+description: "Design, implement and verify C#/.NET services and libraries: SDK-style builds, ASP.NET Core, EF Core, async/await, testing, security and deployment, driven by the target repository's own tooling. Use after technology discovery when an approved task changes C#/.NET code such as web APIs, workers, libraries or CLIs."
 ---
 
 # C# Engineering

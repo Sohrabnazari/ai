@@ -1,6 +1,6 @@
 ---
 name: career-intelligence
-description: Maintain a private, evidence-backed career profile and achievement bank; evaluate international job opportunities; prepare tailored application materials and LinkedIn content; and track applications with human approval gates.
+description: Maintain a private, evidence-backed career profile and achievement bank; evaluate international job opportunities; prepare tailored application materials and LinkedIn content; and track applications with human approval gates. Use when the user manages their professional profile, evaluates roles, prepares job applications or LinkedIn content, plans professional development or reviews application outcomes.
 ---
 
 # Career Intelligence

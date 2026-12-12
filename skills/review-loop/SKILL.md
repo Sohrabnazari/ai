@@ -1,6 +1,6 @@
 ---
 name: review-loop
-description: Run approved engineering tickets through isolated Haiku implementation, independent verification, read-only review, evidence, and PR publication under an Opus lead.
+description: Run approved engineering tickets through isolated Haiku implementation, independent verification, read-only review, evidence, and PR publication under an Opus lead. Use when implementing approved tickets from the review-loop pack, or when the user asks to run tickets through workers, verification and review before a PR.
 ---
 
 # Review loop

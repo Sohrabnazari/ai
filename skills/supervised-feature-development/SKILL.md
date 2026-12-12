@@ -1,6 +1,6 @@
 ---
 name: supervised-feature-development
-description: Plan and implement a feature through approval-gated, evidence-backed engineering.
+description: Plan and implement a feature through approval-gated, evidence-backed engineering. Use when the user asks to build or change a feature and wants a reviewed plan before code is edited.
 ---
 # Supervised feature development
 Use the canonical `core/workflows/` and `packs/review-loop/` contracts; do not create a competing task database.

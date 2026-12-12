@@ -1,6 +1,6 @@
 ---
 name: agent-toolchain-integration
-description: Evaluate and integrate external AI coding tools without duplicating platform ownership, weakening safety, or making unsupported cost and compatibility claims.
+description: Evaluate and integrate external AI coding tools without duplicating platform ownership, weakening safety, or making unsupported cost and compatibility claims. Use when assessing or installing an external coding-agent harness, memory plugin, output compressor, model router, MCP server or provider hook.
 ---
 
 # Agent toolchain integration
