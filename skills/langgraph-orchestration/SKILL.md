@@ -1,6 +1,6 @@
 ---
 name: langgraph-orchestration
-description: Design, review, or evaluate a LangGraph.js workflow adapter around an existing coding-agent runtime without transferring task ownership, model routing, permissions, or billing to the framework.
+description: Design, review, or evaluate a LangGraph.js workflow adapter around an existing coding-agent runtime without transferring task ownership, model routing, permissions, or billing to the framework. Use when designing a durable multi-step engineering workflow, evaluating LangGraph.js, or reviewing a proposed LangGraph integration.
 ---
 
 # LangGraph orchestration

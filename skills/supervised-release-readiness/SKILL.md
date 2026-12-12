@@ -1,6 +1,6 @@
 ---
 name: supervised-release-readiness
-description: Assess release readiness and rollback without performing release operations.
+description: Assess release readiness and rollback without performing release operations. Use before a release, tag or deployment, or when asked whether a branch is ready to ship.
 ---
 # Supervised release readiness
 1. Inspect branch, base, Git status, full diff, and release scope.

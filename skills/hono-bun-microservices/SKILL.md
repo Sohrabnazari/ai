@@ -1,6 +1,6 @@
 ---
 name: hono-bun-microservices
-description: Design, implement, secure, and verify TypeScript microservices built with Hono and Bun, including RPC, PostgreSQL migrations, Redis rate limiting, Docker, TLS, health checks, and observability.
+description: Design, implement, secure, and verify TypeScript microservices built with Hono and Bun, including RPC, PostgreSQL migrations, Redis rate limiting, Docker, TLS, health checks, and observability. Use when a project uses or is evaluating Hono, Bun, gRPC/Protobuf or another service RPC transport together with PostgreSQL, Redis, Docker Compose, TLS, Prometheus or OpenTelemetry.
 ---
 
 # Hono + Bun microservices engineering

@@ -1,6 +1,6 @@
 ---
 name: personal-visibility-os
-description: Plan privacy-first personal branding, career opportunity discovery, relationship building, community discovery, and weekly visibility reviews.
+description: Plan privacy-first personal branding, career opportunity discovery, relationship building, community discovery, and weekly visibility reviews. Use when the user asks to improve professional visibility, personal brand, networking, international career opportunities, community participation or personal storytelling.
 ---
 
 # Personal Visibility OS

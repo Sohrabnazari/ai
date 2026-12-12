@@ -1,6 +1,6 @@
 ---
 name: nestjs-bullmq-background-processing
-description: Design, implement, secure, and verify NestJS background jobs with BullMQ and Redis, including dependency injection, queue producers, workers, retries, idempotency, batch processing, and durable result tracking.
+description: Design, implement, secure, and verify NestJS background jobs with BullMQ and Redis, including dependency injection, queue producers, workers, retries, idempotency, batch processing, and durable result tracking. Use when a NestJS project uses BullMQ and Redis for asynchronous jobs, batch workflows, scheduled work or independently scaled workers.
 ---
 
 # NestJS + BullMQ background processing

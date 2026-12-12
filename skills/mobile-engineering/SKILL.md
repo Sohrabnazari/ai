@@ -1,6 +1,6 @@
 ---
 name: mobile-engineering
-description: Design, implement and verify mobile apps in Swift/iOS (SwiftUI, UIKit, SwiftPM, Xcode) and Dart/Flutter (pub, widgets, state management, platform channels): architecture, concurrency, testing, security and release, driven by the target repository's own tooling. Android/Kotlin and Rust are out of scope.
+description: "Design, implement and verify mobile apps in Swift/iOS (SwiftUI, UIKit, SwiftPM, Xcode) and Dart/Flutter (pub, widgets, state management, platform channels): architecture, concurrency, testing, security and release, driven by the target repository's own tooling. Android/Kotlin and Rust are out of scope. Use after technology discovery when an approved task changes a Swift/iOS or Dart/Flutter application."
 ---
 
 # Mobile Engineering

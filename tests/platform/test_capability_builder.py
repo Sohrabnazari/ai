@@ -85,6 +85,11 @@ class BuilderTests(unittest.TestCase):
         cb.new("skill", "multi-line", "Line one\nline two", self.out)
         self.assertIn("description: Line one line two", (self.out / "skills/multi-line/SKILL.md").read_text())
 
+    def test_description_with_colon_is_quoted_as_valid_yaml(self):
+        cb.new("skill", "colon-one", "Builds services: APIs and workers. Use when coding.", self.out)
+        self.assertIn('description: "Builds services: APIs and workers. Use when coding."',
+                      (self.out / "skills/colon-one/SKILL.md").read_text())
+
     def test_cli_tags_the_result_in_the_user_file_only(self):
         tags = Path(self.tmp.name) / "tags.json"
         r = subprocess.run([sys.executable, str(TOOL), "new", "bot", "short-form-studio", "--description", CARD, "--audience", AUD,

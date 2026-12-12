@@ -1,6 +1,6 @@
 ---
 name: authentication-authorization-engineering
-description: Design, implement, review, and verify secure authentication and authorization across web applications, APIs, and microservices.
+description: Design, implement, review, and verify secure authentication and authorization across web applications, APIs, and microservices. Use when a task involves login, OAuth/OIDC, sessions, JWTs, refresh tokens, RBAC/ABAC/ReBAC, API authorization or frontend auth integration.
 ---
 # Authentication and authorization engineering
 

@@ -1,6 +1,6 @@
 ---
 name: application-platform-architecture
-description: Turn product ideas and feature inventories into evidence-based application architectures by composing reusable domain capabilities, selecting existing engineering skills, defining module/service boundaries, and producing phased implementation plans.
+description: Turn product ideas and feature inventories into evidence-based application architectures by composing reusable domain capabilities, selecting existing engineering skills, defining module/service boundaries, and producing phased implementation plans. Use when the user describes a new application, a broad feature inventory, a reusable backend platform or BaaS idea, or asks how several products should share backend capabilities.
 ---
 
 # Application Platform Architecture

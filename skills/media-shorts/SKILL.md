@@ -1,6 +1,6 @@
 ---
 name: media-shorts
-description: Plan short-form vertical video for YouTube Shorts, Instagram Reels and TikTok using platform specs, safe areas, hook, caption and thumbnail templates, a posting calendar and a weekly analytics review loop.
+description: Plan short-form vertical video for YouTube Shorts, Instagram Reels and TikTok using platform specs, safe areas, hook, caption and thumbnail templates, a posting calendar and a weekly analytics review loop. Use when planning, scripting or reviewing short vertical videos, their hooks, captions, thumbnails or posting schedule.
 ---
 
 # Media shorts

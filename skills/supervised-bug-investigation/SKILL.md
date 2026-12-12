@@ -1,6 +1,6 @@
 ---
 name: supervised-bug-investigation
-description: Investigate a defect using repository evidence and deliver a minimal regression-tested correction.
+description: Investigate a defect using repository evidence and deliver a minimal regression-tested correction. Use when the user reports a bug, failing test or unexpected behavior and wants the root cause found before any code changes.
 ---
 # Supervised bug investigation
 1. Capture expected/observed behavior, scope, and reproduction steps.

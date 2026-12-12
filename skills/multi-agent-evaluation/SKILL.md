@@ -1,6 +1,6 @@
 ---
 name: multi-agent-evaluation
-description: Plan, run, and interpret controlled evaluations of single-agent versus multi-agent software engineering workflows.
+description: Plan, run, and interpret controlled evaluations of single-agent versus multi-agent software engineering workflows. Use when evaluating an AI coding team, an agent orchestration product, a provider or model combination, or a parallel implementation workflow.
 ---
 
 # Multi-agent evaluation

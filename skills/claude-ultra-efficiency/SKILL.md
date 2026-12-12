@@ -1,6 +1,6 @@
 ---
 name: claude-ultra-efficiency
-description: Optimize Claude Code work under one Claude Ultra subscription using explainable model routing, cache-aware context handling, bounded subagents, and evidence-based benchmarks.
+description: Optimize Claude Code work under one Claude Ultra subscription using explainable model routing, cache-aware context handling, bounded subagents, and evidence-based benchmarks. Use when planning or running work that should get the most verified output from one Claude Ultra subscription without API billing.
 ---
 
 # Claude Ultra Engineering Efficiency

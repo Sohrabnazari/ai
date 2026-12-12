@@ -1,6 +1,6 @@
 ---
 name: python-engineering
-description: Design, implement and verify Python services, libraries and data/ML-adjacent backends: packaging, typing, FastAPI/Django/Flask, async, testing, security and deployment, driven by the target repository's own tooling.
+description: "Design, implement and verify Python services, libraries and data/ML-adjacent backends: packaging, typing, FastAPI/Django/Flask, async, testing, security and deployment, driven by the target repository's own tooling. Use after technology discovery when an approved task changes Python code such as web APIs, workers, CLIs, libraries or scripts."
 ---
 
 # Python Engineering

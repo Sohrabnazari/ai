@@ -1,6 +1,6 @@
 ---
 name: media-production
-description: Plan and coordinate agent-assisted video/audio productions with optional OpenMontage, HyperFrames, VoiceStudio, and Node.js/FFmpeg execution.
+description: Plan and coordinate agent-assisted video/audio productions with optional OpenMontage, HyperFrames, VoiceStudio, and Node.js/FFmpeg execution. Use when planning, choosing or implementing a video or audio production pipeline, including voice, rendering and FFmpeg steps.
 ---
 
 # Media production workflow

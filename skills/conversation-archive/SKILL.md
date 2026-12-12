@@ -1,6 +1,6 @@
 ---
 name: conversation-archive
-description: Design and operate a privacy-aware, provider-neutral archive for AI conversations and coding sessions.
+description: Design and operate a privacy-aware, provider-neutral archive for AI conversations and coding sessions. Use when planning conversation imports, implementing provider export adapters, searching archived AI conversations or extracting reviewed knowledge into a Brain.
 ---
 
 # Conversation Archive

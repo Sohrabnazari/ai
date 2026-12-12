@@ -1,6 +1,6 @@
 ---
 name: architecture-learning-lab
-description: Teach and compare software architectures by building the same application in monolith, layered, hexagonal, CQRS, event-driven, modular-monolith, and microservices forms; analyze and safely refactor legacy PHP and Node.js backends.
+description: Teach and compare software architectures by building the same application in monolith, layered, hexagonal, CQRS, event-driven, modular-monolith, and microservices forms; analyze and safely refactor legacy PHP and Node.js backends. Use when learning or comparing architecture styles through the reference project, or when understanding or refactoring an older PHP or Node.js backend.
 ---
 
 # Architecture Learning Lab
