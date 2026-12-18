@@ -110,6 +110,9 @@ def validate_catalogue(manifest, workspace):
             raise CatalogueError(f"{label}.rights.status is invalid")
         if not isinstance(rights["commercial_use"], bool) or not isinstance(rights["attribution_required"], bool):
             raise CatalogueError(f"{label}.rights flags must be booleans")
+        for field in ("license_reference", "owner_attestation", "attribution_text"):
+            if field in rights:
+                _text(rights[field], f"{label}.rights.{field}")
         if rights["status"] in {"unknown", "restricted"}:
             blockers.append(f"{asset_id}: rights status {rights['status']} blocks use")
         if rights["status"] == "verified" and not rights.get("license_reference"):
@@ -125,6 +128,8 @@ def validate_catalogue(manifest, workspace):
         _object(consent, f"{label}.consent", {"required", "status"}, {"reference"})
         if not isinstance(consent["required"], bool) or not isinstance(consent["status"], str) or consent["status"] not in CONSENT_STATUSES:
             raise CatalogueError(f"{label}.consent fields are invalid")
+        if "reference" in consent:
+            _text(consent["reference"], f"{label}.consent.reference")
         if consent["required"] and consent["status"] != "granted":
             blockers.append(f"{asset_id}: required consent is not granted")
         if consent["required"] and not consent.get("reference"):
