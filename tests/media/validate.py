@@ -51,6 +51,7 @@ def main():
  if not any(item.get("source")=="studio-ui/index.html" for item in manifest.get("files",[])): fail("Video Studio UI must be registered in the media-production pack manifest")
  if not any(item.get("source")=="studio-ui/README.md" for item in manifest.get("files",[])): fail("Video Studio UI guide must be registered in the media-production pack manifest")
  if not profile.get("content_brief",{}).get("topic"): fail("studio profile fixture must include a topic")
+ if profile.get("content_brief",{}).get("script_mode")=="provided" and not profile.get("content_brief",{}).get("script_text"): fail("provided-script profile fixture must include script text")
  if "production_options" not in profile: fail("studio profile fixture must include selectable production options")
  if any(scene["asset_ids"] or scene["animation"] for scene in smoke_storyboard["scenes"]): fail("renderer smoke fixture must use supported title-card-only scenes")
  caption_track=load(FIXTURES/"caption-track.json")
