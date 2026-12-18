@@ -93,7 +93,7 @@ function validateStoryboard(value) {
 
 async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = process.cwd(), ffmpegBinary = 'ffmpeg', ffprobeBinary = 'ffprobe' }) {
   const root = await realpath(workspaceRoot);
-  const input = await realpath(storyboardPath);
+  const input = await realpath(path.resolve(root, storyboardPath));
   assert(inside(root, input), 'Storyboard must be inside the declared workspace');
   const outputParent = path.dirname(path.resolve(root, outputPath));
   await mkdir(outputParent, { recursive: true });
