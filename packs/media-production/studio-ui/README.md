@@ -14,7 +14,7 @@ It runs from the local filesystem. It does not need a web server, Node runtime, 
 
 The interface lets users select:
 
-- Project topic, audience, category, language, tone, hook, key points, script mode, and CTA.
+- Project topic, audience, category, language, tone, hook, key points, agent-written or user-provided script text, and CTA.
 - Instagram Reels, YouTube Shorts, TikTok, or generic vertical output; 10–180 seconds; 24/30/60 FPS.
 - Isometric, diorama, clay, paper, or flat-motion visual style; source strategy; colour palette; animation intensity; pacing; and transitions.
 - Narration mode and voice direction; music source, mood and intensity; sound effects.
