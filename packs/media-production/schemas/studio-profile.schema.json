@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI Video Studio profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "language",
+    "style",
+    "palette",
+    "typography",
+    "output",
+    "narration",
+    "asset_policy",
+    "approval"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+    },
+    "channel_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "audience": {
+      "type": "string",
+      "minLength": 1
+    },
+    "topic_domain": {
+      "enum": [
+        "education",
+        "technology",
+        "science",
+        "history",
+        "finance",
+        "health",
+        "food",
+        "product",
+        "brand",
+        "documentary",
+        "other"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "minLength": 2
+    },
+    "additional_languages": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 2
+      }
+    },
+    "tone": {
+      "type": "string",
+      "minLength": 1
+    },
+    "style": {
+      "enum": [
+        "isometric",
+        "diorama",
+        "clay",
+        "paper",
+        "flat"
+      ]
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "background",
+        "surface",
+        "primary",
+        "secondary",
+        "accent",
+        "text",
+        "muted"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,31}$"
+        },
+        "background": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "surface": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "primary": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "secondary": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "muted": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "display",
+        "heading",
+        "body",
+        "caption"
+      ],
+      "properties": {
+        "display": {
+          "type": "string",
+          "minLength": 1
+        },
+        "heading": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "font_license_reference": {
+          "type": "string"
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "width",
+        "height",
+        "fps",
+        "container",
+        "target_duration_seconds"
+      ],
+      "properties": {
+        "platform": {
+          "enum": [
+            "instagram-reels",
+            "youtube-shorts",
+            "tiktok",
+            "generic-vertical"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "const": 1080
+        },
+        "height": {
+          "type": "integer",
+          "const": 1920
+        },
+        "fps": {
+          "type": "integer",
+          "enum": [
+            24,
+            25,
+            30,
+            50,
+            60
+          ]
+        },
+        "container": {
+          "const": "mp4"
+        },
+        "target_duration_seconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 600
+        }
+      }
+    },
+    "narration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "voice_direction"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "provided-audio",
+            "provider-tts",
+            "none"
+          ]
+        },
+        "voice_direction": {
+          "type": "string"
+        },
+        "provider_alias": {
+          "type": "string"
+        },
+        "voice_consent_reference": {
+          "type": "string"
+        }
+      }
+    },
+    "asset_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed_sources",
+        "unknown_rights_block",
+        "generated_assets_require_provenance"
+      ],
+      "properties": {
+        "allowed_sources": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "user-owned",
+              "project-library",
+              "verified-cc0",
+              "licensed-catalogue",
+              "procedural",
+              "approved-generation-provider"
+            ]
+          }
+        },
+        "unknown_rights_block": {
+          "const": true
+        },
+        "generated_assets_require_provenance": {
+          "const": true
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "human_approval_required",
+        "max_estimated_cost_usd",
+        "checkpoints"
+      ],
+      "properties": {
+        "human_approval_required": {
+          "const": true
+        },
+        "max_estimated_cost_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "checkpoints": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "concept-and-script",
+              "storyboard-and-assets",
+              "paid-generation",
+              "final-render",
+              "publish"
+            ]
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
