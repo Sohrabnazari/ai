@@ -8,7 +8,9 @@ RUN apt-get update \
 WORKDIR /app
 COPY tests/media/ffmpeg-smoke.mjs ./ffmpeg-smoke.mjs
 COPY packs/media-production/tools/video-studio-renderer.mjs ./video-studio-renderer.mjs
+COPY packs/media-production/tools/video-studio-captions.mjs ./video-studio-captions.mjs
 COPY tests/media/fixtures/video-studio-render-smoke.json ./video-studio-render-smoke.json
+COPY tests/media/fixtures/caption-track.json ./caption-track-smoke.json
 USER node
 
 ENTRYPOINT ["node", "/app/ffmpeg-smoke.mjs"]
