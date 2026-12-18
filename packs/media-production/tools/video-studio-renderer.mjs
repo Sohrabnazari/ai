@@ -84,8 +84,16 @@ function validateStoryboard(value) {
     assert(typeof scene.purpose === 'string' && scene.purpose.trim(), `Missing purpose: ${scene.id}`);
     assert(Array.isArray(scene.on_screen_text) && scene.on_screen_text.length <= 3, `Expected up to 3 title lines: ${scene.id}`);
     assert(scene.on_screen_text.every(line => typeof line === 'string' && line.length <= 120 && !/[\u0000-\u001f]/.test(line)), `Invalid title text: ${scene.id}`);
-    assert(Array.isArray(scene.asset_ids) && scene.asset_ids.length === 0, `Scene assets are not supported by the title-card starter: ${scene.id}`);
-    assert(Array.isArray(scene.animation) && scene.animation.length === 0, `Scene animation is not supported by the title-card starter: ${scene.id}`);
+    assert(scene.background_color === undefined || /^#[0-9a-f]{6}$/i.test(scene.background_color), `Invalid background_color: ${scene.id}`);
+    assert(scene.text_color === undefined || /^#[0-9a-f]{6}$/i.test(scene.text_color), `Invalid text_color: ${scene.id}`);
+    assert(Array.isArray(scene.asset_ids) && scene.asset_ids.length === 0, `Scene assets are not supported by the offline renderer: ${scene.id}`);
+    assert(Array.isArray(scene.animation) && scene.animation.length <= 2, `Expected up to 2 title animations: ${scene.id}`);
+    for (const animation of scene.animation) {
+      assert(animation.target === 'title' && ['fade', 'move'].includes(animation.action), `Unsupported animation target/action: ${scene.id}`);
+      assert(Number.isInteger(animation.start_frame) && Number.isInteger(animation.end_frame), `Invalid animation frame range: ${scene.id}`);
+      assert(animation.start_frame >= scene.start_frame && animation.end_frame <= scene.end_frame && animation.end_frame > animation.start_frame, `Animation must remain inside its scene: ${scene.id}`);
+    }
+    assert(['cut', 'fade', 'dissolve', 'none'].includes(scene.transition_out), `Unsupported transition_out: ${scene.id}`);
     previousEnd = scene.end_frame;
   }
   assert(previousEnd >= value.frame_rate && previousEnd <= value.frame_rate * 60, 'Total duration must be between 1 and 60 seconds');
@@ -137,10 +145,31 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
       const segment = path.join(temp, `scene-${index}.mp4`);
       const textFilterPath = textPath.replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
       const fontFilterPath = font.replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
-      const filter = `drawtext=fontfile='${fontFilterPath}':textfile='${textFilterPath}':fontcolor=white:fontsize=64:line_spacing=22:x=(w-text_w)/2:y=(h-text_h)/2:box=1:boxcolor=black@0.35:boxborderw=36`;
+      const drawTextParts = [
+        `drawtext=fontfile='${fontFilterPath}':textfile='${textFilterPath}':fontcolor=${scene.text_color ? `0x${scene.text_color.slice(1)}` : 'white'}:fontsize=64:line_spacing=22:x=(w-text_w)/2:y=(h-text_h)/2:box=1:boxcolor=black@0.35:boxborderw=36`,
+      ];
+      for (const animation of scene.animation) {
+        const start = (animation.start_frame - scene.start_frame) / storyboard.frame_rate;
+        const end = (animation.end_frame - scene.start_frame) / storyboard.frame_rate;
+        const span = end - start;
+        if (animation.action === 'fade') {
+          drawTextParts[0] += `:alpha='if(lt(t\\,${start})\\,0\\,if(lt(t\\,${end})\\,(t-${start})/${span}\\,1))'`;
+        } else if (animation.action === 'move') {
+          drawTextParts[0] = drawTextParts[0].replace(':y=(h-text_h)/2', `:y='(h-text_h)/2+if(lt(t\\,${start})\\,80\\,if(lt(t\\,${end})\\,80*(1-(t-${start})/${span})\\,0))'`);
+        }
+      }
+      const fadeDuration = Math.min(0.35, duration / 3);
+      if (index > 0 && ['fade', 'dissolve'].includes(storyboard.scenes[index - 1].transition_out)) {
+        drawTextParts.push(`fade=t=in:st=0:d=${fadeDuration}`);
+      }
+      if (['fade', 'dissolve'].includes(scene.transition_out)) {
+        drawTextParts.push(`fade=t=out:st=${Math.max(0, duration - fadeDuration)}:d=${fadeDuration}`);
+      }
+      const filter = drawTextParts.join(',');
+      const background = scene.background_color ? `0x${scene.background_color.slice(1)}` : '0x17243a';
       const result = await run(ffmpegBinary, [
         '-hide_banner', '-nostdin', '-loglevel', 'error', '-y',
-        '-f', 'lavfi', '-i', `color=c=0x17243a:s=1080x1920:r=${storyboard.frame_rate}:d=${duration}`,
+        '-f', 'lavfi', '-i', `color=c=${background}:s=1080x1920:r=${storyboard.frame_rate}:d=${duration}`,
         '-vf', filter, '-frames:v', String(frames), '-an',
         '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-pix_fmt', 'yuv420p',
         '-threads', '1', segment,
@@ -201,8 +230,11 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
       video: { codec: video.codec_name, width: video.width, height: video.height, frame_rate: video.avg_frame_rate, frames: video.nb_frames ?? null },
       audio: { codec: audio.codec_name, sample_rate: audio.sample_rate, channels: audio.channels },
       frame_review_evidence: frameReviewEvidence,
-      renderer: 'ffmpeg-title-card-starter',
-      limitations: ['No external assets', 'No scene animation', 'No narration or music', 'No RTL shaping guarantee'],
+      renderer: 'ffmpeg-scene-composer-v1',
+      scene_count: storyboard.scenes.length,
+      transitions: storyboard.scenes.filter(scene => ['fade', 'dissolve'].includes(scene.transition_out)).length,
+      title_animations: storyboard.scenes.reduce((count, scene) => count + scene.animation.length, 0),
+      limitations: ['No external assets', 'Only title fade/slide animations and fade-through-black transitions', 'No narration or music', 'No RTL shaping guarantee'],
     };
   } finally {
     await rm(temp, { recursive: true, force: true });
