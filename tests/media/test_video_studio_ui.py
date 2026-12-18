@@ -85,7 +85,7 @@ class VideoStudioUITests(unittest.TestCase):
         self.assertIn("content_brief", self.html)
         self.assertIn("production_options", self.html)
 
-    def test_script_passes_node_syntax_check_when_node_is_available(self):
+    def test_browser_and_media_tool_javascript_syntax(self):
         node = shutil.which("node")
         if not node:
             self.skipTest("Node.js is not installed in this validation environment")
@@ -95,6 +95,12 @@ class VideoStudioUITests(unittest.TestCase):
             script.flush()
             result = subprocess.run([node, "--check", script.name], capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
+        for path in (
+            ROOT / "packs/media-production/tools/video-studio-renderer.mjs",
+            ROOT / "packs/media-production/tools/video-studio-captions.mjs",
+        ):
+            result = subprocess.run([node, "--check", str(path)], capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 0, f"{path}: {result.stderr}")
 
 if __name__ == "__main__":
     unittest.main()
