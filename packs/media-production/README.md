@@ -7,7 +7,8 @@ Reusable, provider-neutral capability pack for agent-assisted video/audio produc
 | [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | Pipeline selection, stage instructions, tool discovery, checkpoints, review | Research complete; adapter not implemented |
 | [HyperFrames](https://github.com/heygen-com/hyperframes) | HTML/CSS/JS composition and deterministic frame-accurate rendering | Research complete; adapter not implemented |
 | [VoiceStudio](https://github.com/debpalash/VoiceStudio) | Optional local TTS, voice design, transcription, dubbing | Research complete; adapter not implemented |
-| Node.js + FFmpeg + Docker | Low-level media inspection, frame extraction and transcoding runtime | Synthetic smoke harness verified; production adapter not implemented |\n| Video Studio renderer starter | Deterministic 1080×1920 title-card preview from a validated storyboard | Implemented starter; no assets, animation, narration, or RTL guarantee |
+| Node.js + FFmpeg + Docker | Low-level media inspection, frame extraction and transcoding runtime | Synthetic smoke harness verified; production adapter not implemented |
+| Video Studio renderer starter | Deterministic 1080×1920 title-card preview from a validated storyboard | Implemented starter; no assets, animation, narration, or RTL guarantee |
 
 These tools are complementary, not interchangeable. OpenMontage is the pipeline candidate; HyperFrames is an optional renderer; VoiceStudio is an optional local voice tool. OpenMontage already has its own rendering path, so HyperFrames must remain optional until a compatibility test proves value.
 
@@ -33,7 +34,8 @@ The pack stages documentation, templates, and a small Node.js/FFmpeg title-card 
 - [Six-phase roadmap](roadmap.md)
 - [Ahriman pilot](pilot-brief.md)
 - [Creative motion-design and code-based video workflow](creative-motion-design-workflow.md)
-- [AI Video Studio workflow](video-studio-workflow.md)\n- [Video Studio renderer starter](tools/video-studio-renderer.mjs) — offline, synthetic title-card rendering with ffprobe/hash evidence.
+- [AI Video Studio workflow](video-studio-workflow.md)
+- [Video Studio renderer starter](tools/video-studio-renderer.mjs) — offline, synthetic title-card rendering with ffprobe/hash evidence.
 - Studio profile and storyboard schemas/templates under schemas/ and templates/.
 
 ## Safety
