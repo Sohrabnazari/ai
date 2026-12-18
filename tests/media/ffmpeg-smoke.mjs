@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { renderStoryboard, validateStoryboard } from '../../packs/media-production/tools/video-studio-renderer.mjs';
+import { renderStoryboard, validateStoryboard } from './video-studio-renderer.mjs';
 
 const MAX_CAPTURE_BYTES = 256 * 1024;
 
