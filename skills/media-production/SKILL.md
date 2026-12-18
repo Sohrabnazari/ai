@@ -100,6 +100,8 @@ For a request to create a new Reel, Short, TikTok, faceless explainer, or animat
 
 - Use English for agent instructions, documentation, examples, schema descriptions, CLI output, errors, logs, and production conversation by default. Claude Code and Codex are the primary entry points. Treat output language as a project-level locale setting; accept Persian or other requested languages without changing the implementation language.
 - Default to faceless production and automated timeline composition. Use English narration/captions unless the project selects another output locale. The user must not need to appear on camera, manually edit a timeline, or write code.
+- If the installed browser UI is available, open `.ai/vendor/packs/media-production/studio-ui/index.html` and let the user select the project options. Import an existing profile when supplied; otherwise create one through the UI or the canonical schema/template.
+- Treat the UI's exported profile as user intent, not proof of available tools. Validate it against `schemas/studio-profile.schema.json`; inspect actual renderer/provider support before production.
 - Start with a project-scoped studio profile; choose one of the five high-level presets (isometric, diorama, clay, paper, flat) and compile it into the canonical creative-motion-design workflow's project style profile and motion library.
 - Work in stages: concept/script, storyboard, asset plan, narration, scene composition, captions/audio, preview, QA, revision, delivery.
 - Ask for approval at creative and paid-generation checkpoints; do not jump directly from topic to a costly full render.
@@ -111,4 +113,4 @@ For a request to create a new Reel, Short, TikTok, faceless explainer, or animat
 - Validate the exact output with ffprobe, hashes, full playback, scene/frame review, audio/caption/rights checks, and independent human approval.
 - Publishing is separate and always requires explicit human approval.
 
-The studio now includes a limited offline title-card renderer starter. This does not imply that a full scene renderer, voice adapter, asset catalogue, GPU runtime, or end-to-end video production has been implemented. Follow the X1-X6 roadmap and record evidence before claiming runtime support.
+The studio now includes a local configuration UI, profile import/export and agent-brief export, plus a limited offline title-card renderer starter. This does not imply that a full scene renderer, voice adapter, asset catalogue, GPU runtime, or end-to-end video production has been implemented. Follow the X1-X6 roadmap and record evidence before claiming runtime support.
