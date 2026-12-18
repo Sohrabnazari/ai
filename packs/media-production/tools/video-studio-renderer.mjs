@@ -133,8 +133,7 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
       const duration = frames / storyboard.frame_rate;
       const textPath = path.join(temp, `scene-${index}.txt`);
       const lines = scene.on_screen_text.length ? scene.on_screen_text : [scene.purpose];
-      await writeFile(textPath, lines.join('
-'), { encoding: 'utf8', mode: 0o600 });
+      await writeFile(textPath, lines.join('\n'), { encoding: 'utf8', mode: 0o600 });
       const segment = path.join(temp, `scene-${index}.mp4`);
       const textFilterPath = textPath.replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
       const fontFilterPath = font.replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
@@ -150,9 +149,7 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
       outputs.push(segment);
     }
     const concatPath = path.join(temp, 'concat.txt');
-    await writeFile(concatPath, outputs.map(file => `file '${file}'`).join('
-') + '
-', 'utf8');
+    await writeFile(concatPath, outputs.map(file => "file '" + file + "'").join('\n') + '\n', 'utf8');
     const concat = await run(ffmpegBinary, [
       '-hide_banner', '-nostdin', '-loglevel', 'error', '-y',
       '-f', 'concat', '-safe', '0', '-i', concatPath,
