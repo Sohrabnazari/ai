@@ -30,7 +30,8 @@ Read the installed pack README, architecture, integration contract, provider ass
 - OpenMontage is the pipeline candidate; inspect current pipeline manifests and tool registry.
 - HyperFrames is an optional frame-accurate HTML/CSS/JS renderer.
 - VoiceStudio is an optional local voice/dubbing utility; verify model terms and language quality.
-- For low-level media inspection, frame extraction or transcoding, use the documented Node.js + FFmpeg Docker profile. Node orchestrates a fixed FFmpeg executable through argument arrays; do not introduce a second pipeline manager.\n- The installed pack includes an offline Video Studio title-card renderer starter at `tools/video-studio-renderer.mjs`. Use it only for deterministic placeholder previews; it rejects asset references and animation and does not provide narration, music, captions, or RTL shaping. Do not present its output as a finished Reel.
+- For low-level media inspection, frame extraction or transcoding, use the documented Node.js + FFmpeg Docker profile. Node orchestrates a fixed FFmpeg executable through argument arrays; do not introduce a second pipeline manager.
+- The installed pack includes an offline Video Studio title-card renderer starter at `tools/video-studio-renderer.mjs`. Use it only for deterministic placeholder previews; it rejects asset references and animation and does not provide narration, music, captions, or RTL shaping. Do not present its output as a finished Reel.
 - Inspect the target project's Node version, package manager, Docker conventions and codec requirements before implementation.
 - Pin and record the base image digest and FFmpeg/ffprobe versions for reproducible execution.
 - Validate input paths and parameters, enforce workspace boundaries, resource limits, timeouts and cancellation.
