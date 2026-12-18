@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -133,7 +134,7 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
     await writeFile(concatPath, outputs.map(file => `file '${file}'`).join('\n') + '\n', 'utf8');
     const concat = await run(ffmpegBinary, [
       '-hide_banner', '-nostdin', '-loglevel', 'error', '-y',
-      '-f', 'concat', '-safe', '1', '-i', concatPath,
+      '-f', 'concat', '-safe', '0', '-i', concatPath,
       '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000',
       '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'libx264', '-preset', 'ultrafast',
       '-crf', '28', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k',
@@ -176,7 +177,7 @@ function requireFile(file) {
 
 function requireStat(file) {
   try {
-    return Boolean(process.getBuiltinModule('node:fs').statSync(file).isFile());
+    return statSync(file).isFile();
   } catch {
     return false;
   }
