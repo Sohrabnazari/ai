@@ -36,7 +36,8 @@ function validateCaptionTrack(track) {
 
 function wrapText(text, maxLength) {
   const result = [];
-  for (const paragraph of text.split(/\r?\n/)) {
+  for (const paragraph of text.split(/\r?
+/)) {
     const words = paragraph.trim().split(/\s+/).filter(Boolean);
     let line = '';
     for (const word of words) {
@@ -68,17 +69,30 @@ function compileCaptions(track, format) {
   const blocks = track.cues.map((cue, index) => {
     const start = timestamp(cue.start_ms, format === 'srt' ? ',' : '.');
     const end = timestamp(cue.end_ms, format === 'srt' ? ',' : '.');
-    const text = wrapText(cue.text, 42).join('\n');
+    const text = wrapText(cue.text, 42).join('
+');
     return format === 'srt'
-      ? `${index + 1}\n${start} --> ${end}\n${text}`
-      : `${cue.id}\n${start} --> ${end}\n${text}`;
+      ? `${index + 1}
+${start} --> ${end}
+${text}`
+      : `${cue.id}
+${start} --> ${end}
+${text}`;
   });
-  return (format === 'vtt' ? 'WEBVTT\n\n' : '') + blocks.join('\n\n') + '\n';
+  return (format === 'vtt' ? 'WEBVTT
+
+' : '') + blocks.join('
+
+') + '
+';
 }
 
 async function generateCaptions({ inputPath, outputPath, workspaceRoot = process.cwd() }) {
   const root = await realpath(workspaceRoot);
-  const input = await realpath(path.resolve(root, inputPath));
+  const inputCandidate = path.resolve(root, inputPath);
+  const inputLink = await lstat(inputCandidate);
+  assert(!inputLink.isSymbolicLink(), 'Caption input must not be a symlink');
+  const input = await realpath(inputCandidate);
   assert(input === root || input.startsWith(root + path.sep), 'Caption input must be inside the declared workspace');
   const inputStat = await stat(input);
   assert(inputStat.size <= MAX_INPUT, 'Caption input exceeds the 1 MiB limit');
@@ -136,9 +150,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       outputPath: args['--output'],
       workspaceRoot: args['--workspace'] || process.cwd(),
     });
-    process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+    process.stdout.write(JSON.stringify(result, null, 2) + '
+');
   } catch (error) {
-    process.stderr.write(`Video Studio captions failed: ${error.message}\n`);
+    process.stderr.write(`Video Studio captions failed: ${error.message}
+`);
     process.exitCode = 1;
   }
 }
