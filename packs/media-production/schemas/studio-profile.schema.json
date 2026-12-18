@@ -13,7 +13,9 @@
     "output",
     "narration",
     "asset_policy",
-    "approval"
+    "approval",
+    "content_brief",
+    "production_options"
   ],
   "properties": {
     "schema_version": {
@@ -292,6 +294,188 @@
     },
     "notes": {
       "type": "string"
+    },
+    "content_brief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topic",
+        "script_mode"
+      ],
+      "properties": {
+        "topic": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hook": {
+          "type": "string"
+        },
+        "key_points": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "call_to_action": {
+          "type": "string"
+        },
+        "script_mode": {
+          "enum": [
+            "generate",
+            "provided"
+          ]
+        }
+      }
+    },
+    "production_options": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "visual_mode",
+        "animation_intensity",
+        "pacing",
+        "transition",
+        "captions",
+        "music",
+        "sound_effects",
+        "cover",
+        "deliverables"
+      ],
+      "properties": {
+        "visual_mode": {
+          "enum": [
+            "motion-graphics",
+            "generated-scenes",
+            "licensed-footage",
+            "mixed",
+            "user-assets"
+          ]
+        },
+        "animation_intensity": {
+          "enum": [
+            "minimal",
+            "balanced",
+            "dynamic",
+            "cinematic"
+          ]
+        },
+        "pacing": {
+          "enum": [
+            "calm",
+            "balanced",
+            "fast"
+          ]
+        },
+        "transition": {
+          "enum": [
+            "cut",
+            "fade",
+            "dissolve",
+            "match-cut",
+            "auto"
+          ]
+        },
+        "captions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "burn_in",
+            "sidecar_format",
+            "style",
+            "position"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "burn_in": {
+              "type": "boolean"
+            },
+            "sidecar_format": {
+              "enum": [
+                "none",
+                "srt",
+                "vtt",
+                "both"
+              ]
+            },
+            "style": {
+              "enum": [
+                "clean",
+                "bold",
+                "karaoke",
+                "minimal"
+              ]
+            },
+            "position": {
+              "enum": [
+                "top",
+                "center",
+                "bottom"
+              ]
+            }
+          }
+        },
+        "music": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "mood",
+            "intensity"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "none",
+                "licensed-library",
+                "provided-audio",
+                "configured-provider"
+              ]
+            },
+            "mood": {
+              "enum": [
+                "ambient",
+                "cinematic",
+                "upbeat",
+                "minimal",
+                "dramatic"
+              ]
+            },
+            "intensity": {
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          }
+        },
+        "sound_effects": {
+          "type": "boolean"
+        },
+        "cover": {
+          "type": "boolean"
+        },
+        "deliverables": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "mp4",
+              "editable-project",
+              "srt",
+              "vtt",
+              "cover",
+              "social-caption",
+              "asset-manifest",
+              "run-evidence"
+            ]
+          }
+        }
+      }
     }
   }
 }
