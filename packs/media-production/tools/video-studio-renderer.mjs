@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -100,7 +100,7 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
   assert(inside(root, realOutputParent), 'Output must be inside the declared workspace');
   const output = path.join(realOutputParent, path.basename(outputPath));
   assert(path.extname(output).toLowerCase() === '.mp4', 'Output must use the .mp4 extension');
-  const storyboard = JSON.parse(await readFile(input, 'utf8'));
+  const inputStat = await stat(input);\n  assert(inputStat.size <= 2 * 1024 * 1024, 'Storyboard exceeds the 2 MiB input limit');\n  let existingOutput;\n  try { existingOutput = await lstat(output); } catch (error) { if (error.code !== 'ENOENT') throw error; }\n  assert(!existingOutput, 'Refusing to overwrite an existing output file');\n  const storyboard = JSON.parse(await readFile(input, 'utf8'));
   validateStoryboard(storyboard);
   const font = FONT_CANDIDATES.find(candidate => {
     try { return requireFile(candidate); } catch { return false; }
