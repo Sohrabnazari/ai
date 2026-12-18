@@ -65,25 +65,15 @@ function timestamp(ms, separator) {
 function compileCaptions(track, format) {
   validateCaptionTrack(track);
   assert(format === 'srt' || format === 'vtt', 'Caption format must be srt or vtt');
+  const newline = String.fromCharCode(10);
   const blocks = track.cues.map((cue, index) => {
     const start = timestamp(cue.start_ms, format === 'srt' ? ',' : '.');
     const end = timestamp(cue.end_ms, format === 'srt' ? ',' : '.');
-    const text = wrapText(cue.text, 42).join('
-');
-    return format === 'srt'
-      ? `${index + 1}
-${start} --> ${end}
-${text}`
-      : `${cue.id}
-${start} --> ${end}
-${text}`;
+    const text = wrapText(cue.text, 42).join(newline);
+    const header = format === 'srt' ? String(index + 1) : cue.id;
+    return [header, `${start} --> ${end}`, text].join(newline);
   });
-  return (format === 'vtt' ? 'WEBVTT
-
-' : '') + blocks.join('
-
-') + '
-';
+  return (format === 'vtt' ? 'WEBVTT' + newline + newline : '') + blocks.join(newline + newline) + newline;
 }
 
 async function generateCaptions({ inputPath, outputPath, workspaceRoot = process.cwd() }) {
