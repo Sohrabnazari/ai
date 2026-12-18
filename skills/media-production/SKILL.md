@@ -95,12 +95,15 @@ Every candidate requires a pinned upstream revision, license/dependency/security
 
 For a request to create a new Reel, Short, TikTok, faceless explainer, or animated educational video, read the installed pack's video-studio-workflow.md and use its profile/storyboard schemas and templates.
 
+- Default to Persian conversation when the user writes in Persian; Claude Code and Codex are the primary entry points. Keep production questions and approvals in Persian, accept mixed Persian/English technical terms, and hide renderer commands from the user.
+- Default to faceless production, automated timeline composition, and Persian narration/captions when appropriate. The user must not need to appear on camera, manually edit a timeline, or write code.
 - Start with a project-scoped studio profile; choose one of the five high-level presets (isometric, diorama, clay, paper, flat) and compile it into the canonical creative-motion-design workflow's project style profile and motion library.
 - Work in stages: concept/script, storyboard, asset plan, narration, scene composition, captions/audio, preview, QA, revision, delivery.
 - Ask for approval at creative and paid-generation checkpoints; do not jump directly from topic to a costly full render.
 - Use the existing motion library, semantic beat map, and renderer boundary. Do not create a competing visual library, orchestrator, renderer, or duplicate skill.
 - Use rights-aware asset discovery and record provenance. Unknown rights block use; do not claim a bundled 3D model count.
 - Use existing provider routing for hosted generation/TTS. Never hardcode provider credentials or silently change billing mode.
+- For Persian videos, verify RTL layout, Persian glyph shaping, ZWNJ, punctuation, safe areas, subtitle line breaks, pronunciation, and the actual rendered frames.
 - Deliver editable source, MP4, subtitles, cover, caption draft, asset manifest, and run evidence.
 - Validate the exact output with ffprobe, hashes, full playback, scene/frame review, audio/caption/rights checks, and independent human approval.
 - Publishing is separate and always requires explicit human approval.
