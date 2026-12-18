@@ -61,5 +61,43 @@
       "publish"
     ]
   },
-  "notes": "Synthetic English-default example. Additional output locales are optional. Provider alias is opaque and contains no credentials."
+  "notes": "Synthetic English-default example. Additional output locales are optional. Provider alias is opaque and contains no credentials.",
+  "content_brief": {
+    "topic": "Synthetic demo about software engineering",
+    "hook": "A clear opening hook",
+    "key_points": [
+      "One idea",
+      "One example"
+    ],
+    "call_to_action": "Learn more",
+    "script_mode": "generate"
+  },
+  "production_options": {
+    "visual_mode": "motion-graphics",
+    "animation_intensity": "balanced",
+    "pacing": "balanced",
+    "transition": "auto",
+    "captions": {
+      "enabled": true,
+      "burn_in": true,
+      "sidecar_format": "srt",
+      "style": "bold",
+      "position": "bottom"
+    },
+    "music": {
+      "mode": "licensed-library",
+      "mood": "ambient",
+      "intensity": "low"
+    },
+    "sound_effects": true,
+    "cover": true,
+    "deliverables": [
+      "mp4",
+      "editable-project",
+      "srt",
+      "cover",
+      "asset-manifest",
+      "run-evidence"
+    ]
+  }
 }
