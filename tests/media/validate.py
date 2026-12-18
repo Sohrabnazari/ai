@@ -70,5 +70,5 @@ def main():
   for animation in scene["animation"]:
    if animation["end_frame"] <= animation["start_frame"]: fail("animation end must be after start")
    if animation["start_frame"] < scene["start_frame"] or animation["end_frame"] > scene["end_frame"]: fail("animation must stay inside its scene")
- print("Validated 4 media schemas and fixtures, including Video Studio profile/storyboard invariants.")
+ print("Validated 7 media schema/fixture pairs, including Video Studio profile/storyboard and selectable production options.")
 if __name__=="__main__": main()
