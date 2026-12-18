@@ -118,4 +118,4 @@ The conversational, editable short-form studio workflow is specified in [video-s
 | VS-6 | End-to-end studio pilot | Full 30–60s vertical reel, independent review, reproducibility, cost/time and failure evidence | Planned; depends on X5 |
 | VS-7 | Revision workflow and golden-task evaluation | Timestamped revision fixture, accepted-note verification, cross-provider evaluation | Planned |
 
-VS-1/VS-2 are contract and documentation work only. Renderer, voice, asset adapters, end-to-end production, and publishing remain unimplemented/unverified until their evidence gates pass. Existing X1-X6 status is unchanged.
+VS-1/VS-2 are implemented as contracts and documentation. VS-3 now includes a limited offline title-card renderer and synthetic CI smoke; the full scene renderer and supervised pilot remain open. VS-4/VS-5 adapters, VS-6 end-to-end production, and VS-7 revision/evaluation workflow remain planned. Existing X1-X6 status is unchanged.
