@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { renderStoryboard } from './video-studio-renderer.mjs';
 
 const MAX_CAPTURE_BYTES = 256 * 1024;
 
@@ -112,6 +113,13 @@ async function main() {
     ], 300);
     assert(timeout.timedOut, 'timeout did not terminate the long-running FFmpeg process');
 
+    const storyboardPath = path.join(root, 'studio storyboard.json');
+    const storyboard = JSON.parse(await readFile('/app/video-studio-render-smoke.json', 'utf8'));
+    await writeFile(storyboardPath, JSON.stringify(storyboard), 'utf8');
+    const studio = await renderStoryboard({ storyboardPath, outputPath: 'renders/studio-smoke.mp4', workspaceRoot: root });
+    assert(studio.status === 'passed' && studio.sha256.length === 64, 'Video Studio renderer did not produce verified evidence');
+    assert(studio.video.width === 1080 && studio.video.height === 1920, 'Video Studio renderer output is not vertical 1080x1920');
+
     console.log(JSON.stringify({
       status: 'passed',
       runtime: {
@@ -131,6 +139,7 @@ async function main() {
         pathsWithSpaces: true,
         protocolWhitelist: 'file',
       },
+      videoStudio: studio,
       negativeChecks: {
         invalidInputRejected: invalidProbe.code !== 0,
         timeoutTerminated: timeout.timedOut,
