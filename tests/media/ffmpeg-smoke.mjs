@@ -150,8 +150,7 @@ async function main() {
       runtime: {
         node: process.version,
         ffmpeg: ffmpegVersion.stdout.split('\n')[0],
-        ffprobe: ffprobeVersion.stdout.split('
-')[0],
+        ffprobe: ffprobeVersion.stdout.split('\n')[0],
       },
       syntheticInput: {
         durationSeconds: Number(inputMetadata.format.duration),
