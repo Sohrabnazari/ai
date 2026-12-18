@@ -110,7 +110,7 @@ The conversational, editable short-form studio workflow is specified in [video-s
 
 | ID | Work | Acceptance evidence | State |
 |---|---|---|---|
-| VS-UI | Local browser configuration interface | Offline UI structure/syntax tests, profile schema validation, import/export behavior, responsive/accessibility review | Implemented in PR #379 branch; CI/review pending |
+| VS-UI | Local browser configuration interface | Offline UI structure and JavaScript syntax tests, profile schema validation, import/export action presence, manual responsive/accessibility review | Implemented in PR #379 branch; CI/review pending |
 | VS-1 | Agent workflow, profile schema/template, action tag | Pack/skill/action-tag validators and valid fixture | Implemented as contracts; CI evidence recorded on PR #379 |
 | VS-2 | Storyboard schema/template and scene contract | Positive/negative fixture tests; stable timing and asset references | Implemented as contracts; CI evidence recorded on PR #379 |
 | VS-3 | Renderer scene starter for vertical output | 10–15s reproducible render, editable source, frame/hash/ffprobe evidence | In progress: offline title-card renderer and synthetic CI smoke; full scene renderer/pilot remains open |
