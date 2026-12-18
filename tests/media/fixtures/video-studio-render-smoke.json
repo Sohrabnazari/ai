@@ -11,7 +11,7 @@
     {
       "id": "hook",
       "start_frame": 0,
-      "end_frame": 15,
+      "end_frame": 150,
       "purpose": "An original short-form video begins.",
       "visual_direction": "Minimal dark title card.",
       "camera": {
@@ -28,8 +28,8 @@
     },
     {
       "id": "payoff",
-      "start_frame": 15,
-      "end_frame": 30,
+      "start_frame": 150,
+      "end_frame": 300,
       "purpose": "The renderer verifies the finished vertical export.",
       "visual_direction": "Minimal dark title card.",
       "camera": {
