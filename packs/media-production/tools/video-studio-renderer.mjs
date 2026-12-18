@@ -112,6 +112,8 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
   });
   assert(font, 'No supported font found. Install fonts-dejavu-core or fonts-noto-core.');
   const temp = await mkdtemp(path.join(os.tmpdir(), 'video-studio-'));
+  const staging = await mkdtemp(path.join(realOutputParent, '.video-studio-'));
+  const stagedOutput = path.join(staging, 'render.mp4');
   const outputs = [];
   try {
     for (let index = 0; index < storyboard.scenes.length; index += 1) {
@@ -157,14 +159,17 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
     assert(audio, 'Rendered output is missing its audio stream');
     const expectedDuration = storyboard.scenes.at(-1).end_frame / storyboard.frame_rate;
     assert(Math.abs(Number(metadata.format.duration) - expectedDuration) <= 0.15, 'Rendered duration differs from the storyboard');
-    const bytes = await readFile(output);
-    assert(bytes.length > 0, 'Rendered output is empty');
+    const outputStat = await stat(stagedOutput);
+    assert(outputStat.size > 0 && outputStat.size <= 100 * 1024 * 1024, 'Rendered output is empty or exceeds the 100 MiB limit');
+    const digest = createHash('sha256');
+    for await (const chunk of createReadStream(stagedOutput)) digest.update(chunk);
+    await rename(stagedOutput, output);
     return {
       status: 'passed',
       production_id: storyboard.production_id,
       output,
-      sha256: createHash('sha256').update(bytes).digest('hex'),
-      bytes: bytes.length,
+      sha256: digest.digest('hex'),
+      bytes: outputStat.size,
       duration_seconds: Number(metadata.format.duration),
       video: { codec: video.codec_name, width: video.width, height: video.height, frame_rate: video.avg_frame_rate, frames: video.nb_frames ?? null },
       audio: { codec: audio.codec_name, sample_rate: audio.sample_rate, channels: audio.channels },
@@ -172,7 +177,8 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
       limitations: ['No external assets', 'No scene animation', 'No narration or music', 'No RTL shaping guarantee'],
     };
   } finally {
-    await rm(temp, { recursive: true, force: true });\n    await rm(staging, { recursive: true, force: true });
+    await rm(temp, { recursive: true, force: true });
+    await rm(staging, { recursive: true, force: true });\n    await rm(staging, { recursive: true, force: true });
   }
 }
 
