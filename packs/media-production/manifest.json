@@ -112,6 +112,21 @@
       "source": "tools/video-studio-renderer.mjs",
       "destination": ".ai/vendor/packs/media-production/tools/video-studio-renderer.mjs",
       "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "schemas/asset-catalogue.schema.json",
+      "destination": ".ai/vendor/packs/media-production/schemas/asset-catalogue.schema.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/asset-catalogue.template.json",
+      "destination": ".ai/vendor/packs/media-production/templates/asset-catalogue.template.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tools/media_asset_catalogue.py",
+      "destination": ".ai/vendor/packs/media-production/tools/media_asset_catalogue.py",
+      "strategy": "replace-if-unmodified"
     }
   ]
 }
