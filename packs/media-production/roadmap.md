@@ -102,3 +102,20 @@ No user workstation or Brain/AI installation, third-party skill install, MCP con
 - Confirmed paths containing spaces, non-shell argument execution, invalid-input rejection, and timeout termination.
 - Re-ran successfully as an unprivileged local user. Docker execution is delegated to the new GitHub Actions workflow; its result must pass before the container smoke is considered verified.
 - This is baseline evidence only. The third-party ffmpeg-skill package has not been installed or executed, and the production Node adapter/image remains unimplemented.
+
+
+## AI Video Studio extension
+
+The conversational, editable short-form studio workflow is specified in [video-studio-workflow.md](video-studio-workflow.md). It composes the existing media-production, media-shorts, video-editing, and creative-motion-design capabilities. It does not create another orchestrator, visual library, or renderer.
+
+| ID | Work | Acceptance evidence | State |
+|---|---|---|---|
+| VS-1 | Agent workflow, profile schema/template, action tag | Pack/skill/action-tag validators and valid fixture | Added in this branch; pending PR validation |
+| VS-2 | Storyboard schema/template and scene contract | Positive/negative fixture tests; stable timing and asset references | Added in this branch; pending PR validation |
+| VS-3 | Renderer scene starter for vertical output | 10–15s reproducible render, editable source, frame/hash/ffprobe evidence | Planned; depends on X3 |
+| VS-4 | Rights-aware asset catalogue adapter | License/consent provenance tests and safe search smoke | Planned |
+| VS-5 | Voice and caption integration | Provider preflight, consent gate, language listening results, subtitle sync evidence | Planned; depends on X4 |
+| VS-6 | End-to-end studio pilot | Full 30–60s vertical reel, independent review, reproducibility, cost/time and failure evidence | Planned; depends on X5 |
+| VS-7 | Revision workflow and golden-task evaluation | Timestamped revision fixture, accepted-note verification, cross-provider evaluation | Planned |
+
+VS-1/VS-2 are contract and documentation work only. Renderer, voice, asset adapters, end-to-end production, and publishing remain unimplemented/unverified until their evidence gates pass. Existing X1-X6 status is unchanged.
