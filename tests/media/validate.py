@@ -36,7 +36,7 @@ def validate(value,schema,path="$"):
  if isinstance(value,(int,float)) and not isinstance(value,bool):
   if value<schema.get("minimum",value) or value>schema.get("maximum",value): fail(path+": numeric bound")
 def main():
- for schema_name,fixture_name in [("production-brief.schema.json","production-brief.json"),("run-evidence.schema.json","run-evidence.json"),("studio-profile.schema.json","studio-profile.json"),("studio-storyboard.schema.json","studio-storyboard.json"),("studio-storyboard.schema.json","video-studio-render-smoke.json")]:
+ for schema_name,fixture_name in [("production-brief.schema.json","production-brief.json"),("run-evidence.schema.json","run-evidence.json"),("studio-profile.schema.json","studio-profile.json"),("studio-storyboard.schema.json","studio-storyboard.json"),("studio-storyboard.schema.json","video-studio-render-smoke.json"),("asset-catalogue.schema.json","asset-catalogue.json")]:
   schema=load(PACK/"schemas"/schema_name); fixture=load(FIXTURES/fixture_name)
   if schema.get("$schema")!="https://json-schema.org/draft/2020-12/schema": fail(schema_name+": wrong draft")
   validate(fixture,schema)
@@ -45,7 +45,7 @@ def main():
  smoke_storyboard=load(FIXTURES/"video-studio-render-smoke.json")
  manifest=load(PACK/"manifest.json")
  if profile["language"]!="en-US": fail("starter studio profile must default to English (en-US)")
- if not any(item.get("source")=="tools/video-studio-renderer.mjs" for item in manifest.get("files",[])): fail("renderer must be registered in the media-production pack manifest")
+ if not any(item.get("source")=="tools/video-studio-renderer.mjs" for item in manifest.get("files",[])): fail("renderer must be registered in the media-production pack manifest")\n if not any(item.get("source")=="tools/media_asset_catalogue.py" for item in manifest.get("files",[])): fail("asset catalogue validator must be registered in the media-production pack manifest")
  if any(scene["asset_ids"] or scene["animation"] for scene in smoke_storyboard["scenes"]): fail("renderer smoke fixture must use supported title-card-only scenes")
  if profile["style"] not in {"isometric","diorama","clay","paper","flat"}: fail("unsupported studio style")
  if profile["asset_policy"]["unknown_rights_block"] is not True: fail("unknown asset rights must block")
