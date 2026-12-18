@@ -7,7 +7,7 @@ Reusable, provider-neutral capability pack for agent-assisted video/audio produc
 | [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | Pipeline selection, stage instructions, tool discovery, checkpoints, review | Research complete; adapter not implemented |
 | [HyperFrames](https://github.com/heygen-com/hyperframes) | HTML/CSS/JS composition and deterministic frame-accurate rendering | Research complete; adapter not implemented |
 | [VoiceStudio](https://github.com/debpalash/VoiceStudio) | Optional local TTS, voice design, transcription, dubbing | Research complete; adapter not implemented |
-| Node.js + FFmpeg + Docker | Low-level media inspection, frame extraction and transcoding runtime | Execution specification documented; runtime not implemented |
+| Node.js + FFmpeg + Docker | Low-level media inspection, frame extraction and transcoding runtime | Synthetic smoke harness verified; production adapter not implemented |\n| Video Studio renderer starter | Deterministic 1080×1920 title-card preview from a validated storyboard | Implemented starter; no assets, animation, narration, or RTL guarantee |
 
 These tools are complementary, not interchangeable. OpenMontage is the pipeline candidate; HyperFrames is an optional renderer; VoiceStudio is an optional local voice tool. OpenMontage already has its own rendering path, so HyperFrames must remain optional until a compatibility test proves value.
 
@@ -33,7 +33,7 @@ The pack stages documentation and templates only. It does not install applicatio
 - [Six-phase roadmap](roadmap.md)
 - [Ahriman pilot](pilot-brief.md)
 - [Creative motion-design and code-based video workflow](creative-motion-design-workflow.md)
-- [AI Video Studio workflow](video-studio-workflow.md)
+- [AI Video Studio workflow](video-studio-workflow.md)\n- [Video Studio renderer starter](../../tools/video-studio-renderer.mjs) — offline, synthetic title-card rendering with ffprobe/hash evidence.
 - Studio profile and storyboard schemas/templates under schemas/ and templates/.
 
 ## Safety
@@ -45,4 +45,4 @@ The pack stages documentation and templates only. It does not install applicatio
 - Process untrusted media in isolated, resource-limited workers with network egress disabled.
 - A schema-valid fixture is not runtime evidence.
 
-Current PR status: research, contracts, skill, templates, and validation are included. A separate CI-only smoke image exercises the Node/FFmpeg CLI boundary with synthetic media; it is not the production image or adapter. No upstream application, third-party skill, MCP server, or rendered production media is claimed as installed or tested.
+Current PR status: research, contracts, skill, templates, and validation are included. The CI-only smoke image now exercises a limited, offline vertical title-card renderer with synthetic storyboards; it is not the full production renderer. No upstream application, third-party skill, MCP server, paid provider, or customer production media is claimed as installed or tested.
