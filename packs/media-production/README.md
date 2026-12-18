@@ -37,6 +37,7 @@ The pack stages documentation, templates, and offline validation/rendering tools
 - [AI Video Studio workflow](video-studio-workflow.md)
 - [Video Studio renderer starter](tools/video-studio-renderer.mjs) — offline, synthetic title-card rendering with ffprobe/hash evidence.
 - [Asset catalogue validator](tools/media_asset_catalogue.py) — offline rights, consent, path-confinement, provenance, and SHA-256 checks.
+- [Caption compiler](tools/video-studio-captions.mjs) — deterministic SRT/VTT output from approved, timestamped cue data.
 - Studio profile and storyboard schemas/templates under schemas/ and templates/.
 
 ## Safety
@@ -48,4 +49,4 @@ The pack stages documentation, templates, and offline validation/rendering tools
 - Process untrusted media in isolated, resource-limited workers with network egress disabled.
 - A schema-valid fixture is not runtime evidence.
 
-Current PR status: research, contracts, skill, templates, and validation are included. The CI-only smoke image now exercises a limited, offline vertical title-card renderer with synthetic storyboards; it is not the full production renderer. The asset catalogue validator verifies local bytes and rights metadata but does not search or fetch external catalogues. The starter can render deterministic placeholder previews, but does not support visual assets, animation, narration, captions, or RTL guarantees. No upstream application, third-party skill, MCP server, paid provider, or customer production media is claimed as installed or tested.
+Current PR status: research, contracts, skill, templates, and validation are included. The CI-only smoke image now exercises a limited, offline vertical title-card renderer with synthetic storyboards; it is not the full production renderer. The asset catalogue validator verifies local bytes and rights metadata but does not search or fetch external catalogues. The caption compiler generates SRT/VTT files from approved timestamps; it does not transcribe audio or generate speech. The starter can render deterministic placeholder previews, but does not support visual assets, animation, narration, captions, or RTL guarantees. No upstream application, third-party skill, MCP server, paid provider, or customer production media is claimed as installed or tested.
