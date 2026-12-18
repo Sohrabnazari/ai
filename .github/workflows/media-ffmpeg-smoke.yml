@@ -7,6 +7,8 @@ on:
       - "tests/media/ffmpeg-smoke.mjs"
       - "tests/media/fixtures/video-studio-render-smoke.json"
       - "packs/media-production/tools/video-studio-renderer.mjs"
+      - "packs/media-production/tools/video-studio-captions.mjs"
+      - "tests/media/fixtures/caption-track.json"
       - "tests/media/Dockerfile.smoke"
       - "packs/media-production/ffmpeg-nodejs-docker.md"
   workflow_dispatch:
