@@ -36,9 +36,26 @@ def validate(value,schema,path="$"):
  if isinstance(value,(int,float)) and not isinstance(value,bool):
   if value<schema.get("minimum",value) or value>schema.get("maximum",value): fail(path+": numeric bound")
 def main():
- for schema_name,fixture_name in [("production-brief.schema.json","production-brief.json"),("run-evidence.schema.json","run-evidence.json")]:
+ for schema_name,fixture_name in [("production-brief.schema.json","production-brief.json"),("run-evidence.schema.json","run-evidence.json"),("studio-profile.schema.json","studio-profile.json"),("studio-storyboard.schema.json","studio-storyboard.json")]:
   schema=load(PACK/"schemas"/schema_name); fixture=load(FIXTURES/fixture_name)
   if schema.get("$schema")!="https://json-schema.org/draft/2020-12/schema": fail(schema_name+": wrong draft")
   validate(fixture,schema)
- print("Validated 2 media schemas and 2 fixtures.")
+ profile=load(FIXTURES/"studio-profile.json")
+ storyboard=load(FIXTURES/"studio-storyboard.json")
+ if profile["style"] not in {"isometric","diorama","clay","paper","flat"}: fail("unsupported studio style")
+ if profile["asset_policy"]["unknown_rights_block"] is not True: fail("unknown asset rights must block")
+ if profile["approval"]["human_approval_required"] is not True: fail("human approval must remain required")
+ if any(k.lower() in {"api_key","token","password","secret","authorization"} for k in profile): fail("profile must not contain credentials")
+ previous_end=-1
+ seen=set()
+ for scene in storyboard["scenes"]:
+  if scene["id"] in seen: fail("duplicate scene id")
+  seen.add(scene["id"])
+  if scene["end_frame"] <= scene["start_frame"]: fail("scene end must be after start")
+  if scene["start_frame"] < previous_end: fail("scene frame ranges overlap or are out of order")
+  previous_end=scene["end_frame"]
+  for animation in scene["animation"]:
+   if animation["end_frame"] <= animation["start_frame"]: fail("animation end must be after start")
+   if animation["start_frame"] < scene["start_frame"] or animation["end_frame"] > scene["end_frame"]: fail("animation must stay inside its scene")
+ print("Validated 4 media schemas and fixtures, including Video Studio profile/storyboard invariants.")
 if __name__=="__main__": main()
