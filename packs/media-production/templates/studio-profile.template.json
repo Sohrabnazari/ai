@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "sample-educational-reels",
+  "channel_name": "Sample Learning",
+  "audience": "Curious adults learning technology fundamentals",
+  "topic_domain": "technology",
+  "language": "en-US",
+  "additional_languages": [
+    "fa-IR"
+  ],
+  "tone": "Clear, curious, concise, technically accurate",
+  "style": "isometric",
+  "palette": {
+    "id": "ocean-blue",
+    "background": "#101B2D",
+    "surface": "#1C2C43",
+    "primary": "#4F8EDC",
+    "secondary": "#68C4C0",
+    "accent": "#F2B766",
+    "text": "#F4F7FB",
+    "muted": "#A8B5C7"
+  },
+  "typography": {
+    "display": "Project licensed display font",
+    "heading": "Project licensed heading font",
+    "body": "Project licensed body font",
+    "caption": "Project licensed caption font",
+    "font_license_reference": "Project font inventory"
+  },
+  "output": {
+    "platform": "instagram-reels",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "container": "mp4",
+    "target_duration_seconds": 45
+  },
+  "narration": {
+    "mode": "provider-tts",
+    "voice_direction": "English narration, clear pronunciation, medium pace, neutral professional tone",
+    "provider_alias": "configured-tts-provider"
+  },
+  "asset_policy": {
+    "allowed_sources": [
+      "user-owned",
+      "project-library",
+      "verified-cc0",
+      "procedural"
+    ],
+    "unknown_rights_block": true,
+    "generated_assets_require_provenance": true
+  },
+  "approval": {
+    "human_approval_required": true,
+    "max_estimated_cost_usd": 2,
+    "checkpoints": [
+      "concept-and-script",
+      "storyboard-and-assets",
+      "paid-generation",
+      "final-render",
+      "publish"
+    ]
+  },
+  "notes": "Synthetic English-default example. Additional output locales are optional. Provider alias is opaque and contains no credentials.",
+  "content_brief": {
+    "topic": "How AI agents coordinate software tasks",
+    "hook": "What if your software team could delegate work to specialists?",
+    "key_points": [
+      "Separate responsibilities",
+      "Coordinate independent tasks",
+      "Verify every result"
+    ],
+    "call_to_action": "Follow for more practical AI engineering workflows",
+    "script_mode": "generate"
+  },
+  "production_options": {
+    "visual_mode": "motion-graphics",
+    "animation_intensity": "balanced",
+    "pacing": "balanced",
+    "transition": "auto",
+    "captions": {
+      "enabled": true,
+      "burn_in": true,
+      "sidecar_format": "srt",
+      "style": "bold",
+      "position": "bottom"
+    },
+    "music": {
+      "mode": "licensed-library",
+      "mood": "cinematic",
+      "intensity": "low"
+    },
+    "sound_effects": true,
+    "cover": true,
+    "deliverables": [
+      "mp4",
+      "editable-project",
+      "srt",
+      "cover",
+      "social-caption",
+      "asset-manifest",
+      "run-evidence"
+    ]
+  }
+}

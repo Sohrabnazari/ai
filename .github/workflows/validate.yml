@@ -57,6 +57,10 @@ jobs:
         run: python3 tests/packs/validate.py
       - name: Validate media production schemas and fixtures
         run: python3 tests/media/validate.py
+      - name: Test the offline Video Studio browser interface
+        run: python3 -m unittest tests/media/test_video_studio_ui.py -v
+      - name: Test Video Studio asset catalogue rights and path safety
+        run: python3 -m unittest tests/media/test_asset_catalogue.py -v
       - name: Validate distributable skill registry
         run: python3 tests/skills/validate_registry.py
       - name: Test skill registry validation rules

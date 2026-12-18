@@ -31,9 +31,12 @@ Read the installed pack README, architecture, integration contract, provider ass
 - HyperFrames is an optional frame-accurate HTML/CSS/JS renderer.
 - VoiceStudio is an optional local voice/dubbing utility; verify model terms and language quality.
 - For low-level media inspection, frame extraction or transcoding, use the documented Node.js + FFmpeg Docker profile. Node orchestrates a fixed FFmpeg executable through argument arrays; do not introduce a second pipeline manager.
+- Compile approved subtitle cues to SRT/VTT with `tools/video-studio-captions.mjs`; do not infer timestamps from unverified model output.
+- The installed pack includes an offline Video Studio title-card renderer starter at `tools/video-studio-renderer.mjs`. Use it only for deterministic placeholder previews; it rejects asset references and animation and does not provide narration, music, captions, or RTL shaping. Do not present its output as a finished Reel.
 - Inspect the target project's Node version, package manager, Docker conventions and codec requirements before implementation.
 - Pin and record the base image digest and FFmpeg/ffprobe versions for reproducible execution.
 - Validate input paths and parameters, enforce workspace boundaries, resource limits, timeouts and cancellation.
+- Before rendering, validate the project's asset catalogue with `media_asset_catalogue.py`; unknown/restricted rights, missing consent, path escapes, symlinks, hash mismatches, and missing generated-asset provenance block the run.
 - Verify outputs with ffprobe and hashes; a zero exit code with no valid outputs is not success.
 - Persist checkpoints and artifacts in the target project's media workspace.
 - Support cancellation/resume and preserve source assets.
@@ -89,3 +92,25 @@ When the task matches one of the specialized tools assessed in section 26 of the
 - Sound effects/audio analysis: evaluate Earshot with resource and no-upload checks.
 
 Every candidate requires a pinned upstream revision, license/dependency/security review, runtime preflight, isolated pilot, cost/resource budget, output verification and human approval. A tool appearing in the assessment is not permission to install or connect it.
+
+
+## AI Video Studio
+
+For a request to create a new Reel, Short, TikTok, faceless explainer, or animated educational video, read the installed pack's video-studio-workflow.md and use its profile/storyboard schemas and templates.
+
+- Use English for agent instructions, documentation, examples, schema descriptions, CLI output, errors, logs, and production conversation by default. Claude Code and Codex are the primary entry points. Treat output language as a project-level locale setting; accept Persian or other requested languages without changing the implementation language.
+- Default to faceless production and automated timeline composition. Use English narration/captions unless the project selects another output locale. The user must not need to appear on camera, manually edit a timeline, or write code.
+- If the installed browser UI is available, open `.ai/vendor/packs/media-production/studio-ui/index.html` and let the user select the project options. Import an existing profile when supplied; otherwise create one through the UI or the canonical schema/template.
+- Treat the UI's exported profile as user intent, not proof of available tools. Validate it against `schemas/studio-profile.schema.json`; inspect actual renderer/provider support before production.
+- Start with a project-scoped studio profile; choose one of the five high-level presets (isometric, diorama, clay, paper, flat) and compile it into the canonical creative-motion-design workflow's project style profile and motion library.
+- Work in stages: concept/script, storyboard, asset plan, narration, scene composition, captions/audio, preview, QA, revision, delivery.
+- Ask for approval at creative and paid-generation checkpoints; do not jump directly from topic to a costly full render.
+- Use the existing motion library, semantic beat map, and renderer boundary. Do not create a competing visual library, orchestrator, renderer, or duplicate skill.
+- Use rights-aware asset discovery and record provenance. Run the offline `media_asset_catalogue.py validate` command before rendering. Unknown/restricted rights block use; do not claim a bundled 3D model count.
+- Use existing provider routing for hosted generation/TTS. Never hardcode provider credentials or silently change billing mode.
+- For localized videos, run locale-specific typography, script shaping, bidi/RTL, punctuation, safe-area, subtitle, and pronunciation checks against actual rendered frames. Persian RTL support is not implied by the English renderer starter.
+- Deliver editable source, MP4, subtitles, cover, caption draft, asset manifest, and run evidence.
+- Validate the exact output with ffprobe, hashes, full playback, scene/frame review, audio/caption/rights checks, and independent human approval.
+- Publishing is separate and always requires explicit human approval.
+
+The studio now includes a local configuration UI, profile import/export and agent-brief export, plus a limited offline title-card renderer starter. This does not imply that a full scene renderer, voice adapter, asset catalogue, GPU runtime, or end-to-end video production has been implemented. Follow the X1-X6 roadmap and record evidence before claiming runtime support.

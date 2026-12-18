@@ -16,6 +16,7 @@ This guide turns the Brain/AI template into one installable "AI OS": choose what
 python3 installer/manage.py tags
 python3 installer/manage.py plan /path/to/project @fullstack @ai-os-core
 python3 installer/manage.py install /path/to/project @short-form-social --apply
+python3 installer/manage.py plan /path/to/project @video-studio
 ```
 
 `@tag` and plain pack names can be mixed; duplicates are removed. The plan ends with `Recommended skills for the selected tags`, installed with the existing skill command (`npx skills add Sohrabnazari/ai --skill <name> -y -a claude-code`).
@@ -32,6 +33,7 @@ python3 installer/manage.py install /path/to/project @short-form-social --apply
 | `ai-agents` | Multi-agent and workflow systems | available | multi-agent-orchestration, langgraph-orchestration, dify-workflows, claude-multi-model | none |
 | `video-editing` | Video editing and media pipelines | available | media-production, video-editing | none |
 | `short-form-social` | YouTube Shorts, Instagram Reels, TikTok | available | media-production, media-shorts, personal-visibility | none |
+| `video-studio` | Conversational AI studio for animated explainers and vertical short-form production | available | media-production, media-shorts, video-editing | none |
 | `personal-brand` | Personal brand, career, community | available | personal-visibility-os, personal-visibility, career-intelligence | none |
 | `learning` | Architecture study and learning journeys | available | architecture-learning-lab | none |
 | `data-ml` | Data pipelines, notebooks to production, model evaluation, MLOps, privacy | partial | production-engineering, claude-ultra-efficiency | no dedicated pack, no evaluation or data-quality templates |

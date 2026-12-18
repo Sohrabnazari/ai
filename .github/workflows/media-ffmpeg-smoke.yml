@@ -5,7 +5,15 @@ on:
     paths:
       - ".github/workflows/media-ffmpeg-smoke.yml"
       - "tests/media/ffmpeg-smoke.mjs"
+      - "tests/media/fixtures/video-studio-render-smoke.json"
+      - "packs/media-production/tools/video-studio-renderer.mjs"
+      - "packs/media-production/tools/video-studio-captions.mjs"
+      - "tests/media/fixtures/caption-track.json"
       - "tests/media/Dockerfile.smoke"
+      - "tests/media/fixtures/video-studio-render-smoke.json"
+      - "tests/media/fixtures/caption-track.json"
+      - "packs/media-production/tools/video-studio-renderer.mjs"
+      - "packs/media-production/tools/video-studio-captions.mjs"
       - "packs/media-production/ffmpeg-nodejs-docker.md"
   workflow_dispatch:
 
@@ -31,7 +39,7 @@ jobs:
         run: docker version
 
       - name: Build isolated smoke image
-        run: docker build --pull --file tests/media/Dockerfile.smoke --tag ai-media-ffmpeg-smoke:ci tests/media
+        run: docker build --pull --file tests/media/Dockerfile.smoke --tag ai-media-ffmpeg-smoke:ci .
 
       - name: Run synthetic media checks without network or writable root filesystem
         run: |
