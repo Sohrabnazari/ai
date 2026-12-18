@@ -8,7 +8,7 @@ Reusable, provider-neutral capability pack for agent-assisted video/audio produc
 | [HyperFrames](https://github.com/heygen-com/hyperframes) | HTML/CSS/JS composition and deterministic frame-accurate rendering | Research complete; adapter not implemented |
 | [VoiceStudio](https://github.com/debpalash/VoiceStudio) | Optional local TTS, voice design, transcription, dubbing | Research complete; adapter not implemented |
 | Node.js + FFmpeg + Docker | Low-level media inspection, frame extraction and transcoding runtime | Synthetic smoke harness verified; production adapter not implemented |
-| Video Studio renderer starter | Deterministic 1080×1920 title-card preview from a validated storyboard | Implemented starter; no assets, animation, narration, or RTL guarantee |
+| Video Studio renderer starter | Deterministic 1080×1920 multi-scene composition with title fade/slide animation and fade-through-black transitions | Implemented starter; no assets, animation, narration, or RTL guarantee |
 
 These tools are complementary, not interchangeable. OpenMontage is the pipeline candidate; HyperFrames is an optional renderer; VoiceStudio is an optional local voice tool. OpenMontage already has its own rendering path, so HyperFrames must remain optional until a compatibility test proves value.
 
@@ -59,7 +59,7 @@ Compile approved timestamped cues into subtitle sidecars:
 node .ai/vendor/packs/media-production/tools/video-studio-captions.mjs --input .ai/media/studio/captions.json --output .ai/media/studio/captions.srt --workspace .
 ```
 
-The title-card renderer is a synthetic preview fallback, not the full studio renderer. See the workflow for its supported storyboard subset and limitations.
+The offline scene composer is a synthetic preview foundation, not the full studio renderer. It supports up to 30 contiguous scenes, per-scene background/text colors, title fade/slide animation, and cut/fade/dissolve (fade-through-black) transitions. It still has no external assets, narration/music, rich object animation, or RTL shaping guarantee.
 
 ## Safety
 - Verify licenses independently for application code, model weights, voices, fonts, footage, music, and generated assets.
@@ -70,4 +70,4 @@ The title-card renderer is a synthetic preview fallback, not the full studio ren
 - Process untrusted media in isolated, resource-limited workers with network egress disabled.
 - A schema-valid fixture is not runtime evidence.
 
-Current PR status: research, contracts, skill, templates, and validation are included. The CI-only smoke image now exercises a limited, offline vertical title-card renderer with synthetic storyboards; it is not the full production renderer. The asset catalogue validator verifies local bytes and rights metadata but does not search or fetch external catalogues. The caption compiler generates SRT/VTT files from approved timestamps; it does not transcribe audio or generate speech. The starter can render deterministic placeholder previews, but does not support visual assets, animation, narration, captions, or RTL guarantees. No upstream application, third-party skill, MCP server, paid provider, or customer production media is claimed as installed or tested.
+Current PR status: research, contracts, skill, templates, and validation are included. The CI-only smoke image now exercises a limited, offline vertical title-card renderer with synthetic storyboards; it is not the full production renderer. The asset catalogue validator verifies local bytes and rights metadata but does not search or fetch external catalogues. The caption compiler generates SRT/VTT files from approved timestamps; it does not transcribe audio or generate speech. The offline scene composer renders deterministic placeholder scenes with basic title motion and transitions. It does not yet support external visual assets, narration, music, rich object animation, burned-in captions, or RTL guarantees. No upstream application, third-party skill, MCP server, paid provider, or customer production media is claimed as installed or tested.
