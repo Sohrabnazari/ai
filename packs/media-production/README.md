@@ -33,7 +33,7 @@ The pack stages documentation and templates only. It does not install applicatio
 - [Six-phase roadmap](roadmap.md)
 - [Ahriman pilot](pilot-brief.md)
 - [Creative motion-design and code-based video workflow](creative-motion-design-workflow.md)
-- [AI Video Studio workflow](video-studio-workflow.md)\n- [Video Studio renderer starter](../../tools/video-studio-renderer.mjs) — offline, synthetic title-card rendering with ffprobe/hash evidence.
+- [AI Video Studio workflow](video-studio-workflow.md)\n- [Video Studio renderer starter](tools/video-studio-renderer.mjs) — offline, synthetic title-card rendering with ffprobe/hash evidence.
 - Studio profile and storyboard schemas/templates under schemas/ and templates/.
 
 ## Safety
