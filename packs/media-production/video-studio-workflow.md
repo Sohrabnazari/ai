@@ -329,7 +329,29 @@ No vendor is mandatory. Resolve capabilities from existing provider/tool registr
 
 Use one pipeline orchestrator and one renderer per run. OpenMontage may own its own rendering path; do not force HyperFrames into it unless a compatibility test demonstrates a benefit. Never hardcode a model alias, API key, account, quota, or price.
 
-## 9. Installation and use
+## 9. Browser interface and installation
+
+The installable browser UI lives at `studio-ui/index.html`. After installing the `media-production` pack, open `.ai/vendor/packs/media-production/studio-ui/index.html` directly in a browser. It provides controls for:
+
+- Project topic, audience, locale, tone, hook, key points, script mode, and CTA.
+- Reels/Shorts/TikTok destination, target duration, and frame rate.
+- Five visual styles, visual source, palette, animation intensity, pacing, and transitions.
+- Narration mode and voice direction, music source/mood/level, and sound effects.
+- Caption style/position/burn-in/sidecar format, delivery files, asset sources, and generation budget.
+- Live illustrative preview, profile JSON import/export, and a copyable Claude Code/Codex production brief.
+
+The UI is a local configuration builder, not a renderer or generation service. It has no server, account, network calls, database, external scripts, or credential fields. The preview is illustrative. Export the profile to the target project's private `.ai/media/studio/` workspace and attach it to the agent brief. The agent must inspect provider and renderer availability, validate the profile, and follow all approval gates.
+
+~~~bash
+python3 installer/manage.py plan /path/to/project @video-studio
+python3 installer/manage.py install /path/to/project @video-studio
+python3 installer/manage.py install /path/to/project @video-studio --apply
+npx skills add Sohrabnazari/ai --skill media-production -y -a claude-code
+~~~
+
+The installer remains dry-run by default. Review conflicts and resolved dependencies before applying. The pack installs documentation, schemas, templates, offline tools, and the browser UI; it does not install external applications, models, API credentials, MCP servers, or GPU runtimes.
+
+## 10. Implementation phases and status
 
 ~~~bash
 python3 installer/manage.py plan /path/to/project @video-studio
@@ -346,6 +368,7 @@ This is a new studio workflow built on the existing X1–X6 Media Production roa
 
 | ID | Work | Acceptance evidence | State |
 |---|---|---|---|
+| VS-UI | Local browser configuration interface | Offline UI structure/syntax tests, profile schema validation, import/export behavior, responsive/accessibility review | Implemented in this branch; CI/review pending |
 | VS-1 | Agent workflow, profile schema/template, action tag | Pack/skill/action-tag validators and valid fixture | This PR |
 | VS-2 | Storyboard schema/template and scene contract | Positive/negative fixture tests; stable timing and asset references | Planned |
 | VS-3 | Renderer scene starter for vertical output | 10–15s reproducible render, editable source, frame/hash/ffprobe evidence | In progress: offline title-card renderer and synthetic CI smoke; full scene renderer/pilot remains open |
