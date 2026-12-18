@@ -40,6 +40,22 @@ The pack stages documentation, templates, and offline validation/rendering tools
 - [Caption compiler](tools/video-studio-captions.mjs) — deterministic SRT/VTT output from approved, timestamped cue data.
 - Studio profile and storyboard schemas/templates under schemas/ and templates/.
 
+## Offline commands
+
+Validate a project-local asset catalogue before using any media:
+
+```bash
+python3 .ai/vendor/packs/media-production/tools/media_asset_catalogue.py validate .ai/media/studio/asset-catalogue.json --workspace .
+```
+
+Compile approved timestamped cues into subtitle sidecars:
+
+```bash
+node .ai/vendor/packs/media-production/tools/video-studio-captions.mjs --input .ai/media/studio/captions.json --output .ai/media/studio/captions.srt --workspace .
+```
+
+The title-card renderer is a synthetic preview fallback, not the full studio renderer. See the workflow for its supported storyboard subset and limitations.
+
 ## Safety
 - Verify licenses independently for application code, model weights, voices, fonts, footage, music, and generated assets.
 - Voice cloning requires explicit permission from the voice owner.
