@@ -53,7 +53,7 @@ def validate_catalogue(manifest, workspace):
     if not ID_RE.fullmatch(production_id):
         raise CatalogueError("production_id is malformed")
     intended_use = manifest["intended_use"]
-    if intended_use not in {"commercial", "non-commercial", "internal"}:
+    if not isinstance(intended_use, str) or intended_use not in {"commercial", "non-commercial", "internal"}:
         raise CatalogueError("intended_use is invalid")
     if not isinstance(manifest["assets"], list) or not manifest["assets"]:
         raise CatalogueError("assets must be a non-empty array")
@@ -94,19 +94,19 @@ def validate_catalogue(manifest, workspace):
         observed, size = _sha256(resolved)
         if observed != expected:
             blockers.append(f"{asset_id}: sha256 mismatch")
-        if asset["media_type"] not in MEDIA_TYPES:
+        if not isinstance(asset["media_type"], str) or asset["media_type"] not in MEDIA_TYPES:
             raise CatalogueError(f"{label}.media_type is invalid")
 
         source = asset["source"]
         _object(source, f"{label}.source", {"kind", "reference"})
-        if source["kind"] not in SOURCE_KINDS:
+        if not isinstance(source["kind"], str) or source["kind"] not in SOURCE_KINDS:
             raise CatalogueError(f"{label}.source.kind is invalid")
         _text(source["reference"], f"{label}.source.reference")
 
         rights = asset["rights"]
         _object(rights, f"{label}.rights", {"status", "commercial_use", "attribution_required"},
                 {"license_reference", "owner_attestation", "attribution_text"})
-        if rights["status"] not in RIGHTS_STATUSES:
+        if not isinstance(rights["status"], str) or rights["status"] not in RIGHTS_STATUSES:
             raise CatalogueError(f"{label}.rights.status is invalid")
         if not isinstance(rights["commercial_use"], bool) or not isinstance(rights["attribution_required"], bool):
             raise CatalogueError(f"{label}.rights flags must be booleans")
@@ -123,7 +123,7 @@ def validate_catalogue(manifest, workspace):
 
         consent = asset["consent"]
         _object(consent, f"{label}.consent", {"required", "status"}, {"reference"})
-        if not isinstance(consent["required"], bool) or consent["status"] not in CONSENT_STATUSES:
+        if not isinstance(consent["required"], bool) or not isinstance(consent["status"], str) or consent["status"] not in CONSENT_STATUSES:
             raise CatalogueError(f"{label}.consent fields are invalid")
         if consent["required"] and consent["status"] != "granted":
             blockers.append(f"{asset_id}: required consent is not granted")
