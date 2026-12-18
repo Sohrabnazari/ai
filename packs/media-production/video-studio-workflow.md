@@ -6,7 +6,7 @@
 
 Provide an English-default conversational workflow in Claude Code or Codex for producing original, editable vertical videos from a topic or supplied brief. Other coding agents may use the same provider-neutral contract, but Claude and Codex are the primary documented entry points.
 
-The user should be able to describe the idea naturally in English by default, select another output locale when needed, and receive a finished, faceless video without appearing on camera, manually editing a timeline, or writing code. The agent proposes concepts, hooks, scripts, visual direction, and a storyboard. After approval, it discovers rights-cleared assets, creates procedural/vector scenes, or invokes an explicitly configured generation provider. It composes narration in the selected output language, animation, captions, sound design, music, cover art, and a final render. It inspects the actual media, applies timestamped Persian-language feedback, and delivers editable source plus verified exports. The user-facing workflow must not expose renderer commands or require the user to understand the internal production pipeline.
+The user should be able to describe the idea naturally in English by default, select another output locale when needed, and receive a finished, faceless video without appearing on camera, manually editing a timeline, or writing code. The agent proposes concepts, hooks, scripts, visual direction, and a storyboard. After approval, it discovers rights-cleared assets, creates procedural/vector scenes, or invokes an explicitly configured generation provider. It composes narration in the selected output language, animation, captions, sound design, music, cover art, and a final render. It inspects the actual media, applies timestamped feedback in the selected conversation language, and delivers editable source plus verified exports. The user-facing workflow must not expose renderer commands or require the user to understand the internal production pipeline.
 
 This capability is inspired by the public Diyacode Reels Studio feature description: conversational production, faceless educational storytelling, five visual directions, scene construction, narration, subtitles, music, cover, and vertical export. It does not copy branding, scripts, proprietary assets, prompts, or source implementation.
 
@@ -348,9 +348,9 @@ This is a new studio workflow built on the existing X1–X6 Media Production roa
 |---|---|---|---|
 | VS-1 | Agent workflow, profile schema/template, action tag | Pack/skill/action-tag validators and valid fixture | This PR |
 | VS-2 | Storyboard schema/template and scene contract | Positive/negative fixture tests; stable timing and asset references | Planned |
-| VS-3 | Renderer scene starter for vertical output | 10–15s reproducible render, editable source, frame/hash/ffprobe evidence | Planned; depends on X3 |
+| VS-3 | Renderer scene starter for vertical output | 10–15s reproducible render, editable source, frame/hash/ffprobe evidence | In progress: offline title-card renderer and synthetic CI smoke; full scene renderer/pilot remains open |
 | VS-4 | Rights-aware asset catalogue adapter | License/consent provenance tests and safe search smoke | In progress: offline local manifest validator implemented; external search adapter remains planned |
-| VS-5 | Voice and caption integration | Provider preflight, consent gate, language listening results, subtitle sync evidence | Planned; depends on X4 |
+| VS-5 | Voice and caption integration | Provider preflight, consent gate, language listening results, subtitle sync evidence | In progress: offline SRT/VTT compiler and timing checks; TTS/transcription integration remains planned |
 | VS-6 | End-to-end studio pilot | Full 30–60s vertical reel, independent review, reproducibility, cost/time and failure evidence | Planned; depends on X5 |
 | VS-7 | Revision workflow and golden-task evaluation | Timestamped revision fixture, accepted-note verification, cross-provider evaluation | Planned |
 
