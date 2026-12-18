@@ -16,6 +16,7 @@ This guide turns the Brain/AI template into one installable "AI OS": choose what
 python3 installer/manage.py tags
 python3 installer/manage.py plan /path/to/project @fullstack @ai-os-core
 python3 installer/manage.py install /path/to/project @short-form-social --apply
+python3 installer/manage.py plan /path/to/project @video-studio
 ```
 
 `@tag` and plain pack names can be mixed; duplicates are removed. The plan ends with `Recommended skills for the selected tags`, installed with the existing skill command (`npx skills add Sohrabnazari/ai --skill <name> -y -a claude-code`).
