@@ -1,7 +1,7 @@
 {
   "id": "media-production",
   "name": "Media Production",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Media production contracts, skills, evidence templates, creative motion-design workflow, and optional FFmpeg/renderer integrations.",
   "dependencies": {
     "core": "0.3.0",
@@ -81,6 +81,31 @@
     {
       "source": "creative-motion-design-workflow.md",
       "destination": ".ai/vendor/packs/media-production/creative-motion-design-workflow.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "video-studio-workflow.md",
+      "destination": ".ai/vendor/packs/media-production/video-studio-workflow.md",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "schemas/studio-profile.schema.json",
+      "destination": ".ai/vendor/packs/media-production/schemas/studio-profile.schema.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "schemas/studio-storyboard.schema.json",
+      "destination": ".ai/vendor/packs/media-production/schemas/studio-storyboard.schema.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/studio-profile.template.json",
+      "destination": ".ai/vendor/packs/media-production/templates/studio-profile.template.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/studio-storyboard.template.json",
+      "destination": ".ai/vendor/packs/media-production/templates/studio-storyboard.template.json",
       "strategy": "replace-if-unmodified"
     }
   ]
