@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "production_id": "cpu-explainer-reel",
+  "profile_id": "sample-educational-reels",
+  "frame_rate": 30,
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "start_frame": 0,
+      "end_frame": 90,
+      "purpose": "Show the CPU as the brain of a computer",
+      "script_segment_id": "script-01",
+      "visual_direction": "Original isometric miniature computer desk; CPU package rises into focus.",
+      "camera": {
+        "framing": "isometric",
+        "movement": "push-in",
+        "notes": "Keep the CPU label readable."
+      },
+      "animation": [
+        {
+          "target": "cpu-package",
+          "action": "appear",
+          "start_frame": 12,
+          "end_frame": 42,
+          "notes": "Ease out."
+        }
+      ],
+      "asset_ids": [
+        "procedural-cpu-package"
+      ],
+      "on_screen_text": [
+        "What actually happens inside a CPU?"
+      ],
+      "narration_segment_id": "voice-01",
+      "subtitle_segment_ids": [
+        "subtitle-01"
+      ],
+      "audio_cues": [
+        "soft-impact"
+      ],
+      "transition_out": "match-cut"
+    }
+  ]
+}
