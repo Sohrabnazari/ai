@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "production_id": "offline-render-smoke",
+  "profile_id": "sample-educational-reels",
+  "frame_rate": 30,
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "start_frame": 0,
+      "end_frame": 15,
+      "purpose": "An original short-form video begins.",
+      "visual_direction": "Minimal dark title card.",
+      "camera": {
+        "framing": "wide",
+        "movement": "static"
+      },
+      "animation": [],
+      "asset_ids": [],
+      "on_screen_text": [
+        "AI Video Studio",
+        "Offline render test"
+      ],
+      "transition_out": "cut"
+    },
+    {
+      "id": "payoff",
+      "start_frame": 15,
+      "end_frame": 30,
+      "purpose": "The renderer verifies the finished vertical export.",
+      "visual_direction": "Minimal dark title card.",
+      "camera": {
+        "framing": "wide",
+        "movement": "static"
+      },
+      "animation": [],
+      "asset_ids": [],
+      "on_screen_text": [
+        "Render verified",
+        "1080 × 1920"
+      ],
+      "transition_out": "none"
+    }
+  ]
+}
