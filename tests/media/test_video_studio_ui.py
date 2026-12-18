@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 UI = ROOT / "packs/media-production/studio-ui/index.html"
 REQUIRED_IDS = {
     "projectName", "topic", "audience", "topicDomain", "language", "customLanguage",
-    "tone", "hook", "keyPoints", "scriptMode", "callToAction", "platform", "fps",
+    "tone", "hook", "keyPoints", "scriptMode", "scriptText", "scriptTextWrap", "callToAction", "platform", "fps",
     "duration", "visualMode", "palette", "animation", "pacing", "transition",
     "narrationMode", "voiceDirection", "ttsProvider", "musicMode", "musicMood",
     "musicIntensity", "soundEffects", "captionsEnabled", "captionStyle",
