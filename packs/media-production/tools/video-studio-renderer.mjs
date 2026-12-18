@@ -173,6 +173,22 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
     assert(audio, 'Rendered output is missing its audio stream');
     const expectedDuration = storyboard.scenes.at(-1).end_frame / storyboard.frame_rate;
     assert(Math.abs(Number(metadata.format.duration) - expectedDuration) <= 0.15, 'Rendered duration differs from the storyboard');
+    const frameReviewEvidence = [];
+    for (const [index, seconds] of [0.1, expectedDuration / 2, Math.max(0.1, expectedDuration - 0.1)].entries()) {
+      const framePath = path.join(temp, `review-${index}.jpg`);
+      const extraction = await run(ffmpegBinary, [
+        '-hide_banner', '-nostdin', '-loglevel', 'error', '-y',
+        '-ss', String(seconds), '-i', stagedOutput, '-frames:v', '1', '-q:v', '2', framePath,
+      ]);
+      assert(extraction.code === 0 && !extraction.timedOut, `Frame review extraction failed at ${seconds}s: ${extraction.stderr}`);
+      const frameProbe = await run(ffprobeBinary, ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'json', framePath]);
+      assert(frameProbe.code === 0, `Frame review probe failed: ${frameProbe.stderr}`);
+      const frameMetadata = JSON.parse(frameProbe.stdout).streams[0];
+      assert(frameMetadata?.width === 1080 && frameMetadata?.height === 1920, 'Extracted review frame has unexpected dimensions');
+      const frameDigest = createHash('sha256');
+      for await (const chunk of createReadStream(framePath)) frameDigest.update(chunk);
+      frameReviewEvidence.push({ timestamp_seconds: seconds, sha256: frameDigest.digest('hex'), width: frameMetadata.width, height: frameMetadata.height });
+    }
     const outputStat = await stat(stagedOutput);
     assert(outputStat.size > 0 && outputStat.size <= 100 * 1024 * 1024, 'Rendered output is empty or exceeds the 100 MiB limit');
     const digest = createHash('sha256');
@@ -187,6 +203,7 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
       duration_seconds: Number(metadata.format.duration),
       video: { codec: video.codec_name, width: video.width, height: video.height, frame_rate: video.avg_frame_rate, frames: video.nb_frames ?? null },
       audio: { codec: audio.codec_name, sample_rate: audio.sample_rate, channels: audio.channels },
+      frame_review_evidence: frameReviewEvidence,
       renderer: 'ffmpeg-title-card-starter',
       limitations: ['No external assets', 'No scene animation', 'No narration or music', 'No RTL shaping guarantee'],
     };
