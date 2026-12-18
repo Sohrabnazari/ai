@@ -70,7 +70,7 @@ def validate_catalogue(manifest, workspace):
 
         relative = _text(asset["path"], f"{label}.path")
         pure = PurePosixPath(relative)
-        if pure.is_absolute() or "\\" in relative or any(part in {"", ".", ".."} for part in pure.parts):
+        if pure.is_absolute() or "\\" in relative or any(part in {"", ".", ".."} for part in relative.split("/")):
             raise CatalogueError(f"{label}.path must be a confined relative POSIX path")
         if relative in seen_paths:
             raise CatalogueError(f"{label}.path is duplicated")
