@@ -230,11 +230,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       outputPath: args['--output'],
       workspaceRoot: args['--workspace'] || process.cwd(),
     });
-    process.stdout.write(JSON.stringify(result, null, 2) + '
-');
+    process.stdout.write(JSON.stringify(result, null, 2) + String.fromCharCode(10));
   } catch (error) {
-    process.stderr.write(`Video Studio render failed: ${error.message}
-`);
+    process.stderr.write(`Video Studio render failed: ${error.message}` + String.fromCharCode(10));
     process.exitCode = 1;
   }
 }
