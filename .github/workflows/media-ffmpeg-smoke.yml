@@ -10,6 +10,10 @@ on:
       - "packs/media-production/tools/video-studio-captions.mjs"
       - "tests/media/fixtures/caption-track.json"
       - "tests/media/Dockerfile.smoke"
+      - "tests/media/fixtures/video-studio-render-smoke.json"
+      - "tests/media/fixtures/caption-track.json"
+      - "packs/media-production/tools/video-studio-renderer.mjs"
+      - "packs/media-production/tools/video-studio-captions.mjs"
       - "packs/media-production/ffmpeg-nodejs-docker.md"
   workflow_dispatch:
 
