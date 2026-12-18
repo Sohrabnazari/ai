@@ -353,15 +353,6 @@ The installer remains dry-run by default. Review conflicts and resolved dependen
 
 ## 10. Implementation phases and status
 
-~~~bash
-python3 installer/manage.py plan /path/to/project @video-studio
-python3 installer/manage.py install /path/to/project @video-studio
-python3 installer/manage.py install /path/to/project @video-studio --apply
-npx skills add Sohrabnazari/ai --skill media-production -y -a claude-code
-~~~
-
-The installer remains dry-run by default. Review conflicts and resolved dependencies before applying. The pack installs documentation and templates only; it does not install external applications, models, API credentials, MCP servers, or GPU runtimes.
-
 ## 10. Implementation phases and status
 
 This is a new studio workflow built on the existing X1–X6 Media Production roadmap. It does not reset or overstate those milestones.
