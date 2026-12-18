@@ -222,6 +222,7 @@ This is a renderer smoke starter, not the finished studio renderer. It deliberat
 ### Stage 6 — Captions, music, and composition
 
 - Derive caption timing from approved transcript/word timestamps or validated narration alignment.
+- Compile an approved caption-track JSON file into SRT or WebVTT with `video-studio-captions.mjs`; validate ordered, non-overlapping timestamps and phone-readable line lengths before render.
 - Keep caption text editable and preserve language/script metadata.
 - Validate RTL ordering, punctuation, ligatures, diacritics, mixed Latin/numeric tokens, line breaks, and font fallback.
 - Place titles and captions inside platform safe areas.
