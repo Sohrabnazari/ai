@@ -1,6 +1,6 @@
 ---
 name: media-production
-description: Plan and coordinate agent-assisted video/audio productions with optional OpenMontage, HyperFrames, VoiceStudio, and Node.js/FFmpeg execution.
+description: Create conversational, editable AI video productions and coordinate short-form video/audio workflows with the existing media pipeline, optional renderers, voice providers, and Node.js/FFmpeg.
 ---
 
 # Media production workflow
@@ -56,3 +56,20 @@ For spoken-word videos, explainers, product demos, and technical education, also
 - Preserve editable source, media provenance, rights/consent evidence, technical render checks, and independent human review.
 
 The guide is a specification. It does not imply that transcription providers, HyperFrames, an editing UI, or any model/runtime are installed or production-verified.
+
+
+## AI Video Studio
+
+For a request to create a new Reel, Short, TikTok, faceless explainer, or animated educational video, read the installed pack's video-studio-workflow.md and use its profile/storyboard schemas and templates.
+
+- Start with a project-scoped studio profile; use the five original presets (isometric, diorama, clay, paper, flat) and user-approved palette/typography.
+- Work in stages: concept/script, storyboard, asset plan, narration, scene composition, captions/audio, preview, QA, revision, delivery.
+- Ask for approval at the documented creative and paid-generation checkpoints; do not jump directly from topic to a costly full render.
+- Use only the existing pipeline and one renderer per run. Do not add a competing orchestrator, renderer, or duplicate skill.
+- Use rights-aware asset discovery and record provenance. Unknown rights block use; do not claim a bundled 3D model count.
+- Use existing provider routing for hosted generation/TTS. Never hardcode provider credentials or silently change billing mode.
+- Deliver editable source, MP4, subtitles, cover, caption draft, asset manifest, and run evidence.
+- Validate the exact output with ffprobe, hashes, full playback, scene/frame review, audio/caption/rights checks, and independent human approval.
+- Publishing is separate and always requires explicit human approval.
+
+The studio specification does not imply a renderer, voice adapter, asset catalogue, GPU runtime, or end-to-end video production has been implemented. Follow the X1-X6 roadmap and record evidence before claiming runtime support.
