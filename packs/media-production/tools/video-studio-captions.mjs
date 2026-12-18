@@ -90,6 +90,13 @@ async function generateCaptions({ inputPath, outputPath, workspaceRoot = process
   const format = path.extname(outputPath).slice(1).toLowerCase();
   assert(format === 'srt' || format === 'vtt', 'Output extension must be .srt or .vtt');
   const parent = path.dirname(path.resolve(root, outputPath));
+  assert(parent === root || parent.startsWith(root + path.sep), 'Caption output parent must be inside the declared workspace');
+  let parentCursor = root;
+  for (const part of path.relative(root, parent).split(path.sep).filter(Boolean)) {
+    parentCursor = path.join(parentCursor, part);
+    try { assert(!(await lstat(parentCursor)).isSymbolicLink(), 'Caption output path must not traverse symlinks'); }
+    catch (error) { if (error.code === 'ENOENT') break; throw error; }
+  }
   await mkdir(parent, { recursive: true });
   const realParent = await realpath(parent);
   assert(realParent === root || realParent.startsWith(root + path.sep), 'Caption output must be inside the declared workspace');
