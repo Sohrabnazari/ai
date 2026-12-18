@@ -107,6 +107,11 @@
       "source": "templates/studio-storyboard.template.json",
       "destination": ".ai/vendor/packs/media-production/templates/studio-storyboard.template.json",
       "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "../../tools/video-studio-renderer.mjs",
+      "destination": ".ai/vendor/packs/media-production/tools/video-studio-renderer.mjs",
+      "strategy": "replace-if-unmodified"
     }
   ]
 }
