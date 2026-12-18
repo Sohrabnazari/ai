@@ -68,6 +68,8 @@
           "transition_out"
         ],
         "properties": {
+          "background_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          "text_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
           "id": {
             "type": "string",
             "pattern": "^[a-z0-9][a-z0-9-]{1,31}$"
