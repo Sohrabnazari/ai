@@ -142,6 +142,16 @@
       "source": "tools/video-studio-captions.mjs",
       "destination": ".ai/vendor/packs/media-production/tools/video-studio-captions.mjs",
       "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "studio-ui/index.html",
+      "destination": ".ai/vendor/packs/media-production/studio-ui/index.html",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "studio-ui/README.md",
+      "destination": ".ai/vendor/packs/media-production/studio-ui/README.md",
+      "strategy": "replace-if-unmodified"
     }
   ]
 }
