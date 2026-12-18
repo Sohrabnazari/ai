@@ -22,7 +22,7 @@ python3 installer/manage.py install /path/to/project media-production --apply
 npx skills add Sohrabnazari/ai --skill media-production -y -a claude-code
 ```
 
-The pack stages documentation and templates only. It does not install applications, models, GPU runtimes, API keys, or MCP servers.
+The pack stages documentation, templates, and a small Node.js/FFmpeg title-card renderer starter. It does not install FFmpeg, applications, models, GPU runtimes, API keys, or MCP servers.
 
 ## Documents
 - [Architecture](architecture.md)
@@ -45,4 +45,4 @@ The pack stages documentation and templates only. It does not install applicatio
 - Process untrusted media in isolated, resource-limited workers with network egress disabled.
 - A schema-valid fixture is not runtime evidence.
 
-Current PR status: research, contracts, skill, templates, and validation are included. The CI-only smoke image now exercises a limited, offline vertical title-card renderer with synthetic storyboards; it is not the full production renderer. No upstream application, third-party skill, MCP server, paid provider, or customer production media is claimed as installed or tested.
+Current PR status: research, contracts, skill, templates, and validation are included. The CI-only smoke image now exercises a limited, offline vertical title-card renderer with synthetic storyboards; it is not the full production renderer. The starter can render deterministic placeholder previews, but does not support visual assets, animation, narration, captions, or RTL guarantees. No upstream application, third-party skill, MCP server, paid provider, or customer production media is claimed as installed or tested.
