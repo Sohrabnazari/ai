@@ -189,7 +189,7 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
     ]);
     assert(concat.code === 0 && !concat.timedOut, `FFmpeg concat failed: ${concat.stderr}`);
     const probe = await run(ffprobeBinary, [
-      '-v', 'error', '-show_streams', '-show_format', '-of', 'json', stagedOutput,
+      '-v', 'error', '-count_frames', '-show_streams', '-show_format', '-of', 'json', stagedOutput,
     ]);
     assert(probe.code === 0, `ffprobe failed: ${probe.stderr}`);
     const metadata = JSON.parse(probe.stdout);
@@ -197,7 +197,9 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
     const audio = metadata.streams.find(stream => stream.codec_type === 'audio');
     assert(video?.width === 1080 && video?.height === 1920, 'Rendered dimensions do not match the vertical profile');
     assert(audio, 'Rendered output is missing its audio stream');
-    const expectedDuration = storyboard.scenes.at(-1).end_frame / storyboard.frame_rate;
+    const expectedFrames = storyboard.scenes.at(-1).end_frame;
+    assert(Number(video.nb_read_frames) === expectedFrames, 'Rendered frame count differs from the storyboard');
+    const expectedDuration = expectedFrames / storyboard.frame_rate;
     assert(Math.abs(Number(metadata.format.duration) - expectedDuration) <= 0.15, 'Rendered duration differs from the storyboard');
     const frameReviewEvidence = [];
     for (const [index, seconds] of [0.1, expectedDuration / 2, Math.max(0.1, expectedDuration - 0.1)].entries()) {
@@ -227,7 +229,7 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
       sha256: digest.digest('hex'),
       bytes: outputStat.size,
       duration_seconds: Number(metadata.format.duration),
-      video: { codec: video.codec_name, width: video.width, height: video.height, frame_rate: video.avg_frame_rate, frames: video.nb_frames ?? null },
+      video: { codec: video.codec_name, width: video.width, height: video.height, frame_rate: video.avg_frame_rate, frames: Number(video.nb_read_frames) },
       audio: { codec: audio.codec_name, sample_rate: audio.sample_rate, channels: audio.channels },
       frame_review_evidence: frameReviewEvidence,
       renderer: 'ffmpeg-scene-composer-v1',
