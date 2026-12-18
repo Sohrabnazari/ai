@@ -123,6 +123,21 @@ async function main() {
     let invalidStoryboardRejected = false;
     try { validateStoryboard(invalidStoryboard); } catch { invalidStoryboardRejected = true; }
     assert(invalidStoryboardRejected, 'invalid scene timeline unexpectedly passed validation');
+    const invalidAnimation = structuredClone(storyboard);
+    invalidAnimation.scenes[0].animation[0].target = 'external-asset';
+    let invalidAnimationRejected = false;
+    try { validateStoryboard(invalidAnimation); } catch { invalidAnimationRejected = true; }
+    assert(invalidAnimationRejected, 'unsupported animation target unexpectedly passed validation');
+    const invalidColor = structuredClone(storyboard);
+    invalidColor.scenes[0].background_color = 'url(https://example.invalid)';
+    let invalidColorRejected = false;
+    try { validateStoryboard(invalidColor); } catch { invalidColorRejected = true; }
+    assert(invalidColorRejected, 'invalid scene color unexpectedly passed validation');
+    const invalidTransition = structuredClone(storyboard);
+    invalidTransition.scenes[0].transition_out = 'match-cut';
+    let invalidTransitionRejected = false;
+    try { validateStoryboard(invalidTransition); } catch { invalidTransitionRejected = true; }
+    assert(invalidTransitionRejected, 'unsupported transition unexpectedly passed validation');
     const studio = await renderStoryboard({ storyboardPath, outputPath: 'renders/studio-smoke.mp4', workspaceRoot: root });
     const captionTrack = JSON.parse(await readFile('/app/caption-track-smoke.json', 'utf8'));
     const captionPath = path.join(root, 'caption track.json');
@@ -146,6 +161,7 @@ async function main() {
     assert(studio.scene_count === 3, 'Video Studio renderer must compose three scenes');
     assert(studio.transitions === 2, 'Video Studio renderer must apply two fade transitions');
     assert(studio.title_animations === 2, 'Video Studio renderer must apply two title animations');
+    assert(new Set(studio.frame_review_evidence.map(frame => frame.sha256)).size === 3, 'Scene review frames should demonstrate distinct scene output');
     assert(studio.frame_review_evidence.length === 3 && studio.frame_review_evidence.every(frame => frame.width === 1080 && frame.height === 1920 && frame.sha256.length === 64), 'Video Studio frame review evidence is incomplete');
 
     console.log(JSON.stringify({
