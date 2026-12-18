@@ -4,9 +4,9 @@
 
 ## 1. Goal
 
-Provide Claude Code, Codex, Cursor, Gemini CLI, and Grok with a conversational workflow for producing original, editable vertical videos from a topic or supplied brief.
+Provide a Persian-first conversational workflow in Claude Code or Codex for producing original, editable vertical videos from a topic or supplied brief. Other coding agents may use the same provider-neutral contract, but Claude and Codex are the primary documented entry points.
 
-The user describes a topic. The agent proposes concepts, hooks, scripts, visual direction, and a storyboard. After approval, it discovers rights-cleared assets, creates procedural/vector scenes, or invokes an explicitly configured generation provider. It composes narration, animation, captions, sound design, music, cover art, and a final render. It inspects the actual media, applies timestamped feedback, and delivers editable source plus verified exports.
+The user should be able to describe the idea naturally in Persian and receive a finished, faceless video without appearing on camera, manually editing a timeline, or writing code. The agent proposes concepts, hooks, scripts, visual direction, and a storyboard. After approval, it discovers rights-cleared assets, creates procedural/vector scenes, or invokes an explicitly configured generation provider. It composes Persian narration, animation, captions, sound design, music, cover art, and a final render. It inspects the actual media, applies timestamped Persian-language feedback, and delivers editable source plus verified exports. The user-facing workflow must not expose renderer commands or require the user to understand the internal production pipeline.
 
 This capability is inspired by the public Diyacode Reels Studio feature description: conversational production, faceless educational storytelling, five visual directions, scene construction, narration, subtitles, music, cover, and vertical export. It does not copy branding, scripts, proprietary assets, prompts, or source implementation.
 
@@ -83,11 +83,11 @@ When a user supplies an owned or licensed reference:
 
 ### Stage 0 — Start and configure
 
-The first-run conversation gathers only blocking details. Infer sensible defaults and ask one concise question when a decision prevents progress.
+The first-run conversation is Persian-first by default. Accept natural Persian requests, mixed Persian/English technical terms, and voice/transcript input when a configured transcription provider is available. The first-run conversation gathers only blocking details. Infer sensible defaults and ask one concise question when a decision prevents progress. Do not make the user fill out a long production form or learn a timeline editor.
 
 Create a project-scoped studio profile containing:
 - project/channel name and audience;
-- topic domain, language(s), tone, and factual-source expectations;
+- topic domain, language(s), tone, and factual-source expectations (default to Persian narration and Persian captions when the user writes in Persian);
 - selected style preset and palette;
 - typography and caption rules;
 - platform/output profile and target duration;
@@ -157,6 +157,8 @@ For 3D scenes, prefer a verified existing model or simple procedural geometry. T
 Unknown/restricted rights block the asset. Generated output is not proof that the underlying model or source assets are licensed for the intended use.
 
 ### Stage 4 — Narration and audio
+
+For Persian output, verify natural phrasing, pronunciation of names and technical terms, correct Persian/Arabic character forms, punctuation, and speaking rhythm. Do not assume a generic multilingual voice is suitable: listen to the complete generated narration before approving it. Keep narration text in Unicode and preserve a separate normalized subtitle representation where the renderer requires it.
 
 Support three explicit modes:
 - provided-audio: user supplies a recording or approved voice file.
@@ -395,3 +397,18 @@ Rollback:
 3. Use existing pack installer rollback only when its lockfile and hashes confirm managed files are unchanged.
 4. Preserve run evidence and failure reports for diagnosis.
 5. Do not remove shared media-production capabilities or existing X1–X6 work as part of studio rollback.
+
+
+## 12. Persian-first conversational UX contract
+
+The intended product promise is: the user talks to Claude or Codex in Persian, does not need to appear on camera, does not manually edit a timeline, and does not write code; the studio returns a ready-to-publish video. Treat this as a user-experience target, not a claim that every runtime adapter is already implemented.
+
+- **Input:** Persian natural-language brief, optional reference video/image, optional brand assets, and optional narration/voice sample with documented consent.
+- **Conversation:** keep questions minimal; infer defaults; present concise concept/script/storyboard approvals in Persian. Technical implementation details stay behind the studio workflow.
+- **Reference analysis:** when a user supplies a reference they own or may lawfully use, extract broad design attributes (palette, composition, pacing, transitions, typography, camera language). Do not copy exact scenes, logos, characters, proprietary assets, or a creator's distinctive identity.
+- **No-camera mode:** default to faceless visual storytelling: diagrams, objects, typography, procedural scenes, licensed stock, and approved generated visuals. Never fabricate a real person's likeness or voice.
+- **No-manual-editing mode:** the agent composes the timeline and performs revisions from natural-language feedback such as “این صحنه را کوتاه‌تر کن” or “زیرنویس را خواناتر کن”. The user may optionally open editable source, but this is not required for normal use.
+- **Persian typography:** support RTL layout, Persian glyph shaping, ZWNJ, Persian digits when requested, correct punctuation, line breaking, and safe-area-aware captions. Test the actual rendered frames; text extraction alone is insufficient.
+- **Voice:** support Persian TTS only through a configured provider whose current Persian quality, terms, privacy, quota, and cost have been checked. If quality is insufficient, request user audio or deliver a no-narration alternative rather than silently using poor output.
+- **Delivery:** provide MP4, editable project/source, SRT or VTT subtitles, cover, post caption, asset/license manifest, and verification evidence. Clearly disclose any unavailable deliverable.
+- **Honesty:** until VS-3 through VS-6 have reproducible evidence, describe this as a documented workflow/specification, not a functioning one-prompt-to-video runtime.
