@@ -333,7 +333,7 @@ Use one pipeline orchestrator and one renderer per run. OpenMontage may own its 
 
 The installable browser UI lives at `studio-ui/index.html`. After installing the `media-production` pack, open `.ai/vendor/packs/media-production/studio-ui/index.html` directly in a browser. It provides controls for:
 
-- Project topic, audience, locale, tone, hook, key points, script mode, and CTA.
+- Project topic, audience, locale, tone, hook, key points, script mode with optional user-provided script text, and CTA.
 - Reels/Shorts/TikTok destination, target duration, and frame rate.
 - Five visual styles, visual source, palette, animation intensity, pacing, and transitions.
 - Narration mode and voice direction, music source/mood/level, and sound effects.
