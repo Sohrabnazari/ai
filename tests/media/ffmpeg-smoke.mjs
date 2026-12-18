@@ -140,10 +140,13 @@ async function main() {
     assert(srt.includes('00:00:00,000 --> 00:00:01,500') && srt.includes('A computer follows instructions.'), 'generated SRT content is invalid');
     const captionsVtt = await generateCaptions({ inputPath: captionPath, outputPath: 'renders/captions.vtt', workspaceRoot: root });
     const vtt = await readFile(captionsVtt.output, 'utf8');
-    assert(vtt.startsWith('WEBVTT\n\n') && vtt.includes('00:00:00.000 --> 00:00:01.500'), 'generated WebVTT content is invalid');
+    assert(vtt.startsWith('WEBVTT
+
+') && vtt.includes('00:00:00.000 --> 00:00:01.500'), 'generated WebVTT content is invalid');
     assert(studio.status === 'passed' && studio.sha256.length === 64, 'Video Studio renderer did not produce verified evidence');
     assert(studio.video.width === 1080 && studio.video.height === 1920, 'Video Studio renderer output is not vertical 1080x1920');
     assert(Math.abs(studio.duration_seconds - 10) <= 0.15, 'Video Studio renderer smoke output must be ten seconds');
+    assert(studio.frame_review_evidence.length === 3 && studio.frame_review_evidence.every(frame => frame.width === 1080 && frame.height === 1920 && frame.sha256.length === 64), 'Video Studio frame review evidence is incomplete');
 
     console.log(JSON.stringify({
       status: 'passed',
