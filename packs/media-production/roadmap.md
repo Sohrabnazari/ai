@@ -110,9 +110,9 @@ The conversational, editable short-form studio workflow is specified in [video-s
 
 | ID | Work | Acceptance evidence | State |
 |---|---|---|---|
-| VS-1 | Agent workflow, profile schema/template, action tag | Pack/skill/action-tag validators and valid fixture | Added in this branch; pending PR validation |
-| VS-2 | Storyboard schema/template and scene contract | Positive/negative fixture tests; stable timing and asset references | Added in this branch; pending PR validation |
-| VS-3 | Renderer scene starter for vertical output | 10–15s reproducible render, editable source, frame/hash/ffprobe evidence | Planned; depends on X3 |
+| VS-1 | Agent workflow, profile schema/template, action tag | Pack/skill/action-tag validators and valid fixture | Implemented as contracts; CI evidence recorded on PR #379 |
+| VS-2 | Storyboard schema/template and scene contract | Positive/negative fixture tests; stable timing and asset references | Implemented as contracts; CI evidence recorded on PR #379 |
+| VS-3 | Renderer scene starter for vertical output | 10–15s reproducible render, editable source, frame/hash/ffprobe evidence | In progress: offline title-card renderer and synthetic CI smoke; full scene renderer/pilot remains open |
 | VS-4 | Rights-aware asset catalogue adapter | License/consent provenance tests and safe search smoke | Planned |
 | VS-5 | Voice and caption integration | Provider preflight, consent gate, language listening results, subtitle sync evidence | Planned; depends on X4 |
 | VS-6 | End-to-end studio pilot | Full 30–60s vertical reel, independent review, reproducibility, cost/time and failure evidence | Planned; depends on X5 |
