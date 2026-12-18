@@ -61,5 +61,45 @@
       "publish"
     ]
   },
-  "notes": "Synthetic English-default example. Additional output locales are optional. Provider alias is opaque and contains no credentials."
+  "notes": "Synthetic English-default example. Additional output locales are optional. Provider alias is opaque and contains no credentials.",
+  "content_brief": {
+    "topic": "How AI agents coordinate software tasks",
+    "hook": "What if your software team could delegate work to specialists?",
+    "key_points": [
+      "Separate responsibilities",
+      "Coordinate independent tasks",
+      "Verify every result"
+    ],
+    "call_to_action": "Follow for more practical AI engineering workflows",
+    "script_mode": "generate"
+  },
+  "production_options": {
+    "visual_mode": "motion-graphics",
+    "animation_intensity": "balanced",
+    "pacing": "balanced",
+    "transition": "auto",
+    "captions": {
+      "enabled": true,
+      "burn_in": true,
+      "sidecar_format": "srt",
+      "style": "bold",
+      "position": "bottom"
+    },
+    "music": {
+      "mode": "licensed-library",
+      "mood": "cinematic",
+      "intensity": "low"
+    },
+    "sound_effects": true,
+    "cover": true,
+    "deliverables": [
+      "mp4",
+      "editable-project",
+      "srt",
+      "cover",
+      "social-caption",
+      "asset-manifest",
+      "run-evidence"
+    ]
+  }
 }
