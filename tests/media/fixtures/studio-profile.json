@@ -4,9 +4,9 @@
   "channel_name": "Sample Learning",
   "audience": "Curious adults learning technology fundamentals",
   "topic_domain": "technology",
-  "language": "fa-IR",
+  "language": "en-US",
   "additional_languages": [
-    "en"
+    "fa-IR"
   ],
   "tone": "Clear, curious, concise, technically accurate",
   "style": "isometric",
@@ -37,7 +37,7 @@
   },
   "narration": {
     "mode": "provider-tts",
-    "voice_direction": "Persian narration, clear pronunciation, medium pace, warm neutral tone",
+    "voice_direction": "English narration, clear pronunciation, medium pace, neutral professional tone",
     "provider_alias": "configured-tts-provider"
   },
   "asset_policy": {
@@ -61,5 +61,5 @@
       "publish"
     ]
   },
-  "notes": "Synthetic example only. Provider alias is opaque and contains no credentials."
+  "notes": "Synthetic English-default example. Additional output locales are optional. Provider alias is opaque and contains no credentials."
 }
