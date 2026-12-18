@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "production_id": "replace-with-production-id",
+  "language": "en-US",
+  "cues": [
+    {
+      "id": "cue-001",
+      "start_ms": 0,
+      "end_ms": 2000,
+      "text": "Replace this text with an approved subtitle cue."
+    }
+  ]
+}
