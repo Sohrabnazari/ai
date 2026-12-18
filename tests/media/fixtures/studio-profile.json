@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "sample-educational-reels",
+  "channel_name": "Sample Learning",
+  "audience": "Curious adults learning technology fundamentals",
+  "topic_domain": "technology",
+  "language": "fa-IR",
+  "additional_languages": [
+    "en"
+  ],
+  "tone": "Clear, curious, concise, technically accurate",
+  "style": "isometric",
+  "palette": {
+    "id": "ocean-blue",
+    "background": "#101B2D",
+    "surface": "#1C2C43",
+    "primary": "#4F8EDC",
+    "secondary": "#68C4C0",
+    "accent": "#F2B766",
+    "text": "#F4F7FB",
+    "muted": "#A8B5C7"
+  },
+  "typography": {
+    "display": "Project licensed display font",
+    "heading": "Project licensed heading font",
+    "body": "Project licensed body font",
+    "caption": "Project licensed caption font",
+    "font_license_reference": "Project font inventory"
+  },
+  "output": {
+    "platform": "instagram-reels",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "container": "mp4",
+    "target_duration_seconds": 45
+  },
+  "narration": {
+    "mode": "provider-tts",
+    "voice_direction": "Persian narration, clear pronunciation, medium pace, warm neutral tone",
+    "provider_alias": "configured-tts-provider"
+  },
+  "asset_policy": {
+    "allowed_sources": [
+      "user-owned",
+      "project-library",
+      "verified-cc0",
+      "procedural"
+    ],
+    "unknown_rights_block": true,
+    "generated_assets_require_provenance": true
+  },
+  "approval": {
+    "human_approval_required": true,
+    "max_estimated_cost_usd": 2,
+    "checkpoints": [
+      "concept-and-script",
+      "storyboard-and-assets",
+      "paid-generation",
+      "final-render",
+      "publish"
+    ]
+  },
+  "notes": "Synthetic example only. Provider alias is opaque and contains no credentials."
+}
