@@ -27,7 +27,7 @@ This extends Media Production. It is not a new platform plane.
 | Assets and final media | Target project's media workspace | Keep private source media, transcripts, generated assets, and renders out of this public template |
 | Verification | Media evidence + independent Review Loop | Verify the exact artifact revision |
 
-Current OpenMontage, HyperFrames, VoiceStudio, and FFmpeg integration statuses remain as recorded in roadmap.md. A specification or valid fixture is not a working adapter or production render.
+The installed creative-motion-design-workflow.md remains the canonical visual-design and motion-graphics authority. Reuse its project-scoped motion library, reference reconstruction, semantic beat mapping, editable scene components, sample-to-full-render gates, and review contracts rather than creating a second design system or asset library. Current OpenMontage, HyperFrames, VoiceStudio, and FFmpeg integration statuses remain as recorded in roadmap.md. A specification or valid fixture is not a working adapter or production render.
 
 ## 3. Output profile
 
@@ -57,7 +57,7 @@ Provide five original, editable presets. They are starting points, not instructi
 | paper | Layered paper craft | Cutout shapes, stacked layers, visible paper texture | Layer reveal, fold, slide, shadow parallax |
 | flat | Flat motion graphics | Typography, icons, diagrams, charts, vector scenes | Kinetic typography, wipes, shape transitions |
 
-A style profile defines:
+These five labels are high-level studio presets. Compile the selected preset into the existing project-scoped style profile and motion-graphics library defined by creative-motion-design-workflow.md; do not create a second visual library. A style profile defines:
 - Semantic palette tokens: background, surface, primary, secondary, accent, text, muted.
 - Typography roles: display, heading, body, caption, with font source and license.
 - Shape, stroke, shadow, texture, lighting, and depth conventions.
@@ -114,7 +114,7 @@ Never fabricate facts, citations, customer results, product screens, statistics,
 
 ### Stage 2 — Storyboard and shot plan
 
-Split the script into semantic beats, not arbitrary equal-duration chunks. Each scene includes:
+Use the existing creative-motion-design workflow's semantic beat map and scene-review process as the canonical visual contract. The studio storyboard schema is a lightweight production envelope for profile linkage, frame timing, asset references, and renderer-neutral camera/animation intent; it does not replace the richer scene/motion library. Each scene includes:
 - stable scene ID and script/voice segment reference;
 - start/end frame or time range;
 - purpose and viewer takeaway;
@@ -181,7 +181,7 @@ Audio mix:
 
 ### Stage 5 — Scene composition and animation
 
-Create editable scene source using the selected renderer's supported primitives. Keep source files, generated assets, scene data, and final renders separate.
+Delegate detailed visual grammar, editable motion components, reference analysis, and scene composition to creative-motion-design-workflow.md and its project-scoped motion library. The studio layer supplies the approved topic/script/storyboard, asset references, narration timing, and output profile. Keep source files, generated assets, scene data, and final renders separate.
 
 Principles:
 - use explicit frame/time values; no wall-clock timers for synchronization;
