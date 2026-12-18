@@ -35,6 +35,7 @@ Read the installed pack README, architecture, integration contract, provider ass
 - Inspect the target project's Node version, package manager, Docker conventions and codec requirements before implementation.
 - Pin and record the base image digest and FFmpeg/ffprobe versions for reproducible execution.
 - Validate input paths and parameters, enforce workspace boundaries, resource limits, timeouts and cancellation.
+- Before rendering, validate the project's asset catalogue with `media_asset_catalogue.py`; unknown/restricted rights, missing consent, path escapes, symlinks, hash mismatches, and missing generated-asset provenance block the run.
 - Verify outputs with ffprobe and hashes; a zero exit code with no valid outputs is not success.
 - Persist checkpoints and artifacts in the target project's media workspace.
 - Support cancellation/resume and preserve source assets.
@@ -102,7 +103,7 @@ For a request to create a new Reel, Short, TikTok, faceless explainer, or animat
 - Work in stages: concept/script, storyboard, asset plan, narration, scene composition, captions/audio, preview, QA, revision, delivery.
 - Ask for approval at creative and paid-generation checkpoints; do not jump directly from topic to a costly full render.
 - Use the existing motion library, semantic beat map, and renderer boundary. Do not create a competing visual library, orchestrator, renderer, or duplicate skill.
-- Use rights-aware asset discovery and record provenance. Unknown rights block use; do not claim a bundled 3D model count.
+- Use rights-aware asset discovery and record provenance. Run the offline `media_asset_catalogue.py validate` command before rendering. Unknown/restricted rights block use; do not claim a bundled 3D model count.
 - Use existing provider routing for hosted generation/TTS. Never hardcode provider credentials or silently change billing mode.
 - For localized videos, run locale-specific typography, script shaping, bidi/RTL, punctuation, safe-area, subtitle, and pronunciation checks against actual rendered frames. Persian RTL support is not implied by the English renderer starter.
 - Deliver editable source, MP4, subtitles, cover, caption draft, asset manifest, and run evidence.
