@@ -142,7 +142,10 @@ async function main() {
     assert(vtt.startsWith('WEBVTT\n\n') && vtt.includes('00:00:00.000 --> 00:00:01.500'), 'generated WebVTT content is invalid');
     assert(studio.status === 'passed' && studio.sha256.length === 64, 'Video Studio renderer did not produce verified evidence');
     assert(studio.video.width === 1080 && studio.video.height === 1920, 'Video Studio renderer output is not vertical 1080x1920');
-    assert(Math.abs(studio.duration_seconds - 10) <= 0.15, 'Video Studio renderer smoke output must be ten seconds');
+    assert(Math.abs(studio.duration_seconds - 15) <= 0.15, 'Video Studio renderer smoke output must be fifteen seconds');
+    assert(studio.scene_count === 3, 'Video Studio renderer must compose three scenes');
+    assert(studio.transitions === 2, 'Video Studio renderer must apply two fade transitions');
+    assert(studio.title_animations === 2, 'Video Studio renderer must apply two title animations');
     assert(studio.frame_review_evidence.length === 3 && studio.frame_review_evidence.every(frame => frame.width === 1080 && frame.height === 1920 && frame.sha256.length === 64), 'Video Studio frame review evidence is incomplete');
 
     console.log(JSON.stringify({
