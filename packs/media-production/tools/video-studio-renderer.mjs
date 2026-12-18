@@ -179,7 +179,7 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
     };
   } finally {
     await rm(temp, { recursive: true, force: true });
-    await rm(staging, { recursive: true, force: true });\n    await rm(staging, { recursive: true, force: true });
+    await rm(staging, { recursive: true, force: true });
   }
 }
 
