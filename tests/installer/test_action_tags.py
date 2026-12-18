@@ -29,7 +29,7 @@ class ActionTagTests(unittest.TestCase):
 
     def test_tags_command_lists_catalog(self):
         out = run("tags").stdout
-        for tag in ("fullstack", "video-editing", "short-form-social", "web-design"):
+        for tag in ("fullstack", "video-editing", "short-form-social", "video-studio", "web-design"):
             self.assertIn(tag, out)
 
     def test_tag_expands_to_packs_and_dependencies(self):
