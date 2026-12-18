@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
 import { statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -142,11 +143,11 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
       '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000',
       '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'libx264', '-preset', 'ultrafast',
       '-crf', '28', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k',
-      '-shortest', '-movflags', '+faststart', '-threads', '1', output,
+      '-shortest', '-movflags', '+faststart', '-threads', '1', stagedOutput,
     ]);
     assert(concat.code === 0 && !concat.timedOut, `FFmpeg concat failed: ${concat.stderr}`);
     const probe = await run(ffprobeBinary, [
-      '-v', 'error', '-show_streams', '-show_format', '-of', 'json', output,
+      '-v', 'error', '-show_streams', '-show_format', '-of', 'json', stagedOutput,
     ]);
     assert(probe.code === 0, `ffprobe failed: ${probe.stderr}`);
     const metadata = JSON.parse(probe.stdout);
@@ -171,7 +172,7 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
       limitations: ['No external assets', 'No scene animation', 'No narration or music', 'No RTL shaping guarantee'],
     };
   } finally {
-    await rm(temp, { recursive: true, force: true });
+    await rm(temp, { recursive: true, force: true });\n    await rm(staging, { recursive: true, force: true });
   }
 }
 
