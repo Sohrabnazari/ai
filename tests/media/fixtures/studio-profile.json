@@ -70,7 +70,8 @@
       "One example"
     ],
     "call_to_action": "Learn more",
-    "script_mode": "generate"
+    "script_mode": "provided",
+    "script_text": "Here is the approved sample narration for this synthetic test fixture."
   },
   "production_options": {
     "visual_mode": "motion-graphics",
