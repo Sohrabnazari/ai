@@ -6,7 +6,7 @@ on:
       - ".github/workflows/media-ffmpeg-smoke.yml"
       - "tests/media/ffmpeg-smoke.mjs"
       - "tests/media/fixtures/video-studio-render-smoke.json"
-      - "tools/video-studio-renderer.mjs"
+      - "packs/media-production/tools/video-studio-renderer.mjs"
       - "tests/media/Dockerfile.smoke"
       - "packs/media-production/ffmpeg-nodejs-docker.md"
   workflow_dispatch:
