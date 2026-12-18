@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { renderStoryboard } from './video-studio-renderer.mjs';
+import { renderStoryboard, validateStoryboard } from '../../packs/media-production/tools/video-studio-renderer.mjs';
 
 const MAX_CAPTURE_BYTES = 256 * 1024;
 
@@ -116,6 +116,12 @@ async function main() {
     const storyboardPath = path.join(root, 'studio storyboard.json');
     const storyboard = JSON.parse(await readFile('/app/video-studio-render-smoke.json', 'utf8'));
     await writeFile(storyboardPath, JSON.stringify(storyboard), 'utf8');
+    validateStoryboard(storyboard);
+    const invalidStoryboard = structuredClone(storyboard);
+    invalidStoryboard.scenes[1].start_frame = 14;
+    let invalidStoryboardRejected = false;
+    try { validateStoryboard(invalidStoryboard); } catch { invalidStoryboardRejected = true; }
+    assert(invalidStoryboardRejected, 'invalid scene timeline unexpectedly passed validation');
     const studio = await renderStoryboard({ storyboardPath, outputPath: 'renders/studio-smoke.mp4', workspaceRoot: root });
     assert(studio.status === 'passed' && studio.sha256.length === 64, 'Video Studio renderer did not produce verified evidence');
     assert(studio.video.width === 1080 && studio.video.height === 1920, 'Video Studio renderer output is not vertical 1080x1920');
