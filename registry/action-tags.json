@@ -143,6 +143,23 @@
       "gaps": []
     },
     {
+      "id": "video-studio",
+      "name": "Conversational AI video studio for animated explainers and vertical short-form production",
+      "domain": "media",
+      "status": "available",
+      "packs": [
+        "media-production",
+        "media-shorts",
+        "video-editing"
+      ],
+      "skills": [
+        "media-production",
+        "media-shorts",
+        "video-editing-workflow"
+      ],
+      "gaps": []
+    },
+    {
       "id": "personal-brand",
       "name": "Personal brand, career and community visibility",
       "domain": "growth",
