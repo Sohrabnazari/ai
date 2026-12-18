@@ -12,28 +12,66 @@
       "id": "hook",
       "start_frame": 0,
       "end_frame": 150,
-      "purpose": "An original short-form video begins.",
-      "visual_direction": "Minimal dark title card.",
+      "purpose": "Introduce the subject with a distinct visual hook.",
+      "visual_direction": "Dark navy scene with a centered title.",
       "camera": {
         "framing": "wide",
         "movement": "static"
       },
-      "animation": [],
+      "animation": [
+        {
+          "target": "title",
+          "action": "fade",
+          "start_frame": 0,
+          "end_frame": 45,
+          "notes": "Fade title in over the first 1.5 seconds."
+        }
+      ],
       "asset_ids": [],
       "on_screen_text": [
         "AI Video Studio",
-        "Offline render test"
+        "A multi-scene render"
       ],
-      "transition_out": "cut"
+      "background_color": "#17243a",
+      "text_color": "#ffffff",
+      "transition_out": "fade"
+    },
+    {
+      "id": "explain",
+      "start_frame": 150,
+      "end_frame": 300,
+      "purpose": "Explain the scene composition capability.",
+      "visual_direction": "Blue scene with a title sliding into place.",
+      "camera": {
+        "framing": "medium",
+        "movement": "static"
+      },
+      "animation": [
+        {
+          "target": "title",
+          "action": "move",
+          "start_frame": 150,
+          "end_frame": 180,
+          "notes": "Slide title upward into the center."
+        }
+      ],
+      "asset_ids": [],
+      "on_screen_text": [
+        "Three scenes",
+        "Independent visual treatments"
+      ],
+      "background_color": "#244b68",
+      "text_color": "#f8fafc",
+      "transition_out": "dissolve"
     },
     {
       "id": "payoff",
-      "start_frame": 150,
-      "end_frame": 300,
-      "purpose": "The renderer verifies the finished vertical export.",
-      "visual_direction": "Minimal dark title card.",
+      "start_frame": 300,
+      "end_frame": 450,
+      "purpose": "Show the verified vertical export result.",
+      "visual_direction": "Deep charcoal closing scene.",
       "camera": {
-        "framing": "wide",
+        "framing": "close-up",
         "movement": "static"
       },
       "animation": [],
@@ -42,6 +80,8 @@
         "Render verified",
         "1080 × 1920"
       ],
+      "background_color": "#20242e",
+      "text_color": "#f5f5f5",
       "transition_out": "none"
     }
   ]
