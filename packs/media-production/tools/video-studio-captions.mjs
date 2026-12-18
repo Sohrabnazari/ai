@@ -36,7 +36,8 @@ function validateCaptionTrack(track) {
 
 function wrapText(text, maxLength) {
   const result = [];
-  for (const paragraph of text.split(/\r?\n/)) {
+  for (const paragraph of text.split(/\r?
+/)) {
     const words = paragraph.trim().split(/\s+/).filter(Boolean);
     let line = '';
     for (const word of words) {
