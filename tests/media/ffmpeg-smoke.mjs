@@ -104,8 +104,7 @@ async function main() {
     const frameHash = createHash('sha256').update(await readFile(framePath)).digest('hex');
     assert((await stat(framePath)).size > 0, 'first extracted frame is empty');
 
-    await writeFile(invalidInput, 'not a media container
-', 'utf8');
+    await writeFile(invalidInput, 'not a media container\n', 'utf8');
     const invalidProbe = await run('ffprobe', ['-v', 'error', '-show_format', '-of', 'json', invalidInput]);
     assert(invalidProbe.code !== 0, 'invalid media unexpectedly passed ffprobe');
 
