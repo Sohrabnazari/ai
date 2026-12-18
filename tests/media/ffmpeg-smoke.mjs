@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { renderStoryboard, validateStoryboard } from './video-studio-renderer.mjs';
+import { generateCaptions, validateCaptionTrack } from './video-studio-captions.mjs';
 
 const MAX_CAPTURE_BYTES = 256 * 1024;
 
@@ -123,6 +124,19 @@ async function main() {
     try { validateStoryboard(invalidStoryboard); } catch { invalidStoryboardRejected = true; }
     assert(invalidStoryboardRejected, 'invalid scene timeline unexpectedly passed validation');
     const studio = await renderStoryboard({ storyboardPath, outputPath: 'renders/studio-smoke.mp4', workspaceRoot: root });
+    const captionTrack = JSON.parse(await readFile('/app/caption-track-smoke.json', 'utf8'));
+    const captionPath = path.join(root, 'caption track.json');
+    await writeFile(captionPath, JSON.stringify(captionTrack), 'utf8');
+    validateCaptionTrack(captionTrack);
+    const invalidCaptions = structuredClone(captionTrack);
+    invalidCaptions.cues[1].start_ms = 1400;
+    let overlappingCaptionsRejected = false;
+    try { validateCaptionTrack(invalidCaptions); } catch { overlappingCaptionsRejected = true; }
+    assert(overlappingCaptionsRejected, 'overlapping caption cues unexpectedly passed validation');
+    const captions = await generateCaptions({ inputPath: captionPath, outputPath: 'renders/captions.srt', workspaceRoot: root });
+    const srt = await readFile(captions.output, 'utf8');
+    assert(captions.status === 'passed' && captions.sha256.length === 64, 'caption compiler did not produce verified evidence');
+    assert(srt.includes('00:00:00,000 --> 00:00:01,500') && srt.includes('A computer follows instructions.'), 'generated SRT content is invalid');
     assert(studio.status === 'passed' && studio.sha256.length === 64, 'Video Studio renderer did not produce verified evidence');
     assert(studio.video.width === 1080 && studio.video.height === 1920, 'Video Studio renderer output is not vertical 1080x1920');
 
@@ -146,6 +160,7 @@ async function main() {
         protocolWhitelist: 'file',
       },
       videoStudio: studio,
+      videoStudioCaptions: captions,
       negativeChecks: {
         invalidInputRejected: invalidProbe.code !== 0,
         timeoutTerminated: timeout.timedOut,
