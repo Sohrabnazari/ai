@@ -7,7 +7,7 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY tests/media/ffmpeg-smoke.mjs ./ffmpeg-smoke.mjs
-COPY tools/video-studio-renderer.mjs ./video-studio-renderer.mjs
+COPY packs/media-production/tools/video-studio-renderer.mjs ./video-studio-renderer.mjs
 COPY tests/media/fixtures/video-studio-render-smoke.json ./video-studio-render-smoke.json
 USER node
 
