@@ -104,7 +104,8 @@ async function main() {
     const frameHash = createHash('sha256').update(await readFile(framePath)).digest('hex');
     assert((await stat(framePath)).size > 0, 'first extracted frame is empty');
 
-    await writeFile(invalidInput, 'not a media container\n', 'utf8');
+    await writeFile(invalidInput, 'not a media container
+', 'utf8');
     const invalidProbe = await run('ffprobe', ['-v', 'error', '-show_format', '-of', 'json', invalidInput]);
     assert(invalidProbe.code !== 0, 'invalid media unexpectedly passed ffprobe');
 
@@ -137,6 +138,11 @@ async function main() {
     const srt = await readFile(captions.output, 'utf8');
     assert(captions.status === 'passed' && captions.sha256.length === 64, 'caption compiler did not produce verified evidence');
     assert(srt.includes('00:00:00,000 --> 00:00:01,500') && srt.includes('A computer follows instructions.'), 'generated SRT content is invalid');
+    const captionsVtt = await generateCaptions({ inputPath: captionPath, outputPath: 'renders/captions.vtt', workspaceRoot: root });
+    const vtt = await readFile(captionsVtt.output, 'utf8');
+    assert(vtt.startsWith('WEBVTT\
+\
+') && vtt.includes('00:00:00.000 --> 00:00:01.500'), 'generated WebVTT content is invalid');
     assert(studio.status === 'passed' && studio.sha256.length === 64, 'Video Studio renderer did not produce verified evidence');
     assert(studio.video.width === 1080 && studio.video.height === 1920, 'Video Studio renderer output is not vertical 1080x1920');
 
@@ -144,8 +150,10 @@ async function main() {
       status: 'passed',
       runtime: {
         node: process.version,
-        ffmpeg: ffmpegVersion.stdout.split('\n')[0],
-        ffprobe: ffprobeVersion.stdout.split('\n')[0],
+        ffmpeg: ffmpegVersion.stdout.split('
+')[0],
+        ffprobe: ffprobeVersion.stdout.split('
+')[0],
       },
       syntheticInput: {
         durationSeconds: Number(inputMetadata.format.duration),
