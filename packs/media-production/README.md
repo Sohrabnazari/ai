@@ -23,7 +23,7 @@ python3 installer/manage.py install /path/to/project media-production --apply
 npx skills add Sohrabnazari/ai --skill media-production -y -a claude-code
 ```
 
-The pack stages documentation, templates, and offline validation/rendering tools. It does not install FFmpeg, applications, models, GPU runtimes, API keys, or MCP servers.
+The pack stages documentation, schemas, templates, offline validation/rendering tools, and a dependency-free browser Video Studio interface. It does not install FFmpeg, applications, models, GPU runtimes, API keys, or MCP servers.
 
 ## Documents
 - [Architecture](architecture.md)
@@ -35,10 +35,15 @@ The pack stages documentation, templates, and offline validation/rendering tools
 - [Ahriman pilot](pilot-brief.md)
 - [Creative motion-design and code-based video workflow](creative-motion-design-workflow.md)
 - [AI Video Studio workflow](video-studio-workflow.md)
+- [Video Studio browser interface](studio-ui/README.md) — interactive local project configuration, live preview, profile import/export, and agent-brief export.
 - [Video Studio renderer starter](tools/video-studio-renderer.mjs) — offline, synthetic title-card rendering with ffprobe/hash evidence.
 - [Asset catalogue validator](tools/media_asset_catalogue.py) — offline rights, consent, path-confinement, provenance, and SHA-256 checks.
 - [Caption compiler](tools/video-studio-captions.mjs) — deterministic SRT/VTT output from approved, timestamped cue data.
 - Studio profile and storyboard schemas/templates under schemas/ and templates/.
+
+## Open the Video Studio interface
+
+After installing the pack, open `.ai/vendor/packs/media-production/studio-ui/index.html` in a browser. Configure the topic, platform, duration, visual style, narration, music, captions, assets, and budget. Export the profile JSON and copy the agent brief into Claude Code or Codex. The interface runs locally without a server or API calls. It does not itself generate or render videos.
 
 ## Offline commands
 
