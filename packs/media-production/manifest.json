@@ -109,7 +109,7 @@
       "strategy": "replace-if-unmodified"
     },
     {
-      "source": "../../tools/video-studio-renderer.mjs",
+      "source": "tools/video-studio-renderer.mjs",
       "destination": ".ai/vendor/packs/media-production/tools/video-studio-renderer.mjs",
       "strategy": "replace-if-unmodified"
     }
