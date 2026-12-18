@@ -143,6 +143,7 @@ async function main() {
     assert(vtt.startsWith('WEBVTT\n\n') && vtt.includes('00:00:00.000 --> 00:00:01.500'), 'generated WebVTT content is invalid');
     assert(studio.status === 'passed' && studio.sha256.length === 64, 'Video Studio renderer did not produce verified evidence');
     assert(studio.video.width === 1080 && studio.video.height === 1920, 'Video Studio renderer output is not vertical 1080x1920');
+    assert(Math.abs(studio.duration_seconds - 10) <= 0.15, 'Video Studio renderer smoke output must be ten seconds');
 
     console.log(JSON.stringify({
       status: 'passed',
