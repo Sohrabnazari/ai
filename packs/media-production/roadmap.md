@@ -110,6 +110,7 @@ The conversational, editable short-form studio workflow is specified in [video-s
 
 | ID | Work | Acceptance evidence | State |
 |---|---|---|---|
+| VS-UI | Local browser configuration interface | Offline UI structure/syntax tests, profile schema validation, import/export behavior, responsive/accessibility review | Implemented in PR #379 branch; CI/review pending |
 | VS-1 | Agent workflow, profile schema/template, action tag | Pack/skill/action-tag validators and valid fixture | Implemented as contracts; CI evidence recorded on PR #379 |
 | VS-2 | Storyboard schema/template and scene contract | Positive/negative fixture tests; stable timing and asset references | Implemented as contracts; CI evidence recorded on PR #379 |
 | VS-3 | Renderer scene starter for vertical output | 10–15s reproducible render, editable source, frame/hash/ffprobe evidence | In progress: offline title-card renderer and synthetic CI smoke; full scene renderer/pilot remains open |
@@ -118,4 +119,4 @@ The conversational, editable short-form studio workflow is specified in [video-s
 | VS-6 | End-to-end studio pilot | Full 30–60s vertical reel, independent review, reproducibility, cost/time and failure evidence | Planned; depends on X5 |
 | VS-7 | Revision workflow and golden-task evaluation | Timestamped revision fixture, accepted-note verification, cross-provider evaluation | Planned |
 
-VS-1/VS-2 are implemented as contracts and documentation. VS-3 now includes a limited offline title-card renderer and synthetic CI smoke; the full scene renderer and supervised pilot remain open. VS-4 includes an offline local rights/consent/path/hash validator; external catalogue search remains planned. VS-5 includes an offline SRT/VTT compiler; TTS/transcription provider integration and native-speaker quality evidence remain planned. VS-6 end-to-end production and VS-7 revision/evaluation workflow remain planned. Existing X1-X6 status is unchanged.
+VS-UI adds an offline browser interface for profile configuration and agent-brief export; it does not run generation or rendering. VS-1/VS-2 are implemented as contracts and documentation. VS-3 now includes a limited offline title-card renderer and synthetic CI smoke; the full scene renderer and supervised pilot remain open. VS-4 includes an offline local rights/consent/path/hash validator; external catalogue search remains planned. VS-5 includes an offline SRT/VTT compiler; TTS/transcription provider integration and native-speaker quality evidence remain planned. VS-6 end-to-end production and VS-7 revision/evaluation workflow remain planned. Existing X1-X6 status is unchanged.
