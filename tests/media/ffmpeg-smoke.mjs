@@ -149,8 +149,7 @@ async function main() {
       status: 'passed',
       runtime: {
         node: process.version,
-        ffmpeg: ffmpegVersion.stdout.split('
-')[0],
+        ffmpeg: ffmpegVersion.stdout.split('\n')[0],
         ffprobe: ffprobeVersion.stdout.split('
 ')[0],
       },
