@@ -93,7 +93,10 @@ function validateStoryboard(value) {
 
 async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = process.cwd(), ffmpegBinary = 'ffmpeg', ffprobeBinary = 'ffprobe' }) {
   const root = await realpath(workspaceRoot);
-  const input = await realpath(path.resolve(root, storyboardPath));
+  const inputCandidate = path.resolve(root, storyboardPath);
+  const inputLink = await lstat(inputCandidate);
+  assert(!inputLink.isSymbolicLink(), 'Storyboard input must not be a symlink');
+  const input = await realpath(inputCandidate);
   assert(inside(root, input), 'Storyboard must be inside the declared workspace');
   const outputParent = path.dirname(path.resolve(root, outputPath));
   await mkdir(outputParent, { recursive: true });
@@ -123,7 +126,8 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
       const duration = frames / storyboard.frame_rate;
       const textPath = path.join(temp, `scene-${index}.txt`);
       const lines = scene.on_screen_text.length ? scene.on_screen_text : [scene.purpose];
-      await writeFile(textPath, lines.join('\n'), { encoding: 'utf8', mode: 0o600 });
+      await writeFile(textPath, lines.join('
+'), { encoding: 'utf8', mode: 0o600 });
       const segment = path.join(temp, `scene-${index}.mp4`);
       const textFilterPath = textPath.replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
       const fontFilterPath = font.replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
@@ -139,7 +143,9 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
       outputs.push(segment);
     }
     const concatPath = path.join(temp, 'concat.txt');
-    await writeFile(concatPath, outputs.map(file => `file '${file}'`).join('\n') + '\n', 'utf8');
+    await writeFile(concatPath, outputs.map(file => `file '${file}'`).join('
+') + '
+', 'utf8');
     const concat = await run(ffmpegBinary, [
       '-hide_banner', '-nostdin', '-loglevel', 'error', '-y',
       '-f', 'concat', '-safe', '0', '-i', concatPath,
@@ -203,9 +209,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       outputPath: args['--output'],
       workspaceRoot: args['--workspace'] || process.cwd(),
     });
-    process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+    process.stdout.write(JSON.stringify(result, null, 2) + '
+');
   } catch (error) {
-    process.stderr.write(`Video Studio render failed: ${error.message}\n`);
+    process.stderr.write(`Video Studio render failed: ${error.message}
+`);
     process.exitCode = 1;
   }
 }
