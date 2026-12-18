@@ -72,6 +72,11 @@ class VideoStudioUITests(unittest.TestCase):
         self.assertIn("LOCAL ONLY", self.html)
         self.assertIn("Configuration UI only", self.html)
 
+    def test_locale_and_visual_options_match_profile_contract(self):
+        self.assertIn('pattern="[a-z]{2,3}(-[A-Za-z0-9]{2,8})*"', self.html)
+        for option in ("isometric", "diorama", "clay", "paper", "flat", "fa-IR", "instagram-reels", "youtube-shorts", "tiktok"):
+            self.assertIn('value="' + option + '"', self.html)
+
     def test_export_and_import_actions_are_present(self):
         for action in ("downloadButton", "downloadProfile", "copyBrief", "importButton", "resetButton"):
             self.assertIn(action, self.parser.ids)
