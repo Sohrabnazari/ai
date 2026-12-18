@@ -127,6 +127,21 @@
       "source": "tools/media_asset_catalogue.py",
       "destination": ".ai/vendor/packs/media-production/tools/media_asset_catalogue.py",
       "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "schemas/caption-track.schema.json",
+      "destination": ".ai/vendor/packs/media-production/schemas/caption-track.schema.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "templates/caption-track.template.json",
+      "destination": ".ai/vendor/packs/media-production/templates/caption-track.template.json",
+      "strategy": "replace-if-unmodified"
+    },
+    {
+      "source": "tools/video-studio-captions.mjs",
+      "destination": ".ai/vendor/packs/media-production/tools/video-studio-captions.mjs",
+      "strategy": "replace-if-unmodified"
     }
   ]
 }
