@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Video Studio asset catalogue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "production_id",
+    "intended_use",
+    "assets"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "production_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+    },
+    "intended_use": {
+      "enum": [
+        "commercial",
+        "non-commercial",
+        "internal"
+      ]
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "path",
+          "sha256",
+          "media_type",
+          "source",
+          "rights",
+          "consent"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "media_type": {
+            "enum": [
+              "image",
+              "video",
+              "audio",
+              "font",
+              "model",
+              "other"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "reference"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "user-owned",
+                  "project-library",
+                  "licensed-catalogue",
+                  "generated",
+                  "procedural"
+                ]
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "rights": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "commercial_use",
+              "attribution_required"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "verified",
+                  "user-owned",
+                  "unknown",
+                  "restricted"
+                ]
+              },
+              "commercial_use": {
+                "type": "boolean"
+              },
+              "attribution_required": {
+                "type": "boolean"
+              },
+              "license_reference": {
+                "type": "string"
+              },
+              "owner_attestation": {
+                "type": "string"
+              },
+              "attribution_text": {
+                "type": "string"
+              }
+            }
+          },
+          "consent": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "required",
+              "status"
+            ],
+            "properties": {
+              "required": {
+                "type": "boolean"
+              },
+              "status": {
+                "enum": [
+                  "not_applicable",
+                  "granted",
+                  "pending",
+                  "denied"
+                ]
+              },
+              "reference": {
+                "type": "string"
+              }
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "provider",
+              "model",
+              "job_reference",
+              "terms_reference"
+            ],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "minLength": 1
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1
+              },
+              "job_reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "terms_reference": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
