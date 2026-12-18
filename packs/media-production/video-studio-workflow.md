@@ -198,6 +198,21 @@ Principles:
 
 A renderer must support requested effects or the scene must degrade gracefully to an approved simpler treatment. Do not silently substitute an unrelated effect.
 
+### Implemented offline renderer starter (limited capability)
+
+The pack includes `tools/video-studio-renderer.mjs`, a small Node.js/FFmpeg starter used to prove the vertical storyboard-to-MP4 boundary without paid providers, a GPU, network access, or external media. It creates deterministic 1080×1920 title-card scenes from an approved storyboard, concatenates them, adds a silent AAC track, probes the final MP4, and returns SHA-256 and stream metadata.
+
+Run it from the consuming project after installing the pack:
+
+```bash
+node .ai/vendor/packs/media-production/tools/video-studio-renderer.mjs \
+  --storyboard .ai/media/studio/storyboard.json \
+  --output .ai/media/studio/preview.mp4 \
+  --workspace .
+```
+
+This is a renderer smoke starter, not the finished studio renderer. It deliberately rejects scene asset references and animation instructions. It does not generate imagery, 3D geometry, narration, music, subtitles, cover art, editable motion components, or guarantee RTL shaping. Use it only for deterministic placeholder previews; VS-3 remains in progress until scene components, transitions, caption rendering, and an independently reviewed 10–15 second pilot are implemented.
+
 ### Stage 6 — Captions, music, and composition
 
 - Derive caption timing from approved transcript/word timestamps or validated narration alignment.
