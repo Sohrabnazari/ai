@@ -92,7 +92,7 @@ const palettes={
 function v(id){return $(id).value}
 function c(id){return $(id).checked}
 function radio(name){const x=document.querySelector('input[name="'+name+'"]:checked');return x?x.value:"isometric"}
-function slug(s){return s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,64)||"video-project"}
+function slug(s){const result=s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,64);return result.length<2?"video-project":result}
 function lines(id){return v(id).split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
 function profile(){
  const sources=Array.from(document.querySelectorAll('input[name="assetSource"]:checked')).map(x=>x.value);
