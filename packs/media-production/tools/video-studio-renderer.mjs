@@ -88,7 +88,7 @@ function validateStoryboard(value) {
     assert(Array.isArray(scene.animation) && scene.animation.length === 0, `Scene animation is not supported by the title-card starter: ${scene.id}`);
     previousEnd = scene.end_frame;
   }
-  assert(previousEnd > 0 && previousEnd <= value.frame_rate * 60, 'Total duration must be between 1 frame and 60 seconds');
+  assert(previousEnd >= value.frame_rate && previousEnd <= value.frame_rate * 60, 'Total duration must be between 1 and 60 seconds');
 }
 
 async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = process.cwd(), ffmpegBinary = 'ffmpeg', ffprobeBinary = 'ffprobe' }) {
