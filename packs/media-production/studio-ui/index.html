@@ -103,7 +103,8 @@ function profile(){
  if(c("deliverSrt")&&sidecar!=="none"){if(sidecar==="srt"||sidecar==="both")delivery.push("srt");if(sidecar==="vtt"||sidecar==="both")delivery.push("vtt")}
  if(c("deliverCover"))delivery.push("cover");if(c("deliverCaption"))delivery.push("social-caption");if(c("deliverManifest"))delivery.push("asset-manifest");if(c("deliverEvidence"))delivery.push("run-evidence");
  const language=v("language")==="other"?v("customLanguage").trim():v("language"),style=radio("style"),palette=palettes[v("palette")];
- if(!/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(language))throw Error("Enter a valid BCP 47 output language tag.");\n const budget=Number(v("budget"));if(!Number.isFinite(budget)||budget<0||budget>1000)throw Error("Budget must be between $0 and $1,000.");
+ if(!/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(language))throw Error("Enter a valid BCP 47 output language tag.");
+ const budget=Number(v("budget"));if(!Number.isFinite(budget)||budget<0||budget>1000)throw Error("Budget must be between $0 and $1,000.");
  const p={schema_version:"1.0.0",project_id:slug(v("projectName")),channel_name:v("channelName").trim()||"Untitled channel",audience:v("audience").trim()||"General audience",topic_domain:v("topicDomain"),language:language,tone:v("tone"),style:style,
  palette:{id:v("palette"),...palette},typography:{display:"Project licensed display font",heading:"Project licensed heading font",body:"Project licensed body font",caption:"Project licensed caption font"},
  output:{platform:v("platform"),width:1080,height:1920,fps:Number(v("fps")),container:"mp4",target_duration_seconds:Number(v("duration"))},
