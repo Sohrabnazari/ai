@@ -99,6 +99,13 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
   const input = await realpath(inputCandidate);
   assert(inside(root, input), 'Storyboard must be inside the declared workspace');
   const outputParent = path.dirname(path.resolve(root, outputPath));
+  assert(inside(root, outputParent), 'Output parent must be inside the declared workspace');
+  let parentCursor = root;
+  for (const part of path.relative(root, outputParent).split(path.sep).filter(Boolean)) {
+    parentCursor = path.join(parentCursor, part);
+    try { assert(!(await lstat(parentCursor)).isSymbolicLink(), 'Output path must not traverse symlinks'); }
+    catch (error) { if (error.code === 'ENOENT') break; throw error; }
+  }
   await mkdir(outputParent, { recursive: true });
   const realOutputParent = await realpath(outputParent);
   assert(inside(root, realOutputParent), 'Output must be inside the declared workspace');
