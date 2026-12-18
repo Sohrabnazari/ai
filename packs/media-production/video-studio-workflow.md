@@ -206,7 +206,7 @@ A renderer must support requested effects or the scene must degrade gracefully t
 
 ### Implemented offline renderer starter (limited capability)
 
-The pack includes `tools/video-studio-renderer.mjs`, a small Node.js/FFmpeg starter used to prove the vertical storyboard-to-MP4 boundary without paid providers, a GPU, network access, or external media. It creates deterministic 1080×1920 title-card scenes from an approved storyboard, concatenates them, adds a silent AAC track, probes the final MP4, and returns SHA-256 and stream metadata.
+The pack includes `tools/video-studio-renderer.mjs`, an offline Node.js/FFmpeg scene-composition foundation used to prove the vertical storyboard-to-MP4 boundary without paid providers, a GPU, network access, or external media. It composes up to 30 contiguous 1080×1920 scenes with per-scene background/text colors, centered title text, title fade/slide animation, and cut/fade/dissolve transitions (fade-through-black). It adds a silent AAC track, probes the final MP4, extracts representative frames, and returns output/frame SHA-256 hashes plus stream and timing metadata.
 
 Run it from the consuming project after installing the pack:
 
@@ -217,7 +217,7 @@ node .ai/vendor/packs/media-production/tools/video-studio-renderer.mjs \
   --workspace .
 ```
 
-This is a renderer smoke starter, not the finished studio renderer. It deliberately rejects scene asset references and animation instructions. It does not generate imagery, 3D geometry, narration, music, subtitles, cover art, editable motion components, or guarantee RTL shaping. Use it only for deterministic placeholder previews; VS-3 remains in progress until scene components, transitions, caption rendering, and an independently reviewed 10–15 second pilot are implemented.
+This is a limited offline renderer foundation, not the finished studio renderer. It rejects external scene asset references and supports only title fade/slide animation; object animation, camera motion, layered composition, 3D geometry, narration, music, burned-in captions, cover art, and editable motion components are not implemented. The current smoke fixture exercises three distinct scenes, two fade-through-black transitions, two title animations, 1080×1920 output, frame hashes and ffprobe metadata. RTL shaping is not guaranteed. VS-3 remains in progress until richer reusable scene components, safe-area/font handling, audio/caption composition, and an independently reviewed 10–15 second pilot are implemented.
 
 ### Stage 6 — Captions, music, and composition
 
