@@ -154,7 +154,13 @@ Never advertise a fixed number of bundled models. The reference product advertis
 
 For 3D scenes, prefer a verified existing model or simple procedural geometry. Three.js and other 3D libraries remain optional candidates; adopt one only after renderer compatibility, performance, determinism, output quality, and license checks. Do not make GPU or local model weights mandatory. A 2.5D, SVG, CSS, or flat-scene fallback remains available.
 
-Unknown/restricted rights block the asset. Generated output is not proof that the underlying model or source assets are licensed for the intended use.
+Unknown/restricted rights block the asset. Generated output is not proof that the underlying model or source assets are licensed for the intended use. The pack's offline validator checks local path confinement, symlinks, file hashes, license/usage flags, attribution, consent references, and generated-model provenance. Run it before rendering:
+
+```bash
+python3 .ai/vendor/packs/media-production/tools/media_asset_catalogue.py validate .ai/media/studio/asset-catalogue.json --workspace .
+```
+
+The validator never downloads, copies, executes, or uploads assets. External asset search/catalogue adapters remain separate and unimplemented.
 
 ### Stage 4 — Narration and audio
 
@@ -342,7 +348,7 @@ This is a new studio workflow built on the existing X1–X6 Media Production roa
 | VS-1 | Agent workflow, profile schema/template, action tag | Pack/skill/action-tag validators and valid fixture | This PR |
 | VS-2 | Storyboard schema/template and scene contract | Positive/negative fixture tests; stable timing and asset references | Planned |
 | VS-3 | Renderer scene starter for vertical output | 10–15s reproducible render, editable source, frame/hash/ffprobe evidence | Planned; depends on X3 |
-| VS-4 | Rights-aware asset catalogue adapter | License/consent provenance tests and safe search smoke | Planned |
+| VS-4 | Rights-aware asset catalogue adapter | License/consent provenance tests and safe search smoke | In progress: offline local manifest validator implemented; external search adapter remains planned |
 | VS-5 | Voice and caption integration | Provider preflight, consent gate, language listening results, subtitle sync evidence | Planned; depends on X4 |
 | VS-6 | End-to-end studio pilot | Full 30–60s vertical reel, independent review, reproducibility, cost/time and failure evidence | Planned; depends on X5 |
 | VS-7 | Revision workflow and golden-task evaluation | Timestamped revision fixture, accepted-note verification, cross-provider evaluation | Planned |
