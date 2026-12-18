@@ -105,7 +105,8 @@ async function renderStoryboard({ storyboardPath, outputPath, workspaceRoot = pr
   assert(inputStat.size <= 2 * 1024 * 1024, 'Storyboard exceeds the 2 MiB input limit');
   let existingOutput;
   try { existingOutput = await lstat(output); } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  assert(!existingOutput, 'Refusing to overwrite an existing output file');\n  const storyboard = JSON.parse(await readFile(input, 'utf8'));
+  assert(!existingOutput, 'Refusing to overwrite an existing output file');
+  const storyboard = JSON.parse(await readFile(input, 'utf8'));
   validateStoryboard(storyboard);
   const font = FONT_CANDIDATES.find(candidate => {
     try { return requireFile(candidate); } catch { return false; }
