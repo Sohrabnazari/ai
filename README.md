@@ -172,6 +172,7 @@ The target system connects five independently owned planes: Global Brain, per-pr
 - [AI-native discussion-to-implementation map](docs/ai-native-discussion-to-implementation-map.md)
 - [Decision Models and Agentic Operating-System Patterns](docs/decision-models-and-agentic-os-patterns.md) — bounded decision-model use cases, ARMS ownership, evaluation-first rollout and future-agent priorities.
 - [Agent harness engineering](docs/agent-harness-engineering.md)
+- [Cloud software factory as versioned engineering infrastructure](docs/afk-agents-and-software-factory.md#8-cloud-software-factory-as-versioned-engineering-infrastructure)
 - [Claude Code memory systems and Second Brain integration](docs/claude-code-memory-and-second-brain-integration.md)
 - [GraphRAG Brain retrieval architecture](docs/graphrag-brain-retrieval.md)
 - [AI-native GraphRAG architecture](docs/ai-native-graphrag-architecture.md)
