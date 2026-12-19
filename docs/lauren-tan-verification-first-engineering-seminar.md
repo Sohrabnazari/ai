@@ -1,7 +1,7 @@
 # Lauren Tan (Potato): Trust, Verification, and Scaling Agentic Engineering
 
-**Document type:** source-grounded notes across one seminar and three interviews, followed by a clearly separated repository application analysis  
-**Primary sources:** four complete subtitle transcripts supplied by the user: `Pasted text(8).txt` (seminar, 469 lines), `Pasted text(9).txt` (Syntax interview, 860 lines), `Pasted text(10).txt` (additional podcast interview, 1,706 lines), and `Pasted text(20261219-154449).txt` (software-factory livestream discussion, 2,908 lines)  
+**Document type:** source-grounded notes across one seminar, three interviews, and the separately supplied Pstack walkthrough, followed by a clearly separated repository application analysis  
+**Primary sources:** four complete subtitle transcripts supplied by the user: `Pasted text(8).txt` (seminar, 469 lines), `Pasted text(9).txt` (Syntax interview, 860 lines), `Pasted text(10).txt` (additional podcast interview, 1,706 lines), and `Pasted text(20261219-154449).txt` (software-factory livestream discussion, 2,908 lines). Part V also analyzes the separate Pstack walkthrough transcript pasted into the 2026-12-19 conversation; no original video URL or separate source file was supplied for that walkthrough.  
 **Speaker identification:** Lauren Tan, also known as Potato. The transcripts describe her work at Cursor / SpaceX AI and on the products rendered with varying spellings such as Grokbot, Graphbot, and Grabbot.  
 **Source limitation:** no original video URLs, reliable show/event metadata, recording dates, or independent recording metadata were supplied. This document follows the supplied subtitles. It does not claim that speech-to-text spellings of product, team, framework, or project names have been independently corrected.
 
