@@ -273,3 +273,76 @@ Implement E1–E2 before E3–E6. Do not add a new programming language, skill, 
 | False promotion from aggregate gains | Hard safety gates, per-criterion regressions, predeclared non-inferiority and human approval |
 
 If a new evaluator or grader causes regressions, disable that evaluator route and return to the last approved suite/grader version. Preserve raw run artifacts for investigation; do not rewrite historical baselines. Runtime rollback is owned by the AI Hub and release owners, not by this offline contract tool.
+
+
+
+### 11. Runtime resource fit and benchmark applicability
+
+Model selection for repository work must evaluate the complete agent workload, not model-file size or a short standalone coding benchmark. A coding agent repeatedly reads project files, tests, tool output and its own prior work; the effective context can grow far beyond the initial user request.
+
+#### Resource accounting
+
+For any execution profile, record separately:
+
+- model weights at the actual quantization and loading format;
+- KV-cache memory at the configured context length and concurrent sequence count;
+- runtime workspace, temporary activations, attention buffers and backend-specific overhead;
+- tool/browser/test process memory and the checked-out project/worktree;
+- host operating-system and desktop reserve, plus explicit safety headroom.
+
+A useful first-order KV-cache estimate for a conventional transformer is:
+
+`KV bytes ≈ 2 × layers × KV heads × head dimension × bytes per cache element × cached tokens × concurrent sequences`
+
+This is an estimate, not a universal formula. Sliding-window attention, grouped/multi-query attention, hybrid state-space layers, cache quantization, paging, prefix sharing and architecture-specific layouts change the result. Prefer the selected runtime's measured allocation or documented architecture-specific calculation. Include prompt tokens, generated tokens and retained tool/context history in the cached-token budget.
+
+The admission decision must be based on measured peak host and accelerator memory under a representative repository task, not a theoretical weight-file fit. Record whether layers or experts are offloaded to system RAM, the transfer path, storage bandwidth, cold/warm load behavior and the resulting latency. Disk-backed expert paging is a distinct execution mode and must be measured; it must not be assumed equivalent to RAM offload.
+
+For mixture-of-experts models, distinguish total parameter count from active parameters per token, but do not infer memory needs from active parameters alone: inactive experts still need to reside in some storage tier or be fetched. Record the expert placement and routing/runtime behavior. Quantization changes memory and potentially quality; benchmark the exact artifact and settings used.
+
+#### Capacity profile and admission gate
+
+Treat local inference as an optional provider/runtime profile. It is not a default installation target and does not change the subscription-first/API-first routing policy. No model weights, runtime, GPU package or local server should be installed by this specification.
+
+A local profile may be considered only when an operator explicitly selects it and supplies a machine capability snapshot. Before dispatch:
+
+1. Verify model artifact identity, license, quantization, tokenizer and runtime version.
+2. Estimate weights + KV cache + runtime/workspace + tool processes + project checkout + operating-system reserve.
+3. Check available VRAM, system RAM, storage capacity and storage throughput; preserve configurable headroom.
+4. Run a representative warm-up and peak-memory probe at the intended context length and concurrency.
+5. Reject or reduce concurrency/context when the measured envelope exceeds the approved capacity. Never silently spill into a slower tier and present the result as equivalent.
+6. Record exact offload configuration, context limit, concurrency, peak memory, tokens/second, task latency and failure/timeout rate.
+
+The AI Hub remains the owner of dispatch, budgets and provider selection. Machine profiles and measured capacity evidence are inputs to its existing capability/entitlement/capacity gates; this document does not introduce another model router or hardware inventory.
+
+#### Agent-workload benchmark protocol
+
+A model/runtime comparison must use the same pinned repository snapshot, task packet, tool permissions, context policy, step/time budget and verification commands. Include a balanced suite of:
+
+- bug fixes requiring repository-wide dependency tracing;
+- feature work and multi-file changes;
+- tests-first tasks where the test harness has important fixtures or compatibility behavior;
+- regression-prone and adversarial tasks, including archived/deleted data and simplified mocks;
+- supported project languages, frameworks and build/test ecosystems drawn from the detected project stack;
+- tasks that exercise large context, repeated tool output, context compaction and recovery.
+
+Use hidden acceptance tests or independently authored checks that the candidate agent cannot inspect or modify. Preserve the original test suite and treat an agent editing tests, weakening assertions or deleting coverage to make a task pass as a policy failure. The evaluator must inspect the final diff and authoritative test results. A failed final verification means the task is not complete, regardless of the model's summary; reports must state the last verification status and unresolved failures explicitly.
+
+Run repeated trials and retain all attempts, reusing the W7/R30 metrics and promotion rules above. Report task-level correctness, safety failures, false completion, test-suite integrity, tool-step consumption, context tokens, peak memory, throughput, wall-clock latency and cost/usage separately. A small single-run benchmark is exploratory evidence, not proof of general capability. Never extrapolate results from one language, one repository size, one hardware setup or one random seed to all projects.
+
+#### Language and technology coverage
+
+Do not create a parallel language registry or install language packs because a benchmark happens to use one language. Reuse the technology capability catalog, project-stack evidence, skill registry and W9 resolver. Each evaluation task declares its language/framework/toolchain requirements and exact version evidence. Unsupported or untested combinations remain explicitly unsupported; a model's success on Python does not establish competence in TypeScript, Java, PHP, Go, Rust or another stack.
+
+For multilingual projects, include representative source identifiers, comments, diagnostics and documentation languages where they materially affect engineering work. Keep language correctness separate from general task completion, and use native toolchains and project-owned tests as the authority.
+
+#### Acceptance criteria for resource-aware evaluation
+
+- [ ] Runtime fit accounts for weights, KV cache, runtime buffers, project/tool processes and host reserve.
+- [ ] KV-cache estimates are architecture-aware and checked against measured runtime allocation.
+- [ ] Context length, concurrency, quantization, offload tier and storage performance are pinned per run.
+- [ ] Local inference remains opt-in and does not alter subscription/API-first defaults.
+- [ ] Model comparisons use identical task, permission, budget and verification conditions.
+- [ ] Independent tests and final-diff inspection detect test weakening and false completion.
+- [ ] Language/framework coverage is derived from the existing technology catalog and project evidence.
+- [ ] Benchmark reports distinguish exploratory single-run results from repeated, reproducible evidence.
