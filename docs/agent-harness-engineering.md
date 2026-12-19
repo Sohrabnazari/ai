@@ -167,6 +167,32 @@ Production context management must:
 
 If context cannot be compacted without losing required evidence, stop and request a new context package or human intervention rather than silently dropping critical state.
 
+### 5.3 Loop termination and human wake-up
+
+A bounded loop needs explicit terminal and waiting states. The model's statement that it is finished is not a stop condition.
+
+The runtime must stop or yield when one of these conditions occurs:
+
+- Required acceptance conditions are independently verified.
+- The task is blocked on a human decision, permission or missing input.
+- The iteration, tool-call, time, token or cost budget is exhausted.
+- A non-retryable error occurs, or the retry policy is exhausted.
+- The task is cancelled or its authorization becomes invalid.
+- The available evidence is inconclusive and another attempt is not authorized.
+
+A human wait is a durable workflow state, not an invitation to keep generating or polling indefinitely:
+
+1. Persist the run checkpoint and append a structured `approval_requested` or `input_required` event.
+2. Record the exact action or decision requested, its target, risk class, task/run references and payload hash. Do not expose secrets in the notification.
+3. Transition the existing task/run through its canonical waiting state and notify the operator through a configured channel.
+4. Release execution resources while waiting; do not burn model tokens or retry the same blocked action.
+5. Resume only after a valid response or action-bound approval is received. If the task, target, payload, permissions or policy changed, require a new authorization and re-verification.
+6. Record the response, resume event and subsequent verification in the same trace lineage.
+
+Notifications are delivery mechanisms, not authorization. A notification click or acknowledgement must not itself approve a consequential action. Use the existing Engineering OS approval and Hub run/checkpoint contracts; do not create a second inbox or notification database.
+
+The existing `loop-harness` skill remains the file-based fresh-context workflow. This section specifies the runtime behavior needed when a long-running loop is paused for a human, including a coding agent waiting for tool permission.
+
 ## 6. Tool registry and execution security
 
 Every exposed tool needs a stable identifier, version, JSON input schema, output schema, risk class, required capability, authorization rule, timeout, idempotency behavior, audit policy and deterministic executor.
@@ -395,6 +421,37 @@ Do not start SI2–SI5 until the required Hub H0 execution/isolation gates and e
 - [ ] Model routing changes are shadow-tested; training/RL remains a separate approved pipeline.
 - [ ] Promotion, canary, rollback and rejection reasons are recorded and reproducible.
 - [ ] The pilot demonstrates measurable improvement in verified outcomes without unacceptable cost, latency, rework or safety regression.
+
+### 10.4 Memory classes and retrieval routing
+
+Use the four memory classes as distinct data lifecycles, not as four interchangeable stores:
+
+| Memory class | Meaning | Canonical representation | Default lifetime / handling |
+|---|---|---|---|
+| Working | Context required for the current model turn or attempt | Bounded context package and current conversation state | Ephemeral; reconstruct from authorized task, event and knowledge references |
+| Procedural | How an agent is expected to behave or perform a task | Versioned instructions, skills, workflows and policies | Durable only through reviewed, versioned promotion |
+| Semantic | Stable facts, decisions, domain knowledge and validated lessons | Governed Brain knowledge items and reviewed wiki projections | Durable, source-backed, scoped and freshness-managed |
+| Episodic | What happened, when, to which task/entity, and with what outcome | Append-only, timestamped run/task/tool/human events in the owning runtime or source archive | Retained under the source system's privacy and retention policy; retrieved on demand |
+
+Do not copy raw episodic history into semantic memory. Consolidation is a separate, governed projection:
+
+1. Select an authorized cohort or time window from the canonical event/archive source.
+2. Deduplicate and group events using stable source IDs, timestamps, entity/task references and outcome labels.
+3. Generate candidate facts or lessons with source links, confidence, scope, freshness and contradiction references.
+4. Evaluate the candidate against the existing Brain record and relevant retrieval fixtures.
+5. Promote only through the existing review and trust lifecycle; preserve the original events as the evidence source.
+
+Batch size and consolidation cadence must be chosen from measured event volume, retrieval quality, latency, cost and freshness requirements. A transcript's illustrative threshold (for example, every 2,000 conversations) is not a universal default. A cheaper summarization model may be evaluated for this offline task, but model choice must be measured and cannot weaken privacy, provenance or review gates.
+
+Route retrieval according to the question:
+
+- **Exact identity, chronology or recent history:** use authorized structured filters/SQL against the authoritative event source (for example, the latest events for one task or customer).
+- **Thematic or conceptual question:** use scoped lexical/semantic retrieval over approved text, then open the original event/source records before making consequential claims.
+- **Combined question:** apply structured scope/time/entity filters first, then semantic retrieval and bounded reranking within that authorized candidate set.
+
+For example, “show the last ten events for this task” is a structured chronological query. “Find recurring unresolved complaints and compare their outcomes” needs structured cohort filters plus semantic retrieval over the relevant text. Do not retrieve an entire event history into model context when a bounded query can answer the question.
+
+Authorization must be applied before SQL, lexical, vector, graph or reranking operations. Retrieval results must retain stable source/event IDs, timestamps, scope, trust state and snapshot/configuration versions. Summaries are navigation aids, not substitutes for source evidence. Reuse the Second Brain retrieval contract and existing event/archive owners; do not add another memory database or ingestion pipeline.
 
 ## 11. Provider-neutral integration
 
