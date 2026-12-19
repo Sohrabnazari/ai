@@ -215,9 +215,6 @@ A verification result should be one of:
 
 Never map missing evidence or a tool-call success to `verified`.
 
-
-
-
 ## 8. Recovery, retries and failure semantics
 
 Recovery is a policy-controlled operation, not a model improvisation loop.
