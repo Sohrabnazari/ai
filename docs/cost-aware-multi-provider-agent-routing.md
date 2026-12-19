@@ -488,3 +488,23 @@ The profile is accepted for rollout only when:
 - merge, release, deployment and other consequential actions remain human-approved.
 
 **Status:** selected policy and implementation plan only. No LiteLLM service, API key, provider adapter, live model call, benchmark, local configuration, subscription setting or deployment has been changed by this document.
+
+
+### 15.8 Hermes Agent as the optional execution runtime
+
+Use the already-defined Hermes integration contract in `packs/multi-agent-orchestration/hermes-runtime-integration.md`; do not create a second Hermes adapter specification or make Hermes a control plane.
+
+- Hermes is an optional agent runtime for parent/child execution, delegated tasks, tools, sessions and runtime-local skills/memory.
+- Engineering OS remains authoritative for task graph, dependencies, owner files, approvals and evidence state.
+- AI Coding Hub remains authoritative for provider/model selection, API budget reservation, run records, concurrency admission, workspace assignment, cancellation and audit.
+- LiteLLM is the API model gateway. Hermes connects as a named custom provider using a LiteLLM virtual key and the `/v1/chat/completions` transport. Keep the LiteLLM key in Hermes' private `~/.hermes/.env`, never in repository config or task prompts. Use a model alias explicitly allowed by that key.
+- This Hermes-to-LiteLLM connection uses separately billed API credentials. It does not consume Claude Code subscription quota. Claude Code remains a separate supported subscription execution lane; do not assume its subscription credentials can be passed through Hermes or LiteLLM.
+- Require a tool-calling-capable model and test tool calls, streaming, structured output, cancellation, timeout, usage reporting and child attribution against the pinned versions before coding tasks.
+- Hermes built-in children inherit parent tools/credentials and the default delegation route is batch-wide. Keep delegation depth at 1, use the minimum parent toolset, and use an optional routing plugin or separate parent/profile only after review if child-specific model routes are required.
+- Hub-owned task worktrees are mandatory. Hermes-local worktree isolation is supplementary only; never trust a configuration flag as proof of isolation.
+- Hermes memory and self-created skills are runtime-local candidate knowledge. Global Brain / Project Brain remain canonical. Any promotion requires provenance, secret/data sanitization, evaluation, regression checks and human approval.
+- Disable public messaging gateways, cron, autonomous PR/push/merge/deploy, and broad external side effects for the initial coding pilot.
+
+The first integration slice is: Hub admits a bounded task and reserves budget → Hub provisions a task worktree → Hermes adapter starts a parent session against an allowlisted LiteLLM model alias → Hermes delegates at most two bounded children → Hub collects normalized events/artifacts → independent Hub reviewer and deterministic verifier inspect the diff → Engineering OS records evidence → human approval controls publication.
+
+**Current evidence:** the Hermes runtime contract is already merged (PR #22); the benchmark harness includes a Hermes parent/child configuration (PR #73). The adoption roadmap still reports upstream runtime validation pending and controlled pilot/go-no-go work planned. The LiteLLM documentation now provides a direct Hermes virtual-key setup guide, but that is compatibility documentation, not evidence that this platform's adapter, worker isolation or budget enforcement has been tested. Complete H0 and the multi-agent benchmark/pilot gates before production adoption.
