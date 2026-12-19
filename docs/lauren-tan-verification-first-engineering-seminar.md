@@ -1920,3 +1920,169 @@ Every proposed cleanup needs evidence, scope, owner, risk, acceptance criteria, 
 - The reported ban on comments is a local policy and must not be copied as a universal standard.
 - Formal verification is optional and risk-driven; the transcript itself describes it as an evolving practice rather than a universal requirement.
 
+
+
+---
+
+## 8. Part V — Pstack: reusable engineering principles, playbooks and skills
+
+This section covers the separate Pstack walkthrough included in the user's supplied subtitles. It distinguishes the video's host commentary from Lauren Tan's engineering talk above.
+
+### 8.1 Source and current upstream identity
+
+The walkthrough describes Pstack as a layered engineering system:
+
+1. **Principles** — durable engineering judgments and constraints.
+2. **Playbooks** — task-specific operating procedures that select and sequence work.
+3. **Skills and subagents** — reusable capabilities invoked by a playbook or directly.
+
+The authoritative upstream is [Cursor's official plugins repository, `pstack/`](https://github.com/cursor/plugins/tree/main/pstack), authored by Lauren Tan. The Cursor marketplace lists it as a verified plugin. At the repository inspection on 2026-12-19, its manifest reported version **0.15.51** and MIT licensing; versions are mutable, so future installers must inspect the current manifest and license rather than pinning this observation as timeless.
+
+Official installation documented upstream:
+
+- Cursor: `/add-plugin pstack`
+- Claude Code: `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`
+- Claude Code command names are namespaced, e.g. `/pstack:poteto-mode`.
+- Run `/setup-pstack` to configure role-to-model choices before using it.
+
+Sources: [official Pstack README](https://github.com/cursor/plugins/blob/main/pstack/README.md), [plugin manifest](https://github.com/cursor/plugins/blob/main/pstack/.cursor-plugin/plugin.json), and [Cursor marketplace listing](https://cursor.com/marketplace/cursor/pstack).
+
+The official README documents Cursor and Claude Code support. It does **not** establish first-party Codex support. Community ports exist, but they are separate projects with their own version drift, modifications, and support status. Do not represent a community port as official upstream support or install one into the generic template without a separate compatibility, security, license and maintenance review.
+
+The first video's host also describes a personal skill manager named **Molten Base** and a CLI/skill that routes text, image, video and voice generation through OpenRouter. These are the host's own projects/examples, not components of Lauren's official Pstack distribution. The subtitles do not provide a verifiable Molten Base repository or implementation contract. Do not add either as a dependency or create a second model gateway: this repository already has provider/model routing ownership. Treat multimodal generation as a separate optional media capability.
+
+### 8.2 What the current upstream contains
+
+The upstream README inspected for this analysis documents:
+
+- **22 playbooks**, selected through `/poteto-mode`.
+- **24 named principles**, organized around core design, architecture, verification, delegation and meta-level enforcement.
+- **60 skills** in the current plugin listing, including the main router, task skills, principle skills and specialized verification skills.
+- Two subagent types: `poteto-agent` for delegated implementation work and `comment-sicko` for a read-only comment/workaround review.
+- A Cursor-specific dormant automation pack and integrations with Cursor-only features. Those are not portable merely because the Markdown skill files are portable.
+
+The 22 playbooks cover investigation, bug fixing, performance work, metric hill-climbing, runtime and trace forensics, feature development, refactoring, prototyping, visual parity, skill authoring, skill evaluation, PR babysitting, shipping, autonomous runs, full/stack autopilot, session pickup, safe pause, multi-phase work, worktree cleanup and PR creation.
+
+The directly relevant skills from the supplied walkthrough include:
+
+| Pstack capability | Purpose | Engineering interpretation |
+|---|---|---|
+| `poteto-mode` | Main task router | Route a request to one task playbook and sequence the needed skills. |
+| `figure-it-out` | No matching playbook | Build a bounded, auditable procedure from the task constraints. |
+| `arena` | Competing solutions to the same problem | Compare independent candidate designs/implementations, then selectively graft evidence-backed improvements. |
+| `swarm` | Different workers on different slices | Parallelize disjoint work with explicit ownership and one aggregated report. |
+| `tdd` | Test-first implementation | Write a failing behavioral test, then implement the smallest fix. |
+| `why` | Recover design rationale | Trace decisions through PRs, commits, issues and other authorized records; distinguish evidence from inference. |
+| `recall` | Resume prior work | Reconstruct a concise current-state brief from authorized chat and project records. |
+| `interrogate` | Adversarial multi-model review | Ask independent reviewers to challenge the same change; retain only reproducible findings. |
+| `create-verification-skill` | Build a project-specific verification driver and feature map | Give agents a reusable way to run the real product and collect evidence. |
+| `maintain-verification-skill` | Keep that driver and feature map current | Detect drift between verification knowledge and the evolving application. |
+| `show-me-your-work` | Decision trail | Record consequential decisions and evidence in a reviewable artifact. |
+| `bro` | Plain-language restatement | Reduce cognitive load when a technical status report is too dense. |
+| `unslop` / `no-comments` | Remove low-value writing or comments | Review for unnecessary text and workaround rationalization; do not apply blanket comment bans. |
+| `architect` / `prototype` | Settle module/API shape or empirical design questions | Establish types, boundaries and cheap experimental evidence before committing to an implementation. |
+
+The full current skill and principle lists are maintained upstream and may change. The repository should link to that inventory rather than copying all upstream skill text into a second, stale fork.
+
+### 8.3 Principles worth adopting — with repository-specific safeguards
+
+The following Pstack principles strongly align with the existing engineering core:
+
+- **Laziness protocol / subtract before adding:** prefer deleting complexity and the smallest complete change.
+- **Foundational thinking / model the domain:** choose data structures, types and ownership before layering behavior.
+- **Redesign from first principles:** when a foundational requirement changes, reconsider the shape instead of bolting on another workaround.
+- **Attack the premise:** after repeated failed fixes, test the shared assumption before another patch.
+- **Minimize reader load:** reduce unnecessary abstractions, hidden state and indirection.
+- **Exhaust the design space:** prototype materially different options when an empirical comparison can settle the choice.
+- **Build the lever:** turn repeated manual work into a reusable script, codemod, generator or verifier.
+- **Boundary discipline / type-system discipline:** validate at boundaries and encode invariants in types and architecture.
+- **Idempotency:** retries and partial runs should converge safely.
+- **Prove it works / fix root causes:** verify the actual artifact and correct the earliest causal defect.
+- **Sequence verifiable units:** make each migration or phase end in a checkable state.
+- **Test behavior, not implementation:** tests should protect observable outcomes.
+- **Explain the number:** validate benchmark methodology before acting on a reported metric.
+- **Guard the context window:** delegate bounded slices and return concise summaries rather than flooding the lead with raw output.
+- **Never block the human:** continue reversible work where authorized, but stop for irreversible or consequential decisions.
+- **Encode lessons in structure:** use types, lint, architecture checks and tests before adding another prose rule.
+
+These are principles to evaluate and incorporate into the canonical engineering standards, not a reason to duplicate all 24 upstream principle files. Existing `core/instructions/engineering-principles.md`, `core/workflows/verification.md`, `skills/prompt-contract`, `skills/review-loop` and the task/evidence contracts remain authoritative.
+
+**Important reconciliation:** Pstack's author says she personally does not believe in planning as a default and prefers code as the best specification. This is a personal workflow preference, not a universal engineering rule. This repository's design-before-implementation mission remains in force. Use the lightest useful design artifact: repository inspection, explicit acceptance criteria, a short architecture decision or a throwaway prototype. Avoid speculative plans that are not tested against the real codebase, but do not skip design for consequential or ambiguous work.
+
+Similarly, the upstream `no-comments` workflow and the talk's reported comment restrictions are not a universal instruction to ban comments. Keep comments that explain non-obvious invariants, safety constraints, external behavior or reasoning that cannot be expressed clearly in code. Remove stale narration and comments used to excuse workarounds. Prefer enforceable architecture over comments when possible.
+
+### 8.4 Crosswalk: reuse existing Brain/AI capabilities instead of importing a duplicate stack
+
+| Pstack concept | Existing repository owner/capability | Adoption decision |
+|---|---|---|
+| Main router and task selection | Engineering OS task lifecycle; `skills/agent-software-factory`; `skills/prompt-contract`; AI Coding Hub orchestration | Reuse. Do not add another orchestrator or task ledger. Evaluate a thin Pstack-inspired routing skill only if a measured routing gap remains. |
+| Investigation / `why` | Git history, PR/issue records, ADRs, repository search and read-only investigation workflows | Document a source-backed rationale workflow where needed; do not invent a second decision database. |
+| `recall` | Brain context, conversation archive, Codex context handoff and existing project-state artifacts | Reuse existing memory/context sources; produce a bounded, timestamped handoff, not another memory store. |
+| `arena` | `skills/decision-consensus` and `skills/multi-agent-evaluation` | Reuse for high-impact design choices. Add best-of-N implementation only when isolated candidates and objective selection criteria justify the cost. |
+| `swarm` | `skills/review-loop`, worktree ownership/concurrency policies, Hub worker runtime | Reuse. Enforce one writer per file, disjoint task scopes, dependency ordering, bounded concurrency and integration ownership. |
+| `tdd` | `core/workflows/verification.md`, language-specific engineering skills and Review Loop | Reuse. Test-first is task-appropriate, not a mandate to fabricate tests before understanding a defect or a legacy test seam. |
+| `interrogate` | `skills/review-loop`, `skills/multi-agent-evaluation`, security/review roles | Reuse. Independent review must be read-only and bound to the exact commit; models are reviewers, not authorities. |
+| Create/maintain verification skill | Existing evidence contract, browser/E2E tooling, `skills/review-loop`, `skills/performance-engineering`, product-specific test harnesses | Documented pattern; a reusable project-local verification skill/feature-map generator remains a candidate gap. Do not claim it exists as a general runtime. |
+| `show-me-your-work` | Structured task, decision, execution and evidence contracts | Reuse canonical run/task records. Avoid a parallel TSV ledger if the system already records the same events. |
+| `unslop`, `no-comments` | Engineering principles, technical writing and code review | Adopt selective cleanup guidance; no global style or comment ban. |
+| Model role mapping / `setup-pstack` | Provider capability registry, Agent Router, account/usage/capacity policies | Reuse provider-neutral routing. Do not copy upstream model IDs or default model assignments into shared templates. |
+| Pstack Cursor automation | Existing AI Coding Hub, Engineering OS event intake and autonomy policies | Cursor-specific only; no new scheduler, webhook automation or autonomous merge permission. |
+
+### 8.5 Language and framework support
+
+Pstack is primarily a workflow/principles layer, not a complete language engineering catalog. Its upstream README currently includes a dedicated `typescript-best-practices` skill and says `create-verification-skill` can create a project-local verification workflow for any language or platform. That does not mean every Pstack workflow has equal language-specific depth.
+
+The reusable template already has a broader language/platform layer. The inspected canonical assets include:
+
+- `skills/technology-stack-discovery` — detect actual languages, frameworks, versions, package managers, build/test tooling and evidence state before choosing skills.
+- `skills/polyglot-application-engineering` — Go, PHP, JavaScript/TypeScript, Laravel, Yii2, Phalcon, React/Next.js, AngularJS, RabbitMQ, concurrency, distributed systems, Docker, DevOps and ProcessMaker.
+- Dedicated skills: `python-engineering`, `java-engineering`, `csharp-engineering`, `react-frontend-engineering`, `backend-stack-engineering`, `devops-engineering` and `data-ml-engineering`, plus framework/platform-specific skills in `registry/skills.json`.
+- The polyglot capability matrix already gives repository evidence and candidate verification commands for each listed technology.
+
+**Decision:** do not add a Pstack-specific language pack. Compose the Pstack principles with the existing language skill selected by technology discovery. The language skill owns syntax, runtime, framework idioms, toolchain and language-specific tests; the shared Pstack-inspired layer owns task routing, small-change discipline, evidence, root-cause analysis and independent review.
+
+For every new language/framework skill proposed later, require: evidence-based detection, exact supported runtime/version scope, official versioned documentation, formatter/linter/type-check/test/build commands, security and concurrency concerns, positive/negative fixtures where custom rules are added, and an explicit `not_configured` state when a tool is absent. Never infer language support from a generic skill title or from the fact that an agent can emit syntax.
+
+### 8.6 Installation and portability decision
+
+**Do not install Pstack globally or copy all of its skills into every target project as part of this PR.** This is a public template change, and the user has not authorized a local IDE/plugin installation or selected a specific target environment.
+
+Recommended adoption path:
+
+1. Keep official Pstack as an optional external plugin for personal use in Cursor or Claude Code, installed using the current upstream instructions after reviewing the version and permissions.
+2. Use the repository's existing portable skills and provider adapters for the generic template.
+3. If a Pstack workflow proves valuable outside Cursor/Claude Code, evaluate the exact community port or independently implement a provider-neutral equivalent. Record upstream commit, license, changed files, unsupported features and tests. Do not silently mix community-specific behavior into the canonical skill registry.
+4. Do not install Pstack's Cursor-only automation pack, Cloud Agent behavior, or any auto-merge path into the generic template by default.
+5. Keep provider/model configuration user-local or account-specific. Do not commit model preferences, API keys, transcripts or personal Brain data.
+
+### 8.7 Implementation plan for future agents
+
+The following is a proposed backlog, not completed runtime work.
+
+| Phase | Deliverable | Acceptance criteria |
+|---|---|---|
+| P0 — capability mapping | Maintain the Pstack-to-template crosswalk and upstream version/source record | Every adopted concept has one canonical owner; no duplicate skill, model router, task store or evidence ledger. |
+| P1 — portable task router evaluation | Evaluate whether a thin router improves selection among existing skills | Representative task set covers investigation, bug, feature, refactor, performance, prototype and multi-phase work; routing accuracy and token overhead are measured against the current workflow. |
+| P2 — project verification driver | Specify a reusable project-local verification CLI plus feature map | Driver runs reproducibly from a clean checkout, exposes documented commands, emits structured evidence, and fails closed on missing prerequisites. Feature map names real user-visible flows and points to stable routes/test entry points. |
+| P3 — verifier maintenance | Add drift detection for the feature map and verification scripts | A representative product change produces a detectable stale-map signal; update requires a live pass and evidence tied to the current commit. |
+| P4 — correction-to-constraint | Capture recurring agent/review failures and classify the highest effective enforcement layer | Each accepted correction is mapped to architecture/types, static analysis, tests, skills/rules or human review; custom checks have passing and failing fixtures and are wired into CI. |
+| P5 — controlled parallelism | Evaluate arena/swarm patterns with existing worktree and Hub contracts | File ownership is disjoint, task dependencies explicit, concurrency budget enforced outside prompts, candidate selection evidence-based, and integration independently verified. |
+| P6 — skill evaluation | Evaluate any new/modified routing or workflow skill | Blinded representative eval set, baseline, false-positive/negative analysis, context/token cost, model/runtime version and regression gate are recorded. |
+| P7 — optional plugin pilot | User-approved Pstack personal plugin pilot | Disposable project, least-privilege review, pinned version, generated config diff, update/rollback path, and provider-specific compatibility evidence. No automatic production action. |
+
+### 8.8 Risks and guardrails
+
+- **Context/token cost:** a large always-loaded skill stack can reduce available context and increase cost. Route to the smallest relevant subset; prefer deterministic scripts and checks for repeatable operations.
+- **Parallel conflicts:** arena and swarm are different patterns. Arena creates competing candidates for one problem; swarm divides independent work. Do not conflate them or let multiple workers write the same files.
+- **Model disagreement:** consensus is not proof. Require executable checks and independent evidence; preserve dissent and uncertainty.
+- **Skill drift:** pin and record upstream source versions for evaluated copies; re-run skill evaluations after model, runtime or prompt changes.
+- **Verification drift:** a green verifier can be stale or target the wrong feature. Test the verifier itself and maintain the feature map.
+- **Autonomy escalation:** unattended execution, external event triggers, PR publication, merge, release and deployment remain separate permission levels. Human approval remains mandatory for consequential operations.
+- **Privacy:** do not ingest private agent transcripts, Slack threads, Sentry data or customer records into a public template. Use authorized connectors and sanitized evidence in project-local environments.
+- **Over-generalization:** examples such as banning `useEffect`, comments or planning are local opinions/policies, not universal defaults.
+
+### 8.9 What this adds to the repository
+
+This section extends the existing Lauren Tan analysis with the separate Pstack walkthrough, records official upstream identity and portability, maps the notable skills/principles to current repository owners, and identifies the one meaningful future gap: a reusable, tested project verification driver with a maintained feature map.
+
+It intentionally does **not** add a duplicate Pstack skill tree, new language pack, new model gateway, global plugin install, Molten Base dependency, new orchestration service, or autonomous merge capability.
