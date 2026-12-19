@@ -1,9 +1,9 @@
-# Lauren Tan (Potato): Trust, Codebase Quality, and Verification for Agentic Engineering
+# Lauren Tan (Potato): Trust, Verification, and Scaling Agentic Engineering
 
-**Document type:** source-grounded seminar notes, followed by a clearly separated application analysis  
-**Primary source:** the complete subtitle transcript supplied by the user in `Pasted text(8).txt` (469 transcript lines)  
-**Speaker identification in the transcript:** Lauren Tan, also known as Potato; she says she works on Grokbot at SpaceX (the transcript renders the affiliation as “SpaceX SI”)  
-**Source limitation:** no original video URL, event name, recording date, slides, or independent recording metadata were supplied. This document follows the supplied subtitles. It does not claim that speech-to-text spellings of product, team, framework, or project names have been independently corrected.
+**Document type:** source-grounded notes across one seminar and two interviews, followed by a clearly separated repository application analysis  
+**Primary sources:** three complete subtitle transcripts supplied by the user: `Pasted text(8).txt` (seminar, 469 lines), `Pasted text(9).txt` (Syntax interview, 860 lines), and `Pasted text(10).txt` (additional podcast interview, 1,706 lines)  
+**Speaker identification:** Lauren Tan, also known as Potato. The transcripts describe her work at Cursor / SpaceX AI and on the products rendered with varying spellings such as Grokbot, Graphbot, and Grabbot.  
+**Source limitation:** no original video URLs, reliable show/event metadata, recording dates, or independent recording metadata were supplied. This document follows the supplied subtitles. It does not claim that speech-to-text spellings of product, team, framework, or project names have been independently corrected.
 
 ## 1. Executive summary — what Lauren actually argues
 
