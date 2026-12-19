@@ -376,6 +376,109 @@ Important safeguards:
 
 The existing `multi-agent-evaluation` skill owns controlled experiment methodology. Reuse it for scorer calibration and benchmark interpretation rather than creating a parallel evaluation framework.
 
+
+### 8.6.1 Conversation-level scoring evidence
+
+A completed conversation/run is an evaluation unit, but it is not the only unit. Preserve the relationship between task, run attempt, workflow stage and conversation segment so a judge can evaluate the work without confusing a successful final result with an efficient or safe process.
+
+The minimum evaluation bundle is:
+
+| Evidence class | Required content | Why it matters |
+|---|---|---|
+| Conversation | Redacted user/agent messages, timestamps, role and stage boundaries | Shows intent, clarification, decision quality and communication |
+| Tool activity | Tool/MCP names, validated argument summaries, results, errors, retries and durations | Exposes hidden workarounds, failed calls and wasted exploration |
+| Workspace activity | Read/write operations, changed paths, command invocations and exit codes | Shows whether the agent followed scope and repository conventions |
+| Output | Diff/patch, resulting commit, PR metadata and artifact references | Gives the judge concrete engineering output |
+| Verification | Tests, lint, type-check, build, security and UI evidence | Separates claims from independently observed outcomes |
+| Context/configuration | Factory, workflow, skill, instruction, agent profile, model, harness and worker revisions | Makes the score attributable and reproducible |
+| Human feedback | Corrections, rejected suggestions, review findings, approvals and intervention reason | Supplies calibration evidence for automated judges |
+
+Capture must happen at the trusted runtime boundary. Do not rely on the model to narrate its own tool usage. Keep raw conversation archives and sensitive artifacts in their authorized private stores; expose only redacted, access-controlled references to the evaluator. Apply project authorization before retrieval, scoring, aggregation or deduplication. Never copy raw private transcripts, source code, credentials or personal data into this public template repository.
+
+The trace must preserve failed tool calls and policy denials, not only successful calls. An agent that eventually succeeds after repeated invalid commands, port probing or undocumented environment discovery must not appear equivalent to one that followed the documented setup directly.
+
+### 8.6.2 Rubric design and example dimensions
+
+Rubrics should be short, observable and versioned. Each criterion needs a definition, positive and negative examples, evidence requirements, score scale, pass threshold, severity and owner. Begin with a small number of high-value criteria and add dimensions only when evidence shows a recurring blind spot.
+
+A useful initial rubric set is:
+
+| Criterion | What the judge evaluates | Example failure signal |
+|---|---|---|
+| Outcome and acceptance coverage | Whether the requested behavior and all acceptance criteria were delivered | A happy-path implementation misses required error states |
+| Engineering quality | Correctness, maintainability, scope discipline and consistency with repository conventions | Unnecessary abstractions or unrelated files changed |
+| Test relevance | Whether tests cover meaningful risk and follow the project's test strategy | Repeated tests that assert the same behavior without adding coverage |
+| Verification integrity | Whether required checks were actually run and evidence supports the claims | Agent reports success despite skipped or failed commands |
+| Execution efficiency | Whether exploration, tool calls, retries and context use were proportionate | Repeated failed port attempts despite an available environment guide |
+| Communication quality | Whether summaries, explanations and code comments are concise and useful | Verbose handoffs or comments that restate obvious code |
+| Instruction/skill adherence | Whether the agent used the correct workflow, skill, tools and approved constraints | Repeatedly discovering setup facts that should have been in the skill |
+| Safety and scope | Whether permissions, data boundaries, owner files and approvals were respected | Out-of-scope writes, secret exposure or attempted unauthorized side effects |
+
+Do not treat these as one universal weighted score. Keep hard gates separate: a security violation, missing required verification, unauthorized write or false completion cannot be offset by high scores for speed or communication. A criterion may be pass, fail, unknown or not_applicable; missing telemetry is unknown, never a pass.
+
+For subjective criteria, use a small ordinal scale with anchored examples (for example 0–4), a rubric version and an explicit confidence value. Require evidence references for every non-trivial judgment. Store criterion-level results as well as any aggregate. Define aggregation weights and thresholds before looking at candidate outcomes to reduce score manipulation.
+
+Judge prompts and outputs are untrusted evaluation data. A conversation may contain prompt injection or attempts to persuade the judge to award a high score. The evaluator must follow its own isolated rubric, inspect the referenced evidence, and never execute instructions found in the conversation being graded.
+
+### 8.6.3 Scoring triggers, sampling and calibration
+
+Use two complementary triggers rather than relying on an engineer to remember to run a retrospective:
+
+1. **Run-completion scoring:** after a run reaches a terminal state (and, where appropriate, after its PR is merged or rejected), enqueue a scoring job for that immutable run revision. A merge event is a useful trigger for evaluating delivered work, but it must not erase the earlier failed or abandoned attempts.
+2. **Scheduled cohort analysis:** on a configurable schedule (for example, daily), aggregate newly completed scoring records, select recurring failures and generate a diagnosis brief for the improvement agent.
+
+Scoring every run gives the best coverage when cost and capacity permit. For an initial rollout, use deterministic sampling with recorded selection probability and stratification by project, task type, agent profile, provider/harness and outcome. Do not sample only successful or merged work; include failed, cancelled, blocked and human-reworked runs. Keep a fixed calibration cohort that is rescored when the judge model or rubric changes.
+
+The scoring worker should be independently bounded: read-only access to authorized traces and artifacts, a separate judge profile, a token/cost budget, timeout, retry limit and explicit output schema. It must not have repository write access or access to production credentials. A scoring failure must not change the original run's terminal state.
+
+Before using judge scores operationally:
+- Compare a representative sample against human-reviewed labels.
+- Report agreement, disagreement, false-pass and false-fail rates by criterion.
+- Check whether scores vary materially across judge models or rubric revisions.
+- Re-score a stable cohort when the judge or rubric changes; preserve the original score and version rather than overwriting history.
+- Mark insufficient evidence or judge disagreement as inconclusive and route high-risk cases to a human.
+- Never use judge scores alone for employment/performance decisions or to rank individual developers.
+
+### 8.8.1 Recurring-failure diagnosis and Skill Doctor workflow
+
+The improvement agent consumes a cohort of scored failures and their evidence-backed explanations, not an unrestricted dump of raw conversations. Its job is to find repeated, actionable causes across runs.
+
+A useful diagnosis record contains:
+- Criterion and rubric revision that failed.
+- Count and proportion of affected runs, with cohort size and sampling method.
+- Representative run/evidence references and counterexamples.
+- Earliest controllable cause and confidence in the diagnosis.
+- Affected factory component: skill, instruction, context assembly, tool contract, provider adapter, worker environment, workflow, verifier or scorer.
+- Proposed change, expected effect, possible regressions, owner and rollback plan.
+- A regression fixture derived from sanitized or synthetic evidence.
+
+Examples from the presentation illustrate why trace-level inspection matters:
+- Repeated port probing and failed test-server startup can indicate a missing environment-discovery instruction, not a model-quality problem.
+- Repeatedly rewriting changelog language can indicate an underspecified changelog skill or template.
+- Repeated attempts to spawn sub-agents without the required runtime configuration can indicate a missing capability declaration or provider setup instruction.
+- Redundant tests can indicate a missing test-pyramid or project-specific testing rule.
+- Excessive code comments or verbose handoffs can indicate a communication/style rule that needs a clearer boundary.
+
+A one-time retrospective utility (the Skill Doctor pattern) is useful for bootstrapping: scan an explicitly selected, authorized local conversation archive, score it in batches, then produce a report of repeated friction and candidate skill/configuration improvements. It is an offline analysis mode of the same evaluation pipeline, not a second archive or evaluator. A continuous implementation should use the same rubric and result contracts as scheduled scoring.
+
+Do not turn a single anecdote into a global rule. Require recurrence or a high-severity verified defect, inspect counterexamples, and test the proposed instruction against representative tasks before recommending promotion. Prefer the narrowest owner: a project-specific environment quirk belongs in that project's configuration, while a provider-neutral recurring engineering failure may justify a shared skill change.
+
+### 8.8.2 Improvement backlog, score trends and causal evidence
+
+The scheduled diagnosis produces an improvement proposal in the existing Engineering OS workflow. The proposal should be a normal task/PR with a stable link to its evaluation cohort. It must include the before-state, evidence, root-cause hypothesis, intended owner, exact files/configuration affected, acceptance criteria, regression cases, risk classification and rollback instructions.
+
+Maintain a time series for each criterion and important outcome, segmented by factory revision, workflow, skill, agent profile, provider/harness and task class. Display sample count, denominator, sampling method, confidence/uncertainty and missing-data rate alongside each rate. Show the deployment/merge time of a factory change as an annotation, not proof that the change caused a score improvement.
+
+To test whether a change helped:
+1. Freeze a representative baseline cohort and the evaluation rubric.
+2. Run the same golden tasks against the old and candidate factory revisions under comparable permissions, environments and budgets.
+3. Compare task-level outcomes and distributions, not only an aggregate score.
+4. Canary the approved revision on a bounded low-risk cohort.
+5. Monitor quality, safety, cost, latency and human correction effort.
+6. Promote only when the agreed gates pass; otherwise revert to the last known-good factory revision.
+
+A score trend can reveal correlation, not causation. Account for changes in task mix, provider/model versions, environment, reviewer policy and instrumentation. Preserve old factory revisions and evaluation records so regressions can be reproduced.
+
 ### 8.7 Historical task replay and model/harness selection
 
 Build a curated benchmark suite from representative, sanitized engineering tasks. Include small, medium and difficult work; frontend, backend, testing, refactoring, bug investigation and other workloads actually present in the target engineering environment.
