@@ -461,6 +461,18 @@ Examples from the presentation illustrate why trace-level inspection matters:
 
 A one-time retrospective utility (the Skill Doctor pattern) is useful for bootstrapping: scan an explicitly selected, authorized local conversation archive, score it in batches, then produce a report of repeated friction and candidate skill/configuration improvements. It is an offline analysis mode of the same evaluation pipeline, not a second archive or evaluator. A continuous implementation should use the same rubric and result contracts as scheduled scoring.
 
+#### Optional local pilot: Warp Skill Doctor
+
+Warp publishes an installable Skill Doctor at [warp.dev/skill-doctor](https://www.warp.dev/skill-doctor), with source in [warpdotdev/common-skills](https://github.com/warpdotdev/common-skills/tree/main/.agents/skills/skill-doctor). Its upstream repository is MIT-licensed. The published workflow collects local Claude Code/Codex/Warp conversations, scores efficiency, code quality, procedure compliance and verbosity, then renders a local report with proposed skill diffs. The collector writes an inventory and condensed transcripts to a report directory; it does not need to be added as a runtime dependency of this factory architecture.
+
+For a cautious, repository-scoped pilot after reviewing the upstream source and license:
+
+```bash
+npx skills add https://github.com/warpdotdev/common-skills --skill skill-doctor
+```
+
+Start a new agent session, invoke `/skill-doctor`, and select only the current repository. Do not select all conversations or global skills for the first run. Review the collector, supported-harness list and report contents before execution; keep the report local, inspect every proposed diff, and never apply changes automatically. The tool reads sensitive local session history, so do not run it in a shared or untrusted environment. Its judge scores are heuristic evidence, not an engineering quality gate. This repository does not vendor the upstream skill or install it into a developer machine automatically.
+
 Do not turn a single anecdote into a global rule. Require recurrence or a high-severity verified defect, inspect counterexamples, and test the proposed instruction against representative tasks before recommending promotion. Prefer the narrowest owner: a project-specific environment quirk belongs in that project's configuration, while a provider-neutral recurring engineering failure may justify a shared skill change.
 
 ### 8.8.2 Improvement backlog, score trends and causal evidence
