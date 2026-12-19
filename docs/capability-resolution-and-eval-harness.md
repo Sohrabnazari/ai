@@ -276,7 +276,7 @@ If a new evaluator or grader causes regressions, disable that evaluator route an
 
 
 
-### 11. Runtime resource fit and benchmark applicability
+### 12. Runtime resource fit and benchmark applicability
 
 Model selection for repository work must evaluate the complete agent workload, not model-file size or a short standalone coding benchmark. A coding agent repeatedly reads project files, tests, tool output and its own prior work; the effective context can grow far beyond the initial user request.
 
