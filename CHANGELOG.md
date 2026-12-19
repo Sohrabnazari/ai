@@ -1,5 +1,9 @@
 ## Unreleased — governed self-improvement for AI agents
 
+- Clarified the four memory classes (working, procedural, semantic, episodic), structured-versus-semantic retrieval routing, and governed event-to-knowledge consolidation.
+- Added durable human-wait states, action-bound approval/resume behavior, resource release and notification semantics for bounded agent loops.
+
+
 - Extended the canonical agent-harness guide with a four-surface improvement model (memory, skills, code/tools, models), evidence-quality criteria, candidate lifecycle, independent evaluation and rollback gates.
 - Reused existing Brain promotion, skill registry, Agent Intelligence W7/W8/W9, model-routing R30/R32, Engineering OS approval, Hub execution and worker-isolation owners; no parallel memory store, skill registry, evaluator, router or orchestrator was introduced.
 - Clarified that model-weight training and reinforcement learning are separate, explicitly authorized MLOps workstreams—not automatic behavior of a coding-agent harness.
