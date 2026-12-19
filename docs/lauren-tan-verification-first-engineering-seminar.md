@@ -1924,11 +1924,11 @@ Every proposed cleanup needs evidence, scope, owner, risk, acceptance criteria, 
 
 ---
 
-## 8. Part V — Pstack: reusable engineering principles, playbooks and skills
+## 9. Part VI — Pstack: reusable engineering principles, playbooks and skills
 
 This section covers the separate Pstack walkthrough included in the user's supplied subtitles. It distinguishes the video's host commentary from Lauren Tan's engineering talk above.
 
-### 8.1 Source and current upstream identity
+### 9.1 Source and current upstream identity
 
 The walkthrough describes Pstack as a layered engineering system:
 
@@ -1951,7 +1951,7 @@ The official README documents Cursor and Claude Code support. It does **not** es
 
 The first video's host also describes a personal skill manager named **Molten Base** and a CLI/skill that routes text, image, video and voice generation through OpenRouter. These are the host's own projects/examples, not components of Lauren's official Pstack distribution. The subtitles do not provide a verifiable Molten Base repository or implementation contract. Do not add either as a dependency or create a second model gateway: this repository already has provider/model routing ownership. Treat multimodal generation as a separate optional media capability.
 
-### 8.2 What the current upstream contains
+### 9.2 What the current upstream contains
 
 The upstream README inspected for this analysis documents:
 
@@ -1984,7 +1984,7 @@ The directly relevant skills from the supplied walkthrough include:
 
 The full current skill and principle lists are maintained upstream and may change. The repository should link to that inventory rather than copying all upstream skill text into a second, stale fork.
 
-### 8.3 Principles worth adopting — with repository-specific safeguards
+### 9.3 Principles worth adopting — with repository-specific safeguards
 
 The following Pstack principles strongly align with the existing engineering core:
 
@@ -2011,7 +2011,7 @@ These are principles to evaluate and incorporate into the canonical engineering 
 
 Similarly, the upstream `no-comments` workflow and the talk's reported comment restrictions are not a universal instruction to ban comments. Keep comments that explain non-obvious invariants, safety constraints, external behavior or reasoning that cannot be expressed clearly in code. Remove stale narration and comments used to excuse workarounds. Prefer enforceable architecture over comments when possible.
 
-### 8.4 Crosswalk: reuse existing Brain/AI capabilities instead of importing a duplicate stack
+### 9.4 Crosswalk: reuse existing Brain/AI capabilities instead of importing a duplicate stack
 
 | Pstack concept | Existing repository owner/capability | Adoption decision |
 |---|---|---|
@@ -2028,7 +2028,7 @@ Similarly, the upstream `no-comments` workflow and the talk's reported comment r
 | Model role mapping / `setup-pstack` | Provider capability registry, Agent Router, account/usage/capacity policies | Reuse provider-neutral routing. Do not copy upstream model IDs or default model assignments into shared templates. |
 | Pstack Cursor automation | Existing AI Coding Hub, Engineering OS event intake and autonomy policies | Cursor-specific only; no new scheduler, webhook automation or autonomous merge permission. |
 
-### 8.5 Language and framework support
+### 9.5 Language and framework support
 
 Pstack is primarily a workflow/principles layer, not a complete language engineering catalog. Its upstream README currently includes a dedicated `typescript-best-practices` skill and says `create-verification-skill` can create a project-local verification workflow for any language or platform. That does not mean every Pstack workflow has equal language-specific depth.
 
@@ -2043,7 +2043,7 @@ The reusable template already has a broader language/platform layer. The inspect
 
 For every new language/framework skill proposed later, require: evidence-based detection, exact supported runtime/version scope, official versioned documentation, formatter/linter/type-check/test/build commands, security and concurrency concerns, positive/negative fixtures where custom rules are added, and an explicit `not_configured` state when a tool is absent. Never infer language support from a generic skill title or from the fact that an agent can emit syntax.
 
-### 8.6 Installation and portability decision
+### 9.6 Installation and portability decision
 
 **Do not install Pstack globally or copy all of its skills into every target project as part of this PR.** This is a public template change, and the user has not authorized a local IDE/plugin installation or selected a specific target environment.
 
@@ -2055,7 +2055,7 @@ Recommended adoption path:
 4. Do not install Pstack's Cursor-only automation pack, Cloud Agent behavior, or any auto-merge path into the generic template by default.
 5. Keep provider/model configuration user-local or account-specific. Do not commit model preferences, API keys, transcripts or personal Brain data.
 
-### 8.7 Implementation plan for future agents
+### 9.7 Implementation plan for future agents
 
 The following is a proposed backlog, not completed runtime work.
 
@@ -2070,7 +2070,7 @@ The following is a proposed backlog, not completed runtime work.
 | P6 — skill evaluation | Evaluate any new/modified routing or workflow skill | Blinded representative eval set, baseline, false-positive/negative analysis, context/token cost, model/runtime version and regression gate are recorded. |
 | P7 — optional plugin pilot | User-approved Pstack personal plugin pilot | Disposable project, least-privilege review, pinned version, generated config diff, update/rollback path, and provider-specific compatibility evidence. No automatic production action. |
 
-### 8.8 Risks and guardrails
+### 9.8 Risks and guardrails
 
 - **Context/token cost:** a large always-loaded skill stack can reduce available context and increase cost. Route to the smallest relevant subset; prefer deterministic scripts and checks for repeatable operations.
 - **Parallel conflicts:** arena and swarm are different patterns. Arena creates competing candidates for one problem; swarm divides independent work. Do not conflate them or let multiple workers write the same files.
@@ -2081,7 +2081,7 @@ The following is a proposed backlog, not completed runtime work.
 - **Privacy:** do not ingest private agent transcripts, Slack threads, Sentry data or customer records into a public template. Use authorized connectors and sanitized evidence in project-local environments.
 - **Over-generalization:** examples such as banning `useEffect`, comments or planning are local opinions/policies, not universal defaults.
 
-### 8.9 What this adds to the repository
+### 9.9 What this adds to the repository
 
 This section extends the existing Lauren Tan analysis with the separate Pstack walkthrough, records official upstream identity and portability, maps the notable skills/principles to current repository owners, and identifies the one meaningful future gap: a reusable, tested project verification driver with a maintained feature map.
 
