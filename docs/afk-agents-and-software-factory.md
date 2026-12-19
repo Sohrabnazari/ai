@@ -244,3 +244,250 @@ Do not claim productivity gains from a demo. Report sample size, task mix, model
 6. Do not install Sandcastle or other third-party tooling unless a phase requires it and the adapter evaluation justifies it.
 7. Do not merge or deploy without explicit owner authorization.
 8. Report exact commands, test results, runtime limitations and unimplemented phases. Documentation is not implementation; a passing unit test is not proof of production isolation.
+
+
+## 8. Cloud software factory as versioned engineering infrastructure
+
+### 8.1 Source and interpretation
+
+The Warp software-factory presentation describes a progression from engineers interactively prompting agents on personal machines to a centrally governed cloud workflow in which humans submit work and agents perform bounded stages of the software lifecycle.
+
+Its central recommendation is to treat the factory as **infrastructure**, not as a collection of AI teammates or a single vendor product. The factory should be open to multiple models and harnesses, adaptable to existing engineering systems, defined in version control, observable, measurable, and continuously improved from evidence.
+
+The presentation distinguishes two complementary engineering responsibilities:
+
+- **Product engineering:** engineers define valuable customer outcomes, specifications, acceptance criteria and priorities, then deliver product changes through the factory.
+- **Factory engineering:** engineers improve the system that delivers those changes: workflow definitions, agent context, skills, tool permissions, execution environments, model/harness selection, verification and evaluation.
+
+This is an architectural extension to the existing AFK factory pattern above. It does not replace the existing task, workflow, runtime, or ownership contracts.
+
+### 8.2 What the presentation contributes
+
+| Concept | Meaning | Engineering benefit |
+|---|---|---|
+| Cloud factory | Centrally governed workflow where humans and isolated agents collaborate | Consistent execution and lower dependence on each developer's laptop |
+| Factory as code | Versioned definitions of workflows, roles, prompts, skills, tools, runtime, permissions, evaluators and triggers | Reproducibility, review, rollback and controlled experimentation |
+| Open and adaptable | Multiple model providers and agent harnesses behind stable contracts | Avoids vendor lock-in and permits evidence-based replacement |
+| Sovereignty | Control over execution location, data flows, retention, inference and infrastructure | Stronger security, privacy and operational control |
+| Central run history | Store normalized run events, artifacts, configuration versions and outcomes | Auditability and a usable source of improvement data |
+| Online scores | Evaluate completed and active runs against explicit quality rubrics | Detect recurring failure modes instead of relying on anecdotes |
+| Historical replay | Re-run representative real tasks against candidate configurations | Select models and harnesses for the actual codebase and workload |
+| Self-improvement loop | Turn repeated evaluation failures into reviewed factory-definition changes | Systematic improvement without autonomous policy changes |
+| Computer-use verification | Check the product through its real user-facing interface | Evidence that the delivered behavior works, not merely that code compiles |
+
+The presentation's examples and reported model/cost comparisons are illustrative, not portable performance claims. The repository must measure its own tasks, stack, providers, harness versions and cost basis.
+
+### 8.3 Target architecture and ownership
+
+The logical factory stack is:
+
+1. **Access and intake:** existing engineering interfaces such as issue trackers, source-control discussions, chat and approved web/CLI entry points.
+2. **Orchestration:** AI Coding Hub admits work, creates run attempts, schedules workflow stages, selects eligible execution routes, enforces budgets, handles cancellation and records approvals.
+3. **Factory definition:** version-controlled workflow and policy configuration declares stages, role requirements, skills, tools, runtime profiles, verification, scoring, triggers and limits.
+4. **Execution:** the worker/workspace manager provisions isolated workspaces and task worktrees; a selected harness runs the bounded stage.
+5. **Inference:** provider adapters resolve eligible model capabilities. API inference can use the configured LiteLLM gateway; subscription-authenticated execution remains a separate billing and authentication lane.
+6. **Data and observability:** normalized run events, usage, artifacts, verification results, scores and audit records are persisted under their existing owners.
+7. **Evaluation and improvement:** Agent Intelligence evaluation and the existing multi-agent evaluation workflow score runs, build benchmark suites and propose reviewed changes to factory definitions.
+
+Canonical ownership remains:
+
+| Concern | Owner | Factory integration |
+|---|---|---|
+| Reusable factory templates, workflow examples, policies and skills | This repository / Global Brain | Versioned distributable definitions; no private runtime state |
+| Project-specific factory configuration and project context | Project repository / Project Brain | Project-owned overrides, acceptance rules and stack-specific validation |
+| Task lifecycle, dependencies, ownership, approvals and evidence state | Engineering OS | Authoritative task and approval state |
+| Runs, stage orchestration, routing, budgets, triggers, cancellation and audit | AI Coding Hub | Authoritative execution control plane |
+| Agent roles, capability matching, context compilation and evaluation contracts | Agent Intelligence | Provider-neutral agent and evaluation definitions |
+| Worktrees, sandboxing, worker lifecycle and resource limits | Workspace Manager / worker runtime | Enforced isolation outside prompts |
+| Provider and harness execution | Provider adapters / Agent Runtime | Replaceable implementations behind tested contracts |
+| Approved reusable knowledge | Global Brain | Reviewed promotion only; run traces are not automatically canonical knowledge |
+
+Do not create a second task database, run ledger, model router, skill registry, context manager, scheduler, dashboard backend or execution runtime.
+
+The factory definition is configuration and policy, not operational state. A project may pin a reviewed factory release while the Hub records the exact configuration revision used by each run.
+
+### 8.4 Factory definition as code
+
+A factory release must be reviewable, versioned and reproducible. It should declare, directly or through references to canonical registries:
+
+- Factory ID, version, owner, supported project types and compatibility requirements.
+- Workflow stages, dependencies, entry conditions, outputs, failure transitions and terminal states.
+- Agent role/profile requirements and allowed provider/harness capability constraints.
+- Skills, instruction references, context sources and context-budget policies.
+- MCP/tool capabilities, permission scopes, secret references and network policy.
+- Worker image/runtime profile, isolation requirements, resource limits and timeouts.
+- Model-routing policy, fallback eligibility and separate subscription/API billing treatment.
+- Per-stage and whole-run budget, retry, concurrency, cancellation and escalation limits.
+- Specification, deterministic checks, independent review and computer-use verification requirements.
+- Scorer definitions, rubric versions, benchmark-suite references and acceptance thresholds.
+- Trigger sources, event authorization, idempotency, deduplication and replay behavior.
+- Artifact retention, redaction, audit and data-residency requirements.
+
+Use the existing JSON Schema, registry, pack-manifest and workflow-contract conventions where possible. Do not introduce a second configuration language merely to describe the factory.
+
+A factory change is a normal engineering change: branch, diff, tests, independent review, evaluation, approval and versioned release. Record the factory revision and relevant skill, agent, model, harness and worker-image versions in every run so historical results remain interpretable.
+
+**Configuration is not authorization.** A factory definition may request a capability, but Hub policy and the worker boundary must independently decide whether it is permitted.
+
+### 8.5 Centralized run data and traceability
+
+All supported entry points should converge on the same task/run lifecycle. Slack, Jira, GitHub Issues, PR comments and web submissions are adapters, not separate execution systems.
+
+Normalize each source event into an authorized task proposal with source identity, source URL, event time, actor, project, content reference, provenance and idempotency key. Untrusted issue text, chat messages, comments and incident descriptions must never grant tools, permissions or secrets.
+
+For every run, preserve a structured, privacy-controlled trace containing:
+
+- Task, project, source event and run-attempt IDs.
+- Factory definition revision and configuration hash.
+- Workflow stage, agent profile and context-package revision.
+- Provider, resolved model, harness and worker-image versions.
+- Base commit, branch/worktree, declared file ownership and resulting diff/commit.
+- Start/end times, status, retries, cancellation and failure classification.
+- Tool/MCP invocations and policy decisions, with sensitive arguments redacted.
+- Token/usage observations, provider-reported cost, latency and budget consumption.
+- Test, lint, type-check, build, security and browser-verification results.
+- Reviewer findings, scorer outputs, human interventions and approval references.
+- Artifact references, hashes, retention classification and access scope.
+
+Use the existing Hub RunAttempt, UsageEvent, Artifact and AuditEvent ownership. Evaluation scores and benchmark results should be attached through Agent Intelligence's evaluation contracts or a compatible extension after checking the current schema. Raw prompts, credentials, personal data and private project content must not become public repository fixtures.
+
+Traces should be inspectable by authorized engineers, searchable by task/run/factory revision, and exportable in a sanitized form for evaluation. Observability must not silently become unrestricted access to source code or secrets.
+
+### 8.6 Online quality scoring
+
+An online scoring pipeline evaluates runs using multiple independent evidence sources:
+
+- **Deterministic checks:** tests, type checking, lint, builds, static analysis, security scans, schema validation and acceptance assertions.
+- **LLM-as-judge:** rubric-based review of specification adherence, unnecessary changes, test relevance, maintainability, context use, review quality and handoff completeness.
+- **Human grading:** calibrated sampling of high-risk work, uncertain scores, disagreement and representative accepted/rejected outcomes.
+- **User-facing evidence:** browser or computer-use verification of critical journeys, UI states, accessibility expectations and visible regressions.
+
+Each score must record the run and artifact references, scorer ID/version, rubric version, evidence used, result, confidence/uncertainty, timestamp and failure category.
+
+Important safeguards:
+
+1. A score is evidence, not permission to merge, deploy, increase budgets or expand autonomy.
+2. LLM judges can be wrong. Calibrate them against human-reviewed examples and report disagreement and false-positive/false-negative rates.
+3. Separate deterministic pass/fail gates from subjective quality scores.
+4. Do not reward output volume, unnecessary tests, token use or number of agents.
+5. Detect common failure patterns such as redundant tests, missing positive skill/context retrieval, incomplete acceptance coverage, scope expansion, weak error handling and false completion.
+6. Preserve scorer versions and re-score a stable sample when rubrics or models change.
+7. Keep missing instrumentation as unknown, not as a passing score.
+
+The existing `multi-agent-evaluation` skill owns controlled experiment methodology. Reuse it for scorer calibration and benchmark interpretation rather than creating a parallel evaluation framework.
+
+### 8.7 Historical task replay and model/harness selection
+
+Build a curated benchmark suite from representative, sanitized engineering tasks. Include small, medium and difficult work; frontend, backend, testing, refactoring, bug investigation and other workloads actually present in the target engineering environment.
+
+A benchmark case should bind to:
+
+- Original task intent and versioned acceptance criteria.
+- A reproducible base commit or fixture repository.
+- Required environment, toolchain and dependency versions.
+- Allowed tools, permissions, network policy and execution limits.
+- Deterministic verification commands and expected postconditions.
+- Required human or rubric-based evaluation criteria.
+- Provenance, privacy classification and license/retention status.
+
+Replay the same task against candidate combinations of model, harness, agent profile, skills and factory revision. Keep inputs, permissions and budgets comparable. Record all runs, including failures, timeouts, retries and incomplete cost data.
+
+Compare at least:
+
+- Acceptance and verification pass rate.
+- Quality score and critical defect rate.
+- Cost per accepted task/PR.
+- Latency and time-to-verified-result.
+- Human correction and review time.
+- Rework, retries and integration conflicts.
+- Security/policy violations and cancellation behavior.
+
+Report sample size, median, p90, spread, task mix, confidence/limitations and the exact configuration. Use a cost-versus-quality frontier rather than selecting a model from public benchmark rankings or one aggregate score.
+
+Benchmark replay is an experiment, not production execution. It must use isolated workspaces and synthetic or approved sanitized data. Replaying a task must not publish PRs, change external systems or deploy.
+
+### 8.8 Self-improvement loop
+
+The improvement loop converts observed failure into a controlled factory change:
+
+1. **Observe:** collect run traces, deterministic outcomes, online scores, human corrections and user feedback.
+2. **Classify:** group failures by specification, context, skill selection, model, harness, tool, worker, environment, coordination, verification or process.
+3. **Prioritize:** estimate recurrence, severity, impact, confidence and remediation cost. Do not optimize a single noisy score.
+4. **Diagnose:** inspect representative evidence and identify the earliest controllable cause.
+5. **Propose:** an improvement agent drafts a change to the factory definition, skill, context policy, scorer or workflow. It produces a normal reviewable PR with evidence and rollback notes.
+6. **Evaluate offline:** run regression and benchmark suites against the current and proposed versions.
+7. **Review:** independent agents and a human inspect changes to permissions, routing, budgets, autonomy, security and production behavior.
+8. **Canary:** test the approved revision on a small, low-risk task cohort with explicit limits.
+9. **Promote or revert:** compare quality, cost, latency and safety; retain the old version and revert when the canary regresses.
+
+The loop may recommend changes and open PRs. It must not silently rewrite canonical skills, grant permissions, raise budgets, alter provider eligibility, increase concurrency, merge its own changes or deploy a new factory version.
+
+This creates a measurable feedback loop without allowing the system to grade itself into greater authority.
+
+### 8.9 Product verification and engineering metrics
+
+Specification-driven development and computer-use verification complement each other:
+
+- The specification defines user outcomes, acceptance criteria, constraints and non-goals before implementation.
+- Deterministic tests verify business logic and technical invariants.
+- Browser/computer-use verification exercises the actual user journey and records reproducible evidence such as screenshots, traces, console/network failures and test results.
+- Independent review checks the diff and evidence against the approved specification.
+- The final decision remains bound to the exact commit and evidence set.
+
+A screenshot alone is not proof of correctness. Verify interaction, state transitions, error handling, responsive behavior and accessibility where applicable. Use computer-use agents in isolated, test-only accounts with no production credentials.
+
+Measure both product delivery and factory performance.
+
+| Metric family | Examples |
+|---|---|
+| Delivery / DORA | Lead time for changes, deployment frequency, change failure rate, time to restore service |
+| Throughput | Accepted PRs/tasks, verified completion rate, queue age, cycle time |
+| Quality | Escaped defects, regressions, acceptance coverage, false completion, review findings |
+| Efficiency | Cost per accepted PR, cost per verified task, tokens/usage per outcome, latency |
+| Human leverage | Human review time, correction time, intervention and escalation rate |
+| Reliability | Worker failures, retries, cancellation latency, integration conflicts, recovery success |
+| Security | Policy denials, sandbox violations, secret exposure incidents, unauthorized side effects |
+| Factory health | Workflow success by stage, scorer disagreement, benchmark regression, factory revision adoption |
+
+Define metric formulas, source events, aggregation windows and missing-data behavior before publishing dashboards. DORA metrics describe software delivery outcomes; they do not prove that AI caused an improvement. Compare a stable baseline and account for task mix, team size, deployment practices and human work.
+
+### 8.10 Implementation phases and acceptance criteria
+
+The following phases extend the existing AFK and Hub roadmaps. They are sequencing guidance, not a claim that the capabilities have been implemented.
+
+| Phase | Deliverable | Acceptance evidence |
+|---|---|---|
+| CF0 — Ownership and schema reconciliation | Map factory definition, run trace, score and benchmark concepts to existing contracts | No duplicate owner, ledger, evaluator or registry; schema traceability reviewed |
+| CF1 — Factory-as-code contract | Versioned, schema-validated factory manifest and example profile | Valid/invalid fixtures, stable version/hash, compatibility and rollback tests |
+| CF2 — Unified run telemetry | Normalize all entry points into Hub-owned runs and events | Idempotency, provenance, redaction, authorization, retention and trace completeness tests |
+| CF3 — Online scoring | Deterministic checks, versioned rubrics, LLM judge and human calibration | Scorer fixtures, judge-vs-human agreement report, false-positive analysis, unknown handling |
+| CF4 — Historical benchmark replay | Sanitized task suite and model/harness matrix runner | Reproducible runs, isolated workspaces, cost/quality/latency report and failure classification |
+| CF5 — Improvement PR workflow | Aggregate failures and propose factory-definition changes | PR includes evidence, offline regression, independent review and explicit approval |
+| CF6 — Canary and operations | Read-only dashboard, controlled canary, DORA and cost reporting | Source reconciliation, rollback test, no unapproved permission/budget/autonomy expansion |
+
+**Recommended order:** CF0 → CF1 → CF2 → CF3 → CF4 → CF5 → CF6. CF2 can begin with existing Hub run events, but do not build a second telemetry store. Do not create a large dashboard before source events and ownership are stable.
+
+### 8.11 Agent implementation contract
+
+A future implementation agent must:
+
+1. Inspect the live repository, current PRs, schemas, task/run/evidence contracts, factory skill, worker isolation and benchmark tooling.
+2. Reuse Engineering OS, AI Coding Hub, Agent Intelligence, Brain, Workspace Manager and provider adapter ownership exactly as defined in `ARCHITECTURE.md`.
+3. Reconcile this roadmap with AFK phases 0–6, Hub H0–H6 and Agent Intelligence evaluation work; update canonical plans rather than creating a competing roadmap.
+4. Keep reusable templates and public examples in this repository; keep private traces, real credentials, project source and Hub runtime data in their owning systems.
+5. Treat factory definitions, agent outputs, external events and benchmark fixtures as untrusted until validated and authorized.
+6. Add schemas and synthetic fixtures before live event sources, scoring, replay or self-improvement automation.
+7. Use exact provider/harness/worker versions and capability evidence. Do not assume a Warp product, model, harness, computer-use tool or vendor API is required.
+8. Keep Claude subscription execution separate from LiteLLM/API billing. Preserve the existing hybrid pilot, $30 monthly API ceiling and two-writer initial concurrency limit.
+9. Require approval for paid API execution, provider/account changes, new permissions, increased concurrency/budgets, PR merge, release, deployment and rollback.
+10. Report documentation, contracts, implementation, tests and runtime evidence as separate states. Never infer a live capability from a design document or passing schema test.
+
+### 8.12 Explicit non-goals
+
+- Do not replace AI Coding Hub with Warp Factories, Hermes, LangGraph or another vendor orchestrator.
+- Do not make Warp Terminal or Warp Factories a mandatory dependency.
+- Do not add a new task database, telemetry database, agent registry, skill registry, evaluation engine or dashboard backend.
+- Do not send all prompts, source code, traces or private Brain content to a third-party analytics service.
+- Do not enable unrestricted cloud agents, permission bypass, broad network access or automatic production changes.
+- Do not optimize for token reduction or raw throughput at the expense of verified quality.
+- Do not create language-specific skills from this presentation: it defines an infrastructure pattern, not a new programming-language capability. Resolve language/framework support through the existing technology and skill capability catalog.
