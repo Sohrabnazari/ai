@@ -164,7 +164,7 @@ Suggested initial API policy (operator-adjustable):
 | Per-task default API budget | USD 0.50 |
 | Exceptional escalation ceiling | USD 2.00/task |
 | Automatic retries | 2 |
-| Concurrent implementation workers | 3, subject to verified runtime capacity |
+| Concurrent implementation workers | 2 initially; a third only after Phase 13 capacity evidence and explicit approval |
 | Concurrent high-cost workers | 1 |
 | API auto-top-up | Disabled |
 | Silent subscription-to-API fallback | Forbidden |
@@ -508,3 +508,112 @@ Use the already-defined Hermes integration contract in `packs/multi-agent-orches
 The first integration slice is: Hub admits a bounded task and reserves budget → Hub provisions a task worktree → Hermes adapter starts a parent session against an allowlisted LiteLLM model alias → Hermes delegates at most two bounded children → Hub collects normalized events/artifacts → independent Hub reviewer and deterministic verifier inspect the diff → Engineering OS records evidence → human approval controls publication.
 
 **Current evidence:** the Hermes runtime contract is already merged (PR #22); the benchmark harness includes a Hermes parent/child configuration (PR #73). The adoption roadmap still reports upstream runtime validation pending and controlled pilot/go-no-go work planned. The LiteLLM documentation now provides a direct Hermes virtual-key setup guide, but that is compatibility documentation, not evidence that this platform's adapter, worker isolation or budget enforcement has been tested. Complete H0 and the multi-agent benchmark/pilot gates before production adoption.
+
+
+### 15.9 Selected Hermes + LiteLLM setup profile: hybrid deployment and web access
+
+**Operator selections (2026-12-19):** hybrid deployment, web access, and both coding and general-agent pilots. These choices select the target architecture and pilot scope; they do not waive H0 evidence gates or authorize production exposure.
+
+#### Deployment topology
+
+Use a hybrid execution topology while preserving the existing platform ownership boundaries:
+
+| Plane | Initial placement | Owner and rule |
+|---|---|---|
+| AI Coding Hub control plane | Self-hosted remote host | Canonical API, web UI, task admission, budgets, routing decisions, workspaces, run records, approvals, cancellation and audit |
+| LiteLLM gateway | Same protected server environment, separately restartable | API model routing, virtual keys, provider credentials, secondary spend enforcement and usage logs |
+| PostgreSQL / queue / artifact storage | Protected server-side services | Durable Hub and gateway state; separate service credentials and least-privilege database access |
+| Hermes runtime | Disposable task-scoped runtime on a trusted local workstation or remote worker | Optional parent/child agent execution only; no control-plane authority |
+| Worker execution | Hybrid: local trusted workstation for the first compatibility fixture; remote Docker/SSH workers only after H0-02 isolation evidence | Hub-owned persistent project checkout and per-task Git worktree; workers receive no Hub database or host-runtime credentials |
+| Operator interface | AI Coding Hub web UI over authenticated HTTPS | Primary entry point for tasks, status, evidence, budget and approvals |
+
+The exact remote host, OS, identity provider, storage, network and local-worker inventory remain H0-03 inputs. Do not assume that an existing host is suitable or deploy services before recording its inventory and approving the deployment ADR. Do not add local model weights or inference services; model inference remains API-backed.
+
+#### Web access is not a shared Hermes identity
+
+- The **Hub web UI is the primary operator interface**. It must use Hub authentication and project-scoped authorization and display task/run state from the canonical Hub APIs.
+- The **Hermes Webapp is an optional direct runtime console**, not the Hub dashboard, task database or approval surface. Keep it private and admin-only during the pilot. Do not expose its port directly to the internet; use a private VPN/Tailscale path or an HTTPS reverse proxy/tunnel with an explicitly configured sign-in provider.
+- Hermes Webapp sign-in controls who can open the interface; it does not create per-user Hermes identities. Users admitted to one Hermes profile share its sessions, memory, tools and terminal. Restrict the initial identity provider to the single operator. A future multi-user deployment requires separate OS users, containers, VMs or machines and a separate threat-model review.
+- Keep the LiteLLM Admin UI private and administrator-only. Do not expose the LiteLLM master key to Hermes, workers, browsers or project repositories.
+- Do not publish the worker manager, Docker API, database, queue or internal gateway administration endpoints.
+
+#### Hermes-to-LiteLLM connection
+
+Use the documented Hermes named custom provider and the LiteLLM `/v1/chat/completions` endpoint. A model alias must be explicitly available to the run's virtual key and support tool calls.
+
+Illustrative non-secret Hermes configuration (merge with the existing profile; do not overwrite unrelated settings):
+
+~~~yaml
+providers:
+  litellm:
+    api: https://<private-gateway-host>/v1
+    transport: chat_completions
+    key_env: LITELLM_API_KEY
+model:
+  default: <hub-approved-model-alias>
+  provider: custom:litellm
+~~~
+
+Inject `LITELLM_API_KEY` into the runtime's private `~/.hermes/.env` or the worker secret mount. Never put it in `config.yaml`, Git, task prompts, artifacts or logs. In the Hub-managed path, the Hub issues a short-lived, task/run-scoped virtual key and revokes it at run completion or cancellation. Hermes must not receive the LiteLLM master key or a broad shared operator key.
+
+Claude Code remains on its separate supported subscription-authenticated lane. Do not copy Claude OAuth/session state into Hermes, do not route Claude subscription traffic through this API key, and do not silently fall back between subscription and API billing modes.
+
+#### Budget enforcement and attribution
+
+The USD 30/month ceiling is enforced first by the Hub's existing canonical budget/reservation contract and second by LiteLLM:
+
+1. Before dispatch, Hub reserves the approved task amount against the monthly API ceiling. Available budget is calculated from reconciled spend plus active reservations; a missing or stale cost/usage state fails closed.
+2. LiteLLM has PostgreSQL-backed spend tracking, a team-level USD 30 cap and a virtual-key cap matching the Hub-approved task reservation. Database-backed budget enforcement is mandatory; a DB-less LiteLLM deployment is not an acceptable pilot configuration.
+3. Default reservation remains USD 0.50 per task. Exceptional tasks may reserve up to USD 2.00 only through the existing explicit approval path. No auto top-up, reservation increase, key rotation or silent fallback.
+4. Hub reconciles LiteLLM request IDs, model, token usage, actual cost and Hermes run/child events into the existing UsageEvent/AuditEvent contracts. Built-in Hermes children inherit the parent key, so do not claim per-child dollar attribution unless a tested request-metadata or key-isolation mechanism proves it. Run-level attribution is the safe initial baseline.
+5. On budget exhaustion, unknown price, missing usage, gateway/database failure or key-policy mismatch, stop new dispatches and preserve current artifacts. Do not retry through another billing lane.
+
+LiteLLM's database-backed budget controls are a secondary guard, not a replacement for Hub admission. A virtual key and its model allowlist are scoped to one run; key expiry/revocation and cancellation behavior must be tested before the pilot.
+
+#### Two distinct pilot tracks
+
+Run the tracks against separate disposable fixtures and explicit tool profiles. They share the monthly API ceiling but must not share task permissions.
+
+| Pilot | Allowed work | Required restrictions and evidence |
+|---|---|---|
+| Coding | Bounded issue-to-patch work, tests and documentation in an approved repository | Hub-created task worktree; max two delegated children; depth 1; minimum toolset; no push, PR publication, merge, release or deploy; independent read-only review and deterministic verification |
+| General | Read-only research, summarization, planning and knowledge tasks that do not modify application repositories | No repository write access, no worker shell unless separately justified, allowlisted web/search tools only, source/evidence references, no external side effects |
+
+Use separate Hub policy profiles and task-scoped runtime credentials for the two tracks. Hermes memory and generated skills remain runtime-local candidates; Brain is canonical. Promotion requires provenance, sanitization, evaluation, regression checks and human approval.
+
+Initial concurrency is capped at two active Hub-admitted agent runs, with no more than two code-writing agents and no more than one general-agent run at a time. The general pilot may occupy one of the two active slots. Any third concurrent writer requires Phase 13 capacity evidence and explicit approval.
+
+#### Implementation workflow
+
+| Stage | Work | Exit gate |
+|---|---|---|
+| Q0 — Contract and environment reconciliation | Re-read H0-01/H0-02/H0-03, Hermes contract, Hub routing/budget/workspace contracts and PR #380; inventory the remote host and local worker; pin versions; decide private ingress, OIDC, secrets, storage, retention and recovery | Approved H0 decision record; no unknown host/security assumption is treated as verified |
+| Q1 — LiteLLM staging | Deploy a pinned LiteLLM version behind the private gateway; provision PostgreSQL; configure one API provider and one tool-capable model alias; enable logs and database-backed budgets; create/revoke test virtual keys | Authentication, model allowlist, team cap, task cap, spend logs and denial-on-exhaustion tests pass |
+| Q2 — Hermes compatibility spike | Run Hermes in a disposable local runtime and a remote worker fixture; connect with the named custom provider; test tool calls, streaming, structured outputs, timeout, cancellation, child behavior and usage reporting | Reproducible redacted evidence for each supported mode; no code-writing pilot until all required capabilities pass |
+| Q3 — Hub adapter integration | Implement in the separate AI Coding Hub runtime repository; reuse the existing Hermes adapter contract; map Hub task/run IDs, provider alias, scoped key, worktree, events, artifacts, cancellation and recovery | Contract tests pass; Hub remains authoritative; Hermes cannot dispatch outside an admitted run |
+| Q4 — Budget and security enforcement | Add Hub reservation before dispatch, LiteLLM secondary caps, key lifecycle, request correlation, worker isolation and web authentication checks | Over-budget, unknown-cost, key-expiry, cancellation, cross-workspace and unauthorized-web-access tests fail closed |
+| Q5 — Supervised dual pilot | Execute coding and general tasks separately on frozen fixtures; preserve diffs, logs, test results, sources, cost and human correction records | Human-reviewed runs satisfy task acceptance and security policy; no publication side effects |
+| Q6 — Benchmark and go/no-go | Reuse the merged benchmark harness; run at least five valid repetitions per selected configuration with equivalent task/context/permissions | Quality, accepted throughput, cost per accepted task, latency, rework, failure, cancellation and isolation evidence support a written go/no-go |
+| Q7 — Operationalization | Add alerts, backup/restore, key rotation/revocation, service upgrades, incident and rollback runbooks; consider a third writer only after Phase 13 capacity evidence | Restore and budget-exhaustion rehearsals pass; owner approves any capacity increase |
+
+The running Hub, gateway deployment files, credentials, worker images and application-specific code belong in the separate AI Coding Hub/runtime repository or its private infrastructure—not in this generic template repository.
+
+#### Required verification
+
+- LiteLLM: valid and invalid virtual keys, model allowlist, tool-call compatibility, PostgreSQL outage, monthly/team budget exhaustion, task-key cap, key expiry/revocation, usage reconciliation and no master-key exposure.
+- Hermes: exact pinned version, custom-provider transport, tool calls, streaming, structured output, timeout, cancellation propagation, parent/child credential inheritance, child count/depth and runtime restart.
+- Hub: reservation before dispatch, duplicate delivery/idempotency, immutable run attempts, exact provider/model resolution, usage correlation, cancellation, audit trail and approval-bound publication.
+- Workers: non-root execution, task worktree/base SHA, no host Docker socket, no Hub database credentials, bounded filesystem/resources/egress, cross-task isolation and artifact preservation.
+- Web: Hub OIDC/project authorization, single-owner Hermes Webapp restriction, HTTPS, WebSocket authentication, trusted proxy/host validation, no direct public service ports and private LiteLLM administration.
+- Recovery: stop dispatch on gateway/database/provider failure; revoke run keys; retain worktrees/artifacts; resume only as a new immutable run attempt after reconciliation.
+
+**Rollback:** disable the Hermes adapter route in Hub policy, stop Hermes workers, revoke all pilot virtual keys, disable the Hermes Webapp listener, and retain run records/artifacts/worktrees for inspection. Keep Claude subscription execution unaffected. Do not delete the Hub database or persistent project checkouts as part of rollback.
+
+**Current status:** selected target architecture and implementation workflow only. No host inventory, identity provider, secret store, LiteLLM database, Hermes runtime, Hub adapter, web ingress, API credential, paid provider call, worker isolation test or benchmark has been configured or verified by this document.
+
+Official implementation references:
+- LiteLLM Hermes custom provider: https://docs.litellm.ai/docs/proxy/client_setup/hermes
+- LiteLLM virtual keys and PostgreSQL: https://docs.litellm.ai/docs/proxy/virtual_keys
+- LiteLLM budget enforcement: https://docs.litellm.ai/docs/proxy/users/
+- Hermes Webapp authentication and remote access: https://hermesagent.com/docs/user-guide/features/webapp-auth
+- Hermes Docker runtime: https://hermesagent.com/docs/user-guide/docker
