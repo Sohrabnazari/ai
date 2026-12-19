@@ -164,7 +164,7 @@ Suggested initial API policy (operator-adjustable):
 | Per-task default API budget | USD 0.50 |
 | Exceptional escalation ceiling | USD 2.00/task |
 | Automatic retries | 2 |
-| Concurrent implementation workers | 3, subject to verified runtime capacity |
+| Concurrent implementation workers | 2 initially; a third only after Phase 13 capacity evidence and explicit approval |
 | Concurrent high-cost workers | 1 |
 | API auto-top-up | Disabled |
 | Silent subscription-to-API fallback | Forbidden |
@@ -354,3 +354,266 @@ A future implementation agent must:
 7. Require explicit approval before paid API fallback, account changes, quota-sensitive concurrency changes or external side effects.
 
 **Status:** reusable measurement guidance only. No current vendor quota, price, IDE integration, model context, account entitlement or live benchmark is verified by this document.
+
+
+## 15. Operator-selected execution profile — quality-first throughput (2026-12-19)
+
+**Decision status:** selected operating policy; runtime implementation and provider compatibility remain unverified.  
+**Selected gateway:** LiteLLM, subject to H0 provider/runtime validation.  
+**Additional API budget:** USD 30/month hard ceiling.  
+**Primary objective:** maximize accepted engineering throughput while preserving quality.  
+**Execution strategy:** quality-first; use Claude for high-value reasoning and supervision, and capable API workers for bounded work.
+
+### 15.1 Decision and ownership boundaries
+
+The operator selected the following profile:
+
+- Keep Claude Code on its supported Claude subscription authentication for supervisory work: architecture, planning, difficult debugging, high-risk decisions, final integration review and escalation.
+- Use separately billed API models for bounded implementation, test generation, documentation, repository analysis and independent review when the selected model passes the task's quality and capability gates.
+- Use LiteLLM as the preferred self-hosted API gateway for API-metered model calls. This is a gateway selection, not evidence that LiteLLM is deployed, that a provider is compatible, or that a model has been benchmarked.
+- Keep Claude subscription execution and API-metered execution as distinct billing and authentication lanes. LiteLLM must not proxy, impersonate, export, or silently replace Claude Code subscription authentication.
+- Optimize accepted work per unit of elapsed time, not raw agent count or token count. A cheaper model is eligible only when its measured quality is sufficient for the task class.
+- Preserve Engineering OS as task/ownership/approval authority, Agent Intelligence and Brain as role/context authority, and AI Coding Hub as routing/budget/dispatch/audit authority. Do not introduce another router, scheduler, task store, context compiler or usage ledger.
+
+### 15.2 Initial budget and concurrency guardrails
+
+Reuse the existing cost policy; do not create a second budget ledger.
+
+| Guardrail | Selected initial policy |
+|---|---:|
+| Monthly API spend | USD 30 hard ceiling |
+| Default per-task API reservation | USD 0.50 |
+| Exceptional task ceiling | USD 2.00; explicit approval required |
+| Automatic retries | At most 2, each a separately recorded attempt |
+| Concurrent code writers | 2 initially; 3 only after Phase 13 capacity evidence and approval |
+| Concurrent high-cost API workers | 1 |
+| API auto-top-up | Disabled |
+| Silent subscription-to-API fallback | Forbidden |
+| Merge, release and deployment | Human approval |
+
+Reserve budget before dispatch and reconcile actual provider charges after each attempt. Stop new API dispatch when the monthly ceiling is reached or usage/pricing cannot be established. Do not assume unused subscription allowance can pay API charges. The USD 30 ceiling is additional API spend, not a change to any subscription plan or entitlement.
+
+### 15.3 Quality-first routing and throughput policy
+
+Apply hard eligibility filters before ranking candidates: billing mode, exact model/version, task capability, context/tool support, project policy, security risk, budget, provider availability and runtime evidence.
+
+Rank eligible candidates in this order:
+
+1. Expected accepted-result quality and task-class evaluation evidence.
+2. Safety, correctness and defect/rework history.
+3. Time to accepted result, including retries and human correction.
+4. Total cost per accepted result.
+5. Token efficiency as a diagnostic, not the optimization target by itself.
+
+Initial role allocation:
+
+| Work | Preferred lane | Required gate |
+|---|---|---|
+| Architecture, ambiguous requirements, high-risk debugging | Claude subscription supervisor | Human approval for consequential decisions |
+| Bounded coding task with clear owner files | Best quality-qualified API worker or supported coding CLI | Isolated worktree, tests and budget reservation |
+| Documentation and repository summaries | Lowest-cost verified API worker | Source-grounded output and review |
+| Test generation/repair | API worker | Deterministic test execution; builder cannot self-certify |
+| Independent code/security review | Different provider/model/session where practical | Read-only scope; escalate high-risk findings |
+| Final integration and acceptance | Claude supervisor plus deterministic verifier | Evidence-backed review; human controls merge/release/deploy |
+
+Default to one implementation writer per task. Parallelize only independent tasks with disjoint ownership scopes. Use small read-only fan-out for independent discovery questions when it reduces critical-path time. Follow the context-efficient parallel execution plan: two concurrent writers initially; raise to three only after capacity is measured and approved. Agent teams/swarm remain opt-in and require a matched benchmark proving improved accepted throughput.
+
+Escalate only the unresolved portion of a task. A model cannot raise its own budget, change permissions, select an unapproved provider, or authorize a higher-cost retry.
+
+### 15.4 LiteLLM gateway boundary and rollout gate
+
+LiteLLM is the selected gateway preference for the API lane, subject to the following validation sequence:
+
+1. Verify the current LiteLLM release, license, deployment requirements, security advisories, provider adapters and supported model parameters from first-party documentation.
+2. Define a provider-independent internal gateway interface and keep LiteLLM behind that interface so it can be replaced without changing Engineering OS or agent contracts.
+3. Configure explicit provider/model allowlists, exact model IDs, API-only credentials, per-model spend/rate limits, timeouts, retries, request correlation and usage attribution.
+4. Keep secrets in the runtime secret store; never place API keys in this public repository, project workspaces, task payloads, logs or fixtures.
+5. Add fake-provider contract tests for routing, malformed responses, timeout, cancellation, provider errors, budget exhaustion and usage reconciliation before using live credentials.
+6. Run H0-01 provider execution scenarios in a disposable environment. Do not infer CLI/API compatibility from a model listing or a successful gateway health check.
+7. Enable one low-risk API worker in shadow mode, then a supervised pilot with a hard USD 30 monthly cap and the USD 0.50 default task reservation.
+8. Expand provider/model allowlists only when golden-task results show acceptable quality, lower cost per accepted task, and improved or neutral time to accepted result.
+
+The gateway is for API-metered calls. Native Claude Code subscription execution remains a separate provider adapter/runtime. Any future direct Anthropic API integration must use an explicit API billing mode and its own budget reservation.
+
+### 15.5 Context efficiency and parallel execution
+
+Reuse the existing context compiler, context-capsule contract, scope-safe retrieval and C14/C15 implementation plans:
+
+- Build revision-bound task capsules containing only authorized instructions, relevant files/symbols, decisions, acceptance criteria and verification commands.
+- Preserve source references, provenance, omission records and stable context digests; retrieve exact evidence on demand rather than copying entire repository history.
+- Keep stable prompt prefixes where the provider/runtime supports caching; verify cache behavior per adapter and version.
+- Filter repetitive CLI output while preserving exit codes, stderr, error details and a raw-output recovery path.
+- Send compact worker handoffs: changed files, diff references, commands and exit codes, unresolved risks and next action. Do not forward full worker transcripts by default.
+- Aggregate usage across the supervisor and every child run. Context savings count only when quality and acceptance remain comparable.
+
+Do not add a new context database, memory store, task scheduler or token ledger. RTK, Context Mode, Caveman, Serena and Headroom remain separate opt-in experiments governed by the existing context-parallel adoption plan; do not install or combine them as part of this decision.
+
+### 15.6 Implementation phases and dependencies
+
+| Phase | Deliverables | Exit criteria / dependency |
+|---|---|---|
+| Q0 — Reconcile contracts | Audit merged routing, usage, entitlement, capacity, context and benchmark contracts; resolve policy/schema overlap | No duplicate router, ledger, context compiler or account inventory; H0 issues and Phase 11–13 owners reconciled |
+| Q1 — Gateway compatibility spike | Pin LiteLLM candidate version; test one fake provider and one API provider in a disposable environment | H0-01 evidence records exact versions, billing mode, tools, structured output, cancellation, timeouts and credential isolation |
+| Q2 — API budget enforcement | Reuse canonical budget/usage contracts; implement reservations, hard stop, per-task cap and actual-charge reconciliation in the Hub runtime | Offline tests prove no dispatch above budget, no silent fallback and correct handling of unknown price/usage |
+| Q3 — Quality-first shadow routing | Evaluate model candidates on fixed golden tasks; record predicted route without dispatch | Quality, latency, rework and cost-per-accepted-task metrics are reproducible; model versions/prices are provenance-labelled |
+| Q4 — Supervised bounded pilot | One low-risk API worker, isolated worktree, independent reviewer and deterministic verifier | API spend stays within USD 30/month; task cap/retry/concurrency controls pass; human approval remains enforced |
+| Q5 — Throughput expansion | Add independent task parallelism and optional second provider/model | Two-writer operation is evidenced; three writers require Phase 13 capacity approval; accepted throughput improves without quality regression |
+| Q6 — Operationalization | Usage dashboard projection, alerts, provider health, rollback and monthly model calibration | Runbooks, audit evidence, budget exhaustion and provider outage recovery are tested |
+
+**Dependency rule:** Q1 is a disposable compatibility spike and does not authorize full Hub implementation. H0-01/H0-02 evidence, H1–H3 runtime prerequisites and the relevant Phase 11–13 contracts remain authoritative. Do not deploy a gateway on an unverified host or treat documentation as runtime evidence.
+
+### 15.7 Evaluation and acceptance criteria
+
+Compare candidates on the same repository snapshot, task packet, context, tool permissions and acceptance rubric. Report sample size and exact model/version. Measure:
+
+- accepted tasks and accepted PRs per active hour;
+- first-pass acceptance, escaped defects and rework;
+- time to accepted result, including human correction;
+- input/output/cache usage and actual billed API cost where available;
+- cost per accepted task and per accepted PR;
+- critical-path time and concurrency utilization;
+- provider/tool failures, retries, timeouts, cancellations and policy denials.
+
+The profile is accepted for rollout only when:
+
+- subscription and API billing/authentication are distinct end to end;
+- LiteLLM compatibility and exact provider/model IDs are runtime-tested;
+- the USD 30 monthly ceiling and USD 0.50 default task reservation are enforced before dispatch;
+- unknown price, billing mode, usage or entitlement fails closed;
+- no API auto-top-up, silent fallback, quota pooling or identity rotation exists;
+- Claude remains available for supervisory and high-value work without being forced into every routine operation;
+- independent review and deterministic verification show no unacceptable quality regression;
+- parallelism respects disjoint ownership, worktrees and Phase 13 capacity evidence;
+- measured accepted throughput improves or remains neutral while cost per accepted task is controlled;
+- merge, release, deployment and other consequential actions remain human-approved.
+
+**Status:** selected policy and implementation plan only. No LiteLLM service, API key, provider adapter, live model call, benchmark, local configuration, subscription setting or deployment has been changed by this document.
+
+
+### 15.8 Hermes Agent as the optional execution runtime
+
+Use the already-defined Hermes integration contract in `packs/multi-agent-orchestration/hermes-runtime-integration.md`; do not create a second Hermes adapter specification or make Hermes a control plane.
+
+- Hermes is an optional agent runtime for parent/child execution, delegated tasks, tools, sessions and runtime-local skills/memory.
+- Engineering OS remains authoritative for task graph, dependencies, owner files, approvals and evidence state.
+- AI Coding Hub remains authoritative for provider/model selection, API budget reservation, run records, concurrency admission, workspace assignment, cancellation and audit.
+- LiteLLM is the API model gateway. Hermes connects as a named custom provider using a LiteLLM virtual key and the `/v1/chat/completions` transport. Keep the LiteLLM key in Hermes' private `~/.hermes/.env`, never in repository config or task prompts. Use a model alias explicitly allowed by that key.
+- This Hermes-to-LiteLLM connection uses separately billed API credentials. It does not consume Claude Code subscription quota. Claude Code remains a separate supported subscription execution lane; do not assume its subscription credentials can be passed through Hermes or LiteLLM.
+- Require a tool-calling-capable model and test tool calls, streaming, structured output, cancellation, timeout, usage reporting and child attribution against the pinned versions before coding tasks.
+- Hermes built-in children inherit parent tools/credentials and the default delegation route is batch-wide. Keep delegation depth at 1, use the minimum parent toolset, and use an optional routing plugin or separate parent/profile only after review if child-specific model routes are required.
+- Hub-owned task worktrees are mandatory. Hermes-local worktree isolation is supplementary only; never trust a configuration flag as proof of isolation.
+- Hermes memory and self-created skills are runtime-local candidate knowledge. Global Brain / Project Brain remain canonical. Any promotion requires provenance, secret/data sanitization, evaluation, regression checks and human approval.
+- Disable public messaging gateways, cron, autonomous PR/push/merge/deploy, and broad external side effects for the initial coding pilot.
+
+The first integration slice is: Hub admits a bounded task and reserves budget → Hub provisions a task worktree → Hermes adapter starts a parent session against an allowlisted LiteLLM model alias → Hermes delegates at most two bounded children → Hub collects normalized events/artifacts → independent Hub reviewer and deterministic verifier inspect the diff → Engineering OS records evidence → human approval controls publication.
+
+**Current evidence:** the Hermes runtime contract is already merged (PR #22); the benchmark harness includes a Hermes parent/child configuration (PR #73). The adoption roadmap still reports upstream runtime validation pending and controlled pilot/go-no-go work planned. The LiteLLM documentation now provides a direct Hermes virtual-key setup guide, but that is compatibility documentation, not evidence that this platform's adapter, worker isolation or budget enforcement has been tested. Complete H0 and the multi-agent benchmark/pilot gates before production adoption.
+
+
+### 15.9 Selected Hermes + LiteLLM setup profile: hybrid deployment and web access
+
+**Operator selections (2026-12-19):** hybrid deployment, web access, and both coding and general-agent pilots. These choices select the target architecture and pilot scope; they do not waive H0 evidence gates or authorize production exposure.
+
+#### Deployment topology
+
+Use a hybrid execution topology while preserving the existing platform ownership boundaries:
+
+| Plane | Initial placement | Owner and rule |
+|---|---|---|
+| AI Coding Hub control plane | Self-hosted remote host | Canonical API, web UI, task admission, budgets, routing decisions, workspaces, run records, approvals, cancellation and audit |
+| LiteLLM gateway | Same protected server environment, separately restartable | API model routing, virtual keys, provider credentials, secondary spend enforcement and usage logs |
+| PostgreSQL / queue / artifact storage | Protected server-side services | Durable Hub and gateway state; separate service credentials and least-privilege database access |
+| Hermes runtime | Disposable task-scoped runtime on a trusted local workstation or remote worker | Optional parent/child agent execution only; no control-plane authority |
+| Worker execution | Hybrid: local trusted workstation for the first compatibility fixture; remote Docker/SSH workers only after H0-02 isolation evidence | Hub-owned persistent project checkout and per-task Git worktree; workers receive no Hub database or host-runtime credentials |
+| Operator interface | AI Coding Hub web UI over authenticated HTTPS | Primary entry point for tasks, status, evidence, budget and approvals |
+
+The exact remote host, OS, identity provider, storage, network and local-worker inventory remain H0-03 inputs. Do not assume that an existing host is suitable or deploy services before recording its inventory and approving the deployment ADR. Do not add local model weights or inference services; model inference remains API-backed.
+
+#### Web access is not a shared Hermes identity
+
+- The **Hub web UI is the primary operator interface**. It must use Hub authentication and project-scoped authorization and display task/run state from the canonical Hub APIs.
+- The **Hermes Webapp is an optional direct runtime console**, not the Hub dashboard, task database or approval surface. Keep it private and admin-only during the pilot. Do not expose its port directly to the internet; use a private VPN/Tailscale path or an HTTPS reverse proxy/tunnel with an explicitly configured sign-in provider.
+- Hermes Webapp sign-in controls who can open the interface; it does not create per-user Hermes identities. Users admitted to one Hermes profile share its sessions, memory, tools and terminal. Restrict the initial identity provider to the single operator. A future multi-user deployment requires separate OS users, containers, VMs or machines and a separate threat-model review.
+- Keep the LiteLLM Admin UI private and administrator-only. Do not expose the LiteLLM master key to Hermes, workers, browsers or project repositories.
+- Do not publish the worker manager, Docker API, database, queue or internal gateway administration endpoints.
+
+#### Hermes-to-LiteLLM connection
+
+Use the documented Hermes named custom provider and the LiteLLM `/v1/chat/completions` endpoint. A model alias must be explicitly available to the run's virtual key and support tool calls.
+
+Illustrative non-secret Hermes configuration (merge with the existing profile; do not overwrite unrelated settings):
+
+~~~yaml
+providers:
+  litellm:
+    api: https://<private-gateway-host>/v1
+    transport: chat_completions
+    key_env: LITELLM_API_KEY
+model:
+  default: <hub-approved-model-alias>
+  provider: custom:litellm
+~~~
+
+Inject `LITELLM_API_KEY` into the runtime's private `~/.hermes/.env` or the worker secret mount. Never put it in `config.yaml`, Git, task prompts, artifacts or logs. In the Hub-managed path, the Hub issues a short-lived, task/run-scoped virtual key and revokes it at run completion or cancellation. Hermes must not receive the LiteLLM master key or a broad shared operator key.
+
+Claude Code remains on its separate supported subscription-authenticated lane. Do not copy Claude OAuth/session state into Hermes, do not route Claude subscription traffic through this API key, and do not silently fall back between subscription and API billing modes.
+
+#### Budget enforcement and attribution
+
+The USD 30/month ceiling is enforced first by the Hub's existing canonical budget/reservation contract and second by LiteLLM:
+
+1. Before dispatch, Hub reserves the approved task amount against the monthly API ceiling. Available budget is calculated from reconciled spend plus active reservations; a missing or stale cost/usage state fails closed.
+2. LiteLLM has PostgreSQL-backed spend tracking, a team-level USD 30 cap and a virtual-key cap matching the Hub-approved task reservation. Database-backed budget enforcement is mandatory; a DB-less LiteLLM deployment is not an acceptable pilot configuration.
+3. Default reservation remains USD 0.50 per task. Exceptional tasks may reserve up to USD 2.00 only through the existing explicit approval path. No auto top-up, reservation increase, key rotation or silent fallback.
+4. Hub reconciles LiteLLM request IDs, model, token usage, actual cost and Hermes run/child events into the existing UsageEvent/AuditEvent contracts. Built-in Hermes children inherit the parent key, so do not claim per-child dollar attribution unless a tested request-metadata or key-isolation mechanism proves it. Run-level attribution is the safe initial baseline.
+5. On budget exhaustion, unknown price, missing usage, gateway/database failure or key-policy mismatch, stop new dispatches and preserve current artifacts. Do not retry through another billing lane.
+
+LiteLLM's database-backed budget controls are a secondary guard, not a replacement for Hub admission. A virtual key and its model allowlist are scoped to one run; key expiry/revocation and cancellation behavior must be tested before the pilot.
+
+#### Two distinct pilot tracks
+
+Run the tracks against separate disposable fixtures and explicit tool profiles. They share the monthly API ceiling but must not share task permissions.
+
+| Pilot | Allowed work | Required restrictions and evidence |
+|---|---|---|
+| Coding | Bounded issue-to-patch work, tests and documentation in an approved repository | Hub-created task worktree; max two delegated children; depth 1; minimum toolset; no push, PR publication, merge, release or deploy; independent read-only review and deterministic verification |
+| General | Read-only research, summarization, planning and knowledge tasks that do not modify application repositories | No repository write access, no worker shell unless separately justified, allowlisted web/search tools only, source/evidence references, no external side effects |
+
+Use separate Hub policy profiles and task-scoped runtime credentials for the two tracks. Hermes memory and generated skills remain runtime-local candidates; Brain is canonical. Promotion requires provenance, sanitization, evaluation, regression checks and human approval.
+
+Initial concurrency is capped at two active Hub-admitted agent runs, with no more than two code-writing agents and no more than one general-agent run at a time. The general pilot may occupy one of the two active slots. Any third concurrent writer requires Phase 13 capacity evidence and explicit approval.
+
+#### Implementation workflow
+
+| Stage | Work | Exit gate |
+|---|---|---|
+| Q0 — Contract and environment reconciliation | Re-read H0-01/H0-02/H0-03, Hermes contract, Hub routing/budget/workspace contracts and PR #380; inventory the remote host and local worker; pin versions; decide private ingress, OIDC, secrets, storage, retention and recovery | Approved H0 decision record; no unknown host/security assumption is treated as verified |
+| Q1 — LiteLLM staging | Deploy a pinned LiteLLM version behind the private gateway; provision PostgreSQL; configure one API provider and one tool-capable model alias; enable logs and database-backed budgets; create/revoke test virtual keys | Authentication, model allowlist, team cap, task cap, spend logs and denial-on-exhaustion tests pass |
+| Q2 — Hermes compatibility spike | Run Hermes in a disposable local runtime and a remote worker fixture; connect with the named custom provider; test tool calls, streaming, structured outputs, timeout, cancellation, child behavior and usage reporting | Reproducible redacted evidence for each supported mode; no code-writing pilot until all required capabilities pass |
+| Q3 — Hub adapter integration | Implement in the separate AI Coding Hub runtime repository; reuse the existing Hermes adapter contract; map Hub task/run IDs, provider alias, scoped key, worktree, events, artifacts, cancellation and recovery | Contract tests pass; Hub remains authoritative; Hermes cannot dispatch outside an admitted run |
+| Q4 — Budget and security enforcement | Add Hub reservation before dispatch, LiteLLM secondary caps, key lifecycle, request correlation, worker isolation and web authentication checks | Over-budget, unknown-cost, key-expiry, cancellation, cross-workspace and unauthorized-web-access tests fail closed |
+| Q5 — Supervised dual pilot | Execute coding and general tasks separately on frozen fixtures; preserve diffs, logs, test results, sources, cost and human correction records | Human-reviewed runs satisfy task acceptance and security policy; no publication side effects |
+| Q6 — Benchmark and go/no-go | Reuse the merged benchmark harness; run at least five valid repetitions per selected configuration with equivalent task/context/permissions | Quality, accepted throughput, cost per accepted task, latency, rework, failure, cancellation and isolation evidence support a written go/no-go |
+| Q7 — Operationalization | Add alerts, backup/restore, key rotation/revocation, service upgrades, incident and rollback runbooks; consider a third writer only after Phase 13 capacity evidence | Restore and budget-exhaustion rehearsals pass; owner approves any capacity increase |
+
+The running Hub, gateway deployment files, credentials, worker images and application-specific code belong in the separate AI Coding Hub/runtime repository or its private infrastructure—not in this generic template repository.
+
+#### Required verification
+
+- LiteLLM: valid and invalid virtual keys, model allowlist, tool-call compatibility, PostgreSQL outage, monthly/team budget exhaustion, task-key cap, key expiry/revocation, usage reconciliation and no master-key exposure.
+- Hermes: exact pinned version, custom-provider transport, tool calls, streaming, structured output, timeout, cancellation propagation, parent/child credential inheritance, child count/depth and runtime restart.
+- Hub: reservation before dispatch, duplicate delivery/idempotency, immutable run attempts, exact provider/model resolution, usage correlation, cancellation, audit trail and approval-bound publication.
+- Workers: non-root execution, task worktree/base SHA, no host Docker socket, no Hub database credentials, bounded filesystem/resources/egress, cross-task isolation and artifact preservation.
+- Web: Hub OIDC/project authorization, single-owner Hermes Webapp restriction, HTTPS, WebSocket authentication, trusted proxy/host validation, no direct public service ports and private LiteLLM administration.
+- Recovery: stop dispatch on gateway/database/provider failure; revoke run keys; retain worktrees/artifacts; resume only as a new immutable run attempt after reconciliation.
+
+**Rollback:** disable the Hermes adapter route in Hub policy, stop Hermes workers, revoke all pilot virtual keys, disable the Hermes Webapp listener, and retain run records/artifacts/worktrees for inspection. Keep Claude subscription execution unaffected. Do not delete the Hub database or persistent project checkouts as part of rollback.
+
+**Current status:** selected target architecture and implementation workflow only. No host inventory, identity provider, secret store, LiteLLM database, Hermes runtime, Hub adapter, web ingress, API credential, paid provider call, worker isolation test or benchmark has been configured or verified by this document.
+
+Official implementation references:
+- LiteLLM Hermes custom provider: https://docs.litellm.ai/docs/proxy/client_setup/hermes
+- LiteLLM virtual keys and PostgreSQL: https://docs.litellm.ai/docs/proxy/virtual_keys
+- LiteLLM budget enforcement: https://docs.litellm.ai/docs/proxy/users/
+- Hermes Webapp authentication and remote access: https://hermesagent.com/docs/user-guide/features/webapp-auth
+- Hermes Docker runtime: https://hermesagent.com/docs/user-guide/docker
