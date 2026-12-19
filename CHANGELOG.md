@@ -1,6 +1,6 @@
 ## Unreleased — H1 Hub control plane, built ahead of the H0 gate
 
-- Expanded the software-factory feedback loop with conversation-level trace evidence, versioned quality rubrics, run-completion scoring, scheduled failure aggregation, Skill Doctor-style retrospectives, calibrated judge safeguards, score-trend analysis and regression-backed improvement proposals, and an optional repository-scoped Warp Skill Doctor pilot with local transcript/privacy safeguards.
+- Expanded the software-factory feedback loop with conversation-level trace evidence, versioned quality rubrics, run-completion scoring, scheduled failure aggregation, Skill Doctor-style retrospectives, calibrated judge safeguards, score-trend analysis and regression-backed improvement proposals; also documents an optional repository-scoped Warp Skill Doctor pilot with local transcript and privacy safeguards.
 
 - Added `hub/`: TypeScript (Node 22, Fastify 5, PostgreSQL 16, Zod 4, Jest 30, Biome 2) control-plane service with checksummed migrations, append-only audit enforced by triggers, project-scoped authorization, Idempotency-Key handling, row-locked task transitions driven by `registry/task-state-machine.json`, backup and restore scripts, and its own CI workflow.
 - Approvals inbox with hash-bound, single-use, self-approval-refusing decisions (stacked PR).
