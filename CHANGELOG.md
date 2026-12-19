@@ -1,3 +1,15 @@
+## Unreleased — governed self-improvement for AI agents
+
+- Clarified the four memory classes (working, procedural, semantic, episodic), structured-versus-semantic retrieval routing, and governed event-to-knowledge consolidation.
+- Added durable human-wait states, action-bound approval/resume behavior, resource release and notification semantics for bounded agent loops.
+- Classified the video's LangGraph, LangChain and Pydantic examples by responsibility and mapped them to existing optional framework/Python guidance; no mandatory dependency or new language skill was added.
+
+
+- Extended the canonical agent-harness guide with a four-surface improvement model (memory, skills, code/tools, models), evidence-quality criteria, candidate lifecycle, independent evaluation and rollback gates.
+- Reused existing Brain promotion, skill registry, Agent Intelligence W7/W8/W9, model-routing R30/R32, Engineering OS approval, Hub execution and worker-isolation owners; no parallel memory store, skill registry, evaluator, router or orchestrator was introduced.
+- Clarified that model-weight training and reinforcement learning are separate, explicitly authorized MLOps workstreams—not automatic behavior of a coding-agent harness.
+- Documentation only. No skill, provider, runtime, language support, dependency, local Brain installation or model training was installed or enabled.
+
 ## Unreleased — H1 Hub control plane, built ahead of the H0 gate
 
 - Added `hub/`: TypeScript (Node 22, Fastify 5, PostgreSQL 16, Zod 4, Jest 30, Biome 2) control-plane service with checksummed migrations, append-only audit enforced by triggers, project-scoped authorization, Idempotency-Key handling, row-locked task transitions driven by `registry/task-state-machine.json`, backup and restore scripts, and its own CI workflow.

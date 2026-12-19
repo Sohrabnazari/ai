@@ -167,6 +167,32 @@ Production context management must:
 
 If context cannot be compacted without losing required evidence, stop and request a new context package or human intervention rather than silently dropping critical state.
 
+### 5.3 Loop termination and human wake-up
+
+A bounded loop needs explicit terminal and waiting states. The model's statement that it is finished is not a stop condition.
+
+The runtime must stop or yield when one of these conditions occurs:
+
+- Required acceptance conditions are independently verified.
+- The task is blocked on a human decision, permission or missing input.
+- The iteration, tool-call, time, token or cost budget is exhausted.
+- A non-retryable error occurs, or the retry policy is exhausted.
+- The task is cancelled or its authorization becomes invalid.
+- The available evidence is inconclusive and another attempt is not authorized.
+
+A human wait is a durable workflow state, not an invitation to keep generating or polling indefinitely:
+
+1. Persist the run checkpoint and append a structured `approval_requested` or `input_required` event.
+2. Record the exact action or decision requested, its target, risk class, task/run references and payload hash. Do not expose secrets in the notification.
+3. Transition the existing task/run through its canonical waiting state and notify the operator through a configured channel.
+4. Release execution resources while waiting; do not burn model tokens or retry the same blocked action.
+5. Resume only after a valid response or action-bound approval is received. If the task, target, payload, permissions or policy changed, require a new authorization and re-verification.
+6. Record the response, resume event and subsequent verification in the same trace lineage.
+
+Notifications are delivery mechanisms, not authorization. A notification click or acknowledgement must not itself approve a consequential action. Use the existing Engineering OS approval and Hub run/checkpoint contracts; do not create a second inbox or notification database.
+
+The existing `loop-harness` skill remains the file-based fresh-context workflow. This section specifies the runtime behavior needed when a long-running loop is paused for a human, including a coding agent waiting for tool permission.
+
 ## 6. Tool registry and execution security
 
 Every exposed tool needs a stable identifier, version, JSON input schema, output schema, risk class, required capability, authorization rule, timeout, idempotency behavior, audit policy and deterministic executor.
@@ -305,9 +331,145 @@ Ingestion and memory maintenance must be explicit, idempotent, source-backed and
 
 Always-on agents may schedule approved source discovery, index refresh, link checks and candidate generation. They may not silently promote unreviewed content, broaden access, delete canonical knowledge or rewrite durable memory without approval.
 
+
+## 10.4 Governed self-improvement: memory, skills, code and models
+
+Self-improvement is a controlled change process around the harness, not permission for an agent to rewrite its own authority. The four improvement surfaces have different risk profiles and must use the existing Brain, skill, code-review, provider-routing and evaluation owners.
+
+### Four improvement surfaces
+
+| Surface | What may improve | Candidate evidence | Required promotion path | Explicit boundary |
+|---|---|---|---|---|
+| **Memory (knowledge)** | Durable facts, decisions, validated lessons, project conventions and retrieval metadata | Verified task outcomes, approved decisions, corrections, repeated discoveries and source-backed incidents | Candidate with provenance → scope/sensitivity and contradiction checks → retrieval/eval regression → existing Brain review and promotion | Never turn raw transcripts, scratch notes, private project data or model summaries into trusted global memory automatically |
+| **Skills (procedural memory)** | Reusable workflows, checklists, tool-use recipes, troubleshooting and task-specific instructions | Repeated successful workflows, reviewer corrections, stable task patterns and measured reduction in rework | Draft/versioned skill → representative-task benchmark → portability/security review → registry/pack update through normal PR | A successful single run is not a reusable skill; no automatic installation, permission expansion or silent edits to canonical skills |
+| **Code and tools (capabilities)** | Agent extensions, scripts, adapters, deterministic validators and workflow automation | Repeated manual bottlenecks, reproducible failures, missing tool capabilities and validated prototype results | Isolated branch/worktree → scoped implementation → tests/security review → independent verification → normal PR and human approval | Never edit the live harness, production data, policy engine, evaluator or its own acceptance criteria in place |
+| **Models (inference and training)** | Provider/model selection, routing policy, prompt/context configuration and—only in a separate ML workstream—fine-tuned model artifacts | Version-pinned task results, quality/cost/latency evidence, capability changes and legally approved training data | Shadow comparison → safety/non-inferiority gate → approved routing-policy promotion; model training requires a separate governed dataset and MLOps pipeline | An agent harness does not recursively train or replace model weights. No unreviewed RL, fine-tuning, dataset creation, provider switch or API spend change |
+
+Memory is primarily *what is known*; a skill is *how to do something*. Do not store every workflow as a fact or every fact as a skill. Code creates executable capability and therefore has a higher change-risk class. Model-weight training and reinforcement learning are separate research/ML operations, not a side effect of ordinary coding-agent sessions.
+
+### Learning signals and evidence quality
+
+Useful feedback signals include deterministic test outcomes, independent review findings, accepted/rejected changes with reasons, user edits to generated artifacts, repeated support-ticket resolution, incident recurrence and measured human rework. Capture the source event and its context; do not infer approval from silence, a tool's exit code, an agent's confidence or one successful example.
+
+Before investing in a self-improvement loop, assess each workflow against three conditions:
+
+1. **Scorable outcome:** a low-cost, reproducible signal exists (for example, test/contract pass, citation validity, ticket resolution or reviewed edit distance).
+2. **Detectable errors:** mistakes can be identified with sufficient reliability and attributed to the relevant step.
+3. **Recurring workload:** the task repeats often enough to justify the cost and maintenance of learning.
+
+If one condition is absent, keep the agent assistive and collect evidence; do not manufacture a numeric reward or automate promotion. For subjective outcomes, use versioned rubrics, calibrated independent reviewers and human sampling rather than pretending a weak LLM judge is ground truth.
+
+### Candidate lifecycle and promotion gate
+
+```mermaid
+flowchart TD
+  A[Verified task and feedback event] --> B[Classify signal and source]
+  B --> C[Create versioned improvement proposal]
+  C --> D[Check scope, privacy, provenance and owner]
+  D --> E[Evaluate in isolated offline or shadow environment]
+  E --> F{Quality and safety gates pass?}
+  F -- No --> G[Reject, record reason, retain baseline]
+  F -- Yes --> H[Independent review]
+  H --> I{Approval required and granted?}
+  I -- No --> G
+  I -- Yes --> J[Promote through normal versioned change]
+  J --> K[Canary and monitor against baseline]
+  K --> L{Regression or policy violation?}
+  L -- Yes --> M[Disable candidate or revert to known-good version]
+  L -- No --> N[Retain evidence and schedule re-evaluation]
+```
+
+Every proposal must include: target surface and owner; problem statement; source-event references and data classification; baseline version; proposed diff; expected benefit; compatibility impact; test/evaluation suite and pre-registered thresholds; cost/latency budget; risk classification; rollback target; and author/reviewer identities. The candidate must be evaluated against a pinned baseline using the same task set, permissions, context scope, budget and verification requirements.
+
+**Promotion is conjunctive, not a weighted average.** All mandatory correctness, privacy, security and authorization checks must pass. A gain in speed or cost cannot compensate for a critical safety regression. Report results by task class and include sample size, uncertainty, failed runs, cost basis and human rework. Keep the known-good version available and make rollback observable and testable.
+
+### Surface-specific evaluation
+
+- **Memory:** evaluate answer correctness, source citation/traceability, freshness, contradiction handling, retrieval recall/precision and cross-project isolation. Compare against the prior memory snapshot and raw-source retrieval. Stale or contradictory facts must not become more authoritative because they were retrieved frequently.
+- **Skills:** evaluate a held-out set of representative tasks against no-skill and current-skill baselines. Measure task acceptance, instruction compliance, failure recovery, tool misuse, token/context overhead and portability across supported providers. Include negative cases where the skill should not trigger. A skill that only improves its own authoring examples is overfit.
+- **Code/tools:** require unit/integration/contract tests, static analysis, security checks, permission-boundary tests and independent review. Test denied actions, malformed inputs, cancellation, timeout, idempotency, rollback and compatibility. Run generated extensions in an isolated workspace with least privilege; never grant a new permission because the extension requests it.
+- **Models/routing:** pin provider, exact model identifier, runtime version, prompt/skill/context versions and policy. Compare on the same golden corpus and task mix; report quality, safety, latency, measured/estimated cost and cost per verified task separately. Use shadow mode before routing changes. Model fine-tuning or RL additionally requires data rights, consent/privacy review, contamination controls, held-out evaluation, artifact provenance, rollback and explicit human authorization.
+
+### Observability and audit record
+
+Link every proposal and evaluation to the originating task/run/attempt, repository/base commit where relevant, Brain source revisions, skill/agent versions, model/provider/runtime identity, policy and evaluator versions, dataset/corpus hash, budget, tool trace references, reviewer decision, promotion commit and rollback result. Keep private raw payloads in the authorized private runtime; public templates contain only synthetic fixtures and reusable contracts. Redact secrets and minimize retention.
+
+Track at least: proposal volume and rejection reasons; promotion rate; regression/rollback rate; verified task success by class; false-completion and policy-violation rate; retrieval/skill quality; latency and cost per accepted task; human correction/rework; and time from failure signal to verified fix. Do not optimize proposal count or memory/skill volume.
+
+### Implementation sequence and ownership
+
+| Phase | Future-agent work | Reuse / owner | Exit evidence |
+|---|---|---|---|
+| SI0 — reconcile | Audit current contracts, PRs and runtime state; map each proposed field and event to an existing owner | Agent Intelligence, Brain, Engineering OS, AI Coding Hub | Gap matrix; no duplicate store, scheduler, registry, router or evaluator |
+| SI1 — baseline | Select one recurring, low-risk engineering workflow; pin a sanitized golden set and baseline | Existing W7/A63 and R30 evaluation contracts | Reproducible baseline with safety and cost metrics |
+| SI2 — memory and skill proposals | Emit candidate memory/skill diffs from verified outcomes; route through existing Brain promotion and skill registry PR workflow | Brain B3/B6, Agent Intelligence W7/W8/W9, `registry/skills.json` | Provenance, scope, deduplication, retrieval and held-out skill tests pass |
+| SI3 — guarded code/tool proposals | Convert a repeated bottleneck into a small extension or deterministic automation change through normal isolated development | AI Coding Hub worker/workspace, Engineering OS approvals, CI and review-loop | Independent tests/review, least-privilege checks and rollback evidence |
+| SI4 — model/routing experiments | Compare existing eligible provider/model candidates in shadow mode; treat fine-tuning/RL as a separately approved MLOps project | Agent Router, usage ledger, R30/R32 promotion gates | Version-pinned results; no safety regression; approved policy change |
+| SI5 — monitored operation | Enable only approved low-risk proposal generation and canary promotion; periodically re-run regression suites | Existing Hub observability, Brain lifecycle and operator controls | Auditable outcomes, tested rollback and explicit owner approval |
+
+Do not start SI2–SI5 until the required Hub H0 execution/isolation gates and evaluation prerequisites are evidenced. Documentation and registry entries do not prove a running self-improvement service. No new programming-language skill is implied: the loop is provider- and language-neutral. Select implementation skills only after inspecting the target repository's actual language/framework versions and resolving capabilities through the existing technology catalog.
+
+### Acceptance criteria for a self-improvement pilot
+
+- [ ] Every candidate has provenance, scope, owner, baseline and a versioned diff.
+- [ ] Candidate generation cannot alter its evaluator, acceptance criteria, permissions or approval policy.
+- [ ] The evaluator is independent of the proposing agent and uses pinned, held-out cases.
+- [ ] Safety, privacy, authorization and correctness are hard gates, not compensable score dimensions.
+- [ ] No candidate is promoted solely from model confidence, reward hacking, a single success or user silence.
+- [ ] Memory and skill changes use their existing canonical review/promotion paths.
+- [ ] Code/tool changes use isolated branches, CI, independent review and normal human-governed PR flow.
+- [ ] Model routing changes are shadow-tested; training/RL remains a separate approved pipeline.
+- [ ] Promotion, canary, rollback and rejection reasons are recorded and reproducible.
+- [ ] The pilot demonstrates measurable improvement in verified outcomes without unacceptable cost, latency, rework or safety regression.
+
+### 10.4 Memory classes and retrieval routing
+
+Use the four memory classes as distinct data lifecycles, not as four interchangeable stores:
+
+| Memory class | Meaning | Canonical representation | Default lifetime / handling |
+|---|---|---|---|
+| Working | Context required for the current model turn or attempt | Bounded context package and current conversation state | Ephemeral; reconstruct from authorized task, event and knowledge references |
+| Procedural | How an agent is expected to behave or perform a task | Versioned instructions, skills, workflows and policies | Durable only through reviewed, versioned promotion |
+| Semantic | Stable facts, decisions, domain knowledge and validated lessons | Governed Brain knowledge items and reviewed wiki projections | Durable, source-backed, scoped and freshness-managed |
+| Episodic | What happened, when, to which task/entity, and with what outcome | Append-only, timestamped run/task/tool/human events in the owning runtime or source archive | Retained under the source system's privacy and retention policy; retrieved on demand |
+
+Do not copy raw episodic history into semantic memory. Consolidation is a separate, governed projection:
+
+1. Select an authorized cohort or time window from the canonical event/archive source.
+2. Deduplicate and group events using stable source IDs, timestamps, entity/task references and outcome labels.
+3. Generate candidate facts or lessons with source links, confidence, scope, freshness and contradiction references.
+4. Evaluate the candidate against the existing Brain record and relevant retrieval fixtures.
+5. Promote only through the existing review and trust lifecycle; preserve the original events as the evidence source.
+
+Batch size and consolidation cadence must be chosen from measured event volume, retrieval quality, latency, cost and freshness requirements. A transcript's illustrative threshold (for example, every 2,000 conversations) is not a universal default. A cheaper summarization model may be evaluated for this offline task, but model choice must be measured and cannot weaken privacy, provenance or review gates.
+
+Route retrieval according to the question:
+
+- **Exact identity, chronology or recent history:** use authorized structured filters/SQL against the authoritative event source (for example, the latest events for one task or customer).
+- **Thematic or conceptual question:** use scoped lexical/semantic retrieval over approved text, then open the original event/source records before making consequential claims.
+- **Combined question:** apply structured scope/time/entity filters first, then semantic retrieval and bounded reranking within that authorized candidate set.
+
+For example, “show the last ten events for this task” is a structured chronological query. “Find recurring unresolved complaints and compare their outcomes” needs structured cohort filters plus semantic retrieval over the relevant text. Do not retrieve an entire event history into model context when a bounded query can answer the question.
+
+Authorization must be applied before SQL, lexical, vector, graph or reranking operations. Retrieval results must retain stable source/event IDs, timestamps, scope, trust state and snapshot/configuration versions. Summaries are navigation aids, not substitutes for source evidence. Reuse the Second Brain retrieval contract and existing event/archive owners; do not add another memory database or ingestion pipeline.
+
 ## 11. Provider-neutral integration
 
 The harness must not depend on Claude Code, Codex, Hermes, a specific model API, browser framework or graph store.
+
+### 11.1 Framework examples named in the talk
+
+The video names LangGraph, LangChain and Pydantic as examples, but they solve different problems and are not interchangeable:
+
+| Technology | Actual responsibility | Fit and adoption decision | Existing reusable guidance |
+|---|---|---|---|
+| LangGraph.js | Stateful graph execution, checkpoints, interrupts and resumable workflow steps | Optional workflow-engine adapter for workflows where durable pause/resume proves better than the existing engine; not a new task store, router or approval authority | `docs/langchain-adoption-assessment.md`, `docs/langgraph-workflow-contract.md`, `docs/langgraph-adoption-roadmap.md`, `skills/langgraph-orchestration` |
+| LangChain.js | Model/tool abstractions and middleware for API-backed model interactions | Optional adapter only when a concrete model/tool integration gap exists; do not replace the existing Claude Code CLI execution path or adopt the full stack by default | `docs/langchain-adoption-assessment.md` |
+| Pydantic | Python data validation and typed model parsing | Use only at Python service/CLI boundaries when the project uses Python; it is not an agent orchestrator or a cross-language contract registry | `skills/python-engineering`; shared JSON Schema contracts remain portable across languages |
+
+For TypeScript, validate against the canonical JSON Schema contracts and use the project's established TypeScript validator (for example, Zod where already adopted). For Python, Pydantic may provide runtime validation, but it must enforce the same versioned contract rather than invent a parallel schema. Framework selection requires a bounded adapter, compatibility evidence and a fair comparison against the existing implementation. None of these names justifies installing a dependency into every target project.
+
+
 
 - Agent Router chooses a provider/model only from fresh, authorized capability and usage evidence.
 - Runtime adapters implement the existing agent runtime contract.
