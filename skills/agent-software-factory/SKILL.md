@@ -45,3 +45,11 @@ For a centrally managed or cloud-hosted factory, also follow section 8 of `docs/
 - Turn recurring failures into proposed factory PRs; require offline regression, independent review and human approval before canary or promotion.
 - Verify user-facing behavior with deterministic browser tests and isolated computer-use checks. A screenshot alone is insufficient.
 - Keep provider subscriptions separate from API billing, and enforce budgets, concurrency and permissions outside the agent prompt.
+
+- Preserve the full authorized evidence bundle for each run: conversation segments, failed and successful tool calls, workspace operations, diff/PR, verification, configuration revisions and human corrections. The evaluator reads redacted references; it does not receive secrets or unrestricted project data.
+- Score terminal runs with versioned, evidence-backed rubrics. Start with acceptance coverage, engineering quality, test relevance, verification integrity, execution efficiency, communication, skill adherence and safety/scope. Keep hard safety and verification gates separate from subjective quality scores.
+- Trigger scoring from run completion; run a scheduled cohort analysis (daily is a reasonable pilot default) to find repeated failures. Sample across task types and outcomes, including failed/cancelled/reworked runs; record the sampling method.
+- Calibrate LLM judges against human-reviewed examples. Preserve scorer/rubric versions, confidence, unknown/inconclusive outcomes and disagreement. A missing trace is never a pass.
+- The improvement agent is read-only while diagnosing. It may create a proposed Engineering OS task/PR with recurrence, representative evidence, counterexamples, root-cause hypothesis, affected skill/configuration, regression fixture and rollback plan. It must not directly rewrite shared skills or permissions.
+- Validate a proposed change on frozen golden tasks and a bounded canary. Compare quality, safety, cost, latency and human correction effort; retain the previous known-good revision and revert regressions.
+- A one-time Skill Doctor-style archive review is an offline bootstrap mode of this same pipeline, not a second conversation archive or evaluation engine.
