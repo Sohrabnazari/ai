@@ -2,6 +2,7 @@
 
 - Clarified the four memory classes (working, procedural, semantic, episodic), structured-versus-semantic retrieval routing, and governed event-to-knowledge consolidation.
 - Added durable human-wait states, action-bound approval/resume behavior, resource release and notification semantics for bounded agent loops.
+- Classified the video's LangGraph, LangChain and Pydantic examples by responsibility and mapped them to existing optional framework/Python guidance; no mandatory dependency or new language skill was added.
 
 
 - Extended the canonical agent-harness guide with a four-surface improvement model (memory, skills, code/tools, models), evidence-quality criteria, candidate lifecycle, independent evaluation and rollback gates.
