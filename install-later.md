@@ -203,3 +203,26 @@ For Claude Code's full plugin (commands, lifecycle hooks and optional band UI), 
 - Do not use upstream benchmark percentages as guaranteed savings; reproduce a matched local evaluation.
 
 The generic adoption policy, source-review notes, pilot steps and acceptance criteria are in [third-party Claude Code capability adoption](docs/third-party-claude-code-capability-adoption.md#14-ponytail-v533-reassessment-2026-12-04). **Documented here only; Ponytail has not been installed or enabled.**
+
+
+## Optional anti-slop and visual explanation skills
+
+These are source-derived candidates from the [12-Factor Factories and anti-slop guide](docs/12-factor-factories-and-anti-slop.md). They are not template dependencies and must not be installed automatically.
+
+```bash
+# Visual explanations, diagrams and focused HTML artifacts (user-scope / opt-in)
+npx skills add humanlayer/skills --skill show-me -a claude-code
+
+# TypeScript/JavaScript anti-slop rules (project-level mutation; inspect the diff)
+npx skills add dmmulroy/anti-slop --skill install-anti-slop -a claude-code
+```
+
+Selection policy:
+
+- **Show Me:** optional user-scope skill for visual explanations and design alignment. It does not replace browser/device verification, accessibility testing or the target design system. Upstream: https://github.com/humanlayer/skills/tree/main/plugins/show-me/skills/show-me (MIT).
+- **Anti-Slop:** only for a selected TypeScript/JavaScript project after inspecting its current Oxlint setup, rules, license, dependencies and generated diff. The upstream skill vendors rules into the project; it is not a universal npm dependency. Upstream: https://github.com/dmmulroy/anti-slop (MIT).
+- **Factory ESLint plugin:** use its rule documentation as examples for codebase-specific rules. Upstream recommends adapting rules rather than blindly importing the package: https://github.com/Factory-AI/eslint-plugin.
+- **eslint-plugin-slop:** optional ESLint alternative; review every rule and prefer changed-code inspection. Its style opinions are not universal correctness rules: https://github.com/antfu/eslint-plugin-slop (MIT).
+- **Python Slop Code Bench rules:** research input only until a maintained, licensed, compatible implementation is verified. Do not claim a reusable Python plugin exists based only on the talk.
+
+Do not run the Anti-Slop installer from this generic template repository. Run it from the explicitly selected target project, review all modified files and package changes, run its tests plus the project's full checks, and retain a rollback diff. Keep the project's canonical lint/test tools and CI as the enforcement authority.
