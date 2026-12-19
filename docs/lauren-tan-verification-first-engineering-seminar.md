@@ -1679,3 +1679,244 @@ This document now contains four separate source analyses and a consolidated repo
 - [ ] Markdown lint/link validation must be reported separately if not run by repository CI.
 
 **Part IV is a separate source supplement. Parts I–III remain source-specific. Sections 36–39 consolidate the four sources and update repository adoption guidance without claiming runtime implementation.**
+
+# Part V — Additional seminar transcript: Control Glass, feature maps, and the high-trust engineering environment
+
+**Source:** A fifth user-supplied subtitle transcript describing Lauren Tan (Potato)'s talk about trust, verification skills, Dune, Pystack, and the engineering environment used by the Grok Bot team.  
+**Source limitation:** The transcript does not include an original video URL, event metadata, publication date, or source repositories for Control Glass, Dune, or Pystack. Product and tool spellings are retained as supplied. This is a separate talk from the earlier seminar and interview sources above; its reported throughput figure is not merged with their figures.
+
+## 40. Transcript-faithful summary
+
+### 40.1 Trust is the prerequisite for scaling agents
+
+Lauren describes moving from supervising roughly one to five agents to a system where many agents can work with much less continuous intervention. Her central claim is that simply increasing the number of agents before establishing trust produces more low-quality pull requests, regressions, and review burden.
+
+The goal is not a raw agent count or PR count. It is to encode an experienced engineer's judgment into the environment so that agents can reliably produce work when the engineer is not actively supervising every step.
+
+The Michelin-kitchen analogy emphasizes craft and responsibility: agents may perform more of the preparation, but the engineering team remains responsible for the quality of the final product.
+
+### 40.2 Verification skills have two essential parts
+
+The first skill described is **Control Glass**, a verification skill for running the application and collecting empirical evidence through the Chrome DevTools Protocol.
+
+Lauren describes two complementary components:
+
+1. **A deterministic CLI/driver.** It runs the application reproducibly, captures traces and heap snapshots, and exposes repeatable operations. Agents should reuse a tested implementation rather than recreate scripts in every session.
+2. **A feature map.** A maintained, user-oriented map of application capabilities, navigation paths, keyboard shortcuts, relevant DOM targets, and expected interactions. It gives agents shared vocabulary for interpreting incomplete bug reports and screenshots.
+
+Together, the CLI and feature map let an agent both operate the application and understand which feature it is exercising. The skill is maintained as critical team infrastructure, not treated as a disposable prompt.
+
+The talk's performance example is a feedback loop: run the application, collect traces, identify hotspots, make a bounded change, and measure again. This is empirical performance engineering, not an instruction to optimize based on an agent's subjective impression.
+
+### 40.3 Correctness and quality are different verification questions
+
+The transcript distinguishes:
+
+- **Behavioral correctness:** Does the feature do what the acceptance criteria require?
+- **Engineering quality:** Is the implementation maintainable, architecturally sound, performant, and consistent with the codebase?
+
+A runtime check can show that a checkout action completes, but it does not by itself prove that the implementation is efficient or maintainable. The environment therefore needs both application-level verification and engineering-quality workflows.
+
+Lauren describes Pystack as a collection of reusable engineering skills/playbooks for debugging, feature development, prototyping, and other tasks. The general lesson is to capture experienced engineers' repeatable methods in reviewed team capabilities.
+
+No public repository, installation command, version, license, or dependency information for Pystack or Control Glass is supplied in the transcript. They must not be treated as installable dependencies based on this source alone.
+
+### 40.4 Five layers for making the environment agent-friendly
+
+This transcript presents a practical ordering of environmental controls:
+
+1. **Codebase and architecture:** make the correct path conventional; remove ambiguous or harmful patterns and use clear boundaries.
+2. **Static analysis:** enforce rules with linters, compiler diagnostics, type checking, dependency-graph checks, and CI.
+3. **Rules:** explain constraints that cannot yet be enforced mechanically.
+4. **Skills and automated review:** provide reusable workflows and review checks for debugging, implementation, and quality.
+5. **Style guidance and human review:** retain human judgment for subjective or context-dependent decisions.
+
+This ordering complements the inverse-pyramid discussion in Part I. The models are not contradictory: both prioritize deterministic architecture and checks over relying on prose alone. Runtime verification is an additional evidence-producing capability that must be designed and tested alongside these layers.
+
+When a correction repeats, first ask whether a better API, architecture, data structure, or enforced rule can eliminate the failure class. Add prose only when the constraint genuinely depends on judgment or cannot yet be encoded safely.
+
+### 40.5 Dune: the easiest path should be the correct path
+
+Lauren describes Dune as an agent-friendly client framework used by Grok Bot. Its conventions and boundaries are designed so that agents with limited context are likely to choose the supported implementation path.
+
+The talk gives an Electron example: main-process work must not leak into the renderer process. The renderer has a strict responsiveness budget, so dependency boundaries are checked through the import/dependency graph rather than left to memory or code review.
+
+The broader principle is to encode architectural constraints in directory structure, APIs, dependency rules, linting, and CI. The exact Dune conventions are product-specific and should not be copied literally into unrelated applications.
+
+### 40.6 Anti-patterns spread through agent imitation
+
+Agents often extend the patterns they encounter. This makes the codebase a materialized form of engineering memory, but it also means that workarounds and technical debt can propagate quickly.
+
+Lauren recommends a continuous gardening function:
+
+- Identify recurring anti-patterns and workarounds.
+- Stop their spread with a deterministic lint or architecture rule.
+- Remove existing instances through a reviewed cleanup.
+- Keep the preferred implementation path obvious.
+- Revisit rules and patterns as the product and framework evolve.
+
+The talk mentions banning comments in a particular codebase as a policy intended to stop comments from rationalizing workarounds. This is a reported local policy, not a universal recommendation. Comments that explain non-obvious invariants, security constraints, or necessary compatibility behavior can be valuable. A generic template must define a narrow, testable comment policy rather than ban comments indiscriminately.
+
+### 40.7 Inner loop and outer loop
+
+The inner loop is the quality of implementation and verification: architecture, conventions, skills, tests, diagnostics, runtime evidence, and review.
+
+The outer loop gathers signals from the organization and product environment—such as support reports, Slack discussions, monitoring and error systems—and proposes or starts bounded engineering work.
+
+The talk describes routines and connectors as ways to route signals into agents. For this repository, such automation must use existing orchestration, task, connector, approval, and evidence owners. An incoming message or alert is untrusted input and must not directly grant permissions or authorize production changes.
+
+## 41. Repository application and implementation mapping
+
+The supplied transcript adds useful operational detail, but most of its architecture already has an owner in this repository. Extend those owners instead of creating parallel infrastructure.
+
+| Transcript concept | Existing repository owner | Adoption decision |
+|---|---|---|
+| Repeatable verification CLI | Verification workflow, agent harness, tool contracts | Add application-specific drivers only when a real project has a demonstrated verification gap |
+| Feature map | Project Brain / project documentation and verification skill inputs | Define a versioned project artifact; do not store application-specific maps in this generic repository |
+| Browser and performance evidence | Existing verification and performance-engineering capabilities | Reuse Playwright/CDP-compatible tools where supported; record runtime/version evidence |
+| Engineering playbooks | Existing skills and workflow catalog | Extend reviewed skills; do not create a second skill registry |
+| Architecture constraints | Core engineering principles, project architecture, lint/CI contracts | Prefer enforceable invariants and paved paths |
+| Codebase gardening | Code review, quality gates, technical-debt workflow | Add a recurring, evidence-backed maintenance activity |
+| Event-driven outer loop | AI Coding Hub + Engineering OS + connector/routine adapters | Reuse existing task and run state; no new scheduler or task database |
+| Agent trust and autonomy | Existing execution policy, verification gates, approval contracts | Increase autonomy only from measured evidence and explicit policy |
+
+### 41.1 Proposed feature-map contract
+
+A project-level feature map should be generated or maintained in the project repository, not copied into the generic Brain/AI template as if it described every application.
+
+A useful record should include:
+
+- Feature identifier and user-facing name.
+- User intent and acceptance criteria.
+- Routes, screens, entry points, and navigation relationships.
+- Relevant UI controls and stable test selectors where appropriate.
+- Keyboard and accessibility interactions.
+- Backend/API dependencies and relevant state transitions.
+- Expected outcomes and failure states.
+- Verification scenarios and evidence locations.
+- Owning team/module and last-verified application version.
+
+The map is a navigation and test-discovery aid, not an authority that overrides source code, API contracts, access controls, or current runtime behavior. It must identify its source commit/version and become stale when relevant routes, components, or contracts change.
+
+### 41.2 Proposed verification-driver contract
+
+A reusable project verification driver should:
+
+- Have a deterministic CLI interface and machine-readable output.
+- Declare required application services, ports, test accounts, fixtures, and environment variables by name without exposing secret values.
+- Support explicit setup, health check, scenario execution, artifact capture, cleanup, and failure reporting.
+- Capture evidence such as screenshots, recordings, browser traces, console errors, network failures, performance measurements, and heap snapshots when relevant.
+- Use bounded timeouts, resource limits, and cleanup even after failure or cancellation.
+- Be independently testable with synthetic fixtures.
+- Report the application commit, driver version, browser/runtime version, scenario ID, command, exit code, and artifact hashes.
+- Fail closed when it cannot establish that the intended application version and scenario were actually exercised.
+
+A green CLI exit code is not sufficient if the driver did not reach the intended feature or if its assertions are ineffective. The driver itself needs tests, negative cases, and periodic challenge tests to prove that it detects known failures.
+
+### 41.3 Correction-to-prevention workflow
+
+When an agent is corrected, classify the cause before changing instructions:
+
+| Failure class | Preferred durable correction |
+|---|---|
+| Invalid architecture or dependency direction | Refactor boundary; add dependency-graph enforcement |
+| Repeated API misuse | Improve API/type design; add static analysis |
+| Incorrect business invariant | Add tests, schema constraints, or formal model where justified |
+| Incorrect UI behavior | Add reproducible feature-map scenario and runtime assertion |
+| Performance regression | Add reproducible trace/benchmark and an explicit budget |
+| Missing domain knowledge | Improve project documentation or feature map with provenance |
+| Repeated procedural mistake | Improve an existing skill or deterministic CLI |
+| Subjective design disagreement | Keep human review and document decision criteria |
+
+Do not turn every individual correction into a global rule. Confirm that the correction generalizes, identify the proper owner, add a regression fixture, and evaluate whether the new rule creates false positives or blocks valid work.
+
+### 41.4 Codebase gardening as an engineering responsibility
+
+A gardening activity can be assigned to an existing maintenance/review workflow rather than a new always-running agent.
+
+Its periodic report should prioritize:
+- Repeated review findings and recurring agent corrections.
+- Deprecated APIs, copied workarounds, and dependency-boundary violations.
+- Unowned or untested lint suppressions and exceptions.
+- Flaky or low-value verification checks.
+- Performance-budget regressions and unmeasured hot paths.
+- Documentation and feature-map drift.
+- High-risk technical debt that is spreading into new changes.
+
+Every proposed cleanup needs evidence, scope, owner, risk, acceptance criteria, and rollback. A lint rule can stop new occurrences while a separate cleanup task removes old instances. Avoid broad automated refactors without a migration plan.
+
+## 42. Implementation phases for future agents
+
+### Phase V0 — Reconcile and inventory
+- Inspect the current verification workflow, agent harness, browser automation, performance tooling, skills catalog, and open PR stack.
+- Map each requirement to one canonical owner.
+- Identify which application types actually need a feature map or verification driver.
+- Do not install Control Glass or Pystack: the transcript supplies no verifiable public artifact or license.
+
+**Exit:** ownership matrix, gap list, and a decision whether a concrete project pilot is justified.
+
+### Phase V1 — Define project-level feature-map format
+- Propose a small versioned schema and example using synthetic application data.
+- Include provenance, commit/version, staleness, and verification links.
+- Add validation for unique feature IDs, valid references, and required fields.
+- Keep project-specific feature maps outside this generic repository.
+
+**Exit:** schema and fixtures pass validation; no real project data is added to the public template.
+
+### Phase V2 — Build one deterministic verification driver
+- Select one low-risk representative application and one user-critical workflow.
+- Reuse the existing browser/test stack and project commands.
+- Implement reproducible launch, health checks, scenario execution, artifact collection, cleanup, and structured evidence.
+- Test timeout, unavailable service, wrong build, missing selector, assertion failure, cancellation, and cleanup paths.
+
+**Exit:** driver reliably detects seeded failures and emits commit-bound evidence.
+
+### Phase V3 — Add quality and performance scenarios
+- Add performance traces only for a measurable user journey and known baseline.
+- Set explicit thresholds with tolerances and environment metadata.
+- Add heap snapshots or profiling only where a suspected memory/performance problem justifies them.
+- Use formal methods selectively for high-value state/concurrency invariants; do not make Lean or TLA+ mandatory for ordinary feature work.
+
+**Exit:** repeatable baseline and regression evidence with documented limitations.
+
+### Phase V4 — Establish gardening and correction-to-prevention
+- Aggregate recurring review findings and verification failures.
+- Propose lint, type, architecture, test, API, or skill changes based on root cause.
+- Run the new check against existing code to estimate false positives and migration cost.
+- Separate stop-the-bleeding rules from cleanup implementation.
+- Require independent review for changes to shared engineering standards.
+
+**Exit:** at least one demonstrated recurring failure is prevented by a deterministic check or removed by a verified architecture improvement.
+
+### Phase V5 — Connect event-driven intake after inner-loop readiness
+- Reuse existing connector and routine adapters.
+- Start with read-only, allowlisted signals and create task proposals rather than writable runs.
+- Require provenance, deduplication, idempotency, rate limits, budgets, authorization, cancellation, and audit events.
+- Start writable execution only after the project has passed the verification-driver readiness gate.
+- Keep PR publication, merge, release, deployment, and rollback behind existing approvals.
+
+**Exit:** synthetic event replay is safe, duplicate signals are idempotent, and no event can expand permissions.
+
+## 43. Acceptance criteria
+
+- [ ] The fifth transcript is preserved as a distinct source and its reported figures are not merged with other talks.
+- [ ] Control Glass, Pystack, and Dune are described as transcript-reported names, not installed or verified dependencies.
+- [ ] Feature maps are project-scoped, versioned, provenance-aware, and checked for staleness.
+- [ ] Verification drivers are deterministic, independently tested, bounded, and emit commit-bound evidence.
+- [ ] Behavioral correctness and engineering quality are evaluated separately.
+- [ ] Recurring corrections are routed to architecture, static checks, tests, skills, or human judgment based on root cause.
+- [ ] Comment policy remains project-specific and does not indiscriminately ban useful documentation.
+- [ ] Codebase gardening reuses existing maintenance and review workflows.
+- [ ] Event-driven work reuses Hub/Engineering OS/connector owners and remains approval-bound.
+- [ ] No new scheduler, task store, skill registry, agent registry, evaluator, or orchestration service is introduced.
+- [ ] Runtime adoption is reported separately from documentation and contract progress.
+
+## 44. Source fidelity and limitations
+
+- The 2,000-PR statement belongs to this supplied transcript and is a speaker-reported claim, not an independently verified benchmark.
+- Control Glass, Pystack, and Dune are names as rendered in the supplied subtitles; their source repositories and exact spellings were not provided.
+- The Chrome DevTools Protocol, performance traces, heap snapshots, feature maps, and CLI are described at a conceptual/workflow level. No particular implementation or compatibility version is implied.
+- The Electron main/renderer performance boundary is an example, not a universal architecture for web, backend, mobile, or desktop projects.
+- The reported ban on comments is a local policy and must not be copied as a universal standard.
+- Formal verification is optional and risk-driven; the transcript itself describes it as an evolving practice rather than a universal requirement.
+
