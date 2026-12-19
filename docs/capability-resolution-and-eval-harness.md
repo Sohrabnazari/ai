@@ -332,7 +332,7 @@ Run repeated trials and retain all attempts, reusing the W7/R30 metrics and prom
 
 #### Language and technology coverage
 
-Do not create a parallel language registry or install language packs because a benchmark happens to use one language. Reuse the technology capability catalog, project-stack evidence, skill registry and W9 resolver. Each evaluation task declares its language/framework/toolchain requirements and exact version evidence. Unsupported or untested combinations remain explicitly unsupported; a model's success on Python does not establish competence in TypeScript, Java, PHP, Go, Rust or another stack.
+Do not create a parallel language registry or install language packs because a benchmark happens to use one language. Reuse the technology capability catalog, project-stack evidence, skill registry and W9 resolver. Coordinate with the language maturity matrix proposed in [PR #348](https://github.com/Sohrabnazari/ai/pull/348); consume that single registry when it is merged rather than creating a second matrix. Its candidate states must remain candidates until project evidence and the required skill/runtime checks justify promotion. Each evaluation task declares its language/framework/toolchain requirements and exact version evidence. Unsupported or untested combinations remain explicitly unsupported; a model's success on Python does not establish competence in TypeScript, Java, PHP, Go, Rust or another stack.
 
 For multilingual projects, include representative source identifiers, comments, diagnostics and documentation languages where they materially affect engineering work. Keep language correctness separate from general task completion, and use native toolchains and project-owned tests as the authority.
 
