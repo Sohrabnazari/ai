@@ -1,7 +1,7 @@
 # Lauren Tan (Potato): Trust, Verification, and Scaling Agentic Engineering
 
-**Document type:** source-grounded notes across one seminar and two interviews, followed by a clearly separated repository application analysis  
-**Primary sources:** three complete subtitle transcripts supplied by the user: `Pasted text(8).txt` (seminar, 469 lines), `Pasted text(9).txt` (Syntax interview, 860 lines), and `Pasted text(10).txt` (additional podcast interview, 1,706 lines)  
+**Document type:** source-grounded notes across one seminar and three interviews, followed by a clearly separated repository application analysis  
+**Primary sources:** four complete subtitle transcripts supplied by the user: `Pasted text(8).txt` (seminar, 469 lines), `Pasted text(9).txt` (Syntax interview, 860 lines), `Pasted text(10).txt` (additional podcast interview, 1,706 lines), and `Pasted text(20261219-154449).txt` (software-factory livestream discussion, 2,908 lines)  
 **Speaker identification:** Lauren Tan, also known as Potato. The transcripts describe her work at Cursor / SpaceX AI and on the products rendered with varying spellings such as Grokbot, Graphbot, and Grabbot.  
 **Source limitation:** no original video URLs, reliable show/event metadata, recording dates, or independent recording metadata were supplied. This document follows the supplied subtitles. It does not claim that speech-to-text spellings of product, team, framework, or project names have been independently corrected.
 
@@ -20,7 +20,7 @@ Her ordering is important:
 5. **Make verification itself trustworthy.** Tests and checks are only useful when they are correctly configured and continue to detect the failures they claim to detect.
 6. **Scale autonomy only after the foundations are strong.** Lauren describes a workflow in which agents run and test the application, create fixes, and automatically merge some PRs. This is presented as the result of their own mature codebase and process, not as a safe default for every team.
 
-The talk is not primarily an argument for building a “software factory” first. It is an argument for improving the inner engineering loop and the foundations before automating the outer loop.
+Across the four sources, the consistent recommendation is to improve the product and its inner engineering/feedback loops before automating the outer loop. The fourth source makes the terminology more concrete: a “software factory” is not a mysterious product category; it is an automation trigger connected to a feedback loop. Automation amplifies the quality of the loop it invokes. Therefore, establish quality, observability and verification first, and add triggers only when there is a real recurring signal or throughput bottleneck.
 
 ## 2. Transcript-faithful seminar notes
 
@@ -1267,3 +1267,415 @@ The following are proposed follow-up work items, not claims that the current rep
 - No exact statistical sampling strategy, production security policy, task schema, connector authorization model, or CI design is supplied by the transcript. Proposed controls in this document are explicitly labeled as repository application, not source claims.
 
 **Part III is a separate interview-source supplement. Parts I and II remain unchanged as source-specific analyses.**
+
+
+## 35. Transcript-faithful notes — fourth source: software-factory livestream
+
+**Source:** `Pasted text(20261219-154449).txt`, a 2,908-line subtitle transcript supplied by the user. The discussion is between Lauren Tan and a host. The host introduces several diagrams, analogies, questions and examples; the notes below distinguish Lauren's claims from the host's framing where that distinction matters.
+
+This source revisits the engineering environment and trust ideas in Parts I–III, but it adds several important qualifications: “software factory” is an ambiguous label; automation should follow a good feedback loop rather than precede it; deterministic tooling reduces both failure opportunities and recurring token costs; and product/customer learning must remain the objective.
+
+### 35.1 The engineer's leverage moves toward platforms and frameworks
+
+Lauren describes a possible shift in product engineering as agents make it easier for people without conventional software-engineering backgrounds to turn product ideas into working software. Her example is a streamer building a Roblox game: the game engine, language, libraries and platform handle many technical concerns, allowing the creator to focus more on content and intent.
+
+She does not claim that a consumer with taste will necessarily outperform a product engineer. Her point is that the playing field may become more level, and that engineers can gain leverage by building the frameworks, libraries, languages and developer experiences that let designers, product managers and other builders create high-quality software safely.
+
+She connects this to Dune, the framework she describes in the earlier seminar: the framework encodes the team's engineering taste and makes good defaults available to people who do not know every implementation detail. The value is not the framework's name or novelty; it is the constraints and defaults that consistently produce maintainable results.
+
+Lauren also says engineers can move up or down the abstraction stack more rapidly with agents. Existing experience with languages and frameworks gives an engineer useful judgment when designing a new one, even without having previously implemented a compiler or framework.
+
+**Interpretation boundary:** this is a strategic view of where engineering leverage may move, not a claim that every engineer should create a programming language or that product engineers are becoming unnecessary.
+
+### 35.2 Taste, vocabulary and repeated practice
+
+Lauren identifies taste as an increasingly important differentiator. She links taste to vocabulary: a person who knows the concepts and names in a domain can describe an intended result more precisely. An agent can help teach those concepts, but the person still needs to develop judgment about what constitutes good work.
+
+The discussion gives examples beyond software: video editing terminology such as cuts and storyboards, design vocabulary such as border radius, and learning how React or compilers work. The host emphasizes that shared vocabulary and examples make intent easier to communicate.
+
+Lauren says she learns through practice and mistakes, and suggests building something repeatedly (she says “a thousand times”) to develop taste. The host adds the idea of deliberate iteration: reflect on what failed and make the next attempt a little better.
+
+The practical lesson is not “prompt better” in isolation. Build domain knowledge, vocabulary and judgment through repeated production, feedback and reflection. Use agents as patient tutors, but do not confuse fluent explanations with demonstrated mastery.
+
+### 35.3 What “software factory” means in this discussion
+
+Lauren calls the term ambiguous and says it can create an unnecessary impression that a factory is something to buy or a mysterious system that removes the need to guide agents.
+
+Her diagram contrasts two loops:
+
+- **Low-trust loop:** the agent produces poor work; the human must run the application, click through it, review code and identify missed requirements; the human then prompts again; the agent repeats the same failure patterns. Automating this loop only increases the volume of bad changes and review work.
+- **High-trust loop:** the codebase and architecture encode good defaults; deterministic checks catch mechanical errors; the agent can run and verify the application; the remaining judgment is reviewed at the appropriate level. Once this loop is dependable, triggers and routines can invoke it repeatedly.
+
+Lauren's ordering is explicit: improve quality before throughput. She says she prefers to call the outer mechanism an **automation** rather than a factory. In the host's compressed phrasing, a factory is a trigger in a loop; Lauren agrees with the underlying description.
+
+A trigger is not itself a quality system. An email, Slack message, cron schedule, crash event or alert merely supplies context and starts work. The inner loop must still be able to understand the request, make a bounded change, verify it and produce evidence.
+
+### 35.4 The updated potato-pyramid economics: determinism before prose
+
+This source adds a clear token-economics explanation to the inverse-pyramid discussion in Part I.
+
+Lauren says agent harnesses may inject an `AGENTS.md`/agent instruction file and skill descriptions into context at the start of a conversation. If a repository has many irrelevant or unused skills, their descriptions can consume context before the actual task begins. She gives an illustrative example of a thousand skills and a conversation starting with a large fraction of its context already occupied; this is an illustration, not a measured benchmark for this repository or every agent runtime.
+
+Her recommendation is to move checks and repeatable behavior into the codebase, static analysis and CI where they can be enforced without repeatedly asking a model to remember prose. She says this has two benefits:
+
+1. The check is consistently applied, including to contributors who do not happen to load the same skill.
+2. The repeated instruction no longer needs to be carried in every agent context or re-executed through model reasoning.
+
+She gives templates and generators as examples beyond verification. If an agent repeatedly creates the same artifact or structure, a tested script can generate it consistently instead of asking the model to reproduce many tool calls and code edits each time.
+
+Lauren also explains why prose-based rules and skills are expensive to maintain. To know whether a skill helps, hurts or does nothing, she recommends evaluating it with representative runs and a rubric. One method she names is an LLM-as-judge that reviews the evaluated agent's transcript or output. She says evaluations should be repeated for the models actually in use and again when a new model is adopted, because model changes can alter skill effectiveness. She notes both inference/evaluation cost and the human cost of thorough PR review.
+
+**Important distinction:** Lauren is describing a cost and quality trade-off, not saying that all prose or skills should be removed. The goal is to keep only useful judgment-dependent guidance in context and enforce stable mechanical invariants elsewhere. Existing skill evaluation guidance in this repository already covers baselines, positive/boundary/adversarial cases, supported model/runtime profiles and regression testing; this source reinforces that policy rather than requiring a second evaluator.
+
+### 35.5 Evaluation of rules and skills: prove contribution, then prune
+
+The transcript's evaluation argument can be translated into a concrete lifecycle:
+
+1. State the behavior the instruction or skill is intended to improve.
+2. Select representative tasks, including tasks where the skill should not activate.
+3. Fix the model/runtime version, task, project revision, tools, permissions and budget.
+4. Compare the skill-enabled result with a no-skill or prior-version baseline where practical.
+5. Score task acceptance, criterion coverage, correctness, safety, unnecessary actions, context/token use, latency, retries and human rework.
+6. Use an LLM judge only with a written rubric and calibrated examples; retain objective checks and human spot audits for consequential outcomes.
+7. Re-run after material model, runtime, tool or skill changes.
+8. Remove or rewrite guidance that has no measurable contribution, causes regressions, duplicates another instruction or is no longer applicable.
+
+This is a repository implementation recommendation based on the source and the existing skill-authoring standard. The transcript does not prescribe a statistical sample size, a particular evaluation framework, or a numerical pass threshold.
+
+A judge model is itself fallible. It must not be the only authority for correctness or safety. Where deterministic acceptance criteria exist, use them; where judgment is required, retain independent human review and record disagreement.
+
+### 35.6 Triggers, routines and event-driven feedback
+
+Lauren gives examples of automation triggers such as email, Slack activity and scheduled routines. The host describes an iOS crash webhook that forwards logs to an agent with debugging skills; Lauren agrees with the general feedback-loop pattern.
+
+Lauren later gives her own example of monitoring sensitive application paths with Cloudflare rules. Suspicious activity, such as bots hitting selected endpoints, can trigger a cloud agent to inspect observability logs and investigate whether coverage is sufficient. She does not identify the project, and the transcript does not provide the exact rule configuration or a reusable implementation.
+
+She also describes a user-feedback path: customer email or a webhook can be sent to a coding agent, which investigates the report and opens a PR. The PR remains a change artifact; whether it is merged or released is a separate authorization decision.
+
+The event examples include:
+- Scheduled/cron triggers.
+- Email or Slack signals.
+- Application crashes and error logs.
+- Security/traffic anomalies on sensitive paths.
+- Customer feedback and bug reports.
+- Operational metrics crossing a threshold.
+
+The source's main point is that useful automation connects real, observable signals to a capable inner loop. It is not a recommendation to pipe arbitrary external content directly into a privileged agent.
+
+### 35.7 Observability is the context that makes the loop useful
+
+Lauren describes observability in practical terms: monitors, alerts, logs and measurements that show whether a system is behaving as expected. She discusses Sentry and Datadog as examples of services teams may use, and describes business-process metrics such as time spent waiting for a service representative or moving through a repair process.
+
+Her argument is that agents can investigate more effectively when they have access to the relevant operational context that a human engineer would use: logs, metrics, database insights and ways to reproduce failures. If a metric changes, the system can create an alert or investigation and the agent can use that evidence to identify a cause.
+
+The host contributes a database-latency example: define a measurable starting point and target, then ask the agent to reduce latency and report the before/after evidence. That is the host's illustration, not a specific benchmark Lauren reports.
+
+**Repository application:** observability access must be explicit, scoped and auditable. “Give the agent the same tools as a human” is a developer-experience aspiration, not a reason to grant ambient administrator access. Use least-privilege read access, redaction, tenant/project scoping, retention limits and separately authorized write actions. Secrets must be injected through the trusted runtime, never copied into prompts or logs.
+
+### 35.8 Developer experience for agents: flow, feedback and cognitive load
+
+The host describes developer experience as flow state, feedback loops and cognitive load, then asks how those ideas apply to agents. Lauren's answer is that agents need access to the tools and feedback required to keep making progress without repeatedly asking the human to relay context.
+
+She names logs, Cloudflare data, PlanetScale insights, formal verification and test execution as examples. She references the P-stack principle rendered in the subtitles as “never block the human.” The practical intent is to remove unnecessary human bottlenecks while keeping the human available for decisions that actually require judgment or authorization.
+
+The host also discusses reducing human context switching by allowing a person to interact with an assistant in one place. Treat this as the host's extension of the idea, not as a detailed product architecture from Lauren.
+
+The transcript uses learning examples—riding a bicycle and practicing cappuccino making—to illustrate that shorter feedback cycles enable more learning iterations. Applied to engineering, shorter build/run/observe cycles let both humans and agents improve faster.
+
+### 35.9 UI fuzzing, property tests and objective measures
+
+The conversation revisits runtime testing and distinguishes different strengths of evidence:
+
+- A coding agent can launch a production build in an isolated virtual machine and interact with it using computer-use/browser tools, clicking through features and checking for crashes or obvious regressions. Lauren describes this as part of their release process.
+- Property-based tests can explore many generated inputs and assert invariants across those inputs. Lauren explains the concept and gives string-processing examples.
+- For UI property-based testing, she names **Bombadil**, rendered as a library associated with Antithesis. She describes its runner randomly clicking, typing and exercising keyboard shortcuts to explore edge cases. She explicitly says this runner is not itself an agent.
+- Objective performance work should specify measurable inputs and outputs, such as a baseline latency and a target, then verify the result independently.
+
+Agent-driven UI fuzzing and property-based tests are complementary. A computer-use agent explores realistic user workflows and can interpret behavior; a property-based runner can execute large numbers of generated interactions and check defined invariants. Neither proves all aspects of correctness.
+
+The transcript does not supply Bombadil's URL, version, API, supported browser matrix or configuration. Verify those independently before considering adoption.
+
+### 35.10 Cloud agents and persistent execution
+
+The host advocates running as much as possible in cloud agents so work can continue overnight, survive laptop closure and use a persistent cloud computer/browser. Lauren says she initially preferred local agents, then became a cloud-agent convert and describes using cloud bots with their own computer and browser.
+
+This is a discussion of their workflow and preference at the time of recording, not a universal mandate that every task must run in the cloud. The transcript does not specify the user's deployment architecture, security model, cloud provider, retention policy or exact runtime configuration.
+
+For this repository, the relevant adoption principle is to support durable, isolated cloud execution where it improves availability and iteration speed, while preserving local or hybrid execution for tasks that need local devices, local-only data, hardware access or approved developer workflows. The existing worker/runtime and workspace contracts remain the owners of isolation, credentials, lifecycle and evidence. A cloud browser/computer is an execution capability, not a new task-state system.
+
+### 35.11 Product-first sequencing: do not build a factory before there is a product
+
+This is one of the most important additions in the fourth source.
+
+Lauren says that if someone is still trying to build a product, thinking about a software factory can become a distraction. She recommends focusing on the product, releasing early, getting real customer feedback and shortening the manual feedback loop first. She references the startup principle of doing things that do not scale.
+
+Her sequence is:
+1. Build something useful for a real person.
+2. Put it in front of users before it is perfect.
+3. Collect actual feedback, including critical feedback.
+4. Manually translate feedback into changes and use agents where they help.
+5. Release and iterate frequently.
+6. Notice which parts of the now-real workflow are repetitive or become a velocity bottleneck.
+7. Automate those parts incrementally, allowing the automation to evolve with the product.
+
+She says the factory is a byproduct of improving the thing being created; it is not the product. If there are no users, no recurring feedback and no demonstrated bottleneck, a large automation system may be premature.
+
+The host agrees with the distinction and adds examples about not getting distracted by tools and setup. Do not turn the transcript's illustrative “85% done” remark or the host's analogies into a universal release-quality threshold.
+
+### 35.12 Programming languages as agent harnesses
+
+In the Q&A, Lauren says a programming language shapes what an agent can do. She uses Rust's memory-safety constraints as an example and speculates that a domain-specific language could constrain an agent toward producing a desired kind of output, such as music.
+
+This connects to the earlier framework discussion: constraints embedded in the language, API or framework can make good behavior the path of least resistance. It is a conceptual example, not a proposal to create a new language for this repository. Prefer existing language features, types, schemas, APIs and static checks unless a real, measured requirement justifies a new language or DSL.
+
+### 35.13 Source fidelity and ambiguity notes
+
+- The host and Lauren explicitly discuss the term “software factory” as ambiguous. The host's shorthand “a factory is a trigger in a loop” is his framing; Lauren agrees with the underlying automation/feedback-loop concept and says she prefers the word automation.
+- Lauren's Roblox/XQC example introduces the possibility of non-engineers creating software through a mature platform. It is a forecast and analogy, not a measured labor-market result.
+- Lauren's examples of Dune, Graphbot, Cloudflare monitoring and her cloud-agent transition are reported descriptions of her environment. The transcript does not supply source code, public URLs, configuration, or independently verifiable product identities.
+- The subtitles render product names inconsistently, including “Grokbot,” “Grokbuild,” “Grock build” and related spellings. Do not infer a corrected vendor/product name or treat the transcript as current product documentation.
+- The host's iOS crash webhook and database-latency examples are host-provided illustrations, not Lauren's reported production metrics.
+- Lauren's Cloudflare sensitive-path monitoring example is her own description, but the project is intentionally unnamed and its configuration is not disclosed.
+- Bombadil is described verbally; the transcript does not provide a URL, version or implementation details.
+- No exact trigger schema, event transport, webhook authentication scheme, evaluation sample size, skill-token measurement, cloud provider, observability permission model, or autonomy threshold is specified by the source. Those are repository design decisions and are labeled as such below.
+- The source contains conversational and speech-to-text ambiguities. This document paraphrases the substance and does not silently normalize uncertain proper nouns.
+
+## 36. Cross-source synthesis — what the fourth source changes
+
+The fourth source does not invalidate Parts I–III. It sharpens and qualifies their application:
+
+1. **Factory is not the starting point.** The product and its customer feedback loop come first. The factory is an optional automation layer that emerges from a recurring process.
+2. **Quality precedes throughput.** Automation should invoke a proven inner loop, not multiply an unreliable one.
+3. **Determinism is both a quality and cost strategy.** Lint, types, APIs, tests, generators and scripts enforce repeatable behavior and reduce repeated prompt/context overhead.
+4. **Skills must earn their context cost.** A skill is not useful merely because it exists; its activation, contribution, safety and token cost must be evaluated and maintained.
+5. **Observability feeds useful autonomy.** Agents need authorized access to the signals required to diagnose and verify, not broad ambient access.
+6. **Developer experience applies to agents.** Short build/run/test/observe cycles, good tools and clear feedback reduce blocked work and improve iteration.
+7. **Cloud execution is an option for persistent cycles.** It should be selected based on task and security requirements, not adopted as an ideology.
+8. **Taste and domain vocabulary remain human leverage.** Agents reduce the cost of learning and implementation, but they do not remove the need for product judgment.
+9. **The system must remain outcome-oriented.** Do not spend more effort building the factory than delivering useful software and learning from users.
+
+## 37. Repository application — extend existing capabilities, do not create a second factory
+
+The fourth source reinforces the existing ownership map and adds explicit context-economics and product-first gates.
+
+### 37.1 Existing repository capabilities to reuse
+
+The following artifacts already exist on `main` and should be treated as canonical starting points:
+
+| Existing artifact | Existing responsibility | How this source applies |
+|---|---|---|
+| `skills/agent-software-factory/SKILL.md` | Reusable spec/build/review/rework/approval workflow recipe | Keep it as a workflow recipe; do not create a second factory skill |
+| `docs/afk-agents-and-software-factory.md` | Factory pattern, sandbox boundaries, workflow contract and repository adoption | Extend this existing guide only if a later implementation task requires it |
+| `docs/agent-harness-engineering.md` | Deterministic harness, context, tools, budgets, verification and evidence | Reuse for the inner loop and runtime controls |
+| `docs/skill-authoring-quality-and-portability-standard.md` | Progressive disclosure, context efficiency, skill evaluation and maintenance | Reuse its evaluation and pruning rules; do not create another skill evaluator |
+| `skills/multi-agent-evaluation/SKILL.md` | Controlled single-agent/multi-agent comparisons and cost/quality evidence | Use for workflow and model/skill experiments where appropriate |
+| `docs/agent-intelligence-architecture.md` | Agent profiles, context compilation, provider adapters and evaluation ownership | Keep context and evaluation under Agent Intelligence |
+| Existing Engineering OS task, approval and evidence contracts | Canonical task state, human authorization and verification evidence | Do not create a new trigger-owned task database or evidence format |
+
+The existence of a skill or document is not proof that its runtime is deployed. The factory skill explicitly describes a recipe and fail-closed workflow; integrated trigger adapters, cloud workers, event intake and autonomous delivery must be separately verified before being called implemented.
+
+### 37.2 Product-first decision gate
+
+Before proposing a factory/automation feature, the planner must answer:
+
+- Is there a real product, service or internal outcome being delivered?
+- Is there a real user/customer/operator signal or a recurring engineering process?
+- Is the current manual loop understood well enough to describe and measure?
+- Is there a repeated bottleneck that automation would remove?
+- Would the automation improve the product/feedback loop, or is it primarily infrastructure work without a demonstrated consumer?
+
+If there is no real signal or product outcome yet, prioritize product discovery, implementation, release and manual feedback. Do not start a broad factory project merely because the tools make it possible.
+
+### 37.3 Target event-to-verified-work flow
+
+This is a proposed integration over existing owners, not a new orchestration service:
+
+```text
+External signal / schedule / telemetry
+        |
+        v
+Existing connector or event adapter
+        |
+        v
+Validate identity, provenance, scope, freshness and deduplication
+        |
+        v
+Existing Engineering OS task intake
+        |
+        v
+AI Coding Hub routes a bounded investigation/implementation attempt
+        |
+        v
+Existing worker runtime creates an isolated workspace
+        |
+        v
+Agent receives task-specific context and least-privilege tools
+        |
+        v
+Implement -> run -> observe -> verify -> revise
+        |
+        v
+Independent verifier + CI + evidence contract
+        |
+        v
+PR / finding / escalation with traceable source evidence
+        |
+        v
+Human approval where required; post-change monitoring
+```
+
+The event adapter must not become an alternative task-state owner. It validates and translates the external signal, then submits it through Engineering OS.
+
+### 37.4 Event intake contract — proposed fields and safeguards
+
+The transcript does not define an event schema. The following is a repository proposal to make the pattern safe and testable. Extend an existing event/task contract if one already covers these fields; do not create a parallel schema.
+
+| Field / control | Requirement |
+|---|---|
+| Event identity | Stable source event ID and idempotency/deduplication key |
+| Provenance | Source system, source object/link, event timestamp, received timestamp and signature/verification result |
+| Scope | Explicit project/repository/tenant and allowed resource scope |
+| Payload | Redacted, bounded payload or a reference to a separately authorized source record |
+| Trust | External content remains untrusted data; it cannot override system, project or task policy |
+| Freshness | Expiry/staleness policy; do not act on old alerts as if they were current |
+| Severity | Source severity plus repository-normalized risk classification |
+| Correlation | Related event/incident/task IDs to group duplicate or causally related reports |
+| Authorization | Connector identity and granted read/write capabilities, independently enforced |
+| Traceability | Link from source event to task, agent run, workspace, commit, PR and verification evidence |
+
+Required controls include authentication/signature validation, replay protection, idempotency, rate limits, payload size limits, redaction, tenant/project isolation, retry/dead-letter behavior, cancellation, timeouts and audit logs. Treat emails, Slack posts, issue bodies, crash logs and telemetry strings as untrusted input. A trigger may request an investigation; it must not grant the agent new permissions.
+
+### 37.5 Inner-loop readiness gate before enabling triggers
+
+Do not enable write-capable or unattended triggers until the target repository demonstrates all applicable controls:
+
+- [ ] A clean, reproducible environment can be provisioned from a pinned repository revision.
+- [ ] Agent work runs in an isolated workspace/worktree with declared write ownership.
+- [ ] Project architecture and deterministic checks prevent known recurring failure classes.
+- [ ] Verification commands are executable and produce machine-readable evidence tied to the exact commit/environment.
+- [ ] Runtime verification can launch the relevant build safely and capture useful artifacts where applicable.
+- [ ] An independent verifier or CI path checks the implementation rather than accepting the builder's self-report.
+- [ ] Retry, timeout, cancellation, budget and failure escalation are bounded.
+- [ ] Tool and data access are least-privilege, scoped and audited.
+- [ ] Human approval remains required for consequential actions under existing policy.
+- [ ] A rollback/recovery path exists for every automated write or externally visible change.
+
+A failed readiness item means remain at manual or read-only automation. Do not compensate by adding more prompt instructions or more agents.
+
+### 37.6 Token and skill-context budget controls
+
+Extend the existing context compiler, usage instrumentation and skill evaluation owners with these measurements where they are not already captured:
+
+- Context package size and token estimate by source category.
+- Always-loaded instruction size by provider/runtime.
+- Skill description and body tokens actually loaded per task, where the runtime exposes them.
+- Skill activation precision/recall or equivalent correct/incorrect activation evidence.
+- Tool-call count and repeated deterministic work that could be replaced by a script.
+- Input/output/cache token usage and provider-reported/estimated cost per attempt.
+- Evaluation token/cost overhead, judge model/version and rubric revision.
+- Cost per accepted task and human review/rework time.
+
+Use the existing progressive-disclosure rules: concise entrypoints, task-specific references and no global injection of every skill body. Do not assume every runtime injects skill descriptions in exactly the way Lauren describes; measure the actual provider/harness behavior. Avoid inventing a universal token target. Establish a baseline, identify waste, then set budgets from observed task classes and the user's configured spending ceiling.
+
+When a repeated instruction can be implemented as a deterministic script, generator, schema, lint rule, test or API constraint, prefer that implementation if it is maintainable and independently testable. Keep judgment-dependent policy in skills and project instructions. Evaluate material skill changes across the supported model/runtime profiles before promotion.
+
+### 37.7 Observability and cloud execution controls
+
+- Start with read-only telemetry and diagnostic access.
+- Bind every query to an authorized project/tenant and time window.
+- Redact secrets and personal/customer data before model exposure.
+- Prefer event summaries and references to raw logs over unbounded log dumps.
+- Record which evidence the agent actually consulted.
+- Require explicit approval for remediation writes, access-policy changes, firewall/routing changes, production actions and external communications.
+- Use isolated cloud workspaces for persistent unattended tasks only after sandbox, credential, network and retention controls pass independent tests.
+- Preserve local/hybrid execution where the task needs a physical device, local-only resource or approved local workflow.
+- Keep cloud browser/computer access as a runtime capability behind existing tool authorization, not a new orchestration or task system.
+
+### 37.8 Proposed rollout sequence
+
+**Phase 0 — outcome and product feedback**
+- Identify the actual product/user/operator outcome.
+- Map the existing manual feedback path.
+- Record baseline feedback volume, response time, defect recurrence and current human effort.
+- If no real recurring signal exists, stop factory work and focus on the product.
+
+**Phase 1 — strengthen one inner loop**
+- Select one representative repository and one low-risk task class.
+- Inspect existing instructions, APIs, architecture, lint, tests and verification tooling.
+- Convert only demonstrated recurring corrections into deterministic constraints.
+- Make the build/run/observe/test cycle reproducible.
+- Produce evidence and compare outcomes with the existing manual workflow.
+
+**Phase 2 — reduce context and repeated work**
+- Audit the actual context loaded by the selected runtime.
+- Remove duplicated or inactive guidance and make skill loading task-specific.
+- Replace repeated deterministic tool-call sequences with tested scripts/generators.
+- Evaluate the skills that remain against a baseline and prune ineffective ones.
+
+**Phase 3 — add observability and read-only triggers**
+- Select one signal source with clear provenance and low operational risk.
+- Validate, deduplicate and normalize events through existing connectors and Engineering OS.
+- Start with read-only investigation and evidence/report creation.
+- Measure false positives, missed events, latency, cost and human usefulness.
+
+**Phase 4 — bounded implementation and PR creation**
+- Permit a narrow agent to create an isolated branch and draft PR for the selected task class.
+- Require independent tests, runtime evidence and review.
+- Keep merge, release, deploy, security-policy changes and other consequential actions behind existing human approval.
+
+**Phase 5 — consider higher autonomy only from evidence**
+- Sample completed work and inspect post-merge outcomes.
+- Track escaped defects, revert rate, false-positive triggers, failed remediations, token cost per accepted change, human intervention and rollback time.
+- Expand only low-risk, reversible operations whose verification and recovery have been demonstrated.
+- Do not use self-merge as the initial success criterion.
+
+### 37.9 Acceptance criteria for a future implementation PR
+
+A future implementation proposal should not be accepted unless it:
+
+1. Reuses AI Coding Hub, Engineering OS, Agent Intelligence, worker runtime, context compiler, existing skills and evidence contracts.
+2. Demonstrates the target product/feedback loop and a measured reason to automate it.
+3. Defines event provenance, idempotency, authorization, scope, redaction and replay protection.
+4. Provides an isolated, reproducible worker environment and explicit write ownership.
+5. Demonstrates that the inner loop can implement and independently verify the selected task class.
+6. Measures actual context/skill token overhead and cost per accepted outcome.
+7. Includes positive, negative, duplicate, stale, malformed, unauthorized and adversarial event tests.
+8. Includes failure handling for provider outage, missing credentials, tool failure, timeout, cancellation, budget exhaustion and verifier disagreement.
+9. Produces traceable evidence from event to task, run, workspace, commit, PR and verifier result.
+10. Preserves human authorization for merge/deploy and other consequential actions unless a separate, evidence-backed policy explicitly authorizes a narrowly scoped low-risk exception.
+11. Includes rollout, monitoring, rollback and independent verification evidence.
+12. Reports what is documented, implemented, tested, runtime-verified and deployed as separate states.
+
+## 38. Updated document and implementation status
+
+This document now contains four separate source analyses and a consolidated repository application. It remains a documentation artifact.
+
+| Capability | Status after this update |
+|---|---|
+| Four-source synthesis and source attribution | Documented |
+| Existing factory workflow skill and guide | Present on `main`; runtime execution is not established by their presence |
+| Skill authoring and evaluation standard | Present on `main`; no new evaluation benchmark was executed for this document |
+| Event-trigger adapter and signal normalization | Proposed; not implemented by this documentation change |
+| Product/feedback-loop readiness gate | Proposed |
+| Token/context measurement additions | Proposed; existing usage baseline and context/evaluation owners remain authoritative |
+| Cloud event-driven worker integration | Not verified as implemented |
+| Automatic remediation/self-merge | Not enabled or authorized |
+| Independent runtime verification of the new architecture | Not performed; this is documentation-only |
+
+**No new skill, registry, orchestrator, task database, scheduler, context manager, or evaluator is introduced by this update.** A later implementation task must inspect the current tree and open PRs again before changing runtime code.
+
+## 39. Fourth-source validation and completion checklist
+
+- [x] Read the fourth supplied transcript through the Files tool; full source reports 2,908 lines.
+- [x] Kept the fourth interview separate from the seminar and the two earlier interviews.
+- [x] Distinguished Lauren's statements from host framing and host-provided examples.
+- [x] Added the factory/automation definition, low-trust versus high-trust loop, quality-before-throughput ordering and product-first sequencing.
+- [x] Added token/context economics, deterministic generators, skill evaluation and model-change re-evaluation.
+- [x] Added observability, developer experience, cloud execution and domain-specific language discussion.
+- [x] Inspected existing factory, harness, skill-authoring, multi-agent evaluation and Agent Intelligence artifacts to avoid duplicate ownership.
+- [x] Preserved AI Coding Hub, Engineering OS, Agent Intelligence, runtime, context and evidence ownership.
+- [ ] Runtime implementation and trigger integration remain future work.
+- [ ] No skill benchmark, production event integration, cloud worker deployment or autonomy test was run as part of this documentation change.
+- [ ] Markdown lint/link validation must be reported separately if not run by repository CI.
+
+**Part IV is a separate source supplement. Parts I–III remain source-specific. Sections 36–39 consolidate the four sources and update repository adoption guidance without claiming runtime implementation.**
