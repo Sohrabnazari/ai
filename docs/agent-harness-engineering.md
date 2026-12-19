@@ -457,6 +457,20 @@ Authorization must be applied before SQL, lexical, vector, graph or reranking op
 
 The harness must not depend on Claude Code, Codex, Hermes, a specific model API, browser framework or graph store.
 
+### 11.1 Framework examples named in the talk
+
+The video names LangGraph, LangChain and Pydantic as examples, but they solve different problems and are not interchangeable:
+
+| Technology | Actual responsibility | Fit and adoption decision | Existing reusable guidance |
+|---|---|---|---|
+| LangGraph.js | Stateful graph execution, checkpoints, interrupts and resumable workflow steps | Optional workflow-engine adapter for workflows where durable pause/resume proves better than the existing engine; not a new task store, router or approval authority | `docs/langchain-adoption-assessment.md`, `docs/langgraph-workflow-contract.md`, `docs/langgraph-adoption-roadmap.md`, `skills/langgraph-orchestration` |
+| LangChain.js | Model/tool abstractions and middleware for API-backed model interactions | Optional adapter only when a concrete model/tool integration gap exists; do not replace the existing Claude Code CLI execution path or adopt the full stack by default | `docs/langchain-adoption-assessment.md` |
+| Pydantic | Python data validation and typed model parsing | Use only at Python service/CLI boundaries when the project uses Python; it is not an agent orchestrator or a cross-language contract registry | `skills/python-engineering`; shared JSON Schema contracts remain portable across languages |
+
+For TypeScript, validate against the canonical JSON Schema contracts and use the project's established TypeScript validator (for example, Zod where already adopted). For Python, Pydantic may provide runtime validation, but it must enforce the same versioned contract rather than invent a parallel schema. Framework selection requires a bounded adapter, compatibility evidence and a fair comparison against the existing implementation. None of these names justifies installing a dependency into every target project.
+
+
+
 - Agent Router chooses a provider/model only from fresh, authorized capability and usage evidence.
 - Runtime adapters implement the existing agent runtime contract.
 - Tool adapters normalize provider-native tool calling into shared schemas.
