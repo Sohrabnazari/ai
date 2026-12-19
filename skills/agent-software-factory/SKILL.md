@@ -31,3 +31,17 @@ Auth and access control, billing, data migrations, cache or index invalidation, 
 Accepted tasks, rework rounds, escalation rate and reasons, cost per accepted task, escaped defects. Compare against a single-agent baseline before expanding concurrency.
 
 Orchestrator should be the strongest available model; sub-agents may use cheaper models. Check current provider terms before using a subscription for unattended automation.
+
+
+## Cloud factory engineering
+
+For a centrally managed or cloud-hosted factory, also follow section 8 of `docs/afk-agents-and-software-factory.md`.
+
+- Treat the factory definition as versioned, reviewable code. Pin its revision for each run.
+- Route all intake sources through Engineering OS and AI Coding Hub; do not create a second task or run ledger.
+- Record privacy-controlled run traces, configuration versions, usage, artifacts, verification and audit evidence.
+- Use deterministic checks, calibrated LLM scoring and human sampling. Scores never grant permissions or authorize merges.
+- Replay sanitized representative tasks to compare model/harness/factory combinations on quality, cost and latency.
+- Turn recurring failures into proposed factory PRs; require offline regression, independent review and human approval before canary or promotion.
+- Verify user-facing behavior with deterministic browser tests and isolated computer-use checks. A screenshot alone is insufficient.
+- Keep provider subscriptions separate from API billing, and enforce budgets, concurrency and permissions outside the agent prompt.
