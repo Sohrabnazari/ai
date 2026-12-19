@@ -354,3 +354,137 @@ A future implementation agent must:
 7. Require explicit approval before paid API fallback, account changes, quota-sensitive concurrency changes or external side effects.
 
 **Status:** reusable measurement guidance only. No current vendor quota, price, IDE integration, model context, account entitlement or live benchmark is verified by this document.
+
+
+## 15. Operator-selected execution profile — quality-first throughput (2026-12-19)
+
+**Decision status:** selected operating policy; runtime implementation and provider compatibility remain unverified.  
+**Selected gateway:** LiteLLM, subject to H0 provider/runtime validation.  
+**Additional API budget:** USD 30/month hard ceiling.  
+**Primary objective:** maximize accepted engineering throughput while preserving quality.  
+**Execution strategy:** quality-first; use Claude for high-value reasoning and supervision, and capable API workers for bounded work.
+
+### 15.1 Decision and ownership boundaries
+
+The operator selected the following profile:
+
+- Keep Claude Code on its supported Claude subscription authentication for supervisory work: architecture, planning, difficult debugging, high-risk decisions, final integration review and escalation.
+- Use separately billed API models for bounded implementation, test generation, documentation, repository analysis and independent review when the selected model passes the task's quality and capability gates.
+- Use LiteLLM as the preferred self-hosted API gateway for API-metered model calls. This is a gateway selection, not evidence that LiteLLM is deployed, that a provider is compatible, or that a model has been benchmarked.
+- Keep Claude subscription execution and API-metered execution as distinct billing and authentication lanes. LiteLLM must not proxy, impersonate, export, or silently replace Claude Code subscription authentication.
+- Optimize accepted work per unit of elapsed time, not raw agent count or token count. A cheaper model is eligible only when its measured quality is sufficient for the task class.
+- Preserve Engineering OS as task/ownership/approval authority, Agent Intelligence and Brain as role/context authority, and AI Coding Hub as routing/budget/dispatch/audit authority. Do not introduce another router, scheduler, task store, context compiler or usage ledger.
+
+### 15.2 Initial budget and concurrency guardrails
+
+Reuse the existing cost policy; do not create a second budget ledger.
+
+| Guardrail | Selected initial policy |
+|---|---:|
+| Monthly API spend | USD 30 hard ceiling |
+| Default per-task API reservation | USD 0.50 |
+| Exceptional task ceiling | USD 2.00; explicit approval required |
+| Automatic retries | At most 2, each a separately recorded attempt |
+| Concurrent code writers | 2 initially; 3 only after Phase 13 capacity evidence and approval |
+| Concurrent high-cost API workers | 1 |
+| API auto-top-up | Disabled |
+| Silent subscription-to-API fallback | Forbidden |
+| Merge, release and deployment | Human approval |
+
+Reserve budget before dispatch and reconcile actual provider charges after each attempt. Stop new API dispatch when the monthly ceiling is reached or usage/pricing cannot be established. Do not assume unused subscription allowance can pay API charges. The USD 30 ceiling is additional API spend, not a change to any subscription plan or entitlement.
+
+### 15.3 Quality-first routing and throughput policy
+
+Apply hard eligibility filters before ranking candidates: billing mode, exact model/version, task capability, context/tool support, project policy, security risk, budget, provider availability and runtime evidence.
+
+Rank eligible candidates in this order:
+
+1. Expected accepted-result quality and task-class evaluation evidence.
+2. Safety, correctness and defect/rework history.
+3. Time to accepted result, including retries and human correction.
+4. Total cost per accepted result.
+5. Token efficiency as a diagnostic, not the optimization target by itself.
+
+Initial role allocation:
+
+| Work | Preferred lane | Required gate |
+|---|---|---|
+| Architecture, ambiguous requirements, high-risk debugging | Claude subscription supervisor | Human approval for consequential decisions |
+| Bounded coding task with clear owner files | Best quality-qualified API worker or supported coding CLI | Isolated worktree, tests and budget reservation |
+| Documentation and repository summaries | Lowest-cost verified API worker | Source-grounded output and review |
+| Test generation/repair | API worker | Deterministic test execution; builder cannot self-certify |
+| Independent code/security review | Different provider/model/session where practical | Read-only scope; escalate high-risk findings |
+| Final integration and acceptance | Claude supervisor plus deterministic verifier | Evidence-backed review; human controls merge/release/deploy |
+
+Default to one implementation writer per task. Parallelize only independent tasks with disjoint ownership scopes. Use small read-only fan-out for independent discovery questions when it reduces critical-path time. Follow the context-efficient parallel execution plan: two concurrent writers initially; raise to three only after capacity is measured and approved. Agent teams/swarm remain opt-in and require a matched benchmark proving improved accepted throughput.
+
+Escalate only the unresolved portion of a task. A model cannot raise its own budget, change permissions, select an unapproved provider, or authorize a higher-cost retry.
+
+### 15.4 LiteLLM gateway boundary and rollout gate
+
+LiteLLM is the selected gateway preference for the API lane, subject to the following validation sequence:
+
+1. Verify the current LiteLLM release, license, deployment requirements, security advisories, provider adapters and supported model parameters from first-party documentation.
+2. Define a provider-independent internal gateway interface and keep LiteLLM behind that interface so it can be replaced without changing Engineering OS or agent contracts.
+3. Configure explicit provider/model allowlists, exact model IDs, API-only credentials, per-model spend/rate limits, timeouts, retries, request correlation and usage attribution.
+4. Keep secrets in the runtime secret store; never place API keys in this public repository, project workspaces, task payloads, logs or fixtures.
+5. Add fake-provider contract tests for routing, malformed responses, timeout, cancellation, provider errors, budget exhaustion and usage reconciliation before using live credentials.
+6. Run H0-01 provider execution scenarios in a disposable environment. Do not infer CLI/API compatibility from a model listing or a successful gateway health check.
+7. Enable one low-risk API worker in shadow mode, then a supervised pilot with a hard USD 30 monthly cap and the USD 0.50 default task reservation.
+8. Expand provider/model allowlists only when golden-task results show acceptable quality, lower cost per accepted task, and improved or neutral time to accepted result.
+
+The gateway is for API-metered calls. Native Claude Code subscription execution remains a separate provider adapter/runtime. Any future direct Anthropic API integration must use an explicit API billing mode and its own budget reservation.
+
+### 15.5 Context efficiency and parallel execution
+
+Reuse the existing context compiler, context-capsule contract, scope-safe retrieval and C14/C15 implementation plans:
+
+- Build revision-bound task capsules containing only authorized instructions, relevant files/symbols, decisions, acceptance criteria and verification commands.
+- Preserve source references, provenance, omission records and stable context digests; retrieve exact evidence on demand rather than copying entire repository history.
+- Keep stable prompt prefixes where the provider/runtime supports caching; verify cache behavior per adapter and version.
+- Filter repetitive CLI output while preserving exit codes, stderr, error details and a raw-output recovery path.
+- Send compact worker handoffs: changed files, diff references, commands and exit codes, unresolved risks and next action. Do not forward full worker transcripts by default.
+- Aggregate usage across the supervisor and every child run. Context savings count only when quality and acceptance remain comparable.
+
+Do not add a new context database, memory store, task scheduler or token ledger. RTK, Context Mode, Caveman, Serena and Headroom remain separate opt-in experiments governed by the existing context-parallel adoption plan; do not install or combine them as part of this decision.
+
+### 15.6 Implementation phases and dependencies
+
+| Phase | Deliverables | Exit criteria / dependency |
+|---|---|---|
+| Q0 — Reconcile contracts | Audit merged routing, usage, entitlement, capacity, context and benchmark contracts; resolve policy/schema overlap | No duplicate router, ledger, context compiler or account inventory; H0 issues and Phase 11–13 owners reconciled |
+| Q1 — Gateway compatibility spike | Pin LiteLLM candidate version; test one fake provider and one API provider in a disposable environment | H0-01 evidence records exact versions, billing mode, tools, structured output, cancellation, timeouts and credential isolation |
+| Q2 — API budget enforcement | Reuse canonical budget/usage contracts; implement reservations, hard stop, per-task cap and actual-charge reconciliation in the Hub runtime | Offline tests prove no dispatch above budget, no silent fallback and correct handling of unknown price/usage |
+| Q3 — Quality-first shadow routing | Evaluate model candidates on fixed golden tasks; record predicted route without dispatch | Quality, latency, rework and cost-per-accepted-task metrics are reproducible; model versions/prices are provenance-labelled |
+| Q4 — Supervised bounded pilot | One low-risk API worker, isolated worktree, independent reviewer and deterministic verifier | API spend stays within USD 30/month; task cap/retry/concurrency controls pass; human approval remains enforced |
+| Q5 — Throughput expansion | Add independent task parallelism and optional second provider/model | Two-writer operation is evidenced; three writers require Phase 13 capacity approval; accepted throughput improves without quality regression |
+| Q6 — Operationalization | Usage dashboard projection, alerts, provider health, rollback and monthly model calibration | Runbooks, audit evidence, budget exhaustion and provider outage recovery are tested |
+
+**Dependency rule:** Q1 is a disposable compatibility spike and does not authorize full Hub implementation. H0-01/H0-02 evidence, H1–H3 runtime prerequisites and the relevant Phase 11–13 contracts remain authoritative. Do not deploy a gateway on an unverified host or treat documentation as runtime evidence.
+
+### 15.7 Evaluation and acceptance criteria
+
+Compare candidates on the same repository snapshot, task packet, context, tool permissions and acceptance rubric. Report sample size and exact model/version. Measure:
+
+- accepted tasks and accepted PRs per active hour;
+- first-pass acceptance, escaped defects and rework;
+- time to accepted result, including human correction;
+- input/output/cache usage and actual billed API cost where available;
+- cost per accepted task and per accepted PR;
+- critical-path time and concurrency utilization;
+- provider/tool failures, retries, timeouts, cancellations and policy denials.
+
+The profile is accepted for rollout only when:
+
+- subscription and API billing/authentication are distinct end to end;
+- LiteLLM compatibility and exact provider/model IDs are runtime-tested;
+- the USD 30 monthly ceiling and USD 0.50 default task reservation are enforced before dispatch;
+- unknown price, billing mode, usage or entitlement fails closed;
+- no API auto-top-up, silent fallback, quota pooling or identity rotation exists;
+- Claude remains available for supervisory and high-value work without being forced into every routine operation;
+- independent review and deterministic verification show no unacceptable quality regression;
+- parallelism respects disjoint ownership, worktrees and Phase 13 capacity evidence;
+- measured accepted throughput improves or remains neutral while cost per accepted task is controlled;
+- merge, release, deployment and other consequential actions remain human-approved.
+
+**Status:** selected policy and implementation plan only. No LiteLLM service, API key, provider adapter, live model call, benchmark, local configuration, subscription setting or deployment has been changed by this document.
